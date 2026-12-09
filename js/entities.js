@@ -1,0 +1,833 @@
+import { RUN_CYCLE } from "./sprites.js";
+import { sound } from "./audio.js";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js";
+
+const GRAVITY = 2150;
+
+export function aabbOverlap(a, b) {
+  return (
+    a.x < b.x + b.w &&
+    a.x + a.w > b.x &&
+    a.y < b.y + b.h &&
+    a.y + a.h > b.y
+  );
+}
+
+export class Player {
+  constructor(x, y) {
+    this.w = 50;
+    this.h = 108;
+    this.reset(x, y);
+  }
+
+  reset(x, y) {
+    this.x = x;
+    this.y = y - this.h;
+    this.vx = 0;
+    this.vy = 0;
+    this.facing = 1;
+    this.onGround = false;
+    this.wasOnGround = false;
+
+    this.maxHp = 6;
+    this.hp = 6;
+    this.invulnTimer = 0;
+    this.hurtTimer = 0;
+
+    // Platformer responsiveness
+    this.coyoteTimer = 0;
+    this.jumpBufferTimer = 0;
+    this.jumpsRemaining = 2;
+
+    // Dash
+    this.dashTimer = 0;
+    this.dashCooldown = 0;
+    this.dashMaxCooldown = 0.85;
+    this.afterimages = [];
+
+    // Punch melee combat
+    this.punchTimer = 0;
+    this.punchCooldown = 0;
+    this.punchHitIds = new Set();
+
+    // Blaster gun combat
+    this.shootTimer = 0;
+    this.shootCooldown = 0;
+    this.muzzleFlashTimer = 0;
+
+    // Animation
+    this.runAnimTime = 0;
+    this.stepSoundFlag = -1;
+    this.scaleX = 1;
+    this.scaleY = 1;
+    this.idleTime = 0;
+  }
+
+  get footX() {
+    return this.x + this.w * 0.5;
+  }
+
+  get footY() {
+    return this.y + this.h;
+  }
+
+  get hitbox() {
+    return { x: this.x, y: this.y, w: this.w, h: this.h };
+  }
+
+  get punchHitbox() {
+    if (this.punchTimer <= 0.05 || this.punchTimer > 0.21) return null;
+    const reach = 74;
+    return {
+      x: this.facing === 1 ? this.x + this.w - 6 : this.x - reach + 6,
+      y: this.y + 18,
+      w: reach,
+      h: 64
+    };
+  }
+
+  queueJump() {
+    this.jumpBufferTimer = 0.13;
+  }
+
+  releaseJump() {
+    if (this.vy < -280) {
+      this.vy *= 0.56;
+    }
+  }
+
+  tryShoot(projectiles, fx) {
+    if (this.shootCooldown > 0 || this.hurtTimer > 0.12) return false;
+    this.shootCooldown = 0.21;
+    this.shootTimer = 0.34;
+    this.muzzleFlashTimer = 0.075;
+    this.punchTimer = 0;
+
+    const barrelX = this.footX + this.facing * 56;
+    const barrelY = this.y + 46;
+
+    projectiles.push({
+      x: barrelX,
+      y: barrelY,
+      vx: this.facing * 880,
+      vy: (Math.random() - 0.5) * 18,
+      r: 7,
+      friendly: true,
+      isBullet: true,
+      damage: 1,
+      life: 1.15,
+      color: "#5ceeff"
+    });
+
+    // Subtle recoil squash & sparks
+    this.scaleX = 0.92;
+    this.scaleY = 1.05;
+    sound.playBlaster();
+    fx.burstSparks(barrelX, barrelY, 6, "#ffe17d");
+    return true;
+  }
+
+  tryPunch(fx) {
+    if (this.punchCooldown > 0 || this.hurtTimer > 0.12) return false;
+    this.punchTimer = 0.23;
+    this.punchCooldown = 0.29;
+    this.punchHitIds.clear();
+    // Forward combat lunge
+    if (this.dashTimer <= 0) {
+      this.vx = this.facing * Math.max(Math.abs(this.vx), 240);
+    }
+    this.scaleX = 1.14;
+    this.scaleY = 0.91;
+    sound.playPunchSwing();
+    fx.addPunchArc(
+      this.footX + this.facing * 44,
+      this.y + 46,
+      this.facing
+    );
+    return true;
+  }
+
+  tryDash(fx) {
+    if (this.dashCooldown > 0 || this.dashTimer > 0) return false;
+    this.dashTimer = 0.16;
+    this.dashCooldown = this.dashMaxCooldown;
+    this.invulnTimer = Math.max(this.invulnTimer, 0.2);
+    this.vx = this.facing * 860;
+    this.vy = 0;
+    this.scaleX = 1.24;
+    this.scaleY = 0.84;
+    sound.playDash();
+    fx.burstDust(this.footX - this.facing * 14, this.footY - 24, 10, "#ffd166");
+    return true;
+  }
+
+  takeDamage(amount, knockDir, fx) {
+    if (this.invulnTimer > 0 || this.hp <= 0) return false;
+    this.hp = Math.max(0, this.hp - amount);
+    this.invulnTimer = 1.05;
+    this.hurtTimer = 0.26;
+    this.dashTimer = 0;
+    this.vx = knockDir * 310;
+    this.vy = -410;
+    this.onGround = false;
+    this.scaleX = 0.85;
+    this.scaleY = 1.15;
+    sound.playPlayerHurt();
+    fx.shake(12, 0.25);
+    fx.burstSparks(this.footX, this.y + 46, 14, "#ff5947");
+    return true;
+  }
+
+  update(dt, input, platforms, arenaLocked, fx) {
+    this.idleTime += dt;
+    this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+    this.hurtTimer = Math.max(0, this.hurtTimer - dt);
+    this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
+    this.dashCooldown = Math.max(0, this.dashCooldown - dt);
+    this.punchCooldown = Math.max(0, this.punchCooldown - dt);
+    this.punchTimer = Math.max(0, this.punchTimer - dt);
+    this.shootCooldown = Math.max(0, this.shootCooldown - dt);
+    this.shootTimer = Math.max(0, this.shootTimer - dt);
+    this.muzzleFlashTimer = Math.max(0, this.muzzleFlashTimer - dt);
+
+    // Recover squash & stretch smoothly
+    this.scaleX += (1 - this.scaleX) * Math.min(1, dt * 14);
+    this.scaleY += (1 - this.scaleY) * Math.min(1, dt * 14);
+
+    // Horizontal movement
+    const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    const maxSpeed = 415;
+
+    if (this.dashTimer > 0) {
+      this.dashTimer -= dt;
+      this.vy = 0;
+      if (Math.random() < 0.75) {
+        this.afterimages.push({
+          x: this.footX,
+          y: this.footY,
+          facing: this.facing,
+          frame: this.getSpriteFrame(),
+          alpha: 0.45
+        });
+      }
+    } else if (this.hurtTimer <= 0) {
+      if (moveDir !== 0) {
+        this.facing = moveDir;
+        const accel = this.onGround ? 2800 : 1950;
+        this.vx += moveDir * accel * dt;
+        if (Math.abs(this.vx) > maxSpeed && this.punchTimer <= 0) {
+          this.vx = moveDir * maxSpeed;
+        }
+      } else {
+        const friction = this.onGround ? 2600 : 750;
+        if (Math.abs(this.vx) <= friction * dt) {
+          this.vx = 0;
+        } else {
+          this.vx -= Math.sign(this.vx) * friction * dt;
+        }
+      }
+    }
+
+    // Coyote timer
+    if (this.onGround) {
+      this.coyoteTimer = 0.11;
+      this.jumpsRemaining = 2;
+    } else {
+      this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
+    }
+
+    // Jump / Double Jump execution
+    if (this.jumpBufferTimer > 0 && this.hurtTimer <= 0.1) {
+      if (this.coyoteTimer > 0) {
+        this.vy = -765;
+        this.onGround = false;
+        this.coyoteTimer = 0;
+        this.jumpBufferTimer = 0;
+        this.jumpsRemaining = 1;
+        this.dashTimer = 0;
+        this.scaleX = 0.84;
+        this.scaleY = 1.2;
+        sound.playJump(false);
+        fx.burstDust(this.footX, this.footY, 8, "#d8cfc2");
+      } else if (this.jumpsRemaining > 0) {
+        this.vy = -685;
+        this.jumpsRemaining--;
+        this.jumpBufferTimer = 0;
+        this.dashTimer = 0;
+        this.scaleX = 0.86;
+        this.scaleY = 1.18;
+        sound.playJump(true);
+        fx.burstFeathers(this.footX, this.footY - 18, 9);
+        fx.addShockwave(this.footX, this.footY - 4, 34, "#ffe3a3");
+      }
+    }
+
+    // Gravity
+    if (this.dashTimer <= 0) {
+      this.vy = Math.min(1150, this.vy + GRAVITY * dt);
+    }
+
+    // Integrate X
+    const prevBottom = this.y + this.h;
+    this.x += this.vx * dt;
+
+    // World / Arena clamps
+    const minX = arenaLocked ? ARENA_LEFT + 18 : 20;
+    const maxX = arenaLocked ? ARENA_RIGHT - this.w - 18 : 7130;
+    if (this.x < minX) {
+      this.x = minX;
+      this.vx = Math.max(0, this.vx);
+    }
+    if (this.x > maxX) {
+      this.x = maxX;
+      this.vx = Math.min(0, this.vx);
+    }
+
+    // Solid side collisions for non-oneWay blocks (street walls)
+    for (const p of platforms) {
+      if (p.oneWay) continue;
+      if (aabbOverlap(this.hitbox, p)) {
+        if (prevBottom > p.y + 12) {
+          if (this.vx > 0) this.x = p.x - this.w;
+          else if (this.vx < 0) this.x = p.x + p.w;
+          this.vx = 0;
+        }
+      }
+    }
+
+    // Integrate Y & landing check
+    this.wasOnGround = this.onGround;
+    this.onGround = false;
+    this.y += this.vy * dt;
+
+    if (this.vy >= 0) {
+      for (const p of platforms) {
+        const horiz = this.x + this.w - 8 > p.x && this.x + 8 < p.x + p.w;
+        if (!horiz) continue;
+        if (prevBottom <= p.y + 14 && this.y + this.h >= p.y) {
+          this.y = p.y - this.h;
+          this.vy = 0;
+          this.onGround = true;
+          break;
+        }
+      }
+    }
+
+    // Landing impact juice
+    if (this.onGround && !this.wasOnGround) {
+      this.scaleX = 1.18;
+      this.scaleY = 0.84;
+      sound.playLand();
+      fx.burstDust(this.footX, this.footY, 9, "#cfc5b8");
+    }
+
+    // Run cycle animation & footsteps
+    if (this.onGround && Math.abs(this.vx) > 45 && this.punchTimer <= 0) {
+      const speedRatio = Math.min(1.4, Math.abs(this.vx) / 360);
+      this.runAnimTime += dt * 9.5 * speedRatio;
+      const frameIdx = Math.floor(this.runAnimTime) % RUN_CYCLE.length;
+      if ((frameIdx === 0 || frameIdx === 2) && frameIdx !== this.stepSoundFlag) {
+        this.stepSoundFlag = frameIdx;
+        sound.playStep();
+        fx.burstDust(this.footX - this.facing * 12, this.footY, 3, "#b9aea0");
+      }
+    } else {
+      this.stepSoundFlag = -1;
+    }
+
+    // Decay afterimages
+    for (let i = this.afterimages.length - 1; i >= 0; i--) {
+      this.afterimages[i].alpha -= dt * 2.8;
+      if (this.afterimages[i].alpha <= 0) this.afterimages.splice(i, 1);
+    }
+  }
+
+  getSpriteFrame() {
+    if (this.punchTimer > 0) return "punch";
+    if (!this.onGround) {
+      if (this.jumpsRemaining === 0 && this.vy < 180) return "jumpTuck";
+      if (this.vy < -140) return "jumpRise";
+      if (this.vy < 240) return "jumpTuck";
+      return "jumpRise";
+    }
+    if (Math.abs(this.vx) > 45) {
+      return RUN_CYCLE[Math.floor(this.runAnimTime) % RUN_CYCLE.length];
+    }
+    return "idle";
+  }
+}
+
+let nextEntityId = 1;
+
+export class Enemy {
+  constructor(spawn) {
+    this.id = nextEntityId++;
+    this.type = spawn.type; // 'riot' | 'drone' | 'turret'
+    this.x = spawn.x;
+    this.y = spawn.y;
+    this.patrolMin = spawn.patrolMin ?? spawn.x - 120;
+    this.patrolMax = spawn.patrolMax ?? spawn.x + 120;
+    this.facing = -1;
+    this.vx = 0;
+    this.vy = 0;
+    this.hitFlash = 0;
+    this.dead = false;
+    this.animTime = Math.random() * 6;
+    this.fireTimer = 1.2 + Math.random() * 1.1;
+
+    if (this.type === "riot") {
+      // Animated Rat Henchman brawler!
+      this.w = 64;
+      this.h = 104;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 2;
+      this.maxHp = 2;
+      this.scoreValue = 225;
+      this.speed = 135;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchCooldown = 0.4;
+      this.jumpCooldown = 1.1;
+    } else if (this.type === "panther") {
+      // Sleek agile Shadow Cat Assassin with golden brass power gauntlet!
+      this.w = 56;
+      this.h = 106;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 2;
+      this.maxHp = 2;
+      this.scoreValue = 275;
+      this.speed = 195;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchCooldown = 0.35;
+      this.jumpCooldown = 0.9;
+    } else if (this.type === "spider") {
+      // Clockwork Spider-Beetle skitterer & ambusher!
+      this.w = 78;
+      this.h = 68;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 2;
+      this.maxHp = 2;
+      this.scoreValue = 250;
+      this.speed = 155;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchCooldown = 0.5;
+      this.jumpCooldown = 1.4;
+      this.fireTimer = 1.7 + Math.random() * 0.9;
+    } else if (this.type === "drone") {
+      this.w = 56;
+      this.h = 44;
+      this.baseY = spawn.y;
+      this.hp = 1;
+      this.maxHp = 1;
+      this.scoreValue = 175;
+      this.speed = 125;
+    } else if (this.type === "turret") {
+      this.w = 52;
+      this.h = 44;
+      this.x = spawn.x - this.w * 0.5;
+      this.y = spawn.y - this.h;
+      this.hp = 2;
+      this.maxHp = 2;
+      this.scoreValue = 250;
+    }
+  }
+
+  get cx() {
+    return this.x + this.w * 0.5;
+  }
+
+  get cy() {
+    return this.y + this.h * 0.5;
+  }
+
+  damage(amount, knockDir, fx) {
+    this.hp -= amount;
+    this.hitFlash = 0.16;
+    if (this.type !== "turret") {
+      this.vx = knockDir * 320;
+    }
+    fx.burstSparks(this.cx, this.cy, 12, "#ffb74d");
+    if (this.hp <= 0) {
+      this.dead = true;
+      sound.playExplosion(false);
+      fx.burstDebris(this.cx, this.cy, 16);
+      fx.addShockwave(this.cx, this.cy, 58, "#ff9f2e");
+      fx.shake(8, 0.18);
+      return true;
+    } else {
+      sound.playHit(false);
+      fx.shake(5, 0.1);
+      return false;
+    }
+  }
+
+  getSpriteFrame() {
+    if (this.punchTimer > 0) return "punch";
+    if (!this.onGround) {
+      return this.vy < -100 ? "jumpRise" : "jumpTuck";
+    }
+    if (Math.abs(this.vx) > 35) {
+      return RUN_CYCLE[Math.floor(this.runAnimTime) % RUN_CYCLE.length];
+    }
+    return "idle";
+  }
+
+  get punchHitbox() {
+    if (
+      (this.type !== "riot" && this.type !== "panther" && this.type !== "spider") ||
+      this.punchTimer <= 0.04 ||
+      this.punchTimer > 0.22
+    ) {
+      return null;
+    }
+    const reach = this.type === "panther" ? 64 : this.type === "spider" ? 50 : 56;
+    return {
+      x: this.facing === 1 ? this.x + this.w - 8 : this.x - reach + 8,
+      y: this.y + (this.type === "spider" ? 10 : 24),
+      w: reach,
+      h: this.type === "spider" ? 48 : 54
+    };
+  }
+
+  update(dt, player, projectiles, fx) {
+    this.animTime += dt;
+    this.hitFlash = Math.max(0, this.hitFlash - dt);
+
+    const dx = player.footX - this.cx;
+    const dy = (player.y + 44) - this.cy;
+    const dist = Math.hypot(dx, dy);
+
+    if (this.type === "riot" || this.type === "panther" || this.type === "spider") {
+      this.punchTimer = Math.max(0, this.punchTimer - dt);
+      this.punchCooldown = Math.max(0, this.punchCooldown - dt);
+      this.jumpCooldown = Math.max(0, this.jumpCooldown - dt);
+
+      const aggroRange = this.type === "panther" ? 520 : 440;
+      const inAggro = dist < aggroRange && Math.abs(dy) < 180;
+      const meleeDist = this.type === "panther" ? 96 : this.type === "spider" ? 86 : 88;
+
+      // Friction on knockback
+      if (Math.abs(this.vx) > this.speed * 1.9) {
+        this.vx *= Math.pow(0.02, dt);
+      } else if (this.punchTimer > 0) {
+        this.vx *= Math.pow(0.06, dt);
+      } else if (inAggro) {
+        this.facing = Math.sign(dx) || this.facing;
+        // Close range melee strike (haymaker / brass-gauntlet lunge / spider bite)
+        if (Math.abs(dx) < meleeDist && Math.abs(dy) < 78 && this.punchCooldown <= 0) {
+          this.punchTimer = 0.28;
+          this.punchCooldown = this.type === "panther" ? 0.82 : 1.05;
+          this.vx = this.facing * (this.type === "panther" ? 260 : 195);
+          if (fx) {
+            fx.addPunchArc(
+              this.cx + this.facing * (this.type === "spider" ? 38 : 36),
+              this.y + (this.type === "spider" ? 30 : 46),
+              this.facing
+            );
+            if (this.type === "panther") {
+              fx.burstSparks(this.cx + this.facing * 40, this.y + 44, 6, "#ffd166");
+            }
+          }
+          sound.playPunchSwing();
+        } else {
+          const chaseMult = this.type === "panther" ? 1.65 : this.type === "spider" ? 1.5 : 1.55;
+          this.vx = this.facing * (this.speed * chaseMult);
+
+          // Acrobatic leaps for Panther, pounce leaps for Rat & Spider
+          if (this.onGround && this.jumpCooldown <= 0 && Math.abs(dx) > 125 && Math.abs(dx) < 330) {
+            this.vy = this.type === "panther" ? -680 : this.type === "spider" ? -610 : -560;
+            this.onGround = false;
+            this.jumpCooldown = (this.type === "panther" ? 1.55 : 2.15) + Math.random() * 1.0;
+          }
+
+          // Spider also fires occasional red optic plasma bolts from mid-range!
+          if (this.type === "spider" && dist > 180 && dist < 480) {
+            this.fireTimer -= dt;
+            if (this.fireTimer <= 0) {
+              this.fireTimer = 2.4;
+              this.punchTimer = 0.22;
+              projectiles.push({
+                x: this.cx + this.facing * 32,
+                y: this.y + 28,
+                vx: this.facing * 390,
+                vy: 0,
+                r: 8,
+                friendly: false,
+                life: 2.3,
+                color: "#ff3b30"
+              });
+              sound.playLaser();
+            }
+          }
+        }
+      } else {
+        if (this.x <= this.patrolMin) this.facing = 1;
+        if (this.x + this.w >= this.patrolMax) this.facing = -1;
+        this.vx = this.facing * this.speed;
+      }
+
+      // Gravity & ground landing
+      if (!this.onGround) {
+        this.vy += 1750 * dt;
+      }
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+
+      if (this.y + this.h >= this.groundY) {
+        this.y = this.groundY - this.h;
+        this.vy = 0;
+        this.onGround = true;
+      }
+
+      this.x = Math.max(this.patrolMin - 28, Math.min(this.patrolMax - this.w + 28, this.x));
+
+      if (this.onGround && Math.abs(this.vx) > 35 && this.punchTimer <= 0) {
+        const animRate = this.type === "spider" ? 11.0 : this.type === "panther" ? 10.5 : 8.5;
+        this.runAnimTime += dt * animRate * Math.min(1.4, Math.abs(this.vx) / 170);
+      }
+    } else if (this.type === "drone") {
+      if (Math.abs(this.vx) > this.speed + 20) {
+        this.vx *= Math.pow(0.03, dt);
+      } else {
+        if (this.x <= this.patrolMin) this.facing = 1;
+        if (this.x + this.w >= this.patrolMax) this.facing = -1;
+        this.vx = this.facing * this.speed;
+      }
+      this.x += this.vx * dt;
+      this.y = this.baseY + Math.sin(this.animTime * 3.1) * 16;
+
+      if (dist < 560) {
+        this.facing = Math.sign(dx) || this.facing;
+        this.fireTimer -= dt;
+        if (this.fireTimer <= 0) {
+          this.fireTimer = 2.15;
+          const speed = 370;
+          projectiles.push({
+            x: this.cx + this.facing * 20,
+            y: this.cy + 6,
+            vx: (dx / dist) * speed,
+            vy: (dy / dist) * speed,
+            r: 8,
+            friendly: false,
+            life: 2.8,
+            color: "#ff4f4f"
+          });
+          sound.playLaser();
+        }
+      }
+    } else if (this.type === "turret") {
+      if (dist < 620) {
+        this.facing = Math.sign(dx) || -1;
+        this.fireTimer -= dt;
+        if (this.fireTimer <= 0) {
+          this.fireTimer = 1.95;
+          projectiles.push({
+            x: this.cx + this.facing * 26,
+            y: this.y + 14,
+            vx: this.facing * 430,
+            vy: 0,
+            r: 8,
+            friendly: false,
+            life: 2.6,
+            color: "#ff7b29"
+          });
+          sound.playLaser();
+        }
+      }
+    }
+  }
+}
+
+// === CAT COMMANDER BOSS ===
+export class IronVultureBoss {
+  constructor() {
+    this.id = nextEntityId++;
+    this.w = 112;
+    this.h = 148;
+    this.x = ARENA_RIGHT - 220;
+    this.y = GROUND_Y - this.h;
+    this.maxHp = 18;
+    this.hp = 18;
+    this.facing = -1;
+    this.active = false;
+    this.dead = false;
+    this.hitFlash = 0;
+    this.animTime = 0;
+    this.runAnimTime = 0;
+    this.punchTimer = 0;
+
+    this.state = "idle"; // 'idle' | 'charge' | 'slamJump' | 'volley' | 'stunned'
+    this.stateTimer = 1.2;
+    this.vx = 0;
+    this.vy = 0;
+    this.volleyShots = 0;
+  }
+
+  getSpriteFrame() {
+    if (this.punchTimer > 0) return "punch";
+    if (this.y + this.h < GROUND_Y - 6) {
+      return this.vy < -120 ? "jumpRise" : "jumpTuck";
+    }
+    if (this.state === "charge" && Math.abs(this.vx) > 60) {
+      return RUN_CYCLE[Math.floor(this.runAnimTime) % RUN_CYCLE.length];
+    }
+    return "idle";
+  }
+
+  get cx() {
+    return this.x + this.w * 0.5;
+  }
+
+  get cy() {
+    return this.y + this.h * 0.5;
+  }
+
+  damage(amount, fx) {
+    if (!this.active || this.dead) return false;
+    this.hp = Math.max(0, this.hp - amount);
+    this.hitFlash = 0.14;
+    sound.playHit(true);
+    fx.burstSparks(this.cx, this.cy - 10, 18, "#ffd166");
+    fx.shake(7, 0.14);
+
+    if (this.hp <= 0) {
+      this.dead = true;
+      sound.playExplosion(true);
+      fx.burstDebris(this.cx, this.cy, 44);
+      fx.addShockwave(this.cx, this.cy, 175, "#ffae36");
+      fx.shake(20, 0.6);
+      return true;
+    }
+    return false;
+  }
+
+  update(dt, player, projectiles, shockwaves, fx) {
+    if (!this.active || this.dead) return;
+    this.animTime += dt;
+    this.hitFlash = Math.max(0, this.hitFlash - dt);
+    this.punchTimer = Math.max(0, this.punchTimer - dt);
+    this.stateTimer -= dt;
+    if (Math.abs(this.vx) > 60) {
+      this.runAnimTime += dt * 9.5;
+    }
+
+    const enraged = this.hp <= this.maxHp * 0.5;
+    const dx = player.footX - this.cx;
+
+    if (this.state === "idle") {
+      this.facing = Math.sign(dx) || -1;
+      this.vx *= 0.85;
+      if (this.stateTimer <= 0) {
+        const roll = Math.random();
+        if (roll < 0.38) {
+          this.state = "charge";
+          this.stateTimer = enraged ? 1.05 : 1.25;
+          this.facing = Math.sign(dx) || -1;
+          fx.addShockwave(this.cx, this.cy, 70, "#ff4d4d");
+        } else if (roll < 0.72) {
+          this.state = "volley";
+          this.stateTimer = 1.6;
+          this.volleyShots = enraged ? 4 : 3;
+        } else {
+          this.state = "slamJump";
+          this.vy = -780;
+          this.vx = Math.max(-360, Math.min(360, dx * 0.95));
+          this.stateTimer = 2.0;
+          sound.playJump(false);
+        }
+      }
+    } else if (this.state === "charge") {
+      // Brief telegraph first 0.32s, then rocket charge!
+      if (this.stateTimer < (enraged ? 0.75 : 0.9)) {
+        this.vx = this.facing * (enraged ? 590 : 470);
+        if (Math.random() < 0.45) {
+          fx.burstDust(this.cx - this.facing * 50, GROUND_Y, 2, "#ff9f2e");
+        }
+      } else {
+        this.vx = -this.facing * 40;
+      }
+
+      if (this.x <= ARENA_LEFT + 26 || this.x + this.w >= ARENA_RIGHT - 26) {
+        this.vx = 0;
+        fx.shake(10, 0.22);
+        this.state = "stunned";
+        this.stateTimer = 0.85;
+      } else if (this.stateTimer <= 0) {
+        this.state = "idle";
+        this.stateTimer = enraged ? 0.65 : 0.95;
+      }
+    } else if (this.state === "volley") {
+      this.facing = Math.sign(dx) || -1;
+      this.vx *= 0.85;
+      const fireInterval = enraged ? 0.34 : 0.44;
+      const elapsed = 1.6 - this.stateTimer;
+      const expectedFired = Math.floor(elapsed / fireInterval);
+      const total = enraged ? 4 : 3;
+      const alreadyFired = total - this.volleyShots;
+
+      if (this.volleyShots > 0 && expectedFired > alreadyFired) {
+        this.volleyShots--;
+        this.punchTimer = 0.24;
+        const angle = Math.atan2((player.y + 42) - (this.y + 56), player.footX - this.cx);
+        const spd = enraged ? 440 : 375;
+        projectiles.push({
+          x: this.cx + this.facing * 56,
+          y: this.y + 56,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          r: 12,
+          friendly: false,
+          life: 3.0,
+          color: "#ff5238"
+        });
+        fx.addPunchArc(this.cx + this.facing * 54, this.y + 56, this.facing);
+        sound.playPunchSwing();
+        sound.playLaser();
+      }
+
+      if (this.stateTimer <= 0) {
+        this.state = "idle";
+        this.stateTimer = enraged ? 0.7 : 1.0;
+      }
+    } else if (this.state === "slamJump") {
+      this.vy += 1750 * dt;
+      if (this.y + this.h >= GROUND_Y && this.vy > 0) {
+        this.y = GROUND_Y - this.h;
+        this.vy = 0;
+        this.vx = 0;
+        sound.playExplosion(false);
+        fx.shake(15, 0.35);
+        fx.burstDust(this.cx, GROUND_Y, 18, "#ff9f2e");
+        // Spawn twin ground shockwave bolts!
+        shockwaves.push(
+          { x: this.cx - 30, y: GROUND_Y - 26, vx: -430, w: 38, h: 26, life: 2.2 },
+          { x: this.cx + 30, y: GROUND_Y - 26, vx: 430, w: 38, h: 26, life: 2.2 }
+        );
+        this.state = "stunned";
+        this.stateTimer = 0.9;
+      }
+    } else if (this.state === "stunned") {
+      this.vx *= 0.8;
+      if (this.stateTimer <= 0) {
+        this.state = "idle";
+        this.stateTimer = enraged ? 0.55 : 0.85;
+      }
+    }
+
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    if (this.y + this.h > GROUND_Y) {
+      this.y = GROUND_Y - this.h;
+      this.vy = 0;
+    }
+    this.x = Math.max(ARENA_LEFT + 22, Math.min(ARENA_RIGHT - this.w - 22, this.x));
+  }
+}

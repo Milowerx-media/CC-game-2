@@ -1,0 +1,899 @@
+import { AssetStore } from "./sprites.js";
+import { sound } from "./audio.js";
+import {
+  ARENA_LEFT,
+  BOSS_TRIGGER_X,
+  GROUND_Y,
+  WORLD_WIDTH,
+  ZONES,
+  createLevelData
+} from "./level.js";
+import { Enemy, IronVultureBoss, Player, aabbOverlap } from "./entities.js";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js";
+
+const canvas = document.getElementById("game-canvas");
+const ctx = canvas.getContext("2d");
+
+// UI elements
+const ui = {
+  hud: document.getElementById("hud"),
+  hpPips: document.getElementById("hp-pips"),
+  dashFill: document.getElementById("dash-fill"),
+  zoneName: document.getElementById("zone-name"),
+  progressFill: document.getElementById("progress-fill"),
+  scoreValue: document.getElementById("score-value"),
+  comboBadge: document.getElementById("combo-badge"),
+  comboValue: document.getElementById("combo-value"),
+  bossHud: document.getElementById("boss-hud"),
+  bossBarFill: document.getElementById("boss-bar-fill"),
+  banner: document.getElementById("banner"),
+  bannerSub: document.getElementById("banner-sub"),
+  bannerMain: document.getElementById("banner-main"),
+  controlsStrip: document.getElementById("controls-strip"),
+  gamepadStatus: document.getElementById("gamepad-status"),
+  gamepadStatusText: document.getElementById("gamepad-status-text"),
+
+  titleOverlay: document.getElementById("title-overlay"),
+  pauseOverlay: document.getElementById("pause-overlay"),
+  gameoverOverlay: document.getElementById("gameover-overlay"),
+  victoryOverlay: document.getElementById("victory-overlay"),
+
+  btnStart: document.getElementById("btn-start"),
+  btnResume: document.getElementById("btn-resume"),
+  btnRestartPause: document.getElementById("btn-restart-pause"),
+  btnCheckpoint: document.getElementById("btn-checkpoint"),
+  btnRestartGo: document.getElementById("btn-restart-go"),
+  btnPlayAgain: document.getElementById("btn-play-again"),
+  btnMute: document.getElementById("btn-mute"),
+  btnPause: document.getElementById("btn-pause"),
+
+  goScore: document.getElementById("go-score"),
+  goKills: document.getElementById("go-kills"),
+  goCombo: document.getElementById("go-combo"),
+  vicScore: document.getElementById("vic-score"),
+  vicKills: document.getElementById("vic-kills"),
+  vicCombo: document.getElementById("vic-combo"),
+  vicTime: document.getElementById("vic-time"),
+  vicRank: document.getElementById("victory-rank")
+};
+
+const assets = new AssetStore();
+const fx = new FXManager();
+
+const input = {
+  left: false,
+  right: false,
+  shoot: false,
+  gpLeft: false,
+  gpRight: false,
+  gpShoot: false
+};
+
+// === XBOX / STANDARD GAMEPAD SUPPORT ===
+const gamepadState = {
+  connected: false,
+  name: "",
+  prevA: false,
+  prevX: false,
+  prevB: false,
+  prevStart: false,
+  prevShoot: false
+};
+
+function updateGamepadUI(connected, name = "") {
+  if (gamepadState.connected === connected && gamepadState.name === name) return;
+  gamepadState.connected = connected;
+  gamepadState.name = name;
+  if (ui.gamepadStatus) {
+    ui.gamepadStatus.classList.toggle("connected", connected);
+    ui.gamepadStatusText.textContent = connected
+      ? `XBOX CONTROLLER CONNECTED (${name.slice(0, 28).toUpperCase()})`
+      : "XBOX CONTROLLER SUPPORTED — PRESS ANY BUTTON TO CONNECT";
+  }
+  if (ui.controlsStrip) {
+    ui.controlsStrip.innerHTML = connected
+      ? "<span><b>L-STICK</b> Move</span><span><b>A</b> Jump ×2</span><span><b>RT / RB</b> Shoot</span><span><b>X</b> Punch</span><span><b>B / LB</b> Dash</span><span><b>MENU</b> Pause</span>"
+      : "<span><b>A/D</b> Move</span><span><b>SPACE</b> Jump ×2</span><span><b>⌘ CMD</b> Shoot</span><span><b>J / CLICK</b> Punch</span><span><b>SHIFT</b> Dash</span><span><b>P</b> Pause</span>";
+  }
+}
+
+function rumbleGamepad(strong = 0.3, weak = 0.2, duration = 90) {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  for (const gp of pads) {
+    if (gp && gp.vibrationActuator && gp.vibrationActuator.playEffect) {
+      gp.vibrationActuator
+        .playEffect("dual-rumble", {
+          startDelay: 0,
+          duration,
+          weakMagnitude: weak,
+          strongMagnitude: strong
+        })
+        .catch(() => {});
+      break;
+    }
+  }
+}
+
+window.addEventListener("gamepadconnected", (e) => {
+  updateGamepadUI(true, e.gamepad.id || "Xbox Controller");
+});
+
+window.addEventListener("gamepaddisconnected", () => {
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+  if (pads.length === 0) {
+    updateGamepadUI(false);
+    input.gpLeft = false;
+    input.gpRight = false;
+    input.gpShoot = false;
+  }
+});
+
+function pollGamepad() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  let gp = null;
+  for (const p of pads) {
+    if (p && p.connected) {
+      gp = p;
+      break;
+    }
+  }
+  if (!gp) {
+    input.gpLeft = false;
+    input.gpRight = false;
+    input.gpShoot = false;
+    return;
+  }
+
+  if (!gamepadState.connected) {
+    updateGamepadUI(true, gp.id || "Xbox Controller");
+  }
+
+  const btn = (i) => Boolean(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.35));
+  const axisX = gp.axes[0] ?? 0;
+
+  // Left stick + D-pad horizontal movement
+  input.gpLeft = axisX < -0.24 || btn(14);
+  input.gpRight = axisX > 0.24 || btn(15);
+
+  const curA = btn(0); // Xbox A: Jump / Confirm
+  const curB = btn(1) || btn(4) || btn(6); // Xbox B / LB / LT: Dash
+  const curX = btn(2); // Xbox X: Talon Punch
+  const curShoot = btn(7) || btn(5) || btn(3); // Xbox RT / RB / Y: Shoot Blaster
+  const curStart = btn(9); // Xbox Menu / Start: Pause / Start
+
+  input.gpShoot = curShoot;
+
+  if (state.mode === "title") {
+    if ((curA && !gamepadState.prevA) || (curStart && !gamepadState.prevStart)) {
+      startGame(false);
+    }
+  } else if (state.mode === "gameover") {
+    if ((curA && !gamepadState.prevA) || (curStart && !gamepadState.prevStart)) {
+      startGame(true);
+    }
+  } else if (state.mode === "victory") {
+    if ((curA && !gamepadState.prevA) || (curStart && !gamepadState.prevStart)) {
+      startGame(false);
+    }
+  } else if (state.mode === "paused") {
+    if ((curStart && !gamepadState.prevStart) || (curA && !gamepadState.prevA)) {
+      setMode("playing");
+    }
+  } else if (state.mode === "playing") {
+    if (curStart && !gamepadState.prevStart) {
+      setMode("paused");
+    } else {
+      if (curA && !gamepadState.prevA) {
+        sound.unlock();
+        state.player.queueJump();
+      }
+      if (!curA && gamepadState.prevA) {
+        state.player.releaseJump();
+      }
+      if (curX && !gamepadState.prevX) {
+        sound.unlock();
+        if (state.player.tryPunch(fx)) rumbleGamepad(0.18, 0.25, 65);
+      }
+      if (curB && !gamepadState.prevB) {
+        sound.unlock();
+        if (state.player.tryDash(fx)) rumbleGamepad(0.15, 0.35, 80);
+      }
+      if (curShoot && !gamepadState.prevShoot) {
+        sound.unlock();
+        if (state.player.tryShoot(state.projectiles, fx)) rumbleGamepad(0.12, 0.22, 50);
+      }
+    }
+  }
+
+  gamepadState.prevA = curA;
+  gamepadState.prevB = curB;
+  gamepadState.prevX = curX;
+  gamepadState.prevStart = curStart;
+  gamepadState.prevShoot = curShoot;
+}
+
+const state = {
+  mode: "title", // 'title' | 'playing' | 'paused' | 'gameover' | 'victory'
+  time: 0,
+  runTime: 0,
+  hitstop: 0,
+  cameraX: 0,
+  score: 0,
+  kills: 0,
+  combo: 0,
+  maxCombo: 1,
+  comboTimer: 0,
+  currentZoneIdx: 0,
+  bannerTimer: 0,
+
+  checkpointX: 120,
+  checkpointY: GROUND_Y,
+  arenaLocked: false,
+
+  level: null,
+  player: new Player(120, GROUND_Y),
+  enemies: [],
+  boss: null,
+  projectiles: [],
+  shockwaves: []
+};
+
+function buildFreshRun(fromCheckpoint = false) {
+  const prevCheckpointX = fromCheckpoint ? state.checkpointX : 120;
+  const prevCheckpointY = fromCheckpoint ? state.checkpointY : GROUND_Y;
+  const prevScore = fromCheckpoint ? Math.floor(state.score * 0.8) : 0;
+
+  state.level = createLevelData();
+  state.enemies = state.level.enemySpawns.map((s) => new Enemy(s));
+  state.boss = new IronVultureBoss();
+  state.projectiles = [];
+  state.shockwaves = [];
+  state.arenaLocked = false;
+  sound.setBossMode(false);
+
+  if (fromCheckpoint) {
+    // Mark earlier checkpoints activated & skip already-passed enemies
+    for (const cp of state.level.checkpoints) {
+      if (cp.x <= prevCheckpointX + 20) cp.activated = true;
+    }
+    state.enemies = state.enemies.filter((e) => e.x >= prevCheckpointX - 180);
+  } else {
+    state.kills = 0;
+    state.maxCombo = 1;
+    state.runTime = 0;
+  }
+
+  state.checkpointX = prevCheckpointX;
+  state.checkpointY = prevCheckpointY;
+  state.score = prevScore;
+  state.combo = 0;
+  state.comboTimer = 0;
+  state.currentZoneIdx = 0;
+
+  state.player.reset(prevCheckpointX, prevCheckpointY);
+  state.cameraX = Math.max(0, prevCheckpointX - 300);
+
+  ui.bossHud.classList.add("hidden");
+  syncHpHud();
+  syncScoreHud();
+}
+
+function showBanner(sub, main, duration = 2.4) {
+  ui.bannerSub.textContent = sub;
+  ui.bannerMain.textContent = main;
+  ui.banner.classList.remove("hidden");
+  state.bannerTimer = duration;
+}
+
+function addScore(base, x, y, label = null) {
+  const mult = Math.max(1, state.combo);
+  const gained = base * mult;
+  state.score += gained;
+  fx.addPopup(x, y, label || `+${gained}`, mult >= 3 ? "#ffae36" : "#ffd166", mult >= 3 ? 21 : 17);
+  syncScoreHud();
+}
+
+function bumpCombo() {
+  state.combo++;
+  state.comboTimer = 3.2;
+  if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+  syncScoreHud();
+}
+
+function syncHpHud() {
+  ui.hpPips.innerHTML = "";
+  for (let i = 0; i < state.player.maxHp; i++) {
+    const pip = document.createElement("div");
+    pip.className = "hp-pip";
+    if (i < state.player.hp) {
+      pip.classList.add(state.player.hp <= 2 ? "low" : "filled");
+    }
+    ui.hpPips.appendChild(pip);
+  }
+}
+
+function syncScoreHud() {
+  ui.scoreValue.textContent = String(state.score).padStart(5, "0");
+  if (state.combo >= 2) {
+    ui.comboBadge.classList.remove("hidden");
+    ui.comboValue.textContent = `x${state.combo}`;
+  } else {
+    ui.comboBadge.classList.add("hidden");
+  }
+}
+
+function setMode(newMode) {
+  state.mode = newMode;
+  ui.titleOverlay.classList.toggle("hidden", newMode !== "title");
+  ui.pauseOverlay.classList.toggle("hidden", newMode !== "paused");
+  ui.gameoverOverlay.classList.toggle("hidden", newMode !== "gameover");
+  ui.victoryOverlay.classList.toggle("hidden", newMode !== "victory");
+
+  const showHud = newMode === "playing" || newMode === "paused";
+  ui.hud.classList.toggle("hidden", !showHud);
+  ui.controlsStrip.classList.toggle("hidden", newMode !== "playing");
+
+  if (newMode === "gameover") {
+    ui.goScore.textContent = state.score;
+    ui.goKills.textContent = state.kills;
+    ui.goCombo.textContent = `x${state.maxCombo}`;
+  } else if (newMode === "victory") {
+    ui.vicScore.textContent = state.score;
+    ui.vicKills.textContent = state.kills;
+    ui.vicCombo.textContent = `x${state.maxCombo}`;
+    const mins = Math.floor(state.runTime / 60);
+    const secs = String(Math.floor(state.runTime % 60)).padStart(2, "0");
+    ui.vicTime.textContent = `${mins}:${secs}`;
+    const rank =
+      state.score >= 8500 ? "S" : state.score >= 5500 ? "A" : state.score >= 3200 ? "B" : "C";
+    ui.vicRank.textContent = rank;
+  }
+}
+
+function startGame(fromCheckpoint = false) {
+  sound.unlock();
+  buildFreshRun(fromCheckpoint);
+  setMode("playing");
+  showBanner("MISSION START", fromCheckpoint ? "REDEPLOYED AT BEACON" : "SHATTERED BOULEVARD", 2.2);
+}
+
+// === INPUT HANDLING ===
+window.addEventListener("blur", () => {
+  input.left = false;
+  input.right = false;
+  input.shoot = false;
+});
+
+window.addEventListener("keydown", (e) => {
+  const isCommandKey = e.code === "MetaLeft" || e.code === "MetaRight" || e.key === "Meta";
+  if (
+    ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code) ||
+    isCommandKey
+  ) {
+    e.preventDefault();
+  }
+
+  if (e.code === "KeyM" && !e.metaKey) {
+    const muted = sound.toggleMute();
+    ui.btnMute.textContent = muted ? "🔇" : "🔊";
+    return;
+  }
+
+  if (state.mode === "title") {
+    if (e.code === "Enter" || e.code === "Space") {
+      startGame(false);
+    }
+    return;
+  }
+
+  if (e.code === "KeyP" || e.code === "Escape") {
+    if (state.mode === "playing") setMode("paused");
+    else if (state.mode === "paused") setMode("playing");
+    return;
+  }
+
+  if (state.mode === "gameover" && (e.code === "Enter" || e.code === "Space")) {
+    startGame(true);
+    return;
+  }
+
+  if (state.mode === "victory" && (e.code === "Enter" || e.code === "Space")) {
+    startGame(false);
+    return;
+  }
+
+  if (state.mode !== "playing") return;
+
+  if (e.code === "KeyA" || e.code === "ArrowLeft") input.left = true;
+  if (e.code === "KeyD" || e.code === "ArrowRight") input.right = true;
+
+  if (isCommandKey || e.code === "KeyF") {
+    input.shoot = true;
+    sound.unlock();
+    state.player.tryShoot(state.projectiles, fx);
+    return;
+  }
+
+  if (!e.repeat) {
+    if (e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp") {
+      state.player.queueJump();
+    }
+    if (e.code === "KeyJ" || e.code === "KeyZ" || e.code === "KeyX" || e.code === "Enter") {
+      state.player.tryPunch(fx);
+    }
+    if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK" || e.code === "KeyC") {
+      state.player.tryDash(fx);
+    }
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.code === "KeyA" || e.code === "ArrowLeft") input.left = false;
+  if (e.code === "KeyD" || e.code === "ArrowRight") input.right = false;
+  if (e.code === "MetaLeft" || e.code === "MetaRight" || e.key === "Meta" || e.code === "KeyF") {
+    input.shoot = false;
+  }
+  if (e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp") {
+    state.player.releaseJump();
+  }
+});
+
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+canvas.addEventListener("mousedown", (e) => {
+  if (state.mode !== "playing") return;
+  sound.unlock();
+  if (e.button === 0) {
+    state.player.tryPunch(fx);
+  } else if (e.button === 2) {
+    state.player.tryShoot(state.projectiles, fx);
+  }
+});
+
+ui.btnStart.addEventListener("click", () => startGame(false));
+ui.btnResume.addEventListener("click", () => setMode("playing"));
+ui.btnRestartPause.addEventListener("click", () => startGame(false));
+ui.btnCheckpoint.addEventListener("click", () => startGame(true));
+ui.btnRestartGo.addEventListener("click", () => startGame(false));
+ui.btnPlayAgain.addEventListener("click", () => startGame(false));
+ui.btnPause.addEventListener("click", () => {
+  if (state.mode === "playing") setMode("paused");
+  else if (state.mode === "paused") setMode("playing");
+});
+ui.btnMute.addEventListener("click", () => {
+  sound.unlock();
+  const muted = sound.toggleMute();
+  ui.btnMute.textContent = muted ? "🔇" : "🔊";
+});
+
+// === UPDATE LOOP ===
+function updatePlaying(dt) {
+  state.runTime += dt;
+
+  // Hitstop freeze frames for juicy melee impacts
+  if (state.hitstop > 0) {
+    state.hitstop -= dt;
+    fx.update(dt * 0.25);
+    return;
+  }
+
+  // Combo decay
+  if (state.comboTimer > 0) {
+    state.comboTimer -= dt;
+    if (state.comboTimer <= 0) {
+      state.combo = 0;
+      syncScoreHud();
+    }
+  }
+
+  // Banner auto-hide
+  if (state.bannerTimer > 0) {
+    state.bannerTimer -= dt;
+    if (state.bannerTimer <= 0) ui.banner.classList.add("hidden");
+  }
+
+  const p = state.player;
+  const moveInput = {
+    left: input.left || input.gpLeft,
+    right: input.right || input.gpRight
+  };
+
+  // Continuous rapid-fire while holding Command / F / Xbox RT / RB
+  if (input.shoot || input.gpShoot) {
+    if (p.tryShoot(state.projectiles, fx) && input.gpShoot) {
+      rumbleGamepad(0.1, 0.2, 45);
+    }
+  }
+
+  p.update(dt, moveInput, state.level.platforms, state.arenaLocked, fx);
+
+  // Fell into a chasm!
+  if (p.y > 760) {
+    if (p.hp > 1) {
+      p.hp -= 1;
+      syncHpHud();
+      sound.playPlayerHurt();
+      p.x = state.checkpointX;
+      p.y = state.checkpointY - p.h - 20;
+      p.vx = 0;
+      p.vy = 0;
+      p.invulnTimer = 1.4;
+      fx.shake(10, 0.25);
+      showBanner("CHASM RECOVERY", "RESPAWNED AT LAST BEACON", 1.8);
+    } else {
+      p.hp = 0;
+      syncHpHud();
+      sound.playExplosion(false);
+      setMode("gameover");
+      return;
+    }
+  }
+
+  // Zone transitions
+  for (let zi = ZONES.length - 1; zi >= 0; zi--) {
+    if (p.x >= ZONES[zi].startX) {
+      if (zi > state.currentZoneIdx) {
+        state.currentZoneIdx = zi;
+        showBanner(`ENTERING ZONE ${zi + 1}`, ZONES[zi].title, 2.4);
+      }
+      ui.zoneName.textContent = ZONES[zi].name;
+      break;
+    }
+  }
+
+  // Checkpoints
+  for (const cp of state.level.checkpoints) {
+    if (!cp.activated && Math.abs(p.footX - cp.x) < 48 && Math.abs(p.footY - cp.y) < 70) {
+      cp.activated = true;
+      state.checkpointX = cp.x;
+      state.checkpointY = cp.y;
+      if (p.hp < p.maxHp) {
+        p.hp = Math.min(p.maxHp, p.hp + 1);
+        syncHpHud();
+      }
+      sound.playCheckpoint();
+      fx.addShockwave(cp.x, cp.y - 80, 90, "#5ce06b");
+      showBanner("CHECKPOINT SAVED", cp.label, 2.2);
+    }
+  }
+
+  // Trigger Boss Arena
+  if (!state.arenaLocked && !state.boss.dead && p.x >= BOSS_TRIGGER_X) {
+    state.arenaLocked = true;
+    state.boss.active = true;
+    sound.setBossMode(true);
+    ui.bossHud.classList.remove("hidden");
+    showBanner("WARNING // SYNDICATE BOSS", "CAT COMMANDER", 2.6);
+    fx.shake(12, 0.45);
+  }
+
+  // Melee Punch Hitbox Interactions!
+  const punchBox = p.punchHitbox;
+  if (punchBox) {
+    // 1. Smash supply crates
+    for (const c of state.level.crates) {
+      if (c.broken) continue;
+      if (aabbOverlap(punchBox, c)) {
+        c.broken = true;
+        sound.playHit(false);
+        fx.burstDebris(c.x + c.w * 0.5, c.y + c.h * 0.5, 14, ["#9c6b3b", "#66401e", "#ffd166"]);
+        state.level.pickups.push({
+          x: c.x + c.w * 0.5,
+          y: c.y + 12,
+          kind: c.loot
+        });
+        addScore(50, c.x + 23, c.y - 10, "SMASH!");
+        state.hitstop = 0.032;
+      }
+    }
+
+    // 2. Deflect enemy projectiles right back at them!
+    for (const pr of state.projectiles) {
+      if (pr.friendly) continue;
+      const prBox = { x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 };
+      if (aabbOverlap(punchBox, prBox)) {
+        pr.friendly = true;
+        pr.vx = p.facing * 640;
+        pr.vy = -40;
+        pr.color = "#7ee068";
+        pr.life = 1.6;
+        sound.playHit(false);
+        fx.burstSparks(pr.x, pr.y, 10, "#a8ff78");
+        addScore(75, pr.x, pr.y - 14, "DEFLECT!");
+        state.hitstop = 0.035;
+      }
+    }
+
+    // 3. Punch enemies
+    for (const en of state.enemies) {
+      if (en.dead || p.punchHitIds.has(en.id)) continue;
+      if (aabbOverlap(punchBox, en)) {
+        p.punchHitIds.add(en.id);
+        const killed = en.damage(1, p.facing, fx);
+        state.hitstop = killed ? 0.055 : 0.04;
+        rumbleGamepad(killed ? 0.55 : 0.3, 0.45, killed ? 130 : 80);
+        if (killed) {
+          state.kills++;
+          bumpCombo();
+          addScore(en.scoreValue, en.cx, en.y - 12);
+        } else {
+          fx.addPopup(en.cx, en.y - 12, "CRACK!", "#ffe17d", 15);
+        }
+      }
+    }
+
+    // 4. Punch the Boss!
+    if (state.boss.active && !state.boss.dead && !p.punchHitIds.has(state.boss.id)) {
+      if (aabbOverlap(punchBox, state.boss)) {
+        p.punchHitIds.add(state.boss.id);
+        const killed = state.boss.damage(1, fx);
+        state.hitstop = killed ? 0.14 : 0.045;
+        bumpCombo();
+        addScore(killed ? 2500 : 120, state.boss.cx, state.boss.y - 16, killed ? "DESTROYED!" : "SMASH!");
+        if (killed) {
+          state.kills++;
+          state.arenaLocked = false;
+          sound.setBossMode(false);
+          ui.bossHud.classList.add("hidden");
+          sound.playVictory();
+          window.setTimeout(() => {
+            if (state.mode === "playing") setMode("victory");
+          }, 1350);
+        }
+      }
+    }
+  }
+
+  // Collect Pickups
+  for (const pk of state.level.pickups) {
+    if (pk.collected) continue;
+    const pkBox = { x: pk.x - 16, y: pk.y - 16, w: 32, h: 32 };
+    if (aabbOverlap(p.hitbox, pkBox)) {
+      pk.collected = true;
+      if (pk.kind === "medkit") {
+        p.hp = Math.min(p.maxHp, p.hp + 2);
+        syncHpHud();
+        sound.playPickup(true);
+        fx.addPopup(pk.x, pk.y - 16, "+2 ARMOR", "#67e878", 18);
+        fx.burstSparks(pk.x, pk.y, 10, "#67e878");
+      } else {
+        sound.playPickup(false);
+        addScore(100, pk.x, pk.y - 12);
+        fx.burstSparks(pk.x, pk.y, 8, "#ffd166");
+      }
+    }
+  }
+
+  // Fire Vent Hazards
+  for (const hz of state.level.hazards) {
+    const st = isHazardActive(hz, state.time);
+    if (st.active) {
+      const hzBox = { x: hz.x + 6, y: hz.y - 96, w: hz.w - 12, h: 92 };
+      if (aabbOverlap(p.hitbox, hzBox)) {
+        if (p.takeDamage(1, p.footX < hz.x + hz.w * 0.5 ? -1 : 1, fx)) {
+          state.combo = 0;
+          syncHpHud();
+          syncScoreHud();
+        }
+      }
+    }
+  }
+
+  // Update Enemies, Enemy Punches & Contact Damage
+  for (const en of state.enemies) {
+    if (en.dead) continue;
+    if (Math.abs(en.x - p.x) > 1350) continue;
+    en.update(dt, p, state.projectiles, fx);
+
+    const enemyPunch = en.punchHitbox;
+    if (enemyPunch && aabbOverlap(p.hitbox, enemyPunch)) {
+      if (p.takeDamage(1, en.facing, fx)) {
+        state.combo = 0;
+        syncHpHud();
+        syncScoreHud();
+      }
+    }
+
+    if (aabbOverlap(p.hitbox, en)) {
+      const dir = p.footX < en.cx ? -1 : 1;
+      if (p.takeDamage(1, dir, fx)) {
+        state.combo = 0;
+        syncHpHud();
+        syncScoreHud();
+      }
+    }
+  }
+
+  // Update Boss
+  if (state.boss.active && !state.boss.dead) {
+    state.boss.update(dt, p, state.projectiles, state.shockwaves, fx);
+    ui.bossBarFill.style.width = `${(state.boss.hp / state.boss.maxHp) * 100}%`;
+
+    if (aabbOverlap(p.hitbox, state.boss)) {
+      const dir = p.footX < state.boss.cx ? -1 : 1;
+      if (p.takeDamage(1, dir, fx)) {
+        state.combo = 0;
+        syncHpHud();
+        syncScoreHud();
+      }
+    }
+  }
+
+  // Update Boss Shockwaves
+  for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+    const sw = state.shockwaves[i];
+    sw.x += sw.vx * dt;
+    sw.life -= dt;
+    if (sw.life <= 0) {
+      state.shockwaves.splice(i, 1);
+      continue;
+    }
+    if (aabbOverlap(p.hitbox, sw)) {
+      if (p.takeDamage(1, Math.sign(sw.vx) || 1, fx)) {
+        state.combo = 0;
+        syncHpHud();
+        syncScoreHud();
+      }
+    }
+  }
+
+  // Update Projectiles
+  for (let i = state.projectiles.length - 1; i >= 0; i--) {
+    const pr = state.projectiles[i];
+    pr.x += pr.vx * dt;
+    pr.y += pr.vy * dt;
+    pr.life -= dt;
+
+    if (pr.life <= 0) {
+      state.projectiles.splice(i, 1);
+      continue;
+    }
+
+    const prBox = { x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 };
+    if (!pr.friendly) {
+      if (aabbOverlap(p.hitbox, prBox)) {
+        state.projectiles.splice(i, 1);
+        if (p.takeDamage(1, Math.sign(pr.vx) || -1, fx)) {
+          state.combo = 0;
+          syncHpHud();
+          syncScoreHud();
+        }
+      }
+    } else {
+      // Friendly blaster bullet or deflected bolt hits crates, enemies, or boss!
+      let hit = false;
+      const dmg = pr.damage ?? 2;
+
+      for (const c of state.level.crates) {
+        if (c.broken) continue;
+        if (aabbOverlap(c, prBox)) {
+          c.broken = true;
+          sound.playHit(false);
+          fx.burstDebris(c.x + c.w * 0.5, c.y + c.h * 0.5, 12, ["#9c6b3b", "#66401e", "#ffd166"]);
+          state.level.pickups.push({
+            x: c.x + c.w * 0.5,
+            y: c.y + 12,
+            kind: c.loot
+          });
+          addScore(50, c.x + 23, c.y - 10, "BLAST!");
+          hit = true;
+          break;
+        }
+      }
+
+      if (!hit) {
+        for (const en of state.enemies) {
+          if (en.dead) continue;
+          if (aabbOverlap(en, prBox)) {
+            const killed = en.damage(dmg, Math.sign(pr.vx), fx);
+            if (killed) {
+              state.kills++;
+              bumpCombo();
+              addScore(en.scoreValue, en.cx, en.y - 12);
+              rumbleGamepad(0.45, 0.35, 110);
+            } else {
+              fx.addPopup(en.cx, en.y - 12, "HIT!", "#7df9ff", 14);
+            }
+            hit = true;
+            break;
+          }
+        }
+      }
+      if (!hit && state.boss.active && !state.boss.dead && aabbOverlap(state.boss, prBox)) {
+        const killed = state.boss.damage(dmg, fx);
+        bumpCombo();
+        addScore(
+          killed ? 2500 : pr.isBullet ? 90 : 250,
+          state.boss.cx,
+          state.boss.y - 14,
+          killed ? "DESTROYED!" : pr.isBullet ? "HIT!" : "CRITICAL!"
+        );
+        if (killed) {
+          state.kills++;
+          state.arenaLocked = false;
+          sound.setBossMode(false);
+          ui.bossHud.classList.add("hidden");
+          sound.playVictory();
+          rumbleGamepad(0.85, 0.85, 420);
+          window.setTimeout(() => {
+            if (state.mode === "playing") setMode("victory");
+          }, 1350);
+        }
+        hit = true;
+      }
+      if (hit) state.projectiles.splice(i, 1);
+    }
+  }
+
+  // Check player defeat
+  if (p.hp <= 0) {
+    sound.playExplosion(false);
+    setMode("gameover");
+    return;
+  }
+
+  // Smooth Camera with Look-Ahead or Arena Lock
+  let targetCamX;
+  if (state.arenaLocked) {
+    targetCamX = ARENA_LEFT;
+  } else {
+    targetCamX = p.x - 420 + p.facing * 95;
+  }
+  targetCamX = Math.max(0, Math.min(WORLD_WIDTH - 1280, targetCamX));
+  state.cameraX += (targetCamX - state.cameraX) * Math.min(1, dt * 7.5);
+
+  // HUD meters
+  const dashPct = Math.max(0, Math.min(1, 1 - p.dashCooldown / p.dashMaxCooldown));
+  ui.dashFill.style.width = `${dashPct * 100}%`;
+  const progPct = Math.max(0, Math.min(100, (p.x / (BOSS_TRIGGER_X + 450)) * 100));
+  ui.progressFill.style.width = `${progPct}%`;
+
+  fx.update(dt);
+}
+
+// === MAIN ANIMATION LOOP ===
+let lastTs = performance.now();
+
+function frameLoop(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  state.time += dt;
+
+  pollGamepad();
+
+  if (state.mode === "playing") {
+    updatePlaying(dt);
+  } else if (state.mode === "title") {
+    // Live atmospheric title preview with hero idling on the ruined boulevard
+    state.player.idleTime += dt;
+    state.cameraX = 40 + Math.sin(state.time * 0.25) * 40;
+    fx.update(dt);
+  } else {
+    fx.update(dt * 0.35);
+  }
+
+  if (state.level) {
+    renderGame(ctx, {
+      assets,
+      cameraX: state.cameraX,
+      time: state.time,
+      level: state.level,
+      player: state.player,
+      enemies: state.enemies,
+      boss: state.boss,
+      projectiles: state.projectiles,
+      shockwaves: state.shockwaves,
+      fx,
+      arenaLocked: state.arenaLocked
+    });
+  }
+
+  requestAnimationFrame(frameLoop);
+}
+
+// Boot
+assets.load().then(() => {
+  buildFreshRun(false);
+  setMode("title");
+  requestAnimationFrame(frameLoop);
+});

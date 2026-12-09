@@ -1,0 +1,172 @@
+// Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
+
+export const HERO_FRAMES = {
+  run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
+  run1: { x: 299, y: 7, w: 217, h: 313, anchorX: 104, anchorY: 308 },
+  run2: { x: 556, y: 14, w: 205, h: 302, anchorX: 100, anchorY: 299 },
+  run3: { x: 791, y: 13, w: 225, h: 312, anchorX: 117, anchorY: 309 },
+
+  jumpRise: { x: 41, y: 353, w: 202, h: 274, anchorX: 97, anchorY: 266 },
+  jumpTuck: { x: 304, y: 341, w: 198, h: 264, anchorX: 97, anchorY: 256 },
+  idle: { x: 546, y: 363, w: 210, h: 298, anchorX: 104, anchorY: 294 },
+  punch: { x: 776, y: 372, w: 244, h: 289, anchorX: 106, anchorY: 286 }
+};
+
+export const RAT_FRAMES = {
+  run0: { x: 31, y: 69, w: 275, h: 320, anchorX: 149, anchorY: 316 },
+  run1: { x: 356, y: 63, w: 267, h: 319, anchorX: 143, anchorY: 315 },
+  run2: { x: 640, y: 73, w: 283, h: 310, anchorX: 162, anchorY: 306 },
+  run3: { x: 960, y: 74, w: 275, h: 319, anchorX: 149, anchorY: 315 },
+
+  jumpRise: { x: 22, y: 461, w: 269, h: 294, anchorX: 147, anchorY: 290 },
+  jumpTuck: { x: 357, y: 460, w: 250, h: 270, anchorX: 138, anchorY: 266 },
+  idle: { x: 639, y: 513, w: 276, h: 289, anchorX: 154, anchorY: 285 },
+  punch: { x: 951, y: 511, w: 288, h: 291, anchorX: 135, anchorY: 287 }
+};
+
+export const CAT_FRAMES = {
+  run0: { x: 22, y: 81, w: 281, h: 293, anchorX: 136, anchorY: 289 },
+  run1: { x: 338, y: 81, w: 273, h: 289, anchorX: 131, anchorY: 285 },
+  run2: { x: 647, y: 83, w: 272, h: 291, anchorX: 134, anchorY: 287 },
+  run3: { x: 956, y: 91, w: 272, h: 282, anchorX: 135, anchorY: 278 },
+
+  jumpRise: { x: 16, y: 465, w: 291, h: 297, anchorX: 143, anchorY: 293 },
+  jumpTuck: { x: 334, y: 478, w: 271, h: 270, anchorX: 134, anchorY: 266 },
+  idle: { x: 660, y: 497, w: 241, h: 280, anchorX: 110, anchorY: 276 },
+  punch: { x: 946, y: 497, w: 292, h: 280, anchorX: 120, anchorY: 276 }
+};
+
+export const PANTHER_FRAMES = {
+  run0: { x: 25, y: 69, w: 272, h: 326, anchorX: 154, anchorY: 322 },
+  run1: { x: 344, y: 56, w: 266, h: 330, anchorX: 146, anchorY: 326 },
+  run2: { x: 658, y: 66, w: 263, h: 329, anchorX: 147, anchorY: 325 },
+  run3: { x: 951, y: 79, w: 282, h: 316, anchorX: 159, anchorY: 312 },
+
+  jumpRise: { x: 21, y: 454, w: 269, h: 331, anchorX: 146, anchorY: 327 },
+  jumpTuck: { x: 340, y: 454, w: 260, h: 274, anchorX: 153, anchorY: 270 },
+  idle: { x: 654, y: 500, w: 244, h: 308, anchorX: 138, anchorY: 304 },
+  punch: { x: 949, y: 503, w: 289, h: 304, anchorX: 137, anchorY: 300 }
+};
+
+export const SPIDER_FRAMES = {
+  run0: { x: 11, y: 152, w: 286, h: 230, anchorX: 142, anchorY: 226 },
+  run1: { x: 344, y: 129, w: 247, h: 240, anchorX: 122, anchorY: 236 },
+  run2: { x: 634, y: 152, w: 289, h: 230, anchorX: 144, anchorY: 226 },
+  run3: { x: 946, y: 148, w: 285, h: 234, anchorX: 142, anchorY: 230 },
+
+  jumpRise: { x: 36, y: 481, w: 248, h: 274, anchorX: 119, anchorY: 270 },
+  jumpTuck: { x: 356, y: 481, w: 230, h: 242, anchorX: 115, anchorY: 238 },
+  idle: { x: 639, y: 582, w: 282, h: 220, anchorX: 135, anchorY: 216 },
+  punch: { x: 944, y: 534, w: 291, h: 263, anchorX: 128, anchorY: 259 }
+};
+
+const SHEET_MAPS = {
+  hero: HERO_FRAMES,
+  rat: RAT_FRAMES,
+  cat: CAT_FRAMES,
+  panther: PANTHER_FRAMES,
+  spider: SPIDER_FRAMES
+};
+
+export const RUN_CYCLE = ["run0", "run1", "run2", "run3"];
+
+export class AssetStore {
+  constructor() {
+    this.sheets = { hero: null, rat: null, cat: null, panther: null, spider: null };
+    this.flashSheets = { hero: null, rat: null, cat: null, panther: null, spider: null };
+    this.heroSheet = null;
+    this.bgCity = null;
+    this.ready = false;
+  }
+
+  _makeFlashCanvas(img) {
+    if (!img) return null;
+    const c = document.createElement("canvas");
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = "source-in";
+    g.fillStyle = "#fff4d6";
+    g.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+
+  async load() {
+    const loadImg = (src) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+
+    const [hero, rat, cat, panther, spider, bg] = await Promise.all([
+      loadImg("assets/hero_sheet.png"),
+      loadImg("assets/rat_sheet.png"),
+      loadImg("assets/cat_sheet.png"),
+      loadImg("assets/panther_sheet.png"),
+      loadImg("assets/spider_sheet.png"),
+      loadImg("assets/bg_city_ruins.png")
+    ]);
+
+    this.sheets.hero = hero;
+    this.sheets.rat = rat;
+    this.sheets.cat = cat;
+    this.sheets.panther = panther;
+    this.sheets.spider = spider;
+    this.heroSheet = hero;
+    this.bgCity = bg;
+
+    this.flashSheets.hero = this._makeFlashCanvas(hero);
+    this.flashSheets.rat = this._makeFlashCanvas(rat);
+    this.flashSheets.cat = this._makeFlashCanvas(cat);
+    this.flashSheets.panther = this._makeFlashCanvas(panther);
+    this.flashSheets.spider = this._makeFlashCanvas(spider);
+
+    this.ready = true;
+  }
+
+  drawSpriteFrame(ctx, sheetName, frameName, footX, footY, opts = {}) {
+    const sheet = this.sheets[sheetName];
+    const frames = SHEET_MAPS[sheetName];
+    if (!sheet || !frames) return false;
+    const f = frames[frameName] || frames.idle;
+    const flashCanvas = this.flashSheets[sheetName];
+
+    const {
+      facing = 1,
+      scale = 0.42,
+      scaleX = 1,
+      scaleY = 1,
+      rotation = 0,
+      alpha = 1,
+      flash = false,
+      tintAlpha = 0
+    } = opts;
+
+    ctx.save();
+    ctx.translate(footX, footY);
+    if (rotation) ctx.rotate(rotation);
+    ctx.scale(facing * scale * scaleX, scale * scaleY);
+    ctx.globalAlpha = alpha;
+
+    const dx = -f.anchorX;
+    const dy = -f.anchorY;
+
+    const source = flash && flashCanvas ? flashCanvas : sheet;
+    ctx.drawImage(source, f.x, f.y, f.w, f.h, dx, dy, f.w, f.h);
+
+    if (tintAlpha > 0 && flashCanvas) {
+      ctx.globalAlpha = alpha * tintAlpha;
+      ctx.drawImage(flashCanvas, f.x, f.y, f.w, f.h, dx, dy, f.w, f.h);
+    }
+
+    ctx.restore();
+    return true;
+  }
+
+  drawHeroFrame(ctx, frameName, footX, footY, opts = {}) {
+    return this.drawSpriteFrame(ctx, "hero", frameName, footX, footY, opts);
+  }
+}

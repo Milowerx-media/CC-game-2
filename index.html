@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TALON RUINS — Destroyed City Action Platformer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <!-- Tactical In-Game HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="portrait-badge">
+          <div class="portrait-ring"></div>
+          <span class="callsign">TALON-01</span>
+        </div>
+        <div class="vitals">
+          <div class="hp-row">
+            <span class="hud-label">ARMOR</span>
+            <div id="hp-pips" class="hp-pips"></div>
+          </div>
+          <div class="dash-row">
+            <span class="hud-label">BOOST</span>
+            <div class="bar-track"><div id="dash-fill" class="bar-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="zone-name" class="zone-name">ZONE 1 // SHATTERED BOULEVARD</div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+          <div class="progress-marker" style="left: 37%"></div>
+          <div class="progress-marker" style="left: 76%"></div>
+          <div class="progress-boss-icon">☠</div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="score-block">
+          <span class="hud-label">SCORE</span>
+          <span id="score-value" class="score-value">00000</span>
+        </div>
+        <div id="combo-badge" class="combo-badge hidden">
+          <span id="combo-value">x2</span>
+          <span class="combo-sub">COMBO</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-mute" class="icon-btn" title="Toggle Audio (M)">🔊</button>
+          <button id="btn-pause" class="icon-btn" title="Pause (P)">⏸</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boss Health Bar -->
+    <div id="boss-hud" class="hidden">
+      <div class="boss-title">⚠ CAT COMMANDER — SYNDICATE BOSS</div>
+      <div class="boss-bar-track">
+        <div id="boss-bar-fill" class="boss-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- Checkpoint / Zone Banner -->
+    <div id="banner" class="banner hidden">
+      <div id="banner-sub" class="banner-sub">CHECKPOINT REACHED</div>
+      <div id="banner-main" class="banner-main">COLLAPSED OVERPASS</div>
+    </div>
+
+    <!-- Title Overlay -->
+    <div id="title-overlay" class="overlay">
+      <div class="overlay-card title-card">
+        <div class="eyebrow">SECTOR 07 // POST-COLLAPSE METRO</div>
+        <h1 class="game-title">TALON<span>RUINS</span></h1>
+        <p class="tagline">Blast and brawl through the shattered skyline, smash rogue villains, and reclaim the ruined city.</p>
+
+        <div id="gamepad-status" class="gamepad-pill">
+          <span class="gp-dot"></span>
+          <span id="gamepad-status-text">XBOX CONTROLLER SUPPORTED — PRESS ANY BUTTON TO CONNECT</span>
+        </div>
+
+        <div class="controls-dual">
+          <div class="controls-col">
+            <div class="controls-col-title">⌨ KEYBOARD</div>
+            <div class="ctrl"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd><span>Move</span></div>
+            <div class="ctrl"><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd><span>Jump ×2</span></div>
+            <div class="ctrl ctrl-highlight"><kbd>⌘ Cmd</kbd> / <kbd>F</kbd><span>Shoot Blaster</span></div>
+            <div class="ctrl"><kbd>J</kbd> / <kbd>Z</kbd> / <kbd>Click</kbd><span>Talon Punch</span></div>
+            <div class="ctrl"><kbd>Shift</kbd> / <kbd>K</kbd><span>Boost Dash</span></div>
+            <div class="ctrl"><kbd>P</kbd> / <kbd>M</kbd><span>Pause / Mute</span></div>
+          </div>
+
+          <div class="controls-col">
+            <div class="controls-col-title">🎮 XBOX CONTROLLER</div>
+            <div class="ctrl"><kbd class="xb">L-Stick</kbd> / <kbd class="xb">D-Pad</kbd><span>Move</span></div>
+            <div class="ctrl"><kbd class="xb xb-a">A</kbd><span>Jump ×2</span></div>
+            <div class="ctrl ctrl-highlight"><kbd class="xb">RT</kbd> / <kbd class="xb">RB</kbd><span>Shoot Blaster</span></div>
+            <div class="ctrl"><kbd class="xb xb-x">X</kbd><span>Talon Punch</span></div>
+            <div class="ctrl"><kbd class="xb xb-b">B</kbd> / <kbd class="xb">LB</kbd><span>Boost Dash</span></div>
+            <div class="ctrl"><kbd class="xb">Menu</kbd><span>Pause / Start</span></div>
+          </div>
+        </div>
+
+        <button id="btn-start" class="primary-btn">DEPLOY INTO RUINS</button>
+        <div class="hint-line">Press <kbd>Enter</kbd>, <kbd>Space</kbd>, or Xbox <kbd class="xb xb-a">A</kbd> to start</div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="overlay-card">
+        <div class="eyebrow">MISSION PAUSED</div>
+        <h2 class="overlay-heading">STAND BY</h2>
+        <div class="btn-row">
+          <button id="btn-resume" class="primary-btn">RESUME</button>
+          <button id="btn-restart-pause" class="secondary-btn">RESTART RUN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="overlay hidden">
+      <div class="overlay-card danger-card">
+        <div class="eyebrow">ARMOR BREACHED</div>
+        <h2 class="overlay-heading">DOWN IN THE RUBBLE</h2>
+        <div class="stats-row">
+          <div><span class="stat-label">SCORE</span><strong id="go-score">0</strong></div>
+          <div><span class="stat-label">MACHINES SMASHED</span><strong id="go-kills">0</strong></div>
+          <div><span class="stat-label">MAX COMBO</span><strong id="go-combo">x1</strong></div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-checkpoint" class="primary-btn">RETRY CHECKPOINT</button>
+          <button id="btn-restart-go" class="secondary-btn">FULL RESTART</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Overlay -->
+    <div id="victory-overlay" class="overlay hidden">
+      <div class="overlay-card victory-card">
+        <div class="eyebrow">CITY SECTOR LIBERATED</div>
+        <h2 class="overlay-heading">MISSION COMPLETE</h2>
+        <div id="victory-rank" class="rank-stamp">S</div>
+        <div class="stats-row">
+          <div><span class="stat-label">FINAL SCORE</span><strong id="vic-score">0</strong></div>
+          <div><span class="stat-label">MACHINES SMASHED</span><strong id="vic-kills">0</strong></div>
+          <div><span class="stat-label">MAX COMBO</span><strong id="vic-combo">x1</strong></div>
+          <div><span class="stat-label">TIME</span><strong id="vic-time">0:00</strong></div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-play-again" class="primary-btn">PLAY AGAIN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Bottom Controls Strip -->
+    <div id="controls-strip" class="hidden">
+      <span><b>A/D</b> Move</span>
+      <span><b>SPACE</b> Jump ×2</span>
+      <span><b>⌘ CMD</b> Shoot</span>
+      <span><b>J / CLICK</b> Punch</span>
+      <span><b>SHIFT</b> Dash</span>
+      <span><b>P</b> Pause</span>
+    </div>
+  </div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
