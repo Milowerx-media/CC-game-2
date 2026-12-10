@@ -51,8 +51,13 @@
       </div>
 
       <div class="hud-right">
-        <button id="btn-pipboy-hud" class="caps-counter" type="button" title="Open Feather-Phone Inventory & Trade (I)">
-          <img class="vial-mini-icon" src="assets/items/water_vial.png?v=51" alt="Water Vials" />
+        <button id="btn-bomb-hud" class="bomb-hud-btn" type="button" title="Throw Bomb: LT / G • Switch Bomb: D-Pad ↑↓ / Q / Click">
+          <img id="bomb-hud-icon" class="bomb-hud-icon" src="assets/items/bomb_frag.png?v=52" alt="Bomb" />
+          <span id="bomb-hud-name" class="bomb-hud-name">FRAG</span>
+          <span id="bomb-hud-qty" class="bomb-hud-qty">×4</span>
+        </button>
+        <button id="btn-pipboy-hud" class="caps-counter" type="button" title="Open Feather-Phone Inventory & Trade (I / Back)">
+          <img class="vial-mini-icon" src="assets/items/water_vial.png?v=52" alt="Water Vials" />
           <span id="caps-value">45</span>
           <span class="caps-unit">VIALS</span>
         </button>
@@ -102,7 +107,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">SECTOR 07 // POST-NUCLEAR METRO</div>
-          <span id="title-version" class="version-pill">v1.0.51</span>
+          <span id="title-version" class="version-pill">v1.0.52</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -310,7 +315,7 @@
         </div>
         <p id="dlg-text" class="dlg-text"></p>
         <div class="dlg-actions">
-          <button id="dlg-trade-btn" class="pip-launch-btn" type="button">📱 PHONE TRADE (💧 VIALS)</button>
+          <button id="dlg-trade-btn" class="pip-launch-btn" type="button">[B] 📱 PHONE TRADE (💧 VIALS)</button>
           <button id="dlg-reward-btn" class="primary-btn hidden" type="button">CLAIM ITEM</button>
           <button id="dlg-next-btn" class="secondary-btn" type="button">NEXT (A / SPACE / E)</button>
         </div>
@@ -335,7 +340,7 @@
             <div class="phone-top-meta">
               <span id="pip-title" class="phone-link-title">FEATHER-PHONE // ELLAY LINK</span>
               <div class="phone-vial-pill">
-                <img class="vial-mini-icon" src="assets/items/water_vial.png?v=51" alt="Water Vials" />
+                <img class="vial-mini-icon" src="assets/items/water_vial.png?v=52" alt="Water Vials" />
                 <strong id="pip-caps">45</strong>
                 <span class="vial-lbl">VIALS</span>
               </div>
@@ -445,7 +450,7 @@
           <div class="phone-footer">
             <span id="phone-foot-left">⚖ WT 0.0 / 220 LB • 💧 45 WATER VIALS</span>
             <span id="pip-hero-stats">ARMOR: 8/8 • BONUS DMG: +0 • SHIELDS: 0</span>
-            <span class="phone-foot-hint">CLICK ITEM TO INSPECT • M: ELLAY MAP • ESC: EXIT</span>
+            <span class="phone-foot-hint">A: BUY/SELL • X: SELL ALL • D-PAD: NAV • LB/RB: TABS • B: EXIT</span>
           </div>
         </div>
 
@@ -475,18 +480,17 @@
 
     <!-- Subtle Bottom Controls Strip -->
     <div id="controls-strip" class="hidden">
-      <span><b>L-CLICK / A</b> Left</span>
-      <span><b>R-CLICK / D</b> Right</span>
-      <span><b>MID CLICK ×2</b> Jump / Jet</span>
-      <span><b>SPACE</b> Shoot Gun</span>
+      <span><b>RT / SPACE</b> Shoot</span>
+      <span><b>LT / G</b> Throw Bomb</span>
+      <span><b>D-PAD ↑↓ / Q</b> Swap Bomb</span>
       <span><b>Y / E</b> Enter Door</span>
-      <span><b>I</b> Phone Pack</span>
+      <span><b>B (in Shop)</b> Phone Trade</span>
       <span><b>M</b> Ellay Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v1.0.51</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v1.0.52</div>
   </div>
 
-  <script type="module" src="js/game.js?v=51"></script>
+  <script type="module" src="js/game.js?v=52"></script>
 </body>
 </html>

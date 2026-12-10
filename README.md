@@ -1,6 +1,6 @@
 # Captain Cockatoo and the Feathered Freedom Fighters (`CC-game`)
 
-**Current Version:** `v1.0.51`
+**Current Version:** `v1.0.52`
 
 A 5-level cinematic side-scrolling action game with **walkable 3/4 building interiors**, **live tag-team hero swapping**, **signature Super Moves**, a **Fallout Pip-Boy 3000 scavenge & merchant system**, and **full Xbox Controller, Keyboard, and 3-Button Mouse support**—built as a zero-dependency HTML5 Canvas ES-module web app ready for **GitHub Pages**.
 

@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=51";
+} from "./level.js?v=52";
 
 export class FXManager {
   constructor() {
@@ -272,7 +272,7 @@ const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 export function renderGame(ctx, state) {
-  const { assets, cameraX, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, activeQuip, rescueAlly } = state;
+  const { assets, cameraX, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, bombs, firePools, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, activeQuip, rescueAlly } = state;
   const W = 1280;
   const H = 720;
 
@@ -558,6 +558,13 @@ export function renderGame(ctx, state) {
     drawGroundShockwave(ctx, sw, time);
   }
 
+  // 12b. Blazing Napalm Fire Pools roaring on the street!
+  if (firePools && firePools.length > 0) {
+    for (const fp of firePools) {
+      drawFirePool(ctx, fp, time);
+    }
+  }
+
   // 13. Player Afterimages + Hero Sprite + Rescue Ally Cameo + Comic Speech Bubble!
   if (rescueAlly) {
     drawRescueAlly(ctx, assets, rescueAlly, time);
@@ -567,9 +574,14 @@ export function renderGame(ctx, state) {
     drawHeroSpeechBubble(ctx, player, activeQuip);
   }
 
-  // 14. Projectiles
+  // 14. Projectiles & Spinning Thrown Bombs!
   for (const pr of projectiles) {
     drawProjectile(ctx, pr, time);
+  }
+  if (bombs && bombs.length > 0) {
+    for (const b of bombs) {
+      drawThrownBomb(ctx, assets, b, time);
+    }
   }
 
   // 15. Punch Arc Slashes, Shockwave Rings, World Particles & Popups
@@ -1862,6 +1874,11 @@ function drawPickup(ctx, pk, time, assets) {
     const col = pk.lootColor || "#5ceeff";
     const shortName = pk.itemDef ? pk.itemDef.name.replace(/^PRE-WAR |^MILITARY |^VINTAGE |^RETRO |^ELLAY /, "") : "LOOT";
     if (drawPaintedItem(artKey, col, 58, shortName)) return;
+  } else if (pk.kind === "bomb") {
+    const artKey = pk.art || `bomb_${pk.bombType || "frag"}`;
+    const col = pk.lootColor || "#ff5c4d";
+    const label = `+${pk.qty || 2} ${(pk.shortName || pk.bombType || "BOMB").toUpperCase()}`;
+    if (drawPaintedItem(artKey, col, 56, label)) return;
   } else if (pk.kind === "medkit") {
     if (drawPaintedItem("medkit_pack", "#5ce06b", 54, "MEDKIT")) return;
   } else if (pk.kind === "rapid") {
@@ -2460,6 +2477,139 @@ function drawEnemy(ctx, assets, en, time) {
     ctx.fillStyle = "#ff5436";
     ctx.fillRect(en.x + 7, en.y - 11, (en.w - 14) * (en.hp / en.maxHp), 4);
   }
+
+  // Visual Tactical Bomb Status Effects on Enemies (Cryo Ice Block, EMP Lightning Stun, Napalm Flames!)
+  if (en.freezeTimer > 0) {
+    ctx.save();
+    const pad = 10;
+    const iceGrad = ctx.createLinearGradient(en.x - pad, en.y - pad, en.x + en.w + pad, en.y + en.h + 4);
+    iceGrad.addColorStop(0, "rgba(180, 248, 255, 0.56)");
+    iceGrad.addColorStop(0.5, "rgba(68, 212, 255, 0.42)");
+    iceGrad.addColorStop(1, "rgba(18, 128, 198, 0.58)");
+    ctx.fillStyle = iceGrad;
+    ctx.strokeStyle = "#b8fbff";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(en.x - pad + 8, en.y - pad);
+    ctx.lineTo(en.x + en.w + pad - 6, en.y - pad + 4);
+    ctx.lineTo(en.x + en.w + pad + 4, en.y + en.h * 0.45);
+    ctx.lineTo(en.x + en.w + pad - 2, en.y + en.h + 4);
+    ctx.lineTo(en.x - pad, en.y + en.h + 4);
+    ctx.lineTo(en.x - pad - 4, en.y + en.h * 0.35);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Specular ice gleam streaks
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(en.x, en.y + 8);
+    ctx.lineTo(en.x + 18, en.y + 26);
+    ctx.moveTo(en.x + en.w - 14, en.y + 18);
+    ctx.lineTo(en.x + en.w - 4, en.y + 34);
+    ctx.stroke();
+
+    ctx.font = "900 10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#b8fbff";
+    ctx.fillText("❄ FROZEN (+50% DMG)", en.cx, en.y - 18);
+    ctx.restore();
+  }
+
+  if (en.stunTimer > 0) {
+    ctx.save();
+    ctx.strokeStyle = Math.floor(time * 24) % 2 === 0 ? "#d580ff" : "#5ceeff";
+    ctx.lineWidth = 2.4;
+    for (let k = 0; k < 3; k++) {
+      const sy = en.y + 12 + k * (en.h * 0.28);
+      ctx.beginPath();
+      ctx.moveTo(en.x - 8, sy);
+      ctx.lineTo(en.cx - 8, sy + Math.sin(time * 42 + k * 2) * 11);
+      ctx.lineTo(en.cx + 10, sy - Math.cos(time * 38 + k) * 11);
+      ctx.lineTo(en.x + en.w + 8, sy + 2);
+      ctx.stroke();
+    }
+    ctx.font = "900 10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#e2a8ff";
+    ctx.fillText("⚡ EMP STUNNED", en.cx, en.y - (en.freezeTimer > 0 ? 30 : 18));
+    ctx.restore();
+  }
+
+  if (en.burnTimer > 0) {
+    ctx.save();
+    for (let f = 0; f < 4; f++) {
+      const fx = en.x + 12 + (f / 3) * (en.w - 24);
+      const fh = 22 + Math.sin(time * 22 + f * 1.9) * 9;
+      ctx.fillStyle = f % 2 === 0 ? "rgba(255, 110, 26, 0.85)" : "rgba(255, 209, 102, 0.85)";
+      ctx.beginPath();
+      ctx.moveTo(fx - 7, en.y + en.h - 4);
+      ctx.quadraticCurveTo(fx, en.y + en.h - fh - 16, fx + 7, en.y + en.h - 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function drawThrownBomb(ctx, assets, b, time) {
+  ctx.save();
+  // Glowing tactical fuse/element aura
+  const glow = ctx.createRadialGradient(b.x, b.y, 3, b.x, b.y, 34);
+  glow.addColorStop(0, `${b.color}bb`);
+  glow.addColorStop(1, `${b.color}00`);
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, 34, 0, Math.PI * 2);
+  ctx.fill();
+
+  const img = assets && assets.items && assets.items[b.art];
+  ctx.translate(b.x, b.y);
+  ctx.rotate(b.rot || time * 9);
+  if (img && img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, -23, -23, 46, 46);
+  } else {
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawFirePool(ctx, fp, time) {
+  ctx.save();
+  const alpha = Math.min(1, fp.life / 0.9);
+  ctx.globalAlpha = alpha;
+  // Scorching molten asphalt glow
+  const poolGrad = ctx.createRadialGradient(fp.x, fp.y, 12, fp.x, fp.y, fp.radius);
+  poolGrad.addColorStop(0, "rgba(255, 165, 40, 0.72)");
+  poolGrad.addColorStop(0.6, "rgba(255, 72, 18, 0.48)");
+  poolGrad.addColorStop(1, "rgba(255, 40, 0, 0)");
+  ctx.fillStyle = poolGrad;
+  ctx.beginPath();
+  ctx.ellipse(fp.x, fp.y, fp.radius, 22, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Roaring tongue flames across the napalm pool
+  const count = 9;
+  for (let i = 0; i < count; i++) {
+    const t = (i / (count - 1)) * 2 - 1;
+    const fx = fp.x + t * (fp.radius * 0.78);
+    const height = (1 - Math.abs(t) * 0.45) * (42 + Math.sin(time * 24 + i * 1.7) * 14);
+    const fg = ctx.createLinearGradient(0, fp.y + 4, 0, fp.y - height);
+    fg.addColorStop(0, "#fff4a8");
+    fg.addColorStop(0.45, "#ff7b1a");
+    fg.addColorStop(1, "rgba(255, 36, 12, 0)");
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.moveTo(fx - 13, fp.y + 2);
+    ctx.quadraticCurveTo(fx + Math.sin(time * 16 + i) * 6, fp.y - height, fx + 13, fp.y + 2);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 function drawMiniBoss(ctx, assets, mb, time) {

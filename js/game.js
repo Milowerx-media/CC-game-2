@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=51";
-import { sound } from "./audio.js?v=51";
-import { voices } from "./voices.js?v=51";
+import { AssetStore } from "./sprites.js?v=52";
+import { sound } from "./audio.js?v=52";
+import { voices } from "./voices.js?v=52";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,11 +13,13 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=51";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=51";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=51";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=51";
+} from "./level.js?v=52";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=52";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=52";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=52";
 import {
+  BOMB_CATALOG,
+  BOMB_ORDER,
   CATEGORY_COLORS,
   ELLAY_DISTRICTS,
   MERCHANT_CATALOG,
@@ -34,10 +36,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=51";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=51";
+} from "./economy.js?v=52";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=52";
 
-export const GAME_VERSION = "v1.0.51";
+export const GAME_VERSION = "v1.0.52";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -139,6 +141,10 @@ const ui = {
   dlgRewardBtn: document.getElementById("dlg-reward-btn"),
   dlgNextBtn: document.getElementById("dlg-next-btn"),
 
+  btnBombHud: document.getElementById("btn-bomb-hud"),
+  bombHudIcon: document.getElementById("bomb-hud-icon"),
+  bombHudName: document.getElementById("bomb-hud-name"),
+  bombHudQty: document.getElementById("bomb-hud-qty"),
   btnPipboyHud: document.getElementById("btn-pipboy-hud"),
   btnMapHud: document.getElementById("btn-map-hud"),
   capsValue: document.getElementById("caps-value"),
@@ -219,10 +225,10 @@ function syncControlsStrip() {
   if (!ui.controlsStrip) return;
   if (gamepadState.connected) {
     ui.controlsStrip.innerHTML =
-      "<span><b>L-STICK</b> Move</span><span><b>LT + STICK</b> Stand & Aim</span><span><b>A</b> Jump ×2</span><span><b>RT / RB</b> Shoot</span><span><b>Y</b> Door / SUPER</span><span><b>LB</b> Swap Hero</span>";
+      "<span><b>RT / RB</b> Shoot</span><span><b>LT</b> Throw Bomb</span><span><b>D-PAD ↑↓</b> Swap Bomb</span><span><b>A</b> Jump ×2</span><span><b>Y</b> Door / SUPER</span><span><b>B (in Shop)</b> Phone Trade</span>";
   } else {
     ui.controlsStrip.innerHTML =
-      "<span><b>A/D / CLICK</b> Move</span><span><b>ALT</b> Stand & Aim</span><span><b>SPACE</b> Shoot</span><span><b>MID CLICK</b> Jump ×2</span><span><b>Y / E</b> Enter Door</span><span><b>TAB</b> Swap Hero</span>";
+      "<span><b>SPACE</b> Shoot</span><span><b>G</b> Throw Bomb</span><span><b>Q</b> Swap Bomb</span><span><b>Y / E</b> Door</span><span><b>I / T</b> Phone Trade</span><span><b>M</b> Ellay Map</span>";
   }
 }
 
@@ -236,7 +242,13 @@ const gamepadState = {
   prevY: false,
   prevSwap: false,
   prevStart: false,
+  prevBack: false,
   prevShoot: false,
+  prevLT: false,
+  prevDUp: false,
+  prevDDown: false,
+  prevPipY: 0,
+  prevPipX: 0,
   prevNavDir: 0
 };
 
@@ -314,17 +326,20 @@ function pollGamepad() {
   const rAxisX = gp.axes[2] ?? 0;
   const rAxisY = gp.axes[3] ?? 0;
 
-  // Xbox LT (Left Trigger): Lock feet in place so you can aim & shoot 360° without moving!
-  const holdLockAim = btn(6);
-  input.gpLockAim = holdLockAim;
+  // Xbox LT (Left Trigger): THROW ACTIVE TACTICAL BOMB! (Use Right Stick or Left Stick Up to aim!)
+  const curLT = btn(6);
+  const curDUp = btn(12);
+  const curDDown = btn(13);
+  const curBack = btn(8);
+  input.gpLockAim = false;
 
   // Smart upward deadzone: when pushing straight UP to shoot flying drones, ignore tiny X wobble so you stay still!
   const aimingSteepUp = axisY < -0.52;
   const xDeadzone = aimingSteepUp ? 0.56 : 0.24;
   input.gpLeft = axisX < -xDeadzone || btn(14);
   input.gpRight = axisX > xDeadzone || btn(15);
-  input.gpUp = axisY < -0.35 || btn(12);
-  input.gpDown = axisY > 0.35 || btn(13);
+  input.gpUp = axisY < -0.35;
+  input.gpDown = axisY > 0.35;
 
   // Right stick twin-stick aiming (always aims in-place without moving feet!)
   const rMag = Math.hypot(rAxisX, rAxisY);
@@ -332,13 +347,13 @@ function pollGamepad() {
   input.gpAimX = rAxisX;
   input.gpAimY = rAxisY;
 
-  const curA = btn(0); // Xbox A: ALWAYS Jump ×2 on street (never hijacked by doorways!)
-  const curB = btn(1); // Xbox B: Dash
-  const curX = btn(2); // Xbox X: Talon Punch
+  const curA = btn(0); // Xbox A: Jump ×2 (street) / Talk (shop) / Buy-Sell-Teleport (phone)
+  const curB = btn(1); // Xbox B: Dash (street) / OPEN PHONE TRADE (in shop!) / Close Phone (in phone)
+  const curX = btn(2); // Xbox X: Talon Punch (street) / Sell All Salvage or Use Item (phone)
   const curY = btn(3); // Xbox Y: ENTER BUILDING (at doorway) OR HERO SUPER MOVE!
-  const curSwap = btn(4); // Xbox LB: LIVE TAG-TEAM HERO SWAP!
-  const curShoot = btn(7) || btn(5); // Xbox RT / RB: Shoot Blaster
-  const curStart = btn(9); // Xbox Menu / Start: Pause / Start
+  const curSwap = btn(4); // Xbox LB: Tag-Team Hero Swap (street) / Prev Phone Tab (phone)
+  const curShoot = btn(7) || btn(5); // Xbox RT / RB: Shoot Blaster (street) / RB Next Phone Tab (phone)
+  const curStart = btn(9); // Xbox Menu / Start: Pause / Exit Shop / Close Phone
 
   input.gpShoot = curShoot;
 
@@ -369,16 +384,45 @@ function pollGamepad() {
       finishStoryCutscene();
     }
   } else if (state.mode === "pipboy") {
+    // Full Xbox Controller Navigation inside the Feather-Phone!
     const tabOrder = pipState.canTrade ? ["stat", "inv", "trade", "map"] : ["stat", "inv", "map"];
+    const pipDirY = (curDDown || axisY > 0.55) ? 1 : (curDUp || axisY < -0.55) ? -1 : 0;
+    const pipDirX = (btn(15) || axisX > 0.55) ? 1 : (btn(14) || axisX < -0.55) ? -1 : 0;
+
     if (curSwap && !gamepadState.prevSwap) {
       const idx = Math.max(0, tabOrder.indexOf(pipState.tab));
       switchPhoneTab(tabOrder[(idx - 1 + tabOrder.length) % tabOrder.length]);
     } else if (btn(5) && !gamepadState.prevShoot) {
       const idx = Math.max(0, tabOrder.indexOf(pipState.tab));
       switchPhoneTab(tabOrder[(idx + 1) % tabOrder.length]);
-    } else if (curB && !gamepadState.prevB) {
+    } else if ((curB && !gamepadState.prevB) || (curStart && !gamepadState.prevStart) || (curBack && !gamepadState.prevBack)) {
       closePipboy();
+    } else {
+      if (pipDirY !== 0 && pipDirY !== gamepadState.prevPipY) {
+        movePhoneSelectionY(pipDirY);
+      }
+      if (pipDirX !== 0 && pipDirX !== gamepadState.prevPipX) {
+        movePhoneSelectionX(pipDirX);
+      }
+      if (curA && !gamepadState.prevA) {
+        if (pipState.tab === "map") {
+          if (ui.btnMapTeleport && !ui.btnMapTeleport.disabled) ui.btnMapTeleport.click();
+        } else if (ui.pipBtnPrimary && !ui.pipBtnPrimary.classList.contains("hidden") && !ui.pipBtnPrimary.disabled) {
+          ui.pipBtnPrimary.click();
+        } else if (ui.pipBtnUse && !ui.pipBtnUse.classList.contains("hidden") && !ui.pipBtnUse.disabled) {
+          ui.pipBtnUse.click();
+        }
+      }
+      if (curX && !gamepadState.prevX) {
+        if (pipState.tab === "trade" && ui.pipSellJunk && !ui.pipSellJunk.disabled) {
+          ui.pipSellJunk.click();
+        } else if (ui.pipBtnUse && !ui.pipBtnUse.classList.contains("hidden") && !ui.pipBtnUse.disabled) {
+          ui.pipBtnUse.click();
+        }
+      }
     }
+    gamepadState.prevPipY = pipDirY;
+    gamepadState.prevPipX = pipDirX;
   } else if (state.mode === "scores") {
     if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB)) {
       setMode("title");
@@ -391,12 +435,23 @@ function pollGamepad() {
     if (curA && !gamepadState.prevA) {
       interactInterior();
     } else if (curB && !gamepadState.prevB) {
+      // Xbox B button inside ANY store immediately opens Captain Cockatoo's full-screen Feather-Phone Trade UI!
+      sound.unlock();
+      const title = state.interior
+        ? `PHONE TRADE // ${state.interior.def.name}`
+        : "FEATHER-PHONE // ELLAY MERCHANT";
+      openPipboy(true, title, "trade");
+    } else if (curStart && !gamepadState.prevStart) {
       if (state.interior && state.interior.activeNpc) closeDialogue();
-      else if (state.interior && state.interior.nearExit) exitBuilding();
+      else exitBuilding();
+    } else if (curBack && !gamepadState.prevBack) {
+      openPipboy(true, "FEATHER-PHONE // CITY OF ELLAY MAP", "map");
     }
   } else if (state.mode === "playing") {
     if (curStart && !gamepadState.prevStart) {
       setMode("paused");
+    } else if (curBack && !gamepadState.prevBack) {
+      openPipboy(false, "FEATHER-PHONE // SCAVENGE PACK", "inv");
     } else {
       input.gpJumpHeld = curA;
       input.gpDashHeld = curB;
@@ -428,6 +483,17 @@ function pollGamepad() {
         sound.unlock();
         cycleTagTeamHero();
       }
+      if (curLT && !gamepadState.prevLT) {
+        sound.unlock();
+        throwActiveBomb();
+      }
+      if (curDUp && !gamepadState.prevDUp) {
+        sound.unlock();
+        cycleBombType(1);
+      } else if (curDDown && !gamepadState.prevDDown) {
+        sound.unlock();
+        cycleBombType(-1);
+      }
       if (curShoot && !gamepadState.prevShoot) {
         sound.unlock();
         if (state.player.tryShoot(state.projectiles, fx)) rumbleGamepad(0.12, 0.22, 50);
@@ -441,7 +507,11 @@ function pollGamepad() {
   gamepadState.prevY = curY;
   gamepadState.prevSwap = curSwap;
   gamepadState.prevStart = curStart;
+  gamepadState.prevBack = curBack;
   gamepadState.prevShoot = curShoot;
+  gamepadState.prevLT = curLT;
+  gamepadState.prevDUp = curDUp;
+  gamepadState.prevDDown = curDDown;
 }
 
 const state = {
@@ -479,7 +549,9 @@ const state = {
   miniBoss: null,
   boss: null,
   projectiles: [],
-  shockwaves: []
+  shockwaves: [],
+  bombs: [],
+  firePools: []
 };
 
 function loadHighScores() {
@@ -705,11 +777,29 @@ function buildFreshRun(fromCheckpoint = false) {
       lootColor: CATEGORY_COLORS[item.category] || "#5ceeff"
     });
   }
+  // Scatter 6 glowing Tactical Bomb Supply Pickups (Frag, Cryo, EMP, Napalm!) along the boulevard!
+  for (let bi = 0; bi < 6; bi++) {
+    const bType = BOMB_ORDER[bi % BOMB_ORDER.length];
+    const bDef = BOMB_CATALOG[bType];
+    const bx = 980 + Math.round((bi / 5) * (streetSpan - 600));
+    state.level.pickups.push({
+      x: bx,
+      y: GROUND_Y - 36,
+      kind: "bomb",
+      bombType: bType,
+      qty: 2,
+      art: bDef.art,
+      shortName: bDef.shortName,
+      lootColor: bDef.color
+    });
+  }
   state.enemies = state.level.enemySpawns.map((s) => new Enemy(s));
   state.miniBoss = new RatiniMiniBoss(state.level.miniBossArena, meta.miniBossHp || 42);
   state.boss = new IronVultureBoss(state.level.bossArena, meta.bossHp || 28);
   state.projectiles = [];
   state.shockwaves = [];
+  state.bombs = [];
+  state.firePools = [];
   state.arenaLocked = false;
   state.miniBossLocked = false;
   state.rescueAlly = null;
@@ -951,6 +1041,112 @@ function syncCapsHud() {
   if (!state.econ) state.econ = createEconomyState();
   if (ui.capsValue) ui.capsValue.textContent = `${state.econ.vials}`;
   if (ui.pipCaps) ui.pipCaps.textContent = `${state.econ.vials}`;
+  syncBombHud();
+}
+
+function syncBombHud() {
+  if (!state.econ) state.econ = createEconomyState();
+  if (!state.econ.bombs) state.econ.bombs = { frag: 4, cryo: 3, emp: 3, napalm: 2 };
+  const activeId = state.econ.activeBomb || "frag";
+  const def = BOMB_CATALOG[activeId] || BOMB_CATALOG.frag;
+  const qty = state.econ.bombs[activeId] || 0;
+  if (ui.bombHudIcon) ui.bombHudIcon.src = `assets/items/${def.art}.png?v=52`;
+  if (ui.bombHudName) ui.bombHudName.textContent = def.shortName;
+  if (ui.bombHudQty) ui.bombHudQty.textContent = `×${qty}`;
+  if (ui.btnBombHud) {
+    ui.btnBombHud.style.borderColor = def.color;
+    ui.btnBombHud.style.boxShadow = `0 0 12px ${def.color}55`;
+  }
+}
+
+function cycleBombType(dir = 1) {
+  if (!state.econ) state.econ = createEconomyState();
+  if (!state.econ.bombs) state.econ.bombs = { frag: 4, cryo: 3, emp: 3, napalm: 2 };
+  const curIdx = Math.max(0, BOMB_ORDER.indexOf(state.econ.activeBomb || "frag"));
+  const nextId = BOMB_ORDER[(curIdx + dir + BOMB_ORDER.length) % BOMB_ORDER.length];
+  state.econ.activeBomb = nextId;
+  const def = BOMB_CATALOG[nextId];
+  const qty = state.econ.bombs[nextId] || 0;
+  syncBombHud();
+  sound.playUiSelect();
+  if (state.player) {
+    fx.addPopup(state.player.cx, state.player.y - 24, `${def.name} (×${qty})`, def.color, 15);
+  }
+}
+
+function throwActiveBomb() {
+  if (state.mode !== "playing" || !state.player) return;
+  if (!state.econ) state.econ = createEconomyState();
+  if (!state.econ.bombs) state.econ.bombs = { frag: 4, cryo: 3, emp: 3, napalm: 2 };
+  let activeId = state.econ.activeBomb || "frag";
+  if ((state.econ.bombs[activeId] || 0) <= 0) {
+    const fallback = BOMB_ORDER.find((id) => (state.econ.bombs[id] || 0) > 0);
+    if (!fallback) {
+      fx.addPopup(state.player.cx, state.player.y - 24, "OUT OF BOMBS! BUY AT SHOPS", "#ff8c66", 14);
+      sound.playUiSelect();
+      return;
+    }
+    activeId = fallback;
+    state.econ.activeBomb = activeId;
+  }
+  state.econ.bombs[activeId] -= 1;
+  syncBombHud();
+  const def = BOMB_CATALOG[activeId];
+  const p = state.player;
+  const aimUp = input.up || input.gpUp || (input.gpAimActive && input.gpAimY < -0.35);
+  state.bombs.push({
+    type: activeId,
+    art: def.art,
+    color: def.color,
+    x: p.cx + p.facing * 26,
+    y: p.y + 28,
+    vx: p.facing * (aimUp ? 410 : 580) + p.vx * 0.25,
+    vy: aimUp ? -560 : -350,
+    rot: 0,
+    spin: p.facing * 11,
+    fuse: 1.85
+  });
+  sound.playPunchSwing();
+  rumbleGamepad(0.18, 0.28, 70);
+}
+
+function movePhoneSelectionY(dir) {
+  const econ = state.econ || createEconomyState();
+  if (pipState.tab === "map") {
+    pipState.selectedDistrictIdx = (pipState.selectedDistrictIdx + dir + ELLAY_DISTRICTS.length) % ELLAY_DISTRICTS.length;
+    sound.playUiSelect();
+    renderEllayMapPanel();
+    return;
+  }
+  if (pipState.tab !== "trade" && pipState.tab !== "inv") return;
+  const filterFn = (it) => pipState.cat === "all" || it.category === pipState.cat;
+  const list = pipState.selectedSource === "merchant" && pipState.canTrade && pipState.tab === "trade"
+    ? getMerchantStock(econ, pipState.storeId).filter(filterFn)
+    : econ.items.filter(filterFn);
+  if (list.length === 0) return;
+  const curIdx = Math.max(0, list.findIndex((i) => i.id === pipState.selectedId));
+  const next = list[(curIdx + dir + list.length) % list.length];
+  pipState.selectedId = next.id;
+  pipState.toast = "";
+  sound.playUiSelect();
+  renderPipboy();
+  const container = pipState.selectedSource === "merchant" ? ui.pipMerchantList : ui.pipList;
+  const selEl = container && container.querySelector(".pip-row.selected");
+  if (selEl) selEl.scrollIntoView({ block: "nearest" });
+}
+
+function movePhoneSelectionX(dir) {
+  if (pipState.tab === "map") {
+    movePhoneSelectionY(dir);
+    return;
+  }
+  if (pipState.tab === "trade" && pipState.canTrade) {
+    pipState.selectedSource = dir > 0 ? "merchant" : "player";
+    pipState.selectedId = null;
+    pipState.toast = "";
+    sound.playUiSelect();
+    renderPipboy();
+  }
 }
 
 function spawnCrateDrops(c, targetPickups) {
@@ -968,6 +1164,21 @@ function spawnCrateDrops(c, targetPickups) {
     bonusVials,
     lootColor: CATEGORY_COLORS[item.category] || "#5ceeff"
   });
+  // 35% chance for a smashed crate to also pop out a bonus Tactical Bomb!
+  if (Math.random() < 0.35) {
+    const bType = BOMB_ORDER[Math.floor(Math.random() * BOMB_ORDER.length)];
+    const bDef = BOMB_CATALOG[bType];
+    targetPickups.push({
+      x: cx + 2,
+      y: cy - 12,
+      kind: "bomb",
+      bombType: bType,
+      qty: 1,
+      art: bDef.art,
+      shortName: bDef.shortName,
+      lootColor: bDef.color
+    });
+  }
 }
 
 function spawnEnemyLootDrop(en) {
@@ -1075,6 +1286,13 @@ function applyEconomyEffect(effect, label) {
     sound.playPowerup();
   } else if (effect === "perm_purifier") {
     econ.hasPurifier = true;
+    sound.playPowerup();
+  } else if (effect === "bomb_frag" || effect === "bomb_cryo" || effect === "bomb_emp" || effect === "bomb_napalm") {
+    const bType = effect.replace("bomb_", "");
+    if (!econ.bombs) econ.bombs = { frag: 0, cryo: 0, emp: 0, napalm: 0 };
+    econ.bombs[bType] = (econ.bombs[bType] || 0) + 3;
+    econ.activeBomb = bType;
+    syncBombHud();
     sound.playPowerup();
   } else if (effect === "heal2" || effect === "heal3" || effect === "heal5") {
     const amt = effect === "heal2" ? 2 : effect === "heal3" ? 3 : 5;
@@ -1339,7 +1557,7 @@ function renderPipboy() {
         const artKey = it.art || it.id;
         return `<button class="pip-row${sel}" data-src="player" data-id="${it.id}" type="button">
           <span class="pip-row-left">
-            <span class="pip-thumb-frame" style="border-color:${dotCol}"><img class="pip-thumb" src="assets/items/${artKey}.png?v=51" alt="" /></span>
+            <span class="pip-thumb-frame" style="border-color:${dotCol}"><img class="pip-thumb" src="assets/items/${artKey}.png?v=52" alt="" /></span>
             <span>${it.name}${qtyTag}</span>
           </span>
           <span class="pip-row-price">💧${it.sellValue}</span>
@@ -1361,7 +1579,7 @@ function renderPipboy() {
           const artKey = it.art || it.origId || it.id;
           return `<button class="pip-row merchant-row${sel}" data-src="merchant" data-id="${it.id}" type="button">
             <span class="pip-row-left">
-              <span class="pip-thumb-frame" style="border-color:${dotCol}"><img class="pip-thumb" src="assets/items/${artKey}.png?v=51" alt="" /></span>
+              <span class="pip-thumb-frame" style="border-color:${dotCol}"><img class="pip-thumb" src="assets/items/${artKey}.png?v=52" alt="" /></span>
               <span>${it.name}${qtyTag}</span>
             </span>
             <span class="pip-row-price" style="color:#ffd166">💧${it.price}</span>
@@ -1810,7 +2028,15 @@ window.addEventListener("keydown", (e) => {
       input.dashHeld = true;
       state.player.tryDash(fx);
     }
-    if (e.code === "KeyR" || e.code === "KeyU") {
+    if (e.code === "KeyG") {
+      sound.unlock();
+      throwActiveBomb();
+    }
+    if (e.code === "KeyQ") {
+      sound.unlock();
+      cycleBombType(1);
+    }
+    if (e.code === "KeyR") {
       sound.unlock();
       triggerSuperMove();
     }
@@ -1996,6 +2222,13 @@ if (ui.dlgTradeBtn) {
       ? `PHONE TRADE // ${state.interior.def.name}`
       : "FEATHER-PHONE // ELLAY MERCHANT";
     openPipboy(true, title, "trade");
+  });
+}
+if (ui.btnBombHud) {
+  ui.btnBombHud.addEventListener("click", () => {
+    if (state.mode === "playing" || state.mode === "interior") {
+      cycleBombType(1);
+    }
   });
 }
 if (ui.btnPipboyHud) {
@@ -2674,6 +2907,18 @@ function updatePlaying(dt) {
         fx.burstSparks(pk.x, pk.y, 24, "#fff2a6");
         addScore(500, pk.x, pk.y - 22, `🪶 FREEDOM BADGE ${state.badges}/5!`);
         rumbleGamepad(0.35, 0.5, 160);
+      } else if (pk.kind === "bomb") {
+        // Collectible Tactical Bombs (Frag, Cryo, EMP, Napalm!)
+        if (!state.econ) state.econ = createEconomyState();
+        if (!state.econ.bombs) state.econ.bombs = { frag: 0, cryo: 0, emp: 0, napalm: 0 };
+        const bType = pk.bombType || "frag";
+        const bDef = BOMB_CATALOG[bType] || BOMB_CATALOG.frag;
+        const addQty = pk.qty || 2;
+        state.econ.bombs[bType] = (state.econ.bombs[bType] || 0) + addQty;
+        syncBombHud();
+        sound.playPickup(true);
+        fx.addPopup(pk.x, pk.y - 22, `+${addQty} ${bDef.name}!`, bDef.color, 16);
+        fx.burstSparks(pk.x, pk.y, 14, bDef.color);
       } else if (pk.kind === "loot") {
         // Scavenged Ellay Wasteland Treasure (40-item pool) + Clean Water Vials!
         if (!state.econ) state.econ = createEconomyState();
@@ -2733,13 +2978,161 @@ function updatePlaying(dt) {
       }
     }
 
-    if (aabbOverlap(p.hitbox, en)) {
+    if (en.freezeTimer <= 0 && en.stunTimer <= 0 && aabbOverlap(p.hitbox, en)) {
       const dir = p.footX < en.cx ? -1 : 1;
       if (p.takeDamage(1, dir, fx)) {
         state.combo = 0;
         voices.sayCombatQuip(state.selectedHero, "hurt");
         syncHpHud();
         syncScoreHud();
+      }
+    }
+  }
+
+  // Update Thrown Tactical Bombs (Frag / Cryo Freeze / EMP Shock / Napalm Firebomb!)
+  const detonateBomb = (b) => {
+    const def = BOMB_CATALOG[b.type] || BOMB_CATALOG.frag;
+    const rad = def.radius || 165;
+    sound.playExplosion(b.type === "frag" || b.type === "napalm");
+    fx.addShockwave(b.x, b.y, rad, def.color);
+    fx.shake(b.type === "frag" ? 13 : 9, 0.28);
+    rumbleGamepad(0.55, 0.45, 160);
+
+    if (b.type === "frag") {
+      fx.burstDebris(b.x, b.y, 26, ["#ff5c4d", "#ffae36", "#ffd166", "#3d4652"]);
+      fx.addPopup(b.x, b.y - 28, "💥 FRAG BLAST!", "#ff6b57", 19);
+      for (const c of state.level.crates) {
+        if (c.broken) continue;
+        if (Math.hypot(c.x + c.w * 0.5 - b.x, c.y + c.h * 0.5 - b.y) <= rad) {
+          c.broken = true;
+          sound.playCrateBreak();
+          spawnCrateDrops(c, state.level.pickups);
+        }
+      }
+      if (state.level.explosiveBarrels) {
+        for (const bar of state.level.explosiveBarrels) {
+          if (bar.exploded) continue;
+          if (Math.hypot(bar.x + bar.w * 0.5 - b.x, bar.y + bar.h * 0.5 - b.y) <= rad) {
+            detonateBarrel(bar);
+          }
+        }
+      }
+    } else if (b.type === "cryo") {
+      fx.burstSparks(b.x, b.y, 32, "#7eefff");
+      fx.burstDebris(b.x, b.y, 18, ["#b8fbff", "#5ceeff", "#1ca3e8", "#ffffff"]);
+      fx.addPopup(b.x, b.y - 28, "❄ CRYO FREEZE!", "#7eefff", 19);
+    } else if (b.type === "emp") {
+      fx.burstSparks(b.x, b.y, 36, "#d580ff");
+      fx.addShockwave(b.x, b.y, rad * 1.15, "#5ceeff");
+      fx.addPopup(b.x, b.y - 28, "⚡ EMP SHOCK!", "#e2a8ff", 19);
+      // Erase all enemy bullets within EMP radius!
+      for (let pi = state.projectiles.length - 1; pi >= 0; pi--) {
+        const pr = state.projectiles[pi];
+        if (!pr.friendly && Math.hypot(pr.x - b.x, pr.y - b.y) <= rad + 55) {
+          fx.burstSparks(pr.x, pr.y, 6, "#5ceeff");
+          state.projectiles.splice(pi, 1);
+        }
+      }
+    } else if (b.type === "napalm") {
+      fx.burstDebris(b.x, b.y, 24, ["#ff9f2e", "#ff5c4d", "#ffd166", "#5e1c0e"]);
+      fx.addPopup(b.x, b.y - 28, "🔥 NAPALM BLAZE!", "#ffae36", 19);
+      state.firePools.push({
+        x: b.x,
+        y: GROUND_Y - 2,
+        radius: 155,
+        life: def.poolDur || 5.2,
+        maxLife: def.poolDur || 5.2,
+        tickTimer: 0
+      });
+    }
+
+    // Apply unique bomb damage & status effects to every enemy in blast radius!
+    for (const en of state.enemies) {
+      if (en.dead) continue;
+      if (Math.hypot(en.cx - b.x, en.cy - b.y) <= rad) {
+        if (b.type === "cryo") en.applyStatus("freeze", def.freezeDur || 4.5);
+        if (b.type === "emp") en.applyStatus("stun", def.stunDur || 4.0);
+        if (b.type === "napalm") en.applyStatus("burn", def.burnDur || 4.5);
+        const dmg = b.type === "emp" && en.isRobotic ? (def.robotDamage || 6) : (def.damage || 3);
+        const killed = en.damage(dmg, en.cx >= b.x ? 1 : -1, fx);
+        if (killed) {
+          state.kills++;
+          bumpCombo();
+          addScore(en.scoreValue, en.cx, en.y - 16, `${def.shortName} KO!`);
+          spawnEnemyLootDrop(en);
+        }
+      }
+    }
+
+    // Apply bomb impact to Colossal Ratini Mini-Boss & Final Boss (EMP deals 2× robot damage!)
+    if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead) {
+      if (Math.hypot(state.miniBoss.cx - b.x, state.miniBoss.cy - b.y) <= rad + 115) {
+        const mbDmg = b.type === "emp" ? 8 : b.type === "frag" ? 6 : 4;
+        if (state.miniBoss.damage(mbDmg, fx)) {
+          handleMiniBossDefeated();
+        }
+      }
+    }
+    if (state.boss && state.boss.active && !state.boss.dead) {
+      if (Math.hypot(state.boss.cx - b.x, state.boss.cy - b.y) <= rad + 85) {
+        const bDmg = b.type === "emp" ? 6 : b.type === "frag" ? 4 : 3;
+        if (state.boss.damage(bDmg, fx)) {
+          handleBossDefeated();
+        }
+      }
+    }
+  };
+
+  for (let bi = state.bombs.length - 1; bi >= 0; bi--) {
+    const b = state.bombs[bi];
+    b.vy += 1280 * dt;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.rot += b.spin * dt;
+    b.fuse -= dt;
+
+    let hitNow = b.fuse <= 0 || b.y >= GROUND_Y - 12;
+    if (!hitNow) {
+      for (const en of state.enemies) {
+        if (!en.dead && Math.hypot(en.cx - b.x, en.cy - b.y) < 44) { hitNow = true; break; }
+      }
+    }
+    if (!hitNow && state.miniBoss && state.miniBoss.active && !state.miniBoss.dead && aabbOverlap({ x: b.x - 16, y: b.y - 16, w: 32, h: 32 }, state.miniBoss)) {
+      hitNow = true;
+    }
+    if (!hitNow && state.boss && state.boss.active && !state.boss.dead && aabbOverlap({ x: b.x - 16, y: b.y - 16, w: 32, h: 32 }, state.boss)) {
+      hitNow = true;
+    }
+
+    if (hitNow) {
+      b.y = Math.min(b.y, GROUND_Y - 12);
+      detonateBomb(b);
+      state.bombs.splice(bi, 1);
+    }
+  }
+
+  // Update Active Blazing Napalm Fire Pools on the street!
+  for (let fi = state.firePools.length - 1; fi >= 0; fi--) {
+    const fp = state.firePools[fi];
+    fp.life -= dt;
+    if (fp.life <= 0) {
+      state.firePools.splice(fi, 1);
+      continue;
+    }
+    fp.tickTimer += dt;
+    if (fp.tickTimer >= 0.45) {
+      fp.tickTimer = 0;
+      for (const en of state.enemies) {
+        if (en.dead) continue;
+        if (Math.abs(en.cx - fp.x) <= fp.radius && en.y + en.h >= GROUND_Y - 36) {
+          en.applyStatus("burn", 3.5);
+        }
+      }
+      if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead && Math.abs(state.miniBoss.cx - fp.x) <= fp.radius + 90) {
+        if (state.miniBoss.damage(1, fx)) handleMiniBossDefeated();
+      }
+      if (state.boss && state.boss.active && !state.boss.dead && Math.abs(state.boss.cx - fp.x) <= fp.radius + 60) {
+        if (state.boss.damage(1, fx)) handleBossDefeated();
       }
     }
   }
@@ -3193,6 +3586,8 @@ function frameLoop(ts) {
       boss: state.boss,
       projectiles: state.projectiles,
       shockwaves: state.shockwaves,
+      bombs: state.bombs,
+      firePools: state.firePools,
       fx,
       arenaLocked: state.arenaLocked,
       miniBossLocked: state.miniBossLocked,
@@ -3241,27 +3636,5 @@ assets.load().then(() => {
   buildFreshRun(false);
   syncCapsHud();
   setMode("title");
-  if (state.mode === "pipboy") {
-    // Keep Feather-Phone full-color item showcase, Ellay City Map & H2O bezel gauge smoothly animated at 60fps!
-    if (pipState.tab === "map" && ui.ellayMapCanvas) {
-      const econ = state.econ || createEconomyState();
-      drawEllayCityMap(
-        ui.ellayMapCanvas,
-        {
-          currentLevelIndex: state.levelIndex,
-          selectedLevelIndex: pipState.selectedDistrictIdx,
-          completedLevels: econ.completedLevels || [],
-          teleporterUnlocked: Boolean(econ.teleporterUnlocked)
-        },
-        state.time
-      );
-    } else if ((pipState.tab === "trade" || pipState.tab === "inv") && ui.phoneItemCanvas) {
-      drawColorItemArt(ui.phoneItemCanvas, pipState.selectedItemObj, state.time, assets.items);
-    }
-    if (ui.phoneRadsGauge && state.econ) {
-      drawPhoneRadsGauge(ui.phoneRadsGauge, state.time, state.econ.vials);
-    }
-  }
-
   requestAnimationFrame(frameLoop);
 });

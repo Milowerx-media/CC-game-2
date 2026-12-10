@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=51";
+import { createCinematicFields } from "./backgrounds.js?v=52";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -416,9 +416,10 @@ export class AssetStore {
       "compass", "locket", "plasma_barrel", "brass_coil",
       "fusion_cell", "stimpak", "kevlar_plate", "armor_vest",
       "rifled_barrel", "rad_tonic", "shield_cell", "purifier",
-      "water_vial", "medkit_pack", "super_battery", "scrap_crate"
+      "water_vial", "medkit_pack", "super_battery", "scrap_crate",
+      "bomb_frag", "bomb_cryo", "bomb_emp", "bomb_napalm"
     ];
-    const itemImgs = await Promise.all(itemArtKeys.map((k) => loadImg(`assets/items/${k}.png?v=51`)));
+    const itemImgs = await Promise.all(itemArtKeys.map((k) => loadImg(`assets/items/${k}.png?v=52`)));
     itemArtKeys.forEach((k, i) => {
       if (itemImgs[i]) this.items[k] = itemImgs[i];
     });

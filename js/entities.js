@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=51";
-import { sound } from "./audio.js?v=51";
+import { RUN_CYCLE } from "./sprites.js?v=52";
+import { sound } from "./audio.js?v=52";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=51";
+} from "./level.js?v=52";
 
 const GRAVITY = 2150;
 
@@ -917,6 +917,26 @@ export class Enemy {
       this.maxHp = 2;
       this.scoreValue = 250;
     }
+    this.freezeTimer = 0;
+    this.stunTimer = 0;
+    this.burnTimer = 0;
+    this.burnTick = 0;
+  }
+
+  applyStatus(kind, dur) {
+    if (kind === "freeze") {
+      this.freezeTimer = Math.max(this.freezeTimer, dur);
+      this.vx = 0;
+    } else if (kind === "stun") {
+      this.stunTimer = Math.max(this.stunTimer, dur);
+      this.vx = 0;
+    } else if (kind === "burn") {
+      this.burnTimer = Math.max(this.burnTimer, dur);
+    }
+  }
+
+  get isRobotic() {
+    return this.type === "drone" || this.type === "turret" || this.type === "spider";
   }
 
   get cx() {
@@ -928,12 +948,14 @@ export class Enemy {
   }
 
   damage(amount, knockDir, fx) {
-    this.hp -= amount;
+    // Frozen enemies take +50% bonus shatter damage!
+    const finalAmt = this.freezeTimer > 0 ? Math.ceil(amount * 1.5) : amount;
+    this.hp -= finalAmt;
     this.hitFlash = 0.16;
-    if (this.type !== "turret") {
+    if (this.type !== "turret" && this.freezeTimer <= 0) {
       this.vx = knockDir * 320;
     }
-    fx.burstSparks(this.cx, this.cy, 12, "#ffb74d");
+    fx.burstSparks(this.cx, this.cy, 12, this.freezeTimer > 0 ? "#8cf4ff" : "#ffb74d");
     if (this.hp <= 0) {
       this.dead = true;
       sound.playExplosion(false);
@@ -982,6 +1004,39 @@ export class Enemy {
   update(dt, player, projectiles, fx) {
     this.animTime += dt;
     this.hitFlash = Math.max(0, this.hitFlash - dt);
+
+    // Napalm burn damage over time!
+    if (this.burnTimer > 0) {
+      this.burnTimer = Math.max(0, this.burnTimer - dt);
+      this.burnTick += dt;
+      if (this.burnTick >= 0.72) {
+        this.burnTick = 0;
+        if (fx) {
+          fx.burstSparks(this.cx, this.cy - 10, 6, "#ff7b1a");
+          fx.addPopup(this.cx, this.y - 8, "🔥 -1", "#ff9f2e", 13);
+        }
+        this.damage(1, 0, fx);
+        if (this.dead) return;
+      }
+    }
+
+    // Frozen in Cryo ice or EMP-stunned: completely immobilized until thaw/reboot!
+    if (this.freezeTimer > 0 || this.stunTimer > 0) {
+      if (this.freezeTimer > 0) this.freezeTimer = Math.max(0, this.freezeTimer - dt);
+      if (this.stunTimer > 0) this.stunTimer = Math.max(0, this.stunTimer - dt);
+      this.punchTimer = 0;
+      this.vx *= Math.pow(0.01, dt);
+      if (this.type !== "drone" && this.type !== "turret") {
+        this.vy = Math.min(900, this.vy + 1850 * dt);
+        this.y += this.vy * dt;
+        if (this.y + this.h >= GROUND_Y) {
+          this.y = GROUND_Y - this.h;
+          this.vy = 0;
+          this.onGround = true;
+        }
+      }
+      return;
+    }
 
     const dx = player.footX - this.cx;
     const dy = (player.y + 44) - this.cy;

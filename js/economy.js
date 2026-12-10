@@ -273,8 +273,115 @@ export const SCAVENGE_LOOT_TABLE = [
   }
 ];
 
+export const BOMB_ORDER = ["frag", "cryo", "emp", "napalm"];
+
+export const BOMB_CATALOG = {
+  frag: {
+    id: "frag",
+    name: "FRAG GRENADE",
+    shortName: "FRAG",
+    art: "bomb_frag",
+    color: "#ff5c4d",
+    radius: 165,
+    damage: 5,
+    desc: "Heavy serrated shrapnel blast! Deals 5 massive area damage, shatters crates & triggers fuel barrels."
+  },
+  cryo: {
+    id: "cryo",
+    name: "CRYO FREEZE BOMB",
+    shortName: "CRYO",
+    art: "bomb_cryo",
+    color: "#5ceeff",
+    radius: 190,
+    damage: 3,
+    freezeDur: 4.5,
+    desc: "Sub-zero frost nova! Encases enemies in solid ice for 4.5s — frozen foes take +50% shatter damage!"
+  },
+  emp: {
+    id: "emp",
+    name: "EMP SHOCK BOMB",
+    shortName: "EMP",
+    art: "bomb_emp",
+    color: "#c77dff",
+    radius: 215,
+    damage: 3,
+    robotDamage: 6,
+    stunDur: 4.0,
+    desc: "Electromagnetic pulse! Stuns enemies 4s, deals 2× DMG (6) to robots/mechs/drones & zaps bullets mid-air!"
+  },
+  napalm: {
+    id: "napalm",
+    name: "NAPALM FIREBOMB",
+    shortName: "NAPALM",
+    art: "bomb_napalm",
+    color: "#ff9f2e",
+    radius: 175,
+    damage: 2,
+    burnDur: 4.5,
+    poolDur: 5.2,
+    desc: "Molten firebomb! Leaves a roaring 5s street blaze that sets every enemy ablaze for continuous burn DMG!"
+  }
+};
+
 // Full-Color Merchant Store Stock (priced in precious Water Vials 💧!)
 export const MERCHANT_CATALOG = [
+  // THROWABLE BOMBS (4 distinct tactical bomb 3-packs — throw with LT / G, swap with D-Pad ↑↓ / Q!)
+  {
+    id: "buy_bomb_frag",
+    name: "3× FRAG GRENADES",
+    category: "weapons",
+    rarity: "common",
+    art: "bomb_frag",
+    colors: ["#ff5c4d", "#ffd166", "#3d221c"],
+    price: 12,
+    weight: 1.5,
+    stat: "+3 FRAG BOMBS (HEAVY BLAST)",
+    desc: "Classic high-explosive shrapnel grenades. Throw with LT (or G) to blast crowds, crates & fuel barrels!",
+    effect: "bomb_frag",
+    stores: ["all"]
+  },
+  {
+    id: "buy_bomb_cryo",
+    name: "3× CRYO FREEZE BOMBS",
+    category: "weapons",
+    rarity: "uncommon",
+    art: "bomb_cryo",
+    colors: ["#5ceeff", "#a5f3fc", "#1a3b4f"],
+    price: 16,
+    weight: 1.5,
+    stat: "+3 CRYO BOMBS (FREEZE 4.5s)",
+    desc: "Freezes Syndicate thugs in solid blocks of ice for 4.5 seconds! Frozen foes take +50% bonus shatter damage.",
+    effect: "bomb_cryo",
+    stores: ["all"]
+  },
+  {
+    id: "buy_bomb_emp",
+    name: "3× EMP SHOCK BOMBS",
+    category: "weapons",
+    rarity: "rare",
+    art: "bomb_emp",
+    colors: ["#c77dff", "#5ceeff", "#2d1d47"],
+    price: 18,
+    weight: 1.5,
+    stat: "+3 EMP BOMBS (STUN + 2× BOT DMG)",
+    desc: "Short-circuits enemies for 4s, deals 2× DMG to drones, spiders & mechs, and erases enemy bullets!",
+    effect: "bomb_emp",
+    stores: ["all"]
+  },
+  {
+    id: "buy_bomb_napalm",
+    name: "3× NAPALM FIREBOMBS",
+    category: "weapons",
+    rarity: "rare",
+    art: "bomb_napalm",
+    colors: ["#ff9f2e", "#ff5c4d", "#4a2414"],
+    price: 20,
+    weight: 1.5,
+    stat: "+3 NAPALM BOMBS (FIRE POOL)",
+    desc: "Shatters into a 5-second blazing napalm zone along the asphalt that ignites enemies for heavy burn DMG!",
+    effect: "bomb_napalm",
+    stores: ["all"]
+  },
   {
     id: "buy_rapid",
     name: "OVERDRIVE PLASMA COIL",
@@ -562,6 +669,8 @@ export function createEconomyState() {
   return {
     vials: 45, // Clean Water Vials — the scarce currency of post-nuclear Ellay!
     items: starterItems,
+    bombs: { frag: 4, cryo: 3, emp: 3, napalm: 2 },
+    activeBomb: "frag",
     purchases: {},
     bonusDamage: 0,
     bonusMaxHp: 0,
