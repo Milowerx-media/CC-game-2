@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=58";
+} from "./level.js?v=59";
 
 export class FXManager {
   constructor() {
@@ -3651,7 +3651,7 @@ function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
   const backSheet = isSoc ? "socratesBack" : isPetra ? "petraBack" : "heroBack";
   const frameCount = isSoc ? 5 : 6;
   const frameIdx = Math.floor(time * 13) % frameCount;
-  const frameName = `back${frameIdx}`;
+  const frameName = `f${frameIdx}`;
   const spriteScale = (isSoc ? 0.38 : 0.405) * depthScale;
 
   ctx.save();

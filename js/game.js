@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=58";
-import { sound } from "./audio.js?v=58";
-import { voices } from "./voices.js?v=58";
+import { AssetStore } from "./sprites.js?v=59";
+import { sound } from "./audio.js?v=59";
+import { voices } from "./voices.js?v=59";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=58";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=58";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=58";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=58";
+} from "./level.js?v=59";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=59";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=59";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=59";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -28,18 +28,20 @@ import {
   SCAVENGE_LOOT_TABLE,
   addLootItem,
   createEconomyState,
+  getMerchantProfile,
   getMerchantStock,
   getPackWeight,
   pushMerchantBuyback,
   removeLootItem,
+  resolveMerchantId,
   rollCrateScavengeLoot,
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=58";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=58";
+} from "./economy.js?v=59";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=59";
 
-export const GAME_VERSION = "v1.0.58";
+export const GAME_VERSION = "v1.0.59";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -475,12 +477,9 @@ function pollGamepad() {
     if (curA && !gamepadState.prevA) {
       interactInterior();
     } else if (curB && !gamepadState.prevB) {
-      // Xbox B button inside ANY store immediately opens Captain Cockatoo's full-screen Feather-Phone Trade UI!
+      // Xbox B button inside ANY store opens Feather-Phone Trade directly with the character you're talking to or nearest!
       sound.unlock();
-      const title = state.interior
-        ? `PHONE TRADE // ${state.interior.def.name}`
-        : "FEATHER-PHONE // ELLAY MERCHANT";
-      openPipboy(true, title, "trade");
+      openPipboy(true, null, "trade");
     } else if (curStart && !gamepadState.prevStart) {
       if (state.interior && state.interior.activeNpc) closeDialogue();
       else exitBuilding();
@@ -1280,7 +1279,7 @@ function switchPhoneTab(tab) {
   renderPipboy();
 }
 
-function openPipboy(canTrade = false, title = null, startTab = null) {
+function openPipboy(canTrade = false, title = null, startTab = null, merchantNpc = null) {
   if (!state.econ) state.econ = createEconomyState();
   if (state.mode === "pipboy" && !startTab) {
     closePipboy();
@@ -1289,8 +1288,11 @@ function openPipboy(canTrade = false, title = null, startTab = null) {
   if (state.mode !== "pipboy") {
     pipState.returnMode = state.mode === "interior" ? "interior" : "playing";
   }
+  // Capture the exact character you're talking to (or standing right next to!) BEFORE closing dialogue
+  const targetNpc = merchantNpc || (state.interior && (state.interior.activeNpc || state.interior.nearNpc)) || null;
+  const buildingId = (state.interior && state.interior.def && state.interior.def.id) || "tavern";
   pipState.canTrade = canTrade;
-  pipState.storeId = (state.interior && state.interior.def && state.interior.def.id) || "tavern";
+  pipState.storeId = resolveMerchantId(targetNpc, buildingId);
   pipState.tab = startTab || (canTrade ? "trade" : "inv");
   if (pipState.tab === "trade" && !canTrade) pipState.tab = "inv";
   pipState.cat = "all";
@@ -1298,8 +1300,8 @@ function openPipboy(canTrade = false, title = null, startTab = null) {
   pipState.selectedId = null;
   pipState.selectedDistrictIdx = state.levelIndex || 0;
   pipState.toast = "";
-  const mProf = MERCHANT_PROFILES[pipState.storeId] || MERCHANT_PROFILES.tavern;
-  pipState.title = title || (canTrade ? `PHONE TRADE // ${mProf.shopTitle}` : "FEATHER-PHONE // ELLAY OS");
+  const mProf = getMerchantProfile(pipState.storeId);
+  pipState.title = title || (canTrade ? `PHONE TRADE // ${mProf.merchantName} — ${mProf.specialty}` : "FEATHER-PHONE // ELLAY OS");
   if (pipState.returnMode === "interior") closeDialogue();
   sound.playUiSelect();
   setMode("pipboy");
@@ -1339,8 +1341,12 @@ function applyEconomyEffect(effect, label) {
   } else if (effect === "mega") {
     p.megaTimer = Math.max(p.megaTimer, 30);
     sound.playPowerup();
-  } else if (effect === "super65" || effect === "super") {
-    p.addSuper(effect === "super65" ? 65 : 50);
+  } else if (effect === "super65" || effect === "super" || effect === "super40") {
+    p.addSuper(effect === "super65" ? 65 : effect === "super40" ? 40 : 50);
+    sound.playPowerup();
+  } else if (effect === "rapid_super35") {
+    p.rapidTimer = Math.max(p.rapidTimer, 30);
+    p.addSuper(35);
     sound.playPowerup();
   } else if (effect === "perm_dmg") {
     econ.bonusDamage = (econ.bonusDamage || 0) + 1;
@@ -1356,12 +1362,33 @@ function applyEconomyEffect(effect, label) {
     econ.activeBomb = bType;
     syncBombHud();
     sound.playPowerup();
-  } else if (effect === "heal2" || effect === "heal3" || effect === "heal5") {
-    const amt = effect === "heal2" ? 2 : effect === "heal3" ? 3 : 5;
+  } else if (effect === "heal2" || effect === "heal3" || effect === "heal4" || effect === "heal5") {
+    const amt = effect === "heal2" ? 2 : effect === "heal3" ? 3 : effect === "heal4" ? 4 : 5;
     p.hp = Math.min(p.maxHp, p.hp + amt);
     sound.playPickup(true);
+  } else if (effect === "heal2_super30") {
+    p.hp = Math.min(p.maxHp, p.hp + 2);
+    p.addSuper(30);
+    sound.playPowerup();
+  } else if (effect === "heal5_super35") {
+    p.hp = Math.min(p.maxHp, p.hp + 5);
+    p.addSuper(35);
+    sound.playPowerup();
   } else if (effect === "heal_full") {
     p.hp = p.maxHp;
+    sound.playPickup(true);
+  } else if (effect === "heal_full_super") {
+    p.hp = p.maxHp;
+    p.addSuper(25);
+    sound.playPowerup();
+  } else if (effect === "heal_full_shield") {
+    p.hp = p.maxHp;
+    p.shieldCharges = Math.min(3, p.shieldCharges + 1);
+    sound.playPowerup();
+  } else if (typeof effect === "string" && effect.startsWith("stash:")) {
+    const scavengeId = effect.slice(6);
+    const scavengeDef = SCAVENGE_LOOT_TABLE.find((i) => i.id === scavengeId);
+    if (scavengeDef) addLootItem(econ, scavengeDef, 1);
     sound.playPickup(true);
   } else if (effect === "give_stimpaks") {
     const stim = SCAVENGE_LOOT_TABLE.find((i) => i.id === "stimpak_gel");
@@ -1580,9 +1607,12 @@ function renderPipboy() {
     ui.phonePackCount.textContent = `${totalQty} ITEMS • ${wt} LB`;
   }
 
-  const mProf = MERCHANT_PROFILES[pipState.storeId] || MERCHANT_PROFILES.tavern;
-  const mVials = (econ.merchantVials && econ.merchantVials[pipState.storeId]) ?? mProf.startVials;
-  if (ui.phoneMerchantName) ui.phoneMerchantName.textContent = `🏪 ${mProf.merchantName} — STOCK`;
+  const mProf = getMerchantProfile(pipState.storeId);
+  const mVials = (econ.merchantVials && econ.merchantVials[mProf.id]) ?? mProf.startVials;
+  if (ui.phoneMerchantName) {
+    ui.phoneMerchantName.textContent = `🏪 ${mProf.merchantName} • ${mProf.specialty}`;
+    ui.phoneMerchantName.style.color = mProf.accent || "#ffd166";
+  }
   if (ui.phoneMerchantVials) ui.phoneMerchantVials.textContent = `💧 ${mVials} VIALS`;
 
   // Ensure a valid item is selected across either left (player) or right (merchant) pane
@@ -1635,7 +1665,7 @@ function renderPipboy() {
   // Render Right Column: MERCHANT STOCK (with crisp real 34x34 painted item artwork thumbnails!)
   if (isTrade && ui.pipMerchantList) {
     if (merchantStock.length === 0) {
-      ui.pipMerchantList.innerHTML = `<div class="pip-empty">NO MERCHANT ITEMS IN THIS CATEGORY.</div>`;
+      ui.pipMerchantList.innerHTML = `<div class="pip-empty">${mProf.merchantName} DOESN'T CARRY ${pipState.cat.toUpperCase()}.<br/>SPECIALTY: <span style="color:${mProf.accent}">${mProf.specialty}</span></div>`;
     } else {
       ui.pipMerchantList.innerHTML = merchantStock
         .map((it) => {
@@ -1839,6 +1869,10 @@ function renderDialogueUI() {
   ui.dlgName.textContent = npc.name;
   ui.dlgRole.textContent = npc.role;
   ui.dlgText.textContent = data.lines[idx];
+  if (ui.dlgTradeBtn) {
+    const npcProf = getMerchantProfile(resolveMerchantId(npc, ses.def.id));
+    ui.dlgTradeBtn.textContent = `📱 TRADE: ${npcProf.merchantName} (${npcProf.shortTag})`;
+  }
   if (ui.dlgPortraitWrap) {
     ui.dlgPortraitWrap.style.borderColor = npc.accent || "#ff9f2e";
   }
@@ -1990,7 +2024,7 @@ window.addEventListener("keydown", (e) => {
       return;
     }
     if ((state.mode === "interior" || (state.mode === "pipboy" && pipState.returnMode === "interior")) && state.interior) {
-      openPipboy(true, `PHONE TRADE // ${state.interior.def.name}`, "trade");
+      openPipboy(true, null, "trade");
       return;
     }
   }
@@ -2029,7 +2063,7 @@ window.addEventListener("keydown", (e) => {
     if (e.code === "KeyW" || e.code === "ArrowUp") input.up = true;
     if (e.code === "KeyS" || e.code === "ArrowDown") input.down = true;
     if (!e.repeat && e.code === "KeyT" && state.interior) {
-      openPipboy(true, `PHONE TRADE // ${state.interior.def.name}`, "trade");
+      openPipboy(true, null, "trade");
       return;
     }
     if (!e.repeat && (e.code === "KeyE" || e.code === "Space" || e.code === "Enter")) {
@@ -2312,10 +2346,7 @@ ui.btnPlayAgain.addEventListener("click", () => startGame(false));
 if (ui.btnSwitchVic) ui.btnSwitchVic.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
 if (ui.dlgTradeBtn) {
   ui.dlgTradeBtn.addEventListener("click", () => {
-    const title = state.interior
-      ? `PHONE TRADE // ${state.interior.def.name}`
-      : "FEATHER-PHONE // ELLAY MERCHANT";
-    openPipboy(true, title, "trade");
+    openPipboy(true, null, "trade");
   });
 }
 if (ui.btnBombHud) {
@@ -2328,7 +2359,7 @@ if (ui.btnBombHud) {
 if (ui.btnPipboyHud) {
   ui.btnPipboyHud.addEventListener("click", () => {
     if ((state.mode === "interior" || (state.mode === "pipboy" && pipState.returnMode === "interior")) && state.interior) {
-      openPipboy(true, `PHONE TRADE // ${state.interior.def.name}`, "trade");
+      openPipboy(true, null, "trade");
     } else if (state.mode === "playing" || state.mode === "pipboy") {
       openPipboy(false, "FEATHER-PHONE // SCAVENGE PACK", "inv");
     }

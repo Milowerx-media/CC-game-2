@@ -323,220 +323,1181 @@ export const BOMB_CATALOG = {
   }
 };
 
-// Full-Color Merchant Store Stock (priced in precious Water Vials 💧!)
-export const MERCHANT_CATALOG = [
-  // THROWABLE BOMBS (4 distinct tactical bomb 3-packs — throw with LT / G, swap with D-Pad ↑↓ / Q!)
-  {
-    id: "buy_bomb_frag",
-    name: "3× FRAG GRENADES",
-    category: "weapons",
-    rarity: "common",
-    art: "bomb_frag",
-    colors: ["#ff5c4d", "#ffd166", "#3d221c"],
-    price: 12,
-    weight: 1.5,
-    stat: "+3 FRAG BOMBS (HEAVY BLAST)",
-    desc: "Classic high-explosive shrapnel grenades. Throw with LT (or G) to blast crowds, crates & fuel barrels!",
-    effect: "bomb_frag",
-    stores: ["all"]
-  },
-  {
-    id: "buy_bomb_cryo",
-    name: "3× CRYO FREEZE BOMBS",
-    category: "weapons",
-    rarity: "uncommon",
-    art: "bomb_cryo",
-    colors: ["#5ceeff", "#a5f3fc", "#1a3b4f"],
-    price: 16,
-    weight: 1.5,
-    stat: "+3 CRYO BOMBS (FREEZE 4.5s)",
-    desc: "Freezes Syndicate thugs in solid blocks of ice for 4.5 seconds! Frozen foes take +50% bonus shatter damage.",
-    effect: "bomb_cryo",
-    stores: ["all"]
-  },
-  {
-    id: "buy_bomb_emp",
-    name: "3× EMP SHOCK BOMBS",
-    category: "weapons",
-    rarity: "rare",
-    art: "bomb_emp",
-    colors: ["#c77dff", "#5ceeff", "#2d1d47"],
-    price: 18,
-    weight: 1.5,
-    stat: "+3 EMP BOMBS (STUN + 2× BOT DMG)",
-    desc: "Short-circuits enemies for 4s, deals 2× DMG to drones, spiders & mechs, and erases enemy bullets!",
-    effect: "bomb_emp",
-    stores: ["all"]
-  },
-  {
-    id: "buy_bomb_napalm",
-    name: "3× NAPALM FIREBOMBS",
-    category: "weapons",
-    rarity: "rare",
-    art: "bomb_napalm",
-    colors: ["#ff9f2e", "#ff5c4d", "#4a2414"],
-    price: 20,
-    weight: 1.5,
-    stat: "+3 NAPALM BOMBS (FIRE POOL)",
-    desc: "Shatters into a 5-second blazing napalm zone along the asphalt that ignites enemies for heavy burn DMG!",
-    effect: "bomb_napalm",
-    stores: ["all"]
-  },
-  {
-    id: "buy_rapid",
-    name: "OVERDRIVE PLASMA COIL",
-    category: "weapons",
-    rarity: "rare",
-    art: "plasma_barrel",
-    colors: ["#38e8ff", "#ffae36", "#2c3d4f"],
-    price: 34,
-    weight: 2.0,
-    stat: "TRIPLE BLASTER (30s)",
-    desc: "Bolts onto your weapon for 30 seconds of blazing 3-way rapid plasma fire!",
-    effect: "rapid",
-    stores: ["all"]
-  },
-  {
-    id: "buy_mega",
-    name: "2× SUPER POWER CORE",
-    category: "weapons",
-    rarity: "rare",
-    art: "brass_coil",
-    colors: ["#ff6b3d", "#ffd166", "#422418"],
-    price: 44,
-    weight: 2.2,
-    stat: "2× DMG + SPEED (30s)",
-    desc: "Overcharges shots and punches to DOUBLE damage plus sprint boost for 30s!",
-    effect: "mega",
-    stores: ["all"]
-  },
-  {
-    id: "buy_super_cell",
-    name: "FUSION SUPER BATTERY",
-    category: "weapons",
-    rarity: "uncommon",
-    art: "fusion_cell",
-    colors: ["#4ce88a", "#38e8ff", "#1c382c"],
-    price: 38,
-    weight: 1.0,
-    stat: "+65% SUPER GAUGE",
-    desc: "Instantly surges your Signature Hero Super Move gauge by +65%!",
-    effect: "super65",
-    stores: ["all"]
-  },
-  {
-    id: "buy_perm_dmg",
-    name: "MK-IV RIFLED BARREL MOD",
-    category: "weapons",
-    rarity: "epic",
-    art: "rifled_barrel",
-    colors: ["#ff5c7a", "#ffd166", "#2b3240"],
-    price: 75,
-    weight: 2.6,
-    stat: "PERMANENT +1 SHOT DMG",
-    desc: "Precision-machined barrel upgrade. Permanently adds +1 damage to every shot this run!",
-    effect: "perm_dmg",
-    maxPurchases: 2,
-    stores: ["all"]
-  },
-  {
-    id: "buy_water",
-    name: "CHILLED SPRING CANTEEN",
-    category: "aid",
-    rarity: "common",
-    art: "canteen",
-    colors: ["#38e8ff", "#7eefff", "#1f4763"],
-    price: 14,
-    weight: 0.6,
-    stat: "RESTORE +3 HP",
-    desc: "Crisp radiation-free mountain water. Restores +3 Armor HP right away.",
-    effect: "heal3",
-    stores: ["all"]
-  },
-  {
-    id: "buy_tonic",
-    name: "GRIZZLY'S RAD-TONIC",
-    category: "aid",
-    rarity: "uncommon",
-    art: "rad_tonic",
-    colors: ["#ffae36", "#53eb8e", "#542a16"],
-    price: 26,
-    weight: 0.5,
-    stat: "FULL HP RESTORE",
-    desc: "The Rusty Tap's famous high-octane blend. Restores 100% of your Armor HP immediately!",
-    effect: "heal_full",
-    stores: ["all"]
-  },
-  {
-    id: "buy_stimpak_pack",
-    name: "2× FIELD STIMPAK PACK",
-    category: "aid",
-    rarity: "rare",
-    art: "stimpak",
-    colors: ["#ff5252", "#38e8ff", "#eef5fc"],
-    price: 36,
-    weight: 0.4,
-    stat: "STASH 2 STIMPAKS IN PACK",
-    desc: "Adds 2 Field Stimpak Injectors (+5 HP each) into your Phone Pack for anytime healing!",
-    effect: "give_stimpaks",
-    stores: ["all"]
-  },
-  {
-    id: "buy_shield",
-    name: "KINETIC SHIELD CELL",
-    category: "armor",
-    rarity: "uncommon",
-    art: "shield_cell",
-    colors: ["#4ce88a", "#38e8ff", "#1a3b2c"],
-    price: 30,
-    weight: 1.5,
-    stat: "+2 ENERGY SHIELDS",
-    desc: "Projects a glowing emerald barrier that completely absorbs 2 enemy hits!",
-    effect: "shield2",
-    stores: ["all"]
-  },
-  {
-    id: "buy_max_hp",
-    name: "REINFORCED FEATHER-VEST",
-    category: "armor",
-    rarity: "epic",
-    art: "armor_vest",
-    colors: ["#5fa8ff", "#ffd166", "#1d2d45"],
-    price: 68,
-    weight: 3.4,
-    stat: "PERMANENT +2 MAX HP",
-    desc: "Heavy titanium-weave combat vest. Permanently adds +2 Max Armor HP & heals full!",
-    effect: "perm_hp",
-    maxPurchases: 2,
-    stores: ["all"]
-  },
-  {
-    id: "buy_water_purifier",
-    name: "PORTABLE WATER DISTILLER",
-    category: "tech",
-    rarity: "epic",
-    art: "purifier",
-    colors: ["#38e8ff", "#ffd166", "#234a5e"],
-    price: 55,
-    weight: 2.5,
-    stat: "+50% EXTRA VIALS ON LOOT",
-    desc: "Clips onto your belt and distills extra clean Water Vials from every crate & enemy!",
-    effect: "perm_purifier",
-    maxPurchases: 1,
-    stores: ["all"]
-  }
-];
-
+// Individual Character Merchant Profiles — EVERY character in Ellay has their own specialty,
+// Water Vial budget, stock size (some carry only 3 items!), and unique signature goods!
 export const MERCHANT_PROFILES = {
-  tavern: { merchantName: "GRIZZLY", shopTitle: "THE RUSTY TAP BARTER", startVials: 320, accent: "#ff9f2e" },
-  supply: { merchantName: "BARNABY", shopTitle: "METRO SUPPLY & TRADE", startVials: 480, accent: "#5ceeff" },
-  clinic: { merchantName: "DOC FEATHERSTONE", shopTitle: "COUNTY CLINIC & CHEMS", startVials: 360, accent: "#67e878" },
-  repair: { merchantName: "SPARKS", shopTitle: "SCRAP & REPAIR GARAGE", startVials: 420, accent: "#ffae36" },
-  bazaar: { merchantName: "ROXY", shopTitle: "ELLAY GRAND BAZAAR", startVials: 560, accent: "#45e6a8" },
-  armory: { merchantName: "SERGEANT BOLT", shopTitle: "ARMORY & AMMO VAULT", startVials: 500, accent: "#ff5c7a" },
-  outpost: { merchantName: "TRADER VEX", shopTitle: "SECTOR 07 OUTPOST", startVials: 380, accent: "#ffd166" },
-  bunker: { merchantName: "QUARTERMASTER", shopTitle: "RESISTANCE SAFEHOUSE", startVials: 340, accent: "#ffb84d" }
+  grizzly: {
+    id: "grizzly",
+    merchantName: "GRIZZLY",
+    shopTitle: "THE RUSTY TAP BAR",
+    specialty: "BAR DRINKS & PUB GRUB",
+    shortTag: "DRINKS & GRUB",
+    startVials: 310,
+    accent: "#ff9f2e",
+    stock: [
+      {
+        id: "grizzly_rad_tonic",
+        name: "GRIZZLY'S RAD-TONIC",
+        category: "aid",
+        rarity: "uncommon",
+        art: "rad_tonic",
+        colors: ["#ffae36", "#53eb8e", "#542a16"],
+        price: 24,
+        weight: 0.5,
+        stat: "FULL HP RESTORE",
+        desc: "The Rusty Tap's famous high-octane house blend. Restores 100% of your Armor HP immediately!",
+        effect: "heal_full"
+      },
+      {
+        id: "grizzly_smoked_can",
+        name: "RUSTY TAP SMOKED BRISKET",
+        category: "aid",
+        rarity: "common",
+        art: "cram_tin",
+        colors: ["#ff7b3a", "#d9534f", "#ffd166"],
+        price: 12,
+        weight: 0.6,
+        stat: "RESTORE +3 HP",
+        desc: "Hickory-smoked wasteland pub grub sealed hot behind Grizzly's bar. Restores +3 Armor HP.",
+        effect: "heal3"
+      },
+      {
+        id: "grizzly_cold_canteen",
+        name: "TAPROOM SPRING CANTEEN",
+        category: "aid",
+        rarity: "common",
+        art: "canteen",
+        colors: ["#38e8ff", "#7eefff", "#1f4763"],
+        price: 14,
+        weight: 0.6,
+        stat: "RESTORE +3 HP",
+        desc: "Ice-cold charcoal-filtered water poured straight from Grizzly's private cellar cistern.",
+        effect: "heal3"
+      },
+      {
+        id: "grizzly_molotovs",
+        name: "3× GRIZZLY'S HOUSE MOLOTOVS",
+        category: "weapons",
+        rarity: "rare",
+        art: "bomb_napalm",
+        colors: ["#ff9f2e", "#ff5c4d", "#4a2414"],
+        price: 18,
+        weight: 1.5,
+        stat: "+3 NAPALM BOMBS (FIRE POOL)",
+        desc: "High-proof bar special! Shatters into a roaring 5-second blaze across the street.",
+        effect: "bomb_napalm"
+      },
+      {
+        id: "grizzly_jazz_lp",
+        name: "GRIZZLY'S PRIVATE JAZZ LP",
+        category: "relic",
+        rarity: "uncommon",
+        art: "vinyl_record",
+        colors: ["#242830", "#ff6b57", "#ffd166"],
+        price: 22,
+        weight: 0.5,
+        stat: "COLLECTIBLE RELIC (STASH)",
+        desc: "Mint Sunset Jazz vinyl pulled from behind The Rusty Tap jukebox. Adds to your pack!",
+        effect: "stash:vinyl_record",
+        maxPurchases: 1
+      }
+    ]
+  },
+
+  bessie: {
+    id: "bessie",
+    merchantName: "BESSIE",
+    shopTitle: "BESSIE'S BAKERY STALL",
+    specialty: "JUST BAKED FOOD & DRINKS",
+    shortTag: "FOOD ONLY",
+    startVials: 210,
+    accent: "#ffe066",
+    stock: [
+      {
+        id: "bessie_biscuits",
+        name: "BESSIE'S CINNAMON BISCUITS",
+        category: "aid",
+        rarity: "common",
+        art: "cram_tin",
+        colors: ["#f5b942", "#c87432", "#fff3d6"],
+        price: 10,
+        weight: 0.4,
+        stat: "RESTORE +3 HP",
+        desc: "Warm golden cinnamon biscuits baked fresh between tremors! Sweet, flaky, and restores +3 HP.",
+        effect: "heal3"
+      },
+      {
+        id: "bessie_espresso",
+        name: "SUNSET ESPRESSO CARAFE",
+        category: "aid",
+        rarity: "uncommon",
+        art: "coffee_pot",
+        colors: ["#8be4ff", "#6e3d1e", "#ffd166"],
+        price: 16,
+        weight: 0.8,
+        stat: "+2 HP & +30% SUPER",
+        desc: "Strong double-roasted Ellay coffee brewed by Bessie. Wakes up your wings (+2 HP & +30% Super)!",
+        effect: "heal2_super30"
+      },
+      {
+        id: "bessie_canteen",
+        name: "SWEET MOUNTAIN SPRING JUG",
+        category: "aid",
+        rarity: "common",
+        art: "canteen",
+        colors: ["#38e8ff", "#67e878", "#1f4763"],
+        price: 13,
+        weight: 0.6,
+        stat: "RESTORE +4 HP",
+        desc: "Clean sweet spring water Bessie keeps chilled for tired Freedom Fighters. Restores +4 HP!",
+        effect: "heal4"
+      },
+      {
+        id: "bessie_picnic_pie",
+        name: "BESSIE'S VICTORY PICNIC PIE",
+        category: "aid",
+        rarity: "rare",
+        art: "medkit_pack",
+        colors: ["#ffae36", "#ffe066", "#8c4a1c"],
+        price: 22,
+        weight: 0.9,
+        stat: "FULL HP + 25% SUPER",
+        desc: "Bessie's legendary home-cooked feast box! Completely refills Armor HP & boosts +25% Super!",
+        effect: "heal_full_super"
+      }
+    ]
+  },
+
+  pip: {
+    id: "pip",
+    merchantName: "OLD MAN PIP",
+    shopTitle: "PIP'S POCKET CURIOS",
+    specialty: "ONLY 3 RARE CURIOS",
+    shortTag: "3 CURIOS",
+    startVials: 155,
+    accent: "#ffd166",
+    stock: [
+      {
+        id: "pip_lucky_compass",
+        name: "OLD PIP'S LUCKY COMPASS",
+        category: "relic",
+        rarity: "rare",
+        art: "compass",
+        colors: ["#f5b942", "#e84133", "#eef6ff"],
+        price: 26,
+        weight: 0.4,
+        stat: "+40% SUPER CHARGE",
+        desc: "Pip swears this antique brass compass always points toward Syndicate trouble. Charges +40% Super!",
+        effect: "super40",
+        maxPurchases: 2
+      },
+      {
+        id: "pip_pocket_watch",
+        name: "PIP'S GOLD POCKET WATCH",
+        category: "relic",
+        rarity: "rare",
+        art: "pocket_watch",
+        colors: ["#ffd166", "#d9822b", "#fff5d6"],
+        price: 30,
+        weight: 0.3,
+        stat: "RARE HEIRLOOM (STASH)",
+        desc: "Pre-war 18-karat Ellay timepiece Pip saved from the blast. Stash it or flip it for top Vials!",
+        effect: "stash:pocket_watch",
+        maxPurchases: 1
+      },
+      {
+        id: "pip_snow_globe",
+        name: "MINT ELLAY SNOW GLOBE",
+        category: "relic",
+        rarity: "epic",
+        art: "snow_globe",
+        colors: ["#5ceeff", "#4ce88a", "#ffae36"],
+        price: 40,
+        weight: 0.8,
+        stat: "EPIC COLLECTIBLE (STASH)",
+        desc: "Pip's prized miniature Ellay palm-tree dome — one of a kind in the entire wasteland!",
+        effect: "stash:snow_globe",
+        maxPurchases: 1
+      }
+    ]
+  },
+
+  sparks: {
+    id: "sparks",
+    merchantName: "SPARKS",
+    shopTitle: "SPARKS' CUSTOM GUN BENCH",
+    specialty: "CUSTOM GUNS, COILS & BOMBS",
+    shortTag: "GUNS & MODS",
+    startVials: 420,
+    accent: "#5ceeff",
+    stock: [
+      {
+        id: "sparks_twin_barrel",
+        name: "SPARKS' TWIN-ARC BARREL",
+        category: "weapons",
+        rarity: "epic",
+        art: "rifled_barrel",
+        colors: ["#5ceeff", "#ffd166", "#2b3240"],
+        price: 72,
+        weight: 2.4,
+        stat: "PERMANENT +1 SHOT DMG",
+        desc: "Hand-wound copper accelerator barrel Sparks built from drone parts. Permanent +1 Shot DMG!",
+        effect: "perm_dmg",
+        maxPurchases: 1
+      },
+      {
+        id: "sparks_overdrive",
+        name: "OVERDRIVE PLASMA COIL",
+        category: "weapons",
+        rarity: "rare",
+        art: "plasma_barrel",
+        colors: ["#38e8ff", "#ffae36", "#2c3d4f"],
+        price: 32,
+        weight: 2.0,
+        stat: "TRIPLE BLASTER (30s)",
+        desc: "Sparks' specialty! Bolts straight onto your blaster for 30 seconds of rapid 3-way plasma fire!",
+        effect: "rapid"
+      },
+      {
+        id: "sparks_brass_coil",
+        name: "SPARKS' SUPER ACCELERATOR",
+        category: "weapons",
+        rarity: "rare",
+        art: "brass_coil",
+        colors: ["#ff6b3d", "#ffd166", "#422418"],
+        price: 42,
+        weight: 2.1,
+        stat: "2× DMG + SPEED (30s)",
+        desc: "Overclocked brass weapon coil that doubles your gun & punch damage plus speed for 30s!",
+        effect: "mega"
+      },
+      {
+        id: "sparks_emp_bombs",
+        name: "3× EMP SHOCK BOMBS",
+        category: "weapons",
+        rarity: "rare",
+        art: "bomb_emp",
+        colors: ["#c77dff", "#5ceeff", "#2d1d47"],
+        price: 16,
+        weight: 1.5,
+        stat: "+3 EMP BOMBS (2× BOT DMG)",
+        desc: "Sparks' custom short-circuit bombs! Stuns foes 4s, deals 2× DMG to robots & zaps bullets!",
+        effect: "bomb_emp"
+      },
+      {
+        id: "sparks_frag_bombs",
+        name: "3× FRAG GRENADES",
+        category: "weapons",
+        rarity: "common",
+        art: "bomb_frag",
+        colors: ["#ff5c4d", "#ffd166", "#3d221c"],
+        price: 12,
+        weight: 1.5,
+        stat: "+3 FRAG BOMBS (HEAVY BLAST)",
+        desc: "Serrated shrapnel grenades Sparks packed with extra black powder. Throw with LT or G!",
+        effect: "bomb_frag"
+      },
+      {
+        id: "sparks_fusion_cell",
+        name: "FUSION SUPER BATTERY",
+        category: "weapons",
+        rarity: "uncommon",
+        art: "fusion_cell",
+        colors: ["#4ce88a", "#38e8ff", "#1c382c"],
+        price: 36,
+        weight: 1.0,
+        stat: "+65% SUPER GAUGE",
+        desc: "Freshly rewired Syndicate energy core. Instantly surges your Hero Super Move gauge +65%!",
+        effect: "super65"
+      }
+    ]
+  },
+
+  roxie: {
+    id: "roxie",
+    merchantName: "ROXIE",
+    shopTitle: "METRO SUPPLY VAULT",
+    specialty: "GENERAL SUPPLY & ARMOR",
+    shortTag: "SUPPLY & ARMOR",
+    startVials: 480,
+    accent: "#5ceeff",
+    stock: [
+      {
+        id: "roxie_feather_vest",
+        name: "REINFORCED FEATHER-VEST",
+        category: "armor",
+        rarity: "epic",
+        art: "armor_vest",
+        colors: ["#5fa8ff", "#ffd166", "#1d2d45"],
+        price: 68,
+        weight: 3.4,
+        stat: "PERMANENT +2 MAX HP",
+        desc: "Roxie's finest pre-war titanium-weave combat vest. Permanently adds +2 Max HP & heals full!",
+        effect: "perm_hp",
+        maxPurchases: 1
+      },
+      {
+        id: "roxie_shield_cell",
+        name: "KINETIC SHIELD CELL",
+        category: "armor",
+        rarity: "uncommon",
+        art: "shield_cell",
+        colors: ["#4ce88a", "#38e8ff", "#1a3b2c"],
+        price: 28,
+        weight: 1.5,
+        stat: "+2 ENERGY SHIELDS",
+        desc: "Vault-grade emerald energy shield generator that completely absorbs 2 enemy hits!",
+        effect: "shield2"
+      },
+      {
+        id: "roxie_purifier",
+        name: "PORTABLE WATER DISTILLER",
+        category: "tech",
+        rarity: "epic",
+        art: "purifier",
+        colors: ["#38e8ff", "#ffd166", "#234a5e"],
+        price: 55,
+        weight: 2.5,
+        stat: "+50% EXTRA VIALS ON LOOT",
+        desc: "Clips onto your belt and distills +50% extra clean Water Vials from every crate & enemy!",
+        effect: "perm_purifier",
+        maxPurchases: 1
+      },
+      {
+        id: "roxie_cryo_bombs",
+        name: "3× CRYO FREEZE BOMBS",
+        category: "weapons",
+        rarity: "uncommon",
+        art: "bomb_cryo",
+        colors: ["#5ceeff", "#a5f3fc", "#1a3b4f"],
+        price: 16,
+        weight: 1.5,
+        stat: "+3 CRYO BOMBS (FREEZE 4.5s)",
+        desc: "Freezes Syndicate thugs solid in ice for 4.5s! Frozen enemies take +50% shatter damage.",
+        effect: "bomb_cryo"
+      },
+      {
+        id: "roxie_canteen",
+        name: "VAULT SPRING CANTEEN",
+        category: "aid",
+        rarity: "common",
+        art: "canteen",
+        colors: ["#38e8ff", "#7eefff", "#1f4763"],
+        price: 14,
+        weight: 0.6,
+        stat: "RESTORE +3 HP",
+        desc: "Radiation-tested vault reserve spring water. Restores +3 Armor HP right away.",
+        effect: "heal3"
+      },
+      {
+        id: "roxie_ration",
+        name: "METRO VAULT RATION TIN",
+        category: "aid",
+        rarity: "common",
+        art: "cram_tin",
+        colors: ["#4d8cff", "#ff6b57", "#ffd166"],
+        price: 10,
+        weight: 0.6,
+        stat: "RESTORE +2 HP",
+        desc: "Vacuum-sealed pre-war shelf ration from Metro Supply's backroom. Restores +2 HP.",
+        effect: "heal2"
+      }
+    ]
+  },
+
+  bolt: {
+    id: "bolt",
+    merchantName: "BOLT",
+    shopTitle: "BOLT'S AUTOMATON TECH",
+    specialty: "HIGH-TECH, EMP & DISTILLERS",
+    shortTag: "ROBOT TECH",
+    startVials: 390,
+    accent: "#47d7ff",
+    stock: [
+      {
+        id: "bolt_purifier",
+        name: "MK-II WATER DISTILLER",
+        category: "tech",
+        rarity: "epic",
+        art: "purifier",
+        colors: ["#38e8ff", "#4ce88a", "#234a5e"],
+        price: 52,
+        weight: 2.3,
+        stat: "+50% EXTRA VIALS ON LOOT",
+        desc: "Bolt's brass micro-condenser! Permanently grants +50% bonus Water Vials from all loot!",
+        effect: "perm_purifier",
+        maxPurchases: 1
+      },
+      {
+        id: "bolt_servo_overclock",
+        name: "BOLT'S SERVO OVERCLOCKER",
+        category: "tech",
+        rarity: "rare",
+        art: "clockwork_gear",
+        colors: ["#f5b942", "#38e8ff", "#2c3440"],
+        price: 34,
+        weight: 1.4,
+        stat: "TRIPLE BLASTER (30s)",
+        desc: "BZZT! Precision Feather-Corps servo gear that supercharges your trigger to Triple Blaster for 30s!",
+        effect: "rapid"
+      },
+      {
+        id: "bolt_emp_pack",
+        name: "3× BOLT'S ARC-EMP BOMBS",
+        category: "weapons",
+        rarity: "rare",
+        art: "bomb_emp",
+        colors: ["#c77dff", "#5ceeff", "#2d1d47"],
+        price: 15,
+        weight: 1.5,
+        stat: "+3 EMP BOMBS (STUN + ZAP)",
+        desc: "Factory-calibrated electromagnetic grenades — Bolt's favorite counter to rogue Spider-Drones!",
+        effect: "bomb_emp"
+      },
+      {
+        id: "bolt_super_battery",
+        name: "HIGH-OUTPUT SERVO CORE",
+        category: "tech",
+        rarity: "uncommon",
+        art: "super_battery",
+        colors: ["#4ce88a", "#ffd166", "#1c382c"],
+        price: 35,
+        weight: 1.2,
+        stat: "+65% SUPER GAUGE",
+        desc: "Pure Feather-Corps capacitor block. Instant +65% charge to your Signature Super Move!",
+        effect: "super65"
+      },
+      {
+        id: "bolt_gold_pcb",
+        name: "MILITARY GOLD LOGIC BOARD",
+        category: "tech",
+        rarity: "rare",
+        art: "circuit_board",
+        colors: ["#2bd67b", "#ffd166", "#14422a"],
+        price: 24,
+        weight: 0.5,
+        stat: "RARE TECH SALVAGE (STASH)",
+        desc: "Spare Feather-Corps gold-trace circuit board from Bolt's chest hatch. Adds to your pack!",
+        effect: "stash:circuit_board",
+        maxPurchases: 1
+      }
+    ]
+  },
+
+  chip: {
+    id: "chip",
+    merchantName: "CHIP",
+    shopTitle: "CHIP'S RUNNER SATCHEL",
+    specialty: "ONLY 3 QUICK FIELD ITEMS",
+    shortTag: "3 FIELD ITEMS",
+    startVials: 170,
+    accent: "#ffd166",
+    stock: [
+      {
+        id: "chip_trail_tin",
+        name: "CHIP'S TRAIL RATION TIN",
+        category: "aid",
+        rarity: "common",
+        art: "cram_tin",
+        colors: ["#4d8cff", "#ffae36", "#2c3440"],
+        price: 9,
+        weight: 0.5,
+        stat: "RESTORE +2 HP",
+        desc: "Lightweight runner snack Chip keeps in his shell pocket. Cheap & restores +2 HP!",
+        effect: "heal2"
+      },
+      {
+        id: "chip_frags",
+        name: "3× RUNNER FRAG GRENADES",
+        category: "weapons",
+        rarity: "common",
+        art: "bomb_frag",
+        colors: ["#ff5c4d", "#ffd166", "#3d221c"],
+        price: 12,
+        weight: 1.5,
+        stat: "+3 FRAG BOMBS",
+        desc: "Three emergency smoke-and-shrapnel grenades Chip carries to clear alley blockades.",
+        effect: "bomb_frag"
+      },
+      {
+        id: "chip_walkie",
+        name: "CHIP'S SQUAD RADIO BOOST",
+        category: "tech",
+        rarity: "uncommon",
+        art: "walkie_talkie",
+        colors: ["#4e6b48", "#ffae36", "#232e21"],
+        price: 22,
+        weight: 0.9,
+        stat: "+40% SUPER CHARGE",
+        desc: "Tuned to Freedom Fighter battle frequency — fires up squad morale for +40% Super Gauge!",
+        effect: "super40"
+      }
+    ]
+  },
+
+  barnaby: {
+    id: "barnaby",
+    merchantName: "BARNABY",
+    shopTitle: "BARNABY'S SCRAP FLATBED",
+    specialty: "SCRAP ARMOR & HAULER GEAR",
+    shortTag: "SCRAP & ARMOR",
+    startVials: 280,
+    accent: "#ff6b57",
+    stock: [
+      {
+        id: "barnaby_bumper_shield",
+        name: "BARNABY'S WELDED SHIELD",
+        category: "armor",
+        rarity: "uncommon",
+        art: "kevlar_plate",
+        colors: ["#5fa8ff", "#ffae36", "#2e4466"],
+        price: 26,
+        weight: 2.4,
+        stat: "+2 ENERGY SHIELDS",
+        desc: "Hammered out of armored van doors on Barnaby's flatbed. Grants +2 Energy Shield charges!",
+        effect: "shield2"
+      },
+      {
+        id: "barnaby_frags",
+        name: "3× DEMOLITION FRAG BOMBS",
+        category: "weapons",
+        rarity: "common",
+        art: "bomb_frag",
+        colors: ["#ff5c4d", "#ffae36", "#3d221c"],
+        price: 11,
+        weight: 1.5,
+        stat: "+3 FRAG BOMBS",
+        desc: "Road-clearing demolition charges Barnaby uses on collapsed highway girders!",
+        effect: "bomb_frag"
+      },
+      {
+        id: "barnaby_duct_tape",
+        name: "HEAVY HAULER DUCT TAPE",
+        category: "junk",
+        rarity: "common",
+        art: "duct_tape",
+        colors: ["#95a5b8", "#3e4b59", "#ffae36"],
+        price: 10,
+        weight: 0.5,
+        stat: "SALVAGE ROLL (STASH)",
+        desc: "Industrial adhesive roll straight off Barnaby's truck rack. Adds to your pack!",
+        effect: "stash:duct_tape",
+        maxPurchases: 2
+      },
+      {
+        id: "barnaby_wrench",
+        name: "FORGED HEAVY PIPE WRENCH",
+        category: "junk",
+        rarity: "common",
+        art: "wrench",
+        colors: ["#e04b36", "#a8b8c8", "#3d4652"],
+        price: 12,
+        weight: 2.2,
+        stat: "MECHANIC TOOL (STASH)",
+        desc: "Solid red cast-iron wrench from Barnaby's toolbox. Adds to your pack!",
+        effect: "stash:wrench",
+        maxPurchases: 1
+      }
+    ]
+  },
+
+  doc: {
+    id: "doc",
+    merchantName: "DOC FEATHERSTONE",
+    shopTitle: "CLINIC & CHEMS DISPENSARY",
+    specialty: "STRICTLY MEDS & CHEMS",
+    shortTag: "MEDS ONLY",
+    startVials: 360,
+    accent: "#67e878",
+    stock: [
+      {
+        id: "doc_nano_mend",
+        name: "DOC'S NANO-MEND INJECTOR",
+        category: "aid",
+        rarity: "rare",
+        art: "stimpak",
+        colors: ["#67e878", "#38e8ff", "#eef5fc"],
+        price: 34,
+        weight: 0.3,
+        stat: "FULL HP + 1 SHIELD",
+        desc: "Doc Featherstone's miracle formula! Restores 100% Armor HP AND activates +1 Energy Shield!",
+        effect: "heal_full_shield"
+      },
+      {
+        id: "doc_stimpak_pack",
+        name: "2× FIELD STIMPAK PACK",
+        category: "aid",
+        rarity: "rare",
+        art: "stimpak",
+        colors: ["#ff5252", "#38e8ff", "#eef5fc"],
+        price: 34,
+        weight: 0.4,
+        stat: "STASH 2 STIMPAKS (+5 HP EA)",
+        desc: "Tucks 2 Field Stimpak Injectors into your Phone Pack so you can heal mid-battle anytime!",
+        effect: "give_stimpaks"
+      },
+      {
+        id: "doc_trauma_kit",
+        name: "TRAUMA MEDKIT CASE",
+        category: "aid",
+        rarity: "uncommon",
+        art: "medkit_pack",
+        colors: ["#ff5252", "#ffffff", "#38e8ff"],
+        price: 22,
+        weight: 1.0,
+        stat: "FULL HP RESTORE",
+        desc: "Hospital-grade trauma bandage & bio-gel kit. Completely restores your Armor HP right away!",
+        effect: "heal_full"
+      },
+      {
+        id: "doc_sterile_water",
+        name: "STERILE MEDICAL CANTEEN",
+        category: "aid",
+        rarity: "common",
+        art: "canteen",
+        colors: ["#38e8ff", "#67e878", "#1f4763"],
+        price: 12,
+        weight: 0.6,
+        stat: "RESTORE +3 HP",
+        desc: "Boiled & UV-purified clinic hydration pack. Restores +3 Armor HP cleanly.",
+        effect: "heal3"
+      },
+      {
+        id: "doc_microscope",
+        name: "CLINIC LAB MICROSCOPE",
+        category: "tech",
+        rarity: "rare",
+        art: "microscope",
+        colors: ["#e8b84b", "#38e8ff", "#2c3440"],
+        price: 26,
+        weight: 2.8,
+        stat: "MEDICAL TECH (STASH)",
+        desc: "Spare brass testing microscope from Doc's back shelf. High-value trade piece!",
+        effect: "stash:microscope",
+        maxPurchases: 1
+      }
+    ]
+  },
+
+  squeaks: {
+    id: "squeaks",
+    merchantName: "SQUEAKS",
+    shopTitle: "SQUEAKS' COURIER STASH",
+    specialty: "ONLY 3 SMUGGLED GOODS",
+    shortTag: "3 SMUGGLED",
+    startVials: 185,
+    accent: "#5ceeff",
+    stock: [
+      {
+        id: "squeaks_cryo",
+        name: "3× SMUGGLED CRYO BOMBS",
+        category: "weapons",
+        rarity: "uncommon",
+        art: "bomb_cryo",
+        colors: ["#5ceeff", "#a5f3fc", "#1a3b4f"],
+        price: 14,
+        weight: 1.4,
+        stat: "+3 CRYO BOMBS (FREEZE 4.5s)",
+        desc: "Squeaks swiped these frost grenades straight out of a Syndicate subway locker! Bargain price!",
+        effect: "bomb_cryo"
+      },
+      {
+        id: "squeaks_comic",
+        name: "CAPTAIN TALON #1 COMIC",
+        category: "relic",
+        rarity: "epic",
+        art: "comic_book",
+        colors: ["#ff4d4d", "#ffd166", "#38bdf8"],
+        price: 36,
+        weight: 0.2,
+        stat: "ULTRA-RARE COMIC (STASH)",
+        desc: "Bagged-and-boarded first issue Squeaks found in an underground newsstand. Collector gold!",
+        effect: "stash:comic_book",
+        maxPurchases: 1
+      },
+      {
+        id: "squeaks_holotape",
+        name: "SECRET TUNNEL HOLOTAPE",
+        category: "tech",
+        rarity: "uncommon",
+        art: "holotape",
+        colors: ["#38e8ff", "#ffae36", "#1d3240"],
+        price: 15,
+        weight: 0.2,
+        stat: "RARE DATA TAPE (STASH)",
+        desc: "Encrypted Ellay subway schematic cassette from Squeaks' hoodie pocket. Adds to your pack!",
+        effect: "stash:holotape",
+        maxPurchases: 1
+      }
+    ]
+  },
+
+  ace: {
+    id: "ace",
+    merchantName: "ACE",
+    shopTitle: "ACE'S RECON FLIGHT PACK",
+    specialty: "RECON OPTICS & TACTICAL BOMBS",
+    shortTag: "RECON & BOMBS",
+    startVials: 260,
+    accent: "#f4a261",
+    stock: [
+      {
+        id: "ace_targeting_shades",
+        name: "ACE'S TARGETING AVIATORS",
+        category: "weapons",
+        rarity: "rare",
+        art: "sunglasses",
+        colors: ["#ff7b3a", "#ff4da6", "#ffd166"],
+        price: 36,
+        weight: 0.3,
+        stat: "TRIPLE BLASTER + 35% SUPER",
+        desc: "HUD-etched aviator shades Ace wears on rooftop runs! 30s Triple Blaster + 35% Super boost!",
+        effect: "rapid_super35"
+      },
+      {
+        id: "ace_cryo_bombs",
+        name: "3× HIGH-ALTITUDE CRYO BOMBS",
+        category: "weapons",
+        rarity: "uncommon",
+        art: "bomb_cryo",
+        colors: ["#5ceeff", "#a5f3fc", "#1a3b4f"],
+        price: 15,
+        weight: 1.5,
+        stat: "+3 CRYO BOMBS (FREEZE 4.5s)",
+        desc: "Freeze patrolling Shadow Cats solid from above and shatter them for +50% bonus damage!",
+        effect: "bomb_cryo"
+      },
+      {
+        id: "ace_emp_bombs",
+        name: "3× ANTI-DRONE EMP BOMBS",
+        category: "weapons",
+        rarity: "rare",
+        art: "bomb_emp",
+        colors: ["#c77dff", "#5ceeff", "#2d1d47"],
+        price: 17,
+        weight: 1.5,
+        stat: "+3 EMP BOMBS (2× BOT DMG)",
+        desc: "Ace's anti-air drone busters! Drops Security Drones out of the sky and clears enemy bullets.",
+        effect: "bomb_emp"
+      },
+      {
+        id: "ace_recon_camera",
+        name: "ACE'S 35MM RECON CAMERA",
+        category: "tech",
+        rarity: "rare",
+        art: "camera_lens",
+        colors: ["#343d48", "#47d7ff", "#c77dff"],
+        price: 22,
+        weight: 1.1,
+        stat: "RECON OPTICS (STASH)",
+        desc: "Multi-coated telephoto camera Ace used to scout Crater Citadel. Adds to your pack!",
+        effect: "stash:camera_lens",
+        maxPurchases: 1
+      }
+    ]
+  },
+
+  brutus: {
+    id: "brutus",
+    merchantName: "BRUTUS",
+    shopTitle: "SCRAP & REPAIR MECH BAY",
+    specialty: "HEAVY ARMOR & MECH CORES",
+    shortTag: "HEAVY ARMOR",
+    startVials: 450,
+    accent: "#ffae36",
+    stock: [
+      {
+        id: "brutus_power_plate",
+        name: "BRUTUS'S POWER-ARMOR PLATE",
+        category: "armor",
+        rarity: "epic",
+        art: "armor_vest",
+        colors: ["#ffae36", "#5fa8ff", "#243447"],
+        price: 66,
+        weight: 3.6,
+        stat: "PERMANENT +2 MAX HP",
+        desc: "Riveted straight off a salvaged Power-Armor rig! Permanently adds +2 Max HP & heals full!",
+        effect: "perm_hp",
+        maxPurchases: 1
+      },
+      {
+        id: "brutus_feather_guard",
+        name: "TITANIUM FEATHER GUARD",
+        category: "armor",
+        rarity: "rare",
+        art: "kevlar_plate",
+        colors: ["#4ce88a", "#5fa8ff", "#243447"],
+        price: 28,
+        weight: 2.8,
+        stat: "+2 ENERGY SHIELDS",
+        desc: "Heavy Syndicate alloy chest plate reforged in Brutus's garage. +2 Energy Shield charges!",
+        effect: "shield2"
+      },
+      {
+        id: "brutus_mech_core",
+        name: "2× MECH SUPER POWER CORE",
+        category: "weapons",
+        rarity: "rare",
+        art: "brass_coil",
+        colors: ["#ff6b3d", "#ffd166", "#422418"],
+        price: 42,
+        weight: 2.3,
+        stat: "2× DMG + SPEED (30s)",
+        desc: "Pulled straight out of Ratini's busted mech! Doubles all shot & punch damage for 30s!",
+        effect: "mega"
+      },
+      {
+        id: "brutus_napalm",
+        name: "3× WELDING NAPALM BOMBS",
+        category: "weapons",
+        rarity: "rare",
+        art: "bomb_napalm",
+        colors: ["#ff9f2e", "#ff5c4d", "#4a2414"],
+        price: 19,
+        weight: 1.6,
+        stat: "+3 NAPALM BOMBS (FIRE POOL)",
+        desc: "Pressurized torch-fuel firebombs that turn an entire block of asphalt into a roaring inferno!",
+        effect: "bomb_napalm"
+      },
+      {
+        id: "brutus_battery",
+        name: "HIGH-VOLT MECH BATTERY",
+        category: "weapons",
+        rarity: "uncommon",
+        art: "super_battery",
+        colors: ["#4ce88a", "#ffd166", "#2b3440"],
+        price: 36,
+        weight: 1.5,
+        stat: "+65% SUPER GAUGE",
+        desc: "Heavy-duty 24V gantry capacitor. Charges +65% of your Hero Super Move gauge instantly!",
+        effect: "super65"
+      }
+    ]
+  },
+
+  strider: {
+    id: "strider",
+    merchantName: "STRIDER",
+    shopTitle: "ARMORY & AMMO VAULT",
+    specialty: "MOSTLY GUNS, MODS & ALL BOMBS",
+    shortTag: "GUNS & BOMBS",
+    startVials: 540,
+    accent: "#ff5c7a",
+    stock: [
+      {
+        id: "strider_mk4_barrel",
+        name: "MK-IV RIFLED BARREL MOD",
+        category: "weapons",
+        rarity: "epic",
+        art: "rifled_barrel",
+        colors: ["#ff5c7a", "#ffd166", "#2b3240"],
+        price: 75,
+        weight: 2.6,
+        stat: "PERMANENT +1 SHOT DMG",
+        desc: "Precision military-grade rifled barrel. Permanently adds +1 damage to every shot this run!",
+        effect: "perm_dmg",
+        maxPurchases: 2
+      },
+      {
+        id: "strider_rail_accel",
+        name: "STRIDER'S RAIL-ACCELERATOR",
+        category: "weapons",
+        rarity: "rare",
+        art: "brass_coil",
+        colors: ["#ff5c7a", "#ffae36", "#2c1e26"],
+        price: 42,
+        weight: 2.2,
+        stat: "2× DMG + SPEED (30s)",
+        desc: "Military electromagnetic weapon rail. Doubles your firepower and sprint speed for 30s!",
+        effect: "mega"
+      },
+      {
+        id: "strider_plasma_coil",
+        name: "ARMORY TRIPLE-PLASMA RIG",
+        category: "weapons",
+        rarity: "rare",
+        art: "plasma_barrel",
+        colors: ["#38e8ff", "#ff5c7a", "#2c3d4f"],
+        price: 32,
+        weight: 2.0,
+        stat: "TRIPLE BLASTER (30s)",
+        desc: "Vault-issue 3-way plasma splitter for 30 seconds of nonstop rapid spread fire!",
+        effect: "rapid"
+      },
+      {
+        id: "strider_super_cell",
+        name: "MILITARY FUSION CELL",
+        category: "weapons",
+        rarity: "uncommon",
+        art: "fusion_cell",
+        colors: ["#4ce88a", "#38e8ff", "#1c382c"],
+        price: 36,
+        weight: 1.0,
+        stat: "+65% SUPER GAUGE",
+        desc: "Tactical Feather-Corps overdrive cell. Surges your Hero Super Move gauge by +65%!",
+        effect: "super65"
+      },
+      {
+        id: "strider_frag",
+        name: "3× FRAG GRENADES",
+        category: "weapons",
+        rarity: "common",
+        art: "bomb_frag",
+        colors: ["#ff5c4d", "#ffd166", "#3d221c"],
+        price: 11,
+        weight: 1.5,
+        stat: "+3 FRAG BOMBS (HEAVY BLAST)",
+        desc: "Standard Armory issue shrapnel grenades. Blast crowds, crates & red fuel barrels!",
+        effect: "bomb_frag"
+      },
+      {
+        id: "strider_cryo",
+        name: "3× CRYO FREEZE BOMBS",
+        category: "weapons",
+        rarity: "uncommon",
+        art: "bomb_cryo",
+        colors: ["#5ceeff", "#a5f3fc", "#1a3b4f"],
+        price: 15,
+        weight: 1.5,
+        stat: "+3 CRYO BOMBS (FREEZE 4.5s)",
+        desc: "Sub-zero tactical grenades that encase enemies in solid ice for +50% shatter damage!",
+        effect: "bomb_cryo"
+      },
+      {
+        id: "strider_emp",
+        name: "3× EMP SHOCK BOMBS",
+        category: "weapons",
+        rarity: "rare",
+        art: "bomb_emp",
+        colors: ["#c77dff", "#5ceeff", "#2d1d47"],
+        price: 17,
+        weight: 1.5,
+        stat: "+3 EMP BOMBS (STUN + 2× BOT)",
+        desc: "Anti-mech EMP grenades! Stuns 4s, deals 2× DMG to robots/mechs & zaps enemy bullets!",
+        effect: "bomb_emp"
+      },
+      {
+        id: "strider_napalm",
+        name: "3× NAPALM FIREBOMBS",
+        category: "weapons",
+        rarity: "rare",
+        art: "bomb_napalm",
+        colors: ["#ff9f2e", "#ff5c4d", "#4a2414"],
+        price: 19,
+        weight: 1.5,
+        stat: "+3 NAPALM BOMBS (FIRE POOL)",
+        desc: "Incendiary Armory bombs that coat the asphalt in a blazing 5-second fire trap!",
+        effect: "bomb_napalm"
+      }
+    ]
+  },
+
+  stripes: {
+    id: "stripes",
+    merchantName: "COACH STRIPES",
+    shopTitle: "COACH'S TRAINING LOCKER",
+    specialty: "PROTEIN RATIONS & POWER",
+    shortTag: "BOOSTS & FRAG",
+    startVials: 270,
+    accent: "#ff9f2e",
+    stock: [
+      {
+        id: "stripes_protein_can",
+        name: "COACH'S CHAMPION PROTEIN",
+        category: "aid",
+        rarity: "uncommon",
+        art: "cram_tin",
+        colors: ["#ff9f2e", "#ff4d4d", "#ffd166"],
+        price: 20,
+        weight: 0.7,
+        stat: "+5 HP & +35% SUPER",
+        desc: "Coach Stripes' secret high-protein ration tin! Restores +5 HP and pumps +35% Super Gauge!",
+        effect: "heal5_super35"
+      },
+      {
+        id: "stripes_power_core",
+        name: "DRILL SERGEANT'S 2× CORE",
+        category: "weapons",
+        rarity: "rare",
+        art: "brass_coil",
+        colors: ["#ff6b3d", "#ffd166", "#422418"],
+        price: 40,
+        weight: 2.0,
+        stat: "2× DMG + SPEED (30s)",
+        desc: "No pain, all gain! Doubles your shot & punch damage plus sprint speed for 30 seconds!",
+        effect: "mega"
+      },
+      {
+        id: "stripes_frag",
+        name: "3× BLITZ FRAG GRENADES",
+        category: "weapons",
+        rarity: "common",
+        art: "bomb_frag",
+        colors: ["#ff5c4d", "#ffd166", "#3d221c"],
+        price: 12,
+        weight: 1.5,
+        stat: "+3 FRAG BOMBS",
+        desc: "Hail-Mary explosive frag bombs for breaking straight through Ratini's defensive line!",
+        effect: "bomb_frag"
+      },
+      {
+        id: "stripes_shield",
+        name: "VARSITY SHIELD PAD",
+        category: "armor",
+        rarity: "uncommon",
+        art: "shield_cell",
+        colors: ["#4ce88a", "#ffd166", "#1a3b2c"],
+        price: 28,
+        weight: 1.4,
+        stat: "+2 ENERGY SHIELDS",
+        desc: "Heavy shoulder-pad energy shield generator that shrugs off 2 direct hits!",
+        effect: "shield2"
+      }
+    ]
+  },
+
+  mane: {
+    id: "mane",
+    merchantName: "MAJOR MANE",
+    shopTitle: "COMMAND REQUISITION DESK",
+    specialty: "ELITE COMMAND SUPPLIES",
+    shortTag: "COMMAND GEAR",
+    startVials: 520,
+    accent: "#ffd166",
+    stock: [
+      {
+        id: "mane_mk5_barrel",
+        name: "COMMANDER'S MK-V BARREL",
+        category: "weapons",
+        rarity: "epic",
+        art: "rifled_barrel",
+        colors: ["#ffd166", "#ff5c7a", "#2b3240"],
+        price: 74,
+        weight: 2.6,
+        stat: "PERMANENT +1 SHOT DMG",
+        desc: "Major Mane's personal officer-grade rifled barrel. Permanently adds +1 damage to every shot!",
+        effect: "perm_dmg",
+        maxPurchases: 1
+      },
+      {
+        id: "mane_command_vest",
+        name: "OFFICER FEATHER-VEST",
+        category: "armor",
+        rarity: "epic",
+        art: "armor_vest",
+        colors: ["#5fa8ff", "#ffd166", "#1d2d45"],
+        price: 68,
+        weight: 3.4,
+        stat: "PERMANENT +2 MAX HP",
+        desc: "Command-issue titanium chest plate. Permanently adds +2 Max Armor HP & heals to full!",
+        effect: "perm_hp",
+        maxPurchases: 1
+      },
+      {
+        id: "mane_napalm",
+        name: "3× AIRSTRIKE NAPALM BOMBS",
+        category: "weapons",
+        rarity: "rare",
+        art: "bomb_napalm",
+        colors: ["#ff9f2e", "#ff5c4d", "#4a2414"],
+        price: 19,
+        weight: 1.5,
+        stat: "+3 NAPALM BOMBS (FIRE POOL)",
+        desc: "Tactical area-denial firebombs from Command HQ. Coats the street in a 5-second inferno!",
+        effect: "bomb_napalm"
+      },
+      {
+        id: "mane_stimpaks",
+        name: "2× COMMAND STIMPAK PACK",
+        category: "aid",
+        rarity: "rare",
+        art: "stimpak",
+        colors: ["#ff5252", "#38e8ff", "#eef5fc"],
+        price: 35,
+        weight: 0.4,
+        stat: "STASH 2 STIMPAKS (+5 HP EA)",
+        desc: "Adds 2 Field Stimpak Injectors into your Phone Pack for emergency boss-fight healing!",
+        effect: "give_stimpaks"
+      },
+      {
+        id: "mane_film_reel",
+        name: "ELLAY VICTORY FILM REEL",
+        category: "relic",
+        rarity: "rare",
+        art: "film_reel",
+        colors: ["#c9d6e3", "#ff6b57", "#ffd166"],
+        price: 28,
+        weight: 1.5,
+        stat: "RARE RELIC (STASH)",
+        desc: "Pre-war Ellay newsreel rescued from City Hall archives. Adds to your pack!",
+        effect: "stash:hollywood_reel",
+        maxPurchases: 1
+      }
+    ]
+  }
 };
+
+// Map each building interior to its default head shopkeeper when trading from across the room
+export const STORE_DEFAULT_MERCHANT = {
+  tavern: "grizzly",
+  supply: "roxie",
+  clinic: "doc",
+  repair: "brutus",
+  armory: "strider",
+  bazaar: "mane",
+  outpost: "brutus",
+  bunker: "mane"
+};
+
+// Map every individual NPC id in js/interior.js to that character's personal merchant profile
+export const NPC_MERCHANT_MAP = {
+  bartender: "grizzly",
+  scavenger: "sparks",
+  bazaar_sparks: "sparks",
+  pip: "pip",
+  bessie: "bessie",
+  bazaar_cow: "bessie",
+  roxie: "roxie",
+  bolt: "bolt",
+  repair_bolt: "bolt",
+  chip: "chip",
+  barnaby: "barnaby",
+  repair_badger: "barnaby",
+  doc: "doc",
+  clinic_doc: "doc",
+  squeaks: "squeaks",
+  clinic_mouse: "squeaks",
+  bazaar_mouse: "squeaks",
+  echo: "ace",
+  clinic_hawk: "ace",
+  wrench: "brutus",
+  repair_bull: "brutus",
+  vex: "strider",
+  armory_strider: "strider",
+  maggie: "stripes",
+  armory_tiger: "stripes",
+  sarge: "mane",
+  armory_lion: "mane",
+  bazaar_lion: "mane"
+};
+
+export function resolveMerchantId(npc = null, storeId = "tavern") {
+  if (npc && npc.id && NPC_MERCHANT_MAP[npc.id]) {
+    return NPC_MERCHANT_MAP[npc.id];
+  }
+  if (typeof storeId === "string" && MERCHANT_PROFILES[storeId]) {
+    return storeId;
+  }
+  return STORE_DEFAULT_MERCHANT[storeId] || "grizzly";
+}
+
+export function getMerchantProfile(merchantId = "grizzly") {
+  const key = resolveMerchantId(null, merchantId);
+  return MERCHANT_PROFILES[key] || MERCHANT_PROFILES.grizzly;
+}
+
+// Flat union of all character items for lookups & legacy compatibility
+export const MERCHANT_CATALOG = Object.values(MERCHANT_PROFILES).flatMap((p) => p.stock);
 
 export const ELLAY_DISTRICTS = [
   {
@@ -707,11 +1668,12 @@ export function removeLootItem(econ, itemId, qty = 1) {
   return { ...it, qty: removedQty };
 }
 
-export function sellAllJunk(econ, storeId = "tavern") {
+export function sellAllJunk(econ, storeId = "grizzly") {
+  const key = resolveMerchantId(null, storeId);
   let earned = 0;
   let soldCount = 0;
   const sellableCats = new Set(["junk", "tech", "relic"]);
-  const mVials = econ.merchantVials?.[storeId] ?? 500;
+  const mVials = econ.merchantVials?.[key] ?? getMerchantProfile(key).startVials;
   let remainingMerchant = mVials;
 
   for (let i = econ.items.length - 1; i >= 0; i--) {
@@ -723,7 +1685,7 @@ export function sellAllJunk(econ, storeId = "tavern") {
       earned += totalVal;
       soldCount += it.qty;
       remainingMerchant -= totalVal;
-      pushMerchantBuyback(econ, storeId, it, it.qty);
+      pushMerchantBuyback(econ, key, it, it.qty);
       econ.items.splice(i, 1);
     } else {
       const canSell = Math.floor(remainingMerchant / it.sellValue);
@@ -731,21 +1693,22 @@ export function sellAllJunk(econ, storeId = "tavern") {
         earned += canSell * it.sellValue;
         soldCount += canSell;
         remainingMerchant -= canSell * it.sellValue;
-        pushMerchantBuyback(econ, storeId, it, canSell);
+        pushMerchantBuyback(econ, key, it, canSell);
         it.qty -= canSell;
         if (it.qty <= 0) econ.items.splice(i, 1);
       }
     }
   }
   econ.vials += earned;
-  if (econ.merchantVials) econ.merchantVials[storeId] = Math.max(0, remainingMerchant);
+  if (econ.merchantVials) econ.merchantVials[key] = Math.max(0, remainingMerchant);
   return { earned, soldCount };
 }
 
 export function pushMerchantBuyback(econ, storeId, item, qty = 1) {
+  const key = resolveMerchantId(null, storeId);
   if (!econ.merchantBuyback) econ.merchantBuyback = {};
-  if (!econ.merchantBuyback[storeId]) econ.merchantBuyback[storeId] = [];
-  const list = econ.merchantBuyback[storeId];
+  if (!econ.merchantBuyback[key]) econ.merchantBuyback[key] = [];
+  const list = econ.merchantBuyback[key];
   const ex = list.find((b) => b.id === `bb_${item.id}`);
   if (ex) {
     ex.qty += qty;
@@ -762,8 +1725,10 @@ export function pushMerchantBuyback(econ, storeId, item, qty = 1) {
   }
 }
 
-export function getMerchantStock(econ, storeId = "tavern") {
-  const base = MERCHANT_CATALOG.map((it) => ({ ...it }));
-  const buybacks = (econ && econ.merchantBuyback && econ.merchantBuyback[storeId]) || [];
+export function getMerchantStock(econ, merchantId = "grizzly") {
+  const key = resolveMerchantId(null, merchantId);
+  const prof = MERCHANT_PROFILES[key] || MERCHANT_PROFILES.grizzly;
+  const base = (prof.stock || []).map((it) => ({ ...it }));
+  const buybacks = (econ && econ.merchantBuyback && econ.merchantBuyback[key]) || [];
   return [...base, ...buybacks];
 }

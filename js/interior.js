@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=58";
+import { sound } from "./audio.js?v=59";
 
 export const INTERIORS = {
   tavern: {
@@ -1603,7 +1603,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time) {
   const label = isSpeaking
     ? `💬 ${npc.name} SPEAKING${dots}`
     : isNear
-      ? `[A / E / CLICK] TALK TO ${npc.name}`
+      ? `[A / E] TALK • [B] TRADE — ${npc.name}`
       : npc.name;
   const tw = ctx.measureText(label).width + 18;
 
