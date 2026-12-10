@@ -403,6 +403,7 @@ export function createInteriorSession(interiorId) {
     px: tpl.spawn.x,
     py: tpl.spawn.y,
     facing: 1,
+    facingBack: tpl.id !== "bunker", // Start facing INTO the room (back view!) in Trader & Supply shops!
     moving: false,
     runAnimTime: 0,
     targetX: null,
@@ -450,7 +451,13 @@ export function updateInterior(dt, session, moveVec, player) {
     vy /= Math.max(1, len);
     session.moving = true;
     if (Math.abs(vx) > 0.08) session.facing = vx >= 0 ? 1 : -1;
-    session.runAnimTime += dt * 9.5;
+    // Use back-view walk cycle when walking deeper into the room (upward), or switch to side view when walking horizontally/down!
+    if (vy < -0.18) {
+      session.facingBack = true;
+    } else if (vy > 0.25 || Math.abs(vx) > Math.abs(vy) * 1.45) {
+      session.facingBack = false;
+    }
+    session.runAnimTime += dt * 8.5;
 
     // Perspective vertical travel feels slightly slower deeper into the room
     const depth = getPerspectiveLimits(wb, session.py);
@@ -710,10 +717,13 @@ function drawNPC(ctx, npc, isNear, time) {
 function drawInteriorHero(ctx, session, assets, player, time) {
   const prof = player.profile;
   const lim = getPerspectiveLimits(session.def.walkBounds, session.py);
-  const runCycle = ["run0", "run1", "run2", "run3"];
-  const frame = session.moving
-    ? runCycle[Math.floor(session.runAnimTime) % runCycle.length]
-    : "idle";
+  const useBackView =
+    player.characterId === "cockatoo" &&
+    session.facingBack &&
+    assets.sheets &&
+    assets.sheets.heroBack;
+
+  const breathY = !session.moving ? 1 + Math.sin(time * 4.2) * 0.018 : 1;
 
   // Perspective ground contact shadow
   ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
@@ -721,10 +731,27 @@ function drawInteriorHero(ctx, session, assets, player, time) {
   ctx.ellipse(session.px, session.py + 5, 34 * lim.scale, 11 * lim.scale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const breathY = !session.moving ? 1 + Math.sin(time * 4.2) * 0.018 : 1;
+  if (useBackView) {
+    const backCycle = ["back0", "back1", "back2", "back3"];
+    const frame = session.moving
+      ? backCycle[Math.floor(session.runAnimTime) % backCycle.length]
+      : "idle";
+    assets.drawSpriteFrame(ctx, "heroBack", frame, session.px, session.py + 6, {
+      facing: session.facing,
+      scale: 0.44 * lim.scale,
+      scaleY: breathY
+    });
+    return;
+  }
+
+  const runCycle = ["run0", "run1", "run2", "run3"];
+  const frame = session.moving
+    ? runCycle[Math.floor(session.runAnimTime) % runCycle.length]
+    : "idle";
+
   assets.drawSpriteFrame(ctx, prof.sheet, frame, session.px, session.py + 6, {
     facing: session.facing,
-    scale: prof.spriteScale * lim.scale * 1.12,
+    scale: prof.spriteScale * lim.scale * 1.05,
     scaleY: breathY
   });
 }
