@@ -18,13 +18,13 @@ export function createLevelData() {
   const platforms = [
     // === ZONE 1: GROUND ZERO BOULEVARD ===
     { x: -80, y: GROUND_Y, w: 1020, h: 160, type: "street", oneWay: false },
-    { x: 310, y: GROUND_Y - 138, w: 310, h: 138, type: "car", color: "#5e6a75", oneWay: true },
+    { x: 310, y: GROUND_Y - 138, w: 310, h: 138, type: "car", color: "#5e6a75", variant: "hoodUpBlocks", oneWay: true },
     { x: 640, y: 455, w: 230, h: 30, type: "overpass", oneWay: true },
 
     // Gap 940..1075 (135px — easy warmup jump)
     { x: 1075, y: GROUND_Y, w: 720, h: 160, type: "street", oneWay: false },
     { x: 1210, y: 455, w: 265, h: 32, type: "overpass", oneWay: true },
-    { x: 1490, y: GROUND_Y - 144, w: 300, h: 144, type: "car", color: "#78493c", oneWay: true },
+    { x: 1490, y: GROUND_Y - 144, w: 300, h: 144, type: "car", color: "#78493c", variant: "trunkUpNoRearWheel", oneWay: true },
 
     // Gap 1795..2010 with girder bridge
     { x: 1845, y: 498, w: 120, h: 24, type: "girder", oneWay: true },
@@ -42,7 +42,7 @@ export function createLevelData() {
 
     // Ruined Subway Plaza
     { x: 3790, y: GROUND_Y, w: 940, h: 160, type: "street", oneWay: false },
-    { x: 4035, y: GROUND_Y - 140, w: 305, h: 140, type: "car", color: "#4d6157", oneWay: true },
+    { x: 4035, y: GROUND_Y - 140, w: 305, h: 140, type: "car", color: "#4d6157", variant: "bothUpBlocks", oneWay: true },
     { x: 4145, y: 350, w: 255, h: 32, type: "overpass", oneWay: true },
     { x: 4475, y: 515, w: 140, h: 75, type: "bunker", oneWay: true },
 
