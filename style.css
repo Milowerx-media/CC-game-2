@@ -1271,385 +1271,877 @@ kbd {
   margin-right: 3px;
 }
 
-/* HUD Bottle Caps & Pip-Boy Quick Button */
+/* HUD Water Vials & Ellay Map Quick Buttons */
 .caps-counter {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
   border-radius: 8px;
-  background: rgba(16, 56, 28, 0.72);
-  border: 1px solid rgba(90, 255, 138, 0.58);
+  background: linear-gradient(135deg, rgba(10, 56, 78, 0.88), rgba(8, 30, 48, 0.92));
+  border: 1.5px solid rgba(56, 232, 255, 0.68);
   font-family: "JetBrains Mono", monospace;
   font-size: 13px;
   font-weight: 900;
-  color: #5aff8a;
+  color: #6df2ff;
   cursor: pointer;
-  box-shadow: 0 0 12px rgba(90, 255, 138, 0.2);
+  box-shadow: 0 0 14px rgba(56, 232, 255, 0.25);
   transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.caps-unit {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: rgba(155, 244, 255, 0.78);
 }
 
 .caps-counter:hover {
   transform: translateY(-1px);
-  box-shadow: 0 0 18px rgba(90, 255, 138, 0.45);
+  box-shadow: 0 0 20px rgba(56, 232, 255, 0.55);
+}
+
+.map-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(64, 44, 14, 0.88), rgba(34, 22, 10, 0.92));
+  border: 1.5px solid rgba(255, 196, 77, 0.62);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffd166;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(255, 196, 77, 0.22);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.map-hud-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px rgba(255, 196, 77, 0.52);
 }
 
 .pip-launch-btn {
   padding: 10px 18px;
   border-radius: 9px;
-  border: 1.5px solid #5aff8a;
-  background: linear-gradient(135deg, rgba(18, 72, 34, 0.92), rgba(8, 36, 18, 0.96));
-  color: #7dffaa;
+  border: 1.5px solid #38e8ff;
+  background: linear-gradient(135deg, rgba(14, 78, 106, 0.94), rgba(8, 36, 56, 0.98));
+  color: #8bf4ff;
   font-family: "JetBrains Mono", monospace;
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.1em;
   cursor: pointer;
-  box-shadow: 0 0 16px rgba(90, 255, 138, 0.28);
+  box-shadow: 0 0 18px rgba(56, 232, 255, 0.34);
   transition: all 0.14s ease;
 }
 
 .pip-launch-btn:hover {
-  background: rgba(34, 118, 56, 0.95);
+  background: linear-gradient(135deg, #1ea7d6, #116f9e);
   color: #ffffff;
-  box-shadow: 0 0 22px rgba(90, 255, 138, 0.55);
+  box-shadow: 0 0 24px rgba(56, 232, 255, 0.62);
 }
 
-/* === FALLOUT PIP-BOY 3000 CRT MERCHANT & SCAVENGE TERMINAL === */
-.pipboy-chassis {
-  width: min(940px, 94%);
-  padding: 16px;
-  border-radius: 22px;
-  background: linear-gradient(155deg, #3c4338 0%, #242922 48%, #181c17 100%);
-  border: 3px solid #596352;
+/* === FULL-SCREEN RUGGED COLOR FEATHER-PHONE / PIP-PAD INTERFACE === */
+.phone-fullscreen {
+  padding: 12px;
+  background: rgba(5, 9, 14, 0.88);
+  backdrop-filter: blur(8px);
+}
+
+.phone-bezel {
+  width: min(1240px, 98.5%);
+  height: min(688px, 96.5%);
+  display: grid;
+  grid-template-columns: 1fr 94px;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  border-radius: 26px;
+  background:
+    linear-gradient(155deg, #5d5642 0%, #3d392d 28%, #2a2720 68%, #1c1a15 100%);
+  border: 3.5px solid #7c7358;
   box-shadow:
-    0 28px 80px rgba(0, 0, 0, 0.9),
-    inset 0 2px 2px rgba(255, 255, 255, 0.16),
-    inset 0 -3px 8px rgba(0, 0, 0, 0.65);
+    0 30px 90px rgba(0, 0, 0, 0.94),
+    inset 0 2px 3px rgba(255, 245, 215, 0.24),
+    inset 0 -4px 12px rgba(0, 0, 0, 0.72);
 }
 
-.pipboy-crt {
+.phone-screen {
   position: relative;
-  border-radius: 14px;
-  background: radial-gradient(ellipse at 50% 40%, #0d2b16 0%, #06160b 70%, #030c06 100%);
-  border: 2.5px solid #2b6e3c;
-  padding: 16px 20px;
-  color: #62ff94;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 30%, #102438 0%, #0a1624 62%, #060d16 100%);
+  border: 3px solid #2c526e;
+  padding: 12px 16px;
+  color: #e6f4ff;
   font-family: "JetBrains Mono", "Courier New", monospace;
   box-shadow:
-    inset 0 0 38px rgba(45, 255, 110, 0.14),
-    0 0 24px rgba(45, 255, 110, 0.18);
+    inset 0 0 42px rgba(56, 212, 255, 0.14),
+    0 0 22px rgba(56, 212, 255, 0.16);
   overflow: hidden;
 }
 
-.pipboy-crt::after {
+.phone-screen::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.22) 0px,
-    rgba(0, 0, 0, 0.22) 1px,
-    transparent 1px,
-    transparent 3px
-  );
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.04) 0%, transparent 28%, transparent 72%, rgba(56, 232, 255, 0.03) 100%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0px, rgba(0, 0, 0, 0.12) 1px, transparent 1px, transparent 3px);
   pointer-events: none;
 }
 
-.pipboy-header {
+.phone-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid rgba(90, 255, 138, 0.45);
-  margin-bottom: 12px;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(56, 232, 255, 0.35);
+  margin-bottom: 8px;
+  z-index: 2;
 }
 
-.pipboy-brand {
+.phone-nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.phone-bumper {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 10px;
+  font-weight: 900;
+  color: #9bb8d0;
+}
+
+.phone-nav-btn {
+  padding: 6px 16px;
+  border-radius: 7px 7px 0 0;
+  border: 1.5px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: #7ea8c7;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 950;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.phone-nav-btn:hover {
+  color: #ffffff;
+  background: rgba(56, 232, 255, 0.1);
+}
+
+.phone-nav-btn.active {
+  background: linear-gradient(180deg, rgba(56, 232, 255, 0.28), rgba(56, 232, 255, 0.08));
+  border-color: #38e8ff;
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(56, 232, 255, 0.8);
+}
+
+.phone-nav-btn[data-tab="map"].active {
+  background: linear-gradient(180deg, rgba(255, 196, 77, 0.30), rgba(255, 196, 77, 0.08));
+  border-color: #ffd166;
+  color: #fff6d6;
+  text-shadow: 0 0 10px rgba(255, 209, 102, 0.8);
+}
+
+.phone-top-meta {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 15px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  text-shadow: 0 0 10px rgba(90, 255, 138, 0.65);
 }
 
-.pip-led {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #5aff8a;
-  box-shadow: 0 0 12px #5aff8a;
+.phone-link-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #ffd166;
 }
 
-.pipboy-header-right {
-  display: flex;
+.phone-vial-pill {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-}
-
-.pip-caps-readout {
+  gap: 5px;
   padding: 4px 12px;
-  border-radius: 6px;
-  background: rgba(90, 255, 138, 0.14);
-  border: 1.5px solid rgba(90, 255, 138, 0.6);
+  border-radius: 99px;
+  background: linear-gradient(135deg, rgba(16, 86, 118, 0.8), rgba(9, 44, 68, 0.9));
+  border: 1.5px solid #38e8ff;
   font-size: 13px;
-  letter-spacing: 0.08em;
+  color: #8bf4ff;
+  box-shadow: 0 0 14px rgba(56, 232, 255, 0.25);
 }
 
-.pip-caps-readout strong {
-  color: #d8ffe4;
+.phone-vial-pill strong {
+  color: #ffffff;
   font-size: 15px;
 }
 
-.pip-close-btn {
+.vial-lbl {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.phone-exit-btn {
   padding: 5px 12px;
-  border-radius: 6px;
-  border: 1.5px solid rgba(90, 255, 138, 0.55);
-  background: rgba(90, 255, 138, 0.1);
-  color: #88ffae;
+  border-radius: 7px;
+  border: 1.5px solid rgba(255, 107, 87, 0.65);
+  background: rgba(255, 86, 68, 0.16);
+  color: #ff9c8e;
   font-family: inherit;
   font-size: 11px;
   font-weight: 900;
   cursor: pointer;
 }
 
-.pip-close-btn:hover {
-  background: #5aff8a;
-  color: #06160b;
+.phone-exit-btn:hover {
+  background: #ff5c4d;
+  color: #ffffff;
 }
 
-.pipboy-mode-bar {
+.phone-subbar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   margin-bottom: 10px;
+  z-index: 2;
+}
+
+.phone-cat-tabs {
+  display: flex;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
-.pip-mode-btn, .pip-junk-btn {
-  padding: 7px 14px;
-  border-radius: 6px;
-  border: 1.5px solid rgba(90, 255, 138, 0.45);
-  background: rgba(90, 255, 138, 0.08);
-  color: #7effa6;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-}
-
-.pip-mode-btn.active {
-  background: #5aff8a;
-  color: #041208;
-  box-shadow: 0 0 14px rgba(90, 255, 138, 0.55);
-}
-
-.pip-junk-btn {
-  margin-left: auto;
-  border-color: rgba(255, 209, 102, 0.65);
-  background: rgba(255, 209, 102, 0.12);
-  color: #ffd166;
-}
-
-.pip-junk-btn:hover {
-  background: #ffd166;
-  color: #161106;
-}
-
-.pipboy-tabs {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 12px;
-  border-bottom: 1.5px solid rgba(90, 255, 138, 0.3);
-  padding-bottom: 8px;
-}
-
 .pip-tab {
-  padding: 5px 14px;
-  border-radius: 5px;
-  border: 1px solid rgba(90, 255, 138, 0.35);
-  background: transparent;
-  color: #62ff94;
+  padding: 4px 11px;
+  border-radius: 6px;
+  border: 1px solid rgba(110, 178, 218, 0.35);
+  background: rgba(16, 36, 56, 0.55);
+  color: #8ec3e6;
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 900;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   cursor: pointer;
 }
 
 .pip-tab.active, .pip-tab:hover {
-  background: rgba(90, 255, 138, 0.24);
-  border-color: #5aff8a;
-  color: #e2ffeb;
+  background: linear-gradient(135deg, rgba(56, 232, 255, 0.28), rgba(76, 232, 138, 0.22));
+  border-color: #5ceeff;
+  color: #ffffff;
 }
 
-.pipboy-body {
+.phone-sellall-btn {
+  padding: 5px 13px;
+  border-radius: 7px;
+  border: 1.5px solid #ffd166;
+  background: linear-gradient(135deg, rgba(255, 190, 62, 0.24), rgba(210, 120, 20, 0.28));
+  color: #ffe394;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.phone-sellall-btn:hover:not(:disabled) {
+  background: #ffd166;
+  color: #1c1306;
+}
+
+.phone-sellall-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+/* 3-Column Dual-Pane Merchant Layout (YOUR PACK | COLOR VIEWER | MERCHANT STOCK) */
+.phone-items-layout {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 16px;
-  height: 320px;
+  grid-template-columns: 1.05fr 0.96fr 1.05fr;
+  gap: 12px;
+  z-index: 2;
 }
 
-.pipboy-list {
+.phone-items-layout.solo-inv {
+  grid-template-columns: 1.25fr 1fr;
+}
+
+.phone-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 12px;
+  border: 1.5px solid rgba(72, 150, 200, 0.34);
+  background: rgba(8, 20, 34, 0.72);
+  padding: 10px;
+}
+
+.phone-col-merchant {
+  border-color: rgba(255, 184, 77, 0.38);
+  background: rgba(22, 18, 12, 0.56);
+}
+
+.phone-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  margin-bottom: 7px;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
+}
+
+.col-title {
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.1em;
+}
+
+.col-title-player { color: #5ceeff; }
+.col-title-merchant { color: #ffd166; }
+
+.col-meta {
+  font-size: 10px;
+  font-weight: 800;
+  color: #88acc9;
+}
+
+.col-meta-vials {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(56, 232, 255, 0.14);
+  border: 1px solid rgba(56, 232, 255, 0.45);
+  color: #7eefff;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.phone-item-list {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding-right: 6px;
+  gap: 4px;
+  padding-right: 4px;
 }
 
 .pip-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 6px;
-  border: 1px solid rgba(90, 255, 138, 0.25);
-  background: rgba(90, 255, 138, 0.05);
-  color: #78ffa2;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(112, 174, 218, 0.2);
+  background: rgba(16, 36, 56, 0.48);
+  color: #d6ecff;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 800;
   cursor: pointer;
   text-align: left;
+  transition: all 0.1s ease;
 }
 
-.pip-row:hover, .pip-row.selected {
-  background: #5aff8a;
-  color: #041208;
-  border-color: #b8ffd0;
+.pip-row:hover {
+  border-color: rgba(92, 238, 255, 0.65);
+  background: rgba(24, 64, 96, 0.72);
+}
+
+.pip-row.selected {
+  background: linear-gradient(90deg, rgba(56, 232, 255, 0.34), rgba(76, 232, 138, 0.24));
+  border-color: #7eefff;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(56, 232, 255, 0.25);
+}
+
+.pip-row.merchant-row.selected {
+  background: linear-gradient(90deg, rgba(255, 196, 77, 0.34), rgba(255, 120, 66, 0.24));
+  border-color: #ffd166;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(255, 196, 77, 0.25);
 }
 
 .pip-row-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 7px currentColor;
 }
 
 .pip-row-price {
   font-weight: 950;
   white-space: nowrap;
+  color: #6df2ff;
+  font-size: 11px;
 }
 
 .pip-empty {
-  padding: 28px 14px;
+  padding: 24px 12px;
   text-align: center;
-  color: rgba(98, 255, 148, 0.62);
-  font-size: 12.5px;
-  border: 1px dashed rgba(90, 255, 138, 0.3);
-  border-radius: 8px;
+  color: rgba(168, 212, 240, 0.65);
+  font-size: 11.5px;
+  line-height: 1.5;
+  border: 1px dashed rgba(92, 238, 255, 0.28);
+  border-radius: 9px;
 }
 
-.pipboy-inspector {
+/* Center Color Item Viewer */
+.phone-col-inspector {
+  background: linear-gradient(180deg, rgba(12, 28, 44, 0.88), rgba(7, 16, 28, 0.92));
+  border-color: rgba(92, 238, 255, 0.45);
+}
+
+.phone-art-stage {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(92, 238, 255, 0.35);
+  background: #060f1a;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.phone-art-stage canvas {
+  width: 100%;
+  height: 175px;
+  display: block;
+}
+
+.phone-item-name {
+  font-size: 15px;
+  font-weight: 950;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.phone-item-sub {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #7eefff;
+  margin-bottom: 8px;
+}
+
+.phone-stat-grid {
   display: flex;
   flex-direction: column;
-  padding: 14px 16px;
-  border-radius: 10px;
-  border: 1.5px solid rgba(90, 255, 138, 0.42);
-  background: rgba(6, 28, 14, 0.72);
-  text-align: left;
-}
-
-.pip-detail-icon {
-  font-size: 38px;
-  line-height: 1;
+  gap: 4px;
   margin-bottom: 8px;
 }
 
-.pip-detail-name {
-  font-size: 16px;
-  font-weight: 950;
-  letter-spacing: 0.08em;
-  color: #d8ffe4;
-  margin-bottom: 3px;
-}
-
-.pip-detail-cat {
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: rgba(98, 255, 148, 0.72);
-  margin-bottom: 8px;
-}
-
-.pip-detail-stat {
-  font-size: 11.5px;
-  font-weight: 900;
-  color: #ffd166;
-  margin-bottom: 8px;
-}
-
-.pip-detail-desc {
-  font-size: 12px;
-  line-height: 1.48;
-  color: #b8ffd0;
-  margin-bottom: 12px;
-  flex: 1;
-}
-
-.pip-detail-price {
-  font-size: 13px;
-  font-weight: 900;
-  color: #d8ffe4;
-  margin-bottom: 10px;
-}
-
-.pip-detail-actions {
+.phone-stat-row {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 9px;
+  border-radius: 5px;
+  background: rgba(56, 232, 255, 0.1);
+  border-left: 3px solid #38e8ff;
+  font-size: 11px;
 }
 
-.pip-action-btn {
+.phone-stat-row span {
+  color: #93b8d4;
+  font-weight: 800;
+}
+
+.stat-vials { color: #6df2ff; font-weight: 950; }
+.stat-effect { color: #ffd166; font-weight: 900; }
+
+.phone-item-desc {
+  font-size: 11.5px;
+  line-height: 1.44;
+  color: #c8e2f5;
+  margin: 0 0 8px 0;
   flex: 1;
-  padding: 9px 12px;
-  border-radius: 6px;
-  border: 1.5px solid #5aff8a;
-  background: #5aff8a;
-  color: #041208;
+}
+
+.phone-action-row {
+  display: flex;
+  gap: 6px;
+}
+
+.phone-act-btn {
+  flex: 1;
+  padding: 9px 10px;
+  border-radius: 7px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 950;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   cursor: pointer;
+  border: none;
 }
 
-.pip-action-btn:hover {
-  filter: brightness(1.12);
+.phone-act-primary {
+  background: linear-gradient(135deg, #22d3ee, #0284c7);
+  color: #031521;
+  box-shadow: 0 0 14px rgba(56, 232, 255, 0.35);
 }
 
-.pip-action-btn:disabled {
+.phone-act-primary.buy-mode {
+  background: linear-gradient(135deg, #ffd166, #f59e0b);
+  color: #1f1202;
+  box-shadow: 0 0 14px rgba(255, 209, 102, 0.35);
+}
+
+.phone-act-stack {
+  background: rgba(255, 209, 102, 0.22);
+  border: 1.5px solid #ffd166;
+  color: #ffe599;
+}
+
+.phone-act-use {
+  background: linear-gradient(135deg, #4ce88a, #16a34a);
+  color: #041c0d;
+}
+
+.phone-act-btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 
-.pip-use-btn {
-  background: rgba(90, 255, 138, 0.18);
-  color: #9dffbc;
+.phone-toast {
+  min-height: 16px;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffd166;
 }
 
-.pip-toast {
-  min-height: 18px;
-  margin-top: 8px;
+/* === COLORFUL CITY OF ELLAY MAP VIEW === */
+.phone-map-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.65fr 0.95fr;
+  gap: 12px;
+  z-index: 2;
+}
+
+.phone-map-stage {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(56, 232, 255, 0.45);
+  background: #081826;
+  cursor: pointer;
+}
+
+.phone-map-stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.phone-map-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 209, 102, 0.42);
+  background: rgba(10, 22, 36, 0.85);
+}
+
+.map-side-eyebrow {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: #5ceeff;
+}
+
+.map-dist-name {
+  font-size: 20px;
+  font-weight: 950;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.map-dist-sub {
   font-size: 11px;
   font-weight: 800;
   color: #ffd166;
 }
 
-.pipboy-footer {
+.map-dist-status {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(76, 232, 138, 0.18);
+  border: 1px solid #4ce88a;
+  color: #7effb2;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+
+.map-info-block {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.map-info-label {
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #8ab4d4;
+  margin-bottom: 3px;
+}
+
+.map-info-val {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #eef6ff;
+  font-weight: 700;
+}
+
+.map-threat-val {
+  color: #ff9c8e;
+}
+
+.map-warp-card {
+  margin-top: auto;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(14, 54, 78, 0.85), rgba(8, 28, 44, 0.92));
+  border: 1.5px solid rgba(56, 232, 255, 0.55);
+}
+
+.map-warp-title {
+  font-size: 12px;
+  font-weight: 950;
+  color: #5ceeff;
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+
+.map-warp-desc {
+  font-size: 11px;
+  line-height: 1.42;
+  color: #c6e6fa;
+  margin: 0 0 10px 0;
+}
+
+.phone-warp-btn {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #38e8ff, #0ea5e9);
+  color: #031521;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(56, 232, 255, 0.45);
+}
+
+.phone-warp-btn:disabled {
+  background: rgba(120, 140, 160, 0.25);
+  color: #9bb4c8;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* === STAT VIEW === */
+.phone-stat-layout {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  z-index: 2;
+}
+
+.phone-stat-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.stat-card {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(14, 30, 48, 0.8);
+  border: 1.5px solid rgba(92, 238, 255, 0.35);
+}
+
+.stat-card-eyebrow {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: #5ceeff;
+  margin-bottom: 6px;
+}
+
+.stat-card-big {
+  font-size: 26px;
+  font-weight: 950;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.stat-card-note {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #a4c8e4;
+}
+
+.phone-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 12px;
-  padding-top: 9px;
-  border-top: 1.5px solid rgba(90, 255, 138, 0.35);
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1.5px solid rgba(56, 232, 255, 0.32);
   font-size: 10.5px;
-  letter-spacing: 0.1em;
-  color: rgba(130, 255, 168, 0.8);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #82d4f5;
+  z-index: 2;
+}
+
+.phone-foot-hint {
+  color: #ffd166;
+}
+
+/* Right Physical Hardware Rail (inspired by rugged Pip-Boy / Phone side controls!) */
+.phone-hw-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 6px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #4b4536, #2d2920 60%, #1f1c16);
+  border: 2px solid #6b634b;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.hw-brand {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 950;
+  letter-spacing: 0.12em;
+  text-align: center;
+  color: #e6d8b5;
+  line-height: 1.25;
+}
+
+.hw-led-row {
+  display: flex;
+  gap: 8px;
+}
+
+.hw-led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.hw-led-cyan {
+  background: #38e8ff;
+  box-shadow: 0 0 10px #38e8ff;
+}
+
+.hw-led-amber {
+  background: #ffae36;
+  box-shadow: 0 0 10px #ffae36;
+}
+
+.hw-gauge-housing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px;
+  border-radius: 12px;
+  background: #201d17;
+  border: 2px solid #59523e;
+}
+
+.hw-gauge-lbl {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: #e6d8b5;
+}
+
+.hw-dial {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7d745c, #3a3529 70%, #1c1914);
+  border: 3px solid #26221a;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+}
+
+.hw-quick-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.hw-pill-btn {
+  width: 100%;
+  padding: 6px 4px;
+  border-radius: 7px;
+  border: 1.5px solid #756b52;
+  background: linear-gradient(180deg, #4f4938, #302c22);
+  color: #f4e8ca;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.hw-pill-btn:hover {
+  border-color: #38e8ff;
+  color: #7eefff;
+}
+
+.hw-speaker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 56px;
+}
+
+.hw-speaker span {
+  height: 3px;
+  border-radius: 2px;
+  background: #14120e;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.9);
 }
 
 /* Game Version Pill & Corner Build Watermark */

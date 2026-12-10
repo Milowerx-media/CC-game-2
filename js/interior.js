@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=49";
+import { sound } from "./audio.js?v=50";
 
 export const INTERIORS = {
   tavern: {
@@ -1467,7 +1467,7 @@ export function renderInterior(ctx, session, assets, player, time) {
   ctx.fillStyle = "#d8e1ed";
   ctx.font = "700 11.5px Inter, system-ui, sans-serif";
   ctx.fillText(
-    "EXPLORE: L-Stick / WASD / Click Floor  •  A / E / Space Talk  •  I / T Pip-Boy Trader  •  B / Exit Mat Leave",
+    "EXPLORE: L-Stick / WASD / Click Floor  •  A / E / Space Talk  •  I / T Phone Trade (💧 Vials)  •  M Ellay Map  •  B / Exit Mat Leave",
     W * 0.5,
     H - 18
   );

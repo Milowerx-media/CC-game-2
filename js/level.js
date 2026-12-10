@@ -68,13 +68,19 @@ export const CAMPAIGN_LEVELS = [
         speaker: "petra",
         speakerName: "AGENT PETRA",
         eyebrow: "LEVEL 1 COMPLETE // SIGNAL INTERCEPTED",
-        text: "Hold everything—Mecha-Caliban MK-IV was a remote-piloted decoy! Its cracked black box is broadcasting coordinates straight down into the Flooded Subways beneath Sector 07!"
+        text: "Hold everything—Mecha-Caliban MK-IV was a remote-piloted decoy! Its cracked black box is broadcasting coordinates straight down into the Flooded Subways beneath Ellay!"
+      },
+      {
+        speaker: "socrates",
+        speakerName: "SERGEANT SOCRATES",
+        eyebrow: "⚡ NEW DEVICE UNLOCKED // POCKET WARP-BEACON",
+        text: "Before we drop underground, take this—my Feather-Corps Pocket Warp-Beacon! I just synced it straight to your phone's colorful ELLAY CITY MAP! Whenever you finish a district, press [M] or open the MAP tab on your phone to teleport right back anytime to trade Water Vials or scavenge!"
       },
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
         eyebrow: "NEXT UP: LEVEL 2 — THE FLOODED SUBWAYS",
-        text: "Ratini's regrouping underground with a giant Subway Drill-Titan aimed straight at the civilian shelters? Grab your boots, team—we're heading down to Level 2!"
+        text: "Instant teleportation across Ellay right from my phone?! You really are the best, Sarge! Let's head down to Level 2 and scrap Ratini's Drill-Titan!"
       }
     ]
   },

@@ -51,9 +51,14 @@
       </div>
 
       <div class="hud-right">
-        <button id="btn-pipboy-hud" class="caps-counter" type="button" title="Open Pip-Boy Pack / Scavenge Loot (I)">
-          <span class="caps-icon">📟</span>
-          <span id="caps-value">75c</span>
+        <button id="btn-pipboy-hud" class="caps-counter" type="button" title="Open Feather-Phone Inventory & Trade (I)">
+          <span class="caps-icon">💧</span>
+          <span id="caps-value">45</span>
+          <span class="caps-unit">VIALS</span>
+        </button>
+        <button id="btn-map-hud" class="map-hud-btn" type="button" title="Open Ellay City Map & Socrates's Warp-Beacon (M)">
+          <span>🗺️</span>
+          <span>ELLAY</span>
         </button>
         <div class="badge-counter" title="Golden Feathered Freedom Badges Found">
           <span class="badge-icon">🪶</span>
@@ -69,7 +74,7 @@
         </div>
         <div class="hud-actions">
           <button id="btn-voice" class="icon-btn active" title="Toggle Spoken Voices (V) — Comic Bubbles Stay On">🗣</button>
-          <button id="btn-mute" class="icon-btn" title="Toggle All Audio (M)">🔊</button>
+          <button id="btn-mute" class="icon-btn" title="Toggle All Audio (U)">🔊</button>
           <button id="btn-pause" class="icon-btn" title="Pause (P)">⏸</button>
         </div>
       </div>
@@ -97,7 +102,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">SECTOR 07 // POST-NUCLEAR METRO</div>
-          <span id="title-version" class="version-pill">v1.0.49</span>
+          <span id="title-version" class="version-pill">v1.0.50</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -305,62 +310,164 @@
         </div>
         <p id="dlg-text" class="dlg-text"></p>
         <div class="dlg-actions">
-          <button id="dlg-trade-btn" class="pip-launch-btn" type="button">📟 TRADE (BUY / SELL)</button>
+          <button id="dlg-trade-btn" class="pip-launch-btn" type="button">📱 PHONE TRADE (💧 VIALS)</button>
           <button id="dlg-reward-btn" class="primary-btn hidden" type="button">CLAIM ITEM</button>
           <button id="dlg-next-btn" class="secondary-btn" type="button">NEXT (A / SPACE / E)</button>
         </div>
       </div>
     </div>
 
-    <!-- Fallout Pip-Boy Style CRT Merchant & Scavenge Inventory Terminal -->
-    <div id="pipboy-overlay" class="overlay hidden">
-      <div class="pipboy-chassis">
-        <div class="pipboy-crt">
-          <div class="pipboy-header">
-            <div class="pipboy-brand">
-              <span class="pip-led"></span>
-              <span id="pip-title">PIP-BOY 3000 // SECTOR 07 TRADER</span>
+    <!-- FULL-SCREEN COLOR FEATHER-PHONE / PIP-PAD (Merchant Trade, 40-Item Pack & Ellay City Map!) -->
+    <div id="pipboy-overlay" class="overlay hidden phone-fullscreen">
+      <div class="phone-bezel">
+        <!-- Main Rugged Phone Curved Full-Color Glass Screen -->
+        <div class="phone-screen">
+          <!-- Top Pip-Style Navigation Ribbon -->
+          <div class="phone-topbar">
+            <div class="phone-nav-tabs" id="phone-nav-tabs">
+              <span class="phone-bumper">LB</span>
+              <button class="phone-nav-btn" data-tab="stat" type="button">STAT</button>
+              <button class="phone-nav-btn" data-tab="inv" type="button">INV</button>
+              <button class="phone-nav-btn active" data-tab="trade" type="button">TRADE</button>
+              <button class="phone-nav-btn" data-tab="map" type="button">MAP</button>
+              <span class="phone-bumper">RB</span>
             </div>
-            <div class="pipboy-header-right">
-              <div class="pip-caps-readout">CAPS: <strong id="pip-caps">75</strong></div>
-              <button id="btn-pip-close" class="pip-close-btn" type="button">EXIT [ESC / I]</button>
-            </div>
-          </div>
-
-          <div class="pipboy-mode-bar">
-            <button id="pip-mode-buy" class="pip-mode-btn active" type="button">🛒 BUY FROM TRADER</button>
-            <button id="pip-mode-sell" class="pip-mode-btn" type="button">🎒 MY PACK / SELL LOOT</button>
-            <button id="pip-sell-junk" class="pip-junk-btn" type="button">⚡ SELL ALL JUNK (+0c)</button>
-          </div>
-
-          <div id="pip-cat-tabs" class="pipboy-tabs">
-            <button class="pip-tab active" data-cat="all" type="button">ALL</button>
-            <button class="pip-tab" data-cat="weapons" type="button">WEAPONS</button>
-            <button class="pip-tab" data-cat="aid" type="button">AID</button>
-            <button class="pip-tab" data-cat="armor" type="button">ARMOR</button>
-            <button class="pip-tab" data-cat="junk" type="button">JUNK</button>
-          </div>
-
-          <div class="pipboy-body">
-            <div id="pip-list" class="pipboy-list"></div>
-            <div class="pipboy-inspector">
-              <div id="pip-detail-icon" class="pip-detail-icon">📟</div>
-              <div id="pip-detail-name" class="pip-detail-name">SELECT AN ITEM</div>
-              <div id="pip-detail-cat" class="pip-detail-cat">CATEGORY // --</div>
-              <div id="pip-detail-stat" class="pip-detail-stat"></div>
-              <p id="pip-detail-desc" class="pip-detail-desc">Smash crates outdoors to scavenge Junk, Aid, Armor, and Weapon parts, then trade them here for Caps & upgrades!</p>
-              <div id="pip-detail-price" class="pip-detail-price">VALUE: -- CAPS</div>
-              <div class="pip-detail-actions">
-                <button id="pip-btn-primary" class="pip-action-btn" type="button">BUY ITEM</button>
-                <button id="pip-btn-use" class="pip-action-btn pip-use-btn hidden" type="button">USE / EQUIP</button>
+            <div class="phone-top-meta">
+              <span id="pip-title" class="phone-link-title">FEATHER-PHONE // ELLAY LINK</span>
+              <div class="phone-vial-pill">
+                <span>💧</span>
+                <strong id="pip-caps">45</strong>
+                <span class="vial-lbl">VIALS</span>
               </div>
-              <div id="pip-toast" class="pip-toast"></div>
+              <button id="btn-pip-close" class="phone-exit-btn" type="button">EXIT [ESC]</button>
             </div>
           </div>
 
-          <div class="pipboy-footer">
-            <span>SMASH EXTERIOR CRATES FOR SCAVENGE LOOT & CAPS</span>
-            <span id="pip-hero-stats">HP: 8/8 • DMG BONUS: +0 • SHIELDS: 0</span>
+          <!-- Category Sub-Bar (shown on TRADE & INV tabs) -->
+          <div id="phone-subbar" class="phone-subbar">
+            <div id="pip-cat-tabs" class="phone-cat-tabs">
+              <button class="pip-tab active" data-cat="all" type="button">ALL</button>
+              <button class="pip-tab" data-cat="junk" type="button">JUNK</button>
+              <button class="pip-tab" data-cat="tech" type="button">TECH</button>
+              <button class="pip-tab" data-cat="relic" type="button">RELICS</button>
+              <button class="pip-tab" data-cat="weapons" type="button">WEAPONS</button>
+              <button class="pip-tab" data-cat="aid" type="button">AID</button>
+              <button class="pip-tab" data-cat="armor" type="button">ARMOR</button>
+            </div>
+            <button id="pip-sell-junk" class="phone-sellall-btn" type="button">⚡ SELL ALL SALVAGE (+0 💧)</button>
+          </div>
+
+          <!-- === TAB 1 & 2: TRADE (DUAL-PANE) & INV (PERSONAL PACK) === -->
+          <div id="phone-pane-items" class="phone-items-layout">
+            <!-- LEFT COLUMN: YOUR PACK -->
+            <div class="phone-col phone-col-player">
+              <div class="phone-col-head">
+                <span class="col-title col-title-player">🎒 YOUR PACK</span>
+                <span id="phone-pack-count" class="col-meta">0 ITEMS</span>
+              </div>
+              <div id="pip-list" class="phone-item-list"></div>
+            </div>
+
+            <!-- CENTER COLUMN: LIVE FULL-COLOR ITEM VIEWER & PIP-STATS -->
+            <div class="phone-col phone-col-inspector">
+              <div class="phone-art-stage">
+                <canvas id="phone-item-canvas" width="270" height="190"></canvas>
+              </div>
+              <div id="pip-detail-name" class="phone-item-name">SELECT AN ITEM</div>
+              <div id="pip-detail-cat" class="phone-item-sub">CATEGORY // --</div>
+              <div class="phone-stat-grid">
+                <div class="phone-stat-row">
+                  <span>VALUE</span>
+                  <strong id="pip-detail-price" class="stat-vials">💧 -- VIALS</strong>
+                </div>
+                <div class="phone-stat-row">
+                  <span>WEIGHT</span>
+                  <strong id="pip-detail-weight">-- LB</strong>
+                </div>
+                <div class="phone-stat-row">
+                  <span>EFFECT</span>
+                  <strong id="pip-detail-stat" class="stat-effect">--</strong>
+                </div>
+              </div>
+              <p id="pip-detail-desc" class="phone-item-desc">Scavenge 40+ wasteland treasures from streets, crates & enemies, then trade them here for clean Water Vials!</p>
+              <div class="phone-action-row">
+                <button id="pip-btn-primary" class="phone-act-btn phone-act-primary" type="button">💧 SELL 1</button>
+                <button id="pip-btn-sell-stack" class="phone-act-btn phone-act-stack hidden" type="button">SELL STACK</button>
+                <button id="pip-btn-use" class="phone-act-btn phone-act-use hidden" type="button">⚡ USE / EQUIP</button>
+              </div>
+              <div id="pip-toast" class="phone-toast"></div>
+            </div>
+
+            <!-- RIGHT COLUMN: MERCHANT INVENTORY (hidden when outdoors in INV tab) -->
+            <div id="phone-col-merchant" class="phone-col phone-col-merchant">
+              <div class="phone-col-head">
+                <span id="phone-merchant-name" class="col-title col-title-merchant">🏪 MERCHANT STOCK</span>
+                <span id="phone-merchant-vials" class="col-meta-vials">💧 320</span>
+              </div>
+              <div id="pip-merchant-list" class="phone-item-list"></div>
+            </div>
+          </div>
+
+          <!-- === TAB 3: COLORFUL CITY OF ELLAY MAP & SOCRATES WARP-BEACON === -->
+          <div id="phone-pane-map" class="phone-map-layout hidden">
+            <div class="phone-map-stage">
+              <canvas id="ellay-map-canvas" width="700" height="430"></canvas>
+            </div>
+            <div class="phone-map-sidebar">
+              <div class="map-side-eyebrow">ELLAY DISTRICT INTEL</div>
+              <div id="map-dist-name" class="map-dist-name">DOWNTOWN ELLAY</div>
+              <div id="map-dist-sub" class="map-dist-sub">LEVEL 1 // ASHES OF SECTOR 07</div>
+              <div id="map-dist-status" class="map-dist-status">● ACTIVE SECTOR</div>
+
+              <div class="map-info-block">
+                <div class="map-info-label">SHOPS & SAFE HOUSES</div>
+                <div id="map-dist-shops" class="map-info-val">--</div>
+              </div>
+              <div class="map-info-block">
+                <div class="map-info-label">SYNDICATE THREAT</div>
+                <div id="map-dist-threat" class="map-info-val map-threat-val">--</div>
+              </div>
+
+              <div id="map-warp-card" class="map-warp-card">
+                <div class="map-warp-title">⚡ SOCRATES'S WARP-BEACON</div>
+                <p id="map-warp-desc" class="map-warp-desc">Complete Level 1 to receive Sergeant Socrates's Pocket Warp-Beacon chip and teleport back to cleared Ellay districts anytime!</p>
+                <button id="btn-map-teleport" class="phone-warp-btn" type="button" disabled>🔒 WARP LOCKED</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- === TAB 4: SQUAD STATUS & PHONE TELEMETRY === -->
+          <div id="phone-pane-stat" class="phone-stat-layout hidden">
+            <div id="phone-stat-cards" class="phone-stat-cards"></div>
+          </div>
+
+          <!-- Bottom Hardware Telemetry Strip -->
+          <div class="phone-footer">
+            <span id="phone-foot-left">⚖ WT 0.0 / 220 LB • 💧 45 WATER VIALS</span>
+            <span id="pip-hero-stats">ARMOR: 8/8 • BONUS DMG: +0 • SHIELDS: 0</span>
+            <span class="phone-foot-hint">CLICK ITEM TO INSPECT • M: ELLAY MAP • ESC: EXIT</span>
+          </div>
+        </div>
+
+        <!-- Right Physical Wasteland Phone Hardware Column (Analog H2O Gauge & Knobs!) -->
+        <div class="phone-hw-rail">
+          <div class="hw-brand">FEATHER<br />OS 4.0</div>
+          <div class="hw-led-row">
+            <span class="hw-led hw-led-cyan"></span>
+            <span class="hw-led hw-led-amber"></span>
+          </div>
+          <div class="hw-gauge-housing">
+            <canvas id="phone-rads-gauge" width="68" height="68"></canvas>
+            <div class="hw-gauge-lbl">WATER</div>
+          </div>
+          <div class="hw-dial"></div>
+          <div class="hw-quick-btns">
+            <button id="hw-btn-trade" class="hw-pill-btn" type="button" title="Merchant Trade">TRADE</button>
+            <button id="hw-btn-inv" class="hw-pill-btn" type="button" title="My Pack">PACK</button>
+            <button id="hw-btn-map" class="hw-pill-btn" type="button" title="Ellay Map">MAP</button>
+          </div>
+          <div class="hw-speaker">
+            <span></span><span></span><span></span><span></span>
           </div>
         </div>
       </div>
@@ -370,16 +477,16 @@
     <div id="controls-strip" class="hidden">
       <span><b>L-CLICK / A</b> Left</span>
       <span><b>R-CLICK / D</b> Right</span>
-      <span><b>MID CLICK ×2</b> Double Jump</span>
-      <span><b>W / S</b> Climb Ladder</span>
+      <span><b>MID CLICK ×2</b> Jump / Jet</span>
       <span><b>SPACE</b> Shoot Gun</span>
       <span><b>Y / E</b> Enter Door</span>
-      <span><b>I</b> Pip-Boy Pack</span>
+      <span><b>I</b> Phone Pack</span>
+      <span><b>M</b> Ellay Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v1.0.49</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v1.0.50</div>
   </div>
 
-  <script type="module" src="js/game.js?v=49"></script>
+  <script type="module" src="js/game.js?v=50"></script>
 </body>
 </html>

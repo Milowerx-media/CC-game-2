@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=49";
+} from "./level.js?v=50";
 
 export class FXManager {
   constructor() {
@@ -1960,44 +1960,71 @@ function drawPickup(ctx, pk, time) {
     ctx.closePath();
     ctx.fill();
   } else if (pk.kind === "loot") {
-    // Scavenged Wasteland Loot Satchel / Junk / Weapon Part dropped from smashed crates!
-    const col = pk.lootColor || "#5aff8a";
-    const glow = ctx.createRadialGradient(pk.x, y, 2, pk.x, y, 30);
-    glow.addColorStop(0, "rgba(90, 255, 138, 0.65)");
-    glow.addColorStop(1, "rgba(90, 255, 138, 0)");
+    // Vivid full-color collectible wasteland scavenge item (40-item pool!)
+    const col = pk.lootColor || "#5ceeff";
+    const pulse = 0.8 + Math.sin(time * 6 + pk.x * 0.03) * 0.2;
+    const glow = ctx.createRadialGradient(pk.x, y, 2, pk.x, y, 34 * pulse);
+    glow.addColorStop(0, `${col}bb`);
+    glow.addColorStop(1, `${col}00`);
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(pk.x, y, 30, 0, Math.PI * 2);
+    ctx.arc(pk.x, y, 34 * pulse, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#122619";
+    // Rugged colored scavenge capsule
+    ctx.fillStyle = "#0e1e2e";
     ctx.strokeStyle = col;
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.roundRect(pk.x - 15, y - 13, 30, 26, 6);
+    ctx.roundRect(pk.x - 16, y - 14, 32, 28, 8);
     ctx.fill();
     ctx.stroke();
 
-    ctx.font = "900 14px Inter, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(pk.icon || "⚙", pk.x, y + 5);
-  } else {
-    // Glowing Golden Energy Cell
-    const glow = ctx.createRadialGradient(pk.x, y, 2, pk.x, y, 24);
-    glow.addColorStop(0, "rgba(255, 209, 102, 0.55)");
-    glow.addColorStop(1, "rgba(255, 160, 40, 0)");
-    ctx.fillStyle = glow;
+    // Inner bright color gem + sparkle
+    ctx.fillStyle = col;
     ctx.beginPath();
-    ctx.arc(pk.x, y, 24, 0, Math.PI * 2);
+    ctx.arc(pk.x, y, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(pk.x - 2, y - 2, 2.2, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.translate(pk.x, y);
-    ctx.rotate(Math.PI / 4);
-    ctx.fillStyle = "#ffd166";
-    ctx.fillRect(-8, -8, 16, 16);
-    ctx.fillStyle = "#fff8dc";
-    ctx.fillRect(-4, -4, 8, 8);
+    // Crisp mini item tag above collectible
+    if (pk.itemDef && pk.itemDef.name) {
+      const shortTag = pk.itemDef.name.split(" ").slice(-1)[0];
+      ctx.font = "900 9px monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(8, 16, 26, 0.82)";
+      const tw = ctx.measureText(shortTag).width + 10;
+      ctx.beginPath();
+      ctx.roundRect(pk.x - tw * 0.5, y - 28, tw, 12, 4);
+      ctx.fill();
+      ctx.fillStyle = col;
+      ctx.fillText(shortTag, pk.x, y - 19);
+    }
+  } else {
+    // Glowing Cyan Water Vial (Ellay's precious trade currency!)
+    const glow = ctx.createRadialGradient(pk.x, y, 2, pk.x, y, 26);
+    glow.addColorStop(0, "rgba(56, 232, 255, 0.72)");
+    glow.addColorStop(1, "rgba(56, 232, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(pk.x, y, 26, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Glass vial cylinder
+    ctx.fillStyle = "#c9894b";
+    ctx.fillRect(pk.x - 4, y - 16, 8, 5);
+    ctx.fillStyle = "#19b5eb";
+    ctx.strokeStyle = "#b8f4ff";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(pk.x - 7, y - 11, 14, 24, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.fillRect(pk.x - 4, y - 8, 2.5, 14);
   }
   ctx.restore();
 }
