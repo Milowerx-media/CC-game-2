@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=45";
-import { sound } from "./audio.js?v=45";
-import { voices } from "./voices.js?v=45";
+import { AssetStore } from "./sprites.js?v=46";
+import { sound } from "./audio.js?v=46";
+import { voices } from "./voices.js?v=46";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=45";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=45";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=45";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=45";
+} from "./level.js?v=46";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=46";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=46";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=46";
 import {
   MERCHANT_CATALOG,
   SCAVENGE_LOOT_TABLE,
@@ -25,7 +25,7 @@ import {
   removeLootItem,
   rollCrateScavengeLoot,
   sellAllJunk
-} from "./economy.js?v=45";
+} from "./economy.js?v=46";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
