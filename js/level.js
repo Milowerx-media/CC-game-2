@@ -1,4 +1,5 @@
-// Hand-crafted destroyed city level data across 3 continuous zones
+// Hand-crafted post-nuclear destroyed city level data across 3 continuous zones
+// Opening stretch (0..1550px) is a relaxed combat-free warmup with crates, power-ups & health packs!
 
 export const WORLD_WIDTH = 7200;
 export const GROUND_Y = 590;
@@ -7,139 +8,142 @@ export const ARENA_LEFT = 5780;
 export const ARENA_RIGHT = 7060;
 
 export const ZONES = [
-  { startX: 0, name: "ZONE 1 // SHATTERED BOULEVARD", title: "SHATTERED BOULEVARD" },
-  { startX: 2560, name: "ZONE 2 // COLLAPSED OVERPASS", title: "COLLAPSED OVERPASS" },
-  { startX: 5620, name: "ZONE 3 // ASH TOWER PLAZA", title: "ASH TOWER PLAZA" }
+  { startX: 0, name: "ZONE 1 // GROUND ZERO BOULEVARD", title: "GROUND ZERO BOULEVARD" },
+  { startX: 2560, name: "ZONE 2 // FALLOUT OVERPASS", title: "FALLOUT OVERPASS" },
+  { startX: 5620, name: "ZONE 3 // CRATER PLAZA", title: "CRATER PLAZA" }
 ];
 
 export function createLevelData() {
   // Platforms: type = 'street' | 'overpass' | 'girder' | 'car' | 'bunker'
-  // oneWay = true lets player jump up from below onto elevated platforms
   const platforms = [
-    // === ZONE 1: SHATTERED BOULEVARD ===
+    // === ZONE 1: GROUND ZERO BOULEVARD (Relaxed Opening!) ===
     { x: -80, y: GROUND_Y, w: 1020, h: 160, type: "street", oneWay: false },
     { x: 410, y: 534, w: 148, h: 56, type: "car", color: "#5e6a75", oneWay: true },
+    { x: 640, y: 455, w: 230, h: 30, type: "overpass", oneWay: true },
 
-    // Gap 940..1085 (145px)
-    { x: 1085, y: GROUND_Y, w: 710, h: 160, type: "street", oneWay: false },
+    // Gap 940..1075 (135px — easy warmup jump)
+    { x: 1075, y: GROUND_Y, w: 720, h: 160, type: "street", oneWay: false },
     { x: 1210, y: 455, w: 265, h: 32, type: "overpass", oneWay: true },
     { x: 1565, y: 528, w: 165, h: 62, type: "car", color: "#78493c", oneWay: true },
 
-    // Gap 1795..2010 (215px) with girder bridge
+    // Gap 1795..2010 with girder bridge
     { x: 1845, y: 498, w: 120, h: 24, type: "girder", oneWay: true },
 
-    // Downtown block
+    // Shattered Downtown Block
     { x: 2010, y: GROUND_Y, w: 850, h: 160, type: "street", oneWay: false },
     { x: 2235, y: 515, w: 145, h: 75, type: "bunker", oneWay: true },
     { x: 2380, y: 415, w: 210, h: 30, type: "overpass", oneWay: true },
 
-    // === ZONE 2: COLLAPSED OVERPASS ===
-    // Wide ruined highway chasm (2860..3790) with multi-tier slabs
+    // === ZONE 2: FALLOUT OVERPASS ===
     { x: 2920, y: 525, w: 220, h: 32, type: "overpass", oneWay: true },
     { x: 3175, y: 435, w: 235, h: 32, type: "overpass", oneWay: true },
     { x: 3260, y: 315, w: 195, h: 24, type: "girder", oneWay: true },
     { x: 3470, y: 495, w: 245, h: 32, type: "overpass", oneWay: true },
 
-    // Subway Plaza stretch
+    // Ruined Subway Plaza
     { x: 3790, y: GROUND_Y, w: 940, h: 160, type: "street", oneWay: false },
     { x: 3930, y: 534, w: 152, h: 56, type: "car", color: "#4d6157", oneWay: true },
     { x: 4145, y: 448, w: 255, h: 32, type: "overpass", oneWay: true },
     { x: 4475, y: 515, w: 140, h: 75, type: "bunker", oneWay: true },
 
-    // Collapsed bridge gauntlet (4730..5480)
+    // Collapsed Blast Bridge
     { x: 4800, y: 515, w: 190, h: 30, type: "overpass", oneWay: true },
     { x: 5035, y: 425, w: 210, h: 26, type: "girder", oneWay: true },
     { x: 5285, y: 495, w: 175, h: 30, type: "overpass", oneWay: true },
 
-    // Approach & Boss Plaza
+    // Approach & Boss Crater Plaza
     { x: 5510, y: GROUND_Y, w: 1730, h: 160, type: "street", oneWay: false },
-    // Arena tactical side ledges
     { x: 5915, y: 455, w: 195, h: 28, type: "overpass", oneWay: true },
     { x: 6730, y: 455, w: 195, h: 28, type: "overpass", oneWay: true }
   ];
 
-  // Destructible supply crates (punch to smash!)
+  // Destructible supply crates (punch OR shoot to pop out power-ups & health packs!)
   const crates = [
-    { x: 635, y: GROUND_Y - 46, w: 46, h: 46, loot: "cell" },
-    { x: 685, y: GROUND_Y - 46, w: 46, h: 46, loot: "cell" },
-    { x: 1320, y: 455 - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 1705, y: GROUND_Y - 46, w: 46, h: 46, loot: "cell" },
-    { x: 2470, y: 415 - 46, w: 46, h: 46, loot: "cell" },
-    { x: 3020, y: 525 - 46, w: 46, h: 46, loot: "cell" },
+    { x: 580, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" },
+    { x: 755, y: 455 - 46, w: 46, h: 46, loot: "rapid" },
+    { x: 1140, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
+    { x: 1320, y: 455 - 46, w: 46, h: 46, loot: "mega" },
+    { x: 2120, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
+    { x: 2470, y: 415 - 46, w: 46, h: 46, loot: "rapid" },
+    { x: 3020, y: 525 - 46, w: 46, h: 46, loot: "shield" },
     { x: 3580, y: 495 - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 4240, y: 448 - 46, w: 46, h: 46, loot: "cell" },
+    { x: 4240, y: 448 - 46, w: 46, h: 46, loot: "mega" },
     { x: 4635, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 5120, y: 425 - 46, w: 46, h: 46, loot: "cell" },
-    { x: 5690, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" }
+    { x: 5120, y: 425 - 46, w: 46, h: 46, loot: "rapid" },
+    { x: 5690, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
+    { x: 5745, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" }
   ];
 
-  // Floating collectibles (energy cells & medkits)
+  // Floating collectibles: Energy Cells, generous Health Packs (medkit), & Power-Ups (rapid, shield, mega)
   const pickups = [
-    { x: 484, y: 472, kind: "cell" },
-    { x: 1012, y: 475, kind: "cell" },
-    { x: 1265, y: 405, kind: "cell" },
-    { x: 1395, y: 405, kind: "cell" },
-    { x: 1905, y: 438, kind: "cell" },
-    { x: 2425, y: 365, kind: "cell" },
-    { x: 2525, y: 365, kind: "cell" },
-    { x: 3355, y: 262, kind: "medkit" },
-    { x: 3305, y: 262, kind: "cell" },
+    // Opening training runway power-ups & health packs!
+    { x: 330, y: 530, kind: "cell" },
+    { x: 484, y: 472, kind: "shield" },
+    { x: 710, y: 400, kind: "cell" },
+    { x: 825, y: 400, kind: "medkit" },
+    { x: 1008, y: 475, kind: "cell" },
+    { x: 1265, y: 402, kind: "rapid" },
+    { x: 1395, y: 402, kind: "cell" },
+    { x: 1905, y: 438, kind: "medkit" },
+    { x: 2425, y: 362, kind: "cell" },
+    { x: 2525, y: 362, kind: "medkit" },
+
+    // Zone 2 Fallout Overpass
+    { x: 3355, y: 262, kind: "mega" },
+    { x: 3305, y: 262, kind: "medkit" },
     { x: 3405, y: 262, kind: "cell" },
-    { x: 4005, y: 472, kind: "cell" },
-    { x: 4895, y: 455, kind: "cell" },
-    { x: 5370, y: 438, kind: "cell" },
-    { x: 6010, y: 398, kind: "cell" },
-    { x: 6825, y: 398, kind: "cell" }
+    { x: 4005, y: 472, kind: "shield" },
+    { x: 4295, y: 392, kind: "medkit" },
+    { x: 4895, y: 455, kind: "rapid" },
+    { x: 5370, y: 438, kind: "medkit" },
+
+    // Boss Arena tactical ledges (health & power-up mid-fight!)
+    { x: 6010, y: 398, kind: "medkit" },
+    { x: 6825, y: 398, kind: "rapid" }
   ];
 
-  // Timed fire vents / ruptured gas pipes
+  // Timed radiation/fire vents
   const hazards = [
-    { x: 1475, y: GROUND_Y, w: 42, period: 3.4, activeDur: 1.15, offset: 0.2 },
-    { x: 4095, y: GROUND_Y, w: 42, period: 3.1, activeDur: 1.15, offset: 1.4 },
-    { x: 4365, y: GROUND_Y, w: 42, period: 3.1, activeDur: 1.15, offset: 0.1 }
+    { x: 1475, y: GROUND_Y, w: 42, period: 3.6, activeDur: 1.05, offset: 0.2 },
+    { x: 4095, y: GROUND_Y, w: 42, period: 3.3, activeDur: 1.05, offset: 1.4 }
   ];
 
   // Checkpoints
   const checkpoints = [
-    { id: 1, x: 2620, y: GROUND_Y, label: "COLLAPSED OVERPASS", activated: false },
-    { id: 2, x: 5625, y: GROUND_Y, label: "ASH TOWER PLAZA", activated: false }
+    { id: 1, x: 2620, y: GROUND_Y, label: "FALLOUT OVERPASS", activated: false },
+    { id: 2, x: 5625, y: GROUND_Y, label: "CRATER PLAZA", activated: false }
   ];
 
-  // Enemy spawns — Rat Henchmen, Shadow Cat Assassins, Clockwork Spider-Beetles, Drones & Turrets
+  // Relaxed, well-paced enemy spawns!
+  // ZERO enemies for the first 1550px so you can learn jumping, dashing, punching, shooting & power-ups!
   const enemySpawns = [
-    // Zone 1: Shattered Boulevard
-    { type: "riot", x: 800, y: GROUND_Y, patrolMin: 690, patrolMax: 910 },
-    { type: "spider", x: 1295, y: 455, patrolMin: 1215, patrolMax: 1465 },
-    { type: "panther", x: 1620, y: GROUND_Y, patrolMin: 1490, patrolMax: 1770 },
-    { type: "turret", x: 2308, y: 515 },
-    { type: "spider", x: 2135, y: GROUND_Y, patrolMin: 2025, patrolMax: 2220 },
-    { type: "drone", x: 2475, y: 290, patrolMin: 2310, patrolMax: 2640 },
+    // Zone 1: Solo introductions with plenty of breathing room
+    { type: "riot", x: 1640, y: GROUND_Y, patrolMin: 1520, patrolMax: 1775 },
+    { type: "spider", x: 2150, y: GROUND_Y, patrolMin: 2030, patrolMax: 2340 },
+    { type: "drone", x: 2495, y: 295, patrolMin: 2330, patrolMax: 2650 },
 
-    // Zone 2: Collapsed Overpass
-    { type: "spider", x: 3000, y: 525, patrolMin: 2930, patrolMax: 3125 },
-    { type: "panther", x: 3260, y: 435, patrolMin: 3185, patrolMax: 3400 },
-    { type: "drone", x: 3590, y: 345, patrolMin: 3420, patrolMax: 3760 },
-    { type: "riot", x: 4040, y: GROUND_Y, patrolMin: 3860, patrolMax: 4240 },
-    { type: "panther", x: 4230, y: 448, patrolMin: 4155, patrolMax: 4390 },
-    { type: "spider", x: 4360, y: GROUND_Y, patrolMin: 4250, patrolMax: 4465 },
+    // Zone 2: Escalating mix of all villain variants
+    { type: "spider", x: 3010, y: 525, patrolMin: 2930, patrolMax: 3125 },
+    { type: "panther", x: 3270, y: 435, patrolMin: 3185, patrolMax: 3400 },
+    { type: "riot", x: 4050, y: GROUND_Y, patrolMin: 3860, patrolMax: 4260 },
+    { type: "panther", x: 4250, y: 448, patrolMin: 4155, patrolMax: 4390 },
     { type: "turret", x: 4545, y: 515 },
     { type: "spider", x: 4865, y: 515, patrolMin: 4808, patrolMax: 4980 },
-    { type: "drone", x: 5140, y: 310, patrolMin: 4990, patrolMax: 5290 },
     { type: "panther", x: 5340, y: 495, patrolMin: 5290, patrolMax: 5450 }
   ];
 
-  // Atmospheric props (fire barrels, streetlamps, ruined signs)
+  // Atmospheric post-nuclear street props
   const props = [
-    { type: "sign", x: 220, y: GROUND_Y, text: "METRO 07" },
+    { type: "sign", x: 210, y: GROUND_Y, text: "FALLOUT 07" },
     { type: "barrel", x: 345, y: GROUND_Y },
-    { type: "lamp", x: 585, y: GROUND_Y, tilt: 0.18 },
-    { type: "barrel", x: 1140, y: GROUND_Y },
-    { type: "lamp", x: 1745, y: GROUND_Y, tilt: -0.22 },
-    { type: "sign", x: 2070, y: GROUND_Y, text: "DANGER" },
+    { type: "lamp", x: 545, y: GROUND_Y, tilt: 0.22 },
+    { type: "barrel", x: 1105, y: GROUND_Y },
+    { type: "lamp", x: 1745, y: GROUND_Y, tilt: -0.26 },
+    { type: "sign", x: 2065, y: GROUND_Y, text: "RAD ZONE" },
     { type: "barrel", x: 2560, y: GROUND_Y },
     { type: "barrel", x: 3845, y: GROUND_Y },
-    { type: "lamp", x: 4680, y: GROUND_Y, tilt: 0.25 },
-    { type: "sign", x: 5560, y: GROUND_Y, text: "ASH TOWER" },
+    { type: "lamp", x: 4680, y: GROUND_Y, tilt: 0.28 },
+    { type: "sign", x: 5560, y: GROUND_Y, text: "GROUND ZERO" },
     { type: "barrel", x: 5830, y: GROUND_Y },
     { type: "barrel", x: 6995, y: GROUND_Y }
   ];

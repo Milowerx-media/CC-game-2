@@ -216,6 +216,22 @@ class SoundEngine {
     osc.stop(t + 0.12);
   }
 
+  playPowerup() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    [440, 587.33, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, t + i * 0.055);
+      gain.gain.setValueAtTime(0.16, t + i * 0.055);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.22);
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start(t + i * 0.055);
+      osc.stop(t + i * 0.055 + 0.23);
+    });
+  }
+
   playPickup(isHealth = false) {
     if (this.muted || !this.ctx) return;
     const t = this.ctx.currentTime;

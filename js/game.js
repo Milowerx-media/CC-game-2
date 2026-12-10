@@ -26,6 +26,7 @@ const ui = {
   scoreValue: document.getElementById("score-value"),
   comboBadge: document.getElementById("combo-badge"),
   comboValue: document.getElementById("combo-value"),
+  powerupHud: document.getElementById("powerup-hud"),
   bossHud: document.getElementById("boss-hud"),
   bossBarFill: document.getElementById("boss-bar-fill"),
   banner: document.getElementById("banner"),
@@ -391,6 +392,31 @@ function syncScoreHud() {
   }
 }
 
+function syncPowerupHud() {
+  if (!ui.powerupHud) return;
+  const p = state.player;
+  const chips = [];
+  if (p.shieldCharges > 0) {
+    chips.push(
+      `<div class="pu-chip pu-shield">🛡️ SHIELD ×${p.shieldCharges}</div>`
+    );
+  }
+  if (p.rapidTimer > 0) {
+    const pct = Math.min(100, (p.rapidTimer / 12) * 100);
+    chips.push(
+      `<div class="pu-chip pu-rapid">⚡ TRIPLE BLASTER <div class="pu-bar"><div class="pu-bar-fill" style="width:${pct}%"></div></div></div>`
+    );
+  }
+  if (p.megaTimer > 0) {
+    const pct = Math.min(100, (p.megaTimer / 12) * 100);
+    chips.push(
+      `<div class="pu-chip pu-mega">🔥 2× SUPER POWER <div class="pu-bar"><div class="pu-bar-fill" style="width:${pct}%"></div></div></div>`
+    );
+  }
+  ui.powerupHud.innerHTML = chips.join("");
+  ui.powerupHud.classList.toggle("hidden", chips.length === 0 || state.mode !== "playing");
+}
+
 function setMode(newMode) {
   state.mode = newMode;
   ui.titleOverlay.classList.toggle("hidden", newMode !== "title");
@@ -423,7 +449,7 @@ function startGame(fromCheckpoint = false) {
   sound.unlock();
   buildFreshRun(fromCheckpoint);
   setMode("playing");
-  showBanner("MISSION START", fromCheckpoint ? "REDEPLOYED AT BEACON" : "SHATTERED BOULEVARD", 2.2);
+  showBanner("MISSION START", fromCheckpoint ? "REDEPLOYED AT BEACON" : "GROUND ZERO — WARMUP & GRAB POWER-UPS!", 2.6);
 }
 
 // === INPUT HANDLING ===
@@ -791,12 +817,13 @@ function updatePlaying(dt) {
       }
     }
 
-    // 3. Punch enemies
+    // 3. Punch enemies (2x damage with Super Power!)
+    const punchDmg = p.megaTimer > 0 ? 2 : 1;
     for (const en of state.enemies) {
       if (en.dead || p.punchHitIds.has(en.id)) continue;
       if (aabbOverlap(punchBox, en)) {
         p.punchHitIds.add(en.id);
-        const killed = en.damage(1, p.facing, fx);
+        const killed = en.damage(punchDmg, p.facing, fx);
         state.hitstop = killed ? 0.055 : 0.04;
         rumbleGamepad(killed ? 0.55 : 0.3, 0.45, killed ? 130 : 80);
         if (killed) {
@@ -813,7 +840,7 @@ function updatePlaying(dt) {
     if (state.boss.active && !state.boss.dead && !p.punchHitIds.has(state.boss.id)) {
       if (aabbOverlap(punchBox, state.boss)) {
         p.punchHitIds.add(state.boss.id);
-        const killed = state.boss.damage(1, fx);
+        const killed = state.boss.damage(punchDmg, fx);
         state.hitstop = killed ? 0.14 : 0.045;
         bumpCombo();
         addScore(killed ? 2500 : 120, state.boss.cx, state.boss.y - 16, killed ? "DESTROYED!" : "SMASH!");
@@ -831,23 +858,45 @@ function updatePlaying(dt) {
     }
   }
 
-  // Collect Pickups
+  // Collect Pickups (Health Packs, Power-Ups & Energy Cells)
   for (const pk of state.level.pickups) {
     if (pk.collected) continue;
-    const pkBox = { x: pk.x - 16, y: pk.y - 16, w: 32, h: 32 };
+    const pkBox = { x: pk.x - 20, y: pk.y - 20, w: 40, h: 40 };
     if (aabbOverlap(p.hitbox, pkBox)) {
       pk.collected = true;
       if (pk.kind === "medkit") {
-        p.hp = Math.min(p.maxHp, p.hp + 2);
+        p.hp = Math.min(p.maxHp, p.hp + 3);
         syncHpHud();
         sound.playPickup(true);
-        fx.addPopup(pk.x, pk.y - 16, "+2 ARMOR", "#67e878", 18);
-        fx.burstSparks(pk.x, pk.y, 10, "#67e878");
+        fx.addPopup(pk.x, pk.y - 18, "+3 HEALTH PACK!", "#67e878", 19);
+        fx.burstSparks(pk.x, pk.y, 12, "#67e878");
+      } else if (pk.kind === "rapid") {
+        p.rapidTimer = 12;
+        sound.playPowerup();
+        fx.addShockwave(pk.x, pk.y, 68, "#5ceeff");
+        fx.burstSparks(pk.x, pk.y, 16, "#5ceeff");
+        fx.addPopup(pk.x, pk.y - 20, "⚡ TRIPLE RAPID BLASTER!", "#7df9ff", 20);
+        rumbleGamepad(0.25, 0.45, 110);
+      } else if (pk.kind === "shield") {
+        p.shieldCharges = Math.min(3, p.shieldCharges + 2);
+        sound.playPowerup();
+        fx.addShockwave(pk.x, pk.y, 68, "#5ce06b");
+        fx.burstSparks(pk.x, pk.y, 16, "#8bf299");
+        fx.addPopup(pk.x, pk.y - 20, "🛡️ ENERGY SHIELD!", "#8bf299", 20);
+        rumbleGamepad(0.25, 0.4, 110);
+      } else if (pk.kind === "mega") {
+        p.megaTimer = 12;
+        sound.playPowerup();
+        fx.addShockwave(pk.x, pk.y, 75, "#ffae36");
+        fx.burstSparks(pk.x, pk.y, 18, "#ffd166");
+        fx.addPopup(pk.x, pk.y - 20, "🔥 2× SUPER POWER!", "#ffd166", 20);
+        rumbleGamepad(0.35, 0.5, 140);
       } else {
         sound.playPickup(false);
         addScore(100, pk.x, pk.y - 12);
         fx.burstSparks(pk.x, pk.y, 8, "#ffd166");
       }
+      syncPowerupHud();
     }
   }
 
@@ -1034,6 +1083,7 @@ function updatePlaying(dt) {
   ui.dashFill.style.width = `${dashPct * 100}%`;
   const progPct = Math.max(0, Math.min(100, (p.x / (BOSS_TRIGGER_X + 450)) * 100));
   ui.progressFill.style.width = `${progPct}%`;
+  syncPowerupHud();
 
   fx.update(dt);
 }

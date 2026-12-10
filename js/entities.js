@@ -68,10 +68,15 @@ export class Player {
     this.onGround = false;
     this.wasOnGround = false;
 
-    this.maxHp = 6;
-    this.hp = 6;
+    this.maxHp = 8;
+    this.hp = 8;
     this.invulnTimer = 0;
     this.hurtTimer = 0;
+
+    // Power-ups!
+    this.shieldCharges = 0;
+    this.rapidTimer = 0;
+    this.megaTimer = 0;
 
     // Platformer responsiveness
     this.coyoteTimer = 0;
@@ -138,32 +143,39 @@ export class Player {
   tryShoot(projectiles, fx) {
     if (this.shootCooldown > 0 || this.hurtTimer > 0.12) return false;
     const prof = this.profile;
-    this.shootCooldown = prof.shootCooldown;
+    const isRapid = this.rapidTimer > 0;
+    const isMega = this.megaTimer > 0;
+    this.shootCooldown = isRapid ? prof.shootCooldown * 0.56 : prof.shootCooldown;
     this.shootTimer = 0.34;
     this.muzzleFlashTimer = 0.075;
     this.punchTimer = 0;
 
     const barrelX = this.footX + this.facing * 56;
     const barrelY = this.y + 46;
+    const dmg = isMega ? 2 : 1;
+    const color = isMega ? "#ffd166" : isRapid ? "#5ceeff" : prof.bulletColor;
 
-    projectiles.push({
-      x: barrelX,
-      y: barrelY,
-      vx: this.facing * 900,
-      vy: (Math.random() - 0.5) * 18,
-      r: 7,
-      friendly: true,
-      isBullet: true,
-      damage: 1,
-      life: 1.15,
-      color: prof.bulletColor
-    });
+    const spreadVys = isRapid ? [-115, 0, 115] : [(Math.random() - 0.5) * 16];
+    for (const svy of spreadVys) {
+      projectiles.push({
+        x: barrelX,
+        y: barrelY,
+        vx: this.facing * (isRapid ? 960 : 900),
+        vy: svy,
+        r: isMega ? 9 : 7,
+        friendly: true,
+        isBullet: true,
+        damage: dmg,
+        life: 1.15,
+        color
+      });
+    }
 
     // Subtle recoil squash & sparks
     this.scaleX = 0.92;
     this.scaleY = 1.05;
     sound.playBlaster();
-    fx.burstSparks(barrelX, barrelY, 6, prof.bulletColor);
+    fx.burstSparks(barrelX, barrelY, isRapid ? 9 : 6, color);
     return true;
   }
 
@@ -203,8 +215,21 @@ export class Player {
 
   takeDamage(amount, knockDir, fx) {
     if (this.invulnTimer > 0 || this.hp <= 0) return false;
+    // Energy Shield absorbs the hit completely!
+    if (this.shieldCharges > 0) {
+      this.shieldCharges--;
+      this.invulnTimer = 0.85;
+      this.vx = knockDir * 220;
+      sound.playHit(false);
+      fx.addShockwave(this.footX, this.y + 48, 72, "#5ce06b");
+      fx.burstSparks(this.footX, this.y + 48, 16, "#8bf299");
+      fx.addPopup(this.footX, this.y - 12, this.shieldCharges > 0 ? "SHIELD BLOCK!" : "SHIELD BROKEN!", "#8bf299", 17);
+      fx.shake(7, 0.16);
+      return false;
+    }
+
     this.hp = Math.max(0, this.hp - amount);
-    this.invulnTimer = 1.05;
+    this.invulnTimer = 1.15;
     this.hurtTimer = 0.26;
     this.dashTimer = 0;
     this.vx = knockDir * 310;
@@ -229,6 +254,8 @@ export class Player {
     this.shootCooldown = Math.max(0, this.shootCooldown - dt);
     this.shootTimer = Math.max(0, this.shootTimer - dt);
     this.muzzleFlashTimer = Math.max(0, this.muzzleFlashTimer - dt);
+    this.rapidTimer = Math.max(0, this.rapidTimer - dt);
+    this.megaTimer = Math.max(0, this.megaTimer - dt);
 
     // Recover squash & stretch smoothly
     this.scaleX += (1 - this.scaleX) * Math.min(1, dt * 14);
@@ -237,7 +264,7 @@ export class Player {
     // Horizontal movement
     const prof = this.profile;
     const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    const maxSpeed = prof.maxSpeed;
+    const maxSpeed = this.megaTimer > 0 ? prof.maxSpeed * 1.18 : prof.maxSpeed;
 
     if (this.dashTimer > 0) {
       this.dashTimer -= dt;

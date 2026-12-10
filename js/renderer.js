@@ -177,14 +177,17 @@ export class FXManager {
   }
 }
 
-// Procedural parallax skyline silhouettes for extra depth over the painterly backdrop
-const MID_BUILDINGS = Array.from({ length: 28 }, (_, i) => ({
-  x: i * 185,
-  w: 85 + ((i * 53) % 95),
-  h: 130 + ((i * 97) % 190),
-  brokenRight: i % 2 === 0,
+// Close-up blast-sheared ruined skyscrapers looming right behind the street!
+const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
+  x: i * 245,
+  w: 145 + ((i * 67) % 105),
+  h: 250 + ((i * 113) % 240),
+  blastLeft: i % 2 === 0,
+  craterNotch: 0.35 + ((i * 19) % 30) / 100,
+  tilt: i % 4 === 1 ? 0.045 : i % 4 === 3 ? -0.04 : 0,
+  onFire: i % 2 === 0,
   antenna: i % 3 === 0,
-  neon: i % 5 === 2 ? ["SECTOR 7", "METRO", "DANGER", "ZONE-B"][i % 4] : null
+  neon: i % 4 === 1 ? ["FALLOUT", "RAD ZONE", "EVACUATE", "GROUND 0"][i % 4] : null
 }));
 
 export function renderGame(ctx, state) {
@@ -200,45 +203,49 @@ export function renderGame(ctx, state) {
     ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
   }
 
-  // 1. Far Painted Destroyed City Backdrop (seamless mirrored parallax scrolling)
+  // 1. Closer Zoomed Post-Nuclear City Backdrop (seamless mirrored parallax scrolling)
   if (assets.bgCity) {
-    const bgW = W;
-    const scroll = (cameraX * 0.14) % (bgW * 2);
-    const tileIndex = Math.floor((cameraX * 0.14) / bgW);
-    const offset = (cameraX * 0.14) % bgW;
+    const bgW = W * 1.24;
+    const bgH = H * 1.24;
+    const tileIndex = Math.floor((cameraX * 0.2) / bgW);
+    const offset = (cameraX * 0.2) % bgW;
 
     for (let t = -1; t <= 2; t++) {
       const idx = tileIndex + t;
       const drawX = t * bgW - offset;
       ctx.save();
       if (Math.abs(idx) % 2 === 1) {
-        ctx.translate(drawX + bgW, 0);
+        ctx.translate(drawX + bgW, -110);
         ctx.scale(-1, 1);
-        ctx.drawImage(assets.bgCity, 0, 0, bgW, H);
+        ctx.drawImage(assets.bgCity, 0, 0, bgW, bgH);
       } else {
-        ctx.drawImage(assets.bgCity, drawX, 0, bgW, H);
+        ctx.drawImage(assets.bgCity, drawX, -110, bgW, bgH);
       }
       ctx.restore();
     }
   } else {
     const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, "#1d2936");
-    grad.addColorStop(0.55, "#7e553d");
-    grad.addColorStop(1, "#181d26");
+    grad.addColorStop(0, "#241418");
+    grad.addColorStop(0.5, "#8f341b");
+    grad.addColorStop(1, "#161214");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
   }
 
-  // Subtle atmospheric warm haze to unify foreground readability
-  const haze = ctx.createLinearGradient(0, 340, 0, H);
-  haze.addColorStop(0, "rgba(255, 165, 80, 0.04)");
-  haze.addColorStop(0.62, "rgba(18, 22, 30, 0.25)");
-  haze.addColorStop(1, "rgba(9, 12, 18, 0.62)");
-  ctx.fillStyle = haze;
-  ctx.fillRect(0, 340, W, H - 340);
+  // 1b. Colossal Smoldering Nuclear Mushroom Cloud & Blast Shockwave in the Apocalyptic Sky!
+  drawNuclearSky(ctx, cameraX * 0.05, time, W, H);
 
-  // 2. Midground Ruined Skyline Silhouettes (0.36x parallax)
-  drawMidgroundRuins(ctx, cameraX * 0.36, time, W, H);
+  // Scorched fallout atmospheric tint & eerie radioactive crater glow near street bottom
+  const haze = ctx.createLinearGradient(0, 120, 0, H);
+  haze.addColorStop(0, "rgba(255, 86, 28, 0.16)");
+  haze.addColorStop(0.55, "rgba(42, 18, 16, 0.28)");
+  haze.addColorStop(0.84, "rgba(18, 26, 20, 0.42)");
+  haze.addColorStop(1, "rgba(74, 150, 52, 0.34)");
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. CLOSE-UP Blast-Shattered City Buildings right behind the street (0.56x parallax!)
+  drawCloseNuclearRuins(ctx, cameraX * 0.56, time, W, H);
 
   // === WORLD SPACE ===
   ctx.save();
@@ -366,88 +373,173 @@ function drawMouseGuide(ctx, mg, heroScreenX) {
   ctx.restore();
 }
 
-function drawMidgroundRuins(ctx, scrollX, time, W, H) {
-  const wrapW = 28 * 185;
+function drawNuclearSky(ctx, scrollX, time, W, H) {
   ctx.save();
-  for (const b of MID_BUILDINGS) {
-    let sx = ((b.x - scrollX) % wrapW + wrapW) % wrapW - 220;
-    if (sx > W + 180) continue;
-    const baseY = GROUND_Y + 22;
+  const cx = W * 0.64 - (scrollX % 420);
+  const pulse = 0.92 + Math.sin(time * 2.4) * 0.08;
+
+  // Blazing nuclear detonation horizon aura
+  const blastGlow = ctx.createRadialGradient(cx, 370, 24, cx, 330, 440 * pulse);
+  blastGlow.addColorStop(0, "rgba(255, 232, 150, 0.58)");
+  blastGlow.addColorStop(0.28, "rgba(255, 118, 36, 0.42)");
+  blastGlow.addColorStop(0.62, "rgba(184, 34, 24, 0.24)");
+  blastGlow.addColorStop(1, "rgba(20, 10, 14, 0)");
+  ctx.fillStyle = blastGlow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Expanding atmospheric blast shockwave condensation ring
+  ctx.strokeStyle = "rgba(255, 206, 155, 0.22)";
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.ellipse(cx, 250, 290, 34, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Rising glowing ash column / stem
+  const stemGrad = ctx.createLinearGradient(cx - 65, 0, cx + 65, 0);
+  stemGrad.addColorStop(0, "rgba(44, 24, 24, 0.62)");
+  stemGrad.addColorStop(0.5, "rgba(255, 146, 56, 0.52)");
+  stemGrad.addColorStop(1, "rgba(38, 22, 24, 0.62)");
+  ctx.fillStyle = stemGrad;
+  ctx.beginPath();
+  ctx.moveTo(cx - 95, 590);
+  ctx.quadraticCurveTo(cx - 42, 390, cx - 54, 195);
+  ctx.lineTo(cx + 54, 195);
+  ctx.quadraticCurveTo(cx + 42, 390, cx + 95, 590);
+  ctx.closePath();
+  ctx.fill();
+
+  // Billowing Mushroom Cloud Cap
+  const capPuffs = [
+    { dx: 0, dy: 155, rx: 195, ry: 74, c: "rgba(56, 32, 30, 0.72)" },
+    { dx: -115, dy: 176, rx: 105, ry: 52, c: "rgba(48, 28, 28, 0.72)" },
+    { dx: 118, dy: 174, rx: 108, ry: 54, c: "rgba(48, 28, 28, 0.72)" },
+    { dx: 0, dy: 185, rx: 145, ry: 42, c: "rgba(255, 128, 38, 0.45)" },
+    { dx: -45, dy: 158, rx: 88, ry: 40, c: "rgba(255, 178, 86, 0.34)" },
+    { dx: 52, dy: 162, rx: 86, ry: 38, c: "rgba(255, 152, 62, 0.34)" }
+  ];
+  for (const pf of capPuffs) {
+    const drift = Math.sin(time * 0.9 + pf.dx * 0.02) * 5;
+    ctx.fillStyle = pf.c;
+    ctx.beginPath();
+    ctx.ellipse(cx + pf.dx + drift, pf.dy, pf.rx, pf.ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawCloseNuclearRuins(ctx, scrollX, time, W, H) {
+  const wrapW = NEAR_RUINS.length * 245;
+  ctx.save();
+  for (const b of NEAR_RUINS) {
+    let sx = ((b.x - scrollX) % wrapW + wrapW) % wrapW - 280;
+    if (sx > W + 240) continue;
+    const baseY = GROUND_Y + 34;
     const topY = baseY - b.h;
 
-    ctx.fillStyle = "rgba(18, 23, 32, 0.66)";
+    ctx.save();
+    ctx.translate(sx + b.w * 0.5, baseY);
+    if (b.tilt) ctx.rotate(b.tilt);
+    ctx.translate(-(sx + b.w * 0.5), -baseY);
+
+    // Blast-sheared close skyscraper facade
+    const bodyGrad = ctx.createLinearGradient(sx, topY, sx + b.w, baseY);
+    bodyGrad.addColorStop(0, "rgba(38, 31, 34, 0.92)");
+    bodyGrad.addColorStop(0.55, "rgba(24, 22, 26, 0.94)");
+    bodyGrad.addColorStop(1, "rgba(14, 15, 19, 0.96)");
+    ctx.fillStyle = bodyGrad;
+
     ctx.beginPath();
     ctx.moveTo(sx, baseY);
-    ctx.lineTo(sx, topY + (b.brokenRight ? 0 : 28));
-    if (b.brokenRight) {
-      ctx.lineTo(sx + b.w * 0.45, topY);
-      ctx.lineTo(sx + b.w * 0.62, topY + 24);
-      ctx.lineTo(sx + b.w * 0.8, topY + 14);
-      ctx.lineTo(sx + b.w, topY + 42);
+    if (b.blastLeft) {
+      // Giant nuclear blast bite taken out of upper-left side!
+      ctx.lineTo(sx, topY + 68);
+      ctx.lineTo(sx + b.w * 0.22, topY + 52);
+      ctx.lineTo(sx + b.w * 0.38, topY + 86);
+      ctx.lineTo(sx + b.w * 0.56, topY + 18);
+      ctx.lineTo(sx + b.w * 0.78, topY);
+      ctx.lineTo(sx + b.w, topY + 28);
     } else {
-      ctx.lineTo(sx + b.w * 0.35, topY + 12);
-      ctx.lineTo(sx + b.w * 0.55, topY);
-      ctx.lineTo(sx + b.w, topY + 10);
+      ctx.lineTo(sx, topY + 12);
+      ctx.lineTo(sx + b.w * 0.3, topY);
+      ctx.lineTo(sx + b.w * 0.52, topY + 42);
+      ctx.lineTo(sx + b.w * 0.74, topY + 78);
+      ctx.lineTo(sx + b.w, topY + 54);
     }
     ctx.lineTo(sx + b.w, baseY);
     ctx.closePath();
     ctx.fill();
 
-    // Warm rim highlight on sunset edge
-    ctx.strokeStyle = "rgba(255, 168, 92, 0.14)";
-    ctx.lineWidth = 2;
+    // Hot orange blast-side rim highlight
+    ctx.strokeStyle = "rgba(255, 140, 56, 0.32)";
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Dark shattered window grid
-    ctx.fillStyle = "rgba(255, 178, 102, 0.08)";
-    for (let wy = topY + 44; wy < baseY - 30; wy += 24) {
-      for (let wx = sx + 12; wx < sx + b.w - 16; wx += 20) {
-        if (((wx + wy) % 3) !== 0) {
-          ctx.fillRect(wx, wy, 10, 12);
+    // Exposed twisted rebar sticking out of the blown-off top!
+    ctx.strokeStyle = "rgba(95, 58, 44, 0.9)";
+    ctx.lineWidth = 2;
+    for (let r = 0; r < 5; r++) {
+      const rx = sx + 18 + r * (b.w * 0.18);
+      const ry = topY + (r % 2 === 0 ? 34 : 58);
+      ctx.beginPath();
+      ctx.moveTo(rx, ry + 18);
+      ctx.lineTo(rx + (r % 2 === 0 ? -10 : 12), ry - 18);
+      ctx.stroke();
+    }
+
+    // Blown-out concrete floor slabs & glowing interior fires!
+    for (let wy = topY + 78; wy < baseY - 46; wy += 34) {
+      // Floor slab ledge
+      ctx.fillStyle = "rgba(58, 50, 52, 0.65)";
+      ctx.fillRect(sx + 6, wy + 18, b.w - 12, 4);
+
+      for (let wx = sx + 14; wx < sx + b.w - 22; wx += 26) {
+        const hash = (wx * 7 + wy * 13) % 11;
+        if (b.onFire && hash === 0) {
+          // Flickering nuclear fire burning inside the ruined room!
+          const flk = 0.7 + Math.sin(time * 12 + wx) * 0.3;
+          ctx.fillStyle = `rgba(255, 118, 28, ${0.78 * flk})`;
+          ctx.fillRect(wx, wy, 15, 16);
+          ctx.fillStyle = `rgba(255, 224, 120, ${0.85 * flk})`;
+          ctx.fillRect(wx + 3, wy + 6, 9, 10);
+        } else if (hash < 4) {
+          // Blown-out glowing sky visible through hollow window
+          ctx.fillStyle = "rgba(255, 146, 74, 0.2)";
+          ctx.fillRect(wx, wy, 15, 16);
+        } else {
+          ctx.fillStyle = "rgba(8, 10, 14, 0.85)";
+          ctx.fillRect(wx, wy, 15, 16);
         }
       }
     }
 
-    // Blinking red radio tower beacon
-    if (b.antenna) {
-      const ax = sx + b.w * 0.48;
-      ctx.strokeStyle = "rgba(25, 32, 42, 0.8)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(ax, topY + 6);
-      ctx.lineTo(ax, topY - 46);
-      ctx.stroke();
-
-      const blink = Math.sin(time * 3.5 + b.x) > 0.25;
-      if (blink) {
-        ctx.fillStyle = "#ff453a";
-        ctx.beginPath();
-        ctx.arc(ax, topY - 48, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "rgba(255, 69, 58, 0.28)";
-        ctx.beginPath();
-        ctx.arc(ax, topY - 48, 11, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Flickering damaged neon sign
+    // Tilted warning billboard right on the close ruins
     if (b.neon) {
-      const flicker = Math.sin(time * 17 + b.x) > -0.65 ? 0.85 : 0.2;
+      const flicker = Math.sin(time * 15 + b.x) > -0.6 ? 0.92 : 0.22;
       ctx.save();
-      ctx.globalAlpha = flicker * 0.72;
-      ctx.fillStyle = "rgba(12, 18, 25, 0.85)";
-      ctx.fillRect(sx + 8, topY + 56, b.w - 16, 22);
-      ctx.strokeStyle = "#ff8c42";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(sx + 8, topY + 56, b.w - 16, 22);
+      ctx.globalAlpha = flicker;
+      ctx.translate(sx + b.w * 0.5, topY + 112);
+      ctx.rotate(b.blastLeft ? -0.09 : 0.08);
+      ctx.fillStyle = "rgba(20, 14, 16, 0.92)";
+      ctx.fillRect(-52, -15, 104, 28);
+      ctx.strokeStyle = "#ff6a2b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-52, -15, 104, 28);
       ctx.fillStyle = "#ffb86c";
-      ctx.font = "bold 10px monospace";
+      ctx.font = "900 12px monospace";
       ctx.textAlign = "center";
-      ctx.fillText(b.neon, sx + b.w * 0.5, topY + 70);
+      ctx.fillText(b.neon, 0, 4);
       ctx.restore();
     }
+
+    ctx.restore();
   }
+
+  // Eerie glowing toxic crater mist rising along the very bottom chasms
+  const mist = ctx.createLinearGradient(0, GROUND_Y + 20, 0, H);
+  mist.addColorStop(0, "rgba(110, 215, 70, 0)");
+  mist.addColorStop(1, "rgba(110, 215, 70, 0.22)");
+  ctx.fillStyle = mist;
+  ctx.fillRect(0, GROUND_Y + 20, W, H - GROUND_Y - 20);
   ctx.restore();
 }
 
@@ -762,9 +854,14 @@ function drawCrate(ctx, c) {
   ctx.lineTo(c.x + 5, c.y + c.h - 5);
   ctx.stroke();
 
-  // Loot indicator stripe
-  ctx.fillStyle = c.loot === "medkit" ? "#5ce06b" : "#ffd166";
-  ctx.fillRect(c.x + c.w * 0.5 - 8, c.y + c.h * 0.5 - 4, 16, 8);
+  // Loot indicator stripe (green=HP, cyan=Rapid, emerald=Shield, gold=Mega)
+  const lootColor =
+    c.loot === "medkit" ? "#5ce06b" :
+    c.loot === "rapid" ? "#5ceeff" :
+    c.loot === "shield" ? "#7bf59b" :
+    c.loot === "mega" ? "#ffae36" : "#ffd166";
+  ctx.fillStyle = lootColor;
+  ctx.fillRect(c.x + c.w * 0.5 - 10, c.y + c.h * 0.5 - 5, 20, 10);
   ctx.restore();
 }
 
@@ -773,21 +870,106 @@ function drawPickup(ctx, pk, time) {
   const y = pk.y + bob;
   ctx.save();
   if (pk.kind === "medkit") {
-    const glow = ctx.createRadialGradient(pk.x, y, 2, pk.x, y, 28);
-    glow.addColorStop(0, "rgba(92, 224, 107, 0.5)");
+    const glow = ctx.createRadialGradient(pk.x, y, 2, pk.x, y, 32);
+    glow.addColorStop(0, "rgba(92, 224, 107, 0.65)");
     glow.addColorStop(1, "rgba(92, 224, 107, 0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(pk.x, y, 28, 0, Math.PI * 2);
+    ctx.arc(pk.x, y, 32, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#f4f7fa";
+    ctx.strokeStyle = "#2b7a38";
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(pk.x - 14, y - 12, 28, 24, 5);
+    ctx.roundRect(pk.x - 16, y - 13, 32, 26, 6);
     ctx.fill();
-    ctx.fillStyle = "#3eb84d";
-    ctx.fillRect(pk.x - 3, y - 8, 6, 16);
-    ctx.fillRect(pk.x - 8, y - 3, 16, 6);
+    ctx.stroke();
+    ctx.fillStyle = "#2ecc40";
+    ctx.fillRect(pk.x - 3.5, y - 9, 7, 18);
+    ctx.fillRect(pk.x - 9, y - 3.5, 18, 7);
+  } else if (pk.kind === "rapid") {
+    // ⚡ Triple Rapid Blaster Power-Up
+    const glow = ctx.createRadialGradient(pk.x, y, 3, pk.x, y, 34);
+    glow.addColorStop(0, "rgba(92, 238, 255, 0.72)");
+    glow.addColorStop(1, "rgba(92, 238, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(pk.x, y, 34, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#0e2b38";
+    ctx.strokeStyle = "#5ceeff";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(pk.x, y, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Lightning bolt icon
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(pk.x + 2, y - 10);
+    ctx.lineTo(pk.x - 6, y + 1);
+    ctx.lineTo(pk.x, y + 1);
+    ctx.lineTo(pk.x - 2, y + 10);
+    ctx.lineTo(pk.x + 6, y - 1);
+    ctx.lineTo(pk.x, y - 1);
+    ctx.closePath();
+    ctx.fill();
+  } else if (pk.kind === "shield") {
+    // 🛡️ Energy Shield Power-Up
+    const glow = ctx.createRadialGradient(pk.x, y, 3, pk.x, y, 34);
+    glow.addColorStop(0, "rgba(102, 240, 138, 0.7)");
+    glow.addColorStop(1, "rgba(102, 240, 138, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(pk.x, y, 34, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#123320";
+    ctx.strokeStyle = "#67e878";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(pk.x, y - 16);
+    ctx.lineTo(pk.x + 14, y - 10);
+    ctx.lineTo(pk.x + 12, y + 5);
+    ctx.lineTo(pk.x, y + 16);
+    ctx.lineTo(pk.x - 12, y + 5);
+    ctx.lineTo(pk.x - 14, y - 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#a9f596";
+    ctx.beginPath();
+    ctx.arc(pk.x, y - 1, 5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (pk.kind === "mega") {
+    // 🔥 2× Super Power-Up
+    const glow = ctx.createRadialGradient(pk.x, y, 3, pk.x, y, 36);
+    glow.addColorStop(0, "rgba(255, 174, 54, 0.78)");
+    glow.addColorStop(1, "rgba(255, 100, 20, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(pk.x, y, 36, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(pk.x, y);
+    ctx.rotate(time * 2.2);
+    ctx.fillStyle = "#ffae36";
+    ctx.strokeStyle = "#fff4cc";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? 16 : 7;
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   } else {
     // Glowing Golden Energy Cell
     const glow = ctx.createRadialGradient(pk.x, y, 2, pk.x, y, 24);
@@ -1046,6 +1228,31 @@ function drawPlayer(ctx, assets, player, time) {
   // Tactical Plasma Blaster held by hero (hidden cleanly during melee punch)
   if (player.punchTimer <= 0) {
     drawHeroBlaster(ctx, player, time);
+  }
+
+  // Active Power-Up Auras around Hero!
+  if (player.megaTimer > 0) {
+    const pulse = 0.85 + Math.sin(time * 14) * 0.15;
+    const aura = ctx.createRadialGradient(player.footX, player.y + 52, 12, player.footX, player.y + 52, 74 * pulse);
+    aura.addColorStop(0, "rgba(255, 209, 102, 0.34)");
+    aura.addColorStop(1, "rgba(255, 120, 20, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(player.footX, player.y + 52, 74 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (player.shieldCharges > 0) {
+    ctx.save();
+    const pulse = 0.72 + Math.sin(time * 7) * 0.22;
+    ctx.strokeStyle = `rgba(102, 240, 138, ${pulse})`;
+    ctx.fillStyle = "rgba(92, 224, 107, 0.12)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(player.footX, player.y + 54, 52, 66, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   }
 }
 

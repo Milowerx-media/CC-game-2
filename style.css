@@ -307,6 +307,60 @@ html, body {
   box-shadow: 0 0 10px rgba(92, 238, 255, 0.3);
 }
 
+/* Active Power-Up HUD */
+#powerup-hud {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.pu-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: rgba(12, 17, 25, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.pu-chip.pu-rapid {
+  border-color: #5ceeff;
+  color: #7df9ff;
+}
+
+.pu-chip.pu-shield {
+  border-color: #5ce06b;
+  color: #8bf299;
+}
+
+.pu-chip.pu-mega {
+  border-color: #ffae36;
+  color: #ffd166;
+}
+
+.pu-bar {
+  width: 52px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.pu-bar-fill {
+  height: 100%;
+  background: currentColor;
+}
+
 /* Boss Bar */
 #boss-hud {
   position: absolute;
