@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=41";
+} from "./level.js?v=42";
 
 export class FXManager {
   constructor() {
@@ -1261,13 +1261,19 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
   ctx.save();
   const bx = d.x;
   const by = d.y - d.h;
-  const isTrader = d.id === "tavern";
-  const isSupply = d.id === "supply";
-  const previewImg = isTrader
-    ? assets.interiorTrader
-    : isSupply
-      ? assets.interiorSupply
-      : assets.interiorHideout;
+  const isTrader = d.id === "tavern" || d.id === "outpost" || d.id === "bazaar";
+  const isSupply = d.id === "supply" || d.id === "clinic" || d.id === "repair" || d.id === "armory";
+  const previewMap = {
+    tavern: assets.interiorBar || assets.interiorTrader,
+    supply: assets.interiorSupply,
+    clinic: assets.interiorClinic,
+    repair: assets.interiorRepair,
+    armory: assets.interiorArmory,
+    bazaar: assets.interiorBazaar,
+    outpost: assets.interiorTrader,
+    bunker: assets.interiorHideout
+  };
+  const previewImg = previewMap[d.id] || assets.interiorHideout;
 
   // Full-height corrugated steel & weathered brick building flush with the 1.0x city block!
   const wallGrad = ctx.createLinearGradient(bx, by, bx + d.w, d.y);

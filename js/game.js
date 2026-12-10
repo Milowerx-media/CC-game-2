@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=41";
-import { sound } from "./audio.js?v=41";
-import { voices } from "./voices.js?v=41";
+import { AssetStore } from "./sprites.js?v=42";
+import { sound } from "./audio.js?v=42";
+import { voices } from "./voices.js?v=42";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=41";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=41";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=41";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=41";
+} from "./level.js?v=42";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=42";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=42";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=42";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -32,6 +32,7 @@ const ui = {
   superFill: document.getElementById("super-fill"),
   superReadyTag: document.getElementById("super-ready-tag"),
   zoneName: document.getElementById("zone-name"),
+  hudLevelBadge: document.getElementById("hud-level-badge"),
   progressFill: document.getElementById("progress-fill"),
   badgeValue: document.getElementById("badge-value"),
   scoreValue: document.getElementById("score-value"),
@@ -60,6 +61,14 @@ const ui = {
   btnScoresClose: document.getElementById("btn-scores-close"),
   scoresList: document.getElementById("scores-list"),
   levelSelect: document.getElementById("level-select"),
+  levelBriefPreview: document.getElementById("level-brief-preview"),
+  levelBriefText: document.getElementById("level-brief-text"),
+  storyLevelBadge: document.getElementById("story-level-badge"),
+  storyLevelTitle: document.getElementById("story-level-title"),
+  storyStepCounter: document.getElementById("story-step-counter"),
+  storyDossier: document.getElementById("story-dossier"),
+  storyProblem: document.getElementById("story-problem"),
+  storyObjective: document.getElementById("story-objective"),
   storyPortrait: document.getElementById("story-portrait"),
   storyEyebrow: document.getElementById("story-eyebrow"),
   storySpeaker: document.getElementById("story-speaker"),
@@ -90,6 +99,8 @@ const ui = {
   goScore: document.getElementById("go-score"),
   goKills: document.getElementById("go-kills"),
   goCombo: document.getElementById("go-combo"),
+  vicEyebrow: document.getElementById("vic-eyebrow"),
+  vicHeading: document.getElementById("vic-heading"),
   vicScore: document.getElementById("vic-score"),
   vicKills: document.getElementById("vic-kills"),
   vicBadges: document.getElementById("vic-badges"),
@@ -434,6 +445,25 @@ function renderHighScoresList() {
     .join("");
 }
 
+function syncLevelPreview() {
+  const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
+  if (ui.hudLevelBadge) {
+    ui.hudLevelBadge.textContent = `LEVEL ${meta.num} / ${CAMPAIGN_LEVELS.length}`;
+    ui.hudLevelBadge.style.background = `linear-gradient(135deg, ${meta.accent}, #ff5436)`;
+  }
+  if (ui.levelBriefPreview) {
+    const tag = ui.levelBriefPreview.querySelector(".lbp-tag");
+    if (tag) tag.textContent = `⚠ LEVEL ${meta.num} CRISIS`;
+    ui.levelBriefPreview.style.borderColor = meta.accent;
+  }
+  if (ui.levelBriefText) {
+    ui.levelBriefText.textContent = meta.problem || meta.subtitle;
+  }
+  if (ui.btnStart) {
+    ui.btnStart.textContent = `PLAY LEVEL ${meta.num}: ${meta.shortTitle.toUpperCase()}`;
+  }
+}
+
 function selectLevel(idx) {
   state.levelIndex = Math.max(0, Math.min(CAMPAIGN_LEVELS.length - 1, idx));
   if (ui.levelSelect) {
@@ -441,6 +471,7 @@ function selectLevel(idx) {
       el.classList.toggle("selected", Number(el.dataset.level) === state.levelIndex);
     });
   }
+  syncLevelPreview();
   syncHeroIdentity();
   sound.unlock();
   sound.playUiSelect();
@@ -472,14 +503,34 @@ function drawStoryPortrait(speakerId) {
   assets.drawSpriteFrame(g, sheet, "idle", W * 0.5, H - 6, { facing: 1, scale: sc });
 }
 
-function openStoryCutscene(beats, onDone) {
+function openStoryCutscene(beats, onDone, isOutro = false) {
   if (!beats || beats.length === 0) {
     if (onDone) onDone();
     return;
   }
+  const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
+  if (ui.storyLevelBadge) {
+    ui.storyLevelBadge.textContent = isOutro
+      ? `LEVEL ${meta.num} CLEARED`
+      : `LEVEL ${meta.num} OF ${CAMPAIGN_LEVELS.length}`;
+    ui.storyLevelBadge.style.background = `linear-gradient(135deg, ${meta.accent}, #ff5436)`;
+  }
+  if (ui.storyLevelTitle) {
+    ui.storyLevelTitle.textContent = meta.title;
+  }
+  if (ui.storyDossier) {
+    ui.storyDossier.classList.toggle("hidden", isOutro);
+  }
+  if (ui.storyProblem) {
+    ui.storyProblem.textContent = meta.problem || "";
+  }
+  if (ui.storyObjective) {
+    ui.storyObjective.textContent = meta.objective || "";
+  }
   state.storyQueue = beats;
   state.storyIdx = 0;
   state.storyOnDone = onDone;
+  state.storyIsOutro = isOutro;
   setMode("story");
   renderStoryBeat();
 }
@@ -490,12 +541,18 @@ function renderStoryBeat() {
     finishStoryCutscene();
     return;
   }
+  const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
+  if (ui.storyStepCounter) {
+    ui.storyStepCounter.textContent = `${state.storyIsOutro ? "DEBRIEF" : "BRIEFING"} ${state.storyIdx + 1} / ${state.storyQueue.length}`;
+  }
   if (ui.storyEyebrow) ui.storyEyebrow.textContent = beat.eyebrow;
   if (ui.storySpeaker) ui.storySpeaker.textContent = beat.speakerName;
   if (ui.storyText) ui.storyText.textContent = beat.text;
   const isLast = state.storyIdx >= state.storyQueue.length - 1;
   if (ui.btnStoryNext) {
-    ui.btnStoryNext.textContent = isLast ? "LET'S ROLL! (A / SPACE)" : "NEXT (A / SPACE)";
+    ui.btnStoryNext.textContent = isLast
+      ? (state.storyIsOutro ? "CONTINUE → (A / SPACE)" : `START LEVEL ${meta.num}! (A / SPACE)`)
+      : "NEXT (A / SPACE)";
   }
   drawStoryPortrait(beat.speaker);
   sound.playTalkBlip(beat.speaker === "socrates" ? 0.78 : beat.speaker === "petra" ? 1.2 : 1.0);
@@ -734,6 +791,16 @@ function setMode(newMode) {
     ui.goCombo.textContent = `x${state.maxCombo}`;
   } else if (newMode === "victory") {
     saveHighScore();
+    const curMeta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
+    const hasNext = state.levelIndex < CAMPAIGN_LEVELS.length - 1;
+    if (ui.vicEyebrow) {
+      ui.vicEyebrow.textContent = hasNext
+        ? `LEVEL ${curMeta.num} OF ${CAMPAIGN_LEVELS.length} CLEARED // ${curMeta.title}`
+        : `ALL ${CAMPAIGN_LEVELS.length} LEVELS CLEARED // AVIAN CITY LIBERATED!`;
+    }
+    if (ui.vicHeading) {
+      ui.vicHeading.textContent = hasNext ? `LEVEL ${curMeta.num} COMPLETE!` : "CAMPAIGN VICTORY!";
+    }
     ui.vicScore.textContent = state.score;
     ui.vicKills.textContent = state.kills;
     if (ui.vicBadges) ui.vicBadges.textContent = `${state.badges}/5`;
@@ -745,11 +812,10 @@ function setMode(newMode) {
       state.score >= 12000 ? "S" : state.score >= 7000 ? "A" : state.score >= 4000 ? "B" : "C";
     ui.vicRank.textContent = rank;
     if (ui.btnNextLevel) {
-      const hasNext = state.levelIndex < CAMPAIGN_LEVELS.length - 1;
       ui.btnNextLevel.classList.toggle("hidden", !hasNext);
       if (hasNext) {
         const nextMeta = CAMPAIGN_LEVELS[state.levelIndex + 1];
-        ui.btnNextLevel.textContent = `NEXT: ${nextMeta.code} ${nextMeta.shortTitle.toUpperCase()} →`;
+        ui.btnNextLevel.textContent = `NEXT: LEVEL ${nextMeta.num} — ${nextMeta.shortTitle.toUpperCase()} →`;
       }
     }
   }
@@ -759,10 +825,11 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
   sound.unlock();
   buildFreshRun(fromCheckpoint);
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
+  syncLevelPreview();
   const launch = () => {
     setMode("playing");
     showBanner(
-      `${meta.code} // ${meta.title}`,
+      `LEVEL ${meta.num} OF ${CAMPAIGN_LEVELS.length} // ${meta.title}`,
       fromCheckpoint ? "REDEPLOYED AT BEACON" : `${meta.subtitle} — TAB / LB TO SWAP HEROES!`,
       2.8
     );
@@ -771,7 +838,7 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
     }
   };
   if (!fromCheckpoint && !skipBriefing && meta.introStory && meta.introStory.length > 0) {
-    openStoryCutscene(meta.introStory, launch);
+    openStoryCutscene(meta.introStory, launch, false);
   } else {
     launch();
   }
@@ -1504,7 +1571,7 @@ function updatePlaying(dt) {
     window.setTimeout(() => {
       if (state.mode !== "playing") return;
       if (lvlMeta.outroStory && lvlMeta.outroStory.length > 0) {
-        openStoryCutscene(lvlMeta.outroStory, () => setMode("victory"));
+        openStoryCutscene(lvlMeta.outroStory, () => setMode("victory"), true);
       } else {
         setMode("victory");
       }
@@ -2288,6 +2355,7 @@ function frameLoop(ts) {
 assets.load().then(() => {
   drawHeroThumbnails();
   syncVoiceUI();
+  syncLevelPreview();
   buildFreshRun(false);
   setMode("title");
   requestAnimationFrame(frameLoop);

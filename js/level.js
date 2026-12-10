@@ -14,198 +14,213 @@ export const ARENA_LEFT = 15280;
 export const ARENA_RIGHT = 16560;
 
 export const ZONES = [
-  { startX: 0, name: "ZONE 1 // GROUND ZERO BOULEVARD", title: "GROUND ZERO BOULEVARD" },
-  { startX: 2560, name: "ZONE 2 // FALLOUT OVERPASS", title: "FALLOUT OVERPASS" },
-  { startX: 5620, name: "ZONE 3 // IRON RAILYARD", title: "IRON RAILYARD" },
-  { startX: 9040, name: "ZONE 4 // SCRAPYARD FREIGHT LINE", title: "SCRAPYARD FREIGHT LINE" },
-  { startX: 12120, name: "ZONE 5 // REACTOR CORE APPROACH", title: "REACTOR CORE APPROACH" },
-  { startX: 15000, name: "ZONE 6 // CRATER CITADEL", title: "CRATER CITADEL" }
+  { startX: 0, name: "LEVEL 1 // GROUND ZERO BOULEVARD", title: "GROUND ZERO BOULEVARD" },
+  { startX: 2560, name: "LEVEL 1 // FALLOUT OVERPASS", title: "FALLOUT OVERPASS" },
+  { startX: 5620, name: "LEVEL 1 // IRON RAILYARD", title: "IRON RAILYARD" },
+  { startX: 9040, name: "LEVEL 1 // SCRAPYARD FREIGHT LINE", title: "SCRAPYARD FREIGHT LINE" },
+  { startX: 12120, name: "LEVEL 1 // REACTOR CORE APPROACH", title: "REACTOR CORE APPROACH" },
+  { startX: 15000, name: "LEVEL 1 // CRATER CITADEL", title: "CRATER CITADEL" }
 ];
 
 export const CAMPAIGN_LEVELS = [
   {
     id: 0,
     num: 1,
-    code: "CH. 1",
+    code: "LEVEL 1",
     title: "ASHES OF SECTOR 07",
     shortTitle: "Sector 07",
     subtitle: "POST-NUCLEAR DOWNTOWN",
     theme: "city",
     accent: "#ff9f2e",
+    problem: "Caliban's Syndicate detonated a solar-fission bomb in downtown Sector 07 and sealed the boulevard with Ratini's Scrap-Mech and Mecha-Caliban MK-IV!",
+    objective: "Fight east through the ruins, resupply inside The Rusty Tap, Metro Supply, Clinic & Chems, and Scrap & Repair, break Ratini's blockade, and topple Mecha-Caliban!",
+    threatTag: "THREAT: GIANT RATINI MECH & MECHA-CALIBAN MK-IV",
     miniBossName: "⚠ RATINI — GIANT ARMORED SCRAP-MECH",
-    miniBossBannerSub: "MID-LEVEL TITAN",
+    miniBossBannerSub: "LEVEL 1 MID-BOSS",
     miniBossBannerMain: "GIANT RATINI SCRAP-MECH — WATCH FOR TNT!",
     miniBossHp: 42,
     bossName: "⚠ MECHA-CALIBAN MK-IV — CYBERNETIC WARLORD",
-    bossBannerSub: "SEISMIC ALERT // UNDERGROUND BREACH",
+    bossBannerSub: "LEVEL 1 FINAL BOSS // UNDERGROUND BREACH",
     bossBannerMain: "MECHA-CALIBAN MK-IV",
     bossHp: 28,
     introStory: [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "CHAPTER 1 // ASHES OF SECTOR 07",
-        text: "Years ago, Sergeant Socrates led the Feather-Corps to keep Avian City safe. Then Caliban's Syndicate stole a solar-fission bomb and turned Sector 07 into smoking rubble."
+        eyebrow: "LEVEL 1 OF 5 // THE CRISIS",
+        text: "Caliban's Syndicate stole a solar-fission bomb and turned Sector 07 into smoking rubble. Civilians are trapped inside the shelters while Ratini's thugs, Shadow Cats, and Clockwork Spiders patrol every block!"
       },
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "INTEL BRIEFING",
-        text: "Ratini's thugs, Clockwork Spiders, and Shadow Cats are locking down the boulevard. Push east, raid supply safehouses, smash Ratini's Railyard blockade, and take down Caliban in Crater Citadel!"
+        eyebrow: "SAFE HOUSES & SUPPLY ROUTES",
+        text: "Good news: The Rusty Tap, Metro Supply & Trade, Clinic & Chems, and the Scrap & Repair Garage are all still standing along the main boulevard. Press Y at any open door to step inside, talk to survivors, and grab free shields & upgrades!"
       },
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "TACTICAL ORDERS",
-        text: "Remember your squad training! Press LB (Xbox) or TAB anytime to TAG-TEAM SWAP between us live, shoot red Explosive Barrels, and hunt down all 5 Golden Freedom Badges!"
+        eyebrow: "LEVEL 1 MISSION ORDERS",
+        text: "Smash Ratini's giant TNT-chucking Scrap-Mech in the Iron Railyard, then tear down Mecha-Caliban MK-IV in Crater Citadel! Swap between us live with LB or TAB—and let's take back Sector 07!"
       }
     ],
     outroStory: [
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "TRANSMISSION INTERCEPTED",
-        text: "Hold on—Mecha-Caliban MK-IV was a remote-piloted decoy! Its cracked black box is pinging coordinates straight down into the Flooded Subways under Sector 07!"
+        eyebrow: "LEVEL 1 COMPLETE // SIGNAL INTERCEPTED",
+        text: "Hold everything—Mecha-Caliban MK-IV was a remote-piloted decoy! Its cracked black box is broadcasting coordinates straight down into the Flooded Subways beneath Sector 07!"
       },
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "NEXT MISSION UNLOCKED",
-        text: "Ratini's regrouping underground with a subway drill-rig? Grab your boots, team—we're taking this fight below street level!"
+        eyebrow: "NEXT UP: LEVEL 2 — THE FLOODED SUBWAYS",
+        text: "Ratini's regrouping underground with a giant Subway Drill-Titan aimed straight at the civilian shelters? Grab your boots, team—we're heading down to Level 2!"
       }
     ]
   },
   {
     id: 1,
     num: 2,
-    code: "CH. 2",
+    code: "LEVEL 2",
     title: "THE FLOODED SUBWAYS",
     shortTitle: "Subways",
     subtitle: "NEON METRO & TOXIC TUNNELS",
     theme: "subway",
     accent: "#45e6a8",
+    problem: "Ratini flooded the Under-City Metro with toxic green fallout sludge and fired up a colossal Subway Drill-Titan to bore straight through the civilian bunker walls!",
+    objective: "Navigate the flooded tracks, gear up at the Underground Grand Bazaar and Subway Armory & Ammo, smash the Tunnel Crusher, and stop the Subway Drill-Titan!",
+    threatTag: "THREAT: TUNNEL CRUSHER MK-II & SUBWAY DRILL-TITAN",
     miniBossName: "⚠ RATINI'S TUNNEL CRUSHER MK-II",
-    miniBossBannerSub: "METRO AMBUSH",
+    miniBossBannerSub: "LEVEL 2 MID-BOSS",
     miniBossBannerMain: "TUNNEL CRUSHER — DODGE THE TNT!",
     miniBossHp: 40,
     bossName: "⚠ RATINI'S SUBWAY DRILL-TITAN",
-    bossBannerSub: "TRACKS COLLAPSING // UNDERGROUND BREACH",
+    bossBannerSub: "LEVEL 2 FINAL BOSS // TRACKS COLLAPSING",
     bossBannerMain: "SUBWAY DRILL-TITAN!",
     bossHp: 34,
     introStory: [
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "CHAPTER 2 // THE FLOODED SUBWAYS",
-        text: "Welcome to the Under-City Metro! Toxic fallout flooded the lower tracks, and Ratini's crew rigged busted subway cars into elevated ambush bridges."
+        eyebrow: "LEVEL 2 OF 5 // THE CRISIS",
+        text: "Disaster down in the Under-City Metro! Ratini burst the cooling mains to flood the lower tracks with toxic green sludge—and now he's driving a massive Subway Drill-Titan right toward our underground shelters!"
       },
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "TUNNEL RECON",
-        text: "Watch your step over that glowing green sludge—and check the Underground Speakeasy halfway down the line for fresh supplies before we wreck Ratini's Subway Drill-Titan!"
+        eyebrow: "LEVEL 2 MISSION ORDERS",
+        text: "Don't fall into that glowing green runoff! Stop by the Underground Grand Bazaar and the Subway Armory & Ammo Vault along the concourse to load up on Triple-Blasters and Shields—then scrap Ratini's Drill-Titan!"
       }
     ],
     outroStory: [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "SUBWAY SECURED",
-        text: "One pulverized Drill-Titan, coming right up! Look at these shipping manifests—Caliban's moving weapons out of Shadow-Cat Docks tonight!"
+        eyebrow: "LEVEL 2 COMPLETE // SUBWAY SAVED!",
+        text: "One pulverized Drill-Titan, coming right up—the underground shelters are safe! Wait... look at these shipping manifests Ratini dropped: Caliban's loading warheads at Shadow-Cat Docks tonight!"
       }
     ]
   },
   {
     id: 2,
     num: 3,
-    code: "CH. 3",
+    code: "LEVEL 3",
     title: "SHADOW-CAT DOCKS",
     shortTitle: "Scrap Harbor",
     subtitle: "MIDNIGHT STORM SHIPYARD",
     theme: "docks",
     accent: "#5ceeff",
+    problem: "Under cover of a midnight hurricane at Scrap Harbor, Caliban's Shadow-Cat Assassins are arming a Syndicate Ironclad Gunboat Mech to shell the entire coastline!",
+    objective: "Storm the rain-soaked piers, regroup inside the Dockside Rusty Tap and Harbor Scrap & Repair Garage, wreck the Crane Mech, and sink the Ironclad Gunboat!",
+    threatTag: "THREAT: HARBOR CRANE WRECKER & IRONCLAD GUNBOAT",
     miniBossName: "⚠ HARBOR CRANE WRECKER MECH",
-    miniBossBannerSub: "SHIPYARD AMBUSH",
+    miniBossBannerSub: "LEVEL 3 MID-BOSS",
     miniBossBannerMain: "CRANE WRECKER — INCOMING TNT!",
     miniBossHp: 44,
     bossName: "⚠ SYNDICATE IRONCLAD GUNBOAT MECH",
-    bossBannerSub: "DRYDOCK BREACH // SEA-FLOOR LAUNCH",
+    bossBannerSub: "LEVEL 3 FINAL BOSS // DRYDOCK LAUNCH",
     bossBannerMain: "IRONCLAD GUNBOAT MECH!",
     bossHp: 38,
     introStory: [
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "CHAPTER 3 // SHADOW-CAT DOCKS",
-        text: "Midnight rain at Scrap Harbor. Caliban's elite Shadow-Cat Assassins are loading crates of clockwork parts onto freighters under cover of the storm."
+        eyebrow: "LEVEL 3 OF 5 // THE CRISIS",
+        text: "Midnight hurricane at Scrap Harbor! Under cover of the storm, Caliban's Shadow-Cat Assassins are loading crates of clockwork warheads onto a giant Ironclad Gunboat Mech to bombard the coast!"
       },
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "PIER ASSAULT",
-        text: "Stop by the Dockside Tavern if we need intel—then let's sink that Ironclad Gunboat Mech and trace those clockwork shipments straight to the factory!"
+        eyebrow: "LEVEL 3 MISSION ORDERS",
+        text: "Hit the Dockside Rusty Tap and the Harbor Scrap & Repair Garage for armor patches—then climb the storm cranes, shatter the Crane Wrecker, and sink that Gunboat Mech before it leaves port!"
       }
     ],
     outroStory: [
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "BLUEPRINTS RECOVERED",
-        text: "Blast it all... I recognize these clockwork schematics! Caliban stole my old Feather-Corps foundry blueprints to mass-produce his robot army!"
+        eyebrow: "LEVEL 3 COMPLETE // BLUEPRINTS FOUND!",
+        text: "Blast it all... I recognize these clockwork schematics! Caliban hijacked my old Feather-Corps Armor Foundry and turned it into a non-stop robot army factory! We're shutting it down in Level 4!"
       }
     ]
   },
   {
     id: 3,
     num: 4,
-    code: "CH. 4",
+    code: "LEVEL 4",
     title: "THE CLOCKWORK FACTORY",
     shortTitle: "Foundry",
     subtitle: "SOCRATES'S STOLEN FOUNDRY",
     theme: "factory",
     accent: "#ffb84d",
+    problem: "Caliban seized Sergeant Socrates's old Feather-Corps Foundry and fired up its molten brass assembly lines to mass-produce an unstoppable army of Spider-Bots and Drones!",
+    objective: "Cross the molten gearworks, restock at the Foundry Brick Safehouse and Clinic & Chems, dismantle the Iron Mantis and Clockwork Titan Golem, and hijack the Sky-Elevator!",
+    threatTag: "THREAT: THE IRON MANTIS & CLOCKWORK TITAN GOLEM",
     miniBossName: "⚠ THE IRON MANTIS — FOUNDRY WALKER",
-    miniBossBannerSub: "ASSEMBLY LINE ALERT",
+    miniBossBannerSub: "LEVEL 4 MID-BOSS",
     miniBossBannerMain: "THE IRON MANTIS — WATCH THE TNT!",
     miniBossHp: 46,
     bossName: "⚠ CLOCKWORK TITAN GOLEM",
-    bossBannerSub: "MOLTEN FLOOR BREACH // TITAN AWAKENED",
+    bossBannerSub: "LEVEL 4 FINAL BOSS // MOLTEN FLOOR BREACH",
     bossBannerMain: "CLOCKWORK TITAN GOLEM!",
     bossHp: 42,
     introStory: [
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "CHAPTER 4 // THE CLOCKWORK FACTORY",
-        text: "This used to be our Feather-Corps armor works! Now Caliban's churning out Spider-Bots and Security Drones over open molten brass vats!"
+        eyebrow: "LEVEL 4 OF 5 // THE CRISIS",
+        text: "This used to be our Feather-Corps armor works! Now Caliban's cranking out endless waves of Clockwork Spiders and Security Drones right over open vats of molten brass—if we don't pull the plug tonight, Avian City won't survive sunrise!"
       },
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "SHUT IT DOWN",
-        text: "Time to pull the plug on Caliban's assembly line, scrap the Clockwork Titan Golem, and hijack the Sky-Elevator up to his flying fortress!"
+        eyebrow: "LEVEL 4 MISSION ORDERS",
+        text: "Use the Foundry Brick Safehouse and Clinic & Chems to stay topped off, smash the Iron Mantis and the giant Clockwork Titan Golem, and ride the Sky-Elevator straight up to Caliban's flying fortress!"
       }
     ],
     outroStory: [
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "SKY-ELEVATOR LAUNCH",
-        text: "The factory's in pieces and the Sky-Elevator is locking onto Caliban's Dreadnought high above the storm clouds! One last mission, Feathered Freedom Fighters!"
+        eyebrow: "LEVEL 4 COMPLETE // SKY-ELEVATOR LAUNCH!",
+        text: "The assembly lines are scrap and the Sky-Elevator is locking onto Emperor Caliban's Dreadnought 10,000 feet above the storm clouds! One final showdown left—Level 5!"
       }
     ]
   },
   {
     id: 4,
     num: 5,
-    code: "CH. 5",
+    code: "LEVEL 5",
     title: "CALIBAN'S SKY-FORTRESS",
     shortTitle: "Sky-Fortress",
     subtitle: "IRONCLAD AIRSHIP DREADNOUGHT",
     theme: "skyfortress",
     accent: "#ff5c7a",
+    problem: "Emperor Caliban launched his flying Ironclad Dreadnought above the storm clouds and is charging a second orbital fission cannon aimed straight at Avian City!",
+    objective: "Storm the lightning-swept flight deck, gear up at the Airship Armory & Ammo and Stowaway Bazaar, crush the Royal Guard, and destroy Emperor Caliban's Final Exo-Titan!",
+    threatTag: "FINAL BOSS: EMPEROR CALIBAN — FINAL EXO-TITAN",
     miniBossName: "⚠ MECHA-CALIBAN MK-V ROYAL GUARD",
-    miniBossBannerSub: "FLIGHT DECK SHOWDOWN",
+    miniBossBannerSub: "LEVEL 5 MID-BOSS",
     miniBossBannerMain: "ROYAL GUARD MECH — DODGE THE TNT!",
     miniBossHp: 48,
     bossName: "⚠ EMPEROR CALIBAN — FINAL EXO-TITAN",
@@ -216,14 +231,14 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "FINAL CHAPTER // SKY-FORTRESS DREADNOUGHT",
-        text: "Ten thousand feet above Avian City! Every drone, Shadow Cat, and turret in the Syndicate is waiting on this ironclad flight deck."
+        eyebrow: "LEVEL 5 OF 5 // FINAL CRISIS",
+        text: "Ten thousand feet above Avian City! Emperor Caliban is charging a second fission cannon aboard his Ironclad Dreadnought—and every drone, turret, and Shadow Cat left in the Syndicate is standing on this flight deck!"
       },
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "ALL HANDS ON DECK",
-        text: "Swap heroes with LB / TAB, unleash your Super Moves, and tear Emperor Caliban's Final Exo-Titan down to bolts! For Avian City!"
+        eyebrow: "FINAL MISSION ORDERS",
+        text: "Raid the Airship Armory & Ammo and the Stowaway Bazaar hidden below deck, swap heroes on the fly with LB / TAB, unleash your Super Moves, and tear Emperor Caliban's Final Exo-Titan down to bolts! For Avian City!"
       }
     ],
     outroStory: [
@@ -236,14 +251,14 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "HEROES OF SECTOR 07",
-        text: "Survivors are already pouring out of the Rusty Beak, Metro Supply, and Bunker 07 cheering our names. We did it, team!"
+        eyebrow: "HEROES OF AVIAN CITY",
+        text: "Survivors are already pouring out of The Rusty Tap, Metro Supply, Clinic & Chems, and the Grand Bazaar cheering our names. We did it, team!"
       },
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "MISSION ACCOMPLISHED",
-        text: "Hmph... not half bad, kids. Now somebody pour me a Rad-Tonic—this old bird earned a vacation!"
+        text: "Hmph... not half bad, kids. Now somebody pour me a Rad-Tonic at The Rusty Tap—this old bird earned a vacation!"
       }
     ]
   }
@@ -503,10 +518,10 @@ function buildLevel1Data() {
   ];
 
   const doors = [
-    { id: "tavern", x: 1080, y: GROUND_Y, w: 245, h: 350, name: "THE RUSTY BEAK TRADER", sign: "TRADER & BAR", accent: "#ff9f2e" },
+    { id: "tavern", x: 1080, y: GROUND_Y, w: 245, h: 350, name: "THE RUSTY TAP BAR", sign: "THE RUSTY TAP", accent: "#ff9f2e" },
     { id: "supply", x: 2520, y: GROUND_Y, w: 245, h: 350, name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff" },
-    { id: "bunker", x: 4200, y: GROUND_Y, w: 255, h: 355, name: "BUNKER 07 SAFEHOUSE", sign: "BRICK SAFEHOUSE", accent: "#5ce06b" },
-    { id: "outpost", x: 9520, y: GROUND_Y, w: 250, h: 352, name: "RAILYARD RESISTANCE POST", sign: "FREIGHT OUTPOST", accent: "#ffd166" }
+    { id: "clinic", x: 4200, y: GROUND_Y, w: 255, h: 355, name: "SECTOR 07 CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" },
+    { id: "repair", x: 9520, y: GROUND_Y, w: 250, h: 352, name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36" }
   ];
 
   const ladders = [
@@ -598,51 +613,51 @@ function buildChapterLevelData(levelIdx) {
 
   const zoneNamesByLevel = {
     1: [
-      { startX: 0, name: "CH.2 // ABANDONED METRO STATION", title: "ABANDONED METRO" },
-      { startX: 2800, name: "CH.2 // TOXIC FLOOD TUNNELS", title: "TOXIC FLOOD TUNNELS" },
-      { startX: 5600, name: "CH.2 // TUNNEL CRUSHER DEPOT", title: "CRUSHER DEPOT" },
-      { startX: 7200, name: "CH.2 // UNDER-CITY EXPRESSWAY", title: "UNDER-CITY EXPRESS" },
-      { startX: 11650, name: "CH.2 // RATINI'S DRILL CAVERN", title: "DRILL CAVERN" }
+      { startX: 0, name: "LEVEL 2 // ABANDONED METRO STATION", title: "ABANDONED METRO" },
+      { startX: 2800, name: "LEVEL 2 // TOXIC FLOOD TUNNELS", title: "TOXIC FLOOD TUNNELS" },
+      { startX: 5600, name: "LEVEL 2 // TUNNEL CRUSHER DEPOT", title: "CRUSHER DEPOT" },
+      { startX: 7200, name: "LEVEL 2 // UNDER-CITY EXPRESSWAY", title: "UNDER-CITY EXPRESS" },
+      { startX: 11650, name: "LEVEL 2 // RATINI'S DRILL CAVERN", title: "DRILL CAVERN" }
     ],
     2: [
-      { startX: 0, name: "CH.3 // MIDNIGHT PIER 09", title: "MIDNIGHT PIER 09" },
-      { startX: 2800, name: "CH.3 // CARGO CONTAINER YARD", title: "CONTAINER YARD" },
-      { startX: 5600, name: "CH.3 // STORM CRANE ALLEY", title: "STORM CRANE ALLEY" },
-      { startX: 7200, name: "CH.3 // FOGGY BREAKWATER", title: "FOGGY BREAKWATER" },
-      { startX: 11650, name: "CH.3 // SYNDICATE DRYDOCK", title: "SYNDICATE DRYDOCK" }
+      { startX: 0, name: "LEVEL 3 // MIDNIGHT PIER 09", title: "MIDNIGHT PIER 09" },
+      { startX: 2800, name: "LEVEL 3 // CARGO CONTAINER YARD", title: "CONTAINER YARD" },
+      { startX: 5600, name: "LEVEL 3 // STORM CRANE ALLEY", title: "STORM CRANE ALLEY" },
+      { startX: 7200, name: "LEVEL 3 // FOGGY BREAKWATER", title: "FOGGY BREAKWATER" },
+      { startX: 11650, name: "LEVEL 3 // SYNDICATE DRYDOCK", title: "SYNDICATE DRYDOCK" }
     ],
     3: [
-      { startX: 0, name: "CH.4 // GEARWORKS FOUNDRY", title: "GEARWORKS FOUNDRY" },
-      { startX: 2800, name: "CH.4 // MOLTEN BRASS VATS", title: "MOLTEN BRASS VATS" },
-      { startX: 5600, name: "CH.4 // IRON MANTIS BAY", title: "IRON MANTIS BAY" },
-      { startX: 7200, name: "CH.4 // AUTOMATON ASSEMBLY BELT", title: "ASSEMBLY BELT" },
-      { startX: 11650, name: "CH.4 // SKY-ELEVATOR CORE", title: "SKY-ELEVATOR CORE" }
+      { startX: 0, name: "LEVEL 4 // GEARWORKS FOUNDRY", title: "GEARWORKS FOUNDRY" },
+      { startX: 2800, name: "LEVEL 4 // MOLTEN BRASS VATS", title: "MOLTEN BRASS VATS" },
+      { startX: 5600, name: "LEVEL 4 // IRON MANTIS BAY", title: "IRON MANTIS BAY" },
+      { startX: 7200, name: "LEVEL 4 // AUTOMATON ASSEMBLY BELT", title: "ASSEMBLY BELT" },
+      { startX: 11650, name: "LEVEL 4 // SKY-ELEVATOR CORE", title: "SKY-ELEVATOR CORE" }
     ],
     4: [
-      { startX: 0, name: "CH.5 // CLOUD-PIERCER FLIGHT DECK", title: "FLIGHT DECK" },
-      { startX: 2800, name: "CH.5 // PORT TURRET BATTERY", title: "TURRET BATTERY" },
-      { startX: 5600, name: "CH.5 // ROYAL GUARD HANGAR", title: "ROYAL HANGAR" },
-      { startX: 7200, name: "CH.5 // UPPER STORM SUPERSTRUCTURE", title: "STORM BRIDGE" },
-      { startX: 11650, name: "CH.5 // EMPEROR'S COMMAND BRIDGE", title: "COMMAND BRIDGE" }
+      { startX: 0, name: "LEVEL 5 // CLOUD-PIERCER FLIGHT DECK", title: "FLIGHT DECK" },
+      { startX: 2800, name: "LEVEL 5 // PORT TURRET BATTERY", title: "TURRET BATTERY" },
+      { startX: 5600, name: "LEVEL 5 // ROYAL GUARD HANGAR", title: "ROYAL HANGAR" },
+      { startX: 7200, name: "LEVEL 5 // UPPER STORM SUPERSTRUCTURE", title: "STORM BRIDGE" },
+      { startX: 11650, name: "LEVEL 5 // EMPEROR'S COMMAND BRIDGE", title: "COMMAND BRIDGE" }
     ]
   };
 
   const doorThemes = {
     1: [
-      { id: "tavern", x: 960, name: "UNDERGROUND SPEAKEASY", sign: "METRO BAR", accent: "#45e6a8" },
-      { id: "outpost", x: 7840, name: "SUBWAY RESISTANCE VAULT", sign: "TUNNEL VAULT", accent: "#5ceeff" }
+      { id: "bazaar", x: 960, name: "UNDERGROUND GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8" },
+      { id: "armory", x: 7840, name: "SUBWAY ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
     ],
     2: [
-      { id: "tavern", x: 960, name: "DOCKSIDE SALTY BEAK BAR", sign: "HARBOR BAR", accent: "#5ceeff" },
-      { id: "supply", x: 7840, name: "HARBOR SMUGGLER'S DEPOT", sign: "DOCK SUPPLY", accent: "#ffd166" }
+      { id: "tavern", x: 960, name: "DOCKSIDE RUSTY TAP BAR", sign: "THE RUSTY TAP", accent: "#5ceeff" },
+      { id: "repair", x: 7840, name: "HARBOR SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" }
     ],
     3: [
-      { id: "bunker", x: 960, name: "FOUNDRY MAINTENANCE BAY", sign: "REPAIR BAY", accent: "#ffb84d" },
-      { id: "outpost", x: 7840, name: "FEATHER-CORPS OLD VAULT", sign: "OLD ARMORY", accent: "#5ce06b" }
+      { id: "bunker", x: 960, name: "FOUNDRY BRICK SAFEHOUSE", sign: "BRICK SAFEHOUSE", accent: "#ffb84d" },
+      { id: "clinic", x: 7840, name: "FOUNDRY CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" }
     ],
     4: [
-      { id: "supply", x: 960, name: "AIRSHIP RESISTANCE ARMORY", sign: "FLIGHT ARMORY", accent: "#ff5c7a" },
-      { id: "bunker", x: 7840, name: "STOWAWAY CREW CABIN", sign: "SAFE CABIN", accent: "#ffd166" }
+      { id: "armory", x: 960, name: "AIRSHIP ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" },
+      { id: "bazaar", x: 7840, name: "STOWAWAY CREW BAZAAR", sign: "CREW BAZAAR", accent: "#ffd166" }
     ]
   };
 

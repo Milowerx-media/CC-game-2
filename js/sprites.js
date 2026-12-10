@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=41";
+import { createCinematicFields } from "./backgrounds.js?v=42";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -202,6 +202,11 @@ export class AssetStore {
     this.interiorHideout = null;
     this.interiorTrader = null;
     this.interiorSupply = null;
+    this.interiorBar = null;
+    this.interiorClinic = null;
+    this.interiorRepair = null;
+    this.interiorArmory = null;
+    this.interiorBazaar = null;
     this.npcs = {};
     this.npcActing = {};
     this.ready = false;
@@ -236,7 +241,7 @@ export class AssetStore {
       socratesStop, socratesStance, socratesPunch, socratesRocket,
       mouseFront, mouse3q, mouseSide, mouseBack,
       rat, cat, panther, spider, bg,
-      s1, s2, s3, s4, hideout, trader, supply,
+      s1, s2, s3, s4, hideout, trader, supply, bar, clinic, repair, armory, bazaar,
       npcDog, npcTurtle, npcFox, npcCrow, npcRaccoon, npcSheep, npcRobot,
       npcHawk, npcCow, npcBadger, npcTiger, npcMouse, npcLion, npcBull, npcBluebird,
       bbGrumpy, bbTalk, bbSmug
@@ -274,8 +279,13 @@ export class AssetStore {
       loadImg("assets/bg_strip_3.png"),
       loadImg("assets/bg_strip_4.png"),
       loadImg("assets/interior_hideout.png"),
-      loadImg("assets/interior_trader.png"),
-      loadImg("assets/interior_supply.png"),
+      loadImg("assets/interior_trader.png?v=42"),
+      loadImg("assets/interior_supply.png?v=42"),
+      loadImg("assets/interior_bar.png?v=42"),
+      loadImg("assets/interior_clinic.png?v=42"),
+      loadImg("assets/interior_repair.png?v=42"),
+      loadImg("assets/interior_armory.png?v=42"),
+      loadImg("assets/interior_bazaar.png?v=42"),
       loadImg("assets/npc_dog.png?v=22"),
       loadImg("assets/npc_turtle.png?v=22"),
       loadImg("assets/npc_fox.png?v=22"),
@@ -329,6 +339,11 @@ export class AssetStore {
     this.interiorHideout = hideout;
     this.interiorTrader = trader;
     this.interiorSupply = supply;
+    this.interiorBar = bar;
+    this.interiorClinic = clinic;
+    this.interiorRepair = repair;
+    this.interiorArmory = armory;
+    this.interiorBazaar = bazaar;
     this.npcs = {
       dog: npcDog,
       turtle: npcTurtle,
