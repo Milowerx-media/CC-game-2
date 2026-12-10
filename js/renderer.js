@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=46";
+} from "./level.js?v=47";
 
 export class FXManager {
   constructor() {
@@ -209,6 +209,15 @@ const CITY_STREET_LANDMARKS = [
   { x: 15240, w: 1660, key: "stadium" }
 ];
 
+// Theme-specific sequences of the 15 real photo-realistic building exteriors for Levels 2-5 so EVERY level
+// lets heroes walk directly on real photographic streets instead of generated floors!
+const THEME_LANDMARK_SEQUENCES = {
+  subway: ["warehouse", "supermarket", "tech", "radio", "factory", "hospital", "supply", "cinema", "repair", "stadium", "warehouse"],
+  docks: ["warehouse", "coffee", "repair", "factory", "supply", "cemetery", "radio", "repair", "stadium", "warehouse", "factory"],
+  factory: ["factory", "warehouse", "repair", "radio", "factory", "hospital", "warehouse", "repair", "stadium", "factory", "radio"],
+  skyfortress: ["stadium", "radio", "factory", "warehouse", "tech", "cinema", "radio", "supermarket", "stadium", "factory", "stadium"]
+};
+
 // Close-up blast-sheared ruined skyscrapers looming right behind the street!
 const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
   id: i,
@@ -272,49 +281,83 @@ export function renderGame(ctx, state) {
   ctx.save();
   ctx.translate(-cameraX, 0);
 
-  // 2. CLOSE-UP 1.0x Street-Level Real Ruined Landmarks (Level 1 City) OR Chapter Midground Structures!
-  const usePhotoGround = theme === "city" && Boolean(assets.exteriors && assets.exteriors.burgers);
+  // 2. FULL-BLEED 1.0x REAL PHOTOGRAPHIC EXTERIORS ACROSS ALL 5 LEVELS — THE PHOTO ITSELF IS THE BACKGROUND AND THE GROUND!
+  const usePhotoGround = Boolean(assets.exteriors && assets.exteriors.burgers);
   if (usePhotoGround) {
     const drawY = 0;
-    const drawH = 720; // Full-bleed photo! The real cracked asphalt & sidewalk in the photo IS the walkable street!
+    const drawH = 720; // Full-bleed photograph! Heroes & enemies walk directly on the real asphalt road & sidewalks in the photo!
 
-    for (let i = 0; i < CITY_STREET_LANDMARKS.length; i++) {
-      const lm = CITY_STREET_LANDMARKS[i];
-      if (lm.x + lm.w < cameraX - 120 || lm.x > cameraX + W + 120) continue;
-      const img = assets.exteriors[lm.key];
-      if (!img) continue;
-      ctx.drawImage(img, lm.x, drawY, lm.w + 2, drawH);
+    if (theme === "city") {
+      for (let i = 0; i < CITY_STREET_LANDMARKS.length; i++) {
+        const lm = CITY_STREET_LANDMARKS[i];
+        if (lm.x + lm.w < cameraX - 120 || lm.x > cameraX + W + 120) continue;
+        const img = assets.exteriors[lm.key];
+        if (!img) continue;
+        ctx.drawImage(img, lm.x, drawY, lm.w + 2, drawH);
 
-      // Soft dark urban shadow pillar seam blending neighboring real city blocks naturally
-      if (i > 0) {
-        const seamGrad = ctx.createLinearGradient(lm.x - 44, 0, lm.x + 44, 0);
-        seamGrad.addColorStop(0, "rgba(14, 15, 18, 0)");
-        seamGrad.addColorStop(0.5, "rgba(14, 15, 18, 0.72)");
-        seamGrad.addColorStop(1, "rgba(14, 15, 18, 0)");
-        ctx.fillStyle = seamGrad;
-        ctx.fillRect(lm.x - 44, drawY, 88, drawH);
+        if (i > 0) {
+          const seamGrad = ctx.createLinearGradient(lm.x - 42, 0, lm.x + 42, 0);
+          seamGrad.addColorStop(0, "rgba(14, 15, 18, 0)");
+          seamGrad.addColorStop(0.5, "rgba(14, 15, 18, 0.72)");
+          seamGrad.addColorStop(1, "rgba(14, 15, 18, 0)");
+          ctx.fillStyle = seamGrad;
+          ctx.fillRect(lm.x - 42, drawY, 84, drawH);
+        }
+      }
+    } else {
+      const seq = THEME_LANDMARK_SEQUENCES[theme] || THEME_LANDMARK_SEQUENCES.factory;
+      const tileW = 1280;
+      const startIdx = Math.max(0, Math.floor((cameraX - 120) / tileW));
+      const endIdx = Math.ceil((cameraX + W + 120) / tileW);
+      for (let idx = startIdx; idx <= endIdx; idx++) {
+        const key = seq[idx % seq.length];
+        const img = assets.exteriors[key];
+        const dx = idx * tileW;
+        if (img) ctx.drawImage(img, dx, drawY, tileW + 2, drawH);
+        if (idx > 0) {
+          const seamGrad = ctx.createLinearGradient(dx - 42, 0, dx + 42, 0);
+          seamGrad.addColorStop(0, "rgba(10, 12, 16, 0)");
+          seamGrad.addColorStop(0.5, "rgba(10, 12, 16, 0.75)");
+          seamGrad.addColorStop(1, "rgba(10, 12, 16, 0)");
+          ctx.fillStyle = seamGrad;
+          ctx.fillRect(dx - 42, drawY, 84, drawH);
+        }
+      }
+
+      // Per-level atmospheric color grading & weather right over the real photographic streets!
+      if (theme === "subway") {
+        ctx.fillStyle = "rgba(8, 38, 34, 0.36)";
+        ctx.fillRect(cameraX, 0, W, 720);
+      } else if (theme === "docks") {
+        ctx.fillStyle = "rgba(8, 22, 46, 0.42)";
+        ctx.fillRect(cameraX, 0, W, 720);
+        // Live midnight storm rain streaks
+        ctx.strokeStyle = "rgba(175, 220, 255, 0.30)";
+        ctx.lineWidth = 1.4;
+        for (let r = 0; r < 55; r++) {
+          const rx = cameraX + (((r * 89 - time * 260) % W + W) % W);
+          const ry = ((r * 53 + time * 640) % 720 + 720) % 720;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 9, ry + 26);
+          ctx.stroke();
+        }
+      } else if (theme === "factory") {
+        ctx.fillStyle = "rgba(56, 24, 6, 0.32)";
+        ctx.fillRect(cameraX, 0, W, 720);
+      } else if (theme === "skyfortress") {
+        const flash = Math.sin(time * 2.1) > 0.985;
+        ctx.fillStyle = flash ? "rgba(145, 110, 180, 0.25)" : "rgba(32, 12, 38, 0.40)";
+        ctx.fillRect(cameraX, 0, W, 720);
       }
     }
 
-    // Gentle atmospheric depth wash so sprites, bullets & pickups stay razor-crisp over detailed street photos!
-    const contrastWash = ctx.createLinearGradient(0, 80, 0, GROUND_Y);
-    contrastWash.addColorStop(0, "rgba(12, 16, 24, 0.10)");
-    contrastWash.addColorStop(0.75, "rgba(14, 16, 20, 0.20)");
-    contrastWash.addColorStop(1, "rgba(10, 12, 16, 0.28)");
+    // Subtle contrast tint on upper walls so sprites, bullets & HUD pop cleanly while keeping the real street crystal-clear!
+    const contrastWash = ctx.createLinearGradient(0, 60, 0, GROUND_Y);
+    contrastWash.addColorStop(0, "rgba(10, 14, 20, 0.08)");
+    contrastWash.addColorStop(1, "rgba(10, 12, 16, 0.16)");
     ctx.fillStyle = contrastWash;
-    ctx.fillRect(cameraX, 0, W, GROUND_Y + 4);
-
-    // Draw dramatic open sinkhole chasms ONLY in the real pit gaps BETWEEN street platforms so every jumpable pit is crystal-clear!
-    const streetSegs = level.platforms
-      .filter((p) => p.type === "street")
-      .sort((a, b) => a.x - b.x);
-    for (let si = 0; si < streetSegs.length - 1; si++) {
-      const gapStart = streetSegs[si].x + streetSegs[si].w;
-      const gapEnd = streetSegs[si + 1].x;
-      if (gapEnd - gapStart < 24) continue;
-      if (gapEnd < cameraX - 80 || gapStart > cameraX + W + 80) continue;
-      drawStreetSinkhole(ctx, gapStart, gapEnd, time);
-    }
+    ctx.fillRect(cameraX, 0, W, GROUND_Y);
   } else if (theme === "city" && assets.cinematicFields && assets.cinematicFields.length > 0) {
     const fields = assets.cinematicFields;
     const fieldW = 1440;

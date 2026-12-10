@@ -3,7 +3,7 @@
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
 
 export const WORLD_WIDTH = 16800;
-export const GROUND_Y = 590;
+export const GROUND_Y = 636;
 
 export const MINIBOSS_TRIGGER_X = 7880;
 export const MINIBOSS_ARENA_LEFT = 7620;
@@ -266,64 +266,8 @@ export const CAMPAIGN_LEVELS = [
 
 function buildLevel1Data() {
   const platforms = [
-    // === CONTINUOUS SOLID BOULEVARD (-80..13420) — ONLY ONE SMALL JUMPABLE SINKHOLE IN THE ENTIRE LEVEL (13420..13620)! ===
-    { x: -80, y: GROUND_Y, w: 13500, h: 160, type: "street", oneWay: false },
-    { x: 13620, y: GROUND_Y, w: 3260, h: 160, type: "street", oneWay: false },
-
-    // Zone 1 elevated wrecked cars, overpasses & bunkers (fun vertical platforming with zero death pits!)
-    { x: 310, y: GROUND_Y - 138, w: 310, h: 138, type: "car", color: "#5e6a75", variant: "hoodUpBlocks", oneWay: true },
-    { x: 640, y: 455, w: 230, h: 30, type: "overpass", oneWay: true },
-    { x: 1410, y: 455, w: 265, h: 32, type: "overpass", oneWay: true },
-    { x: 1510, y: GROUND_Y - 144, w: 300, h: 144, type: "car", color: "#78493c", variant: "trunkUpNoRearWheel", oneWay: true },
-    { x: 1875, y: 498, w: 120, h: 24, type: "girder", oneWay: true },
-    { x: 2150, y: 515, w: 145, h: 75, type: "bunker", oneWay: true },
-    { x: 2295, y: 415, w: 210, h: 30, type: "overpass", oneWay: true },
-
-    // Zone 2 elevated platforms
-    { x: 3200, y: 515, w: 215, h: 32, type: "overpass", oneWay: true },
-    { x: 3440, y: 425, w: 210, h: 32, type: "overpass", oneWay: true },
-    { x: 3495, y: 315, w: 195, h: 24, type: "girder", oneWay: true },
-    { x: 3825, y: GROUND_Y - 140, w: 305, h: 140, type: "car", color: "#4d6157", variant: "bothUpBlocks", oneWay: true },
-    { x: 4510, y: 350, w: 255, h: 32, type: "overpass", oneWay: true },
-    { x: 4725, y: 515, w: 140, h: 75, type: "bunker", oneWay: true },
-    { x: 5030, y: 495, w: 205, h: 30, type: "overpass", oneWay: true },
-    { x: 5275, y: 435, w: 195, h: 26, type: "girder", oneWay: true },
-
-    // Zone 3 elevated platforms & Ratini Colossal Titan Arena ledges
-    { x: 5790, y: GROUND_Y - 140, w: 305, h: 140, type: "car", color: "#6e4b3a", variant: "hoodUpBlocks", oneWay: true },
-    { x: 6160, y: 445, w: 260, h: 30, type: "overpass", oneWay: true },
-    { x: 6390, y: 325, w: 210, h: 24, type: "girder", oneWay: true },
-    { x: 6695, y: 505, w: 205, h: 28, type: "girder", oneWay: true },
-    { x: 6970, y: 415, w: 220, h: 28, type: "girder", oneWay: true },
-    { x: 7265, y: 500, w: 195, h: 30, type: "overpass", oneWay: true },
-    { x: 7780, y: 455, w: 195, h: 28, type: "overpass", oneWay: true },
-    { x: 8535, y: 455, w: 195, h: 28, type: "overpass", oneWay: true },
-
-    // Zone 4 elevated platforms
-    { x: 9880, y: GROUND_Y - 144, w: 300, h: 144, type: "car", color: "#4e5d6b", variant: "trunkUpNoRearWheel", oneWay: true },
-    { x: 9935, y: 345, w: 250, h: 28, type: "overpass", oneWay: true },
-    { x: 10240, y: 510, w: 155, h: 80, type: "bunker", oneWay: true },
-    { x: 10520, y: 505, w: 205, h: 28, type: "overpass", oneWay: true },
-    { x: 10775, y: 410, w: 215, h: 26, type: "girder", oneWay: true },
-    { x: 11020, y: 320, w: 195, h: 24, type: "girder", oneWay: true },
-    { x: 11260, y: 445, w: 215, h: 30, type: "overpass", oneWay: true },
-    { x: 11520, y: 515, w: 205, h: 28, type: "overpass", oneWay: true },
-
-    // Zone 5 elevated platforms (with the single dramatic 200px Reactor sinkhole at 13420..13620!)
-    { x: 12480, y: 450, w: 240, h: 30, type: "overpass", oneWay: true },
-    { x: 12770, y: 340, w: 225, h: 26, type: "girder", oneWay: true },
-    { x: 12965, y: 515, w: 145, h: 75, type: "bunker", oneWay: true },
-    { x: 13230, y: 510, w: 195, h: 28, type: "overpass", oneWay: true },
-    { x: 13440, y: 430, w: 215, h: 26, type: "girder", oneWay: true },
-    { x: 13760, y: 325, w: 205, h: 24, type: "girder", oneWay: true },
-    { x: 14025, y: 445, w: 215, h: 30, type: "overpass", oneWay: true },
-    { x: 14445, y: GROUND_Y - 140, w: 305, h: 140, type: "car", color: "#69413b", variant: "bothUpBlocks", oneWay: true },
-    { x: 14785, y: 460, w: 185, h: 28, type: "overpass", oneWay: true },
-
-    // Zone 6: Crater Citadel Boss Arena ledges
-    { x: 15415, y: 455, w: 205, h: 28, type: "overpass", oneWay: true },
-    { x: 16225, y: 455, w: 205, h: 28, type: "overpass", oneWay: true },
-    { x: 15825, y: 340, w: 195, h: 24, type: "girder", oneWay: true }
+    // Pure invisible walkable street plane matching the REAL photographic asphalt & sidewalk — zero generated floors or fake platforms!
+    { x: -120, y: GROUND_Y, w: WORLD_WIDTH + 240, h: 160, type: "street", oneWay: false }
   ];
 
   const crates = [
@@ -576,13 +520,24 @@ function buildLevel1Data() {
     }
   ];
 
+  // Ground all crates, non-flying enemies, and reachable pickups naturally onto the real photographic street!
+  for (const c of crates) c.y = GROUND_Y - c.h;
+  for (const en of enemySpawns) {
+    if (en.type !== "drone") en.y = GROUND_Y;
+  }
+  for (const pk of pickups) {
+    pk.y = Math.max(360, Math.min(GROUND_Y - 38, pk.y + 46));
+  }
+  // Keep townsfolk strolling along the real sidewalk curb slightly behind the combat lane!
+  for (const f of townsfolk) f.y = GROUND_Y - 30;
+
   return {
     meta: CAMPAIGN_LEVELS[0],
     worldWidth: WORLD_WIDTH,
     zones: ZONES,
     miniBossArena: { triggerX: MINIBOSS_TRIGGER_X, left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT },
     bossArena: { triggerX: BOSS_TRIGGER_X, left: ARENA_LEFT, right: ARENA_RIGHT },
-    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props, doors, ladders, townsfolk
+    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors, ladders: [], townsfolk
   };
 }
 
@@ -644,51 +599,8 @@ function buildChapterLevelData(levelIdx) {
   };
 
   const platforms = [
-    // CONTINUOUS SOLID FLOOR ACROSS THE ENTIRE LEVEL — JUST ONE EASY JUMPABLE GAP (9280..9480) WITH GIRDERS OVERHEAD!
-    { x: -80, y: GROUND_Y, w: 9360, h: 160, type: "street", oneWay: false },
-    { x: 9480, y: GROUND_Y, w: 4000, h: 160, type: "street", oneWay: false },
-
-    // Zone 1 elevated platforms
-    { x: 420, y: 455, w: 235, h: 30, type: "overpass", oneWay: true },
-    { x: 640, y: 345, w: 205, h: 24, type: "girder", oneWay: true },
-    { x: 1410, y: 450, w: 230, h: 30, type: "overpass", oneWay: true },
-    { x: 1935, y: 505, w: 195, h: 28, type: "girder", oneWay: true },
-    { x: 2175, y: 415, w: 215, h: 28, type: "overpass", oneWay: true },
-    { x: 2410, y: 505, w: 185, h: 28, type: "girder", oneWay: true },
-
-    // Zone 2 elevated platforms
-    { x: 2880, y: 510, w: 155, h: 80, type: "bunker", oneWay: true },
-    { x: 3160, y: 430, w: 245, h: 30, type: "overpass", oneWay: true },
-    { x: 3450, y: 315, w: 215, h: 24, type: "girder", oneWay: true },
-    { x: 3740, y: 510, w: 155, h: 80, type: "bunker", oneWay: true },
-    { x: 4085, y: 515, w: 195, h: 28, type: "overpass", oneWay: true },
-    { x: 4360, y: 420, w: 215, h: 26, type: "girder", oneWay: true },
-    { x: 4655, y: 325, w: 210, h: 24, type: "girder", oneWay: true },
-    { x: 4945, y: 445, w: 215, h: 28, type: "overpass", oneWay: true },
-    { x: 5235, y: 510, w: 190, h: 28, type: "overpass", oneWay: true },
-
-    // Zone 3: Giant Mini-Boss Arena ledges
-    { x: 5860, y: 455, w: 205, h: 28, type: "overpass", oneWay: true },
-    { x: 6625, y: 455, w: 205, h: 28, type: "overpass", oneWay: true },
-
-    // Zone 4 elevated platforms
-    { x: 8210, y: 440, w: 250, h: 30, type: "overpass", oneWay: true },
-    { x: 8460, y: 325, w: 220, h: 24, type: "girder", oneWay: true },
-    { x: 8690, y: 510, w: 155, h: 80, type: "bunker", oneWay: true },
-
-    // Single small jumpable gap bridge (9280..9480) & Zone 5 approach
-    { x: 9045, y: 505, w: 200, h: 28, type: "overpass", oneWay: true },
-    { x: 9295, y: 425, w: 215, h: 26, type: "girder", oneWay: true },
-    { x: 9555, y: 315, w: 205, h: 24, type: "girder", oneWay: true },
-    { x: 9800, y: 435, w: 210, h: 28, type: "overpass", oneWay: true },
-    { x: 10390, y: 445, w: 245, h: 30, type: "overpass", oneWay: true },
-    { x: 10700, y: 335, w: 210, h: 24, type: "girder", oneWay: true },
-    { x: 11060, y: 510, w: 150, h: 80, type: "bunker", oneWay: true },
-
-    // Zone 5: Final Boss Arena ledges
-    { x: 12015, y: 455, w: 205, h: 28, type: "overpass", oneWay: true },
-    { x: 12825, y: 455, w: 205, h: 28, type: "overpass", oneWay: true },
-    { x: 12425, y: 340, w: 195, h: 24, type: "girder", oneWay: true }
+    // Pure invisible walkable street plane matching the REAL photographic street — zero generated floors or fake platforms!
+    { x: -120, y: GROUND_Y, w: worldWidth + 240, h: 160, type: "street", oneWay: false }
   ];
 
   // Add level-themed wreckage props on streets
@@ -817,7 +729,8 @@ function buildChapterLevelData(levelIdx) {
     ...d,
     y: GROUND_Y,
     w: 245,
-    h: 350
+    h: 350,
+    integratedBackdrop: true
   }));
 
   const ladders = [
@@ -863,13 +776,23 @@ function buildChapterLevelData(levelIdx) {
     }
   ];
 
+  // Ground all crates, non-flying enemies, pickups, and sidewalk townsfolk naturally onto the real photographic street!
+  for (const c of crates) c.y = GROUND_Y - c.h;
+  for (const en of enemySpawns) {
+    if (en.type !== "drone") en.y = GROUND_Y;
+  }
+  for (const pk of pickups) {
+    pk.y = Math.max(360, Math.min(GROUND_Y - 38, pk.y + 46));
+  }
+  for (const f of townsfolk) f.y = GROUND_Y - 30;
+
   return {
     meta,
     worldWidth,
     zones: zoneNamesByLevel[levelIdx],
     miniBossArena: mbArena,
     bossArena,
-    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props, doors, ladders, townsfolk
+    platforms: [platforms[0]], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors, ladders: [], townsfolk
   };
 }
 
