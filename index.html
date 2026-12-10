@@ -51,6 +51,10 @@
       </div>
 
       <div class="hud-right">
+        <button id="btn-pipboy-hud" class="caps-counter" type="button" title="Open Pip-Boy Pack / Scavenge Loot (I)">
+          <span class="caps-icon">📟</span>
+          <span id="caps-value">75c</span>
+        </button>
         <div class="badge-counter" title="Golden Feathered Freedom Badges Found">
           <span class="badge-icon">🪶</span>
           <span id="badge-value">0/5</span>
@@ -298,8 +302,63 @@
         </div>
         <p id="dlg-text" class="dlg-text"></p>
         <div class="dlg-actions">
+          <button id="dlg-trade-btn" class="pip-launch-btn" type="button">📟 TRADE (BUY / SELL)</button>
           <button id="dlg-reward-btn" class="primary-btn hidden" type="button">CLAIM ITEM</button>
           <button id="dlg-next-btn" class="secondary-btn" type="button">NEXT (A / SPACE / E)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fallout Pip-Boy Style CRT Merchant & Scavenge Inventory Terminal -->
+    <div id="pipboy-overlay" class="overlay hidden">
+      <div class="pipboy-chassis">
+        <div class="pipboy-crt">
+          <div class="pipboy-header">
+            <div class="pipboy-brand">
+              <span class="pip-led"></span>
+              <span id="pip-title">PIP-BOY 3000 // SECTOR 07 TRADER</span>
+            </div>
+            <div class="pipboy-header-right">
+              <div class="pip-caps-readout">CAPS: <strong id="pip-caps">75</strong></div>
+              <button id="btn-pip-close" class="pip-close-btn" type="button">EXIT [ESC / I]</button>
+            </div>
+          </div>
+
+          <div class="pipboy-mode-bar">
+            <button id="pip-mode-buy" class="pip-mode-btn active" type="button">🛒 BUY FROM TRADER</button>
+            <button id="pip-mode-sell" class="pip-mode-btn" type="button">🎒 MY PACK / SELL LOOT</button>
+            <button id="pip-sell-junk" class="pip-junk-btn" type="button">⚡ SELL ALL JUNK (+0c)</button>
+          </div>
+
+          <div id="pip-cat-tabs" class="pipboy-tabs">
+            <button class="pip-tab active" data-cat="all" type="button">ALL</button>
+            <button class="pip-tab" data-cat="weapons" type="button">WEAPONS</button>
+            <button class="pip-tab" data-cat="aid" type="button">AID</button>
+            <button class="pip-tab" data-cat="armor" type="button">ARMOR</button>
+            <button class="pip-tab" data-cat="junk" type="button">JUNK</button>
+          </div>
+
+          <div class="pipboy-body">
+            <div id="pip-list" class="pipboy-list"></div>
+            <div class="pipboy-inspector">
+              <div id="pip-detail-icon" class="pip-detail-icon">📟</div>
+              <div id="pip-detail-name" class="pip-detail-name">SELECT AN ITEM</div>
+              <div id="pip-detail-cat" class="pip-detail-cat">CATEGORY // --</div>
+              <div id="pip-detail-stat" class="pip-detail-stat"></div>
+              <p id="pip-detail-desc" class="pip-detail-desc">Smash crates outdoors to scavenge Junk, Aid, Armor, and Weapon parts, then trade them here for Caps & upgrades!</p>
+              <div id="pip-detail-price" class="pip-detail-price">VALUE: -- CAPS</div>
+              <div class="pip-detail-actions">
+                <button id="pip-btn-primary" class="pip-action-btn" type="button">BUY ITEM</button>
+                <button id="pip-btn-use" class="pip-action-btn pip-use-btn hidden" type="button">USE / EQUIP</button>
+              </div>
+              <div id="pip-toast" class="pip-toast"></div>
+            </div>
+          </div>
+
+          <div class="pipboy-footer">
+            <span>SMASH EXTERIOR CRATES FOR SCAVENGE LOOT & CAPS</span>
+            <span id="pip-hero-stats">HP: 8/8 • DMG BONUS: +0 • SHIELDS: 0</span>
+          </div>
         </div>
       </div>
     </div>
@@ -312,9 +371,10 @@
       <span><b>W / S</b> Climb Ladder</span>
       <span><b>SPACE</b> Shoot Gun</span>
       <span><b>Y / E</b> Enter Door</span>
+      <span><b>I</b> Pip-Boy Pack</span>
     </div>
   </div>
 
-  <script type="module" src="js/game.js?v=43"></script>
+  <script type="module" src="js/game.js?v=44"></script>
 </body>
 </html>

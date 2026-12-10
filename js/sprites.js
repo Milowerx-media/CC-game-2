@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=43";
+import { createCinematicFields } from "./backgrounds.js?v=44";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -247,7 +247,8 @@ export class AssetStore {
       npcHawk, npcCow, npcBadger, npcTiger, npcMouse, npcLion, npcBull, npcBluebird,
       bbGrumpy, bbTalk, bbSmug,
       extRadio, extRepair, extSupply, extSupermarket, extBurgers, extHospital,
-      extStadium, extSchool, extCemetery, extTech, extCinema, extFactory
+      extStadium, extSchool, extCemetery, extTech, extCinema, extFactory,
+      extWarehouse, extCoffee, extRetirement
     ] = await Promise.all([
       loadImg("assets/hero_sheet.png"),
       loadImg("assets/hero_back_sheet.png?v=25"),
@@ -318,7 +319,10 @@ export class AssetStore {
       loadImg("assets/ext_cemetery.png?v=43"),
       loadImg("assets/ext_tech.png?v=43"),
       loadImg("assets/ext_cinema.png?v=43"),
-      loadImg("assets/ext_factory.png?v=43")
+      loadImg("assets/ext_factory.png?v=43"),
+      loadImg("assets/ext_warehouse.png?v=44"),
+      loadImg("assets/ext_coffee.png?v=44"),
+      loadImg("assets/ext_retirement.png?v=44")
     ]);
 
     this.sheets.hero = hero;
@@ -371,7 +375,10 @@ export class AssetStore {
       cemetery: extCemetery,
       tech: extTech,
       cinema: extCinema,
-      factory: extFactory
+      factory: extFactory,
+      warehouse: extWarehouse,
+      coffee: extCoffee,
+      retirement: extRetirement
     };
     this.npcs = {
       dog: npcDog,

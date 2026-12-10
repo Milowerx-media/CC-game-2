@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=43";
-import { sound } from "./audio.js?v=43";
+import { RUN_CYCLE } from "./sprites.js?v=44";
+import { sound } from "./audio.js?v=44";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=43";
+} from "./level.js?v=44";
 
 const GRAVITY = 2150;
 
@@ -114,7 +114,7 @@ export class Player {
     this.wasOnGround = false;
 
     const prof = this.profile;
-    this.maxHp = prof.maxHp || 8;
+    this.maxHp = (prof.maxHp || 8) + (this.bonusMaxHp || 0);
     this.hp = this.maxHp;
     this.invulnTimer = 0;
     this.hurtTimer = 0;
@@ -224,7 +224,7 @@ export class Player {
     const barrelLen = isPetra ? 58 : isSocrates ? 68 : 74;
     const barrelX = pivotX + Math.cos(worldAngle) * barrelLen;
     const barrelY = pivotY + Math.sin(worldAngle) * barrelLen;
-    const baseDmg = prof.bulletDamage || 1;
+    const baseDmg = (prof.bulletDamage || 1) + (this.bonusDamage || 0);
     const dmg = isMega ? baseDmg * 2 : baseDmg;
     const speed = isRapid ? 980 : isSocrates ? 880 : 920;
     const color = isMega ? "#ffd166" : isRapid ? "#5ceeff" : prof.bulletColor;

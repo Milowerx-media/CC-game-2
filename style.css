@@ -1270,3 +1270,384 @@ kbd {
   color: var(--accent-gold);
   margin-right: 3px;
 }
+
+/* HUD Bottle Caps & Pip-Boy Quick Button */
+.caps-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(16, 56, 28, 0.72);
+  border: 1px solid rgba(90, 255, 138, 0.58);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 900;
+  color: #5aff8a;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(90, 255, 138, 0.2);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.caps-counter:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px rgba(90, 255, 138, 0.45);
+}
+
+.pip-launch-btn {
+  padding: 10px 18px;
+  border-radius: 9px;
+  border: 1.5px solid #5aff8a;
+  background: linear-gradient(135deg, rgba(18, 72, 34, 0.92), rgba(8, 36, 18, 0.96));
+  color: #7dffaa;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow: 0 0 16px rgba(90, 255, 138, 0.28);
+  transition: all 0.14s ease;
+}
+
+.pip-launch-btn:hover {
+  background: rgba(34, 118, 56, 0.95);
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(90, 255, 138, 0.55);
+}
+
+/* === FALLOUT PIP-BOY 3000 CRT MERCHANT & SCAVENGE TERMINAL === */
+.pipboy-chassis {
+  width: min(940px, 94%);
+  padding: 16px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #3c4338 0%, #242922 48%, #181c17 100%);
+  border: 3px solid #596352;
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.9),
+    inset 0 2px 2px rgba(255, 255, 255, 0.16),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.65);
+}
+
+.pipboy-crt {
+  position: relative;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 40%, #0d2b16 0%, #06160b 70%, #030c06 100%);
+  border: 2.5px solid #2b6e3c;
+  padding: 16px 20px;
+  color: #62ff94;
+  font-family: "JetBrains Mono", "Courier New", monospace;
+  box-shadow:
+    inset 0 0 38px rgba(45, 255, 110, 0.14),
+    0 0 24px rgba(45, 255, 110, 0.18);
+  overflow: hidden;
+}
+
+.pipboy-crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.22) 0px,
+    rgba(0, 0, 0, 0.22) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+}
+
+.pipboy-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid rgba(90, 255, 138, 0.45);
+  margin-bottom: 12px;
+}
+
+.pipboy-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 10px rgba(90, 255, 138, 0.65);
+}
+
+.pip-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #5aff8a;
+  box-shadow: 0 0 12px #5aff8a;
+}
+
+.pipboy-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pip-caps-readout {
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: rgba(90, 255, 138, 0.14);
+  border: 1.5px solid rgba(90, 255, 138, 0.6);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.pip-caps-readout strong {
+  color: #d8ffe4;
+  font-size: 15px;
+}
+
+.pip-close-btn {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(90, 255, 138, 0.55);
+  background: rgba(90, 255, 138, 0.1);
+  color: #88ffae;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.pip-close-btn:hover {
+  background: #5aff8a;
+  color: #06160b;
+}
+
+.pipboy-mode-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.pip-mode-btn, .pip-junk-btn {
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(90, 255, 138, 0.45);
+  background: rgba(90, 255, 138, 0.08);
+  color: #7effa6;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.pip-mode-btn.active {
+  background: #5aff8a;
+  color: #041208;
+  box-shadow: 0 0 14px rgba(90, 255, 138, 0.55);
+}
+
+.pip-junk-btn {
+  margin-left: auto;
+  border-color: rgba(255, 209, 102, 0.65);
+  background: rgba(255, 209, 102, 0.12);
+  color: #ffd166;
+}
+
+.pip-junk-btn:hover {
+  background: #ffd166;
+  color: #161106;
+}
+
+.pipboy-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  border-bottom: 1.5px solid rgba(90, 255, 138, 0.3);
+  padding-bottom: 8px;
+}
+
+.pip-tab {
+  padding: 5px 14px;
+  border-radius: 5px;
+  border: 1px solid rgba(90, 255, 138, 0.35);
+  background: transparent;
+  color: #62ff94;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+
+.pip-tab.active, .pip-tab:hover {
+  background: rgba(90, 255, 138, 0.24);
+  border-color: #5aff8a;
+  color: #e2ffeb;
+}
+
+.pipboy-body {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+  height: 320px;
+}
+
+.pipboy-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 6px;
+}
+
+.pip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(90, 255, 138, 0.25);
+  background: rgba(90, 255, 138, 0.05);
+  color: #78ffa2;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+}
+
+.pip-row:hover, .pip-row.selected {
+  background: #5aff8a;
+  color: #041208;
+  border-color: #b8ffd0;
+}
+
+.pip-row-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pip-row-price {
+  font-weight: 950;
+  white-space: nowrap;
+}
+
+.pip-empty {
+  padding: 28px 14px;
+  text-align: center;
+  color: rgba(98, 255, 148, 0.62);
+  font-size: 12.5px;
+  border: 1px dashed rgba(90, 255, 138, 0.3);
+  border-radius: 8px;
+}
+
+.pipboy-inspector {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(90, 255, 138, 0.42);
+  background: rgba(6, 28, 14, 0.72);
+  text-align: left;
+}
+
+.pip-detail-icon {
+  font-size: 38px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.pip-detail-name {
+  font-size: 16px;
+  font-weight: 950;
+  letter-spacing: 0.08em;
+  color: #d8ffe4;
+  margin-bottom: 3px;
+}
+
+.pip-detail-cat {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: rgba(98, 255, 148, 0.72);
+  margin-bottom: 8px;
+}
+
+.pip-detail-stat {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #ffd166;
+  margin-bottom: 8px;
+}
+
+.pip-detail-desc {
+  font-size: 12px;
+  line-height: 1.48;
+  color: #b8ffd0;
+  margin-bottom: 12px;
+  flex: 1;
+}
+
+.pip-detail-price {
+  font-size: 13px;
+  font-weight: 900;
+  color: #d8ffe4;
+  margin-bottom: 10px;
+}
+
+.pip-detail-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pip-action-btn {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1.5px solid #5aff8a;
+  background: #5aff8a;
+  color: #041208;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.pip-action-btn:hover {
+  filter: brightness(1.12);
+}
+
+.pip-action-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pip-use-btn {
+  background: rgba(90, 255, 138, 0.18);
+  color: #9dffbc;
+}
+
+.pip-toast {
+  min-height: 18px;
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffd166;
+}
+
+.pipboy-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1.5px solid rgba(90, 255, 138, 0.35);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: rgba(130, 255, 168, 0.8);
+}

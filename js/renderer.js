@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=43";
+} from "./level.js?v=44";
 
 export class FXManager {
   constructor() {
@@ -187,24 +187,26 @@ export class FXManager {
   }
 }
 
-// Continuous 1.0x Street-Level Post-Nuclear Landmark Boulevard (all 12 real uploaded exterior buildings!)
-// Enterable doors for Supply & Trade (x=2642), County Hospital/Clinic (x=4327), and Scrap & Repair (x=9645)
-// align dead-center on their real building entrances!
+// Continuous 1.0x Street-Level Post-Nuclear Landmark Boulevard (all 15 real uploaded exterior buildings!)
+// Enterable doors for Rusty Tap/Coffee (x=1202), Supply & Trade (x=2642), County Hospital/Clinic (x=4327),
+// and Scrap & Repair (x=9645) align dead-center on their real building entrances!
 const CITY_STREET_LANDMARKS = [
-  { x: -120,  w: 1220, key: "burgers" },
-  { x: 1100,  w: 980,  key: "cinema" },
-  { x: 2080,  w: 1125, key: "supply" },
-  { x: 3205,  w: 555,  key: "tech" },
+  { x: -120,  w: 880,  key: "burgers" },
+  { x: 760,   w: 885,  key: "coffee" },
+  { x: 1645,  w: 460,  key: "tech" },
+  { x: 2105,  w: 1075, key: "supply" },
+  { x: 3180,  w: 580,  key: "cinema" },
   { x: 3760,  w: 1135, key: "hospital" },
-  { x: 4895,  w: 1285, key: "supermarket" },
-  { x: 6180,  w: 1300, key: "school" },
-  { x: 7480,  w: 1550, key: "stadium" },
-  { x: 9030,  w: 1230, key: "repair" },
-  { x: 10260, w: 1250, key: "cemetery" },
-  { x: 11510, w: 1270, key: "radio" },
-  { x: 12780, w: 1320, key: "factory" },
-  { x: 14100, w: 1180, key: "tech" },
-  { x: 15280, w: 1620, key: "stadium" }
+  { x: 4895,  w: 1025, key: "supermarket" },
+  { x: 5920,  w: 900,  key: "school" },
+  { x: 6820,  w: 740,  key: "retirement" },
+  { x: 7560,  w: 1480, key: "stadium" },
+  { x: 9040,  w: 1210, key: "repair" },
+  { x: 10250, w: 1170, key: "warehouse" },
+  { x: 11420, w: 1180, key: "cemetery" },
+  { x: 12600, w: 1220, key: "radio" },
+  { x: 13820, w: 1420, key: "factory" },
+  { x: 15240, w: 1660, key: "stadium" }
 ];
 
 // Close-up blast-sheared ruined skyscrapers looming right behind the street!
@@ -271,9 +273,10 @@ export function renderGame(ctx, state) {
   ctx.translate(-cameraX, 0);
 
   // 2. CLOSE-UP 1.0x Street-Level Real Ruined Landmarks (Level 1 City) OR Chapter Midground Structures!
-  if (theme === "city" && assets.exteriors && assets.exteriors.burgers) {
-    const drawY = -10;
-    const drawH = 710; // Aligns real photo sidewalk curb (~83% height) flush right onto GROUND_Y = 590!
+  const usePhotoGround = theme === "city" && Boolean(assets.exteriors && assets.exteriors.burgers);
+  if (usePhotoGround) {
+    const drawY = 0;
+    const drawH = 720; // Full-bleed photo! The real cracked asphalt & sidewalk in the photo IS the walkable street!
 
     for (let i = 0; i < CITY_STREET_LANDMARKS.length; i++) {
       const lm = CITY_STREET_LANDMARKS[i];
@@ -284,22 +287,34 @@ export function renderGame(ctx, state) {
 
       // Soft dark urban shadow pillar seam blending neighboring real city blocks naturally
       if (i > 0) {
-        const seamGrad = ctx.createLinearGradient(lm.x - 48, 0, lm.x + 48, 0);
+        const seamGrad = ctx.createLinearGradient(lm.x - 44, 0, lm.x + 44, 0);
         seamGrad.addColorStop(0, "rgba(14, 15, 18, 0)");
-        seamGrad.addColorStop(0.5, "rgba(14, 15, 18, 0.78)");
+        seamGrad.addColorStop(0.5, "rgba(14, 15, 18, 0.72)");
         seamGrad.addColorStop(1, "rgba(14, 15, 18, 0)");
         ctx.fillStyle = seamGrad;
-        ctx.fillRect(lm.x - 48, drawY, 96, drawH);
+        ctx.fillRect(lm.x - 44, drawY, 88, drawH);
       }
     }
 
-    // Gentle atmospheric contrast wash so playable heroes, enemies & bullets pop crisply over the detailed buildings!
-    const contrastWash = ctx.createLinearGradient(0, 120, 0, GROUND_Y);
-    contrastWash.addColorStop(0, "rgba(12, 16, 24, 0.14)");
-    contrastWash.addColorStop(0.65, "rgba(16, 18, 22, 0.24)");
-    contrastWash.addColorStop(1, "rgba(12, 14, 18, 0.38)");
+    // Gentle atmospheric depth wash so sprites, bullets & pickups stay razor-crisp over detailed street photos!
+    const contrastWash = ctx.createLinearGradient(0, 80, 0, GROUND_Y);
+    contrastWash.addColorStop(0, "rgba(12, 16, 24, 0.10)");
+    contrastWash.addColorStop(0.75, "rgba(14, 16, 20, 0.20)");
+    contrastWash.addColorStop(1, "rgba(10, 12, 16, 0.28)");
     ctx.fillStyle = contrastWash;
-    ctx.fillRect(cameraX, 0, W, GROUND_Y + 10);
+    ctx.fillRect(cameraX, 0, W, GROUND_Y + 4);
+
+    // Draw dramatic open sinkhole chasms ONLY in the real pit gaps BETWEEN street platforms so every jumpable pit is crystal-clear!
+    const streetSegs = level.platforms
+      .filter((p) => p.type === "street")
+      .sort((a, b) => a.x - b.x);
+    for (let si = 0; si < streetSegs.length - 1; si++) {
+      const gapStart = streetSegs[si].x + streetSegs[si].w;
+      const gapEnd = streetSegs[si + 1].x;
+      if (gapEnd - gapStart < 24) continue;
+      if (gapEnd < cameraX - 80 || gapStart > cameraX + W + 80) continue;
+      drawStreetSinkhole(ctx, gapStart, gapEnd, time);
+    }
   } else if (theme === "city" && assets.cinematicFields && assets.cinematicFields.length > 0) {
     const fields = assets.cinematicFields;
     const fieldW = 1440;
@@ -352,6 +367,8 @@ export function renderGame(ctx, state) {
   // 4. Platforms, Streets, Collapsed Overpasses & Wrecked Cars
   for (const p of level.platforms) {
     if (p.x + p.w < cameraX - 120 || p.x > cameraX + W + 120) continue;
+    // On real photo streets, let the photograph's actual cracked asphalt & sidewalk BE the ground!
+    if (usePhotoGround && p.type === "street") continue;
     drawPlatform(ctx, p, time);
   }
 
@@ -460,8 +477,8 @@ export function renderGame(ctx, state) {
   // 16. Ambient Screen-Space Embers & Ash
   drawEmbers(ctx, fx.embers, time);
 
-  // 17. Subtle Foreground Ruined Silhouettes (1.25x parallax) & Vignette
-  drawForegroundPass(ctx, cameraX * 1.25, W, H);
+  // 17. Rich Foreground Parallax Overlays panning right in FRONT of the player!
+  drawForegroundPass(ctx, cameraX, time, W, H);
 
   // 18. Optional Subtle 3-Button Mouse Tactical Reticle when steering with mouse
   if (mouseGuide && mouseGuide.active) {
@@ -701,6 +718,73 @@ function drawCloseNuclearRuins(ctx, scrollX, time, W, H) {
   mist.addColorStop(1, "rgba(110, 215, 70, 0.22)");
   ctx.fillStyle = mist;
   ctx.fillRect(0, GROUND_Y + 20, W, H - GROUND_Y - 20);
+  ctx.restore();
+}
+
+function drawStreetSinkhole(ctx, x1, x2, time) {
+  const w = x2 - x1;
+  ctx.save();
+  // Deep collapsed nuclear sinkhole abyss cut directly into the photo street
+  const chasmGrad = ctx.createLinearGradient(0, GROUND_Y - 4, 0, 720);
+  chasmGrad.addColorStop(0, "rgba(8, 10, 14, 0.96)");
+  chasmGrad.addColorStop(0.55, "rgba(12, 18, 14, 0.98)");
+  chasmGrad.addColorStop(1, "rgba(42, 105, 38, 0.95)");
+  ctx.fillStyle = chasmGrad;
+  ctx.beginPath();
+  ctx.moveTo(x1 + 4, GROUND_Y);
+  ctx.lineTo(x2 - 4, GROUND_Y);
+  ctx.lineTo(x2 + 12, 725);
+  ctx.lineTo(x1 - 12, 725);
+  ctx.closePath();
+  ctx.fill();
+
+  // Eerie pulsing radioactive green mist rising out of the collapsed chasm
+  const pulse = 0.65 + Math.sin(time * 4.5 + x1 * 0.01) * 0.25;
+  const mist = ctx.createLinearGradient(0, GROUND_Y + 24, 0, 720);
+  mist.addColorStop(0, "rgba(92, 230, 88, 0)");
+  mist.addColorStop(1, `rgba(110, 235, 92, ${0.32 * pulse})`);
+  ctx.fillStyle = mist;
+  ctx.fillRect(x1, GROUND_Y + 24, w, 720 - GROUND_Y);
+
+  // Jagged broken asphalt lip & bent rusty rebar on BOTH sides of the sinkhole!
+  ctx.fillStyle = "#3c3b38";
+  ctx.strokeStyle = "#121316";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x1 - 14, GROUND_Y);
+  ctx.lineTo(x1 + 8, GROUND_Y);
+  ctx.lineTo(x1 + 2, GROUND_Y + 18);
+  ctx.lineTo(x1 + 11, GROUND_Y + 34);
+  ctx.lineTo(x1 - 6, GROUND_Y + 54);
+  ctx.lineTo(x1 - 14, GROUND_Y + 54);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x2 + 14, GROUND_Y);
+  ctx.lineTo(x2 - 8, GROUND_Y);
+  ctx.lineTo(x2 - 3, GROUND_Y + 18);
+  ctx.lineTo(x2 - 12, GROUND_Y + 34);
+  ctx.lineTo(x2 + 6, GROUND_Y + 54);
+  ctx.lineTo(x2 + 14, GROUND_Y + 54);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Caution yellow hazard stripe tips & protruding rusted rebar
+  ctx.fillStyle = "#e09f3e";
+  ctx.fillRect(x1 - 14, GROUND_Y - 2, 16, 4);
+  ctx.fillRect(x2 - 2, GROUND_Y - 2, 16, 4);
+
+  ctx.strokeStyle = "#7d513b";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(x1 + 2, GROUND_Y + 12); ctx.lineTo(x1 + 20, GROUND_Y + 16);
+  ctx.moveTo(x1 + 1, GROUND_Y + 26); ctx.lineTo(x1 + 16, GROUND_Y + 31);
+  ctx.moveTo(x2 - 2, GROUND_Y + 12); ctx.lineTo(x2 - 20, GROUND_Y + 15);
+  ctx.moveTo(x2 - 1, GROUND_Y + 26); ctx.lineTo(x2 - 16, GROUND_Y + 32);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -1751,6 +1835,29 @@ function drawPickup(ctx, pk, time) {
     }
     ctx.closePath();
     ctx.fill();
+  } else if (pk.kind === "loot") {
+    // Scavenged Wasteland Loot Satchel / Junk / Weapon Part dropped from smashed crates!
+    const col = pk.lootColor || "#5aff8a";
+    const glow = ctx.createRadialGradient(pk.x, y, 2, pk.x, y, 30);
+    glow.addColorStop(0, "rgba(90, 255, 138, 0.65)");
+    glow.addColorStop(1, "rgba(90, 255, 138, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(pk.x, y, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#122619";
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(pk.x - 15, y - 13, 30, 26, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = "900 14px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(pk.icon || "⚙", pk.x, y + 5);
   } else {
     // Glowing Golden Energy Cell
     const glow = ctx.createRadialGradient(pk.x, y, 2, pk.x, y, 24);
@@ -3946,27 +4053,139 @@ function drawEmbers(ctx, embers, time) {
   ctx.restore();
 }
 
-function drawForegroundPass(ctx, scrollX, W, H) {
-  // Subtle passing foreground girder beams along bottom corners for 2.5D depth
-  const spacing = 940;
+function drawForegroundPass(ctx, cameraX, time, W, H) {
   ctx.save();
-  ctx.fillStyle = "rgba(8, 11, 16, 0.58)";
-  for (let i = 0; i < 3; i++) {
-    const x = (((i * spacing - scrollX) % (spacing * 3)) + spacing * 3) % (spacing * 3) - 180;
-    if (x > W + 120) continue;
+
+  // 1. UPPER FOREGROUND PARALLAX (1.26x): Silhouetted overhanging utility poles & sagging power cables!
+  const poleSpace = 980;
+  const upperScroll = cameraX * 1.26;
+  const poleOff = ((upperScroll % poleSpace) + poleSpace) % poleSpace;
+  ctx.strokeStyle = "rgba(8, 10, 14, 0.62)";
+  ctx.lineWidth = 2.4;
+  for (let x = -poleSpace; x <= W + poleSpace; x += poleSpace) {
+    const px = x - poleOff;
     ctx.beginPath();
-    ctx.moveTo(x, H);
-    ctx.lineTo(x + 28, H - 96);
-    ctx.lineTo(x + 48, H - 96);
-    ctx.lineTo(x + 24, H);
-    ctx.closePath();
+    ctx.moveTo(px, 28);
+    ctx.quadraticCurveTo(px + poleSpace * 0.5, 92 + Math.sin(time * 1.4 + x) * 4, px + poleSpace, 28);
+    ctx.moveTo(px, 46);
+    ctx.quadraticCurveTo(px + poleSpace * 0.5, 114 + Math.cos(time * 1.2 + x) * 4, px + poleSpace, 46);
+    ctx.stroke();
+
+    if (px > -90 && px < W + 90) {
+      ctx.fillStyle = "rgba(9, 11, 16, 0.72)";
+      ctx.fillRect(px - 7, 0, 14, 95);
+      ctx.fillRect(px - 52, 22, 104, 10);
+      ctx.fillRect(px - 42, 42, 84, 8);
+    }
+  }
+
+  // 2. LOWER FOREGROUND PARALLAX (1.38x): Cinematic dark silhouetted roadside props gliding along y=645..720!
+  const propSpace = 520;
+  const lowerScroll = cameraX * 1.38;
+  const firstIdx = Math.floor((lowerScroll - propSpace) / propSpace);
+  const lastIdx = Math.ceil((lowerScroll + W + propSpace) / propSpace);
+
+  for (let i = firstIdx; i <= lastIdx; i++) {
+    const sx = i * propSpace - lowerScroll;
+    const kind = ((i % 5) + 5) % 5;
+
+    ctx.save();
+    ctx.translate(sx, H);
+    if (kind === 0) {
+      // Concrete road Jersey barrier
+      ctx.fillStyle = "rgba(10, 12, 16, 0.86)";
+      ctx.beginPath();
+      ctx.moveTo(-64, 0);
+      ctx.lineTo(-48, -68);
+      ctx.lineTo(48, -68);
+      ctx.lineTo(64, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "rgba(218, 162, 54, 0.35)";
+      ctx.fillRect(-38, -56, 22, 8);
+      ctx.fillRect(14, -56, 22, 8);
+    } else if (kind === 1) {
+      // Tilted rusted fire hydrant + swaying roadside weeds
+      ctx.fillStyle = "rgba(12, 11, 14, 0.88)";
+      ctx.save();
+      ctx.rotate(0.14);
+      ctx.fillRect(-14, -64, 28, 64);
+      ctx.fillRect(-22, -52, 44, 12);
+      ctx.beginPath();
+      ctx.arc(0, -64, 16, Math.PI, 0);
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = "rgba(12, 15, 14, 0.82)";
+      ctx.lineWidth = 3;
+      for (let g = -34; g <= 38; g += 9) {
+        const sway = Math.sin(time * 2.2 + g) * 4;
+        ctx.beginPath();
+        ctx.moveTo(g, 0);
+        ctx.quadraticCurveTo(g + sway, -24, g + sway * 1.6, -40 - (Math.abs(g) % 14));
+        ctx.stroke();
+      }
+    } else if (kind === 2) {
+      // Torn chain-link fence posts & tilted steel girder corner
+      ctx.fillStyle = "rgba(9, 11, 16, 0.82)";
+      ctx.beginPath();
+      ctx.moveTo(-18, 0);
+      ctx.lineTo(14, -92);
+      ctx.lineTo(36, -92);
+      ctx.lineTo(12, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(16, 19, 24, 0.65)";
+      ctx.lineWidth = 2;
+      for (let m = -80; m <= 60; m += 16) {
+        ctx.beginPath();
+        ctx.moveTo(m, 0);
+        ctx.lineTo(m + 28, -58);
+        ctx.moveTo(m + 28, 0);
+        ctx.lineTo(m, -58);
+        ctx.stroke();
+      }
+    } else if (kind === 3) {
+      // Smashed traffic signal on the foreground curb
+      ctx.fillStyle = "rgba(10, 12, 16, 0.86)";
+      ctx.save();
+      ctx.rotate(-0.22);
+      ctx.fillRect(-6, -86, 12, 86);
+      ctx.fillRect(-20, -96, 40, 52);
+      ctx.fillStyle = "rgba(255, 72, 48, 0.42)";
+      ctx.beginPath();
+      ctx.arc(0, -82, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      // Stacked silhouetted rubble & wooden crate corner
+      ctx.fillStyle = "rgba(10, 12, 16, 0.86)";
+      ctx.fillRect(-46, -54, 52, 54);
+      ctx.fillRect(6, -38, 44, 38);
+      ctx.fillStyle = "rgba(24, 20, 18, 0.7)";
+      ctx.fillRect(-40, -48, 40, 6);
+      ctx.fillRect(-40, -32, 40, 6);
+    }
+    ctx.restore();
+  }
+
+  // 3. FAST FOREGROUND ATMOSPHERIC DUST WISPS (1.55x): Sunlit wasteland haze drifting right past the lens!
+  const wispScroll = cameraX * 1.55 + time * 42;
+  for (let i = 0; i < 6; i++) {
+    const wx = (((i * 290 - wispScroll) % (W + 460)) + (W + 460)) % (W + 460) - 230;
+    const wy = H - 36 - (i % 3) * 24;
+    const wg = ctx.createRadialGradient(wx, wy, 10, wx, wy, 165);
+    wg.addColorStop(0, "rgba(215, 192, 158, 0.11)");
+    wg.addColorStop(1, "rgba(215, 192, 158, 0)");
+    ctx.fillStyle = wg;
+    ctx.beginPath();
+    ctx.ellipse(wx, wy, 165, 38, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // Cinematic edge vignette
   const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, W * 0.34, W * 0.5, H * 0.5, W * 0.72);
   vig.addColorStop(0, "rgba(0,0,0,0)");
-  vig.addColorStop(1, "rgba(4, 7, 12, 0.48)");
+  vig.addColorStop(1, "rgba(4, 7, 12, 0.46)");
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, W, H);
   ctx.restore();

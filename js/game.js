@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=43";
-import { sound } from "./audio.js?v=43";
-import { voices } from "./voices.js?v=43";
+import { AssetStore } from "./sprites.js?v=44";
+import { sound } from "./audio.js?v=44";
+import { voices } from "./voices.js?v=44";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,19 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=43";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=43";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=43";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=43";
+} from "./level.js?v=44";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=44";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=44";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=44";
+import {
+  MERCHANT_CATALOG,
+  SCAVENGE_LOOT_TABLE,
+  addLootItem,
+  createEconomyState,
+  removeLootItem,
+  rollCrateScavengeLoot,
+  sellAllJunk
+} from "./economy.js?v=44";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -114,8 +123,31 @@ const ui = {
   dlgName: document.getElementById("dlg-name"),
   dlgRole: document.getElementById("dlg-role"),
   dlgText: document.getElementById("dlg-text"),
+  dlgTradeBtn: document.getElementById("dlg-trade-btn"),
   dlgRewardBtn: document.getElementById("dlg-reward-btn"),
-  dlgNextBtn: document.getElementById("dlg-next-btn")
+  dlgNextBtn: document.getElementById("dlg-next-btn"),
+
+  btnPipboyHud: document.getElementById("btn-pipboy-hud"),
+  capsValue: document.getElementById("caps-value"),
+  pipboyOverlay: document.getElementById("pipboy-overlay"),
+  pipTitle: document.getElementById("pip-title"),
+  pipCaps: document.getElementById("pip-caps"),
+  btnPipClose: document.getElementById("btn-pip-close"),
+  pipModeBuy: document.getElementById("pip-mode-buy"),
+  pipModeSell: document.getElementById("pip-mode-sell"),
+  pipSellJunk: document.getElementById("pip-sell-junk"),
+  pipCatTabs: document.getElementById("pip-cat-tabs"),
+  pipList: document.getElementById("pip-list"),
+  pipDetailIcon: document.getElementById("pip-detail-icon"),
+  pipDetailName: document.getElementById("pip-detail-name"),
+  pipDetailCat: document.getElementById("pip-detail-cat"),
+  pipDetailStat: document.getElementById("pip-detail-stat"),
+  pipDetailDesc: document.getElementById("pip-detail-desc"),
+  pipDetailPrice: document.getElementById("pip-detail-price"),
+  pipBtnPrimary: document.getElementById("pip-btn-primary"),
+  pipBtnUse: document.getElementById("pip-btn-use"),
+  pipToast: document.getElementById("pip-toast"),
+  pipHeroStats: document.getElementById("pip-hero-stats")
 };
 
 const assets = new AssetStore();
@@ -294,6 +326,10 @@ function pollGamepad() {
       advanceStoryBeat();
     } else if (curB && !gamepadState.prevB) {
       finishStoryCutscene();
+    }
+  } else if (state.mode === "pipboy") {
+    if (curB && !gamepadState.prevB) {
+      closePipboy();
     }
   } else if (state.mode === "scores") {
     if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB)) {
@@ -616,7 +652,9 @@ function buildFreshRun(fromCheckpoint = false) {
   if (!fromCheckpoint) {
     state.rescueUsed = false;
     state.badges = 0;
+    if (!state.econ) state.econ = createEconomyState();
   }
+  if (!state.econ) state.econ = createEconomyState();
   sound.setBossMode(false);
   sound.setInteriorMode(false);
 
@@ -774,8 +812,9 @@ function setMode(newMode) {
   ui.victoryOverlay.classList.toggle("hidden", newMode !== "victory");
   if (ui.storyOverlay) ui.storyOverlay.classList.toggle("hidden", newMode !== "story");
   if (ui.scoresOverlay) ui.scoresOverlay.classList.toggle("hidden", newMode !== "scores");
+  if (ui.pipboyOverlay) ui.pipboyOverlay.classList.toggle("hidden", newMode !== "pipboy");
 
-  const showHud = newMode === "playing" || newMode === "paused" || newMode === "interior";
+  const showHud = newMode === "playing" || newMode === "paused" || newMode === "interior" || newMode === "pipboy";
   ui.hud.classList.toggle("hidden", !showHud);
   ui.controlsStrip.classList.toggle("hidden", newMode !== "playing");
   if (ui.dialogueBox && newMode !== "interior") {
@@ -841,6 +880,232 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
     openStoryCutscene(meta.introStory, launch, false);
   } else {
     launch();
+  }
+}
+
+function syncCapsHud() {
+  if (!state.econ) state.econ = createEconomyState();
+  if (ui.capsValue) ui.capsValue.textContent = `${state.econ.caps}c`;
+  if (ui.pipCaps) ui.pipCaps.textContent = `${state.econ.caps}`;
+}
+
+function spawnCrateDrops(c, targetPickups) {
+  const cx = c.x + c.w * 0.5;
+  const cy = c.y + 12;
+  // Drop original tactical crate item + a random collectible Fallout-style scavenge item & Caps!
+  targetPickups.push({ x: cx - 14, y: cy, kind: c.loot });
+  const { item, bonusCaps } = rollCrateScavengeLoot();
+  const catColors = { junk: "#ffd166", weapons: "#5ceeff", aid: "#67e878", armor: "#ff9de0" };
+  targetPickups.push({
+    x: cx + 22,
+    y: cy,
+    kind: "loot",
+    itemDef: item,
+    bonusCaps,
+    icon: item.icon,
+    lootColor: catColors[item.category] || "#5aff8a"
+  });
+}
+
+const pipState = {
+  canTrade: false,
+  mode: "buy", // "buy" | "sell"
+  cat: "all",
+  selectedId: null,
+  returnMode: "playing",
+  title: "PIP-BOY 3000 // FIELD PACK",
+  toast: ""
+};
+
+function openPipboy(canTrade = false, title = null) {
+  if (!state.econ) state.econ = createEconomyState();
+  if (state.mode === "pipboy") {
+    closePipboy();
+    return;
+  }
+  pipState.returnMode = state.mode === "interior" ? "interior" : "playing";
+  pipState.canTrade = canTrade;
+  pipState.mode = canTrade ? "buy" : "sell";
+  pipState.cat = "all";
+  pipState.selectedId = null;
+  pipState.toast = "";
+  pipState.title = title || (canTrade ? "PIP-BOY 3000 // WASTELAND MERCHANT" : "PIP-BOY 3000 // SCAVENGE PACK");
+  if (pipState.returnMode === "interior") closeDialogue();
+  sound.playUiSelect();
+  setMode("pipboy");
+  renderPipboy();
+}
+
+function closePipboy() {
+  if (state.mode !== "pipboy") return;
+  sound.playUiSelect();
+  setMode(pipState.returnMode || "playing");
+}
+
+function applyEconomyEffect(effect, label) {
+  const p = state.player;
+  const econ = state.econ;
+  if (!p) return;
+  if (effect === "rapid") {
+    p.rapidTimer = Math.max(p.rapidTimer, 30);
+    sound.playPowerup();
+  } else if (effect === "mega") {
+    p.megaTimer = Math.max(p.megaTimer, 30);
+    sound.playPowerup();
+  } else if (effect === "super65" || effect === "super") {
+    p.addSuper(effect === "super65" ? 65 : 50);
+    sound.playPowerup();
+  } else if (effect === "perm_dmg") {
+    econ.bonusDamage = (econ.bonusDamage || 0) + 1;
+    p.bonusDamage = econ.bonusDamage;
+    sound.playPowerup();
+  } else if (effect === "heal2" || effect === "heal3" || effect === "heal5") {
+    const amt = effect === "heal2" ? 2 : effect === "heal3" ? 3 : 5;
+    p.hp = Math.min(p.maxHp, p.hp + amt);
+    sound.playPickup(true);
+  } else if (effect === "heal_full") {
+    p.hp = p.maxHp;
+    sound.playPickup(true);
+  } else if (effect === "give_stimpaks") {
+    const stim = SCAVENGE_LOOT_TABLE.find((i) => i.id === "stimpak_gel");
+    if (stim) addLootItem(econ, stim, 2);
+    sound.playPickup(true);
+  } else if (effect === "shield1" || effect === "shield2") {
+    const amt = effect === "shield2" ? 2 : 1;
+    p.shieldCharges = Math.min(3, p.shieldCharges + amt);
+    sound.playPowerup();
+  } else if (effect === "perm_hp") {
+    econ.bonusMaxHp = (econ.bonusMaxHp || 0) + 2;
+    p.bonusMaxHp = econ.bonusMaxHp;
+    p.maxHp = (p.profile.maxHp || 8) + econ.bonusMaxHp;
+    p.hp = p.maxHp;
+    sound.playPowerup();
+  }
+  syncHpHud();
+  syncPowerupHud();
+  pipState.toast = `✔ ${label}`;
+}
+
+function renderPipboy() {
+  if (!ui.pipList) return;
+  const econ = state.econ || createEconomyState();
+  const p = state.player;
+  syncCapsHud();
+
+  if (ui.pipTitle) ui.pipTitle.textContent = pipState.title;
+  if (ui.pipModeBuy) {
+    ui.pipModeBuy.classList.toggle("hidden", !pipState.canTrade);
+    ui.pipModeBuy.classList.toggle("active", pipState.mode === "buy");
+  }
+  if (ui.pipModeSell) {
+    ui.pipModeSell.textContent = pipState.canTrade ? "🎒 MY PACK / SELL LOOT" : "🎒 MY SCAVENGE PACK";
+    ui.pipModeSell.classList.toggle("active", pipState.mode === "sell");
+  }
+
+  // Calculate total Junk Caps value for 1-click Sell All Junk button!
+  const junkVal = econ.items
+    .filter((i) => i.category === "junk")
+    .reduce((acc, i) => acc + i.sellValue * i.qty, 0);
+  if (ui.pipSellJunk) {
+    ui.pipSellJunk.classList.toggle("hidden", !pipState.canTrade);
+    ui.pipSellJunk.textContent = `⚡ SELL ALL JUNK (+${junkVal}c)`;
+    ui.pipSellJunk.disabled = junkVal <= 0;
+  }
+
+  if (ui.pipCatTabs) {
+    ui.pipCatTabs.querySelectorAll(".pip-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.cat === pipState.cat);
+    });
+  }
+
+  const rawItems = pipState.mode === "buy" ? MERCHANT_CATALOG : econ.items;
+  const filtered = pipState.cat === "all"
+    ? rawItems
+    : rawItems.filter((it) => it.category === pipState.cat);
+
+  if (!filtered.find((it) => it.id === pipState.selectedId)) {
+    pipState.selectedId = filtered.length > 0 ? filtered[0].id : null;
+  }
+
+  if (filtered.length === 0) {
+    ui.pipList.innerHTML = `<div class="pip-empty">${
+      pipState.mode === "buy"
+        ? "NO ITEMS IN THIS CATEGORY."
+        : "PACK EMPTY IN THIS CATEGORY — SMASH EXTERIOR CRATES TO SCAVENGE JUNK, AID, ARMOR & WEAPON PARTS!"
+    }</div>`;
+  } else {
+    ui.pipList.innerHTML = filtered
+      .map((it) => {
+        const sel = it.id === pipState.selectedId ? " selected" : "";
+        const qtyTag = it.qty && it.qty > 1 ? ` (×${it.qty})` : "";
+        const priceTxt = pipState.mode === "buy" ? `${it.price}c` : `+${it.sellValue}c`;
+        return `<button class="pip-row${sel}" data-id="${it.id}" type="button">
+          <span class="pip-row-left"><span>${it.icon}</span><span>${it.name}${qtyTag}</span></span>
+          <span class="pip-row-price">${priceTxt}</span>
+        </button>`;
+      })
+      .join("");
+    ui.pipList.querySelectorAll(".pip-row").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pipState.selectedId = btn.dataset.id;
+        pipState.toast = "";
+        sound.playUiSelect();
+        renderPipboy();
+      });
+    });
+  }
+
+  // Inspector pane
+  const selItem = filtered.find((it) => it.id === pipState.selectedId) || null;
+  if (!selItem) {
+    ui.pipDetailIcon.textContent = "📟";
+    ui.pipDetailName.textContent = "NO ITEM SELECTED";
+    ui.pipDetailCat.textContent = `CATEGORY // ${pipState.cat.toUpperCase()}`;
+    ui.pipDetailStat.textContent = "";
+    ui.pipDetailDesc.textContent = "Smash wooden crates outdoors to collect Pre-War Junk, Aid, Armor Plates, and Weapon Parts to sell or use!";
+    ui.pipDetailPrice.textContent = "VALUE: -- CAPS";
+    ui.pipBtnPrimary.classList.add("hidden");
+    ui.pipBtnUse.classList.add("hidden");
+  } else if (pipState.mode === "buy") {
+    const bought = econ.purchases[selItem.id] || 0;
+    const maxed = selItem.maxPurchases && bought >= selItem.maxPurchases;
+    const canAfford = econ.caps >= selItem.price && !maxed;
+    ui.pipDetailIcon.textContent = selItem.icon;
+    ui.pipDetailName.textContent = selItem.name;
+    ui.pipDetailCat.textContent = `CATEGORY // ${selItem.category.toUpperCase()}`;
+    ui.pipDetailStat.textContent = maxed ? "MAX UPGRADE INSTALLED" : selItem.stat;
+    ui.pipDetailDesc.textContent = selItem.desc;
+    ui.pipDetailPrice.textContent = `PRICE: ${selItem.price} CAPS`;
+    ui.pipBtnPrimary.classList.remove("hidden");
+    ui.pipBtnPrimary.textContent = maxed ? "SOLD OUT" : canAfford ? `BUY FOR ${selItem.price} CAPS` : `NEED ${selItem.price} CAPS`;
+    ui.pipBtnPrimary.disabled = !canAfford;
+    ui.pipBtnUse.classList.add("hidden");
+  } else {
+    ui.pipDetailIcon.textContent = selItem.icon;
+    ui.pipDetailName.textContent = `${selItem.name}${selItem.qty > 1 ? ` ×${selItem.qty}` : ""}`;
+    ui.pipDetailCat.textContent = `CATEGORY // ${selItem.category.toUpperCase()} • WT ${selItem.weight || 1.0}`;
+    ui.pipDetailStat.textContent = selItem.useLabel ? `EFFECT: ${selItem.useLabel}` : "SELLABLE WASTELAND SALVAGE";
+    ui.pipDetailDesc.textContent = selItem.desc;
+    ui.pipDetailPrice.textContent = `SELL VALUE: ${selItem.sellValue} CAPS EACH`;
+    if (pipState.canTrade) {
+      ui.pipBtnPrimary.classList.remove("hidden");
+      ui.pipBtnPrimary.textContent = `SELL 1 (+${selItem.sellValue}c)`;
+      ui.pipBtnPrimary.disabled = false;
+    } else {
+      ui.pipBtnPrimary.classList.add("hidden");
+    }
+    if (selItem.useType) {
+      ui.pipBtnUse.classList.remove("hidden");
+      ui.pipBtnUse.textContent = selItem.useLabel || "USE ITEM";
+      ui.pipBtnUse.disabled = false;
+    } else {
+      ui.pipBtnUse.classList.add("hidden");
+    }
+  }
+
+  if (ui.pipToast) ui.pipToast.textContent = pipState.toast;
+  if (ui.pipHeroStats && p) {
+    ui.pipHeroStats.textContent = `ARMOR: ${p.hp}/${p.maxHp} • BONUS DMG: +${econ.bonusDamage || 0} • SHIELDS: ${p.shieldCharges}`;
   }
 }
 
@@ -1049,7 +1314,26 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
+  if (e.code === "KeyI" && !e.metaKey) {
+    if (state.mode === "pipboy") {
+      closePipboy();
+      return;
+    }
+    if (state.mode === "playing") {
+      openPipboy(false, "PIP-BOY 3000 // FIELD SCAVENGE PACK");
+      return;
+    }
+    if ((state.mode === "interior" || (state.mode === "pipboy" && pipState.returnMode === "interior")) && state.interior) {
+      openPipboy(true, `PIP-BOY TRADER // ${state.interior.def.name}`);
+      return;
+    }
+  }
+
   if (e.code === "KeyP" || e.code === "Escape") {
+    if (state.mode === "pipboy") {
+      closePipboy();
+      return;
+    }
     if (state.mode === "interior") {
       if (state.interior && state.interior.activeNpc) closeDialogue();
       else exitBuilding();
@@ -1060,11 +1344,17 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
+  if (state.mode === "pipboy") return;
+
   if (state.mode === "interior") {
     if (e.code === "KeyA" || e.code === "ArrowLeft") input.left = true;
     if (e.code === "KeyD" || e.code === "ArrowRight") input.right = true;
     if (e.code === "KeyW" || e.code === "ArrowUp") input.up = true;
     if (e.code === "KeyS" || e.code === "ArrowDown") input.down = true;
+    if (!e.repeat && e.code === "KeyT" && state.interior) {
+      openPipboy(true, `PIP-BOY TRADER // ${state.interior.def.name}`);
+      return;
+    }
     if (!e.repeat && (e.code === "KeyE" || e.code === "Space" || e.code === "Enter")) {
       interactInterior();
     }
@@ -1327,6 +1617,96 @@ if (ui.btnSwitchGo) ui.btnSwitchGo.addEventListener("click", () => { buildFreshR
 ui.btnRestartGo.addEventListener("click", () => startGame(false));
 ui.btnPlayAgain.addEventListener("click", () => startGame(false));
 if (ui.btnSwitchVic) ui.btnSwitchVic.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
+if (ui.dlgTradeBtn) {
+  ui.dlgTradeBtn.addEventListener("click", () => {
+    const title = state.interior
+      ? `PIP-BOY TRADER // ${state.interior.def.name}`
+      : "PIP-BOY 3000 // WASTELAND MERCHANT";
+    openPipboy(true, title);
+  });
+}
+if (ui.btnPipboyHud) {
+  ui.btnPipboyHud.addEventListener("click", () => {
+    if ((state.mode === "interior" || (state.mode === "pipboy" && pipState.returnMode === "interior")) && state.interior) {
+      openPipboy(true, `PIP-BOY TRADER // ${state.interior.def.name}`);
+    } else if (state.mode === "playing" || state.mode === "pipboy") {
+      openPipboy(false, "PIP-BOY 3000 // FIELD SCAVENGE PACK");
+    }
+  });
+}
+if (ui.btnPipClose) ui.btnPipClose.addEventListener("click", () => closePipboy());
+if (ui.pipModeBuy) {
+  ui.pipModeBuy.addEventListener("click", () => {
+    pipState.mode = "buy";
+    pipState.selectedId = null;
+    pipState.toast = "";
+    sound.playUiSelect();
+    renderPipboy();
+  });
+}
+if (ui.pipModeSell) {
+  ui.pipModeSell.addEventListener("click", () => {
+    pipState.mode = "sell";
+    pipState.selectedId = null;
+    pipState.toast = "";
+    sound.playUiSelect();
+    renderPipboy();
+  });
+}
+if (ui.pipSellJunk) {
+  ui.pipSellJunk.addEventListener("click", () => {
+    const res = sellAllJunk(state.econ);
+    if (res.earned > 0) {
+      sound.playPickup(true);
+      pipState.toast = `💰 SOLD ${res.soldCount} JUNK ITEMS FOR +${res.earned} CAPS!`;
+      renderPipboy();
+    }
+  });
+}
+if (ui.pipCatTabs) {
+  ui.pipCatTabs.querySelectorAll(".pip-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      pipState.cat = btn.dataset.cat;
+      pipState.selectedId = null;
+      pipState.toast = "";
+      sound.playUiSelect();
+      renderPipboy();
+    });
+  });
+}
+if (ui.pipBtnPrimary) {
+  ui.pipBtnPrimary.addEventListener("click", () => {
+    const econ = state.econ;
+    if (pipState.mode === "buy") {
+      const item = MERCHANT_CATALOG.find((i) => i.id === pipState.selectedId);
+      if (!item || econ.caps < item.price) return;
+      const bought = econ.purchases[item.id] || 0;
+      if (item.maxPurchases && bought >= item.maxPurchases) return;
+      econ.caps -= item.price;
+      econ.purchases[item.id] = bought + 1;
+      applyEconomyEffect(item.effect, `PURCHASED ${item.name}!`);
+      renderPipboy();
+    } else if (pipState.canTrade) {
+      const sold = removeLootItem(econ, pipState.selectedId, 1);
+      if (sold) {
+        econ.caps += sold.sellValue;
+        sound.playPickup(false);
+        pipState.toast = `💰 SOLD ${sold.name} FOR +${sold.sellValue} CAPS!`;
+        renderPipboy();
+      }
+    }
+  });
+}
+if (ui.pipBtnUse) {
+  ui.pipBtnUse.addEventListener("click", () => {
+    const econ = state.econ;
+    const found = econ.items.find((i) => i.id === pipState.selectedId);
+    if (!found || !found.useType) return;
+    removeLootItem(econ, found.id, 1);
+    applyEconomyEffect(found.useType, `USED ${found.name}!`);
+    renderPipboy();
+  });
+}
 if (ui.dlgRewardBtn) ui.dlgRewardBtn.addEventListener("click", () => claimNpcReward());
 if (ui.dlgNextBtn) ui.dlgNextBtn.addEventListener("click", () => {
   const ses = state.interior;
@@ -1598,7 +1978,7 @@ function updatePlaying(dt) {
       if (c.broken) continue;
       if (Math.hypot(c.x + c.w * 0.5 - bx, c.y + c.h * 0.5 - by) <= rad) {
         c.broken = true;
-        lvl.pickups.push({ x: c.x + c.w * 0.5, y: c.y + 12, kind: c.loot });
+        spawnCrateDrops(c, lvl.pickups);
       }
     }
     for (const en of state.enemies) {
@@ -1646,7 +2026,7 @@ function updatePlaying(dt) {
         c.broken = true;
         sound.playCrateBreak();
         fx.burstDebris(c.x + c.w * 0.5, c.y + c.h * 0.5, 14, ["#9c6b3b", "#66401e", "#ff6ec7"]);
-        state.level.pickups.push({ x: c.x + c.w * 0.5, y: c.y + 12, kind: c.loot });
+        spawnCrateDrops(c, state.level.pickups);
       }
     }
     for (let pi = state.projectiles.length - 1; pi >= 0; pi--) {
@@ -1714,11 +2094,7 @@ function updatePlaying(dt) {
         c.broken = true;
         sound.playCrateBreak();
         fx.burstDebris(c.x + c.w * 0.5, c.y + c.h * 0.5, 14, ["#9c6b3b", "#66401e", "#ffd166"]);
-        state.level.pickups.push({
-          x: c.x + c.w * 0.5,
-          y: c.y + 12,
-          kind: c.loot
-        });
+        spawnCrateDrops(c, state.level.pickups);
         addScore(50, c.x + 23, c.y - 10, "SMASH!");
         p.addSuper(6);
         state.hitstop = 0.032;
@@ -1838,9 +2214,26 @@ function updatePlaying(dt) {
         fx.burstSparks(pk.x, pk.y, 24, "#fff2a6");
         addScore(500, pk.x, pk.y - 22, `🪶 FREEDOM BADGE ${state.badges}/5!`);
         rumbleGamepad(0.35, 0.5, 160);
+      } else if (pk.kind === "loot") {
+        // Scavenged Wasteland Loot + Bottle Caps collected into Pip-Boy Pack!
+        if (!state.econ) state.econ = createEconomyState();
+        if (pk.itemDef) addLootItem(state.econ, pk.itemDef, 1);
+        const capGain = pk.bonusCaps || 10;
+        state.econ.caps += capGain;
+        syncCapsHud();
+        sound.playPickup(true);
+        const label = pk.itemDef
+          ? `${pk.itemDef.icon} ${pk.itemDef.name} (+${capGain}c)`
+          : `+${capGain} CAPS!`;
+        fx.addPopup(pk.x, pk.y - 20, label, pk.lootColor || "#5aff8a", 16);
+        fx.burstSparks(pk.x, pk.y, 12, "#5aff8a");
       } else {
         sound.playPickup(false);
         p.addSuper(14);
+        if (state.econ) {
+          state.econ.caps += 10;
+          syncCapsHud();
+        }
         addScore(100, pk.x, pk.y - 12);
         fx.burstSparks(pk.x, pk.y, 8, "#ffd166");
       }
@@ -2018,7 +2411,7 @@ function updatePlaying(dt) {
       if (c.broken) continue;
       if (Math.hypot(c.x + c.w * 0.5 - pr.x, c.y + c.h * 0.5 - pr.y) <= rad) {
         c.broken = true;
-        state.level.pickups.push({ x: c.x + c.w * 0.5, y: c.y + 12, kind: c.loot });
+        spawnCrateDrops(c, state.level.pickups);
       }
     }
     for (const en of state.enemies) {
@@ -2162,11 +2555,7 @@ function updatePlaying(dt) {
           c.broken = true;
           sound.playCrateBreak();
           fx.burstDebris(c.x + c.w * 0.5, c.y + c.h * 0.5, 12, ["#9c6b3b", "#66401e", "#ffd166"]);
-          state.level.pickups.push({
-            x: c.x + c.w * 0.5,
-            y: c.y + 12,
-            kind: c.loot
-          });
+          spawnCrateDrops(c, state.level.pickups);
           addScore(50, c.x + 23, c.y - 10, "BLAST!");
           p.addSuper(6);
           if (!pr.piercing) {
@@ -2321,7 +2710,7 @@ function frameLoop(ts) {
     fx.update(dt * 0.35);
   }
 
-  if (state.mode === "interior" && state.interior) {
+  if ((state.mode === "interior" || (state.mode === "pipboy" && pipState.returnMode === "interior")) && state.interior) {
     renderInterior(ctx, state.interior, assets, state.player, state.time);
     if (state.interior.activeNpc && ui.dlgPortrait) {
       renderDialoguePortrait(ui.dlgPortrait, state.interior.activeNpc, assets, state.time);
@@ -2357,6 +2746,7 @@ assets.load().then(() => {
   syncVoiceUI();
   syncLevelPreview();
   buildFreshRun(false);
+  syncCapsHud();
   setMode("title");
   requestAnimationFrame(frameLoop);
 });
