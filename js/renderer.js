@@ -188,7 +188,7 @@ const MID_BUILDINGS = Array.from({ length: 28 }, (_, i) => ({
 }));
 
 export function renderGame(ctx, state) {
-  const { assets, cameraX, time, level, player, enemies, boss, projectiles, shockwaves, fx, arenaLocked } = state;
+  const { assets, cameraX, time, level, player, enemies, boss, projectiles, shockwaves, fx, arenaLocked, mouseGuide } = state;
   const W = 1280;
   const H = 720;
 
@@ -324,6 +324,45 @@ export function renderGame(ctx, state) {
   // 17. Subtle Foreground Ruined Silhouettes (1.25x parallax) & Vignette
   drawForegroundPass(ctx, cameraX * 1.25, W, H);
 
+  // 18. Optional Subtle 3-Button Mouse Tactical Reticle when steering with mouse
+  if (mouseGuide && mouseGuide.active) {
+    drawMouseGuide(ctx, mouseGuide, player.footX - cameraX);
+  }
+
+  ctx.restore();
+}
+
+function drawMouseGuide(ctx, mg, heroScreenX) {
+  const dx = mg.x - heroScreenX;
+  const deadzone = 58;
+  const steering = Math.abs(dx) > deadzone;
+  ctx.save();
+  ctx.translate(mg.x, mg.y);
+  ctx.strokeStyle = steering ? "rgba(92, 238, 255, 0.75)" : "rgba(255, 209, 102, 0.5)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 12, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Crosshair ticks
+  ctx.beginPath();
+  ctx.moveTo(-17, 0); ctx.lineTo(-9, 0);
+  ctx.moveTo(9, 0); ctx.lineTo(17, 0);
+  ctx.moveTo(0, -17); ctx.lineTo(0, -9);
+  ctx.moveTo(0, 9); ctx.lineTo(0, 17);
+  ctx.stroke();
+
+  // Direction chevron when steering left/right
+  if (steering) {
+    const dir = Math.sign(dx);
+    ctx.fillStyle = "rgba(92, 238, 255, 0.85)";
+    ctx.beginPath();
+    ctx.moveTo(dir * 26, 0);
+    ctx.lineTo(dir * 19, -5);
+    ctx.lineTo(dir * 19, 5);
+    ctx.closePath();
+    ctx.fill();
+  }
   ctx.restore();
 }
 

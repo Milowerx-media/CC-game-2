@@ -49,6 +49,7 @@
           <span class="combo-sub">COMBO</span>
         </div>
         <div class="hud-actions">
+          <button id="btn-mouse" class="icon-btn active" title="Toggle Mouse Steering">🖱</button>
           <button id="btn-mute" class="icon-btn" title="Toggle Audio (M)">🔊</button>
           <button id="btn-pause" class="icon-btn" title="Pause (P)">⏸</button>
         </div>
@@ -81,15 +82,25 @@
           <span id="gamepad-status-text">XBOX CONTROLLER SUPPORTED — PRESS ANY BUTTON TO CONNECT</span>
         </div>
 
-        <div class="controls-dual">
+        <div class="controls-triple">
           <div class="controls-col">
             <div class="controls-col-title">⌨ KEYBOARD</div>
             <div class="ctrl"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd><span>Move</span></div>
             <div class="ctrl"><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd><span>Jump ×2</span></div>
             <div class="ctrl ctrl-highlight"><kbd>⌘ Cmd</kbd> / <kbd>F</kbd><span>Shoot Blaster</span></div>
-            <div class="ctrl"><kbd>J</kbd> / <kbd>Z</kbd> / <kbd>Click</kbd><span>Talon Punch</span></div>
+            <div class="ctrl"><kbd>J</kbd> / <kbd>Z</kbd><span>Talon Punch</span></div>
             <div class="ctrl"><kbd>Shift</kbd> / <kbd>K</kbd><span>Boost Dash</span></div>
             <div class="ctrl"><kbd>P</kbd> / <kbd>M</kbd><span>Pause / Mute</span></div>
+          </div>
+
+          <div class="controls-col">
+            <div class="controls-col-title">🖱 3-BUTTON MOUSE</div>
+            <div class="ctrl"><kbd>Move Cursor</kbd><span>Run Left / Right</span></div>
+            <div class="ctrl"><kbd>Mid Click</kbd> / <kbd>Wheel ↑</kbd><span>Jump ×2</span></div>
+            <div class="ctrl ctrl-highlight"><kbd>Left Click</kbd><span>Shoot Blaster</span></div>
+            <div class="ctrl"><kbd>Right Click</kbd><span>Talon Punch</span></div>
+            <div class="ctrl"><kbd>Wheel ↓</kbd><span>Boost Dash</span></div>
+            <div class="ctrl"><kbd>🖱 HUD Btn</kbd><span>Toggle Steer</span></div>
           </div>
 
           <div class="controls-col">
@@ -104,7 +115,7 @@
         </div>
 
         <button id="btn-start" class="primary-btn">DEPLOY INTO RUINS</button>
-        <div class="hint-line">Press <kbd>Enter</kbd>, <kbd>Space</kbd>, or Xbox <kbd class="xb xb-a">A</kbd> to start</div>
+        <div class="hint-line">Click button or press <kbd>Enter</kbd>, <kbd>Space</kbd>, or Xbox <kbd class="xb xb-a">A</kbd> to start</div>
       </div>
     </div>
 

@@ -11,14 +11,14 @@ A stylized side-scrolling action-platformer set in a destroyed post-collapse cit
 
 ## Controls
 
-| Action | Keyboard | Xbox Controller |
-| --- | --- | --- |
-| Move | `A` / `D` or `←` / `→` | `Left Stick` / `D-Pad` |
-| Jump / Double Jump | `Space` / `W` / `↑` | `A` |
-| Shoot Blaster | `⌘ Command` / `F` / Right-Click | `RT` / `RB` / `Y` |
-| Talon Punch | `J` / `Z` / Left-Click | `X` |
-| Boost Dash | `Shift` / `K` | `B` / `LB` / `LT` |
-| Pause / Mute | `P` (or `Esc`) / `M` | `Menu` |
+| Action | Keyboard | 3-Button Mouse | Xbox Controller |
+| --- | --- | --- | --- |
+| Move | `A` / `D` or `←` / `→` | Move Cursor Left / Right | `Left Stick` / `D-Pad` |
+| Jump / Double Jump | `Space` / `W` / `↑` | `Middle Click` / `Wheel ↑` | `A` |
+| Shoot Blaster | `⌘ Command` / `F` | `Left Click` (hold for rapid fire) | `RT` / `RB` / `Y` |
+| Talon Punch | `J` / `Z` | `Right Click` | `X` |
+| Boost Dash | `Shift` / `K` | `Wheel ↓` | `B` / `LB` / `LT` |
+| Pause / Mute | `P` (or `Esc`) / `M` | HUD Buttons | `Menu` |
 
 ## Run Locally
 Serve the folder with any static HTTP server:
