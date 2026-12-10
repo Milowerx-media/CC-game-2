@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=35";
+} from "./level.js?v=36";
 
 export class FXManager {
   constructor() {

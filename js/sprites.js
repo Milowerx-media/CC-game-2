@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=35";
+import { createCinematicFields } from "./backgrounds.js?v=36";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -196,7 +196,7 @@ export class AssetStore {
       socrates, socratesBack, socratesFront, socratesSide, socrates3q,
       rat, cat, panther, spider, bg,
       s1, s2, s3, s4, hideout, trader, supply,
-      npcDog, npcTurtle, npcFox, npcCrow, npcRaccoon, npcSheep
+      npcDog, npcTurtle, npcFox, npcCrow, npcRaccoon, npcSheep, npcRobot
     ] = await Promise.all([
       loadImg("assets/hero_sheet.png"),
       loadImg("assets/hero_back_sheet.png?v=25"),
@@ -230,7 +230,8 @@ export class AssetStore {
       loadImg("assets/npc_fox.png?v=22"),
       loadImg("assets/npc_crow.png?v=22"),
       loadImg("assets/npc_raccoon.png?v=22"),
-      loadImg("assets/npc_sheep.png?v=22")
+      loadImg("assets/npc_sheep.png?v=22"),
+      loadImg("assets/npc_robot.png?v=36")
     ]);
 
     this.sheets.hero = hero;
@@ -264,7 +265,8 @@ export class AssetStore {
       fox: npcFox,
       crow: npcCrow,
       raccoon: npcRaccoon,
-      sheep: npcSheep
+      sheep: npcSheep,
+      robot: npcRobot
     };
     this.cinematicFields = createCinematicFields(hideout);
 

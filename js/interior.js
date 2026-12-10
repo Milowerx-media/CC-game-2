@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=35";
+import { sound } from "./audio.js?v=36";
 
 export const INTERIORS = {
   tavern: {
@@ -214,10 +214,10 @@ export const INTERIORS = {
       },
       {
         id: "bolt",
-        sprite: "raccoon",
+        sprite: "robot",
         facing: -1,
         name: "BOLT",
-        role: "Scrap Mechanic",
+        role: "Clockwork Automaton Mechanic",
         x: 842,
         y: 552,
         scale: 0.9,
@@ -232,15 +232,17 @@ export const INTERIORS = {
           if (!giftGiven) {
             return {
               lines: [
-                "Heya! I was just fixing this old soda machine when you walked in — look what popped out behind the gears!",
-                "Take this Triple-Blaster Overdrive battery. Hold Space and watch Caliban's crew scatter!"
+                heroId === "socrates"
+                  ? "BZZT-CLANK! Sergeant Socrates! Same Feather-Corps Mk-III olive plating and brass pistons as your bionic arm — we must've come off the same factory line!"
+                  : "BZZT-WHIRR! Greetings, organic freedom fighter! I was just tuning this old soda dispenser with my brass wrench when an overdrive coil popped out!",
+                "Take this Triple-Blaster Overdrive battery. Hold Space or Xbox RT and watch Caliban's crew scatter!"
               ],
               reward: { type: "rapid", label: "GRAB TRIPLE BLASTER BATTERY" }
             };
           }
           return {
             lines: [
-              "Those steel ladders on the overpasses are bolted tight — press W on any ladder to climb up and flank the baddies from above!"
+              "Calibration tip: those steel ladders on the overpasses are bolted tight — push Up on any ladder to climb up and flank the baddies from above!"
             ],
             reward: null
           };
