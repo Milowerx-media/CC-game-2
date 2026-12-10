@@ -1,10 +1,11 @@
-import { AssetStore } from "./sprites.js?v=38";
-import { sound } from "./audio.js?v=38";
-import { voices } from "./voices.js?v=38";
+import { AssetStore } from "./sprites.js?v=39";
+import { sound } from "./audio.js?v=39";
+import { voices } from "./voices.js?v=39";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   BOSS_TRIGGER_X,
+  CAMPAIGN_LEVELS,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
@@ -12,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=38";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=38";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=38";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=38";
+} from "./level.js?v=39";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=39";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=39";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=39";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -32,6 +33,7 @@ const ui = {
   superReadyTag: document.getElementById("super-ready-tag"),
   zoneName: document.getElementById("zone-name"),
   progressFill: document.getElementById("progress-fill"),
+  badgeValue: document.getElementById("badge-value"),
   scoreValue: document.getElementById("score-value"),
   comboBadge: document.getElementById("combo-badge"),
   comboValue: document.getElementById("combo-value"),
@@ -50,8 +52,20 @@ const ui = {
   pauseOverlay: document.getElementById("pause-overlay"),
   gameoverOverlay: document.getElementById("gameover-overlay"),
   victoryOverlay: document.getElementById("victory-overlay"),
+  storyOverlay: document.getElementById("story-overlay"),
+  scoresOverlay: document.getElementById("scores-overlay"),
 
   btnStart: document.getElementById("btn-start"),
+  btnHighscores: document.getElementById("btn-highscores"),
+  btnScoresClose: document.getElementById("btn-scores-close"),
+  scoresList: document.getElementById("scores-list"),
+  levelSelect: document.getElementById("level-select"),
+  storyPortrait: document.getElementById("story-portrait"),
+  storyEyebrow: document.getElementById("story-eyebrow"),
+  storySpeaker: document.getElementById("story-speaker"),
+  storyText: document.getElementById("story-text"),
+  btnStoryNext: document.getElementById("btn-story-next"),
+  btnStorySkip: document.getElementById("btn-story-skip"),
   selectCockatoo: document.getElementById("select-cockatoo"),
   selectPetra: document.getElementById("select-petra"),
   selectSocrates: document.getElementById("select-socrates"),
@@ -65,6 +79,7 @@ const ui = {
   btnCheckpoint: document.getElementById("btn-checkpoint"),
   btnSwitchGo: document.getElementById("btn-switch-go"),
   btnRestartGo: document.getElementById("btn-restart-go"),
+  btnNextLevel: document.getElementById("btn-next-level"),
   btnPlayAgain: document.getElementById("btn-play-again"),
   btnSwitchVic: document.getElementById("btn-switch-vic"),
   btnMouse: document.getElementById("btn-mouse"),
@@ -77,6 +92,7 @@ const ui = {
   goCombo: document.getElementById("go-combo"),
   vicScore: document.getElementById("vic-score"),
   vicKills: document.getElementById("vic-kills"),
+  vicBadges: document.getElementById("vic-badges"),
   vicCombo: document.getElementById("vic-combo"),
   vicTime: document.getElementById("vic-time"),
   vicRank: document.getElementById("victory-rank"),
@@ -117,10 +133,10 @@ function syncControlsStrip() {
   if (!ui.controlsStrip) return;
   if (gamepadState.connected) {
     ui.controlsStrip.innerHTML =
-      "<span><b>L/R-STICK</b> Move & Aim Up</span><span><b>A</b> Jump / Door</span><span><b>RT / RB</b> Shoot</span><span><b>X</b> Punch</span><span><b>B</b> Dash</span><span><b>Y</b> SUPER MOVE</span>";
+      "<span><b>L/R-STICK</b> Move & Aim Up</span><span><b>A</b> Jump / Door</span><span><b>RT / RB</b> Shoot</span><span><b>LB</b> Tag-Swap Hero</span><span><b>Y</b> SUPER MOVE</span><span><b>B</b> Dash</span>";
   } else {
     ui.controlsStrip.innerHTML =
-      "<span><b>L/R-CLICK</b> Move</span><span><b>MID CLICK</b> Jump ×2</span><span><b>Q / ↑</b> Aim Up</span><span><b>SPACE</b> Shoot</span><span><b>R / U</b> SUPER MOVE</span><span><b>E</b> Enter Door</span>";
+      "<span><b>L/R-CLICK</b> Move</span><span><b>MID CLICK</b> Jump ×2</span><span><b>TAB</b> Tag-Swap Hero</span><span><b>SPACE</b> Shoot</span><span><b>R / U</b> SUPER MOVE</span><span><b>E</b> Door</span>";
   }
 }
 
@@ -132,6 +148,7 @@ const gamepadState = {
   prevX: false,
   prevB: false,
   prevY: false,
+  prevSwap: false,
   prevStart: false,
   prevShoot: false,
   prevNavDir: 0
@@ -223,9 +240,10 @@ function pollGamepad() {
   input.gpAimY = rAxisY;
 
   const curA = btn(0); // Xbox A: Jump / Enter Door / Confirm
-  const curB = btn(1) || btn(4) || btn(6); // Xbox B / LB / LT: Dash
+  const curB = btn(1) || btn(6); // Xbox B / LT: Dash
   const curX = btn(2); // Xbox X: Talon Punch
   const curY = btn(3); // Xbox Y: HERO SUPER MOVE!
+  const curSwap = btn(4); // Xbox LB: LIVE TAG-TEAM HERO SWAP!
   const curShoot = btn(7) || btn(5); // Xbox RT / RB: Shoot Blaster
   const curStart = btn(9); // Xbox Menu / Start: Pause / Start
 
@@ -250,6 +268,16 @@ function pollGamepad() {
   } else if (state.mode === "victory") {
     if ((curA && !gamepadState.prevA) || (curStart && !gamepadState.prevStart)) {
       startGame(false);
+    }
+  } else if (state.mode === "story") {
+    if ((curA && !gamepadState.prevA) || (curStart && !gamepadState.prevStart)) {
+      advanceStoryBeat();
+    } else if (curB && !gamepadState.prevB) {
+      finishStoryCutscene();
+    }
+  } else if (state.mode === "scores") {
+    if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB)) {
+      setMode("title");
     }
   } else if (state.mode === "paused") {
     if ((curStart && !gamepadState.prevStart) || (curA && !gamepadState.prevA)) {
@@ -289,6 +317,10 @@ function pollGamepad() {
         sound.unlock();
         triggerSuperMove();
       }
+      if (curSwap && !gamepadState.prevSwap) {
+        sound.unlock();
+        cycleTagTeamHero();
+      }
       if (curShoot && !gamepadState.prevShoot) {
         sound.unlock();
         if (state.player.tryShoot(state.projectiles, fx)) rumbleGamepad(0.12, 0.22, 50);
@@ -300,13 +332,19 @@ function pollGamepad() {
   gamepadState.prevB = curB;
   gamepadState.prevX = curX;
   gamepadState.prevY = curY;
+  gamepadState.prevSwap = curSwap;
   gamepadState.prevStart = curStart;
   gamepadState.prevShoot = curShoot;
 }
 
 const state = {
-  mode: "title", // 'title' | 'playing' | 'interior' | 'paused' | 'gameover' | 'victory'
+  mode: "title", // 'title' | 'story' | 'scores' | 'playing' | 'interior' | 'paused' | 'gameover' | 'victory'
   selectedHero: "cockatoo",
+  levelIndex: 0,
+  badges: 0,
+  storyQueue: [],
+  storyIdx: 0,
+  storyOnDone: null,
   nearDoor: null,
   interior: null,
   time: 0,
@@ -337,6 +375,139 @@ const state = {
   shockwaves: []
 };
 
+function loadHighScores() {
+  try {
+    const raw = localStorage.getItem("ff_highscores_v1");
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHighScore() {
+  if (state.score <= 0) return;
+  const list = loadHighScores();
+  const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
+  const mins = Math.floor(state.runTime / 60);
+  const secs = String(Math.floor(state.runTime % 60)).padStart(2, "0");
+  list.push({
+    score: state.score,
+    hero: HERO_ROSTER[state.selectedHero]?.name || "Captain Cockatoo",
+    chapter: meta.code,
+    badges: state.badges,
+    time: `${mins}:${secs}`
+  });
+  list.sort((a, b) => b.score - a.score);
+  try {
+    localStorage.setItem("ff_highscores_v1", JSON.stringify(list.slice(0, 6)));
+  } catch {}
+}
+
+function renderHighScoresList() {
+  if (!ui.scoresList) return;
+  const list = loadHighScores();
+  if (!list.length) {
+    ui.scoresList.innerHTML = `<div class="score-empty">No missions recorded yet — deploy and smash Caliban's bots to claim #1!</div>`;
+    return;
+  }
+  ui.scoresList.innerHTML = list
+    .map(
+      (s, i) => `
+      <div class="score-entry ${i === 0 ? "top" : ""}">
+        <span class="score-rank">#${i + 1}</span>
+        <span><b>${s.hero}</b> • ${s.chapter}</span>
+        <span>🪶 ${s.badges || 0}/5</span>
+        <span>⏱ ${s.time || "0:00"}</span>
+        <span class="score-pts">${String(s.score).padStart(5, "0")}</span>
+      </div>`
+    )
+    .join("");
+}
+
+function selectLevel(idx) {
+  state.levelIndex = Math.max(0, Math.min(CAMPAIGN_LEVELS.length - 1, idx));
+  if (ui.levelSelect) {
+    ui.levelSelect.querySelectorAll(".lvl-pill").forEach((el) => {
+      el.classList.toggle("selected", Number(el.dataset.level) === state.levelIndex);
+    });
+  }
+  syncHeroIdentity();
+  sound.unlock();
+  sound.playUiSelect();
+}
+
+function cycleTagTeamHero() {
+  if (state.mode !== "playing") return;
+  const order = ["cockatoo", "petra", "socrates"];
+  const nextHero = order[(order.indexOf(state.selectedHero) + 1) % order.length];
+  if (state.player.tagSwapTo(nextHero, fx)) {
+    state.selectedHero = nextHero;
+    syncHeroIdentity();
+    syncHpHud();
+    voices.sayCombatQuip(nextHero, "start", true);
+    rumbleGamepad(0.25, 0.35, 110);
+  }
+}
+
+function drawStoryPortrait(speakerId) {
+  if (!ui.storyPortrait) return;
+  const g = ui.storyPortrait.getContext("2d");
+  const W = ui.storyPortrait.width;
+  const H = ui.storyPortrait.height;
+  g.clearRect(0, 0, W, H);
+  const sheet =
+    speakerId === "petra" ? "petra3q" :
+    speakerId === "socrates" ? "socrates3q" : "hero3q";
+  const sc = speakerId === "socrates" ? 0.68 : 0.56;
+  assets.drawSpriteFrame(g, sheet, "idle", W * 0.5, H - 6, { facing: 1, scale: sc });
+}
+
+function openStoryCutscene(beats, onDone) {
+  if (!beats || beats.length === 0) {
+    if (onDone) onDone();
+    return;
+  }
+  state.storyQueue = beats;
+  state.storyIdx = 0;
+  state.storyOnDone = onDone;
+  setMode("story");
+  renderStoryBeat();
+}
+
+function renderStoryBeat() {
+  const beat = state.storyQueue[state.storyIdx];
+  if (!beat) {
+    finishStoryCutscene();
+    return;
+  }
+  if (ui.storyEyebrow) ui.storyEyebrow.textContent = beat.eyebrow;
+  if (ui.storySpeaker) ui.storySpeaker.textContent = beat.speakerName;
+  if (ui.storyText) ui.storyText.textContent = beat.text;
+  const isLast = state.storyIdx >= state.storyQueue.length - 1;
+  if (ui.btnStoryNext) {
+    ui.btnStoryNext.textContent = isLast ? "LET'S ROLL! (A / SPACE)" : "NEXT (A / SPACE)";
+  }
+  drawStoryPortrait(beat.speaker);
+  sound.playTalkBlip(beat.speaker === "socrates" ? 0.78 : beat.speaker === "petra" ? 1.2 : 1.0);
+  voices.speakLine(`story_${state.levelIndex}_${state.storyIdx}`, beat.text, beat.speaker);
+}
+
+function advanceStoryBeat() {
+  if (state.storyIdx < state.storyQueue.length - 1) {
+    state.storyIdx++;
+    renderStoryBeat();
+  } else {
+    finishStoryCutscene();
+  }
+}
+
+function finishStoryCutscene() {
+  voices.stopSpeech();
+  const cb = state.storyOnDone;
+  state.storyOnDone = null;
+  if (cb) cb();
+}
+
 function syncVoiceUI() {
   const on = voices.ttsEnabled;
   if (ui.btnVoice) {
@@ -365,10 +536,11 @@ function buildFreshRun(fromCheckpoint = false) {
   const prevCheckpointY = fromCheckpoint ? state.checkpointY : GROUND_Y;
   const prevScore = fromCheckpoint ? Math.floor(state.score * 0.8) : 0;
 
-  state.level = createLevelData();
+  state.level = createLevelData(state.levelIndex);
+  const meta = state.level.meta || CAMPAIGN_LEVELS[0];
   state.enemies = state.level.enemySpawns.map((s) => new Enemy(s));
-  state.miniBoss = new RatiniMiniBoss();
-  state.boss = new IronVultureBoss();
+  state.miniBoss = new RatiniMiniBoss(state.level.miniBossArena, meta.miniBossHp || 42);
+  state.boss = new IronVultureBoss(state.level.bossArena, meta.bossHp || 28);
   state.projectiles = [];
   state.shockwaves = [];
   state.arenaLocked = false;
@@ -376,17 +548,17 @@ function buildFreshRun(fromCheckpoint = false) {
   state.rescueAlly = null;
   if (!fromCheckpoint) {
     state.rescueUsed = false;
+    state.badges = 0;
   }
   sound.setBossMode(false);
   sound.setInteriorMode(false);
 
   if (fromCheckpoint) {
-    // Mark earlier checkpoints activated & skip already-passed enemies/mini-boss
     for (const cp of state.level.checkpoints) {
       if (cp.x <= prevCheckpointX + 20) cp.activated = true;
     }
     state.enemies = state.enemies.filter((e) => e.x >= prevCheckpointX - 180);
-    if (prevCheckpointX > MINIBOSS_ARENA_RIGHT) {
+    if (prevCheckpointX > (state.level.miniBossArena?.right || MINIBOSS_ARENA_RIGHT)) {
       state.miniBoss.dead = true;
     }
   } else {
@@ -409,6 +581,10 @@ function buildFreshRun(fromCheckpoint = false) {
   ui.bossHud.classList.add("hidden");
   syncHpHud();
   syncScoreHud();
+  if (ui.badgeValue) ui.badgeValue.textContent = `${state.badges}/5`;
+  if (ui.zoneName && state.level.zones && state.level.zones[0]) {
+    ui.zoneName.textContent = state.level.zones[0].name;
+  }
 }
 
 function syncHeroIdentity() {
@@ -422,7 +598,8 @@ function syncHeroIdentity() {
   if (ui.selectPetra) ui.selectPetra.classList.toggle("selected", state.selectedHero === "petra");
   if (ui.selectSocrates) ui.selectSocrates.classList.toggle("selected", state.selectedHero === "socrates");
   if (ui.btnStart) {
-    ui.btnStart.textContent = `DEPLOY AS ${prof.name.toUpperCase()}`;
+    const lvl = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
+    ui.btnStart.textContent = `DEPLOY ${lvl.code} AS ${prof.name.toUpperCase()}`;
   }
 }
 
@@ -528,6 +705,8 @@ function setMode(newMode) {
   ui.pauseOverlay.classList.toggle("hidden", newMode !== "paused");
   ui.gameoverOverlay.classList.toggle("hidden", newMode !== "gameover");
   ui.victoryOverlay.classList.toggle("hidden", newMode !== "victory");
+  if (ui.storyOverlay) ui.storyOverlay.classList.toggle("hidden", newMode !== "story");
+  if (ui.scoresOverlay) ui.scoresOverlay.classList.toggle("hidden", newMode !== "scores");
 
   const showHud = newMode === "playing" || newMode === "paused" || newMode === "interior";
   ui.hud.classList.toggle("hidden", !showHud);
@@ -536,30 +715,55 @@ function setMode(newMode) {
     ui.dialogueBox.classList.add("hidden");
   }
 
-  if (newMode === "gameover") {
+  if (newMode === "scores") {
+    renderHighScoresList();
+  } else if (newMode === "gameover") {
+    saveHighScore();
     ui.goScore.textContent = state.score;
     ui.goKills.textContent = state.kills;
     ui.goCombo.textContent = `x${state.maxCombo}`;
   } else if (newMode === "victory") {
+    saveHighScore();
     ui.vicScore.textContent = state.score;
     ui.vicKills.textContent = state.kills;
+    if (ui.vicBadges) ui.vicBadges.textContent = `${state.badges}/5`;
     ui.vicCombo.textContent = `x${state.maxCombo}`;
     const mins = Math.floor(state.runTime / 60);
     const secs = String(Math.floor(state.runTime % 60)).padStart(2, "0");
     ui.vicTime.textContent = `${mins}:${secs}`;
     const rank =
-      state.score >= 8500 ? "S" : state.score >= 5500 ? "A" : state.score >= 3200 ? "B" : "C";
+      state.score >= 12000 ? "S" : state.score >= 7000 ? "A" : state.score >= 4000 ? "B" : "C";
     ui.vicRank.textContent = rank;
+    if (ui.btnNextLevel) {
+      const hasNext = state.levelIndex < CAMPAIGN_LEVELS.length - 1;
+      ui.btnNextLevel.classList.toggle("hidden", !hasNext);
+      if (hasNext) {
+        const nextMeta = CAMPAIGN_LEVELS[state.levelIndex + 1];
+        ui.btnNextLevel.textContent = `NEXT: ${nextMeta.code} ${nextMeta.shortTitle.toUpperCase()} →`;
+      }
+    }
   }
 }
 
-function startGame(fromCheckpoint = false) {
+function startGame(fromCheckpoint = false, skipBriefing = false) {
   sound.unlock();
   buildFreshRun(fromCheckpoint);
-  setMode("playing");
-  showBanner("MISSION START", fromCheckpoint ? "REDEPLOYED AT BEACON" : "GROUND ZERO — WARMUP & GRAB POWER-UPS!", 2.6);
-  if (!fromCheckpoint) {
-    voices.sayCombatQuip(state.selectedHero, "start", true);
+  const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
+  const launch = () => {
+    setMode("playing");
+    showBanner(
+      `${meta.code} // ${meta.title}`,
+      fromCheckpoint ? "REDEPLOYED AT BEACON" : `${meta.subtitle} — TAB / LB TO SWAP HEROES!`,
+      2.8
+    );
+    if (!fromCheckpoint) {
+      voices.sayCombatQuip(state.selectedHero, "start", true);
+    }
+  };
+  if (!fromCheckpoint && !skipBriefing && meta.introStory && meta.introStory.length > 0) {
+    openStoryCutscene(meta.introStory, launch);
+  } else {
+    launch();
   }
 }
 
@@ -568,6 +772,7 @@ function enterBuilding(door) {
   const session = createInteriorSession(door.id);
   if (!session) return;
   state.interior = session;
+  state.returnDoorX = door.x;
   input.left = false;
   input.right = false;
   input.up = false;
@@ -583,7 +788,7 @@ function enterBuilding(door) {
 
 function exitBuilding() {
   if (!state.interior) return;
-  const streetX = state.interior.def.streetX;
+  const streetX = state.returnDoorX ?? state.interior.def.streetX;
   closeDialogue();
   state.interior = null;
   state.player.x = streetX + 55;
@@ -729,7 +934,7 @@ window.addEventListener("blur", () => {
 window.addEventListener("keydown", (e) => {
   const isCommandKey = e.code === "MetaLeft" || e.code === "MetaRight" || e.key === "Meta";
   if (
-    ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code) ||
+    ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Tab"].includes(e.code) ||
     isCommandKey
   ) {
     e.preventDefault();
@@ -785,6 +990,22 @@ window.addEventListener("keydown", (e) => {
     if (e.code === "KeyS" || e.code === "ArrowDown") input.down = true;
     if (!e.repeat && (e.code === "KeyE" || e.code === "Space" || e.code === "Enter")) {
       interactInterior();
+    }
+    return;
+  }
+
+  if (state.mode === "story") {
+    if (!e.repeat && (e.code === "Space" || e.code === "Enter" || e.code === "KeyE")) {
+      advanceStoryBeat();
+    } else if (e.code === "Escape") {
+      finishStoryCutscene();
+    }
+    return;
+  }
+
+  if (state.mode === "scores") {
+    if (e.code === "Escape" || e.code === "Enter" || e.code === "Space") {
+      setMode("title");
     }
     return;
   }
@@ -856,6 +1077,10 @@ window.addEventListener("keydown", (e) => {
     if (e.code === "KeyR" || e.code === "KeyU") {
       sound.unlock();
       triggerSuperMove();
+    }
+    if (e.code === "Tab") {
+      sound.unlock();
+      cycleTagTeamHero();
     }
   }
 });
@@ -993,6 +1218,23 @@ window.addEventListener(
 );
 
 ui.btnStart.addEventListener("click", () => startGame(false));
+if (ui.btnHighscores) ui.btnHighscores.addEventListener("click", () => setMode("scores"));
+if (ui.btnScoresClose) ui.btnScoresClose.addEventListener("click", () => setMode("title"));
+if (ui.btnStoryNext) ui.btnStoryNext.addEventListener("click", () => advanceStoryBeat());
+if (ui.btnStorySkip) ui.btnStorySkip.addEventListener("click", () => finishStoryCutscene());
+if (ui.levelSelect) {
+  ui.levelSelect.querySelectorAll(".lvl-pill").forEach((btn) => {
+    btn.addEventListener("click", () => selectLevel(Number(btn.dataset.level)));
+  });
+}
+if (ui.btnNextLevel) {
+  ui.btnNextLevel.addEventListener("click", () => {
+    if (state.levelIndex < CAMPAIGN_LEVELS.length - 1) {
+      selectLevel(state.levelIndex + 1);
+      startGame(false);
+    }
+  });
+}
 if (ui.selectCockatoo) ui.selectCockatoo.addEventListener("click", () => selectHero("cockatoo"));
 if (ui.selectPetra) ui.selectPetra.addEventListener("click", () => selectHero("petra"));
 if (ui.selectSocrates) ui.selectSocrates.addEventListener("click", () => selectHero("socrates"));
@@ -1074,13 +1316,20 @@ function updatePlaying(dt) {
     aimY: input.gpAimY
   };
 
+  const lvl = state.level;
+  const lvlMeta = lvl.meta || CAMPAIGN_LEVELS[0];
+  const lvlZones = lvl.zones || ZONES;
+  const lvlWorldW = lvl.worldWidth || WORLD_WIDTH;
+  const mbArena = lvl.miniBossArena || { triggerX: MINIBOSS_TRIGGER_X, left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT };
+  const bArena = lvl.bossArena || { triggerX: BOSS_TRIGGER_X, left: ARENA_LEFT, right: ARENA_RIGHT };
+
   const activeArenaBounds = state.arenaLocked
-    ? { left: ARENA_LEFT, right: ARENA_RIGHT }
+    ? { left: bArena.left, right: bArena.right }
     : state.miniBossLocked
-      ? { left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT }
+      ? { left: mbArena.left, right: mbArena.right }
       : null;
 
-  p.update(dt, moveInput, state.level.platforms, activeArenaBounds, fx, state.level.ladders);
+  p.update(dt, moveInput, lvl.platforms, activeArenaBounds, fx, lvl.ladders, lvlWorldW);
 
   // Continuous rapid-fire while holding Space / Command / F / Xbox RT / RB (uses latest aimAngle!)
   if (input.shoot || input.gpShoot) {
@@ -1111,14 +1360,14 @@ function updatePlaying(dt) {
     }
   }
 
-  // Zone transitions
-  for (let zi = ZONES.length - 1; zi >= 0; zi--) {
-    if (p.x >= ZONES[zi].startX) {
+  // Zone transitions (dynamic per chapter!)
+  for (let zi = lvlZones.length - 1; zi >= 0; zi--) {
+    if (p.x >= lvlZones[zi].startX) {
       if (zi > state.currentZoneIdx) {
         state.currentZoneIdx = zi;
-        showBanner(`ENTERING ZONE ${zi + 1}`, ZONES[zi].title, 2.4);
+        showBanner(`${lvlMeta.code} // ZONE ${zi + 1}`, lvlZones[zi].title, 2.4);
       }
-      ui.zoneName.textContent = ZONES[zi].name;
+      ui.zoneName.textContent = lvlZones[zi].name;
       break;
     }
   }
@@ -1151,29 +1400,91 @@ function updatePlaying(dt) {
     }
   }
 
-  // Trigger Mid-Level Mini-Boss Arena (Zone 3: Giant 2× Ratini Scrap-Mech!)
-  if (!state.miniBossLocked && state.miniBoss && !state.miniBoss.dead && p.x >= MINIBOSS_TRIGGER_X) {
+  // Trigger Mid-Level Mini-Boss Arena (dynamic per chapter!)
+  if (!state.miniBossLocked && state.miniBoss && !state.miniBoss.dead && p.x >= mbArena.triggerX) {
     state.miniBossLocked = true;
     state.miniBoss.startIntro(fx);
     sound.setBossMode(true);
-    if (ui.bossTitle) ui.bossTitle.textContent = "⚠ RATINI — GIANT ARMORED SCRAP-MECH";
+    if (ui.bossTitle) ui.bossTitle.textContent = lvlMeta.miniBossName;
     ui.bossHud.classList.remove("hidden");
-    showBanner("MID-LEVEL TITAN", "GIANT RATINI SCRAP-MECH — WATCH FOR TNT!", 2.9);
+    showBanner(lvlMeta.miniBossBannerSub, lvlMeta.miniBossBannerMain, 2.9);
     voices.sayCombatQuip(state.selectedHero, "miniboss", true);
     rumbleGamepad(0.55, 0.6, 320);
   }
 
-  // Trigger Final Boss Arena — Mecha-Caliban rumbles underground, bursts through the street, stomps, and attacks!
-  if (!state.arenaLocked && !state.boss.dead && p.x >= BOSS_TRIGGER_X) {
+  // Trigger Final Boss Arena (dynamic per chapter!)
+  if (!state.arenaLocked && !state.boss.dead && p.x >= bArena.triggerX) {
     state.arenaLocked = true;
     state.boss.startIntro(fx);
     sound.setBossMode(true);
-    if (ui.bossTitle) ui.bossTitle.textContent = "⚠ MECHA-CALIBAN MK-IV — CYBERNETIC WARLORD";
+    if (ui.bossTitle) ui.bossTitle.textContent = lvlMeta.bossName;
     ui.bossHud.classList.remove("hidden");
-    showBanner("SEISMIC ALERT // UNDERGROUND BREACH", "MECHA-CALIBAN MK-IV", 3.1);
+    showBanner(lvlMeta.bossBannerSub, lvlMeta.bossBannerMain, 3.1);
     voices.sayCombatQuip(state.selectedHero, "boss", true);
     rumbleGamepad(0.65, 0.75, 450);
   }
+
+  const handleBossDefeated = () => {
+    state.kills++;
+    state.arenaLocked = false;
+    sound.setBossMode(false);
+    ui.bossHud.classList.add("hidden");
+    sound.playVictory();
+    voices.sayCombatQuip(state.selectedHero, "victory", true);
+    rumbleGamepad(0.85, 0.85, 420);
+    window.setTimeout(() => {
+      if (state.mode !== "playing") return;
+      if (lvlMeta.outroStory && lvlMeta.outroStory.length > 0) {
+        openStoryCutscene(lvlMeta.outroStory, () => setMode("victory"));
+      } else {
+        setMode("victory");
+      }
+    }, 1350);
+  };
+
+  // Chain-Reaction Explosive Fuel Barrel Detonator!
+  const detonateBarrel = (b) => {
+    if (!b || b.exploded) return;
+    b.exploded = true;
+    const bx = b.x + b.w * 0.5;
+    const by = b.y + b.h * 0.5;
+    const rad = 165;
+    sound.playExplosion(true);
+    fx.addShockwave(bx, by, rad, "#ff5436");
+    fx.burstDebris(bx, by, 28, ["#e0312b", "#ffae36", "#ffd166", "#2b2f38"]);
+    fx.shake(15, 0.34);
+    addScore(150, bx, by - 24, "BOOM!!");
+    p.addSuper(12);
+    rumbleGamepad(0.6, 0.55, 180);
+
+    // Damage all nearby enemies, smash crates, & chain-detonate neighboring barrels!
+    for (const c of lvl.crates) {
+      if (c.broken) continue;
+      if (Math.hypot(c.x + c.w * 0.5 - bx, c.y + c.h * 0.5 - by) <= rad) {
+        c.broken = true;
+        lvl.pickups.push({ x: c.x + c.w * 0.5, y: c.y + 12, kind: c.loot });
+      }
+    }
+    for (const en of state.enemies) {
+      if (en.dead) continue;
+      if (Math.hypot(en.cx - bx, en.cy - by) <= rad) {
+        const killed = en.damage(6, Math.sign(en.cx - bx) || 1, fx);
+        if (killed) {
+          state.kills++;
+          bumpCombo();
+          addScore(en.scoreValue, en.cx, en.y - 14, "BARREL KO!");
+        }
+      }
+    }
+    if (lvl.explosiveBarrels) {
+      for (const other of lvl.explosiveBarrels) {
+        if (other.exploded) continue;
+        if (Math.hypot(other.x + other.w * 0.5 - bx, other.y + other.h * 0.5 - by) <= rad + 25) {
+          detonateBarrel(other);
+        }
+      }
+    }
+  };
 
   const handleMiniBossDefeated = () => {
     state.kills++;
@@ -1244,16 +1555,7 @@ function updatePlaying(dt) {
         const killed = state.boss.damage(5, fx);
         bumpCombo();
         addScore(killed ? 2500 : 250, state.boss.cx, state.boss.y - 16, killed ? "DESTROYED!" : "BLITZ!");
-        if (killed) {
-          state.kills++;
-          state.arenaLocked = false;
-          sound.setBossMode(false);
-          ui.bossHud.classList.add("hidden");
-          sound.playVictory();
-          window.setTimeout(() => {
-            if (state.mode === "playing") setMode("victory");
-          }, 1350);
-        }
+        if (killed) handleBossDefeated();
       }
     }
   }
@@ -1261,6 +1563,14 @@ function updatePlaying(dt) {
   // Melee Punch Hitbox Interactions!
   const punchBox = p.punchHitbox;
   if (punchBox) {
+    // 0. Punch explosive fuel barrels -> CHAIN BOOM!
+    if (lvl.explosiveBarrels) {
+      for (const b of lvl.explosiveBarrels) {
+        if (!b.exploded && aabbOverlap(punchBox, b)) {
+          detonateBarrel(b);
+        }
+      }
+    }
     // 1. Smash supply crates
     for (const c of state.level.crates) {
       if (c.broken) continue;
@@ -1343,21 +1653,12 @@ function updatePlaying(dt) {
         p.addSuper(9);
         bumpCombo();
         addScore(killed ? 2500 : 120, state.boss.cx, state.boss.y - 16, killed ? "DESTROYED!" : "SMASH!");
-        if (killed) {
-          state.kills++;
-          state.arenaLocked = false;
-          sound.setBossMode(false);
-          ui.bossHud.classList.add("hidden");
-          sound.playVictory();
-          window.setTimeout(() => {
-            if (state.mode === "playing") setMode("victory");
-          }, 1350);
-        }
+        if (killed) handleBossDefeated();
       }
     }
   }
 
-  // Collect Pickups (Health Packs, Power-Ups & Energy Cells)
+  // Collect Pickups (Health Packs, Power-Ups, Freedom Badges & Energy Cells)
   for (const pk of state.level.pickups) {
     if (pk.collected) continue;
     const pkBox = { x: pk.x - 20, y: pk.y - 20, w: 40, h: 40 };
@@ -1392,6 +1693,15 @@ function updatePlaying(dt) {
         fx.addPopup(pk.x, pk.y - 20, "🔥 2× SUPER POWER!", "#ffd166", 20);
         voices.sayCombatQuip(state.selectedHero, "powerup");
         rumbleGamepad(0.35, 0.5, 140);
+      } else if (pk.kind === "badge") {
+        state.badges++;
+        if (ui.badgeValue) ui.badgeValue.textContent = `${state.badges}/5`;
+        p.addSuper(25);
+        sound.playPowerup();
+        fx.addShockwave(pk.x, pk.y, 92, "#ffd166");
+        fx.burstSparks(pk.x, pk.y, 24, "#fff2a6");
+        addScore(500, pk.x, pk.y - 22, `🪶 FREEDOM BADGE ${state.badges}/5!`);
+        rumbleGamepad(0.35, 0.5, 160);
       } else {
         sound.playPickup(false);
         p.addSuper(14);
@@ -1596,17 +1906,7 @@ function updatePlaying(dt) {
       const killed = state.boss.damage(pr.damage || 5, fx);
       bumpCombo();
       addScore(killed ? 2500 : 220, state.boss.cx, state.boss.y - 14, killed ? "DESTROYED!" : "MORTAR!");
-      if (killed) {
-        state.kills++;
-        state.arenaLocked = false;
-        sound.setBossMode(false);
-        ui.bossHud.classList.add("hidden");
-        sound.playVictory();
-        rumbleGamepad(0.85, 0.85, 420);
-        window.setTimeout(() => {
-          if (state.mode === "playing") setMode("victory");
-        }, 1350);
-      }
+      if (killed) handleBossDefeated();
     }
   };
 
@@ -1700,7 +2000,22 @@ function updatePlaying(dt) {
       let hit = false;
       const dmg = pr.damage ?? 2;
 
-      for (const c of state.level.crates) {
+      // 0. Shoot explosive fuel barrels -> CHAIN-REACTION EXPLOSION!
+      if (lvl.explosiveBarrels) {
+        for (const b of lvl.explosiveBarrels) {
+          if (b.exploded) continue;
+          if (aabbOverlap(b, prBox)) {
+            detonateBarrel(b);
+            if (!pr.piercing) {
+              hit = true;
+              break;
+            }
+          }
+        }
+      }
+
+      if (!hit) {
+        for (const c of state.level.crates) {
         if (c.broken) continue;
         if (aabbOverlap(c, prBox)) {
           if (pr.isMortar) {
@@ -1723,6 +2038,7 @@ function updatePlaying(dt) {
             break;
           }
         }
+      }
       }
 
       if (!hit) {
@@ -1783,17 +2099,7 @@ function updatePlaying(dt) {
             state.boss.y - 14,
             killed ? "DESTROYED!" : pr.isBullet ? "HIT!" : "CRITICAL!"
           );
-          if (killed) {
-            state.kills++;
-            state.arenaLocked = false;
-            sound.setBossMode(false);
-            ui.bossHud.classList.add("hidden");
-            sound.playVictory();
-            rumbleGamepad(0.85, 0.85, 420);
-            window.setTimeout(() => {
-              if (state.mode === "playing") setMode("victory");
-            }, 1350);
-          }
+          if (killed) handleBossDefeated();
           if (!pr.piercing) hit = true;
         }
       }
@@ -1808,19 +2114,19 @@ function updatePlaying(dt) {
     return;
   }
 
-  // Smooth Camera with Look-Ahead or Arena Lock
+  // Smooth Camera with Look-Ahead or Dynamic Arena Lock
   let targetCamX;
   if (state.arenaLocked) {
-    targetCamX = ARENA_LEFT;
+    targetCamX = bArena.left;
   } else if (state.miniBossLocked) {
-    targetCamX = MINIBOSS_ARENA_LEFT;
+    targetCamX = mbArena.left;
   } else {
     targetCamX = p.x - 420 + p.facing * 95;
   }
-  targetCamX = Math.max(0, Math.min(WORLD_WIDTH - 1280, targetCamX));
+  targetCamX = Math.max(0, Math.min(lvlWorldW - 1280, targetCamX));
   state.cameraX += (targetCamX - state.cameraX) * Math.min(1, dt * 7.5);
 
-  // HUD meters (Boost, Super Charge, Progress!)
+  // HUD meters (Boost, Super Charge, Dynamic Chapter Progress!)
   const dashPct = Math.max(0, Math.min(1, 1 - p.dashCooldown / p.dashMaxCooldown));
   ui.dashFill.style.width = `${dashPct * 100}%`;
   if (ui.superFill) {
@@ -1830,7 +2136,7 @@ function updatePlaying(dt) {
     if (ui.superRow) ui.superRow.classList.toggle("ready", isReady);
     if (ui.superReadyTag) ui.superReadyTag.classList.toggle("hidden", !isReady);
   }
-  const progPct = Math.max(0, Math.min(100, (p.x / (BOSS_TRIGGER_X + 450)) * 100));
+  const progPct = Math.max(0, Math.min(100, (p.x / (bArena.triggerX + 450)) * 100));
   ui.progressFill.style.width = `${progPct}%`;
   syncPowerupHud();
 

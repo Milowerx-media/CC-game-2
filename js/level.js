@@ -1,6 +1,6 @@
-// Hand-crafted post-nuclear destroyed city campaign across 6 continuous zones (16,800px!)
-// Zone 1: Ground Zero Boulevard -> Zone 2: Fallout Overpass -> Zone 3: Iron Railyard (Ratini Scrap-Mech Mini-Boss!)
-// -> Zone 4: Scrapyard Freight Line -> Zone 5: Reactor Core Approach -> Zone 6: Crater Citadel (Mecha-Caliban MK-IV!)
+// 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
+// Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
+// Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
 
 export const WORLD_WIDTH = 16800;
 export const GROUND_Y = 590;
@@ -22,23 +22,246 @@ export const ZONES = [
   { startX: 15000, name: "ZONE 6 // CRATER CITADEL", title: "CRATER CITADEL" }
 ];
 
-export function createLevelData() {
-  // Platforms: type = 'street' | 'overpass' | 'girder' | 'car' | 'bunker'
+export const CAMPAIGN_LEVELS = [
+  {
+    id: 0,
+    num: 1,
+    code: "CH. 1",
+    title: "ASHES OF SECTOR 07",
+    shortTitle: "Sector 07",
+    subtitle: "POST-NUCLEAR DOWNTOWN",
+    theme: "city",
+    accent: "#ff9f2e",
+    miniBossName: "⚠ RATINI — GIANT ARMORED SCRAP-MECH",
+    miniBossBannerSub: "MID-LEVEL TITAN",
+    miniBossBannerMain: "GIANT RATINI SCRAP-MECH — WATCH FOR TNT!",
+    miniBossHp: 42,
+    bossName: "⚠ MECHA-CALIBAN MK-IV — CYBERNETIC WARLORD",
+    bossBannerSub: "SEISMIC ALERT // UNDERGROUND BREACH",
+    bossBannerMain: "MECHA-CALIBAN MK-IV",
+    bossHp: 28,
+    introStory: [
+      {
+        speaker: "cockatoo",
+        speakerName: "CAPTAIN COCKATOO",
+        eyebrow: "CHAPTER 1 // ASHES OF SECTOR 07",
+        text: "Years ago, Sergeant Socrates led the Feather-Corps to keep Avian City safe. Then Caliban's Syndicate stole a solar-fission bomb and turned Sector 07 into smoking rubble."
+      },
+      {
+        speaker: "petra",
+        speakerName: "AGENT PETRA",
+        eyebrow: "INTEL BRIEFING",
+        text: "Ratini's thugs, Clockwork Spiders, and Shadow Cats are locking down the boulevard. Push east, raid supply safehouses, smash Ratini's Railyard blockade, and take down Caliban in Crater Citadel!"
+      },
+      {
+        speaker: "socrates",
+        speakerName: "SERGEANT SOCRATES",
+        eyebrow: "TACTICAL ORDERS",
+        text: "Remember your squad training! Press LB (Xbox) or TAB anytime to TAG-TEAM SWAP between us live, shoot red Explosive Barrels, and hunt down all 5 Golden Freedom Badges!"
+      }
+    ],
+    outroStory: [
+      {
+        speaker: "petra",
+        speakerName: "AGENT PETRA",
+        eyebrow: "TRANSMISSION INTERCEPTED",
+        text: "Hold on—Mecha-Caliban MK-IV was a remote-piloted decoy! Its cracked black box is pinging coordinates straight down into the Flooded Subways under Sector 07!"
+      },
+      {
+        speaker: "cockatoo",
+        speakerName: "CAPTAIN COCKATOO",
+        eyebrow: "NEXT MISSION UNLOCKED",
+        text: "Ratini's regrouping underground with a subway drill-rig? Grab your boots, team—we're taking this fight below street level!"
+      }
+    ]
+  },
+  {
+    id: 1,
+    num: 2,
+    code: "CH. 2",
+    title: "THE FLOODED SUBWAYS",
+    shortTitle: "Subways",
+    subtitle: "NEON METRO & TOXIC TUNNELS",
+    theme: "subway",
+    accent: "#45e6a8",
+    miniBossName: "⚠ RATINI'S TUNNEL CRUSHER MK-II",
+    miniBossBannerSub: "METRO AMBUSH",
+    miniBossBannerMain: "TUNNEL CRUSHER — DODGE THE TNT!",
+    miniBossHp: 40,
+    bossName: "⚠ RATINI'S SUBWAY DRILL-TITAN",
+    bossBannerSub: "TRACKS COLLAPSING // UNDERGROUND BREACH",
+    bossBannerMain: "SUBWAY DRILL-TITAN!",
+    bossHp: 34,
+    introStory: [
+      {
+        speaker: "petra",
+        speakerName: "AGENT PETRA",
+        eyebrow: "CHAPTER 2 // THE FLOODED SUBWAYS",
+        text: "Welcome to the Under-City Metro! Toxic fallout flooded the lower tracks, and Ratini's crew rigged busted subway cars into elevated ambush bridges."
+      },
+      {
+        speaker: "socrates",
+        speakerName: "SERGEANT SOCRATES",
+        eyebrow: "TUNNEL RECON",
+        text: "Watch your step over that glowing green sludge—and check the Underground Speakeasy halfway down the line for fresh supplies before we wreck Ratini's Subway Drill-Titan!"
+      }
+    ],
+    outroStory: [
+      {
+        speaker: "cockatoo",
+        speakerName: "CAPTAIN COCKATOO",
+        eyebrow: "SUBWAY SECURED",
+        text: "One pulverized Drill-Titan, coming right up! Look at these shipping manifests—Caliban's moving weapons out of Shadow-Cat Docks tonight!"
+      }
+    ]
+  },
+  {
+    id: 2,
+    num: 3,
+    code: "CH. 3",
+    title: "SHADOW-CAT DOCKS",
+    shortTitle: "Scrap Harbor",
+    subtitle: "MIDNIGHT STORM SHIPYARD",
+    theme: "docks",
+    accent: "#5ceeff",
+    miniBossName: "⚠ HARBOR CRANE WRECKER MECH",
+    miniBossBannerSub: "SHIPYARD AMBUSH",
+    miniBossBannerMain: "CRANE WRECKER — INCOMING TNT!",
+    miniBossHp: 44,
+    bossName: "⚠ SYNDICATE IRONCLAD GUNBOAT MECH",
+    bossBannerSub: "DRYDOCK BREACH // SEA-FLOOR LAUNCH",
+    bossBannerMain: "IRONCLAD GUNBOAT MECH!",
+    bossHp: 38,
+    introStory: [
+      {
+        speaker: "petra",
+        speakerName: "AGENT PETRA",
+        eyebrow: "CHAPTER 3 // SHADOW-CAT DOCKS",
+        text: "Midnight rain at Scrap Harbor. Caliban's elite Shadow-Cat Assassins are loading crates of clockwork parts onto freighters under cover of the storm."
+      },
+      {
+        speaker: "cockatoo",
+        speakerName: "CAPTAIN COCKATOO",
+        eyebrow: "PIER ASSAULT",
+        text: "Stop by the Dockside Tavern if we need intel—then let's sink that Ironclad Gunboat Mech and trace those clockwork shipments straight to the factory!"
+      }
+    ],
+    outroStory: [
+      {
+        speaker: "socrates",
+        speakerName: "SERGEANT SOCRATES",
+        eyebrow: "BLUEPRINTS RECOVERED",
+        text: "Blast it all... I recognize these clockwork schematics! Caliban stole my old Feather-Corps foundry blueprints to mass-produce his robot army!"
+      }
+    ]
+  },
+  {
+    id: 3,
+    num: 4,
+    code: "CH. 4",
+    title: "THE CLOCKWORK FACTORY",
+    shortTitle: "Foundry",
+    subtitle: "SOCRATES'S STOLEN FOUNDRY",
+    theme: "factory",
+    accent: "#ffb84d",
+    miniBossName: "⚠ THE IRON MANTIS — FOUNDRY WALKER",
+    miniBossBannerSub: "ASSEMBLY LINE ALERT",
+    miniBossBannerMain: "THE IRON MANTIS — WATCH THE TNT!",
+    miniBossHp: 46,
+    bossName: "⚠ CLOCKWORK TITAN GOLEM",
+    bossBannerSub: "MOLTEN FLOOR BREACH // TITAN AWAKENED",
+    bossBannerMain: "CLOCKWORK TITAN GOLEM!",
+    bossHp: 42,
+    introStory: [
+      {
+        speaker: "socrates",
+        speakerName: "SERGEANT SOCRATES",
+        eyebrow: "CHAPTER 4 // THE CLOCKWORK FACTORY",
+        text: "This used to be our Feather-Corps armor works! Now Caliban's churning out Spider-Bots and Security Drones over open molten brass vats!"
+      },
+      {
+        speaker: "cockatoo",
+        speakerName: "CAPTAIN COCKATOO",
+        eyebrow: "SHUT IT DOWN",
+        text: "Time to pull the plug on Caliban's assembly line, scrap the Clockwork Titan Golem, and hijack the Sky-Elevator up to his flying fortress!"
+      }
+    ],
+    outroStory: [
+      {
+        speaker: "petra",
+        speakerName: "AGENT PETRA",
+        eyebrow: "SKY-ELEVATOR LAUNCH",
+        text: "The factory's in pieces and the Sky-Elevator is locking onto Caliban's Dreadnought high above the storm clouds! One last mission, Feathered Freedom Fighters!"
+      }
+    ]
+  },
+  {
+    id: 4,
+    num: 5,
+    code: "CH. 5",
+    title: "CALIBAN'S SKY-FORTRESS",
+    shortTitle: "Sky-Fortress",
+    subtitle: "IRONCLAD AIRSHIP DREADNOUGHT",
+    theme: "skyfortress",
+    accent: "#ff5c7a",
+    miniBossName: "⚠ MECHA-CALIBAN MK-V ROYAL GUARD",
+    miniBossBannerSub: "FLIGHT DECK SHOWDOWN",
+    miniBossBannerMain: "ROYAL GUARD MECH — DODGE THE TNT!",
+    miniBossHp: 48,
+    bossName: "⚠ EMPEROR CALIBAN — FINAL EXO-TITAN",
+    bossBannerSub: "FINAL BATTLE // COMMAND BRIDGE BREACH",
+    bossBannerMain: "EMPEROR CALIBAN — FINAL EXO-TITAN!",
+    bossHp: 48,
+    introStory: [
+      {
+        speaker: "cockatoo",
+        speakerName: "CAPTAIN COCKATOO",
+        eyebrow: "FINAL CHAPTER // SKY-FORTRESS DREADNOUGHT",
+        text: "Ten thousand feet above Avian City! Every drone, Shadow Cat, and turret in the Syndicate is waiting on this ironclad flight deck."
+      },
+      {
+        speaker: "socrates",
+        speakerName: "SERGEANT SOCRATES",
+        eyebrow: "ALL HANDS ON DECK",
+        text: "Swap heroes with LB / TAB, unleash your Super Moves, and tear Emperor Caliban's Final Exo-Titan down to bolts! For Avian City!"
+      }
+    ],
+    outroStory: [
+      {
+        speaker: "cockatoo",
+        speakerName: "CAPTAIN COCKATOO",
+        eyebrow: "CAMPAIGN VICTORY // AVIAN CITY FREE!",
+        text: "BOOM! Emperor Caliban's Sky-Fortress is going down in flames—and the skies over Sector 07 are finally clear!"
+      },
+      {
+        speaker: "petra",
+        speakerName: "AGENT PETRA",
+        eyebrow: "HEROES OF SECTOR 07",
+        text: "Survivors are already pouring out of the Rusty Beak, Metro Supply, and Bunker 07 cheering our names. We did it, team!"
+      },
+      {
+        speaker: "socrates",
+        speakerName: "SERGEANT SOCRATES",
+        eyebrow: "MISSION ACCOMPLISHED",
+        text: "Hmph... not half bad, kids. Now somebody pour me a Rad-Tonic—this old bird earned a vacation!"
+      }
+    ]
+  }
+];
+
+function buildLevel1Data() {
   const platforms = [
     // === ZONE 1: GROUND ZERO BOULEVARD (0..2860) ===
     { x: -80, y: GROUND_Y, w: 1020, h: 160, type: "street", oneWay: false },
     { x: 310, y: GROUND_Y - 138, w: 310, h: 138, type: "car", color: "#5e6a75", variant: "hoodUpBlocks", oneWay: true },
     { x: 640, y: 455, w: 230, h: 30, type: "overpass", oneWay: true },
 
-    // Gap 940..1075 (135px — easy warmup jump)
     { x: 1075, y: GROUND_Y, w: 720, h: 160, type: "street", oneWay: false },
     { x: 1210, y: 455, w: 265, h: 32, type: "overpass", oneWay: true },
     { x: 1490, y: GROUND_Y - 144, w: 300, h: 144, type: "car", color: "#78493c", variant: "trunkUpNoRearWheel", oneWay: true },
 
-    // Gap 1795..2010 with girder bridge
     { x: 1845, y: 498, w: 120, h: 24, type: "girder", oneWay: true },
 
-    // Shattered Downtown Block
     { x: 2010, y: GROUND_Y, w: 850, h: 160, type: "street", oneWay: false },
     { x: 2235, y: 515, w: 145, h: 75, type: "bunker", oneWay: true },
     { x: 2380, y: 415, w: 210, h: 30, type: "overpass", oneWay: true },
@@ -49,13 +272,11 @@ export function createLevelData() {
     { x: 3260, y: 315, w: 195, h: 24, type: "girder", oneWay: true },
     { x: 3470, y: 495, w: 245, h: 32, type: "overpass", oneWay: true },
 
-    // Ruined Subway Plaza (Bunker 07 Safehouse)
     { x: 3790, y: GROUND_Y, w: 940, h: 160, type: "street", oneWay: false },
     { x: 4035, y: GROUND_Y - 140, w: 305, h: 140, type: "car", color: "#4d6157", variant: "bothUpBlocks", oneWay: true },
     { x: 4145, y: 350, w: 255, h: 32, type: "overpass", oneWay: true },
     { x: 4475, y: 515, w: 140, h: 75, type: "bunker", oneWay: true },
 
-    // Collapsed Blast Bridge
     { x: 4800, y: 515, w: 190, h: 30, type: "overpass", oneWay: true },
     { x: 5035, y: 425, w: 210, h: 26, type: "girder", oneWay: true },
     { x: 5285, y: 495, w: 175, h: 30, type: "overpass", oneWay: true },
@@ -66,12 +287,10 @@ export function createLevelData() {
     { x: 6160, y: 445, w: 260, h: 30, type: "overpass", oneWay: true },
     { x: 6390, y: 325, w: 210, h: 24, type: "girder", oneWay: true },
 
-    // Railyard Chasm & Steel Gantry Bridges
     { x: 6695, y: 505, w: 205, h: 28, type: "girder", oneWay: true },
     { x: 6970, y: 415, w: 220, h: 28, type: "girder", oneWay: true },
     { x: 7265, y: 500, w: 195, h: 30, type: "overpass", oneWay: true },
 
-    // Ratini's Railyard Scrap-Mech Mini-Boss Arena (7520..9040)
     { x: 7520, y: GROUND_Y, w: 1560, h: 160, type: "street", oneWay: false },
     { x: 7780, y: 455, w: 195, h: 28, type: "overpass", oneWay: true },
     { x: 8535, y: 455, w: 195, h: 28, type: "overpass", oneWay: true },
@@ -82,7 +301,6 @@ export function createLevelData() {
     { x: 9705, y: 345, w: 250, h: 28, type: "overpass", oneWay: true },
     { x: 10095, y: 510, w: 155, h: 80, type: "bunker", oneWay: true },
 
-    // Collapsed Freight Viaduct
     { x: 10425, y: 505, w: 205, h: 28, type: "overpass", oneWay: true },
     { x: 10695, y: 410, w: 215, h: 26, type: "girder", oneWay: true },
     { x: 10980, y: 320, w: 195, h: 24, type: "girder", oneWay: true },
@@ -96,13 +314,11 @@ export function createLevelData() {
     { x: 12770, y: 340, w: 225, h: 26, type: "girder", oneWay: true },
     { x: 12965, y: 515, w: 145, h: 75, type: "bunker", oneWay: true },
 
-    // Reactor Cooling-Tower Catwalk Gauntlet
     { x: 13230, y: 510, w: 195, h: 28, type: "overpass", oneWay: true },
     { x: 13490, y: 415, w: 215, h: 26, type: "girder", oneWay: true },
     { x: 13760, y: 325, w: 205, h: 24, type: "girder", oneWay: true },
     { x: 14025, y: 445, w: 215, h: 30, type: "overpass", oneWay: true },
 
-    // Syndicate Fortress Outer Gate & Armory Cache
     { x: 14300, y: GROUND_Y, w: 690, h: 160, type: "street", oneWay: false },
     { x: 14445, y: GROUND_Y - 140, w: 305, h: 140, type: "car", color: "#69413b", variant: "bothUpBlocks", oneWay: true },
     { x: 14785, y: 460, w: 185, h: 28, type: "overpass", oneWay: true },
@@ -114,49 +330,52 @@ export function createLevelData() {
     { x: 15825, y: 340, w: 195, h: 24, type: "girder", oneWay: true }
   ];
 
-  // Destructible supply crates (punch OR shoot to pop out power-ups & health packs!)
   const crates = [
-    // Zone 1
     { x: 245, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" },
     { x: 755, y: 455 - 46, w: 46, h: 46, loot: "rapid" },
     { x: 1140, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
     { x: 1320, y: 455 - 46, w: 46, h: 46, loot: "mega" },
     { x: 2120, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
     { x: 2470, y: 415 - 46, w: 46, h: 46, loot: "rapid" },
-
-    // Zone 2
     { x: 3020, y: 525 - 46, w: 46, h: 46, loot: "shield" },
     { x: 3580, y: 495 - 46, w: 46, h: 46, loot: "medkit" },
     { x: 4240, y: 350 - 46, w: 46, h: 46, loot: "mega" },
     { x: 4635, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
     { x: 5120, y: 425 - 46, w: 46, h: 46, loot: "rapid" },
-
-    // Zone 3: Iron Railyard
     { x: 5690, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
     { x: 6265, y: 445 - 46, w: 46, h: 46, loot: "shield" },
     { x: 7060, y: 415 - 46, w: 46, h: 46, loot: "rapid" },
     { x: 7555, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
-
-    // Zone 4: Scrapyard Freight Line
     { x: 9810, y: 345 - 46, w: 46, h: 46, loot: "mega" },
     { x: 10150, y: 510 - 46, w: 46, h: 46, loot: "medkit" },
     { x: 10785, y: 410 - 46, w: 46, h: 46, loot: "shield" },
     { x: 11320, y: 445 - 46, w: 46, h: 46, loot: "rapid" },
-
-    // Zone 5: Reactor Core Approach
     { x: 12340, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" },
     { x: 12860, y: 340 - 46, w: 46, h: 46, loot: "rapid" },
     { x: 13575, y: 415 - 46, w: 46, h: 46, loot: "medkit" },
     { x: 14110, y: 445 - 46, w: 46, h: 46, loot: "mega" },
-
-    // Zone 6 Pre-Boss Armory Cache
     { x: 15145, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
     { x: 15200, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" }
   ];
 
-  // Floating collectibles: Energy Cells, Health Packs (medkit), & Power-Ups (rapid, shield, mega)
+  // Explosive Red Fuel Barrels (shoot or punch for massive chain-reaction explosions!)
+  const explosiveBarrels = [
+    { x: 785, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 1585, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 2195, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 4200, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 4250, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 5995, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 6320, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 9880, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 9935, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 12615, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 14560, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 14612, y: GROUND_Y - 52, w: 36, h: 52 }
+  ];
+
+  // 5 Hidden Golden Feathered Freedom Badges!
   const pickups = [
-    // Zone 1
     { x: 215, y: 530, kind: "cell" },
     { x: 465, y: 392, kind: "shield" },
     { x: 710, y: 400, kind: "cell" },
@@ -165,46 +384,35 @@ export function createLevelData() {
     { x: 1265, y: 402, kind: "rapid" },
     { x: 1395, y: 402, kind: "cell" },
     { x: 1905, y: 438, kind: "medkit" },
-    { x: 2425, y: 362, kind: "cell" },
+    { x: 2480, y: 350, kind: "badge" }, // Badge 1
     { x: 2525, y: 362, kind: "medkit" },
-
-    // Zone 2
-    { x: 3355, y: 262, kind: "mega" },
+    { x: 3355, y: 252, kind: "badge" }, // Badge 2
     { x: 3305, y: 262, kind: "medkit" },
-    { x: 3405, y: 262, kind: "cell" },
+    { x: 3405, y: 262, kind: "mega" },
     { x: 4185, y: 395, kind: "shield" },
     { x: 4295, y: 295, kind: "medkit" },
     { x: 4895, y: 455, kind: "rapid" },
     { x: 5370, y: 438, kind: "medkit" },
-
-    // Zone 3: Iron Railyard & Ratini Mini-Boss Ledges
-    { x: 6490, y: 270, kind: "rapid" },
+    { x: 6495, y: 265, kind: "badge" }, // Badge 3
     { x: 6795, y: 448, kind: "cell" },
     { x: 7360, y: 442, kind: "medkit" },
     { x: 7875, y: 398, kind: "medkit" },
     { x: 8630, y: 398, kind: "rapid" },
-
-    // Zone 4: Scrapyard Freight Line
     { x: 9770, y: 290, kind: "cell" },
     { x: 10525, y: 448, kind: "cell" },
-    { x: 11075, y: 265, kind: "mega" },
+    { x: 11075, y: 260, kind: "badge" }, // Badge 4
     { x: 11620, y: 455, kind: "medkit" },
     { x: 12010, y: 525, kind: "shield" },
-
-    // Zone 5: Reactor Core Approach
     { x: 12595, y: 392, kind: "medkit" },
     { x: 13325, y: 452, kind: "cell" },
-    { x: 13860, y: 268, kind: "mega" },
+    { x: 13860, y: 262, kind: "badge" }, // Badge 5
     { x: 14595, y: 395, kind: "medkit" },
     { x: 14875, y: 405, kind: "rapid" },
-
-    // Zone 6: Mecha-Caliban Boss Arena tactical ledges
     { x: 15515, y: 398, kind: "medkit" },
     { x: 15922, y: 282, kind: "mega" },
     { x: 16325, y: 398, kind: "rapid" }
   ];
 
-  // Timed radiation/fire vents
   const hazards = [
     { x: 1475, y: GROUND_Y, w: 42, period: 3.6, activeDur: 1.05, offset: 0.2 },
     { x: 4095, y: GROUND_Y, w: 42, period: 3.3, activeDur: 1.05, offset: 1.4 },
@@ -214,7 +422,6 @@ export function createLevelData() {
     { x: 14665, y: GROUND_Y, w: 46, period: 2.8, activeDur: 1.1, offset: 1.2 }
   ];
 
-  // Checkpoints (5 evenly spaced respawn beacons!)
   const checkpoints = [
     { id: 1, x: 2825, y: GROUND_Y, label: "FALLOUT OVERPASS", activated: false },
     { id: 2, x: 5625, y: GROUND_Y, label: "IRON RAILYARD", activated: false },
@@ -223,17 +430,13 @@ export function createLevelData() {
     { id: 5, x: 15095, y: GROUND_Y, label: "CRATER CITADEL", activated: false }
   ];
 
-  // Escalating enemy squads across all 5 combat zones (before Mecha-Caliban!)
   const enemySpawns = [
-    // Zone 1: Ground Zero Boulevard
     { type: "riot", x: 640, y: GROUND_Y, patrolMin: 560, patrolMax: 770 },
     { type: "spider", x: 855, y: GROUND_Y, patrolMin: 770, patrolMax: 925 },
     { type: "panther", x: 1325, y: GROUND_Y, patrolMin: 1245, patrolMax: 1455 },
     { type: "catTrooper", x: 1625, y: GROUND_Y, patrolMin: 1500, patrolMax: 1775 },
     { type: "spider", x: 2135, y: GROUND_Y, patrolMin: 2025, patrolMax: 2340 },
     { type: "drone", x: 2495, y: 295, patrolMin: 2330, patrolMax: 2650 },
-
-    // Zone 2: Fallout Overpass
     { type: "spider", x: 3010, y: 525, patrolMin: 2930, patrolMax: 3125 },
     { type: "panther", x: 3270, y: 435, patrolMin: 3185, patrolMax: 3400 },
     { type: "drone", x: 3570, y: 255, patrolMin: 3420, patrolMax: 3740 },
@@ -243,8 +446,6 @@ export function createLevelData() {
     { type: "turret", x: 4545, y: 515 },
     { type: "spider", x: 4865, y: 515, patrolMin: 4808, patrolMax: 4980 },
     { type: "catTrooper", x: 5330, y: 495, patrolMin: 5285, patrolMax: 5450 },
-
-    // Zone 3: Iron Railyard Approach (leads directly into Ratini's Scrap-Mech Arena!)
     { type: "riot", x: 5930, y: GROUND_Y, patrolMin: 5720, patrolMax: 6080 },
     { type: "drone", x: 6080, y: 265, patrolMin: 5860, patrolMax: 6320 },
     { type: "catTrooper", x: 6350, y: GROUND_Y, patrolMin: 6180, patrolMax: 6560 },
@@ -252,8 +453,6 @@ export function createLevelData() {
     { type: "drone", x: 6810, y: 260, patrolMin: 6660, patrolMax: 7020 },
     { type: "panther", x: 7075, y: 415, patrolMin: 6980, patrolMax: 7180 },
     { type: "drone", x: 7360, y: 255, patrolMin: 7220, patrolMax: 7520 },
-
-    // Zone 4: Scrapyard Freight Line (after defeating Ratini!)
     { type: "riot", x: 9690, y: GROUND_Y, patrolMin: 9520, patrolMax: 9920 },
     { type: "drone", x: 9840, y: 235, patrolMin: 9620, patrolMax: 10060 },
     { type: "catTrooper", x: 10020, y: GROUND_Y, patrolMin: 9840, patrolMax: 10260 },
@@ -264,8 +463,6 @@ export function createLevelData() {
     { type: "catTrooper", x: 11340, y: 445, patrolMin: 11250, patrolMax: 11440 },
     { type: "drone", x: 11650, y: 250, patrolMin: 11480, patrolMax: 11880 },
     { type: "spider", x: 11970, y: GROUND_Y, patrolMin: 11820, patrolMax: 12180 },
-
-    // Zone 5: Reactor Core Approach (Syndicate elite gauntlet!)
     { type: "catTrooper", x: 12560, y: GROUND_Y, patrolMin: 12340, patrolMax: 12720 },
     { type: "drone", x: 12640, y: 245, patrolMin: 12420, patrolMax: 12880 },
     { type: "panther", x: 12600, y: 450, patrolMin: 12490, patrolMax: 12710 },
@@ -280,7 +477,6 @@ export function createLevelData() {
     { type: "drone", x: 14750, y: 255, patrolMin: 14520, patrolMax: 14960 }
   ];
 
-  // Atmospheric post-nuclear street props
   const props = [
     { type: "sign", x: 210, y: GROUND_Y, text: "FALLOUT 07" },
     { type: "barrel", x: 345, y: GROUND_Y },
@@ -307,72 +503,307 @@ export function createLevelData() {
     { type: "barrel", x: 16510, y: GROUND_Y }
   ];
 
-  // Enterable full-height street-level buildings integrated directly into the 1.0x city block!
   const doors = [
-    {
-      id: "tavern",
-      x: 1090,
-      y: GROUND_Y,
-      w: 245,
-      h: 350,
-      name: "THE RUSTY BEAK TRADER",
-      sign: "TRADER & BAR",
-      accent: "#ff9f2e"
-    },
-    {
-      id: "supply",
-      x: 2560,
-      y: GROUND_Y,
-      w: 245,
-      h: 350,
-      name: "METRO SUPPLY & TRADE",
-      sign: "SUPPLY & TRADE",
-      accent: "#5ceeff"
-    },
-    {
-      id: "bunker",
-      x: 3810,
-      y: GROUND_Y,
-      w: 255,
-      h: 355,
-      name: "BUNKER 07 SAFEHOUSE",
-      sign: "BRICK SAFEHOUSE",
-      accent: "#5ce06b"
-    },
-    {
-      id: "outpost",
-      x: 9220,
-      y: GROUND_Y,
-      w: 250,
-      h: 352,
-      name: "RAILYARD RESISTANCE POST",
-      sign: "FREIGHT OUTPOST",
-      accent: "#ffd166"
-    }
+    { id: "tavern", x: 1090, y: GROUND_Y, w: 245, h: 350, name: "THE RUSTY BEAK TRADER", sign: "TRADER & BAR", accent: "#ff9f2e" },
+    { id: "supply", x: 2560, y: GROUND_Y, w: 245, h: 350, name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff" },
+    { id: "bunker", x: 3810, y: GROUND_Y, w: 255, h: 355, name: "BUNKER 07 SAFEHOUSE", sign: "BRICK SAFEHOUSE", accent: "#5ce06b" },
+    { id: "outpost", x: 9220, y: GROUND_Y, w: 250, h: 352, name: "RAILYARD RESISTANCE POST", sign: "FREIGHT OUTPOST", accent: "#ffd166" }
   ];
 
-  // Climbable industrial steel ladders connecting street level & elevated overpasses/girders!
   const ladders = [
     { x: 660, topY: 455, bottomY: GROUND_Y, w: 38 },
     { x: 1230, topY: 455, bottomY: GROUND_Y, w: 38 },
     { x: 2402, topY: 415, bottomY: GROUND_Y, w: 38 },
     { x: 3282, topY: 315, bottomY: 435, w: 38 },
     { x: 4168, topY: 350, bottomY: GROUND_Y, w: 38 },
-    // Zone 3 Railyard & Ratini Arena ladders
     { x: 6182, topY: 445, bottomY: GROUND_Y, w: 38 },
     { x: 6412, topY: 325, bottomY: 445, w: 38 },
     { x: 7802, topY: 455, bottomY: GROUND_Y, w: 38 },
     { x: 8672, topY: 455, bottomY: GROUND_Y, w: 38 },
-    // Zone 4 Scrapyard Freight Line ladder
     { x: 9728, topY: 345, bottomY: GROUND_Y, w: 38 },
-    // Zone 5 Reactor ladders
     { x: 12502, topY: 450, bottomY: GROUND_Y, w: 38 },
     { x: 12792, topY: 340, bottomY: 450, w: 38 },
     { x: 14808, topY: 460, bottomY: GROUND_Y, w: 38 },
-    // Zone 6 Mecha-Caliban Boss Arena catwalk ladders!
     { x: 15438, topY: 455, bottomY: GROUND_Y, w: 38 },
     { x: 16370, topY: 455, bottomY: GROUND_Y, w: 38 }
   ];
 
-  return { platforms, crates, pickups, hazards, checkpoints, enemySpawns, props, doors, ladders };
+  return {
+    meta: CAMPAIGN_LEVELS[0],
+    worldWidth: WORLD_WIDTH,
+    zones: ZONES,
+    miniBossArena: { triggerX: MINIBOSS_TRIGGER_X, left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT },
+    bossArena: { triggerX: BOSS_TRIGGER_X, left: ARENA_LEFT, right: ARENA_RIGHT },
+    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props, doors, ladders
+  };
+}
+
+// Hand-tuned campaign builder for Chapters 2, 3, 4, and 5 (each 13,400px with unique zones, enemies, doors, badges & arenas!)
+function buildChapterLevelData(levelIdx) {
+  const meta = CAMPAIGN_LEVELS[levelIdx];
+  const worldWidth = 13400;
+  const mbArena = { triggerX: 5980, left: 5720, right: 7000 };
+  const bossArena = { triggerX: 12120, left: 11880, right: 13160 };
+
+  const zoneNamesByLevel = {
+    1: [
+      { startX: 0, name: "CH.2 // ABANDONED METRO STATION", title: "ABANDONED METRO" },
+      { startX: 2800, name: "CH.2 // TOXIC FLOOD TUNNELS", title: "TOXIC FLOOD TUNNELS" },
+      { startX: 5600, name: "CH.2 // TUNNEL CRUSHER DEPOT", title: "CRUSHER DEPOT" },
+      { startX: 7200, name: "CH.2 // UNDER-CITY EXPRESSWAY", title: "UNDER-CITY EXPRESS" },
+      { startX: 11650, name: "CH.2 // RATINI'S DRILL CAVERN", title: "DRILL CAVERN" }
+    ],
+    2: [
+      { startX: 0, name: "CH.3 // MIDNIGHT PIER 09", title: "MIDNIGHT PIER 09" },
+      { startX: 2800, name: "CH.3 // CARGO CONTAINER YARD", title: "CONTAINER YARD" },
+      { startX: 5600, name: "CH.3 // STORM CRANE ALLEY", title: "STORM CRANE ALLEY" },
+      { startX: 7200, name: "CH.3 // FOGGY BREAKWATER", title: "FOGGY BREAKWATER" },
+      { startX: 11650, name: "CH.3 // SYNDICATE DRYDOCK", title: "SYNDICATE DRYDOCK" }
+    ],
+    3: [
+      { startX: 0, name: "CH.4 // GEARWORKS FOUNDRY", title: "GEARWORKS FOUNDRY" },
+      { startX: 2800, name: "CH.4 // MOLTEN BRASS VATS", title: "MOLTEN BRASS VATS" },
+      { startX: 5600, name: "CH.4 // IRON MANTIS BAY", title: "IRON MANTIS BAY" },
+      { startX: 7200, name: "CH.4 // AUTOMATON ASSEMBLY BELT", title: "ASSEMBLY BELT" },
+      { startX: 11650, name: "CH.4 // SKY-ELEVATOR CORE", title: "SKY-ELEVATOR CORE" }
+    ],
+    4: [
+      { startX: 0, name: "CH.5 // CLOUD-PIERCER FLIGHT DECK", title: "FLIGHT DECK" },
+      { startX: 2800, name: "CH.5 // PORT TURRET BATTERY", title: "TURRET BATTERY" },
+      { startX: 5600, name: "CH.5 // ROYAL GUARD HANGAR", title: "ROYAL HANGAR" },
+      { startX: 7200, name: "CH.5 // UPPER STORM SUPERSTRUCTURE", title: "STORM BRIDGE" },
+      { startX: 11650, name: "CH.5 // EMPEROR'S COMMAND BRIDGE", title: "COMMAND BRIDGE" }
+    ]
+  };
+
+  const doorThemes = {
+    1: [
+      { id: "tavern", x: 1220, name: "UNDERGROUND SPEAKEASY", sign: "METRO BAR", accent: "#45e6a8" },
+      { id: "outpost", x: 7520, name: "SUBWAY RESISTANCE VAULT", sign: "TUNNEL VAULT", accent: "#5ceeff" }
+    ],
+    2: [
+      { id: "tavern", x: 1220, name: "DOCKSIDE SALTY BEAK BAR", sign: "HARBOR BAR", accent: "#5ceeff" },
+      { id: "supply", x: 7520, name: "HARBOR SMUGGLER'S DEPOT", sign: "DOCK SUPPLY", accent: "#ffd166" }
+    ],
+    3: [
+      { id: "bunker", x: 1220, name: "FOUNDRY MAINTENANCE BAY", sign: "REPAIR BAY", accent: "#ffb84d" },
+      { id: "outpost", x: 7520, name: "FEATHER-CORPS OLD VAULT", sign: "OLD ARMORY", accent: "#5ce06b" }
+    ],
+    4: [
+      { id: "supply", x: 1220, name: "AIRSHIP RESISTANCE ARMORY", sign: "FLIGHT ARMORY", accent: "#ff5c7a" },
+      { id: "bunker", x: 7520, name: "STOWAWAY CREW CABIN", sign: "SAFE CABIN", accent: "#ffd166" }
+    ]
+  };
+
+  const platforms = [
+    // Opening stretch + first enterable safehouse
+    { x: -80, y: GROUND_Y, w: 1750, h: 160, type: "street", oneWay: false },
+    { x: 460, y: 455, w: 235, h: 30, type: "overpass", oneWay: true },
+    { x: 820, y: 345, w: 205, h: 24, type: "girder", oneWay: true },
+    { x: 1380, y: 450, w: 230, h: 30, type: "overpass", oneWay: true },
+
+    // Chasm 1 (elevated bridges)
+    { x: 1785, y: 505, w: 195, h: 28, type: "girder", oneWay: true },
+    { x: 2055, y: 415, w: 215, h: 28, type: "overpass", oneWay: true },
+    { x: 2350, y: 505, w: 195, h: 28, type: "girder", oneWay: true },
+
+    // Zone 2 combat block
+    { x: 2630, y: GROUND_Y, w: 1340, h: 160, type: "street", oneWay: false },
+    { x: 2880, y: 510, w: 155, h: 80, type: "bunker", oneWay: true },
+    { x: 3160, y: 430, w: 245, h: 30, type: "overpass", oneWay: true },
+    { x: 3450, y: 315, w: 215, h: 24, type: "girder", oneWay: true },
+    { x: 3740, y: 510, w: 155, h: 80, type: "bunker", oneWay: true },
+
+    // High-altitude / chasm bridge sequence
+    { x: 4085, y: 515, w: 195, h: 28, type: "overpass", oneWay: true },
+    { x: 4360, y: 420, w: 215, h: 26, type: "girder", oneWay: true },
+    { x: 4655, y: 325, w: 210, h: 24, type: "girder", oneWay: true },
+    { x: 4945, y: 445, w: 215, h: 28, type: "overpass", oneWay: true },
+    { x: 5235, y: 510, w: 190, h: 28, type: "overpass", oneWay: true },
+
+    // Zone 3: Giant Mini-Boss Arena (5580..7120)
+    { x: 5580, y: GROUND_Y, w: 1560, h: 160, type: "street", oneWay: false },
+    { x: 5860, y: 455, w: 205, h: 28, type: "overpass", oneWay: true },
+    { x: 6625, y: 455, w: 205, h: 28, type: "overpass", oneWay: true },
+
+    // Zone 4: Post-Mini-Boss Safehouse & Elite Gauntlet (7260..11500)
+    { x: 7260, y: GROUND_Y, w: 1520, h: 160, type: "street", oneWay: false },
+    { x: 7860, y: 440, w: 250, h: 30, type: "overpass", oneWay: true },
+    { x: 8160, y: 325, w: 220, h: 24, type: "girder", oneWay: true },
+    { x: 8490, y: 510, w: 155, h: 80, type: "bunker", oneWay: true },
+
+    // Final bridge run
+    { x: 8895, y: 505, w: 200, h: 28, type: "overpass", oneWay: true },
+    { x: 9175, y: 410, w: 215, h: 26, type: "girder", oneWay: true },
+    { x: 9465, y: 315, w: 205, h: 24, type: "girder", oneWay: true },
+    { x: 9750, y: 435, w: 220, h: 28, type: "overpass", oneWay: true },
+    { x: 10050, y: GROUND_Y, w: 1380, h: 160, type: "street", oneWay: false },
+    { x: 10390, y: 445, w: 245, h: 30, type: "overpass", oneWay: true },
+    { x: 10700, y: 335, w: 210, h: 24, type: "girder", oneWay: true },
+    { x: 11060, y: 510, w: 150, h: 80, type: "bunker", oneWay: true },
+
+    // Zone 5: Final Boss Arena (11620..13400)
+    { x: 11620, y: GROUND_Y, w: 1780, h: 160, type: "street", oneWay: false },
+    { x: 12015, y: 455, w: 205, h: 28, type: "overpass", oneWay: true },
+    { x: 12825, y: 455, w: 205, h: 28, type: "overpass", oneWay: true },
+    { x: 12425, y: 340, w: 195, h: 24, type: "girder", oneWay: true }
+  ];
+
+  // Add level-themed wreckage props on streets
+  if (levelIdx === 1 || levelIdx === 2) {
+    platforms.push(
+      { x: 3050, y: GROUND_Y - 140, w: 300, h: 140, type: "car", color: "#3d5952", variant: "hoodUpBlocks", oneWay: true },
+      { x: 10340, y: GROUND_Y - 140, w: 300, h: 140, type: "car", color: "#495768", variant: "bothUpBlocks", oneWay: true }
+    );
+  }
+
+  const crates = [
+    { x: 260, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" },
+    { x: 560, y: 455 - 46, w: 46, h: 46, loot: "rapid" },
+    { x: 1500, y: 450 - 46, w: 46, h: 46, loot: "medkit" },
+    { x: 2740, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
+    { x: 3260, y: 430 - 46, w: 46, h: 46, loot: "mega" },
+    { x: 4450, y: 420 - 46, w: 46, h: 46, loot: "shield" },
+    { x: 5630, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
+    { x: 7960, y: 440 - 46, w: 46, h: 46, loot: "rapid" },
+    { x: 9260, y: 410 - 46, w: 46, h: 46, loot: "medkit" },
+    { x: 10490, y: 445 - 46, w: 46, h: 46, loot: "mega" },
+    { x: 11740, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
+    { x: 11796, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" }
+  ];
+
+  const explosiveBarrels = [
+    { x: 720, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 1040, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 3120, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 3560, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 3612, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 8050, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 8360, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 10290, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 10820, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 10872, y: GROUND_Y - 52, w: 36, h: 52 }
+  ];
+
+  // 5 Golden Freedom Badges + generous medkits/power-ups
+  const pickups = [
+    { x: 210, y: 525, kind: "cell" },
+    { x: 922, y: 285, kind: "badge" }, // Badge 1
+    { x: 1880, y: 448, kind: "cell" },
+    { x: 2155, y: 358, kind: "medkit" },
+    { x: 3555, y: 255, kind: "badge" }, // Badge 2
+    { x: 4755, y: 265, kind: "badge" }, // Badge 3
+    { x: 5050, y: 385, kind: "rapid" },
+    { x: 5960, y: 398, kind: "medkit" },
+    { x: 6725, y: 398, kind: "rapid" },
+    { x: 8265, y: 265, kind: "badge" }, // Badge 4
+    { x: 8995, y: 448, kind: "cell" },
+    { x: 9565, y: 255, kind: "mega" },
+    { x: 10805, y: 275, kind: "badge" }, // Badge 5
+    { x: 11260, y: 525, kind: "medkit" },
+    { x: 12115, y: 398, kind: "medkit" },
+    { x: 12520, y: 282, kind: "mega" },
+    { x: 12925, y: 398, kind: "rapid" }
+  ];
+
+  const hazards = [
+    { x: 930, y: GROUND_Y, w: 44, period: 3.2, activeDur: 1.05, offset: 0.3 },
+    { x: 3340, y: GROUND_Y, w: 46, period: 3.0, activeDur: 1.1, offset: 1.1 },
+    { x: 8220, y: GROUND_Y, w: 46, period: 2.9, activeDur: 1.1, offset: 0.6 },
+    { x: 10640, y: GROUND_Y, w: 48, period: 2.8, activeDur: 1.1, offset: 1.5 }
+  ];
+
+  const checkpoints = [
+    { id: 1, x: 2690, y: GROUND_Y, label: zoneNamesByLevel[levelIdx][1].title, activated: false },
+    { id: 2, x: 5625, y: GROUND_Y, label: zoneNamesByLevel[levelIdx][2].title, activated: false },
+    { id: 3, x: 7330, y: GROUND_Y, label: zoneNamesByLevel[levelIdx][3].title, activated: false },
+    { id: 4, x: 11690, y: GROUND_Y, label: zoneNamesByLevel[levelIdx][4].title, activated: false }
+  ];
+
+  // Level-flavored enemy rosters (higher chapters feature more drones, Shadow Cats, Spiders & Enforcers!)
+  const enemySpawns = [
+    { type: levelIdx === 2 ? "panther" : "riot", x: 640, y: GROUND_Y, patrolMin: 500, patrolMax: 840 },
+    { type: "spider", x: 980, y: GROUND_Y, patrolMin: 820, patrolMax: 1150 },
+    { type: "drone", x: 1060, y: 245, patrolMin: 820, patrolMax: 1280 },
+    { type: "catTrooper", x: 1520, y: GROUND_Y, patrolMin: 1380, patrolMax: 1650 },
+    { type: "drone", x: 2150, y: 245, patrolMin: 1940, patrolMax: 2420 },
+    { type: "panther", x: 2960, y: GROUND_Y, patrolMin: 2740, patrolMax: 3180 },
+    { type: "spider", x: 3280, y: 430, patrolMin: 3170, patrolMax: 3395 },
+    { type: "catTrooper", x: 3480, y: GROUND_Y, patrolMin: 3280, patrolMax: 3720 },
+    { type: "turret", x: 3810, y: 510 },
+    { type: "drone", x: 3620, y: 225, patrolMin: 3400, patrolMax: 3920 },
+    { type: "spider", x: 4450, y: 420, patrolMin: 4370, patrolMax: 4565 },
+    { type: "drone", x: 4780, y: 205, patrolMin: 4580, patrolMax: 5040 },
+    { type: "panther", x: 5040, y: 445, patrolMin: 4955, patrolMax: 5150 },
+    // Post Mini-Boss Gauntlet
+    { type: "catTrooper", x: 7980, y: GROUND_Y, patrolMin: 7780, patrolMax: 8240 },
+    { type: "drone", x: 8140, y: 220, patrolMin: 7920, patrolMax: 8420 },
+    { type: "spider", x: 8340, y: GROUND_Y, patrolMin: 8140, patrolMax: 8560 },
+    { type: "turret", x: 8560, y: 510 },
+    { type: "drone", x: 9240, y: 225, patrolMin: 9020, patrolMax: 9520 },
+    { type: "panther", x: 9550, y: 315, patrolMin: 9475, patrolMax: 9660 },
+    { type: "catTrooper", x: 9850, y: 435, patrolMin: 9760, patrolMax: 9960 },
+    { type: "riot", x: 10240, y: GROUND_Y, patrolMin: 10080, patrolMax: 10460 },
+    { type: "drone", x: 10520, y: 220, patrolMin: 10280, patrolMax: 10780 },
+    { type: "catTrooper", x: 10780, y: GROUND_Y, patrolMin: 10540, patrolMax: 11020 },
+    { type: "spider", x: 10500, y: 445, patrolMin: 10400, patrolMax: 10625 },
+    { type: "turret", x: 11130, y: 510 },
+    { type: "drone", x: 11180, y: 235, patrolMin: 10960, patrolMax: 11420 }
+  ];
+
+  // Add extra elite drones & Shadow Cats in Chapters 4 & 5!
+  if (levelIdx >= 3) {
+    enemySpawns.push(
+      { type: "drone", x: 1540, y: 235, patrolMin: 1320, patrolMax: 1750 },
+      { type: "panther", x: 7860, y: 440, patrolMin: 7870, patrolMax: 8090 },
+      { type: "drone", x: 9920, y: 205, patrolMin: 9720, patrolMax: 10180 }
+    );
+  }
+
+  const props = [
+    { type: "sign", x: 210, y: GROUND_Y, text: meta.code },
+    { type: "lamp", x: 540, y: GROUND_Y, tilt: 0.14 },
+    { type: "sign", x: 2740, y: GROUND_Y, text: zoneNamesByLevel[levelIdx][1].title.slice(0, 12) },
+    { type: "lamp", x: 3920, y: GROUND_Y, tilt: -0.18 },
+    { type: "sign", x: 5640, y: GROUND_Y, text: "DANGER ZONE" },
+    { type: "sign", x: 7360, y: GROUND_Y, text: "SAFE POST" },
+    { type: "lamp", x: 8710, y: GROUND_Y, tilt: 0.16 },
+    { type: "sign", x: 11665, y: GROUND_Y, text: "BOSS DECK" }
+  ];
+
+  const doors = (doorThemes[levelIdx] || doorThemes[1]).map((d) => ({
+    ...d,
+    y: GROUND_Y,
+    w: 245,
+    h: 350
+  }));
+
+  const ladders = [
+    { x: 482, topY: 455, bottomY: GROUND_Y, w: 38 },
+    { x: 842, topY: 345, bottomY: 455, w: 38 },
+    { x: 3182, topY: 430, bottomY: GROUND_Y, w: 38 },
+    { x: 3472, topY: 315, bottomY: 430, w: 38 },
+    { x: 5882, topY: 455, bottomY: GROUND_Y, w: 38 },
+    { x: 6762, topY: 455, bottomY: GROUND_Y, w: 38 },
+    { x: 7882, topY: 440, bottomY: GROUND_Y, w: 38 },
+    { x: 8182, topY: 325, bottomY: 440, w: 38 },
+    { x: 10412, topY: 445, bottomY: GROUND_Y, w: 38 },
+    { x: 10722, topY: 335, bottomY: 445, w: 38 },
+    { x: 12038, topY: 455, bottomY: GROUND_Y, w: 38 },
+    { x: 12970, topY: 455, bottomY: GROUND_Y, w: 38 }
+  ];
+
+  return {
+    meta,
+    worldWidth,
+    zones: zoneNamesByLevel[levelIdx],
+    miniBossArena: mbArena,
+    bossArena,
+    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props, doors, ladders
+  };
+}
+
+export function createLevelData(levelIndex = 0) {
+  if (levelIndex <= 0) return buildLevel1Data();
+  return buildChapterLevelData(Math.min(CAMPAIGN_LEVELS.length - 1, levelIndex));
 }

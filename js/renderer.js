@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=38";
+} from "./level.js?v=39";
 
 export class FXManager {
   constructor() {
@@ -214,39 +214,44 @@ export function renderGame(ctx, state) {
     ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
   }
 
-  // 1. Far Misty Ruined City Horizon Sky (slow 0.16x parallax behind the close city blocks)
-  if (assets.bgCity) {
-    const bgW = W * 1.15;
-    const bgH = H * 1.15;
-    const tileIndex = Math.floor((cameraX * 0.16) / bgW);
-    const offset = (cameraX * 0.16) % bgW;
-    for (let t = -1; t <= 2; t++) {
-      const idx = tileIndex + t;
-      const drawX = t * bgW - offset;
-      ctx.save();
-      if (Math.abs(idx) % 2 === 1) {
-        ctx.translate(drawX + bgW, -70);
-        ctx.scale(-1, 1);
-        ctx.drawImage(assets.bgCity, 0, 0, bgW, bgH);
-      } else {
-        ctx.drawImage(assets.bgCity, drawX, -70, bgW, bgH);
+  const theme = (level && level.meta && level.meta.theme) || "city";
+
+  // 1. Level-Specific Atmospheric Sky / Tunnel / Storm / Foundry / Airship Backdrop!
+  if (theme === "city") {
+    if (assets.bgCity) {
+      const bgW = W * 1.15;
+      const bgH = H * 1.15;
+      const tileIndex = Math.floor((cameraX * 0.16) / bgW);
+      const offset = (cameraX * 0.16) % bgW;
+      for (let t = -1; t <= 2; t++) {
+        const idx = tileIndex + t;
+        const drawX = t * bgW - offset;
+        ctx.save();
+        if (Math.abs(idx) % 2 === 1) {
+          ctx.translate(drawX + bgW, -70);
+          ctx.scale(-1, 1);
+          ctx.drawImage(assets.bgCity, 0, 0, bgW, bgH);
+        } else {
+          ctx.drawImage(assets.bgCity, drawX, -70, bgW, bgH);
+        }
+        ctx.restore();
       }
-      ctx.restore();
+      ctx.fillStyle = "rgba(28, 38, 54, 0.42)";
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      ctx.fillStyle = "#1c2636";
+      ctx.fillRect(0, 0, W, H);
     }
-    // Cold wintry slate tint so the far horizon blends into the close brick city!
-    ctx.fillStyle = "rgba(28, 38, 54, 0.42)";
-    ctx.fillRect(0, 0, W, H);
   } else {
-    ctx.fillStyle = "#1c2636";
-    ctx.fillRect(0, 0, W, H);
+    drawThemedChapterBackdrop(ctx, theme, cameraX, time, W, H);
   }
 
   // === WORLD SPACE (1.0x — CITY BUILDINGS, DOORS, CARS & CHARACTERS ALL LOCKED TOGETHER!) ===
   ctx.save();
   ctx.translate(-cameraX, 0);
 
-  // 2. CLOSE-UP 1.0x Street-Level Ruined City Buildings Flush with the Sidewalk!
-  if (assets.cinematicFields && assets.cinematicFields.length > 0) {
+  // 2. CLOSE-UP 1.0x Street-Level Ruined City Buildings (for Chapter 1 City) OR Chapter Midground Structures!
+  if (theme === "city" && assets.cinematicFields && assets.cinematicFields.length > 0) {
     const fields = assets.cinematicFields;
     const fieldW = 1440;
     const fieldH = 685;
@@ -277,6 +282,8 @@ export function renderGame(ctx, state) {
     warmWash.addColorStop(1, `rgba(255, 138, 42, ${firePulse})`);
     ctx.fillStyle = warmWash;
     ctx.fillRect(cameraX, 260, W, GROUND_Y - 260);
+  } else if (theme !== "city") {
+    drawThemedWorldMidground(ctx, theme, cameraX, time, W);
   }
 
   // 3. Enterable Full-Height Street-Front Buildings (physically part of the 1.0x city row!)
@@ -319,11 +326,18 @@ export function renderGame(ctx, state) {
     drawFireHazard(ctx, hz, time);
   }
 
-  // 7. Destructible Crates
+  // 7. Destructible Crates & Explosive Fuel Barrels!
   for (const c of level.crates) {
     if (c.broken) continue;
     if (c.x + c.w < cameraX - 80 || c.x > cameraX + W + 80) continue;
     drawCrate(ctx, c);
+  }
+  if (level.explosiveBarrels) {
+    for (const b of level.explosiveBarrels) {
+      if (b.exploded) continue;
+      if (b.x + b.w < cameraX - 80 || b.x > cameraX + W + 80) continue;
+      drawExplosiveBarrel(ctx, b, time);
+    }
   }
 
   // 8. Pickups (Energy Cells & Medkits)
@@ -350,14 +364,16 @@ export function renderGame(ctx, state) {
     drawBoss(ctx, assets, boss, time);
   }
 
-  // 11. Arena Laser Barriers (Mini-Boss & Final Boss!)
+  // 11. Arena Laser Barriers (Dynamic per-chapter Mini-Boss & Final Boss arenas!)
+  const mbA = level.miniBossArena || { left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT };
+  const bA = level.bossArena || { left: ARENA_LEFT, right: ARENA_RIGHT };
   if (miniBossLocked) {
-    drawArenaBarrier(ctx, MINIBOSS_ARENA_LEFT + 6, time);
-    drawArenaBarrier(ctx, MINIBOSS_ARENA_RIGHT - 6, time);
+    drawArenaBarrier(ctx, mbA.left + 6, time);
+    drawArenaBarrier(ctx, mbA.right - 6, time);
   }
   if (arenaLocked) {
-    drawArenaBarrier(ctx, ARENA_LEFT + 6, time);
-    drawArenaBarrier(ctx, ARENA_RIGHT - 6, time);
+    drawArenaBarrier(ctx, bA.left + 6, time);
+    drawArenaBarrier(ctx, bA.right - 6, time);
   }
 
   // 12. Boss Ground Shockwaves
@@ -1574,6 +1590,56 @@ function drawPickup(ctx, pk, time) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+  } else if (pk.kind === "badge") {
+    // Collectible Golden Feathered Freedom Badge!
+    const pulse = 0.85 + Math.sin(time * 7) * 0.15;
+    const glow = ctx.createRadialGradient(pk.x, y, 4, pk.x, y, 42 * pulse);
+    glow.addColorStop(0, "rgba(255, 240, 150, 0.92)");
+    glow.addColorStop(0.5, "rgba(255, 190, 45, 0.45)");
+    glow.addColorStop(1, "rgba(255, 160, 20, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(pk.x, y, 42 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(pk.x, y);
+    const spinW = 0.72 + Math.abs(Math.cos(time * 3.2)) * 0.28;
+    ctx.scale(spinW, 1);
+
+    // Golden twin freedom wings
+    ctx.fillStyle = "#ffd166";
+    ctx.strokeStyle = "#5c3908";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-24, -6);
+    ctx.lineTo(-9, -12);
+    ctx.lineTo(-9, 6);
+    ctx.lineTo(-20, 4);
+    ctx.closePath();
+    ctx.moveTo(24, -6);
+    ctx.lineTo(9, -12);
+    ctx.lineTo(9, 6);
+    ctx.lineTo(20, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Central medallion crest & star
+    ctx.fillStyle = "#ffae36";
+    ctx.beginPath();
+    ctx.arc(0, 0, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fff8dc";
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? 8 : 3.5;
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
   } else {
     // Glowing Golden Energy Cell
     const glow = ctx.createRadialGradient(pk.x, y, 2, pk.x, y, 24);
@@ -1590,6 +1656,244 @@ function drawPickup(ctx, pk, time) {
     ctx.fillRect(-8, -8, 16, 16);
     ctx.fillStyle = "#fff8dc";
     ctx.fillRect(-4, -4, 8, 8);
+  }
+  ctx.restore();
+}
+
+function drawExplosiveBarrel(ctx, b, time) {
+  ctx.save();
+  // Cast ground shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+  ctx.fillRect(b.x + 4, b.y + b.h - 2, b.w + 2, 6);
+
+  // Crimson metallic fuel drum
+  const grad = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y);
+  grad.addColorStop(0, "#7c1414");
+  grad.addColorStop(0.35, "#e0312b");
+  grad.addColorStop(0.7, "#b31c18");
+  grad.addColorStop(1, "#5c0e0e");
+  ctx.fillStyle = grad;
+  ctx.strokeStyle = "#180a0a";
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.roundRect(b.x, b.y, b.w, b.h, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  // Heavy metal rim hoops
+  ctx.fillStyle = "#2b2f38";
+  ctx.fillRect(b.x - 1, b.y + 8, b.w + 2, 4);
+  ctx.fillRect(b.x - 1, b.y + b.h - 13, b.w + 2, 4);
+
+  // Caution yellow center band with pulsing flame icon
+  ctx.fillStyle = "#ffd166";
+  ctx.fillRect(b.x + 2, b.y + 18, b.w - 4, 16);
+  ctx.fillStyle = "#1a1410";
+  ctx.font = "900 10px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("TNT", b.x + b.w * 0.5, b.y + 29);
+
+  // Subtle volatile spark glint on top cap
+  const pulse = 0.55 + Math.sin(time * 9 + b.x) * 0.45;
+  ctx.fillStyle = `rgba(255, 224, 120, ${pulse})`;
+  ctx.beginPath();
+  ctx.arc(b.x + b.w * 0.5, b.y + 3, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawThemedChapterBackdrop(ctx, theme, cameraX, time, W, H) {
+  ctx.save();
+  if (theme === "subway") {
+    // Chapter 2: Moody emerald/cyan neon Flooded Subways!
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#091216");
+    sky.addColorStop(0.65, "#102429");
+    sky.addColorStop(1, "#0b362b");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Arched underground subway tunnel ribs
+    const ribSpacing = 260;
+    const off = (cameraX * 0.35) % ribSpacing;
+    ctx.strokeStyle = "#1c333b";
+    ctx.lineWidth = 22;
+    for (let x = -ribSpacing; x < W + ribSpacing; x += ribSpacing) {
+      const rx = x - off;
+      ctx.beginPath();
+      ctx.arc(rx + ribSpacing * 0.5, 310, 145, Math.PI, 0);
+      ctx.stroke();
+      ctx.fillStyle = "#132228";
+      ctx.fillRect(rx - 14, 180, 28, H);
+      // Glowing cyan/green fluorescent metro tube light
+      ctx.fillStyle = "rgba(75, 240, 180, 0.72)";
+      ctx.fillRect(rx + ribSpacing * 0.5 - 42, 162, 84, 5);
+    }
+
+    // Shimmering toxic green floodwater at bottom of pits!
+    const toxicGrad = ctx.createLinearGradient(0, GROUND_Y + 35, 0, H);
+    toxicGrad.addColorStop(0, "rgba(62, 235, 130, 0.55)");
+    toxicGrad.addColorStop(1, "rgba(18, 95, 58, 0.92)");
+    ctx.fillStyle = toxicGrad;
+    ctx.fillRect(0, GROUND_Y + 35, W, H - GROUND_Y);
+  } else if (theme === "docks") {
+    // Chapter 3: Midnight Rain-Soaked Shadow-Cat Docks!
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#080f1f");
+    sky.addColorStop(0.58, "#13233b");
+    sky.addColorStop(1, "#0b1a29");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Misty full moon glow
+    const moon = ctx.createRadialGradient(980, 115, 12, 980, 115, 160);
+    moon.addColorStop(0, "rgba(220, 240, 255, 0.45)");
+    moon.addColorStop(1, "rgba(120, 175, 225, 0)");
+    ctx.fillStyle = moon;
+    ctx.beginPath();
+    ctx.arc(980, 115, 160, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Distant silhouetted shipyard gantry cranes with blinking red warning lights
+    const crSpacing = 440;
+    const off = (cameraX * 0.25) % crSpacing;
+    for (let x = -crSpacing; x < W + crSpacing; x += crSpacing) {
+      const cx = x - off;
+      ctx.fillStyle = "#0c1524";
+      ctx.fillRect(cx + 90, 145, 24, 440);
+      ctx.fillRect(cx + 185, 145, 24, 440);
+      ctx.fillRect(cx + 45, 135, 280, 18);
+      ctx.fillStyle = Math.sin(time * 5 + x) > 0 ? "#ff3b30" : "#5e1410";
+      ctx.beginPath();
+      ctx.arc(cx + 102, 130, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Slanting midnight storm rain streaks
+    ctx.strokeStyle = "rgba(165, 215, 255, 0.26)";
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 60; i++) {
+      const rx = ((i * 89 - time * 260) % W + W) % W;
+      const ry = ((i * 53 + time * 640) % H + H) % H;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 9, ry + 26);
+      ctx.stroke();
+    }
+  } else if (theme === "factory") {
+    // Chapter 4: Socrates's Steampunk Clockwork Foundry!
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#1c120a");
+    sky.addColorStop(0.65, "#331e0f");
+    sky.addColorStop(1, "#5c240c");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Giant slowly rotating brass clockwork gears in the background!
+    const gearSpacing = 380;
+    const off = (cameraX * 0.28) % gearSpacing;
+    for (let i = -1; i <= 5; i++) {
+      const gx = i * gearSpacing - off + 160;
+      const gy = i % 2 === 0 ? 250 : 370;
+      const r = i % 2 === 0 ? 115 : 85;
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate((i % 2 === 0 ? 1 : -1) * time * 0.38);
+      ctx.fillStyle = "rgba(168, 120, 44, 0.22)";
+      ctx.strokeStyle = "rgba(218, 166, 68, 0.34)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      const teeth = 14;
+      for (let t = 0; t < teeth * 2; t++) {
+        const rad = t % 2 === 0 ? r : r - 16;
+        const a = (t * Math.PI) / teeth;
+        if (t === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Molten orange foundry lava glow underneath chasms
+    const lava = ctx.createLinearGradient(0, GROUND_Y + 25, 0, H);
+    lava.addColorStop(0, "rgba(255, 130, 28, 0.62)");
+    lava.addColorStop(1, "rgba(205, 45, 14, 0.95)");
+    ctx.fillStyle = lava;
+    ctx.fillRect(0, GROUND_Y + 25, W, H - GROUND_Y);
+  } else {
+    // Chapter 5: Caliban's Sky-Fortress Dreadnought high above storm clouds!
+    const flashLightning = Math.sin(time * 2.1) > 0.985;
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, flashLightning ? "#4f3a6b" : "#180d26");
+    sky.addColorStop(0.55, flashLightning ? "#73426e" : "#3a1b3d");
+    sky.addColorStop(1, "#6e2c26");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Fast-scrolling billowing storm clouds below the flying ironclad dreadnought
+    ctx.fillStyle = "rgba(225, 165, 150, 0.16)";
+    for (let i = 0; i < 12; i++) {
+      const cx = (((i * 220 - time * 95 - cameraX * 0.2) % (W + 400)) + (W + 400)) % (W + 400) - 200;
+      const cy = 480 + (i % 3) * 58;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 170, 48, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Distant rotating airship engine turbines
+    const engOff = (cameraX * 0.3) % 520;
+    for (let x = -520; x < W + 520; x += 520) {
+      const ex = x - engOff + 220;
+      ctx.fillStyle = "rgba(24, 28, 38, 0.72)";
+      ctx.beginPath();
+      ctx.roundRect(ex - 48, 170, 96, 160, 20);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255, 120, 60, 0.55)";
+      ctx.fillRect(ex - 32, 326, 64, 18 + Math.sin(time * 24) * 6);
+    }
+  }
+  ctx.restore();
+}
+
+function drawThemedWorldMidground(ctx, theme, cameraX, time, W) {
+  // Architectural support pillars & industrial girders matching each non-city chapter
+  const step = 420;
+  const start = Math.floor((cameraX - step) / step) * step;
+  const end = cameraX + W + step;
+  ctx.save();
+  for (let x = start; x <= end; x += step) {
+    if (theme === "subway") {
+      ctx.fillStyle = "#162a30";
+      ctx.fillRect(x, 120, 38, GROUND_Y - 120);
+      ctx.fillStyle = "#22454e";
+      ctx.fillRect(x + 6, 120, 8, GROUND_Y - 120);
+      ctx.fillStyle = "#132226";
+      ctx.fillRect(x - 10, 140, 58, 22);
+    } else if (theme === "docks") {
+      // Stacked shipyard cargo containers in midground silhouette
+      ctx.fillStyle = (Math.abs(x / step) % 2 === 0) ? "rgba(32, 54, 74, 0.75)" : "rgba(68, 38, 36, 0.72)";
+      ctx.strokeStyle = "#0b121c";
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, GROUND_Y - 150, 210, 150);
+      ctx.strokeRect(x, GROUND_Y - 150, 210, 150);
+    } else if (theme === "factory") {
+      // Riveted iron foundry furnace columns
+      ctx.fillStyle = "#2b1c12";
+      ctx.fillRect(x, 90, 48, GROUND_Y - 90);
+      ctx.fillStyle = "rgba(255, 160, 50, 0.45)";
+      ctx.fillRect(x + 12, 220, 24, 48);
+    } else {
+      // Sky-fortress riveted armored deck bulkheads & glowing crimson beacon windows
+      ctx.fillStyle = "rgba(32, 34, 46, 0.78)";
+      ctx.fillRect(x, GROUND_Y - 220, 130, 220);
+      ctx.fillStyle = "rgba(255, 80, 90, 0.55)";
+      ctx.fillRect(x + 28, GROUND_Y - 170, 74, 22);
+    }
   }
   ctx.restore();
 }

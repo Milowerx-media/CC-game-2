@@ -48,6 +48,10 @@
       </div>
 
       <div class="hud-right">
+        <div class="badge-counter" title="Golden Feathered Freedom Badges Found">
+          <span class="badge-icon">🪶</span>
+          <span id="badge-value">0/5</span>
+        </div>
         <div class="score-block">
           <span class="hud-label">SCORE</span>
           <span id="score-value" class="score-value">00000</span>
@@ -117,6 +121,15 @@
           </button>
         </div>
 
+        <!-- 5-Chapter Story Campaign Map Select -->
+        <div id="level-select" class="level-select">
+          <button class="lvl-pill selected" data-level="0" type="button"><b>CH.1</b> Sector 07</button>
+          <button class="lvl-pill" data-level="1" type="button"><b>CH.2</b> Subways</button>
+          <button class="lvl-pill" data-level="2" type="button"><b>CH.3</b> Scrap Harbor</button>
+          <button class="lvl-pill" data-level="3" type="button"><b>CH.4</b> Foundry</button>
+          <button class="lvl-pill" data-level="4" type="button"><b>CH.5</b> Sky-Fortress</button>
+        </div>
+
         <div id="gamepad-status" class="gamepad-pill">
           <span class="gp-dot"></span>
           <span id="gamepad-status-text">XBOX CONTROLLER SUPPORTED — PRESS ANY BUTTON TO CONNECT</span>
@@ -129,7 +142,7 @@
             <div class="ctrl"><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd><span>Jump / Climb Ladder</span></div>
             <div class="ctrl ctrl-highlight"><kbd>Space</kbd> / <kbd>⌘</kbd><span>Shoot Gun</span></div>
             <div class="ctrl"><kbd>J</kbd> / <kbd>Z</kbd><span>Talon Punch</span></div>
-            <div class="ctrl"><kbd>Shift</kbd> / <kbd>K</kbd><span>Boost Dash</span></div>
+            <div class="ctrl"><kbd>Shift</kbd> / <kbd>Tab</kbd><span>Dash / Swap Hero</span></div>
             <div class="ctrl ctrl-highlight"><kbd>R</kbd> / <kbd>U</kbd><span>Super Move</span></div>
           </div>
 
@@ -149,12 +162,15 @@
             <div class="ctrl"><kbd class="xb xb-a">A</kbd><span>Jump ×2 / Enter Door</span></div>
             <div class="ctrl ctrl-highlight"><kbd class="xb">RT</kbd> / <kbd class="xb">RB</kbd><span>Shoot Gun</span></div>
             <div class="ctrl"><kbd class="xb xb-x">X</kbd><span>Talon Punch</span></div>
-            <div class="ctrl"><kbd class="xb xb-b">B</kbd> / <kbd class="xb">LB</kbd><span>Boost Dash</span></div>
+            <div class="ctrl"><kbd class="xb xb-b">B</kbd> / <kbd class="xb">LB</kbd><span>Dash / Swap Hero</span></div>
             <div class="ctrl ctrl-highlight"><kbd class="xb xb-y">Y</kbd><span>Super Move!</span></div>
           </div>
         </div>
 
-        <button id="btn-start" class="primary-btn">DEPLOY INTO RUINS</button>
+        <div class="btn-row">
+          <button id="btn-start" class="primary-btn">DEPLOY INTO RUINS</button>
+          <button id="btn-highscores" class="secondary-btn" type="button">🏆 HIGH SCORES</button>
+        </div>
         <div class="hint-line">Click button or press <kbd>Enter</kbd>, <kbd>Space</kbd>, or Xbox <kbd class="xb xb-a">A</kbd> to start</div>
       </div>
     </div>
@@ -200,12 +216,46 @@
         <div class="stats-row">
           <div><span class="stat-label">FINAL SCORE</span><strong id="vic-score">0</strong></div>
           <div><span class="stat-label">MACHINES SMASHED</span><strong id="vic-kills">0</strong></div>
-          <div><span class="stat-label">MAX COMBO</span><strong id="vic-combo">x1</strong></div>
+          <div><span class="stat-label">FREEDOM BADGES</span><strong id="vic-badges">0/5</strong></div>
           <div><span class="stat-label">TIME</span><strong id="vic-time">0:00</strong></div>
         </div>
+        <div id="vic-combo" class="hidden">x1</div>
         <div class="btn-row">
-          <button id="btn-play-again" class="primary-btn">PLAY AGAIN</button>
-          <button id="btn-switch-vic" class="secondary-btn">SWITCH HERO</button>
+          <button id="btn-next-level" class="primary-btn">NEXT CHAPTER →</button>
+          <button id="btn-play-again" class="secondary-btn">REPLAY CHAPTER</button>
+          <button id="btn-switch-vic" class="secondary-btn">TITLE / CHAPTERS</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comic Story Briefing Cutscene Overlay -->
+    <div id="story-overlay" class="overlay hidden">
+      <div class="overlay-card story-card">
+        <div class="story-layout">
+          <div class="story-portrait-frame">
+            <canvas id="story-portrait" width="180" height="200"></canvas>
+          </div>
+          <div class="story-content">
+            <div id="story-eyebrow" class="eyebrow">CHAPTER 1 // ASHES OF SECTOR 07</div>
+            <div id="story-speaker" class="story-speaker">CAPTAIN COCKATOO</div>
+            <p id="story-text" class="story-text"></p>
+            <div class="story-actions">
+              <button id="btn-story-next" class="primary-btn" type="button">CONTINUE (A / SPACE)</button>
+              <button id="btn-story-skip" class="secondary-btn" type="button">SKIP BRIEFING</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Saveable High-Score Hall of Fame Overlay -->
+    <div id="scores-overlay" class="overlay hidden">
+      <div class="overlay-card scores-card">
+        <div class="eyebrow">FEATHERED FREEDOM FIGHTERS</div>
+        <h2 class="overlay-heading">🏆 HALL OF FAME</h2>
+        <div id="scores-list" class="scores-list"></div>
+        <div class="btn-row">
+          <button id="btn-scores-close" class="primary-btn" type="button">BACK</button>
         </div>
       </div>
     </div>
@@ -239,6 +289,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/game.js?v=38"></script>
+  <script type="module" src="js/game.js?v=39"></script>
 </body>
 </html>

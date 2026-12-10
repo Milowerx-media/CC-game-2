@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=38";
-import { sound } from "./audio.js?v=38";
+import { RUN_CYCLE } from "./sprites.js?v=39";
+import { sound } from "./audio.js?v=39";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=38";
+} from "./level.js?v=39";
 
 const GRAVITY = 2150;
 
@@ -82,6 +82,25 @@ export class Player {
 
   setCharacter(characterId) {
     this.characterId = HERO_ROSTER[characterId] ? characterId : "cockatoo";
+  }
+
+  tagSwapTo(newHeroId, fx) {
+    if (!HERO_ROSTER[newHeroId] || newHeroId === this.characterId) return false;
+    const hpRatio = this.maxHp > 0 ? this.hp / this.maxHp : 1;
+    this.characterId = newHeroId;
+    const prof = this.profile;
+    this.maxHp = prof.maxHp || 8;
+    this.hp = Math.max(1, Math.min(this.maxHp, Math.round(hpRatio * this.maxHp)));
+    this.invulnTimer = Math.max(this.invulnTimer, 0.45);
+    this.scaleX = 0.82;
+    this.scaleY = 1.22;
+    sound.playPowerup();
+    if (fx) {
+      fx.addShockwave(this.footX, this.y + 52, 92, prof.bulletColor);
+      fx.burstFeathers(this.footX, this.y + 46, 16, prof.featherPalette);
+      fx.addPopup(this.footX, this.y - 24, `TAG IN: ${prof.name.toUpperCase()}!`, prof.bulletColor, 18);
+    }
+    return true;
   }
 
   reset(x, y, characterId = this.characterId) {
@@ -386,7 +405,7 @@ export class Player {
     return true;
   }
 
-  update(dt, input, platforms, arenaBounds, fx, ladders = []) {
+  update(dt, input, platforms, arenaBounds, fx, ladders = [], worldWidth = WORLD_WIDTH) {
     this.idleTime += dt;
     this.invulnTimer = Math.max(0, this.invulnTimer - dt);
     this.hurtTimer = Math.max(0, this.hurtTimer - dt);
@@ -616,9 +635,9 @@ export class Player {
     const prevBottom = this.y + this.h;
     this.x += this.vx * dt;
 
-    // World / Arena clamps (supports Mini-Boss Arena & Final Boss Arena!)
+    // World / Arena clamps (supports Mini-Boss Arena & Final Boss Arena across all 5 levels!)
     const minX = arenaBounds ? arenaBounds.left + 18 : 20;
-    const maxX = arenaBounds ? arenaBounds.right - this.w - 18 : WORLD_WIDTH - 70;
+    const maxX = arenaBounds ? arenaBounds.right - this.w - 18 : worldWidth - 70;
     if (this.x < minX) {
       this.x = minX;
       this.vx = Math.max(0, this.vx);
@@ -1018,15 +1037,17 @@ export class Enemy {
 
 // === MECHA-CALIBAN MK-IV ROBOT WARLORD BOSS ===
 export class IronVultureBoss {
-  constructor() {
+  constructor(arena = null, maxHp = 28) {
     this.id = nextEntityId++;
+    this.arenaLeft = arena ? arena.left : ARENA_LEFT;
+    this.arenaRight = arena ? arena.right : ARENA_RIGHT;
     this.w = 128;
     this.h = 164;
-    this.spawnX = ARENA_RIGHT - 260;
+    this.spawnX = this.arenaRight - 260;
     this.x = this.spawnX;
     this.y = GROUND_Y + 40; // Starts hidden underground beneath the street!
-    this.maxHp = 28;
-    this.hp = 28;
+    this.maxHp = maxHp;
+    this.hp = maxHp;
     this.facing = -1;
     this.active = false;
     this.dead = false;
@@ -1245,7 +1266,7 @@ export class IronVultureBoss {
         this.vx = -this.facing * 45;
       }
 
-      if (this.x <= ARENA_LEFT + 26 || this.x + this.w >= ARENA_RIGHT - 26) {
+      if (this.x <= this.arenaLeft + 26 || this.x + this.w >= this.arenaRight - 26) {
         this.vx = 0;
         sound.playExplosion(false);
         fx.shake(12, 0.25);
@@ -1352,20 +1373,22 @@ export class IronVultureBoss {
       this.y = GROUND_Y - this.h;
       this.vy = 0;
     }
-    this.x = Math.max(ARENA_LEFT + 22, Math.min(ARENA_RIGHT - this.w - 22, this.x));
+    this.x = Math.max(this.arenaLeft + 22, Math.min(this.arenaRight - this.w - 22, this.x));
   }
 }
 
-// === MID-LEVEL MINI-BOSS: GIANT 2× RATINI ARMORED SCRAP-MECH (ZONE 3 IRON RAILYARD) ===
+// === MID-LEVEL MINI-BOSS: GIANT 2× RATINI ARMORED SCRAP-MECH ===
 export class RatiniMiniBoss {
-  constructor() {
+  constructor(arena = null, maxHp = 42) {
     this.id = nextEntityId++;
+    this.arenaLeft = arena ? arena.left : MINIBOSS_ARENA_LEFT;
+    this.arenaRight = arena ? arena.right : MINIBOSS_ARENA_RIGHT;
     this.w = 210;
     this.h = 252;
-    this.x = MINIBOSS_ARENA_RIGHT - 280;
+    this.x = this.arenaRight - 280;
     this.y = -320;
-    this.maxHp = 42;
-    this.hp = 42;
+    this.maxHp = maxHp;
+    this.hp = maxHp;
     this.facing = -1;
     this.active = false;
     this.dead = false;
@@ -1394,7 +1417,7 @@ export class RatiniMiniBoss {
 
   startIntro(fx) {
     this.active = true;
-    this.x = MINIBOSS_ARENA_RIGHT - 290;
+    this.x = this.arenaRight - 290;
     this.y = -310;
     this.vx = 0;
     this.vy = 220;
@@ -1489,7 +1512,7 @@ export class RatiniMiniBoss {
       } else {
         this.vx = -this.facing * 40;
       }
-      if (this.x <= MINIBOSS_ARENA_LEFT + 18 || this.x + this.w >= MINIBOSS_ARENA_RIGHT - 18) {
+      if (this.x <= this.arenaLeft + 18 || this.x + this.w >= this.arenaRight - 18) {
         this.vx = 0;
         fx.shake(14, 0.28);
         sound.playExplosion(false);
@@ -1577,6 +1600,6 @@ export class RatiniMiniBoss {
       this.y = GROUND_Y - this.h;
       this.vy = 0;
     }
-    this.x = Math.max(MINIBOSS_ARENA_LEFT + 18, Math.min(MINIBOSS_ARENA_RIGHT - this.w - 18, this.x));
+    this.x = Math.max(this.arenaLeft + 18, Math.min(this.arenaRight - this.w - 18, this.x));
   }
 }
