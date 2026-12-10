@@ -114,10 +114,12 @@ export function createLevelData() {
     { id: 2, x: 5625, y: GROUND_Y, label: "CRATER PLAZA", activated: false }
   ];
 
-  // Relaxed, well-paced enemy spawns!
-  // ZERO enemies for the first 1550px so you can learn jumping, dashing, punching, shooting & power-ups!
+  // Well-paced enemy spawns — fun early targets to test your gun, escalating across all 3 zones!
   const enemySpawns = [
-    // Zone 1: Solo introductions with plenty of breathing room
+    // Zone 1: Ground Zero Boulevard — early baddies right past the opening car!
+    { type: "riot", x: 700, y: GROUND_Y, patrolMin: 615, patrolMax: 905 },
+    { type: "spider", x: 755, y: 455, patrolMin: 650, patrolMax: 855 },
+    { type: "panther", x: 1320, y: GROUND_Y, patrolMin: 1180, patrolMax: 1455 },
     { type: "riot", x: 1640, y: GROUND_Y, patrolMin: 1520, patrolMax: 1775 },
     { type: "spider", x: 2150, y: GROUND_Y, patrolMin: 2030, patrolMax: 2340 },
     { type: "drone", x: 2495, y: 295, patrolMin: 2330, patrolMax: 2650 },
