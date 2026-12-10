@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=55";
-import { sound } from "./audio.js?v=55";
-import { voices } from "./voices.js?v=55";
+import { AssetStore } from "./sprites.js?v=56";
+import { sound } from "./audio.js?v=56";
+import { voices } from "./voices.js?v=56";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=55";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=55";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=55";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=55";
+} from "./level.js?v=56";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=56";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=56";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=56";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -36,10 +36,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=55";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=55";
+} from "./economy.js?v=56";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=56";
 
-export const GAME_VERSION = "v1.0.55";
+export const GAME_VERSION = "v1.0.56";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");

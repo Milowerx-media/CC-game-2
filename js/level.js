@@ -539,55 +539,56 @@ function buildLevel1Data() {
     { x: 16370, topY: 455, bottomY: GROUND_Y, w: 38 }
   ];
 
-  // Friendly outdoor incidental townsfolk strolling safely along the real building sidewalks!
+  // Friendly outdoor incidental townsfolk strolling with feet solidly planted on the ground (GROUND_Y)!
+  // Ace the Hawk patrols right behind the real Supply & Trade pickup truck overlay!
   const townsfolk = [
     {
-      id: "out_mouse", sprite: "mouse", name: "SQUEAKS", x: 1465, y: GROUND_Y,
-      minX: 1345, maxX: 1580, facing: 1, scale: 0.96, accent: "#5ceeff", speed: 74,
-      aiState: "walk", aiTimer: 2.2, stepPhase: 0, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Go get 'em, Freedom Fighters!", "The Rusty Tap's open — press Y at the door!", "Watch out for Ratini's thugs ahead!"]
-    },
-    {
-      id: "out_cow", sprite: "cow", name: "BESSIE", x: 1855, y: GROUND_Y,
-      minX: 1785, maxX: 1995, facing: -1, scale: 1.0, accent: "#ffe066", speed: 48,
-      aiState: "walk", aiTimer: 1.8, stepPhase: 1.2, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Stay safe out there, hero!", "Grizzly saved a Rad-Tonic for you inside!", "So glad the Freedom Fighters are back!"]
-    },
-    {
-      id: "out_badger", sprite: "badger", name: "BARNABY", x: 2555, y: GROUND_Y,
-      minX: 2430, maxX: 2665, facing: 1, scale: 0.98, accent: "#ff6b57", speed: 54,
+      id: "out_badger", sprite: "badger", name: "BARNABY", x: 760, y: GROUND_Y,
+      minX: 640, maxX: 840, facing: 1, scale: 1.06, accent: "#ff6b57", speed: 52,
       aiState: "walk", aiTimer: 2.0, stepPhase: 0.7, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Metro Supply's stocked right here!", "Press Y to step inside and gear up!", "Knock Caliban's bots into next week!"]
+      lines: ["Scrap & Repair's right behind me!", "Press Y at the open bay to upgrade!", "Knock Caliban's bots into next week!"]
     },
     {
-      id: "out_hawk", sprite: "hawk", name: "ACE", x: 2965, y: GROUND_Y,
-      minX: 2875, maxX: 3115, facing: -1, scale: 1.02, accent: "#f4a261", speed: 62,
-      aiState: "walk", aiTimer: 1.5, stepPhase: 2.1, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Eyes on the skies — drones ahead!", "Hold LT or Alt to aim straight up!", "Clear skies, Freedom Fighter!"]
+      id: "out_hawk", sprite: "hawk", name: "ACE", x: 1320, y: GROUND_Y,
+      minX: 1140, maxX: 1520, facing: -1, scale: 1.16, accent: "#f4a261", speed: 58,
+      aiState: "walk", aiTimer: 1.6, stepPhase: 2.1, chatTimer: 0, chatCooldown: 0, activeLine: "",
+      lines: ["Metro Supply's stocked right here!", "Jump up onto the Supply awning for extra loot!", "Clear skies, Freedom Fighter!"]
     },
     {
-      id: "out_lion", sprite: "lion", name: "MAJOR MANE", x: 4590, y: GROUND_Y,
-      minX: 4465, maxX: 4715, facing: 1, scale: 1.05, accent: "#ffae36", speed: 52,
+      id: "out_mouse", sprite: "mouse", name: "SQUEAKS", x: 1960, y: GROUND_Y,
+      minX: 1840, maxX: 2055, facing: 1, scale: 1.06, accent: "#5ceeff", speed: 70,
+      aiState: "walk", aiTimer: 2.2, stepPhase: 0, chatTimer: 0, chatCooldown: 0, activeLine: "",
+      lines: ["Go get 'em, Freedom Fighters!", "The Rusty Tap's open — press Y at the door!", "Check up on the Cafe & Cinema awnings!"]
+    },
+    {
+      id: "out_cow", sprite: "cow", name: "BESSIE", x: 2260, y: GROUND_Y,
+      minX: 2180, maxX: 2380, facing: -1, scale: 1.08, accent: "#ffe066", speed: 46,
+      aiState: "walk", aiTimer: 1.8, stepPhase: 1.2, chatTimer: 0, chatCooldown: 0, activeLine: "",
+      lines: ["Stay safe out there, hero!", "Grizzly saved a Rad-Tonic for you inside!", "Press B inside any shop to open Phone Trade!"]
+    },
+    {
+      id: "out_lion", sprite: "lion", name: "MAJOR MANE", x: 4280, y: GROUND_Y,
+      minX: 4100, maxX: 4400, facing: 1, scale: 1.12, accent: "#ffae36", speed: 50,
       aiState: "walk", aiTimer: 2.4, stepPhase: 0.4, chatTimer: 0, chatCooldown: 0, activeLine: "",
       lines: ["County Clinic is right behind us!", "Doc Featherstone's inside with full med-patches!", "Show Ratini what real courage looks like!"]
     },
     {
-      id: "out_tiger", sprite: "tiger", name: "COACH STRIPES", x: 4990, y: GROUND_Y,
-      minX: 4895, maxX: 5145, facing: -1, scale: 1.02, accent: "#ff9f2e", speed: 66,
+      id: "out_tiger", sprite: "tiger", name: "COACH STRIPES", x: 4720, y: GROUND_Y,
+      minX: 4540, maxX: 4920, facing: -1, scale: 1.10, accent: "#ff9f2e", speed: 62,
       aiState: "walk", aiTimer: 1.9, stepPhase: 1.8, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Hustle up, champ — Railyard's next!", "Tag-swap your squad with LB or Tab!", "Bring home the win for Sector 07!"]
+      lines: ["Hustle up, champ — Warehouse Armory's ahead!", "Tag-swap your squad with LB or Tab!", "Bring home the win for Ellay!"]
     },
     {
-      id: "out_bull", sprite: "bull", name: "BRUTUS", x: 9720, y: GROUND_Y,
-      minX: 9575, maxX: 9835, facing: 1, scale: 1.06, accent: "#ffd166", speed: 46,
+      id: "out_bull", sprite: "bull", name: "BRUTUS", x: 6040, y: GROUND_Y,
+      minX: 5900, maxX: 6130, facing: 1, scale: 1.12, accent: "#ffd166", speed: 46,
       aiState: "walk", aiTimer: 2.1, stepPhase: 0.9, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Nice work scrapping Ratini's mech!", "Step into Scrap & Repair for upgrades!", "Mecha-Caliban's waiting down the street!"]
+      lines: ["Stock up on Cryo & EMP bombs at the Armory!", "Ratini's Titan Mech is waiting ahead!", "Smash straight through to the boss!"]
     },
     {
-      id: "out_bluebird", sprite: "bluebird", name: "STRIDER", x: 10205, y: GROUND_Y,
-      minX: 10110, maxX: 10335, facing: -1, scale: 1.05, accent: "#5ceeff", speed: 60,
+      id: "out_bluebird", sprite: "bluebird", name: "STRIDER", x: 9220, y: GROUND_Y,
+      minX: 9130, maxX: 9380, facing: -1, scale: 1.12, accent: "#5ceeff", speed: 58,
       aiState: "walk", aiTimer: 1.6, stepPhase: 2.5, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["SQUAWK! Full speed toward Crater Citadel!", "Save that Super Move for Caliban!", "The whole city's behind you!"]
+      lines: ["SQUAWK! Grand Bazaar's open right here!", "Save that Super Move for Mecha-Caliban!", "All of Ellay's behind you!"]
     }
   ];
 
@@ -606,8 +607,8 @@ function buildLevel1Data() {
     if (en.type !== "drone") en.y = GROUND_Y;
   }
   groundPickupsToSurfaces(pickups, awnings);
-  // Keep townsfolk strolling along the real sidewalk curb slightly behind the combat lane!
-  for (const f of townsfolk) f.y = GROUND_Y - 30;
+  // Keep EVERY outdoor townsfolk's feet planted solidly on GROUND_Y (zero floating above the street!)
+  for (const f of townsfolk) f.y = GROUND_Y;
 
   return {
     meta: CAMPAIGN_LEVELS[0],
@@ -832,14 +833,14 @@ function buildChapterLevelData(levelIdx) {
   ];
 
   const chapterTownPool = [
-    { sprite: "mouse", name: "SQUEAKS", accent: "#5ceeff", speed: 72, scale: 0.96, lines: ["Press Y at the doorway to stock up!", "Watch the gaps ahead, hero!"] },
-    { sprite: "hawk", name: "ACE", accent: "#f4a261", speed: 60, scale: 1.02, lines: ["Scouting ahead — heavy Syndicate patrol!", "Freedom Fighters got this!"] },
-    { sprite: "badger", name: "BARNABY", accent: "#ff6b57", speed: 52, scale: 0.98, lines: ["Supplies are fresh inside!", "Give 'em a Rocket Punch for me!"] },
-    { sprite: "bluebird", name: "STRIDER", accent: "#5ceeff", speed: 62, scale: 1.05, lines: ["SQUAWK! Right on schedule!", "Save your Super Move for the boss!"] },
-    { sprite: "tiger", name: "COACH STRIPES", accent: "#ff9f2e", speed: 64, scale: 1.02, lines: ["Keep that momentum rolling, champ!", "Tag-swap heroes with LB or Tab!"] },
-    { sprite: "cow", name: "BESSIE", accent: "#ffe066", speed: 46, scale: 1.0, lines: ["Good luck out there, sweetheart!", "We're all rooting for you!"] },
-    { sprite: "lion", name: "MAJOR MANE", accent: "#ffae36", speed: 50, scale: 1.05, lines: ["Hold the line, Freedom Fighters!", "Restock inside whenever you need!"] },
-    { sprite: "bull", name: "BRUTUS", accent: "#ffd166", speed: 46, scale: 1.06, lines: ["Armor's waiting inside the post!", "Smash straight through to the boss!"] }
+    { sprite: "mouse", name: "SQUEAKS", accent: "#5ceeff", speed: 70, scale: 1.06, lines: ["Press Y at the doorway to stock up!", "Press B inside any shop for Phone Trade!"] },
+    { sprite: "hawk", name: "ACE", accent: "#f4a261", speed: 58, scale: 1.16, lines: ["Scouting ahead — heavy Syndicate patrol!", "Freedom Fighters got this!"] },
+    { sprite: "badger", name: "BARNABY", accent: "#ff6b57", speed: 52, scale: 1.06, lines: ["Supplies are fresh inside!", "Give 'em a Rocket Punch for me!"] },
+    { sprite: "bluebird", name: "STRIDER", accent: "#5ceeff", speed: 60, scale: 1.12, lines: ["SQUAWK! Right on schedule!", "Save your Super Move for the boss!"] },
+    { sprite: "tiger", name: "COACH STRIPES", accent: "#ff9f2e", speed: 62, scale: 1.10, lines: ["Keep that momentum rolling, champ!", "Tag-swap heroes with LB or Tab!"] },
+    { sprite: "cow", name: "BESSIE", accent: "#ffe066", speed: 46, scale: 1.08, lines: ["Good luck out there, sweetheart!", "We're all rooting for you!"] },
+    { sprite: "lion", name: "MAJOR MANE", accent: "#ffae36", speed: 50, scale: 1.12, lines: ["Hold the line, Freedom Fighters!", "Restock inside whenever you need!"] },
+    { sprite: "bull", name: "BRUTUS", accent: "#ffd166", speed: 46, scale: 1.12, lines: ["Armor's waiting inside the post!", "Smash straight through to the boss!"] }
   ];
   const fA = chapterTownPool[(levelIdx * 2) % chapterTownPool.length];
   const fB = chapterTownPool[(levelIdx * 2 + 1) % chapterTownPool.length];
@@ -867,7 +868,7 @@ function buildChapterLevelData(levelIdx) {
     if (en.type !== "drone") en.y = GROUND_Y;
   }
   groundPickupsToSurfaces(pickups, awnings);
-  for (const f of townsfolk) f.y = GROUND_Y - 30;
+  for (const f of townsfolk) f.y = GROUND_Y;
 
   return {
     meta,

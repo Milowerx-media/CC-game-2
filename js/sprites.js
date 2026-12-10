@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=55";
+import { createCinematicFields } from "./backgrounds.js?v=56";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -210,6 +210,7 @@ export class AssetStore {
     this.interiorBazaar = null;
     this.exteriors = {};
     this.panoStrips = [];
+    this.fgVehicles = {};
     this.items = {};
     this.npcs = {};
     this.npcActing = {};
@@ -464,6 +465,15 @@ export class AssetStore {
       loadImg("assets/pano_3.jpg?v=55")
     ]);
     this.panoStrips = panos.filter(Boolean);
+    // Load 8 real Vision-cutout foreground road vehicle overlays extracted 1:1 from pano_0..3.jpg!
+    const fgKeys = [
+      "fg_radio_car", "fg_supply_truck", "fg_cafe_car", "fg_post_van",
+      "fg_clinic_car", "fg_police_car", "fg_fire_truck", "fg_warehouse_van"
+    ];
+    const fgImgs = await Promise.all(fgKeys.map((k) => loadImg(`assets/fg/${k}.png?v=56`)));
+    fgKeys.forEach((k, i) => {
+      if (fgImgs[i]) this.fgVehicles[k] = fgImgs[i];
+    });
     this.ready = true;
   }
 

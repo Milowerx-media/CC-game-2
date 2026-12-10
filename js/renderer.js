@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=55";
+} from "./level.js?v=56";
 
 export class FXManager {
   constructor() {
@@ -256,6 +256,39 @@ function getFeatheredPanoStrip(img) {
 
   _featheredExteriorCache.set(img, c);
   return c;
+}
+
+// Real Vision-cutout foreground road vehicles extracted 1:1 from pano_0..3.jpg so heroes, townsfolk (like Ace the Hawk!)
+// and enemies walk naturally BEHIND parked trucks, vans, police cruisers & fire engines in the road!
+const PANO_FG_VEHICLES = [
+  { key: "fg_radio_car",     strip: 0, x: 225,  y: 495, w: 200, h: 130 },
+  { key: "fg_supply_truck",  strip: 0, x: 1225, y: 520, w: 220, h: 135 },
+  { key: "fg_cafe_car",      strip: 0, x: 1655, y: 535, w: 180, h: 135 },
+  { key: "fg_post_van",      strip: 1, x: 1750, y: 500, w: 168, h: 155 },
+  { key: "fg_clinic_car",    strip: 2, x: 595,  y: 575, w: 240, h: 120 },
+  { key: "fg_police_car",    strip: 2, x: 1245, y: 540, w: 190, h: 125 },
+  { key: "fg_fire_truck",    strip: 2, x: 1560, y: 480, w: 220, h: 175 },
+  { key: "fg_warehouse_van", strip: 3, x: 1055, y: 515, w: 180, h: 150 }
+];
+
+function drawPanoramaForegroundVehicles(ctx, assets, cameraX, W, theme) {
+  if (!assets.fgVehicles || !assets.panoStrips || assets.panoStrips.length !== 4) return;
+  const cycleW = PANO_STRIP_STEP * 4; // 6960px
+  const startCycle = Math.max(0, Math.floor((cameraX - 400) / cycleW));
+  const endCycle = Math.ceil((cameraX + W + 400) / cycleW);
+
+  ctx.save();
+  for (let c = startCycle; c <= endCycle; c++) {
+    const base = c * cycleW;
+    for (const v of PANO_FG_VEHICLES) {
+      const img = assets.fgVehicles[v.key];
+      if (!img) continue;
+      const wx = base + v.strip * PANO_STRIP_STEP + v.x;
+      if (wx + v.w < cameraX - 80 || wx > cameraX + W + 80) continue;
+      ctx.drawImage(img, wx, v.y, v.w, v.h);
+    }
+  }
+  ctx.restore();
 }
 
 const _featheredExteriorCache = new WeakMap();
@@ -619,6 +652,13 @@ export function renderGame(ctx, state) {
     drawRescueAlly(ctx, assets, rescueAlly, time);
   }
   drawPlayer(ctx, assets, player, time);
+
+  // 13b. Real Foreground Road Vehicle Overlays (Supply & Trade pickup truck, police cruiser, fire truck, vans!)
+  // Drawn right in front of street characters so heroes & townsfolk walk naturally BEHIND parked vehicles in the road!
+  if (hasPanoStrips) {
+    drawPanoramaForegroundVehicles(ctx, assets, cameraX, W, theme);
+  }
+
   if (activeQuip && activeQuip.text) {
     drawHeroSpeechBubble(ctx, player, activeQuip);
   }
@@ -3402,16 +3442,15 @@ function drawOutdoorTownsfolk(ctx, assets, folk, time) {
   } else {
     const img = assets.npcs && folk.sprite ? assets.npcs[folk.sprite] : null;
     if (img) {
-      const renderH = 128 * s;
+      const renderH = 144 * s;
       const aspect = img.width / img.height;
       const drawW = renderH * aspect;
-      const walkBob = isWalking ? Math.abs(Math.sin(folk.stepPhase || 0)) * 5.2 : 0;
-      const walkTilt = isWalking ? Math.sin(folk.stepPhase || 0) * 0.055 : 0;
-      const chatTilt = isChatting ? facing * (0.04 + Math.sin(time * 10) * 0.045) : 0;
-      const chatHop = isChatting ? Math.max(0, Math.sin(time * 8.5)) * 4.2 : 0;
+      // Keep boots firmly planted on GROUND_Y (zero floating/bouncing off the street!)
+      const walkTilt = isWalking ? Math.sin(folk.stepPhase || 0) * 0.048 : 0;
+      const chatTilt = isChatting ? facing * (0.035 + Math.sin(time * 9) * 0.035) : 0;
 
       ctx.save();
-      ctx.translate(folk.x, folk.y + 2 - walkBob - chatHop);
+      ctx.translate(folk.x, folk.y + 3);
       ctx.rotate(walkTilt + chatTilt);
       if (facing === -1) ctx.scale(-1, 1);
       ctx.drawImage(img, -drawW * 0.5, -renderH, drawW, renderH);
@@ -4616,6 +4655,130 @@ function drawForegroundPass(ctx, cameraX, time, W, H) {
       ctx.fillRect(px - 52, 22, 104, 10);
       ctx.fillRect(px - 42, 42, 84, 8);
     }
+  }
+
+  // 1b. DRAMATIC FULL-HEIGHT 3D FOREGROUND PARALLAX STRUCTURES (1.46x):
+  // Massive bridges, steel truss girders & highway overpass pillars coming toward the viewer so characters walk BEHIND them!
+  const bridgeSpace = 2100;
+  const bridgeScroll = cameraX * 1.46;
+  const bStart = Math.floor((bridgeScroll - 420) / bridgeSpace);
+  const bEnd = Math.ceil((bridgeScroll + W + 420) / bridgeSpace);
+  for (let bi = bStart; bi <= bEnd; bi++) {
+    if (bi <= 0) continue; // Keep starting spawn clear!
+    const bx = bi * bridgeSpace - bridgeScroll;
+    const bType = ((bi % 3) + 3) % 3;
+    ctx.save();
+    if (bType === 0) {
+      // MASSIVE PERSPECTIVE STEEL TRUSS HIGHWAY BRIDGE COMING TOWARD THE VIEWER!
+      // Sweeping diagonal foreshortened bridge deck coming down from upper-left into the foreground
+      const deckGrad = ctx.createLinearGradient(bx - 260, 0, bx + 180, 260);
+      deckGrad.addColorStop(0, "rgba(18, 22, 28, 0.94)");
+      deckGrad.addColorStop(0.6, "rgba(28, 26, 24, 0.92)");
+      deckGrad.addColorStop(1, "rgba(12, 14, 18, 0.96)");
+      ctx.fillStyle = deckGrad;
+      ctx.beginPath();
+      ctx.moveTo(bx - 320, 0);
+      ctx.lineTo(bx + 210, 0);
+      ctx.lineTo(bx + 120, 175);
+      ctx.lineTo(bx - 180, 120);
+      ctx.closePath();
+      ctx.fill();
+
+      // Massive riveted vertical steel bridge pier spanning full screen height (characters pass cleanly behind!)
+      const pierGrad = ctx.createLinearGradient(bx - 64, 0, bx + 64, 0);
+      pierGrad.addColorStop(0, "rgba(10, 12, 16, 0.96)");
+      pierGrad.addColorStop(0.32, "rgba(38, 30, 26, 0.94)");
+      pierGrad.addColorStop(0.75, "rgba(16, 18, 22, 0.96)");
+      pierGrad.addColorStop(1, "rgba(8, 10, 14, 0.98)");
+      ctx.fillStyle = pierGrad;
+      ctx.fillRect(bx - 56, 0, 112, H);
+
+      // Steel X-truss cross-bracing & rusted girder highlights along the vertical bridge pier
+      ctx.strokeStyle = "rgba(135, 86, 52, 0.48)";
+      ctx.lineWidth = 6;
+      for (let ty = 40; ty < H; ty += 120) {
+        ctx.beginPath();
+        ctx.moveTo(bx - 46, ty);
+        ctx.lineTo(bx + 46, ty + 110);
+        ctx.moveTo(bx + 46, ty);
+        ctx.lineTo(bx - 46, ty + 110);
+        ctx.stroke();
+      }
+      // Steel flange edges & rivets
+      ctx.fillStyle = "rgba(82, 58, 42, 0.55)";
+      ctx.fillRect(bx - 56, 0, 10, H);
+      ctx.fillRect(bx + 46, 0, 10, H);
+      // Sweeping diagonal support struts fanning out toward the lens
+      ctx.strokeStyle = "rgba(14, 16, 20, 0.92)";
+      ctx.lineWidth = 22;
+      ctx.beginPath();
+      ctx.moveTo(bx - 46, 250);
+      ctx.lineTo(bx - 240, 0);
+      ctx.moveTo(bx + 46, 230);
+      ctx.lineTo(bx + 210, 0);
+      ctx.stroke();
+    } else if (bType === 1) {
+      // TOWERING CONCRETE HIGHWAY OVERPASS COLUMN + HANGING "ELLAY I-10" SIGN!
+      const colGrad = ctx.createLinearGradient(bx - 44, 0, bx + 44, 0);
+      colGrad.addColorStop(0, "rgba(12, 14, 18, 0.95)");
+      colGrad.addColorStop(0.4, "rgba(44, 42, 38, 0.92)");
+      colGrad.addColorStop(1, "rgba(10, 12, 16, 0.96)");
+      ctx.fillStyle = colGrad;
+      ctx.fillRect(bx - 42, 0, 84, H);
+      // Overpass T-cap header at top of frame
+      ctx.fillStyle = "rgba(16, 18, 22, 0.95)";
+      ctx.beginPath();
+      ctx.moveTo(bx - 190, 0);
+      ctx.lineTo(bx + 190, 0);
+      ctx.lineTo(bx + 120, 118);
+      ctx.lineTo(bx - 120, 118);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tilted weathered highway sign hanging off the concrete overpass!
+      ctx.save();
+      ctx.translate(bx + 92, 132);
+      ctx.rotate(0.11 + Math.sin(time * 1.6 + bi) * 0.025);
+      ctx.fillStyle = "#163d2d";
+      ctx.strokeStyle = "rgba(220, 230, 224, 0.72)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-84, -30, 168, 60, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "rgba(236, 244, 238, 0.85)";
+      ctx.font = "900 15px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("ELLAY  I-10", 0, -4);
+      ctx.font = "800 11px 'JetBrains Mono', monospace";
+      ctx.fillStyle = "#ffd166";
+      ctx.fillText("SECTOR 07 EXIT ↘", 0, 17);
+      ctx.restore();
+    } else {
+      // SWEEPING FOREGROUND SUSPENSION BRIDGE ARCH & STREETLAMP SILHOUETTE!
+      ctx.strokeStyle = "rgba(14, 16, 22, 0.94)";
+      ctx.lineWidth = 34;
+      ctx.beginPath();
+      ctx.moveTo(bx - 280, H + 40);
+      ctx.quadraticCurveTo(bx, -60, bx + 280, H + 40);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(128, 78, 46, 0.42)";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(bx - 270, H + 40);
+      ctx.quadraticCurveTo(bx, -48, bx + 270, H + 40);
+      ctx.stroke();
+      // Vertical steel suspension cables descending from the arch
+      ctx.strokeStyle = "rgba(18, 22, 28, 0.65)";
+      ctx.lineWidth = 4;
+      for (let sx = -150; sx <= 150; sx += 75) {
+        ctx.beginPath();
+        ctx.moveTo(bx + sx, 0);
+        ctx.lineTo(bx + sx, H);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 
   // 2. LOWER FOREGROUND PARALLAX (1.38x): Cinematic dark silhouetted roadside props gliding along y=645..720!
