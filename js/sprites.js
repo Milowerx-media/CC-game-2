@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=24";
+import { createCinematicFields } from "./backgrounds.js?v=25";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -13,7 +13,13 @@ export const HERO_FRAMES = {
   punch: { x: 776, y: 372, w: 244, h: 289, anchorX: 106, anchorY: 286 }
 };
 
-export const HERO_BACK_FRAMES = {
+export const WALK6_FRAMES = {
+  f0: { x: 0, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  f1: { x: 240, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  f2: { x: 480, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  f3: { x: 720, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  f4: { x: 960, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  f5: { x: 1200, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
   back0: { x: 0, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
   back1: { x: 240, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
   back2: { x: 480, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
@@ -23,15 +29,8 @@ export const HERO_BACK_FRAMES = {
   idle: { x: 480, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 }
 };
 
-export const PETRA_BACK_FRAMES = {
-  back0: { x: 0, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
-  back1: { x: 240, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
-  back2: { x: 480, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
-  back3: { x: 720, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
-  back4: { x: 960, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
-  back5: { x: 1200, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
-  idle: { x: 480, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 }
-};
+export const HERO_BACK_FRAMES = WALK6_FRAMES;
+export const PETRA_BACK_FRAMES = WALK6_FRAMES;
 
 export const PETRA_FRAMES = {
   run0: { x: 49, y: 25, w: 257, h: 367, anchorX: 134, anchorY: 363 },
@@ -95,9 +94,15 @@ export const SPIDER_FRAMES = {
 
 const SHEET_MAPS = {
   hero: HERO_FRAMES,
-  heroBack: HERO_BACK_FRAMES,
+  heroBack: WALK6_FRAMES,
+  heroFront: WALK6_FRAMES,
+  heroSide: WALK6_FRAMES,
+  hero3q: WALK6_FRAMES,
   petra: PETRA_FRAMES,
-  petraBack: PETRA_BACK_FRAMES,
+  petraBack: WALK6_FRAMES,
+  petraFront: WALK6_FRAMES,
+  petraSide: WALK6_FRAMES,
+  petra3q: WALK6_FRAMES,
   rat: RAT_FRAMES,
   cat: CAT_FRAMES,
   panther: PANTHER_FRAMES,
@@ -108,8 +113,16 @@ export const RUN_CYCLE = ["run0", "run1", "run2", "run3"];
 
 export class AssetStore {
   constructor() {
-    this.sheets = { hero: null, heroBack: null, petra: null, petraBack: null, rat: null, cat: null, panther: null, spider: null };
-    this.flashSheets = { hero: null, heroBack: null, petra: null, petraBack: null, rat: null, cat: null, panther: null, spider: null };
+    this.sheets = {
+      hero: null, heroBack: null, heroFront: null, heroSide: null, hero3q: null,
+      petra: null, petraBack: null, petraFront: null, petraSide: null, petra3q: null,
+      rat: null, cat: null, panther: null, spider: null
+    };
+    this.flashSheets = {
+      hero: null, heroBack: null, heroFront: null, heroSide: null, hero3q: null,
+      petra: null, petraBack: null, petraFront: null, petraSide: null, petra3q: null,
+      rat: null, cat: null, panther: null, spider: null
+    };
     this.heroSheet = null;
     this.bgCity = null;
     this.bgStrips = [];
@@ -144,14 +157,22 @@ export class AssetStore {
       });
 
     const [
-      hero, heroBack, petra, petraBack, rat, cat, panther, spider, bg,
+      hero, heroBack, heroFront, heroSide, hero3q,
+      petra, petraBack, petraFront, petraSide, petra3q,
+      rat, cat, panther, spider, bg,
       s1, s2, s3, s4, hideout, trader, supply,
       npcDog, npcTurtle, npcFox, npcCrow, npcRaccoon, npcSheep
     ] = await Promise.all([
       loadImg("assets/hero_sheet.png"),
-      loadImg("assets/hero_back_sheet.png?v=24"),
+      loadImg("assets/hero_back_sheet.png?v=25"),
+      loadImg("assets/hero_front_sheet.png?v=25"),
+      loadImg("assets/hero_side_sheet.png?v=25"),
+      loadImg("assets/hero_3q_sheet.png?v=25"),
       loadImg("assets/petra_sheet.png"),
-      loadImg("assets/petra_back_sheet.png?v=24"),
+      loadImg("assets/petra_back_sheet.png?v=25"),
+      loadImg("assets/petra_front_sheet.png?v=25"),
+      loadImg("assets/petra_side_sheet.png?v=25"),
+      loadImg("assets/petra_3q_sheet.png?v=25"),
       loadImg("assets/rat_sheet.png"),
       loadImg("assets/cat_sheet.png"),
       loadImg("assets/panther_sheet.png"),
@@ -174,8 +195,14 @@ export class AssetStore {
 
     this.sheets.hero = hero;
     this.sheets.heroBack = heroBack;
+    this.sheets.heroFront = heroFront;
+    this.sheets.heroSide = heroSide;
+    this.sheets.hero3q = hero3q;
     this.sheets.petra = petra;
     this.sheets.petraBack = petraBack;
+    this.sheets.petraFront = petraFront;
+    this.sheets.petraSide = petraSide;
+    this.sheets.petra3q = petra3q;
     this.sheets.rat = rat;
     this.sheets.cat = cat;
     this.sheets.panther = panther;
@@ -198,7 +225,14 @@ export class AssetStore {
 
     this.flashSheets.hero = this._makeFlashCanvas(hero);
     this.flashSheets.heroBack = this._makeFlashCanvas(heroBack);
+    this.flashSheets.heroFront = this._makeFlashCanvas(heroFront);
+    this.flashSheets.heroSide = this._makeFlashCanvas(heroSide);
+    this.flashSheets.hero3q = this._makeFlashCanvas(hero3q);
     this.flashSheets.petra = this._makeFlashCanvas(petra);
+    this.flashSheets.petraBack = this._makeFlashCanvas(petraBack);
+    this.flashSheets.petraFront = this._makeFlashCanvas(petraFront);
+    this.flashSheets.petraSide = this._makeFlashCanvas(petraSide);
+    this.flashSheets.petra3q = this._makeFlashCanvas(petra3q);
     this.flashSheets.rat = this._makeFlashCanvas(rat);
     this.flashSheets.cat = this._makeFlashCanvas(cat);
     this.flashSheets.panther = this._makeFlashCanvas(panther);

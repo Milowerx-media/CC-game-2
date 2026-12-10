@@ -421,7 +421,8 @@ export function createInteriorSession(interiorId) {
     px: tpl.spawn.x,
     py: tpl.spawn.y,
     facing: 1,
-    facingBack: tpl.id !== "bunker", // Start facing INTO the room (back view!) in Trader & Supply shops!
+    // Full 360° directional state: 'back' | 'front' | 'side' | '3q'
+    dirMode: tpl.id !== "bunker" ? "back" : "side",
     moving: false,
     runAnimTime: 0,
     targetX: null,
@@ -469,11 +470,18 @@ export function updateInterior(dt, session, moveVec, player) {
     vy /= Math.max(1, len);
     session.moving = true;
     if (Math.abs(vx) > 0.08) session.facing = vx >= 0 ? 1 : -1;
-    // Use back-view walk cycle when walking deeper into the room (upward), or switch to side view when walking horizontally/down!
-    if (vy < -0.18) {
-      session.facingBack = true;
-    } else if (vy > 0.25 || Math.abs(vx) > Math.abs(vy) * 1.45) {
-      session.facingBack = false;
+
+    // Pick exact directional 6-frame walk cycle (Rear, Front, 3/4, or Side Profile!)
+    const ax = Math.abs(vx);
+    const ay = Math.abs(vy);
+    if (vy < -0.18 && ay >= ax * 0.45) {
+      session.dirMode = "back";
+    } else if (vy > 0.18 && ay > ax * 1.4) {
+      session.dirMode = "front";
+    } else if (vy > 0.16 && ax >= 0.16) {
+      session.dirMode = "3q";
+    } else {
+      session.dirMode = "side";
     }
     session.runAnimTime += dt * 10.5;
 
@@ -712,43 +720,32 @@ function drawNPC(ctx, assets, npc, isNear, time) {
 }
 
 function drawInteriorHero(ctx, session, assets, player, time) {
-  const prof = player.profile;
   const lim = getPerspectiveLimits(session.def.walkBounds, session.py);
-  const backSheetKey = player.characterId === "petra" ? "petraBack" : "heroBack";
-  const useBackView =
-    session.facingBack &&
-    assets.sheets &&
-    assets.sheets[backSheetKey];
-
-  const breathY = !session.moving ? 1 + Math.sin(time * 4.2) * 0.018 : 1;
+  const isPetra = player.characterId === "petra";
+  const prefix = isPetra ? "petra" : "hero";
+  const dirSuffix =
+    session.dirMode === "back" ? "Back" :
+    session.dirMode === "front" ? "Front" :
+    session.dirMode === "3q" ? "3q" : "Side";
+  const sheetKey = `${prefix}${dirSuffix}`;
+  const breathY = !session.moving ? 1 + Math.sin(time * 4.2) * 0.016 : 1;
 
   // Perspective ground contact shadow
   ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
   ctx.beginPath();
-  ctx.ellipse(session.px, session.py + 5, 34 * lim.scale, 11 * lim.scale, 0, 0, Math.PI * 2);
+  ctx.ellipse(session.px, session.py + 5, 36 * lim.scale, 11 * lim.scale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (useBackView) {
-    const backCycle = ["back0", "back1", "back2", "back3", "back4", "back5"];
-    const frame = session.moving
-      ? backCycle[Math.floor(session.runAnimTime) % backCycle.length]
-      : "idle";
-    assets.drawSpriteFrame(ctx, backSheetKey, frame, session.px, session.py + 6, {
-      facing: 1,
-      scale: (player.characterId === "petra" ? 0.6 : 0.58) * lim.scale,
-      scaleY: breathY
-    });
-    return;
-  }
-
-  const runCycle = ["run0", "run1", "run2", "run3"];
+  const walkCycle = ["f0", "f1", "f2", "f3", "f4", "f5"];
   const frame = session.moving
-    ? runCycle[Math.floor(session.runAnimTime) % runCycle.length]
+    ? walkCycle[Math.floor(session.runAnimTime) % walkCycle.length]
     : "idle";
+  // Front and Rear are symmetrical straight-on views (no flip); Side and 3/4 mirror cleanly left/right!
+  const drawFacing = (session.dirMode === "back" || session.dirMode === "front") ? 1 : session.facing;
 
-  assets.drawSpriteFrame(ctx, prof.sheet, frame, session.px, session.py + 6, {
-    facing: session.facing,
-    scale: prof.spriteScale * lim.scale * 1.18,
+  assets.drawSpriteFrame(ctx, sheetKey, frame, session.px, session.py + 6, {
+    facing: drawFacing,
+    scale: (isPetra ? 0.6 : 0.58) * lim.scale,
     scaleY: breathY
   });
 }

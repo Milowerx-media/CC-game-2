@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=24";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=25";
 
 export class FXManager {
   constructor() {
@@ -1802,14 +1802,42 @@ function drawPlayer(ctx, assets, player, time) {
   if (player.dashTimer > 0) rot = player.facing * 0.1;
   else if (!player.onGround) rot = player.facing * Math.max(-0.08, Math.min(0.08, player.vy * 0.0001));
 
-  assets.drawSpriteFrame(ctx, prof.sheet, frame, player.footX, player.footY + 3, {
-    facing: player.facing,
-    scale: prof.spriteScale,
-    scaleX: player.scaleX,
-    scaleY: player.scaleY * breathY,
-    rotation: rot,
-    tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
-  });
+  // Use the new crisp Side-Profile sprites for street standing & walking, while keeping original RUNS, JUMPS & PUNCHES!
+  const isPetra = player.characterId === "petra";
+  const sideSheetKey = isPetra ? "petraSide" : "heroSide";
+  const useNewSideIdle = frame === "idle" && assets.sheets && assets.sheets[sideSheetKey];
+  const useNewSideWalk =
+    player.onGround &&
+    player.punchTimer <= 0 &&
+    player.dashTimer <= 0 &&
+    Math.abs(player.vx) > 45 &&
+    Math.abs(player.vx) < 260 &&
+    assets.sheets &&
+    assets.sheets[sideSheetKey];
+
+  if (useNewSideIdle || useNewSideWalk) {
+    const walkFrames = ["f0", "f1", "f2", "f3", "f4", "f5"];
+    const wFrame = useNewSideWalk
+      ? walkFrames[Math.floor(player.runAnimTime * 1.35) % walkFrames.length]
+      : "idle";
+    assets.drawSpriteFrame(ctx, sideSheetKey, wFrame, player.footX, player.footY + 3, {
+      facing: player.facing,
+      scale: isPetra ? 0.48 : 0.47,
+      scaleX: player.scaleX,
+      scaleY: player.scaleY * breathY,
+      rotation: rot,
+      tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
+    });
+  } else {
+    assets.drawSpriteFrame(ctx, prof.sheet, frame, player.footX, player.footY + 3, {
+      facing: player.facing,
+      scale: prof.spriteScale,
+      scaleX: player.scaleX,
+      scaleY: player.scaleY * breathY,
+      rotation: rot,
+      tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
+    });
+  }
 
   // Tactical Plasma Blaster held by hero (hidden cleanly during melee punch)
   if (player.punchTimer <= 0) {

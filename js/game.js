@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js?v=24";
-import { sound } from "./audio.js?v=24";
+import { AssetStore } from "./sprites.js?v=25";
+import { sound } from "./audio.js?v=25";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,10 +7,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=24";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=24";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=24";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=24";
+} from "./level.js?v=25";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=25";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=25";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=25";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -356,12 +356,12 @@ function drawHeroThumbnails() {
   if (ui.thumbCockatoo) {
     const g = ui.thumbCockatoo.getContext("2d");
     g.clearRect(0, 0, ui.thumbCockatoo.width, ui.thumbCockatoo.height);
-    assets.drawSpriteFrame(g, "hero", "idle", 38, 82, { facing: 1, scale: 0.25 });
+    assets.drawSpriteFrame(g, "hero3q", "idle", 38, 84, { facing: 1, scale: 0.25 });
   }
   if (ui.thumbPetra) {
     const g = ui.thumbPetra.getContext("2d");
     g.clearRect(0, 0, ui.thumbPetra.width, ui.thumbPetra.height);
-    assets.drawSpriteFrame(g, "petra", "idle", 38, 82, { facing: 1, scale: 0.22 });
+    assets.drawSpriteFrame(g, "petra3q", "idle", 38, 84, { facing: 1, scale: 0.25 });
   }
 }
 
