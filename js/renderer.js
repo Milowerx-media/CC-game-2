@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=10";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=11";
 
 export class FXManager {
   constructor() {
@@ -269,6 +269,14 @@ export function renderGame(ctx, state) {
   for (const p of level.platforms) {
     if (p.x + p.w < cameraX - 120 || p.x > cameraX + W + 120) continue;
     drawPlatform(ctx, p);
+  }
+
+  // 4b. Climbable Industrial Steel Ladders
+  if (level.ladders) {
+    for (const l of level.ladders) {
+      if (l.x + l.w < cameraX - 60 || l.x > cameraX + W + 60) continue;
+      drawLadder(ctx, l);
+    }
   }
 
   // 5. Checkpoints
@@ -813,6 +821,42 @@ function drawPlatform(ctx, p) {
     ctx.lineWidth = 2;
     ctx.strokeRect(p.x, p.y, p.w, p.h);
   }
+  ctx.restore();
+}
+
+function drawLadder(ctx, l) {
+  ctx.save();
+  const h = l.bottomY - l.topY;
+
+  // Cast shadow behind ladder
+  ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+  ctx.fillRect(l.x + 4, l.topY, 6, h);
+  ctx.fillRect(l.x + l.w - 2, l.topY, 6, h);
+
+  // Horizontal steel rungs with top specular highlight
+  for (let ry = l.topY + 14; ry < l.bottomY - 6; ry += 22) {
+    ctx.fillStyle = "#525e6e";
+    ctx.fillRect(l.x + 5, ry, l.w - 10, 6);
+    ctx.fillStyle = "#c9d4e0";
+    ctx.fillRect(l.x + 5, ry, l.w - 10, 2);
+    ctx.fillStyle = "#1d232b";
+    ctx.fillRect(l.x + 5, ry + 5, l.w - 10, 1.5);
+  }
+
+  // Twin vertical industrial steel side rails with yellow safety paint accents
+  const drawRail = (rx) => {
+    const rg = ctx.createLinearGradient(rx, 0, rx + 7, 0);
+    rg.addColorStop(0, "#7c8896");
+    rg.addColorStop(0.5, "#3a4350");
+    rg.addColorStop(1, "#1e242c");
+    ctx.fillStyle = rg;
+    ctx.fillRect(rx, l.topY - 6, 7, h + 6);
+    ctx.fillStyle = "#e8a838";
+    ctx.fillRect(rx + 1, l.topY - 6, 5, 14);
+  };
+  drawRail(l.x);
+  drawRail(l.x + l.w - 7);
+
   ctx.restore();
 }
 

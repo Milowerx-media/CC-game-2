@@ -479,13 +479,24 @@ html, body {
 }
 
 .game-title {
-  font-size: 46px;
+  font-size: 38px;
   font-weight: 950;
-  letter-spacing: 0.06em;
-  line-height: 0.95;
+  letter-spacing: 0.05em;
+  line-height: 1.05;
   color: #fff;
   text-shadow: 0 6px 26px rgba(0, 0, 0, 0.7);
   margin-bottom: 12px;
+}
+
+.game-title .game-subtitle {
+  display: block;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: var(--accent-amber);
+  margin-top: 4px;
+  margin-left: 0;
+  text-shadow: 0 0 22px rgba(255, 159, 46, 0.55);
 }
 
 .hero-select {

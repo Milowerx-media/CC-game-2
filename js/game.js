@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js?v=10";
-import { sound } from "./audio.js?v=10";
+import { AssetStore } from "./sprites.js?v=11";
+import { sound } from "./audio.js?v=11";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,10 +7,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=10";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=10";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=10";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=10";
+} from "./level.js?v=11";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=11";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=11";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=11";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -690,6 +690,12 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyD" || e.code === "ArrowRight") {
     input.right = true;
   }
+  if (e.code === "KeyW" || e.code === "ArrowUp") {
+    input.up = true;
+  }
+  if (e.code === "KeyS" || e.code === "ArrowDown") {
+    input.down = true;
+  }
 
   // SPACE (plus Command or F) = SHOOT GUN!
   if (e.code === "Space" || isCommandKey || e.code === "KeyF") {
@@ -701,7 +707,20 @@ window.addEventListener("keydown", (e) => {
 
   if (!e.repeat) {
     if (e.code === "KeyW" || e.code === "ArrowUp") {
-      state.player.queueJump();
+      // Only jump with W/Up if NOT standing on a climbable ladder!
+      const onOrNearLadder =
+        state.player.onLadder ||
+        (state.level &&
+          state.level.ladders &&
+          state.level.ladders.some(
+            (l) =>
+              Math.abs(state.player.footX - (l.x + l.w * 0.5)) <= 30 &&
+              state.player.footY > l.topY + 6 &&
+              state.player.footY <= l.bottomY + 14
+          ));
+      if (!onOrNearLadder) {
+        state.player.queueJump();
+      }
     }
     if (e.code === "KeyJ" || e.code === "KeyZ" || e.code === "KeyX" || e.code === "Enter") {
       state.player.tryPunch(fx);
@@ -902,7 +921,9 @@ function updatePlaying(dt) {
   const p = state.player;
   const moveInput = {
     left: input.left || input.gpLeft || input.mouseLeft,
-    right: input.right || input.gpRight || input.mouseRight
+    right: input.right || input.gpRight || input.mouseRight,
+    up: input.up || input.gpUp,
+    down: input.down || input.gpDown
   };
 
   // Continuous rapid-fire while holding Space / Command / F / Xbox RT / RB
@@ -912,7 +933,7 @@ function updatePlaying(dt) {
     }
   }
 
-  p.update(dt, moveInput, state.level.platforms, state.arenaLocked, fx);
+  p.update(dt, moveInput, state.level.platforms, state.arenaLocked, fx, state.level.ladders);
 
   // Fell into a chasm!
   if (p.y > 760) {

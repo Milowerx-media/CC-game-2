@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=10";
-import { sound } from "./audio.js?v=10";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=10";
+import { RUN_CYCLE } from "./sprites.js?v=11";
+import { sound } from "./audio.js?v=11";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=11";
 
 const GRAVITY = 2150;
 
@@ -98,6 +98,11 @@ export class Player {
     this.shootTimer = 0;
     this.shootCooldown = 0;
     this.muzzleFlashTimer = 0;
+
+    // Ladder climbing state
+    this.onLadder = false;
+    this.activeLadder = null;
+    this.climbAnimTime = 0;
 
     // Animation
     this.runAnimTime = 0;
@@ -243,7 +248,7 @@ export class Player {
     return true;
   }
 
-  update(dt, input, platforms, arenaLocked, fx) {
+  update(dt, input, platforms, arenaLocked, fx, ladders = []) {
     this.idleTime += dt;
     this.invulnTimer = Math.max(0, this.invulnTimer - dt);
     this.hurtTimer = Math.max(0, this.hurtTimer - dt);
@@ -261,9 +266,107 @@ export class Player {
     this.scaleX += (1 - this.scaleX) * Math.min(1, dt * 14);
     this.scaleY += (1 - this.scaleY) * Math.min(1, dt * 14);
 
-    // Horizontal movement
     const prof = this.profile;
     const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    const climbDir = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+
+    // Find overlapping ladder for grabbing / climbing
+    let overlapLadder = null;
+    for (const l of ladders) {
+      const lcx = l.x + l.w * 0.5;
+      if (
+        Math.abs(this.footX - lcx) <= 30 &&
+        this.footY >= l.topY - 8 &&
+        this.footY <= l.bottomY + 14
+      ) {
+        overlapLadder = l;
+        break;
+      }
+    }
+
+    // Grab onto ladder when pressing Up/Down on it!
+    if (!this.onLadder && overlapLadder && this.hurtTimer <= 0 && this.dashTimer <= 0) {
+      const canClimbUp = input.up && this.footY > overlapLadder.topY + 6;
+      const canClimbDown = input.down && this.footY < overlapLadder.bottomY - 4;
+      if (canClimbUp || canClimbDown) {
+        this.onLadder = true;
+        this.activeLadder = overlapLadder;
+        this.x = overlapLadder.x + overlapLadder.w * 0.5 - this.w * 0.5;
+        this.vx = 0;
+        this.vy = 0;
+        this.onGround = false;
+        this.jumpsRemaining = 2;
+        this.jumpBufferTimer = 0;
+        if (canClimbDown && this.footY <= overlapLadder.topY + 12) {
+          this.y = overlapLadder.topY + 14 - this.h;
+        }
+      }
+    }
+
+    // Ladder climbing movement
+    if (this.onLadder && this.activeLadder) {
+      const l = this.activeLadder;
+      const climbSpeed = 235;
+      this.x += (l.x + l.w * 0.5 - this.w * 0.5 - this.x) * Math.min(1, dt * 18);
+      this.vx = 0;
+      this.vy = climbDir * climbSpeed;
+      this.y += this.vy * dt;
+      this.jumpsRemaining = 2;
+
+      if (moveDir !== 0) {
+        this.facing = moveDir;
+      }
+
+      if (Math.abs(climbDir) > 0) {
+        this.climbAnimTime += dt * 7.5;
+        const stepIdx = Math.floor(this.climbAnimTime) % 2;
+        if (stepIdx !== this.stepSoundFlag) {
+          this.stepSoundFlag = stepIdx;
+          sound.playStep();
+        }
+      }
+
+      // Reached top of ladder -> step cleanly onto the upper ledge!
+      if (this.footY <= l.topY) {
+        this.y = l.topY - this.h;
+        this.vy = 0;
+        this.onLadder = false;
+        this.activeLadder = null;
+        this.onGround = true;
+        return;
+      }
+
+      // Reached bottom of ladder -> step cleanly onto street!
+      if (this.footY >= l.bottomY && climbDir > 0) {
+        this.y = l.bottomY - this.h;
+        this.vy = 0;
+        this.onLadder = false;
+        this.activeLadder = null;
+        this.onGround = true;
+        return;
+      }
+
+      // Jump off ladder with Middle Mouse / Xbox A, or step off sideways!
+      if (this.jumpBufferTimer > 0) {
+        this.onLadder = false;
+        this.activeLadder = null;
+        this.vy = prof.jumpVel * 0.92;
+        this.vx = moveDir * prof.maxSpeed * 0.7;
+        this.jumpBufferTimer = 0;
+        this.jumpsRemaining = 1;
+        sound.playJump(false);
+        return;
+      }
+
+      if (moveDir !== 0 && Math.abs(climbDir) === 0) {
+        this.onLadder = false;
+        this.activeLadder = null;
+        this.vx = moveDir * 220;
+      }
+      return;
+    }
+
+    // Horizontal movement
     const maxSpeed = this.megaTimer > 0 ? prof.maxSpeed * 1.18 : prof.maxSpeed;
 
     if (this.dashTimer > 0) {
@@ -412,6 +515,9 @@ export class Player {
 
   getSpriteFrame() {
     if (this.punchTimer > 0) return "punch";
+    if (this.onLadder) {
+      return Math.floor(this.climbAnimTime) % 2 === 0 ? "jumpRise" : "jumpTuck";
+    }
     if (!this.onGround) {
       if (this.jumpsRemaining === 0 && this.vy < 180) return "jumpTuck";
       if (this.vy < -140) return "jumpRise";
@@ -554,6 +660,9 @@ export class Enemy {
 
   getSpriteFrame() {
     if (this.punchTimer > 0) return "punch";
+    if (this.onLadder) {
+      return Math.floor(this.climbAnimTime) % 2 === 0 ? "jumpRise" : "jumpTuck";
+    }
     if (!this.onGround) {
       return this.vy < -100 ? "jumpRise" : "jumpTuck";
     }

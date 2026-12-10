@@ -1,6 +1,6 @@
-# TALON RUINS
+# Captain Cockatoo and the Feathered Freedom Fighters
 
-A stylized side-scrolling action-platformer set in a destroyed post-collapse city. Choose between **Captain Cockatoo** and **Petra** to blast and brawl through Rat Henchmen, Shadow Cat Assassins, Clockwork Spider-Beetles, security drones, and the Cat Commander boss.
+A stylized side-scrolling action-platformer (with 3/4 top-down enterable buildings!) set in a post-nuclear destroyed city. Choose between **Captain Cockatoo** and **Petra** to climb ladders, explore safe-zone bars and bunkers, and blast and brawl through Rat Henchmen, Clockwork Spider-Beetles, Shadow Cat Assassins, Red-Coat Cat Enforcers, security drones, and the Cat Commander boss.
 
 ## Features
 - **2 Playable Heroes**: Choose **Captain Cockatoo** (heavy tactical brawler) or **Petra** (agile spy striker with faster sprint, higher jump, and rapid crimson-gold blaster) on the opening screen

@@ -175,5 +175,16 @@ export function createLevelData() {
     }
   ];
 
-  return { platforms, crates, pickups, hazards, checkpoints, enemySpawns, props, doors };
+  // Climbable industrial steel ladders connecting street level & elevated overpasses/girders!
+  const ladders = [
+    { x: 660, topY: 455, bottomY: GROUND_Y, w: 38 },
+    { x: 1230, topY: 455, bottomY: GROUND_Y, w: 38 },
+    { x: 2402, topY: 415, bottomY: GROUND_Y, w: 38 },
+    { x: 3282, topY: 315, bottomY: 435, w: 38 },
+    { x: 4168, topY: 448, bottomY: GROUND_Y, w: 38 },
+    { x: 5938, topY: 455, bottomY: GROUND_Y, w: 38 },
+    { x: 6868, topY: 455, bottomY: GROUND_Y, w: 38 }
+  ];
+
+  return { platforms, crates, pickups, hazards, checkpoints, enemySpawns, props, doors, ladders };
 }
