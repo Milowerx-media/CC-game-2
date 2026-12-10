@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=56";
-import { sound } from "./audio.js?v=56";
-import { voices } from "./voices.js?v=56";
+import { AssetStore } from "./sprites.js?v=57";
+import { sound } from "./audio.js?v=57";
+import { voices } from "./voices.js?v=57";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=56";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=56";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=56";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=56";
+} from "./level.js?v=57";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=57";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=57";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=57";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -36,10 +36,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=56";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=56";
+} from "./economy.js?v=57";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=57";
 
-export const GAME_VERSION = "v1.0.56";
+export const GAME_VERSION = "v1.0.57";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -252,6 +252,7 @@ const gamepadState = {
   prevDDown: false,
   prevPipY: 0,
   prevPipX: 0,
+  prevPipRightX: 0,
   pipNextRepeatY: 0,
   prevNavDir: 0
 };
@@ -402,6 +403,19 @@ function pollGamepad() {
     const stickX = stickMagX > 0.42 && stickMagX > stickMagY * 1.15 ? (axisX > 0 ? 1 : -1) : 0;
     const pipDirY = curDDown ? 1 : curDUp ? -1 : stickY;
     const pipDirX = btn(15) ? 1 : btn(14) ? -1 : stickX;
+    const pipRightX = rAxisX > 0.45 ? 1 : rAxisX < -0.45 ? -1 : 0;
+    const trigL = Boolean(gp.buttons[6] && (gp.buttons[6].pressed || gp.buttons[6].value > 0.18));
+    const trigR = Boolean(gp.buttons[7] && (gp.buttons[7].pressed || gp.buttons[7].value > 0.18));
+
+    const cyclePhoneCat = (delta) => {
+      if (pipState.tab !== "trade" && pipState.tab !== "inv") return;
+      const cIdx = Math.max(0, catOrder.indexOf(pipState.cat));
+      pipState.cat = catOrder[(cIdx + delta + catOrder.length) % catOrder.length];
+      pipState.selectedId = null;
+      pipState.toast = "";
+      sound.playUiSelect();
+      renderPipboy();
+    };
 
     if (curSwap && !gamepadState.prevSwap) {
       const idx = Math.max(0, tabOrder.indexOf(pipState.tab));
@@ -409,20 +423,10 @@ function pollGamepad() {
     } else if (curRB && !gamepadState.prevRB) {
       const idx = Math.max(0, tabOrder.indexOf(pipState.tab));
       switchPhoneTab(tabOrder[(idx + 1) % tabOrder.length]);
-    } else if (curLT && !gamepadState.prevLT && (pipState.tab === "trade" || pipState.tab === "inv")) {
-      const cIdx = Math.max(0, catOrder.indexOf(pipState.cat));
-      pipState.cat = catOrder[(cIdx - 1 + catOrder.length) % catOrder.length];
-      pipState.selectedId = null;
-      pipState.toast = "";
-      sound.playUiSelect();
-      renderPipboy();
-    } else if (curRT && !gamepadState.prevRT && (pipState.tab === "trade" || pipState.tab === "inv")) {
-      const cIdx = Math.max(0, catOrder.indexOf(pipState.cat));
-      pipState.cat = catOrder[(cIdx + 1) % catOrder.length];
-      pipState.selectedId = null;
-      pipState.toast = "";
-      sound.playUiSelect();
-      renderPipboy();
+    } else if ((trigL && !gamepadState.prevLT) || (pipRightX === -1 && gamepadState.prevPipRightX !== -1)) {
+      cyclePhoneCat(-1);
+    } else if ((trigR && !gamepadState.prevRT) || (pipRightX === 1 && gamepadState.prevPipRightX !== 1)) {
+      cyclePhoneCat(1);
     } else if ((curB && !gamepadState.prevB) || (curStart && !gamepadState.prevStart) || (curBack && !gamepadState.prevBack)) {
       closePipboy();
     } else {
@@ -458,6 +462,7 @@ function pollGamepad() {
     }
     gamepadState.prevPipY = pipDirY;
     gamepadState.prevPipX = pipDirX;
+    gamepadState.prevPipRightX = pipRightX;
   } else if (state.mode === "scores") {
     if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB)) {
       setMode("title");
