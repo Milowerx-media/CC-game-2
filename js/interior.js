@@ -31,11 +31,13 @@ export const INTERIORS = {
     npcs: [
       {
         id: "bartender",
+        sprite: "dog",
         name: "GRIZZLY",
         role: "Trader & Bartender",
         x: 640,
-        y: 432,
-        scale: 0.66,
+        y: 446,
+        scale: 0.72,
+        behindCounter: true,
         interactRadius: 118,
         shirt: "#7c3f2c",
         apron: "#dfd3c3",
@@ -66,11 +68,13 @@ export const INTERIORS = {
       },
       {
         id: "scavenger",
+        sprite: "raccoon",
+        facing: -1,
         name: "SPARKS",
         role: "Weapons Tinker",
         x: 865,
-        y: 502,
-        scale: 0.82,
+        y: 525,
+        scale: 0.88,
         interactRadius: 115,
         shirt: "#3c5e6e",
         apron: "#52463a",
@@ -100,11 +104,13 @@ export const INTERIORS = {
       },
       {
         id: "pip",
+        sprite: "crow",
+        facing: 1,
         name: "OLD MAN PIP",
         role: "Wasteland Scavenger",
         x: 412,
-        y: 500,
-        scale: 0.82,
+        y: 525,
+        scale: 0.88,
         interactRadius: 115,
         shirt: "#4f5940",
         apron: "#2b2f28",
@@ -160,11 +166,13 @@ export const INTERIORS = {
     npcs: [
       {
         id: "roxie",
+        sprite: "fox",
         name: "ROXIE",
         role: "Vault Quartermaster",
         x: 618,
-        y: 462,
-        scale: 0.68,
+        y: 472,
+        scale: 0.74,
+        behindCounter: true,
         interactRadius: 120,
         shirt: "#2d5e6e",
         apron: "#d8c9b0",
@@ -194,11 +202,13 @@ export const INTERIORS = {
       },
       {
         id: "bolt",
+        sprite: "raccoon",
+        facing: -1,
         name: "BOLT",
         role: "Scrap Mechanic",
         x: 842,
-        y: 536,
-        scale: 0.84,
+        y: 552,
+        scale: 0.9,
         interactRadius: 115,
         shirt: "#8f3b28",
         apron: "#363e47",
@@ -226,11 +236,13 @@ export const INTERIORS = {
       },
       {
         id: "chip",
+        sprite: "turtle",
+        facing: 1,
         name: "CHIP",
         role: "Supply Runner",
         x: 432,
-        y: 538,
-        scale: 0.84,
+        y: 552,
+        scale: 0.9,
         interactRadius: 115,
         shirt: "#594c38",
         apron: "#282b30",
@@ -284,11 +296,13 @@ export const INTERIORS = {
     npcs: [
       {
         id: "sarge",
+        sprite: "dog",
+        facing: -1,
         name: "SARGE TALON",
         role: "Outpost Commander",
         x: 720,
-        y: 552,
-        scale: 0.88,
+        y: 565,
+        scale: 0.92,
         interactRadius: 120,
         shirt: "#3e5938",
         apron: "#263322",
@@ -319,11 +333,13 @@ export const INTERIORS = {
       },
       {
         id: "doc",
+        sprite: "sheep",
+        facing: 1,
         name: "DOC FEATHERSTONE",
         role: "Field Medic",
         x: 455,
-        y: 555,
-        scale: 0.88,
+        y: 565,
+        scale: 0.9,
         interactRadius: 115,
         shirt: "#e6edf5",
         apron: "#2ecc40",
@@ -351,11 +367,13 @@ export const INTERIORS = {
       },
       {
         id: "echo",
+        sprite: "fox",
+        facing: 1,
         name: "ECHO",
         role: "Radio Scout",
         x: 255,
-        y: 562,
-        scale: 0.9,
+        y: 568,
+        scale: 0.92,
         interactRadius: 115,
         shirt: "#56436e",
         apron: "#2a2038",
@@ -566,7 +584,7 @@ export function renderInterior(ctx, session, assets, player, time) {
   for (const npc of session.npcs) {
     drawables.push({
       y: npc.y,
-      draw: () => drawNPC(ctx, npc, session.nearNpc === npc, time)
+      draw: () => drawNPC(ctx, assets, npc, session.nearNpc === npc, time)
     });
   }
   drawables.push({
@@ -618,78 +636,56 @@ export function renderInterior(ctx, session, assets, player, time) {
   ctx.restore();
 }
 
-function drawNPC(ctx, npc, isNear, time) {
-  const s = npc.scale || 0.85;
-  const bob = Math.sin(time * 3.5 + npc.x * 0.05) * 2.5 * s;
+function drawNPC(ctx, assets, npc, isNear, time) {
+  const s = npc.scale || 0.88;
+  const breath = 1 + Math.sin(time * 3.2 + npc.x * 0.04) * 0.015;
+  const img = assets.npcs && npc.sprite ? assets.npcs[npc.sprite] : null;
+  const renderH = 162 * s;
+
   ctx.save();
   ctx.translate(npc.x, npc.y);
 
-  // Perspective floor shadow
-  ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-  ctx.beginPath();
-  ctx.ellipse(0, 6 * s, 26 * s, 9 * s, 0, 0, Math.PI * 2);
-  ctx.fill();
+  // Perspective floor shadow (subtle if standing behind shop counter)
+  if (!npc.behindCounter) {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+    ctx.beginPath();
+    ctx.ellipse(0, 4 * s, 32 * s, 10 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-  // Interactive highlight ring when close
+  // Interactive highlight ring when hero walks close
   if (isNear) {
     ctx.strokeStyle = npc.accent;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.ellipse(0, 6 * s, (34 + Math.sin(time * 7) * 3) * s, 13 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 4 * s, (40 + Math.sin(time * 7) * 3) * s, 14 * s, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
 
-  ctx.scale(s, s);
-
-  // Legs/boots
-  ctx.fillStyle = "#22262e";
-  ctx.fillRect(-13, -18, 10, 22);
-  ctx.fillRect(3, -18, 10, 22);
-
-  // Stylized feathered survivor torso & apron
-  ctx.fillStyle = npc.shirt;
-  ctx.strokeStyle = "#14171d";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.roundRect(-21, -56 + bob, 42, 42, 11);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = npc.apron;
-  ctx.fillRect(-12, -44 + bob, 24, 28);
-
-  // Head + expressive eyes + beak
-  ctx.fillStyle = npc.head;
-  ctx.beginPath();
-  ctx.arc(0, -70 + bob, 18, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.arc(-6, -73 + bob, 4.5, 0, Math.PI * 2);
-  ctx.arc(6, -73 + bob, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#141820";
-  ctx.beginPath();
-  ctx.arc(-5, -73 + bob, 2.2, 0, Math.PI * 2);
-  ctx.arc(7, -73 + bob, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#e8a02e";
-  ctx.beginPath();
-  ctx.moveTo(-5, -65 + bob);
-  ctx.lineTo(5, -65 + bob);
-  ctx.lineTo(0, -58 + bob);
-  ctx.closePath();
-  ctx.fill();
-
+  if (img) {
+    const aspect = img.width / img.height;
+    const drawH = renderH * breath;
+    const drawW = drawH * aspect;
+    ctx.save();
+    if (npc.facing === -1) ctx.scale(-1, 1);
+    if (npc.behindCounter) {
+      // Clip cleanly at counter top so Grizzly / Roxie stand naturally BEHIND the shop counter!
+      ctx.beginPath();
+      ctx.rect(-drawW, -drawH - 20, drawW * 2, drawH * 0.62 + 20);
+      ctx.clip();
+      ctx.drawImage(img, -drawW * 0.5, -drawH + drawH * 0.36, drawW, drawH);
+    } else {
+      ctx.drawImage(img, -drawW * 0.5, -drawH + 4, drawW, drawH);
+    }
+    ctx.restore();
+  }
   ctx.restore();
 
-  // Crisp unscaled floating Name Tag & Talk Prompt!
+  // Crisp floating Name Tag & Talk Prompt
   ctx.save();
-  const hasReward = !npc.giftGiven && npc.id !== "pip" && npc.id !== "echo";
-  const tagY = npc.y - 102 * s + bob;
+  const hasReward = !npc.giftGiven && npc.id !== "pip" && npc.id !== "echo" && npc.id !== "chip";
+  const topOffset = npc.behindCounter ? renderH * 0.68 : renderH + 14;
+  const tagY = npc.y - topOffset;
   ctx.font = "900 11px monospace";
   ctx.textAlign = "center";
   const label = isNear ? `[E / SPACE / CLICK] TALK TO ${npc.name}` : npc.name;

@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=21";
+import { createCinematicFields } from "./backgrounds.js?v=22";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -104,6 +104,7 @@ export class AssetStore {
     this.interiorHideout = null;
     this.interiorTrader = null;
     this.interiorSupply = null;
+    this.npcs = {};
     this.ready = false;
   }
 
@@ -129,9 +130,13 @@ export class AssetStore {
         img.src = src;
       });
 
-    const [hero, heroBack, petra, rat, cat, panther, spider, bg, s1, s2, s3, s4, hideout, trader, supply] = await Promise.all([
+    const [
+      hero, heroBack, petra, rat, cat, panther, spider, bg,
+      s1, s2, s3, s4, hideout, trader, supply,
+      npcDog, npcTurtle, npcFox, npcCrow, npcRaccoon, npcSheep
+    ] = await Promise.all([
       loadImg("assets/hero_sheet.png"),
-      loadImg("assets/hero_back_sheet.png?v=21"),
+      loadImg("assets/hero_back_sheet.png?v=22"),
       loadImg("assets/petra_sheet.png"),
       loadImg("assets/rat_sheet.png"),
       loadImg("assets/cat_sheet.png"),
@@ -144,7 +149,13 @@ export class AssetStore {
       loadImg("assets/bg_strip_4.png"),
       loadImg("assets/interior_hideout.png"),
       loadImg("assets/interior_trader.png"),
-      loadImg("assets/interior_supply.png")
+      loadImg("assets/interior_supply.png"),
+      loadImg("assets/npc_dog.png?v=22"),
+      loadImg("assets/npc_turtle.png?v=22"),
+      loadImg("assets/npc_fox.png?v=22"),
+      loadImg("assets/npc_crow.png?v=22"),
+      loadImg("assets/npc_raccoon.png?v=22"),
+      loadImg("assets/npc_sheep.png?v=22")
     ]);
 
     this.sheets.hero = hero;
@@ -160,6 +171,14 @@ export class AssetStore {
     this.interiorHideout = hideout;
     this.interiorTrader = trader;
     this.interiorSupply = supply;
+    this.npcs = {
+      dog: npcDog,
+      turtle: npcTurtle,
+      fox: npcFox,
+      crow: npcCrow,
+      raccoon: npcRaccoon,
+      sheep: npcSheep
+    };
     this.cinematicFields = createCinematicFields(hideout);
 
     this.flashSheets.hero = this._makeFlashCanvas(hero);
