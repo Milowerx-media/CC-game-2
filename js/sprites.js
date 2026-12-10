@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=57";
+import { createCinematicFields } from "./backgrounds.js?v=58";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -457,20 +457,20 @@ export class AssetStore {
 
     this.heroCrouch = await loadImg("assets/hero_crouch.png?v=55");
     this.flashSheets.heroCrouch = this._makeFlashCanvas(this.heroCrouch);
-    // Load the 4 seamless HD-remastered stitched city panorama strips (1920x720 each!)
+    // Load the 4 seamless people-sized 2880x720 HD stitched city panorama strips!
     const panos = await Promise.all([
-      loadImg("assets/pano_0.jpg?v=55"),
-      loadImg("assets/pano_1.jpg?v=55"),
-      loadImg("assets/pano_2.jpg?v=55"),
-      loadImg("assets/pano_3.jpg?v=55")
+      loadImg("assets/pano_0.jpg?v=58"),
+      loadImg("assets/pano_1.jpg?v=58"),
+      loadImg("assets/pano_2.jpg?v=58"),
+      loadImg("assets/pano_3.jpg?v=58")
     ]);
     this.panoStrips = panos.filter(Boolean);
-    // Load 8 real Vision-cutout foreground road vehicle overlays extracted 1:1 from pano_0..3.jpg!
+    // Load 8 real Vision-cutout foreground road vehicle overlays extracted 1:1 from 2880x720 pano_0..3.jpg!
     const fgKeys = [
       "fg_radio_car", "fg_supply_truck", "fg_cafe_car", "fg_post_van",
       "fg_clinic_car", "fg_police_car", "fg_fire_truck", "fg_warehouse_van"
     ];
-    const fgImgs = await Promise.all(fgKeys.map((k) => loadImg(`assets/fg/${k}.png?v=56`)));
+    const fgImgs = await Promise.all(fgKeys.map((k) => loadImg(`assets/fg/${k}.png?v=58`)));
     fgKeys.forEach((k, i) => {
       if (fgImgs[i]) this.fgVehicles[k] = fgImgs[i];
     });

@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=57";
-import { sound } from "./audio.js?v=57";
-import { voices } from "./voices.js?v=57";
+import { AssetStore } from "./sprites.js?v=58";
+import { sound } from "./audio.js?v=58";
+import { voices } from "./voices.js?v=58";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=57";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=57";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=57";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=57";
+} from "./level.js?v=58";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=58";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=58";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=58";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -36,10 +36,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=57";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=57";
+} from "./economy.js?v=58";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=58";
 
-export const GAME_VERSION = "v1.0.57";
+export const GAME_VERSION = "v1.0.58";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -565,6 +565,7 @@ const state = {
   storyIdx: 0,
   storyOnDone: null,
   nearDoor: null,
+  doorWalk: null,
   interior: null,
   time: 0,
   runTime: 0,
@@ -821,11 +822,11 @@ function buildFreshRun(fromCheckpoint = false) {
   }
   // Place 5 bonus rare treasures sitting directly on top of walkable upper building awnings & marquees!
   const rooftopSpots = [
-    { x: 595,  y: 418 }, // Gas Station Canopy
-    { x: 1320, y: 456 }, // Supply & Trade Awning
-    { x: 2040, y: 432 }, // Cafe / Rusty Tap Awning
-    { x: 2840, y: 430 }, // Above the Cinema Marquee!
-    { x: 6180, y: 372 }  // Warehouse Roof
+    { x: 896,  y: 297 }, // Gas Station Canopy
+    { x: 1960, y: 354 }, // Supply & Trade Awning
+    { x: 3060, y: 318 }, // Cafe / Rusty Tap Awning
+    { x: 4260, y: 315 }, // Above the Cinema Marquee!
+    { x: 9280, y: 228 }  // Warehouse Roof
   ];
   for (const spot of rooftopSpots) {
     const item = rollRandomScavengeItem(true);
@@ -1747,11 +1748,19 @@ function renderPipboy() {
 }
 
 // === BUILDING INTERIORS (3/4 TOP-DOWN MODE) & NPC DIALOGUE ===
-function enterBuilding(door) {
+function finishEnterBuilding(door) {
+  state.doorWalk = null;
   const session = createInteriorSession(door.id);
   if (!session) return;
   state.interior = session;
   state.returnDoorX = door.x + door.w * 0.5;
+  sound.setInteriorMode(true);
+  setMode("interior");
+  showBanner("ENTERING BUILDING", door.name, 1.8);
+}
+
+function enterBuilding(door) {
+  if (state.doorWalk) return;
   input.left = false;
   input.right = false;
   input.up = false;
@@ -1759,13 +1768,22 @@ function enterBuilding(door) {
   input.shoot = false;
   input.mouseLeft = false;
   input.mouseRight = false;
-  sound.setInteriorMode(true);
   sound.playDoorEnter();
-  setMode("interior");
-  showBanner("ENTERING BUILDING", door.name, 1.8);
+  if (door && door.integratedBackdrop) {
+    state.doorWalk = {
+      door,
+      t: 0,
+      duration: 0.34,
+      startX: state.player.footX,
+      startY: state.player.footY
+    };
+    return;
+  }
+  finishEnterBuilding(door);
 }
 
 function exitBuilding() {
+  state.doorWalk = null;
   if (!state.interior) return;
   const streetX = state.returnDoorX ?? state.interior.def.streetX;
   closeDialogue();
@@ -2492,6 +2510,15 @@ function updatePlaying(dt) {
   state.runTime += dt;
 
   // Hitstop freeze frames for juicy melee impacts
+  if (state.doorWalk) {
+    state.doorWalk.t += dt;
+    fx.update(dt * 0.5);
+    if (state.doorWalk.t >= state.doorWalk.duration) {
+      finishEnterBuilding(state.doorWalk.door);
+    }
+    return;
+  }
+
   if (state.hitstop > 0) {
     state.hitstop -= dt;
     fx.update(dt * 0.25);
@@ -2638,12 +2665,13 @@ function updatePlaying(dt) {
     }
   }
 
-  // Detect nearby enterable building doorway (generous sidewalk threshold!)
+  // Detect nearby enterable building doorway (generous sidewalk threshold across full real door width!)
   state.nearDoor = null;
   if (state.level.doors) {
     for (const d of state.level.doors) {
       const doorCenter = d.x + d.w * 0.5;
-      if (Math.abs(p.footX - doorCenter) < 115 && Math.abs(p.footY - d.y) < 46) {
+      const doorReach = Math.max(115, d.w * 0.54);
+      if (Math.abs(p.footX - doorCenter) < doorReach && Math.abs(p.footY - d.y) < 46) {
         state.nearDoor = d;
         break;
       }
@@ -3669,6 +3697,7 @@ function frameLoop(ts) {
       miniBossLocked: state.miniBossLocked,
       mouseGuide: null,
       nearDoor: state.nearDoor,
+      doorWalk: state.doorWalk,
       activeQuip: voices.activeQuip,
       rescueAlly: state.rescueAlly
     });

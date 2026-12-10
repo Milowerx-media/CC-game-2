@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=57";
+} from "./level.js?v=58";
 
 export class FXManager {
   constructor() {
@@ -225,10 +225,10 @@ const THEME_LANDMARK_SEQUENCES = {
   ]
 };
 
-// Seamless 4-Strip HD Stitched City Panorama (1920x720 per strip, 180px S-curve cross-dissolve -> 1740px stride!)
-export const PANO_STRIP_W = 1920;
-export const PANO_OVERLAP = 180;
-export const PANO_STRIP_STEP = PANO_STRIP_W - PANO_OVERLAP; // 1740px (full 4-strip Ellay cycle = 6960px!)
+// Seamless 4-Strip People-Sized HD Stitched City Panorama (2880x720 per strip, 270px S-curve cross-dissolve -> 2610px stride!)
+export const PANO_STRIP_W = 2880;
+export const PANO_OVERLAP = 270;
+export const PANO_STRIP_STEP = PANO_STRIP_W - PANO_OVERLAP; // 2610px (full 4-strip Ellay cycle = 10440px!)
 
 function getFeatheredPanoStrip(img) {
   if (!img || !img.width) return img;
@@ -258,17 +258,17 @@ function getFeatheredPanoStrip(img) {
   return c;
 }
 
-// Real Vision-cutout foreground road vehicles extracted 1:1 from pano_0..3.jpg so heroes, townsfolk (like Ace the Hawk!)
+// Real Vision-cutout foreground road vehicles extracted 1:1 from 2880x720 pano_0..3.jpg so heroes, townsfolk (like Ace the Hawk!)
 // and enemies walk naturally BEHIND parked trucks, vans, police cruisers & fire engines in the road!
 const PANO_FG_VEHICLES = [
-  { key: "fg_radio_car",     strip: 0, x: 225,  y: 495, w: 200, h: 130 },
-  { key: "fg_supply_truck",  strip: 0, x: 1225, y: 520, w: 220, h: 135 },
-  { key: "fg_cafe_car",      strip: 0, x: 1655, y: 535, w: 180, h: 135 },
-  { key: "fg_post_van",      strip: 1, x: 1750, y: 500, w: 168, h: 155 },
-  { key: "fg_clinic_car",    strip: 2, x: 595,  y: 575, w: 240, h: 120 },
-  { key: "fg_police_car",    strip: 2, x: 1245, y: 540, w: 190, h: 125 },
-  { key: "fg_fire_truck",    strip: 2, x: 1560, y: 480, w: 220, h: 175 },
-  { key: "fg_warehouse_van", strip: 3, x: 1055, y: 515, w: 180, h: 150 }
+  { key: "fg_radio_car",     strip: 0, x: 338,  y: 412, w: 300, h: 195 },
+  { key: "fg_supply_truck",  strip: 0, x: 1838, y: 450, w: 330, h: 202 },
+  { key: "fg_cafe_car",      strip: 0, x: 2482, y: 472, w: 270, h: 202 },
+  { key: "fg_post_van",      strip: 1, x: 2625, y: 420, w: 252, h: 232 },
+  { key: "fg_clinic_car",    strip: 2, x: 892,  y: 532, w: 360, h: 180 },
+  { key: "fg_police_car",    strip: 2, x: 1868, y: 480, w: 285, h: 188 },
+  { key: "fg_fire_truck",    strip: 2, x: 2340, y: 390, w: 330, h: 262 },
+  { key: "fg_warehouse_van", strip: 3, x: 1582, y: 442, w: 270, h: 225 }
 ];
 
 function drawPanoramaForegroundVehicles(ctx, assets, cameraX, W, theme) {
@@ -338,7 +338,7 @@ const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 export function renderGame(ctx, state) {
-  const { assets, cameraX, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, bombs, firePools, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, activeQuip, rescueAlly } = state;
+  const { assets, cameraX, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, bombs, firePools, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, doorWalk, activeQuip, rescueAlly } = state;
   const W = 1280;
   const H = 720;
 
@@ -647,11 +647,15 @@ export function renderGame(ctx, state) {
     }
   }
 
-  // 13. Player Afterimages + Hero Sprite + Rescue Ally Cameo + Comic Speech Bubble!
+  // 13. Player Afterimages + Hero Sprite (or Walking Straight Into Building Door!) + Rescue Ally Cameo!
   if (rescueAlly) {
     drawRescueAlly(ctx, assets, rescueAlly, time);
   }
-  drawPlayer(ctx, assets, player, time);
+  if (doorWalk) {
+    drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time);
+  } else {
+    drawPlayer(ctx, assets, player, time);
+  }
 
   // 13b. Real Foreground Road Vehicle Overlays (Supply & Trade pickup truck, police cruiser, fire truck, vans!)
   // Drawn right in front of street characters so heroes & townsfolk walk naturally BEHIND parked vehicles in the road!
@@ -1615,7 +1619,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
   // Integrated REAL photographic doorway (The Rusty Tap, Metro Supply, County Hospital, Scrap & Repair,
   // Grand Bazaar, Armory & Brick Safehouse): locks warm interior light & interactive entry highlight directly
   // onto the exact open door rectangle inside the building photograph!
-  if (d.integratedBackdrop && assets.exteriors && assets.exteriors.cinema) {
+  if (d.integratedBackdrop && ((assets.panoStrips && assets.panoStrips.length === 4) || (assets.exteriors && assets.exteriors.cinema))) {
     const cx = bx + d.w * 0.5;
     const topY = d.doorTopY || (d.y - 175);
     const botY = d.doorBotY || (d.y - 30);
@@ -1662,8 +1666,8 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
 
     // 4. Crisp sign / entry prompt floating cleanly right above the real open doorway lintel
     const bob = Math.sin(time * 6.5) * 3.5;
-    const badgeY = topY - 18 + bob;
-    const badgeText = isNear ? `[Y / E / CLICK] ENTER ${d.name}` : `▼ ${d.sign}`;
+    const badgeY = Math.max(58, topY - 18 + bob);
+    const badgeText = isNear ? `[Y / E / CLICK] WALK INTO ${d.name}` : `▼ ${d.sign}`;
     ctx.font = "900 12px monospace";
     ctx.textAlign = "center";
     const pw = ctx.measureText(badgeText).width + 24;
@@ -3627,6 +3631,48 @@ function drawHeroSpeechBubble(ctx, player, quip) {
     ctx.fillText(ln, bx + 13, by + 33 + idx * 18);
   });
 
+  ctx.restore();
+}
+
+function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
+  const d = doorWalk.door;
+  const p = Math.min(1, Math.max(0, doorWalk.t / doorWalk.duration));
+  const ease = 1 - Math.pow(1 - p, 2);
+  const doorCenter = d.x + d.w * 0.5;
+  const targetY = (d.doorBotY || (d.y - 68)) + 8;
+  const curX = doorWalk.startX + (doorCenter - doorWalk.startX) * ease;
+  const curY = doorWalk.startY + (targetY - doorWalk.startY) * ease;
+  const depthScale = 1 - ease * 0.24;
+  const fadeAlpha = p < 0.65 ? 1 : Math.max(0, 1 - (p - 0.65) / 0.35);
+
+  const charId = player.characterId || "cockatoo";
+  const isSoc = charId === "socrates";
+  const isPetra = charId === "petra";
+  const backSheet = isSoc ? "socratesBack" : isPetra ? "petraBack" : "heroBack";
+  const frameCount = isSoc ? 5 : 6;
+  const frameIdx = Math.floor(time * 13) % frameCount;
+  const frameName = `back${frameIdx}`;
+  const spriteScale = (isSoc ? 0.38 : 0.405) * depthScale;
+
+  ctx.save();
+  // Ground shadow shrinking as the hero walks up to the shop doorway threshold
+  ctx.fillStyle = `rgba(0, 0, 0, ${(0.38 * fadeAlpha).toFixed(3)})`;
+  ctx.beginPath();
+  ctx.ellipse(curX, curY + 2, 28 * depthScale, 6.5 * depthScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const drawn = assets.drawSpriteFrame(ctx, backSheet, frameName, curX, curY, {
+    facing: 1,
+    scale: spriteScale,
+    alpha: fadeAlpha
+  });
+  if (!drawn) {
+    assets.drawSpriteFrame(ctx, player.profile.sheet, "idle", curX, curY, {
+      facing: player.facing,
+      scale: player.profile.spriteScale * depthScale,
+      alpha: fadeAlpha
+    });
+  }
   ctx.restore();
 }
 

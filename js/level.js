@@ -270,25 +270,24 @@ export const CAMPAIGN_LEVELS = [
   }
 ];
 
-// Walkable upper building awnings, marquees & canopies aligned to the EXACT pixel of our 4-strip stitched HD panorama!
-// Panorama cycle width = 4 strips * 1740px stride = 6960px. Every cycle repeats these real architectural ledges!
-export const PANO_CYCLE_W = 6960;
+// Walkable upper building awnings, marquees & canopies aligned to the EXACT pixel of our people-sized 2880x720 HD panorama!
+// Panorama cycle width = 4 strips * 2610px stride = 10440px. Every cycle repeats these real architectural ledges!
+export const PANO_CYCLE_W = 10440;
 
 const PANO_CYCLE_AWNINGS = [
-  { x: 75,   w: 345, y: 438, label: "Radio Roof" },
-  { x: 460,  w: 275, y: 418, label: "Gas Canopy" },
-  { x: 1110, w: 295, y: 456, label: "Supply & Trade Awning" },
-  { x: 1445, w: 275, y: 452, label: "Burgers Awning" },
-  { x: 1740, w: 175, y: 445, label: "Bakery Awning" },
-  { x: 1922, w: 404, y: 432, label: "Cafe / Rusty Tap Awning" },
-  { x: 2335, w: 157, y: 432, label: "Tech Shop Roof" },
-  { x: 2773, w: 211, y: 430, label: "Cinema Marquee" },
-  { x: 3368, w: 250, y: 408, label: "Post Shop Roof" },
-  { x: 4027, w: 140, y: 432, label: "Retirement Balcony" },
-  { x: 4359, w: 196, y: 448, label: "Hospital Emergency Canopy" },
-  { x: 4628, w: 238, y: 336, label: "Police Roof" },
-  { x: 4878, w: 257, y: 368, label: "Fire Station Roof" },
-  { x: 5988, w: 499, y: 372, label: "Warehouse Roof" }
+  { x: 112,  w: 518, y: 327, label: "Radio Roof" },
+  { x: 690,  w: 412, y: 297, label: "Gas Canopy" },
+  { x: 1665, w: 442, y: 354, label: "Supply & Trade Awning" },
+  { x: 2168, w: 412, y: 348, label: "Burgers Awning" },
+  { x: 2610, w: 262, y: 338, label: "Bakery Awning" },
+  { x: 2883, w: 606, y: 318, label: "Cafe / Rusty Tap Awning" },
+  { x: 3502, w: 236, y: 318, label: "Tech Shop Roof" },
+  { x: 4160, w: 316, y: 315, label: "Cinema Marquee" },
+  { x: 5052, w: 375, y: 282, label: "Post Shop Roof" },
+  { x: 6040, w: 210, y: 318, label: "Retirement Balcony" },
+  { x: 6538, w: 294, y: 342, label: "Hospital Emergency Canopy" },
+  { x: 7317, w: 386, y: 222, label: "Fire Station Roof" },
+  { x: 8982, w: 748, y: 228, label: "Warehouse Roof" }
 ];
 
 function buildPanoramaAwnings(worldWidth) {
@@ -506,19 +505,19 @@ function buildLevel1Data() {
     { type: "barrel", x: 16510, y: GROUND_Y }
   ];
 
-  // Enterable doors locked to the EXACT pixel coordinates of the real open doorways in our 4-strip stitched HD panorama!
-  //   Strip 0 (0):    Scrap & Repair (835), Supply & Trade (1218)
-  //   Strip 1 (1740): Coffee Shop / The Rusty Tap (2070)
-  //   Strip 2 (3480): County Hospital Emergency (4413)
-  //   Strip 3 (5220): Warehouse & Storage (6142)
-  //   Cycle 1 Strip 1 (6960 + 2070 = 9030): Grand Bazaar (post-Ratini restock!)
+  // Enterable doors locked to the EXACT people-sized real open doorways in our 2880x720 stitched HD panorama!
+  //   Strip 0 (0):     Scrap & Repair (1252), Supply & Trade (1827)
+  //   Strip 1 (2610):  Coffee Shop / The Rusty Tap (3105)
+  //   Strip 2 (5220):  County Hospital Emergency (6620)
+  //   Strip 3 (7830):  Warehouse & Storage (9213)
+  //   Cycle 1 Strip 1 (10440 + 3105 = 13545): Grand Bazaar!
   const doors = [
-    { id: "repair", x: 835,  y: GROUND_Y, w: 158, h: 350, doorTopY: 425, doorBotY: 588, name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36", integratedBackdrop: true },
-    { id: "supply", x: 1218, y: GROUND_Y, w: 96,  h: 350, doorTopY: 472, doorBotY: 590, name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff", integratedBackdrop: true },
-    { id: "tavern", x: 2070, y: GROUND_Y, w: 108, h: 350, doorTopY: 468, doorBotY: 602, name: "THE RUSTY TAP // CAFE BAR", sign: "THE RUSTY TAP", accent: "#ff9f2e", integratedBackdrop: true },
-    { id: "clinic", x: 4413, y: GROUND_Y, w: 96,  h: 355, doorTopY: 505, doorBotY: 588, name: "COUNTY HOSPITAL // CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878", integratedBackdrop: true },
-    { id: "armory", x: 6142, y: GROUND_Y, w: 104, h: 352, doorTopY: 448, doorBotY: 562, name: "WAREHOUSE ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a", integratedBackdrop: true },
-    { id: "bazaar", x: 9030, y: GROUND_Y, w: 108, h: 350, doorTopY: 468, doorBotY: 602, name: "ELLAY GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8", integratedBackdrop: true }
+    { id: "repair", x: 1252, y: GROUND_Y, w: 237, h: 350, doorTopY: 308, doorBotY: 552, name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36", integratedBackdrop: true },
+    { id: "supply", x: 1832, y: GROUND_Y, w: 108, h: 350, doorTopY: 405, doorBotY: 555, name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff", integratedBackdrop: true },
+    { id: "tavern", x: 3112, y: GROUND_Y, w: 148, h: 350, doorTopY: 398, doorBotY: 573, name: "THE RUSTY TAP // CAFE BAR", sign: "THE RUSTY TAP", accent: "#ff9f2e", integratedBackdrop: true },
+    { id: "clinic", x: 6620, y: GROUND_Y, w: 144, h: 355, doorTopY: 428, doorBotY: 552, name: "COUNTY HOSPITAL // CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878", integratedBackdrop: true },
+    { id: "armory", x: 9213, y: GROUND_Y, w: 156, h: 352, doorTopY: 342, doorBotY: 513, name: "WAREHOUSE ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a", integratedBackdrop: true },
+    { id: "bazaar", x: 13552, y: GROUND_Y, w: 148, h: 350, doorTopY: 398, doorBotY: 573, name: "ELLAY GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8", integratedBackdrop: true }
   ];
 
   const ladders = [
@@ -540,53 +539,53 @@ function buildLevel1Data() {
   ];
 
   // Friendly outdoor incidental townsfolk strolling with feet solidly planted on the ground (GROUND_Y)!
-  // Ace the Hawk patrols right behind the real Supply & Trade pickup truck overlay!
+  // Ace the Hawk patrols right behind the real people-sized Supply & Trade pickup truck overlay!
   const townsfolk = [
     {
-      id: "out_badger", sprite: "badger", name: "BARNABY", x: 760, y: GROUND_Y,
-      minX: 640, maxX: 840, facing: 1, scale: 1.06, accent: "#ff6b57", speed: 52,
+      id: "out_badger", sprite: "badger", name: "BARNABY", x: 1120, y: GROUND_Y,
+      minX: 960, maxX: 1240, facing: 1, scale: 1.06, accent: "#ff6b57", speed: 52,
       aiState: "walk", aiTimer: 2.0, stepPhase: 0.7, chatTimer: 0, chatCooldown: 0, activeLine: "",
       lines: ["Scrap & Repair's right behind me!", "Press Y at the open bay to upgrade!", "Knock Caliban's bots into next week!"]
     },
     {
-      id: "out_hawk", sprite: "hawk", name: "ACE", x: 1320, y: GROUND_Y,
-      minX: 1140, maxX: 1520, facing: -1, scale: 1.16, accent: "#f4a261", speed: 58,
+      id: "out_hawk", sprite: "hawk", name: "ACE", x: 1995, y: GROUND_Y,
+      minX: 1710, maxX: 2240, facing: -1, scale: 1.16, accent: "#f4a261", speed: 58,
       aiState: "walk", aiTimer: 1.6, stepPhase: 2.1, chatTimer: 0, chatCooldown: 0, activeLine: "",
       lines: ["Metro Supply's stocked right here!", "Jump up onto the Supply awning for extra loot!", "Clear skies, Freedom Fighter!"]
     },
     {
-      id: "out_mouse", sprite: "mouse", name: "SQUEAKS", x: 1960, y: GROUND_Y,
-      minX: 1840, maxX: 2055, facing: 1, scale: 1.06, accent: "#5ceeff", speed: 70,
+      id: "out_mouse", sprite: "mouse", name: "SQUEAKS", x: 2940, y: GROUND_Y,
+      minX: 2760, maxX: 3080, facing: 1, scale: 1.06, accent: "#5ceeff", speed: 70,
       aiState: "walk", aiTimer: 2.2, stepPhase: 0, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Go get 'em, Freedom Fighters!", "The Rusty Tap's open — press Y at the door!", "Check up on the Cafe & Cinema awnings!"]
+      lines: ["Go get 'em, Freedom Fighters!", "The Rusty Tap's open — walk right in with Y!", "Check up on the Cafe & Cinema awnings!"]
     },
     {
-      id: "out_cow", sprite: "cow", name: "BESSIE", x: 2260, y: GROUND_Y,
-      minX: 2180, maxX: 2380, facing: -1, scale: 1.08, accent: "#ffe066", speed: 46,
+      id: "out_cow", sprite: "cow", name: "BESSIE", x: 3390, y: GROUND_Y,
+      minX: 3270, maxX: 3570, facing: -1, scale: 1.08, accent: "#ffe066", speed: 46,
       aiState: "walk", aiTimer: 1.8, stepPhase: 1.2, chatTimer: 0, chatCooldown: 0, activeLine: "",
       lines: ["Stay safe out there, hero!", "Grizzly saved a Rad-Tonic for you inside!", "Press B inside any shop to open Phone Trade!"]
     },
     {
-      id: "out_lion", sprite: "lion", name: "MAJOR MANE", x: 4280, y: GROUND_Y,
-      minX: 4100, maxX: 4400, facing: 1, scale: 1.12, accent: "#ffae36", speed: 50,
+      id: "out_lion", sprite: "lion", name: "MAJOR MANE", x: 6420, y: GROUND_Y,
+      minX: 6180, maxX: 6600, facing: 1, scale: 1.12, accent: "#ffae36", speed: 50,
       aiState: "walk", aiTimer: 2.4, stepPhase: 0.4, chatTimer: 0, chatCooldown: 0, activeLine: "",
       lines: ["County Clinic is right behind us!", "Doc Featherstone's inside with full med-patches!", "Show Ratini what real courage looks like!"]
     },
     {
-      id: "out_tiger", sprite: "tiger", name: "COACH STRIPES", x: 4720, y: GROUND_Y,
-      minX: 4540, maxX: 4920, facing: -1, scale: 1.10, accent: "#ff9f2e", speed: 62,
+      id: "out_tiger", sprite: "tiger", name: "COACH STRIPES", x: 7020, y: GROUND_Y,
+      minX: 6810, maxX: 7350, facing: -1, scale: 1.10, accent: "#ff9f2e", speed: 62,
       aiState: "walk", aiTimer: 1.9, stepPhase: 1.8, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Hustle up, champ — Warehouse Armory's ahead!", "Tag-swap your squad with LB or Tab!", "Bring home the win for Ellay!"]
+      lines: ["Hustle up, champ — Ratini's yard is next!", "Tag-swap your squad with LB or Tab!", "Bring home the win for Ellay!"]
     },
     {
-      id: "out_bull", sprite: "bull", name: "BRUTUS", x: 6040, y: GROUND_Y,
-      minX: 5900, maxX: 6130, facing: 1, scale: 1.12, accent: "#ffd166", speed: 46,
+      id: "out_bull", sprite: "bull", name: "BRUTUS", x: 9060, y: GROUND_Y,
+      minX: 8920, maxX: 9190, facing: 1, scale: 1.12, accent: "#ffd166", speed: 46,
       aiState: "walk", aiTimer: 2.1, stepPhase: 0.9, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Stock up on Cryo & EMP bombs at the Armory!", "Ratini's Titan Mech is waiting ahead!", "Smash straight through to the boss!"]
+      lines: ["Stock up on Cryo & EMP bombs at the Armory!", "Walk right into the Warehouse bay!", "Mecha-Caliban's waiting down the boulevard!"]
     },
     {
-      id: "out_bluebird", sprite: "bluebird", name: "STRIDER", x: 9220, y: GROUND_Y,
-      minX: 9130, maxX: 9380, facing: -1, scale: 1.12, accent: "#5ceeff", speed: 58,
+      id: "out_bluebird", sprite: "bluebird", name: "STRIDER", x: 13820, y: GROUND_Y,
+      minX: 13720, maxX: 14080, facing: -1, scale: 1.12, accent: "#5ceeff", speed: 58,
       aiState: "walk", aiTimer: 1.6, stepPhase: 2.5, chatTimer: 0, chatCooldown: 0, activeLine: "",
       lines: ["SQUAWK! Grand Bazaar's open right here!", "Save that Super Move for Mecha-Caliban!", "All of Ellay's behind you!"]
     }
@@ -594,11 +593,11 @@ function buildLevel1Data() {
 
   // Place bonus grounded rooftop pickups right on top of the Cinema Marquee, Cafe Awning & Supply Awning!
   pickups.push(
-    { x: 1260, y: 456, kind: "shield" }, // Supply & Trade Awning
-    { x: 2124, y: 432, kind: "rapid" },  // Coffee Shop / Rusty Tap Awning
-    { x: 2878, y: 430, kind: "badge" },  // Right above the CINEMA sign marquee!
-    { x: 4458, y: 448, kind: "medkit" }, // County Hospital Red Emergency Canopy
-    { x: 6240, y: 372, kind: "mega" }    // Warehouse & Storage Roof
+    { x: 1890, y: 354, kind: "shield" }, // Supply & Trade Awning
+    { x: 3186, y: 318, kind: "rapid" },  // Coffee Shop / Rusty Tap Awning
+    { x: 4318, y: 315, kind: "badge" },  // Right above the CINEMA sign marquee!
+    { x: 6685, y: 342, kind: "medkit" }, // County Hospital Red Emergency Canopy
+    { x: 9356, y: 228, kind: "mega" }    // Warehouse & Storage Roof
   );
 
   // Ground all crates, non-flying enemies, and pickups solidly onto the street OR walkable awnings (ZERO floating!)
@@ -658,25 +657,24 @@ function buildChapterLevelData(levelIdx) {
     ]
   };
 
-  // Every chapter door aligns directly onto the REAL open doorway of our 4-strip stitched HD panorama!
-  //   Cycle 0: Scrap & Repair (835), Supply & Trade (1218), Coffee/Tap (2070), Hospital (4413)
-  //   Cycle 1 (+6960): Scrap & Repair (7795), Supply & Trade (8178), Coffee/Bazaar (9030), Hospital (11373)
+  // Every chapter door aligns directly onto the REAL people-sized open doorway of our 2880x720 HD panorama!
+  //   Cycle 0: Scrap & Repair (1252), Supply & Trade (1827), Coffee/Tap (3105), Warehouse (9213)
   const doorThemes = {
     1: [
-      { id: "bazaar", x: 2070, w: 108, doorTopY: 468, doorBotY: 602, name: "UNDERGROUND GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8" },
-      { id: "armory", x: 7795, w: 158, doorTopY: 425, doorBotY: 588, name: "SUBWAY ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
+      { id: "bazaar", x: 3112, w: 148, doorTopY: 398, doorBotY: 573, name: "UNDERGROUND GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8" },
+      { id: "armory", x: 9213, w: 156, doorTopY: 342, doorBotY: 513, name: "SUBWAY ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
     ],
     2: [
-      { id: "tavern", x: 2070, w: 108, doorTopY: 468, doorBotY: 602, name: "DOCKSIDE RUSTY TAP BAR", sign: "THE RUSTY TAP", accent: "#5ceeff" },
-      { id: "repair", x: 7795, w: 158, doorTopY: 425, doorBotY: 588, name: "HARBOR SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" }
+      { id: "tavern", x: 3112, w: 148, doorTopY: 398, doorBotY: 573, name: "DOCKSIDE RUSTY TAP BAR", sign: "THE RUSTY TAP", accent: "#5ceeff" },
+      { id: "repair", x: 9213, w: 156, doorTopY: 342, doorBotY: 513, name: "HARBOR SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" }
     ],
     3: [
-      { id: "bunker", x: 1218, w: 96,  doorTopY: 472, doorBotY: 590, name: "FOUNDRY BRICK SAFEHOUSE", sign: "BRICK SAFEHOUSE", accent: "#ffb84d" },
-      { id: "clinic", x: 9030, w: 108, doorTopY: 468, doorBotY: 602, name: "FOUNDRY CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" }
+      { id: "bunker", x: 1832, w: 108, doorTopY: 405, doorBotY: 555, name: "FOUNDRY BRICK SAFEHOUSE", sign: "BRICK SAFEHOUSE", accent: "#ffb84d" },
+      { id: "clinic", x: 9213, w: 156, doorTopY: 342, doorBotY: 513, name: "FOUNDRY CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" }
     ],
     4: [
-      { id: "armory", x: 835,  w: 158, doorTopY: 425, doorBotY: 588, name: "AIRSHIP ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" },
-      { id: "bazaar", x: 9030, w: 108, doorTopY: 468, doorBotY: 602, name: "STOWAWAY CREW BAZAAR", sign: "CREW BAZAAR", accent: "#ffd166" }
+      { id: "armory", x: 1252, w: 237, doorTopY: 308, doorBotY: 552, name: "AIRSHIP ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" },
+      { id: "bazaar", x: 9213, w: 156, doorTopY: 342, doorBotY: 513, name: "STOWAWAY CREW BAZAAR", sign: "CREW BAZAAR", accent: "#ffd166" }
     ]
   };
 
