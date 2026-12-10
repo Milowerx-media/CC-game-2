@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=17";
-import { sound } from "./audio.js?v=17";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=17";
+import { RUN_CYCLE } from "./sprites.js?v=18";
+import { sound } from "./audio.js?v=18";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=18";
 
 const GRAVITY = 2150;
 

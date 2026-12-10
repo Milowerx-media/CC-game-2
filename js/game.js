@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js?v=17";
-import { sound } from "./audio.js?v=17";
+import { AssetStore } from "./sprites.js?v=18";
+import { sound } from "./audio.js?v=18";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,10 +7,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=17";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=17";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=17";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=17";
+} from "./level.js?v=18";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=18";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=18";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=18";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");

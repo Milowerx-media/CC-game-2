@@ -134,6 +134,132 @@ export const INTERIORS = {
     ]
   },
 
+  supply: {
+    id: "supply",
+    artKey: "interiorSupply",
+    name: "METRO SUPPLY & TRADE",
+    subtitle: "SAFE ZONE // DOWNTOWN VAULT SHOP",
+    streetX: 2560,
+    accentColor: "#5ceeff",
+    // Checkered cracked tile aisle tapering smoothly back to the SUPPLY & TRADE counter!
+    walkBounds: {
+      minY: 486,
+      maxY: 670,
+      leftAtTop: 395,
+      rightAtTop: 865,
+      leftAtBottom: 210,
+      rightAtBottom: 1055,
+      scaleAtTop: 0.68,
+      scaleAtBottom: 1.14
+    },
+    spawn: { x: 640, y: 638 },
+    exitZone: { x: 545, y: 636, w: 190, h: 48 },
+    sunbeams: [
+      { x1: 560, x2: 720, yTop: 25, yBot: 630 }
+    ],
+    npcs: [
+      {
+        id: "roxie",
+        name: "ROXIE",
+        role: "Vault Quartermaster",
+        x: 618,
+        y: 462,
+        scale: 0.68,
+        interactRadius: 120,
+        shirt: "#2d5e6e",
+        apron: "#d8c9b0",
+        head: "#d9b99b",
+        accent: "#5ceeff",
+        talked: false,
+        giftGiven: false,
+        getDialogue(heroId, giftGiven) {
+          const heroName = heroId === "petra" ? "Petra" : "Captain Cockatoo";
+          if (!giftGiven) {
+            return {
+              lines: [
+                `Welcome to Metro Supply & Trade, ${heroName}! You made it past the downtown gauntlet!`,
+                "My terminal picked up heavy Red-Coat Cat patrols and Spider-Beetles all across the Fallout Overpass ahead.",
+                "Here — fresh off the weapon rack. Take this Super Power Cell and an armor recharge on the house!"
+              ],
+              reward: { type: "mega", label: "CLAIM 2× SUPER POWER + SHIELD" }
+            };
+          }
+          return {
+            lines: [
+              `Good luck crossing the Fallout Overpass, ${heroName}! Don't miss the Brick Safehouse in Subway Plaza if you need Doc Featherstone.`
+            ],
+            reward: null
+          };
+        }
+      },
+      {
+        id: "bolt",
+        name: "BOLT",
+        role: "Scrap Mechanic",
+        x: 842,
+        y: 536,
+        scale: 0.84,
+        interactRadius: 115,
+        shirt: "#8f3b28",
+        apron: "#363e47",
+        head: "#a68b72",
+        accent: "#ffae36",
+        talked: false,
+        giftGiven: false,
+        getDialogue(heroId, giftGiven) {
+          if (!giftGiven) {
+            return {
+              lines: [
+                "Heya! I was just fixing this old soda machine when you walked in — look what popped out behind the gears!",
+                "Take this Triple-Blaster Overdrive battery. Hold Space and watch those Cat Enforcers scatter!"
+              ],
+              reward: { type: "rapid", label: "GRAB TRIPLE BLASTER BATTERY" }
+            };
+          }
+          return {
+            lines: [
+              "Those steel ladders on the overpasses are bolted tight — press W on any ladder to climb up and flank the baddies from above!"
+            ],
+            reward: null
+          };
+        }
+      },
+      {
+        id: "chip",
+        name: "CHIP",
+        role: "Supply Runner",
+        x: 432,
+        y: 538,
+        scale: 0.84,
+        interactRadius: 115,
+        shirt: "#594c38",
+        apron: "#282b30",
+        head: "#c8b8a4",
+        accent: "#ffd166",
+        talked: false,
+        giftGiven: false,
+        getDialogue(heroId) {
+          if (heroId === "petra") {
+            return {
+              lines: [
+                "Whoa — Agent Petra in person! Everybody in Metro Supply & Trade is rooting for the Feathered Freedom Fighters!",
+                "Check out the shelves — we've still got plenty of Cram and spare gas masks if the fallout gets thick."
+              ],
+              reward: null
+            };
+          }
+          return {
+            lines: [
+              "Captain Cockatoo! I saw you smash a Rat Henchman clear across Ground Zero Boulevard earlier!",
+              "Keep pushing east — the whole city is counting on the Feathered Freedom Fighters!"
+            ],
+            reward: null
+          };
+        }
+      }
+    ]
+  },
+
   bunker: {
     id: "bunker",
     artKey: "interiorHideout",

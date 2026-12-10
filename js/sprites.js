@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=17";
+import { createCinematicFields } from "./backgrounds.js?v=18";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -94,6 +94,7 @@ export class AssetStore {
     this.cinematicFields = [];
     this.interiorHideout = null;
     this.interiorTrader = null;
+    this.interiorSupply = null;
     this.ready = false;
   }
 
@@ -119,7 +120,7 @@ export class AssetStore {
         img.src = src;
       });
 
-    const [hero, petra, rat, cat, panther, spider, bg, s1, s2, s3, s4, hideout, trader] = await Promise.all([
+    const [hero, petra, rat, cat, panther, spider, bg, s1, s2, s3, s4, hideout, trader, supply] = await Promise.all([
       loadImg("assets/hero_sheet.png"),
       loadImg("assets/petra_sheet.png"),
       loadImg("assets/rat_sheet.png"),
@@ -132,7 +133,8 @@ export class AssetStore {
       loadImg("assets/bg_strip_3.png"),
       loadImg("assets/bg_strip_4.png"),
       loadImg("assets/interior_hideout.png"),
-      loadImg("assets/interior_trader.png")
+      loadImg("assets/interior_trader.png"),
+      loadImg("assets/interior_supply.png")
     ]);
 
     this.sheets.hero = hero;
@@ -146,6 +148,7 @@ export class AssetStore {
     this.bgStrips = [s1, s2, s3, s4].filter(Boolean);
     this.interiorHideout = hideout;
     this.interiorTrader = trader;
+    this.interiorSupply = supply;
     this.cinematicFields = createCinematicFields(hideout);
 
     this.flashSheets.hero = this._makeFlashCanvas(hero);

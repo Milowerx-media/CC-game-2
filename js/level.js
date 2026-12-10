@@ -110,7 +110,7 @@ export function createLevelData() {
 
   // Checkpoints
   const checkpoints = [
-    { id: 1, x: 2620, y: GROUND_Y, label: "FALLOUT OVERPASS", activated: false },
+    { id: 1, x: 2825, y: GROUND_Y, label: "FALLOUT OVERPASS", activated: false },
     { id: 2, x: 5625, y: GROUND_Y, label: "CRATER PLAZA", activated: false }
   ];
 
@@ -162,6 +162,16 @@ export function createLevelData() {
       name: "THE RUSTY BEAK TRADER",
       sign: "TRADER & BAR",
       accent: "#ff9f2e"
+    },
+    {
+      id: "supply",
+      x: 2560,
+      y: GROUND_Y,
+      w: 245,
+      h: 350,
+      name: "METRO SUPPLY & TRADE",
+      sign: "SUPPLY & TRADE",
+      accent: "#5ceeff"
     },
     {
       id: "bunker",

@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=17";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=18";
 
 export class FXManager {
   constructor() {
@@ -1217,13 +1217,18 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
   const bx = d.x;
   const by = d.y - d.h;
   const isTrader = d.id === "tavern";
-  const previewImg = isTrader ? assets.interiorTrader : assets.interiorHideout;
+  const isSupply = d.id === "supply";
+  const previewImg = isTrader
+    ? assets.interiorTrader
+    : isSupply
+      ? assets.interiorSupply
+      : assets.interiorHideout;
 
   // Full-height corrugated steel & weathered brick building flush with the 1.0x city block!
   const wallGrad = ctx.createLinearGradient(bx, by, bx + d.w, d.y);
-  wallGrad.addColorStop(0, isTrader ? "#3d2d26" : "#3a2420");
-  wallGrad.addColorStop(0.6, isTrader ? "#29221f" : "#281917");
-  wallGrad.addColorStop(1, "#181414");
+  wallGrad.addColorStop(0, isSupply ? "#2b3842" : isTrader ? "#3d2d26" : "#3a2420");
+  wallGrad.addColorStop(0.6, isSupply ? "#1f2830" : isTrader ? "#29221f" : "#281917");
+  wallGrad.addColorStop(1, "#15171a");
   ctx.fillStyle = wallGrad;
   ctx.fillRect(bx, by, d.w, d.h);
 
@@ -1284,7 +1289,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
   ctx.globalAlpha = 1;
 
   // Corrugated steel entrance awning & glowing warm porch cage lamp
-  ctx.fillStyle = isTrader ? "#5e2920" : "#2b4231";
+  ctx.fillStyle = isSupply ? "#204e5e" : isTrader ? "#5e2920" : "#2b4231";
   ctx.beginPath();
   ctx.moveTo(bx + 12, by + 160);
   ctx.lineTo(bx + d.w - 12, by + 160);
