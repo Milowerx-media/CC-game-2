@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=29";
+import { sound } from "./audio.js?v=30";
 
 export const INTERIORS = {
   tavern: {
@@ -906,33 +906,26 @@ function drawInteriorHero(ctx, session, assets, player, time) {
   ctx.ellipse(session.px, session.py + 5, (isSocrates ? 42 : 36) * lim.scale, 11 * lim.scale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (isSocrates) {
-    const waddleRot = session.moving ? Math.sin(session.runAnimTime * 1.1) * 0.08 : 0;
-    const waddleHop = session.moving ? Math.abs(Math.sin(session.runAnimTime * 1.1)) * 7 * lim.scale : 0;
-    assets.drawSpriteFrame(ctx, "socrates", "idle", session.px, session.py + 6 - waddleHop, {
-      facing: session.facing,
-      scale: 0.53 * lim.scale,
-      rotation: waddleRot
-    });
-    return;
-  }
-
-  const prefix = isPetra ? "petra" : "hero";
+  const prefix = isPetra ? "petra" : isSocrates ? "socrates" : "hero";
   const dirSuffix =
     session.dirMode === "back" ? "Back" :
     session.dirMode === "front" ? "Front" :
     session.dirMode === "3q" ? "3q" : "Side";
   const sheetKey = `${prefix}${dirSuffix}`;
 
-  const walkCycle = ["f0", "f1", "f2", "f3", "f4", "f5"];
+  const walkCycle = isSocrates ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
   const frame = session.moving
     ? walkCycle[Math.floor(session.runAnimTime) % walkCycle.length]
     : "idle";
   // Front and Rear are symmetrical straight-on views (no flip); Side and 3/4 mirror cleanly left/right!
-  const drawFacing = (session.dirMode === "back" || session.dirMode === "front") ? 1 : session.facing;
+  const drawFacing =
+    (session.dirMode === "back" || session.dirMode === "front") ? 1 :
+    (isSocrates && session.dirMode === "3q") ? -session.facing :
+    session.facing;
+  const heroScale = isSocrates ? 0.72 : isPetra ? 0.6 : 0.58;
 
   assets.drawSpriteFrame(ctx, sheetKey, frame, session.px, session.py + 6, {
     facing: drawFacing,
-    scale: (isPetra ? 0.6 : 0.58) * lim.scale
+    scale: heroScale * lim.scale
   });
 }

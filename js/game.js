@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js?v=29";
-import { sound } from "./audio.js?v=29";
+import { AssetStore } from "./sprites.js?v=30";
+import { sound } from "./audio.js?v=30";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,10 +7,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=29";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=29";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=29";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=29";
+} from "./level.js?v=30";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=30";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=30";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=30";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -393,7 +393,7 @@ function drawHeroThumbnails() {
   if (ui.thumbSocrates) {
     const g = ui.thumbSocrates.getContext("2d");
     g.clearRect(0, 0, ui.thumbSocrates.width, ui.thumbSocrates.height);
-    assets.drawSpriteFrame(g, "socrates", "idle", 38, 84, { facing: 1, scale: 0.22 });
+    assets.drawSpriteFrame(g, "socrates3q", "idle", 38, 84, { facing: 1, scale: 0.3 });
   }
 }
 

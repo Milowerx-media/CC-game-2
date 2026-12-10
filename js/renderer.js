@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=29";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=30";
 
 export class FXManager {
   constructor() {
@@ -1818,18 +1818,25 @@ function drawPlayer(ctx, assets, player, time) {
     assets.sheets[sideSheetKey];
 
   if (isSocrates) {
-    // Expressive crotchety ex-military peg-leg stomp, jump tuck, and heavy bionic-arm punch!
-    const walking = player.onGround && Math.abs(player.vx) > 40 && player.punchTimer <= 0;
-    const stompHop = walking ? Math.abs(Math.sin(player.runAnimTime * Math.PI)) * 7 : 0;
+    // True 5-frame Side-Profile stride cycle for Socrates (cape billowing, bionic arm & peg-leg striding!)
+    const walk5 = ["f0", "f1", "f2", "f3", "f4"];
+    const hasSide = assets.sheets && assets.sheets.socratesSide;
+    let sFrame = "idle";
     let socRot = rot;
-    if (walking) socRot += Math.sin(player.runAnimTime * Math.PI) * 0.085;
-    else if (player.punchTimer > 0) socRot += player.facing * 0.16;
-    else if (!player.onGround) socRot += player.facing * 0.11;
+    if (player.punchTimer > 0) {
+      sFrame = "f4";
+      socRot += player.facing * 0.14;
+    } else if (!player.onGround) {
+      sFrame = player.vy < 0 ? "f1" : "f3";
+      socRot += player.facing * 0.08;
+    } else if (Math.abs(player.vx) > 40) {
+      sFrame = walk5[Math.floor(player.runAnimTime * 1.45) % walk5.length];
+    }
 
-    assets.drawSpriteFrame(ctx, "socrates", frame, player.footX, player.footY + 4 - stompHop, {
+    assets.drawSpriteFrame(ctx, hasSide ? "socratesSide" : "socrates", sFrame, player.footX, player.footY + 4, {
       facing: player.facing,
-      scale: prof.spriteScale,
-      scaleX: player.scaleX * (player.punchTimer > 0 ? 1.1 : 1),
+      scale: hasSide ? 0.56 : prof.spriteScale,
+      scaleX: player.scaleX * (player.punchTimer > 0 ? 1.12 : 1),
       scaleY: player.scaleY * breathY,
       rotation: socRot,
       tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
