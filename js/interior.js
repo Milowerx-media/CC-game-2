@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=40";
+import { sound } from "./audio.js?v=41";
 
 export const INTERIORS = {
   tavern: {
@@ -148,6 +148,47 @@ export const INTERIORS = {
             reward: null
           };
         }
+      },
+      {
+        id: "bessie",
+        sprite: "cow",
+        facing: -1,
+        name: "BESSIE",
+        role: "Neighborhood Baker",
+        x: 525,
+        y: 575,
+        scale: 0.94,
+        interactRadius: 115,
+        accent: "#ffe066",
+        talked: false,
+        giftGiven: false,
+        getDialogue(heroId) {
+          if (heroId === "socrates") {
+            return {
+              lines: [
+                "Oh, Sergeant Socrates! Put down that brass cannon for two seconds — I'm still baking cinnamon biscuits on the woodstove whenever the tremors stop!",
+                "You march right out there and give Caliban an earful for ruining my bakery roof!"
+              ],
+              reward: null
+            };
+          }
+          if (heroId === "petra") {
+            return {
+              lines: [
+                "Petra, darling! Good to see a friendly face in here — Grizzly's been letting us shelter behind the trade racks since the blast.",
+                "Stay light on your feet out on the avenue, sweetheart!"
+              ],
+              reward: null
+            };
+          }
+          return {
+            lines: [
+              "Captain Cockatoo! Seeing the Feathered Freedom Fighters walking down Ground Zero Boulevard gave the whole neighborhood hope again!",
+              "Come back anytime if you need a breather — we're all cheering for you!"
+            ],
+            reward: null
+          };
+        }
       }
     ]
   },
@@ -291,6 +332,38 @@ export const INTERIORS = {
             reward: null
           };
         }
+      },
+      {
+        id: "barnaby",
+        sprite: "badger",
+        facing: 1,
+        name: "BARNABY",
+        role: "Scrap Hauler",
+        x: 750,
+        y: 595,
+        scale: 0.92,
+        interactRadius: 115,
+        accent: "#ff6b57",
+        talked: false,
+        giftGiven: false,
+        getDialogue(heroId) {
+          if (heroId === "socrates") {
+            return {
+              lines: [
+                "Heh, Sergeant Socrates! Love the new Rocket Punch upgrade — I saw a busted drone's fender fly three blocks over my flatbed!",
+                "Press Xbox X or J up close and let that bionic fist fly!"
+              ],
+              reward: null
+            };
+          }
+          return {
+            lines: [
+              "Name's Barnaby! Me and Bolt have been hauling scrap metal off the overpass so folks can reach Metro Supply safely.",
+              "Tip from a hauler: hold Left Trigger (or Alt) to plant your boots and aim straight up without sliding into danger!"
+            ],
+            reward: null
+          };
+        }
       }
     ]
   },
@@ -319,13 +392,13 @@ export const INTERIORS = {
     npcs: [
       {
         id: "sarge",
-        sprite: "dog",
+        sprite: "lion",
         facing: -1,
-        name: "SARGE TALON",
+        name: "MAJOR MANE",
         role: "Outpost Commander",
-        x: 720,
-        y: 565,
-        scale: 0.92,
+        x: 745,
+        y: 562,
+        scale: 0.94,
         interactRadius: 120,
         shirt: "#3e5938",
         apron: "#263322",
@@ -360,8 +433,8 @@ export const INTERIORS = {
         facing: 1,
         name: "DOC FEATHERSTONE",
         role: "Field Medic",
-        x: 455,
-        y: 565,
+        x: 525,
+        y: 562,
         scale: 0.9,
         interactRadius: 115,
         shirt: "#e6edf5",
@@ -390,26 +463,26 @@ export const INTERIORS = {
       },
       {
         id: "echo",
-        sprite: "fox",
+        sprite: "hawk",
         facing: 1,
-        name: "ECHO",
-        role: "Radio Scout",
-        x: 255,
-        y: 568,
-        scale: 0.92,
+        name: "ACE",
+        role: "Recon Air Scout",
+        x: 245,
+        y: 566,
+        scale: 0.94,
         interactRadius: 115,
         shirt: "#56436e",
         apron: "#2a2038",
         head: "#c8b9a6",
-        accent: "#ff6ec7",
+        accent: "#f4a261",
         talked: false,
         giftGiven: false,
         getDialogue(heroId) {
           if (heroId === "socrates") {
             return {
               lines: [
-                "Socrates! Caliban's scouts heard your brass peg-leg clanking three blocks away and half his squad already bolted!",
-                "Go show that oversized alley cat why you never mess with a retired warbird."
+                "Sergeant Socrates! I just flew high recon over the Railyard — Ratini's got a double-sized Scrap-Mech tossing live TNT!",
+                "Keep moving when those red blast rings flash on the asphalt, and blast him with everything you've got!"
               ],
               reward: null
             };
@@ -417,16 +490,49 @@ export const INTERIORS = {
           if (heroId === "petra") {
             return {
               lines: [
-                "Petra! I intercepted Caliban's radio — he's terrified of your rapid blaster!",
-                "Stay mobile on those overpass slabs and he won't be able to lay a paw on you."
+                "Petra! I intercepted Caliban's frequency from the rooftops — his Shadow Cats are terrified of your Phantom Blade Blitz!",
+                "Stay mobile on those overpass slabs and he won't be able to lay a claw on you."
               ],
               reward: null
             };
           }
           return {
             lines: [
-              "I've been monitoring Caliban's comms from this safehouse — he thinks the blast wiped out all the Feathered Freedom Fighters.",
-              "Wait till he sees Captain Cockatoo storm into Crater Citadel!"
+              "Captain Cockatoo! I've been scouting Crater Citadel from the clouds — Caliban thinks the blast wiped out all the Feathered Freedom Fighters.",
+              "Wait till he sees you storm across his front door!"
+            ],
+            reward: null
+          };
+        }
+      },
+      {
+        id: "squeaks",
+        sprite: "mouse",
+        walkSheetPrefix: "mouse",
+        facing: 1,
+        name: "SQUEAKS",
+        role: "Tunnel Courier",
+        x: 385,
+        y: 586,
+        scale: 0.86,
+        interactRadius: 112,
+        accent: "#5ceeff",
+        talked: false,
+        giftGiven: false,
+        getDialogue(heroId) {
+          if (heroId === "socrates") {
+            return {
+              lines: [
+                "Whoa—Sergeant Socrates!! Don't worry, I'm on YOUR side — not one of Ratini's rotten cousins!",
+                "I run messages between every safe house in Sector 07. My hoodie bag's packed with maps of all 5 Golden Freedom Badges!"
+              ],
+              reward: null
+            };
+          }
+          return {
+            lines: [
+              "Hey! I'm Squeaks — fastest courier in the ruins! Everybody outdoors near the shops is rooting for the Feathered Freedom Fighters!",
+              "Watch out in the Iron Railyard up ahead — Ratini's huge mech likes to chuck dynamite bundles!"
             ],
             reward: null
           };
@@ -458,12 +564,12 @@ export const INTERIORS = {
     npcs: [
       {
         id: "wrench",
-        sprite: "dog",
-        name: "CHIEF WRENCH",
-        role: "Railyard Engineer",
+        sprite: "bull",
+        name: "BRUTUS",
+        role: "Heavy Railyard Engineer",
         x: 618,
         y: 472,
-        scale: 0.74,
+        scale: 0.78,
         behindCounter: true,
         interactRadius: 120,
         accent: "#ffd166",
@@ -491,13 +597,13 @@ export const INTERIORS = {
       },
       {
         id: "vex",
-        sprite: "crow",
+        sprite: "bluebird",
         facing: -1,
-        name: "PROF. TALON",
+        name: "STRIDER",
         role: "Resistance Tactician",
         x: 842,
         y: 552,
-        scale: 0.9,
+        scale: 0.94,
         interactRadius: 115,
         accent: "#5ceeff",
         talked: false,
@@ -506,8 +612,8 @@ export const INTERIORS = {
           if (!giftGiven) {
             return {
               lines: [
-                "Incredible work dismantling Ratini's Scrap-Mech! Look at these intercepted blueprints — Caliban wasn't working alone.",
-                "Even after we topple Mecha-Caliban in Crater Citadel, signals show his Syndicate Sky-Fortress is still orbiting Sector 09!",
+                "SQUAWK! Incredible work dismantling Ratini's Scrap-Mech! Look at these intercepted blueprints — Caliban wasn't working alone!",
+                "Even after we topple Mecha-Caliban in Crater Citadel, signals show his Syndicate Sky-Fortress is orbiting above Sector 09!",
                 "Here — slot this Triple-Blaster Overdrive cell into your weapon for the Reactor Core assault!"
               ],
               reward: { type: "rapid", label: "EQUIP TRIPLE BLASTER OVERDRIVE" }
@@ -523,31 +629,31 @@ export const INTERIORS = {
       },
       {
         id: "maggie",
-        sprite: "sheep",
+        sprite: "tiger",
         facing: 1,
-        name: "MAGGIE",
-        role: "Signal Runner",
+        name: "COACH STRIPES",
+        role: "Resistance Morale Officer",
         x: 432,
         y: 552,
-        scale: 0.9,
+        scale: 0.94,
         interactRadius: 115,
-        accent: "#ff6ec7",
+        accent: "#ff9f2e",
         talked: false,
         giftGiven: false,
         getDialogue(heroId) {
           if (heroId === "socrates") {
             return {
               lines: [
-                "Sergeant Socrates! Your Orbital Brass Mortar lit up the entire railyard like the Fourth of July!",
-                "The Feathered Freedom Fighters are rallying behind you — give Mecha-Caliban a salute he'll never forget!"
+                "Sergeant Socrates! Your Orbital Brass Mortar lit up the entire railyard like championship fireworks!",
+                "Keep your head in the game and give Mecha-Caliban a salute he'll never forget!"
               ],
               reward: null
             };
           }
           return {
             lines: [
-              "Everyone in the underground shelters just heard the news — the Feathered Freedom Fighters broke Ratini's blockade!",
-              "Push through the Reactor Core and bring peace back to Sector 07!"
+              "Alright, champs! Everyone in the underground shelters just heard the news — the Feathered Freedom Fighters broke Ratini's blockade!",
+              "Push through the Reactor Core, tag-swap your squad with LB or Tab, and bring home the victory!"
             ],
             reward: null
           };
@@ -575,7 +681,8 @@ export function createInteriorSession(interiorId) {
     npc.x = npc.homeX;
     npc.y = npc.homeY;
     npc.aiState = "idle";
-    npc.aiTimer = 1.4 + (idx * 1.15) % 2.6;
+    npc.dirMode = "front";
+    npc.aiTimer = 0.7 + (idx * 0.85) % 1.9;
     npc.walkTargetX = npc.homeX;
     npc.walkTargetY = npc.homeY;
     npc.stepPhase = 0;
@@ -612,6 +719,7 @@ function updateInteriorNPCs(dt, session) {
 
     if (isSpeaking) {
       npc.aiState = "idle";
+      npc.dirMode = "front";
       npc.facing = session.px >= npc.x ? 1 : -1;
       npc.talkPhase = (npc.talkPhase || 0) + dt * 10.5;
       npc.talkGestureTimer = Math.max(0, (npc.talkGestureTimer || 0) - dt);
@@ -623,38 +731,49 @@ function updateInteriorNPCs(dt, session) {
     // Pause attentively and look toward the hero when they walk right up
     if (isNear) {
       npc.aiState = "idle";
+      npc.dirMode = "front";
       npc.facing = session.px >= npc.x ? 1 : -1;
       npc.aiTimer = Math.max(npc.aiTimer || 0, 1.2);
       continue;
     }
 
-    npc.aiTimer = (npc.aiTimer ?? 2.0) - dt;
+    npc.aiTimer = (npc.aiTimer ?? 1.6) - dt;
 
     if (npc.aiState === "walk") {
       const dx = npc.walkTargetX - npc.x;
       const dy = npc.walkTargetY - npc.y;
       const dist = Math.hypot(dx, dy);
-      const walkSpeed = npc.behindCounter ? 34 : 46;
+      const walkSpeed = npc.behindCounter ? 44 : 62;
       if (dist <= 3.5) {
         npc.x = npc.walkTargetX;
         npc.y = npc.walkTargetY;
         npc.aiState = "idle";
-        npc.aiTimer = 2.6 + Math.random() * 3.0;
+        npc.dirMode = "front";
+        npc.aiTimer = 1.5 + Math.random() * 2.2;
       } else {
-        npc.x += (dx / dist) * walkSpeed * dt;
-        npc.y += (dy / dist) * walkSpeed * dt;
+        const vx = dx / dist;
+        const vy = dy / dist;
+        npc.x += vx * walkSpeed * dt;
+        npc.y += vy * walkSpeed * dt;
         if (Math.abs(dx) > 1.5) npc.facing = dx >= 0 ? 1 : -1;
-        npc.stepPhase = (npc.stepPhase || 0) + dt * 7.8;
+        // Track exact 360° directional walk mode for multi-angle sprite sheets like Mouse!
+        const ax = Math.abs(vx);
+        const ay = Math.abs(vy);
+        if (vy < -0.22 && ay >= ax * 0.55) npc.dirMode = "back";
+        else if (vy > 0.22 && ay > ax * 1.35) npc.dirMode = "front";
+        else if (vy > 0.16 && ax >= 0.18) npc.dirMode = "3q";
+        else npc.dirMode = "side";
+        npc.stepPhase = (npc.stepPhase || 0) + dt * 8.4;
       }
     } else if (npc.aiTimer <= 0) {
-      if (Math.random() < 0.68) {
-        // Gentle stroll around their spot (counter clerks stay behind counter; floor NPCs stay in room aisle)
-        const rangeX = npc.behindCounter ? 28 : 42;
-        const rangeY = npc.behindCounter ? 0 : 12;
+      if (Math.random() < 0.80) {
+        // Lively stroll around the shop/room (counter clerks pace behind counter; floor characters roam the aisle!)
+        const rangeX = npc.behindCounter ? 46 : 78;
+        const rangeY = npc.behindCounter ? 0 : 28;
         let tx = npc.homeX + (Math.random() * 2 - 1) * rangeX;
         let ty = npc.homeY + (Math.random() * 2 - 1) * rangeY;
         if (!npc.behindCounter) {
-          ty = Math.max(wb.minY + 14, Math.min(wb.maxY - 58, ty));
+          ty = Math.max(wb.minY + 14, Math.min(wb.maxY - 56, ty));
           const lim = getPerspectiveLimits(wb, ty);
           tx = Math.max(lim.minX + 26, Math.min(lim.maxX - 26, tx));
         }
@@ -664,7 +783,7 @@ function updateInteriorNPCs(dt, session) {
       } else {
         // Quietly look the other way for a moment
         npc.facing = (npc.facing || 1) * -1;
-        npc.aiTimer = 2.2 + Math.random() * 2.4;
+        npc.aiTimer = 1.6 + Math.random() * 1.8;
       }
     }
   }
@@ -935,13 +1054,32 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time) {
     ctx.stroke();
   }
 
-  if (img) {
+  const hasWalkSheet =
+    npc.walkSheetPrefix &&
+    assets.sheets &&
+    assets.sheets[`${npc.walkSheetPrefix}Side`];
+
+  if (hasWalkSheet && isWalking && !npc.behindCounter) {
+    const dir = npc.dirMode || "side";
+    const dirSuffix =
+      dir === "back" ? "Back" :
+      dir === "front" ? "Front" :
+      dir === "3q" ? "3q" : "Side";
+    const sheetKey = `${npc.walkSheetPrefix}${dirSuffix}`;
+    const walk4 = ["f0", "f1", "f2", "f3"];
+    const wFrame = walk4[Math.floor((npc.stepPhase || 0) * 1.2) % walk4.length];
+    const drawFacing = (dir === "back" || dir === "front") ? 1 : facing;
+    assets.drawSpriteFrame(ctx, sheetKey, wFrame, 0, 6, {
+      facing: drawFacing,
+      scale: 0.78 * s
+    });
+  } else if (img) {
     const aspect = img.width / img.height;
     const drawH = renderH;
     const drawW = drawH * aspect;
     ctx.save();
     if (npc.behindCounter) {
-      // Clip cleanly at counter top so Grizzly / Roxie stand naturally BEHIND the shop counter!
+      // Clip cleanly at counter top so counter tenders stand naturally BEHIND the shop counter!
       ctx.beginPath();
       ctx.rect(-drawW, -drawH - 28, drawW * 2, drawH * 0.62 + 28);
       ctx.clip();
@@ -985,7 +1123,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time) {
 
   // Crisp floating Name Tag / Speaking Indicator
   ctx.save();
-  const hasReward = !npc.giftGiven && npc.id !== "pip" && npc.id !== "echo" && npc.id !== "chip";
+  const hasReward = !npc.giftGiven && ["bartender", "scavenger", "roxie", "bolt", "sarge", "doc", "wrench", "vex"].includes(npc.id);
   const topOffset = npc.behindCounter ? renderH * 0.68 : renderH + 14;
   const tagY = npc.y - topOffset - liftY;
   ctx.font = "900 11px monospace";
@@ -1110,6 +1248,70 @@ const NPC_PORTRAIT_SPECS = {
       { u: 0.312, v: 0.195, rx: 0.092, ry: 0.044 },
       { u: 0.518, v: 0.198, rx: 0.064, ry: 0.032 }
     ]
+  },
+  hawk: {
+    cropFrac: 0.36, offsetY: 12, pivotU: 0.56, pivotV: 0.24,
+    lidColor: "#8c5938", creaseColor: "#30190c",
+    eyes: [
+      { u: 0.540, v: 0.088, rx: 0.055, ry: 0.017 },
+      { u: 0.720, v: 0.090, rx: 0.042, ry: 0.015 }
+    ]
+  },
+  cow: {
+    cropFrac: 0.38, offsetY: 10, pivotU: 0.42, pivotV: 0.26,
+    lidColor: "#262324", creaseColor: "#0f0d0e",
+    eyes: [
+      { u: 0.275, v: 0.105, rx: 0.052, ry: 0.018 },
+      { u: 0.525, v: 0.102, rx: 0.056, ry: 0.018 }
+    ]
+  },
+  badger: {
+    cropFrac: 0.42, offsetY: 10, pivotU: 0.56, pivotV: 0.28,
+    lidColor: "#242426", creaseColor: "#0c0c0e",
+    eyes: [
+      { u: 0.505, v: 0.100, rx: 0.036, ry: 0.016 },
+      { u: 0.662, v: 0.103, rx: 0.036, ry: 0.016 }
+    ]
+  },
+  tiger: {
+    cropFrac: 0.36, offsetY: 12, pivotU: 0.58, pivotV: 0.24,
+    lidColor: "#d98236", creaseColor: "#291408",
+    eyes: [
+      { u: 0.525, v: 0.088, rx: 0.048, ry: 0.014 },
+      { u: 0.705, v: 0.092, rx: 0.046, ry: 0.014 }
+    ]
+  },
+  mouse: {
+    cropFrac: 0.40, offsetY: 10, pivotU: 0.31, pivotV: 0.27,
+    lidColor: "#786960", creaseColor: "#2b221e",
+    eyes: [
+      { u: 0.195, v: 0.112, rx: 0.044, ry: 0.019 },
+      { u: 0.340, v: 0.108, rx: 0.048, ry: 0.020 }
+    ]
+  },
+  lion: {
+    cropFrac: 0.40, offsetY: 12, pivotU: 0.42, pivotV: 0.28,
+    lidColor: "#d49a58", creaseColor: "#40230c",
+    eyes: [
+      { u: 0.315, v: 0.112, rx: 0.045, ry: 0.013 },
+      { u: 0.488, v: 0.112, rx: 0.048, ry: 0.013 }
+    ]
+  },
+  bull: {
+    cropFrac: 0.42, offsetY: 12, pivotU: 0.44, pivotV: 0.30,
+    lidColor: "#574030", creaseColor: "#1f150e",
+    eyes: [
+      { u: 0.345, v: 0.145, rx: 0.040, ry: 0.015 },
+      { u: 0.495, v: 0.142, rx: 0.042, ry: 0.015 }
+    ]
+  },
+  bluebird: {
+    cropFrac: 0.42, offsetY: 10, pivotU: 0.56, pivotV: 0.28,
+    lidColor: "#4886c4", creaseColor: "#142a45",
+    eyes: [
+      { u: 0.525, v: 0.100, rx: 0.056, ry: 0.026 },
+      { u: 0.648, v: 0.120, rx: 0.062, ry: 0.022 }
+    ]
   }
 };
 
@@ -1163,6 +1365,34 @@ export function renderDialoguePortrait(canvas, npc, assets, time) {
     blink = Math.sin((cycle / 0.16) * Math.PI);
   } else if (Math.floor((time + seed) / 3.6) % 3 === 1 && cycle > 0.24 && cycle < 0.38) {
     blink = Math.sin(((cycle - 0.24) / 0.14) * Math.PI);
+  }
+
+  // Expressive cut-out Acting Head Poses (e.g. Strider/Blue Bird swaps between excited talking, smug & grumpy poses as he speaks!)
+  const actingSet = assets.npcActing && npc.sprite ? assets.npcActing[npc.sprite] : null;
+  if (actingSet && actingSet.talk && actingSet.smug) {
+    const actPhase = Math.floor(time * 3.4) % 3;
+    const actImg =
+      talkingBurst > 0.28
+        ? (actPhase === 0 ? actingSet.talk : actPhase === 1 ? actingSet.smug : actingSet.grumpy || actingSet.talk)
+        : (actPhase === 1 ? actingSet.smug : actingSet.grumpy || actingSet.smug);
+    if (actImg) {
+      const aScale = (H * 0.90) / actImg.height;
+      const aW = actImg.width * aScale;
+      const aH = actImg.height * aScale;
+      ctx.save();
+      ctx.translate(W * 0.5 + leanX, H * 0.96 + nodY);
+      ctx.rotate(headTilt * 1.15);
+      ctx.drawImage(actImg, -aW * 0.5, -aH, aW, aH);
+      ctx.restore();
+
+      const vig = ctx.createLinearGradient(0, H * 0.72, 0, H);
+      vig.addColorStop(0, "rgba(10, 14, 20, 0)");
+      vig.addColorStop(1, "rgba(10, 14, 20, 0.78)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, H * 0.72, W, H * 0.28);
+      ctx.restore();
+      return;
+    }
   }
 
   // Fit close-up crop (head + upper chest!) cleanly into portrait window

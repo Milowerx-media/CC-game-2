@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=40";
-import { sound } from "./audio.js?v=40";
-import { voices } from "./voices.js?v=40";
+import { AssetStore } from "./sprites.js?v=41";
+import { sound } from "./audio.js?v=41";
+import { voices } from "./voices.js?v=41";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=40";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=40";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=40";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=40";
+} from "./level.js?v=41";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=41";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=41";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=41";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -312,7 +312,7 @@ function pollGamepad() {
       }
       if (curX && !gamepadState.prevX) {
         sound.unlock();
-        if (state.player.tryPunch(fx)) rumbleGamepad(0.18, 0.25, 65);
+        if (state.player.tryPunch(fx, state.projectiles)) rumbleGamepad(0.18, 0.25, 65);
       }
       if (curB && !gamepadState.prevB) {
         sound.unlock();
@@ -1082,7 +1082,7 @@ window.addEventListener("keydown", (e) => {
       }
     }
     if (e.code === "KeyJ" || e.code === "KeyZ" || e.code === "KeyX" || e.code === "Enter") {
-      state.player.tryPunch(fx);
+      state.player.tryPunch(fx, state.projectiles);
     }
     if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK" || e.code === "KeyC") {
       state.player.tryDash(fx);
@@ -1384,6 +1384,60 @@ function updatePlaying(dt) {
       }
       ui.zoneName.textContent = lvlZones[zi].name;
       break;
+    }
+  }
+
+  // Update Friendly Outdoor Incidental Townsfolk strolling along safe building sidewalks!
+  if (state.level.townsfolk) {
+    for (const folk of state.level.townsfolk) {
+      folk.chatTimer = Math.max(0, (folk.chatTimer || 0) - dt);
+      folk.chatCooldown = Math.max(0, (folk.chatCooldown || 0) - dt);
+
+      const distToHero = Math.abs(p.footX - folk.x);
+      const nearHero = distToHero < 135 && Math.abs(p.footY - folk.y) < 110;
+
+      if (nearHero) {
+        folk.facing = p.footX >= folk.x ? 1 : -1;
+        folk.aiState = "idle";
+        if (folk.chatTimer <= 0 && folk.chatCooldown <= 0 && folk.lines && folk.lines.length > 0) {
+          folk.activeLine = folk.lines[Math.floor(Math.random() * folk.lines.length)];
+          folk.chatTimer = 3.2;
+          folk.chatCooldown = 7.5;
+        }
+        continue;
+      }
+
+      folk.aiTimer = (folk.aiTimer ?? 1.8) - dt;
+      if (folk.aiState === "walk") {
+        const spd = folk.speed || 55;
+        folk.x += (folk.facing || 1) * spd * dt;
+        folk.stepPhase = (folk.stepPhase || 0) + dt * 7.8;
+        if (folk.x <= folk.minX) {
+          folk.x = folk.minX;
+          folk.facing = 1;
+          folk.aiState = "idle";
+          folk.aiTimer = 1.2 + Math.random() * 1.8;
+        } else if (folk.x >= folk.maxX) {
+          folk.x = folk.maxX;
+          folk.facing = -1;
+          folk.aiState = "idle";
+          folk.aiTimer = 1.2 + Math.random() * 1.8;
+        } else if (folk.aiTimer <= 0) {
+          folk.aiState = "idle";
+          folk.aiTimer = 1.1 + Math.random() * 1.6;
+        }
+      } else if (folk.aiTimer <= 0) {
+        if (Math.random() < 0.78) {
+          if (folk.x <= folk.minX + 18) folk.facing = 1;
+          else if (folk.x >= folk.maxX - 18) folk.facing = -1;
+          else if (Math.random() < 0.45) folk.facing = -(folk.facing || 1);
+          folk.aiState = "walk";
+          folk.aiTimer = 1.8 + Math.random() * 2.5;
+        } else {
+          folk.facing = -(folk.facing || 1);
+          folk.aiTimer = 1.0 + Math.random() * 1.4;
+        }
+      }
     }
   }
 
@@ -2066,6 +2120,12 @@ function updatePlaying(dt) {
               break;
             }
             if (pr.hitIds) pr.hitIds.add(en.id);
+            if (pr.isRocketFist) {
+              fx.addShockwave(pr.x, pr.y, 74, "#ff9f2e");
+              fx.burstSparks(pr.x, pr.y, 16, "#ffd166");
+              fx.shake(7, 0.16);
+              sound.playExplosion(false);
+            }
             const killed = en.damage(dmg, Math.sign(pr.vx) || p.facing, fx);
             if (killed) {
               state.kills++;

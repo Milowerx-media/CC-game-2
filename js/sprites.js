@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=40";
+import { createCinematicFields } from "./backgrounds.js?v=41";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -119,6 +119,32 @@ export const WALK5_FRAMES = {
   idle: { x: 480, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 330 }
 };
 
+export const SOCRATES_PUNCH_FRAMES = {
+  f0: { x: 0,    y: 0, w: 340, h: 340, anchorX: 140, anchorY: 330 },
+  f1: { x: 340,  y: 0, w: 340, h: 340, anchorX: 140, anchorY: 330 },
+  f2: { x: 680,  y: 0, w: 340, h: 340, anchorX: 140, anchorY: 330 },
+  f3: { x: 1020, y: 0, w: 340, h: 340, anchorX: 140, anchorY: 330 },
+  f4: { x: 1360, y: 0, w: 340, h: 340, anchorX: 140, anchorY: 330 },
+  idle: { x: 1360, y: 0, w: 340, h: 340, anchorX: 140, anchorY: 330 }
+};
+
+export const SOCRATES_ROCKET_FRAMES = {
+  f0: { x: 0,    y: 0, w: 340, h: 340, anchorX: 120, anchorY: 330 },
+  f1: { x: 340,  y: 0, w: 340, h: 340, anchorX: 120, anchorY: 330 },
+  f2: { x: 680,  y: 0, w: 340, h: 340, anchorX: 120, anchorY: 330 },
+  f3: { x: 1020, y: 0, w: 340, h: 340, anchorX: 120, anchorY: 330 },
+  f4: { x: 1360, y: 0, w: 340, h: 340, anchorX: 120, anchorY: 330 },
+  idle: { x: 0, y: 0, w: 340, h: 340, anchorX: 120, anchorY: 330 }
+};
+
+export const WALK4_FRAMES = {
+  f0: { x: 0,   y: 0, w: 240, h: 340, anchorX: 120, anchorY: 330 },
+  f1: { x: 240, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 330 },
+  f2: { x: 480, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 330 },
+  f3: { x: 720, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 330 },
+  idle: { x: 0, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 330 }
+};
+
 const SHEET_MAPS = {
   hero: HERO_FRAMES,
   heroBack: WALK6_FRAMES,
@@ -135,6 +161,14 @@ const SHEET_MAPS = {
   socratesFront: WALK5_FRAMES,
   socratesSide: WALK5_FRAMES,
   socrates3q: WALK5_FRAMES,
+  socratesStop: WALK5_FRAMES,
+  socratesStance: WALK5_FRAMES,
+  socratesPunch: SOCRATES_PUNCH_FRAMES,
+  socratesRocket: SOCRATES_ROCKET_FRAMES,
+  mouseFront: WALK4_FRAMES,
+  mouse3q: WALK4_FRAMES,
+  mouseSide: WALK4_FRAMES,
+  mouseBack: WALK4_FRAMES,
   rat: RAT_FRAMES,
   cat: CAT_FRAMES,
   panther: PANTHER_FRAMES,
@@ -149,12 +183,16 @@ export class AssetStore {
       hero: null, heroBack: null, heroFront: null, heroSide: null, hero3q: null,
       petra: null, petraBack: null, petraFront: null, petraSide: null, petra3q: null,
       socrates: null, socratesBack: null, socratesFront: null, socratesSide: null, socrates3q: null,
+      socratesStop: null, socratesStance: null, socratesPunch: null, socratesRocket: null,
+      mouseFront: null, mouse3q: null, mouseSide: null, mouseBack: null,
       rat: null, cat: null, panther: null, spider: null
     };
     this.flashSheets = {
       hero: null, heroBack: null, heroFront: null, heroSide: null, hero3q: null,
       petra: null, petraBack: null, petraFront: null, petraSide: null, petra3q: null,
       socrates: null, socratesBack: null, socratesFront: null, socratesSide: null, socrates3q: null,
+      socratesStop: null, socratesStance: null, socratesPunch: null, socratesRocket: null,
+      mouseFront: null, mouse3q: null, mouseSide: null, mouseBack: null,
       rat: null, cat: null, panther: null, spider: null
     };
     this.heroSheet = null;
@@ -165,6 +203,7 @@ export class AssetStore {
     this.interiorTrader = null;
     this.interiorSupply = null;
     this.npcs = {};
+    this.npcActing = {};
     this.ready = false;
   }
 
@@ -194,9 +233,13 @@ export class AssetStore {
       hero, heroBack, heroFront, heroSide, hero3q,
       petra, petraBack, petraFront, petraSide, petra3q,
       socrates, socratesBack, socratesFront, socratesSide, socrates3q,
+      socratesStop, socratesStance, socratesPunch, socratesRocket,
+      mouseFront, mouse3q, mouseSide, mouseBack,
       rat, cat, panther, spider, bg,
       s1, s2, s3, s4, hideout, trader, supply,
-      npcDog, npcTurtle, npcFox, npcCrow, npcRaccoon, npcSheep, npcRobot
+      npcDog, npcTurtle, npcFox, npcCrow, npcRaccoon, npcSheep, npcRobot,
+      npcHawk, npcCow, npcBadger, npcTiger, npcMouse, npcLion, npcBull, npcBluebird,
+      bbGrumpy, bbTalk, bbSmug
     ] = await Promise.all([
       loadImg("assets/hero_sheet.png"),
       loadImg("assets/hero_back_sheet.png?v=25"),
@@ -213,6 +256,14 @@ export class AssetStore {
       loadImg("assets/socrates_front_sheet.png?v=35"),
       loadImg("assets/socrates_side_sheet.png?v=35"),
       loadImg("assets/socrates_3q_sheet.png?v=35"),
+      loadImg("assets/socrates_stop_sheet.png?v=41"),
+      loadImg("assets/socrates_stance_sheet.png?v=41"),
+      loadImg("assets/socrates_punch_sheet.png?v=41"),
+      loadImg("assets/socrates_rocket_sheet.png?v=41"),
+      loadImg("assets/mouse_front_sheet.png?v=41"),
+      loadImg("assets/mouse_3q_sheet.png?v=41"),
+      loadImg("assets/mouse_side_sheet.png?v=41"),
+      loadImg("assets/mouse_back_sheet.png?v=41"),
       loadImg("assets/rat_sheet.png"),
       loadImg("assets/cat_sheet.png"),
       loadImg("assets/panther_sheet.png"),
@@ -231,7 +282,18 @@ export class AssetStore {
       loadImg("assets/npc_crow.png?v=22"),
       loadImg("assets/npc_raccoon.png?v=22"),
       loadImg("assets/npc_sheep.png?v=22"),
-      loadImg("assets/npc_robot.png?v=36")
+      loadImg("assets/npc_robot.png?v=36"),
+      loadImg("assets/npc_hawk.png?v=41"),
+      loadImg("assets/npc_cow.png?v=41"),
+      loadImg("assets/npc_badger.png?v=41"),
+      loadImg("assets/npc_tiger.png?v=41"),
+      loadImg("assets/npc_mouse.png?v=41"),
+      loadImg("assets/npc_lion.png?v=41"),
+      loadImg("assets/npc_bull.png?v=41"),
+      loadImg("assets/npc_bluebird.png?v=41"),
+      loadImg("assets/npc_bluebird_grumpy.png?v=41"),
+      loadImg("assets/npc_bluebird_talk.png?v=41"),
+      loadImg("assets/npc_bluebird_smug.png?v=41")
     ]);
 
     this.sheets.hero = hero;
@@ -249,6 +311,14 @@ export class AssetStore {
     this.sheets.socratesFront = socratesFront;
     this.sheets.socratesSide = socratesSide;
     this.sheets.socrates3q = socrates3q;
+    this.sheets.socratesStop = socratesStop;
+    this.sheets.socratesStance = socratesStance;
+    this.sheets.socratesPunch = socratesPunch;
+    this.sheets.socratesRocket = socratesRocket;
+    this.sheets.mouseFront = mouseFront;
+    this.sheets.mouse3q = mouse3q;
+    this.sheets.mouseSide = mouseSide;
+    this.sheets.mouseBack = mouseBack;
     this.sheets.rat = rat;
     this.sheets.cat = cat;
     this.sheets.panther = panther;
@@ -266,7 +336,18 @@ export class AssetStore {
       crow: npcCrow,
       raccoon: npcRaccoon,
       sheep: npcSheep,
-      robot: npcRobot
+      robot: npcRobot,
+      hawk: npcHawk,
+      cow: npcCow,
+      badger: npcBadger,
+      tiger: npcTiger,
+      mouse: npcMouse,
+      lion: npcLion,
+      bull: npcBull,
+      bluebird: npcBluebird
+    };
+    this.npcActing = {
+      bluebird: { grumpy: bbGrumpy, talk: bbTalk, smug: bbSmug }
     };
     this.cinematicFields = createCinematicFields(hideout);
 
@@ -285,6 +366,14 @@ export class AssetStore {
     this.flashSheets.socratesFront = this._makeFlashCanvas(socratesFront);
     this.flashSheets.socratesSide = this._makeFlashCanvas(socratesSide);
     this.flashSheets.socrates3q = this._makeFlashCanvas(socrates3q);
+    this.flashSheets.socratesStop = this._makeFlashCanvas(socratesStop);
+    this.flashSheets.socratesStance = this._makeFlashCanvas(socratesStance);
+    this.flashSheets.socratesPunch = this._makeFlashCanvas(socratesPunch);
+    this.flashSheets.socratesRocket = this._makeFlashCanvas(socratesRocket);
+    this.flashSheets.mouseFront = this._makeFlashCanvas(mouseFront);
+    this.flashSheets.mouse3q = this._makeFlashCanvas(mouse3q);
+    this.flashSheets.mouseSide = this._makeFlashCanvas(mouseSide);
+    this.flashSheets.mouseBack = this._makeFlashCanvas(mouseBack);
     this.flashSheets.rat = this._makeFlashCanvas(rat);
     this.flashSheets.cat = this._makeFlashCanvas(cat);
     this.flashSheets.panther = this._makeFlashCanvas(panther);

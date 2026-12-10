@@ -527,13 +527,65 @@ function buildLevel1Data() {
     { x: 16370, topY: 455, bottomY: GROUND_Y, w: 38 }
   ];
 
+  // Friendly outdoor incidental townsfolk strolling safely along pit-free building sidewalks!
+  const townsfolk = [
+    {
+      id: "out_mouse", sprite: "mouse", name: "SQUEAKS", x: 960, y: GROUND_Y,
+      minX: 840, maxX: 1065, facing: 1, scale: 0.96, accent: "#5ceeff", speed: 74,
+      aiState: "walk", aiTimer: 2.2, stepPhase: 0, chatTimer: 0, chatCooldown: 0, activeLine: "",
+      lines: ["Go get 'em, Freedom Fighters!", "The Rusty Beak's open — press Y at the door!", "Watch out for Ratini's thugs ahead!"]
+    },
+    {
+      id: "out_cow", sprite: "cow", name: "BESSIE", x: 1360, y: GROUND_Y,
+      minX: 1330, maxX: 1495, facing: -1, scale: 1.0, accent: "#ffe066", speed: 48,
+      aiState: "walk", aiTimer: 1.8, stepPhase: 1.2, chatTimer: 0, chatCooldown: 0, activeLine: "",
+      lines: ["Stay safe out there, hero!", "Grizzly saved a Rad-Tonic for you inside!", "So glad the Freedom Fighters are back!"]
+    },
+    {
+      id: "out_badger", sprite: "badger", name: "BARNABY", x: 2430, y: GROUND_Y,
+      minX: 2320, maxX: 2510, facing: 1, scale: 0.98, accent: "#ff6b57", speed: 54,
+      aiState: "walk", aiTimer: 2.0, stepPhase: 0.7, chatTimer: 0, chatCooldown: 0, activeLine: "",
+      lines: ["Metro Supply's stocked right here!", "Press Y to step inside and gear up!", "Knock Caliban's bots into next week!"]
+    },
+    {
+      id: "out_hawk", sprite: "hawk", name: "ACE", x: 2860, y: GROUND_Y,
+      minX: 2775, maxX: 3010, facing: -1, scale: 1.02, accent: "#f4a261", speed: 62,
+      aiState: "walk", aiTimer: 1.5, stepPhase: 2.1, chatTimer: 0, chatCooldown: 0, activeLine: "",
+      lines: ["Eyes on the skies — drones ahead!", "Hold LT or Alt to aim straight up!", "Clear skies, Freedom Fighter!"]
+    },
+    {
+      id: "out_lion", sprite: "lion", name: "MAJOR MANE", x: 4120, y: GROUND_Y,
+      minX: 4000, maxX: 4190, facing: 1, scale: 1.05, accent: "#ffae36", speed: 52,
+      aiState: "walk", aiTimer: 2.4, stepPhase: 0.4, chatTimer: 0, chatCooldown: 0, activeLine: "",
+      lines: ["Bunker 07 is right behind us!", "Doc Featherstone's inside with full med-patches!", "Show Ratini what real courage looks like!"]
+    },
+    {
+      id: "out_tiger", sprite: "tiger", name: "COACH STRIPES", x: 4510, y: GROUND_Y,
+      minX: 4465, maxX: 4680, facing: -1, scale: 1.02, accent: "#ff9f2e", speed: 66,
+      aiState: "walk", aiTimer: 1.9, stepPhase: 1.8, chatTimer: 0, chatCooldown: 0, activeLine: "",
+      lines: ["Hustle up, champ — Railyard's next!", "Tag-swap your squad with LB or Tab!", "Bring home the win for Sector 07!"]
+    },
+    {
+      id: "out_bull", sprite: "bull", name: "BRUTUS", x: 9390, y: GROUND_Y,
+      minX: 9260, maxX: 9505, facing: 1, scale: 1.06, accent: "#ffd166", speed: 46,
+      aiState: "walk", aiTimer: 2.1, stepPhase: 0.9, chatTimer: 0, chatCooldown: 0, activeLine: "",
+      lines: ["Nice work scrapping Ratini's mech!", "Step into the Railyard Post for repairs!", "Mecha-Caliban's waiting down the track!"]
+    },
+    {
+      id: "out_bluebird", sprite: "bluebird", name: "STRIDER", x: 9805, y: GROUND_Y,
+      minX: 9770, maxX: 9875, facing: -1, scale: 1.05, accent: "#5ceeff", speed: 60,
+      aiState: "walk", aiTimer: 1.6, stepPhase: 2.5, chatTimer: 0, chatCooldown: 0, activeLine: "",
+      lines: ["SQUAWK! Full speed toward Crater Citadel!", "Save that Super Move for Caliban!", "The whole city's behind you!"]
+    }
+  ];
+
   return {
     meta: CAMPAIGN_LEVELS[0],
     worldWidth: WORLD_WIDTH,
     zones: ZONES,
     miniBossArena: { triggerX: MINIBOSS_TRIGGER_X, left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT },
     bossArena: { triggerX: BOSS_TRIGGER_X, left: ARENA_LEFT, right: ARENA_RIGHT },
-    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props, doors, ladders
+    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props, doors, ladders, townsfolk
   };
 }
 
@@ -792,13 +844,41 @@ function buildChapterLevelData(levelIdx) {
     { x: 12970, topY: 455, bottomY: GROUND_Y, w: 38 }
   ];
 
+  const chapterTownPool = [
+    { sprite: "mouse", name: "SQUEAKS", accent: "#5ceeff", speed: 72, scale: 0.96, lines: ["Press Y at the doorway to stock up!", "Watch the gaps ahead, hero!"] },
+    { sprite: "hawk", name: "ACE", accent: "#f4a261", speed: 60, scale: 1.02, lines: ["Scouting ahead — heavy Syndicate patrol!", "Freedom Fighters got this!"] },
+    { sprite: "badger", name: "BARNABY", accent: "#ff6b57", speed: 52, scale: 0.98, lines: ["Supplies are fresh inside!", "Give 'em a Rocket Punch for me!"] },
+    { sprite: "bluebird", name: "STRIDER", accent: "#5ceeff", speed: 62, scale: 1.05, lines: ["SQUAWK! Right on schedule!", "Save your Super Move for the boss!"] },
+    { sprite: "tiger", name: "COACH STRIPES", accent: "#ff9f2e", speed: 64, scale: 1.02, lines: ["Keep that momentum rolling, champ!", "Tag-swap heroes with LB or Tab!"] },
+    { sprite: "cow", name: "BESSIE", accent: "#ffe066", speed: 46, scale: 1.0, lines: ["Good luck out there, sweetheart!", "We're all rooting for you!"] },
+    { sprite: "lion", name: "MAJOR MANE", accent: "#ffae36", speed: 50, scale: 1.05, lines: ["Hold the line, Freedom Fighters!", "Restock inside whenever you need!"] },
+    { sprite: "bull", name: "BRUTUS", accent: "#ffd166", speed: 46, scale: 1.06, lines: ["Armor's waiting inside the post!", "Smash straight through to the boss!"] }
+  ];
+  const fA = chapterTownPool[(levelIdx * 2) % chapterTownPool.length];
+  const fB = chapterTownPool[(levelIdx * 2 + 1) % chapterTownPool.length];
+  const fC = chapterTownPool[(levelIdx * 2 + 2) % chapterTownPool.length];
+  const townsfolk = [
+    {
+      ...fA, id: `ch${levelIdx}_folk_a`, x: 860, y: GROUND_Y, minX: 730, maxX: 950,
+      facing: 1, aiState: "walk", aiTimer: 1.8, stepPhase: 0, chatTimer: 0, chatCooldown: 0, activeLine: ""
+    },
+    {
+      ...fB, id: `ch${levelIdx}_folk_b`, x: 1260, y: GROUND_Y, minX: 1215, maxX: 1385,
+      facing: -1, aiState: "walk", aiTimer: 2.1, stepPhase: 1.4, chatTimer: 0, chatCooldown: 0, activeLine: ""
+    },
+    {
+      ...fC, id: `ch${levelIdx}_folk_c`, x: 7740, y: GROUND_Y, minX: 7580, maxX: 7830,
+      facing: 1, aiState: "walk", aiTimer: 1.7, stepPhase: 0.8, chatTimer: 0, chatCooldown: 0, activeLine: ""
+    }
+  ];
+
   return {
     meta,
     worldWidth,
     zones: zoneNamesByLevel[levelIdx],
     miniBossArena: mbArena,
     bossArena,
-    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props, doors, ladders
+    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props, doors, ladders, townsfolk
   };
 }
 

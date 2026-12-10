@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=40";
+} from "./level.js?v=41";
 
 export class FXManager {
   constructor() {
@@ -345,6 +345,14 @@ export function renderGame(ctx, state) {
     if (pk.collected) continue;
     if (pk.x < cameraX - 60 || pk.x > cameraX + W + 60) continue;
     drawPickup(ctx, pk, time);
+  }
+
+  // 8b. Friendly Outdoor Incidental Townsfolk strolling along safe building sidewalks!
+  if (level.townsfolk && level.townsfolk.length > 0) {
+    for (const folk of level.townsfolk) {
+      if (folk.x < cameraX - 180 || folk.x > cameraX + W + 180) continue;
+      drawOutdoorTownsfolk(ctx, assets, folk, time);
+    }
   }
 
   // 9. Enemies
@@ -2720,6 +2728,104 @@ function drawGroundShockwave(ctx, sw, time) {
   ctx.restore();
 }
 
+function drawOutdoorTownsfolk(ctx, assets, folk, time) {
+  ctx.save();
+  const isWalking = folk.aiState === "walk";
+  const isChatting = folk.chatTimer > 0;
+  const facing = folk.facing || 1;
+  const s = folk.scale || 1.0;
+
+  // Ground shadow right on the sidewalk behind the main combat lane
+  ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+  ctx.beginPath();
+  ctx.ellipse(folk.x, folk.y + 2, 26 * s, 6.5 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const hasMouseWalk = folk.sprite === "mouse" && assets.sheets && assets.sheets.mouseSide;
+  if (hasMouseWalk) {
+    const walk4 = ["f0", "f1", "f2", "f3"];
+    const frame = isWalking
+      ? walk4[Math.floor((folk.stepPhase || 0) * 1.45) % walk4.length]
+      : "idle";
+    const tilt = isChatting ? facing * Math.sin(time * 9) * 0.045 : 0;
+    const hop = isChatting ? Math.max(0, Math.sin(time * 8)) * 3.5 : 0;
+    assets.drawSpriteFrame(ctx, "mouseSide", frame, folk.x, folk.y + 4 - hop, {
+      facing,
+      scale: 0.44 * s,
+      rotation: tilt
+    });
+  } else {
+    const img = assets.npcs && folk.sprite ? assets.npcs[folk.sprite] : null;
+    if (img) {
+      const renderH = 128 * s;
+      const aspect = img.width / img.height;
+      const drawW = renderH * aspect;
+      const walkBob = isWalking ? Math.abs(Math.sin(folk.stepPhase || 0)) * 5.2 : 0;
+      const walkTilt = isWalking ? Math.sin(folk.stepPhase || 0) * 0.055 : 0;
+      const chatTilt = isChatting ? facing * (0.04 + Math.sin(time * 10) * 0.045) : 0;
+      const chatHop = isChatting ? Math.max(0, Math.sin(time * 8.5)) * 4.2 : 0;
+
+      ctx.save();
+      ctx.translate(folk.x, folk.y + 2 - walkBob - chatHop);
+      ctx.rotate(walkTilt + chatTilt);
+      if (facing === -1) ctx.scale(-1, 1);
+      ctx.drawImage(img, -drawW * 0.5, -renderH, drawW, renderH);
+      ctx.restore();
+    }
+  }
+
+  // Expressive gesture arcs + friendly street speech bubble when greeting the player!
+  if (isChatting && folk.activeLine) {
+    const accent = folk.accent || "#ffd166";
+    // Animated speaking arcs
+    ctx.save();
+    ctx.translate(folk.x + facing * 34, folk.y - 78 * s);
+    ctx.scale(facing, 1);
+    ctx.strokeStyle = accent;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 2; i++) {
+      const r = 8 + i * 6 + ((Math.sin(time * 11) + 1) * 2.5);
+      ctx.globalAlpha = 0.72 - i * 0.25;
+      ctx.lineWidth = 2.2 - i * 0.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, -0.55, 0.45);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Compact comic greeting callout above civilian
+    const alpha = Math.min(1, folk.chatTimer / 0.35);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = "700 11.5px Inter, system-ui, sans-serif";
+    const textW = ctx.measureText(folk.activeLine).width;
+    const nameW = ctx.measureText(folk.name).width;
+    const bw = Math.max(106, Math.max(textW, nameW) + 22);
+    const bh = 38;
+    const bx = folk.x - bw * 0.5;
+    const by = folk.y - 134 * s - bh;
+
+    ctx.fillStyle = "rgba(12, 17, 26, 0.90)";
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 9);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = accent;
+    ctx.font = "900 8.5px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(folk.name, folk.x, by + 13);
+
+    ctx.fillStyle = "#f4f7fa";
+    ctx.font = "700 11.5px Inter, system-ui, sans-serif";
+    ctx.fillText(folk.activeLine, folk.x, by + 29);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 function drawRescueAlly(ctx, assets, ally, time) {
   ctx.save();
   // Heroic golden-green spotlight aura around swooping Freedom Fighter ally!
@@ -2895,45 +3001,86 @@ function drawPlayer(ctx, assets, player, time) {
 
   let activeWalkFrame = -1;
   if (isSocrates) {
-    // True 5-frame Side-Profile stride cycle for Socrates (cape billowing, bionic arm & peg-leg striding!)
+    // Full multi-sheet animation suite for Socrates: Side Walk, Skid-Stop, Wide Low Battle Stance, Wind-Up Thrust & Detach Rocket Punch!
     const walk5 = ["f0", "f1", "f2", "f3", "f4"];
     const hasSide = assets.sheets && assets.sheets.socratesSide;
+    const hasStop = assets.sheets && assets.sheets.socratesStop;
+    const hasStance = assets.sheets && assets.sheets.socratesStance;
+    const hasPunch = assets.sheets && assets.sheets.socratesPunch;
+    const hasRocket = assets.sheets && assets.sheets.socratesRocket;
+
+    let sheetKey = hasSide ? "socratesSide" : "socrates";
     let sFrame = "idle";
     let socRot = rot;
-    if (player.punchTimer > 0) {
+    let drawScale = hasSide ? 0.5 : prof.spriteScale;
+    let extraScaleX = 1;
+
+    if (player.punchTimer > 0 && hasPunch && hasRocket) {
+      // Seamless 2-stage Wind-Up Thrust -> Detach & Rocket Punch Launch sequence!
+      const prog = 1 - Math.max(0, Math.min(1, player.punchTimer / 0.42));
+      if (prog < 0.28) {
+        sheetKey = "socratesPunch";
+        const idx = Math.min(4, 2 + Math.floor((prog / 0.28) * 3));
+        sFrame = walk5[idx];
+      } else {
+        sheetKey = "socratesRocket";
+        const rProg = (prog - 0.28) / 0.72;
+        const idx = Math.min(4, Math.floor(rProg * 5));
+        sFrame = walk5[idx];
+      }
+      drawScale = 0.5;
+    } else if (player.punchTimer > 0) {
       sFrame = "f4";
       socRot += player.facing * 0.14;
+      extraScaleX = 1.12;
     } else if (!player.onGround) {
       sFrame = player.vy < 0 ? "f1" : "f3";
       socRot += player.facing * 0.08;
     } else if (Math.abs(player.vx) > 40) {
-      activeWalkFrame = Math.floor(player.runAnimTime * 1.45) % walk5.length;
-      sFrame = walk5[activeWalkFrame];
+      if (player.stopTimer > 0 && Math.abs(player.vx) < 175 && hasStop) {
+        sheetKey = "socratesStop";
+        const stProg = 1 - Math.max(0, Math.min(1, player.stopTimer / 0.26));
+        sFrame = walk5[Math.min(4, Math.floor(stProg * 5))];
+      } else {
+        activeWalkFrame = Math.floor(player.runAnimTime * 1.45) % walk5.length;
+        sFrame = walk5[activeWalkFrame];
+      }
+    } else if (player.stopTimer > 0 && hasStop) {
+      sheetKey = "socratesStop";
+      const stProg = 1 - Math.max(0, Math.min(1, player.stopTimer / 0.26));
+      sFrame = walk5[Math.min(4, Math.floor(stProg * 5))];
+      activeWalkFrame = 2;
+    } else if ((player.gunRaise > 0.35 || player.shootTimer > 0) && hasStance) {
+      // Wide Low Battle Stance while aiming/firing!
+      sheetKey = "socratesStance";
+      const stIdx = Math.floor((time * 4.2) % walk5.length);
+      sFrame = walk5[stIdx];
+      activeWalkFrame = 2;
     } else {
       activeWalkFrame = 2;
     }
 
-    assets.drawSpriteFrame(ctx, hasSide ? "socratesSide" : "socrates", sFrame, player.footX, player.footY + 4, {
+    assets.drawSpriteFrame(ctx, sheetKey, sFrame, player.footX, player.footY + 4, {
       facing: player.facing,
-      scale: hasSide ? 0.5 : prof.spriteScale,
-      scaleX: player.scaleX * (player.punchTimer > 0 ? 1.12 : 1),
+      scale: drawScale,
+      scaleX: player.scaleX * extraScaleX,
       scaleY: player.scaleY * breathY,
       rotation: socRot,
       tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
     });
 
-    // Heavy Steampunk Bionic Fist Shock-Burst during Socrates's punch!
-    if (player.punchTimer > 0.05) {
+    // Heavy Steampunk Bionic Fist Ignition Burst during Socrates's Rocket-Punch!
+    if (player.punchTimer > 0.14) {
       ctx.save();
-      const fistX = player.footX + player.facing * 58;
+      const fistX = player.footX + player.facing * 56;
       const fistY = player.y + 52;
-      const g = ctx.createRadialGradient(fistX, fistY, 4, fistX, fistY, 34);
-      g.addColorStop(0, "rgba(255, 224, 130, 0.92)");
+      const g = ctx.createRadialGradient(fistX, fistY, 4, fistX, fistY, 36);
+      g.addColorStop(0, "rgba(255, 240, 175, 0.92)");
       g.addColorStop(0.55, "rgba(255, 145, 36, 0.55)");
       g.addColorStop(1, "rgba(255, 90, 20, 0)");
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(fistX, fistY, 34, 0, Math.PI * 2);
+      ctx.arc(fistX, fistY, 36, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -3472,6 +3619,59 @@ function drawProjectile(ctx, pr, time = 0) {
     ctx.arc(22, -3, spk * 2.2, 0, Math.PI * 2);
     ctx.fill();
 
+    ctx.restore();
+    return;
+  }
+  if (pr.isRocketFist) {
+    // Socrates's detached steampunk Bionic Rocket-Fist flying forward with jet thruster fire!
+    const dir = pr.facing || (pr.vx >= 0 ? 1 : -1);
+    const flk = 0.8 + Math.sin(time * 52) * 0.24;
+    ctx.translate(pr.x, pr.y);
+    ctx.scale(dir, 1);
+
+    // Roaring jet-flame exhaust plume trailing behind the wrist collar
+    const flameGrad = ctx.createLinearGradient(-56 * flk, 0, -8, 0);
+    flameGrad.addColorStop(0, "rgba(255, 70, 20, 0)");
+    flameGrad.addColorStop(0.45, "rgba(255, 130, 32, 0.85)");
+    flameGrad.addColorStop(0.8, "rgba(255, 224, 120, 0.95)");
+    flameGrad.addColorStop(1, "#ffffff");
+    ctx.fillStyle = flameGrad;
+    ctx.beginPath();
+    ctx.moveTo(-10, -8);
+    ctx.lineTo(-56 * flk, 0);
+    ctx.lineTo(-10, 8);
+    ctx.closePath();
+    ctx.fill();
+
+    // Brass stabilizer fins & rocket collar
+    ctx.fillStyle = "#b88a32";
+    ctx.strokeStyle = "#1c150c";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-16, -13);
+    ctx.lineTo(-4, -9);
+    ctx.lineTo(-4, 9);
+    ctx.lineTo(-16, 13);
+    ctx.lineTo(-12, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Clenched armored iron & brass bionic fist!
+    ctx.fillStyle = "#6c747e";
+    ctx.beginPath();
+    ctx.roundRect(-6, -10, 24, 20, 5);
+    ctx.fill();
+    ctx.stroke();
+    // Brass knuckle plates & finger seams
+    ctx.fillStyle = "#d9ae52";
+    ctx.fillRect(6, -9, 11, 18);
+    ctx.strokeStyle = "#1c150c";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(6, -3); ctx.lineTo(17, -3);
+    ctx.moveTo(6, 3);  ctx.lineTo(17, 3);
+    ctx.stroke();
     ctx.restore();
     return;
   }

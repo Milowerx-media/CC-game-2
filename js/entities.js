@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=40";
-import { sound } from "./audio.js?v=40";
+import { RUN_CYCLE } from "./sprites.js?v=41";
+import { sound } from "./audio.js?v=41";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=40";
+} from "./level.js?v=41";
 
 const GRAVITY = 2150;
 
@@ -141,10 +141,13 @@ export class Player {
     this.dashMaxCooldown = 0.85;
     this.afterimages = [];
 
-    // Punch melee combat
+    // Punch melee combat & Socrates Rocket-Punch launch
     this.punchTimer = 0;
     this.punchCooldown = 0;
     this.punchHitIds = new Set();
+    this.rocketPunchTimer = 0;
+    this.stopTimer = 0;
+    this.prevSpeedX = 0;
 
     // Blaster gun combat & directional aim (0 = forward, -PI/4 = up-diagonal, -PI/2 = straight up)
     this.shootTimer = 0;
@@ -180,8 +183,10 @@ export class Player {
   }
 
   get punchHitbox() {
-    if (this.punchTimer <= 0.05 || this.punchTimer > 0.21) return null;
-    const reach = 74;
+    const activeMin = 0.05;
+    const activeMax = this.characterId === "socrates" ? 0.36 : 0.21;
+    if (this.punchTimer <= activeMin || this.punchTimer > activeMax) return null;
+    const reach = this.characterId === "socrates" ? 88 : 74;
     return {
       x: this.facing === 1 ? this.x + this.w - 6 : this.x - reach + 6,
       y: this.y + 18,
@@ -341,23 +346,48 @@ export class Player {
     return { sub: "CAPTAIN COCKATOO SUPER", main: "FEATHER-STORM BARRAGE!" };
   }
 
-  tryPunch(fx) {
+  tryPunch(fx, projectiles = null) {
     if (this.punchCooldown > 0 || this.hurtTimer > 0.12) return false;
-    this.punchTimer = 0.23;
-    this.punchCooldown = 0.29;
+    const isSocrates = this.characterId === "socrates";
+    this.punchTimer = isSocrates ? 0.42 : 0.23;
+    this.punchCooldown = isSocrates ? 0.48 : 0.29;
+    this.rocketPunchTimer = isSocrates ? 0.42 : 0;
     this.punchHitIds.clear();
     // Forward combat lunge
     if (this.dashTimer <= 0) {
-      this.vx = this.facing * Math.max(Math.abs(this.vx), 240);
+      this.vx = this.facing * Math.max(Math.abs(this.vx), isSocrates ? 190 : 240);
     }
-    this.scaleX = 1.14;
-    this.scaleY = 0.91;
+    this.scaleX = isSocrates ? 1.08 : 1.14;
+    this.scaleY = isSocrates ? 0.94 : 0.91;
     sound.playPunchSwing();
     fx.addPunchArc(
       this.footX + this.facing * 44,
       this.y + 46,
       this.facing
     );
+    // Socrates signature DETACH & ROCKET PUNCH LAUNCH — fires his flaming bionic fist forward!
+    if (isSocrates && projectiles) {
+      const dmg = this.megaTimer > 0 ? 6 : 3;
+      const launchX = this.footX + this.facing * 52;
+      const launchY = this.y + 52;
+      projectiles.push({
+        x: launchX,
+        y: launchY,
+        vx: this.facing * 720,
+        vy: 0,
+        r: 15,
+        friendly: true,
+        isBullet: true,
+        isRocketFist: true,
+        facing: this.facing,
+        damage: dmg,
+        life: 0.46,
+        color: "#ff9f2e"
+      });
+      sound.playBlaster(false);
+      fx.burstSparks(launchX, launchY, 12, "#ffae36");
+      fx.addPopup(launchX, launchY - 24, "ROCKET PUNCH!", "#ffb84d", 15);
+    }
     return true;
   }
 
@@ -413,6 +443,8 @@ export class Player {
     this.dashCooldown = Math.max(0, this.dashCooldown - dt);
     this.punchCooldown = Math.max(0, this.punchCooldown - dt);
     this.punchTimer = Math.max(0, this.punchTimer - dt);
+    this.rocketPunchTimer = Math.max(0, this.rocketPunchTimer - dt);
+    this.stopTimer = Math.max(0, this.stopTimer - dt);
     this.shootCooldown = Math.max(0, this.shootCooldown - dt);
     this.shootTimer = Math.max(0, this.shootTimer - dt);
     this.muzzleFlashTimer = Math.max(0, this.muzzleFlashTimer - dt);
@@ -589,6 +621,10 @@ export class Player {
           this.vx = moveDir * maxSpeed;
         }
       } else {
+        // Trigger crisp skid-stop animation when braking from a brisk stride!
+        if (this.onGround && Math.abs(this.vx) > 195 && this.stopTimer <= 0) {
+          this.stopTimer = 0.26;
+        }
         const friction = this.onGround ? 2600 : 750;
         if (Math.abs(this.vx) <= friction * dt) {
           this.vx = 0;
