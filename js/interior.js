@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=34";
+import { sound } from "./audio.js?v=35";
 
 export const INTERIORS = {
   tavern: {
@@ -1043,7 +1043,7 @@ function drawInteriorHero(ctx, session, assets, player, time) {
     (session.dirMode === "back" || session.dirMode === "front") ? 1 :
     (isSocrates && session.dirMode === "3q") ? -session.facing :
     session.facing;
-  const heroScale = isSocrates ? 0.72 : isPetra ? 0.6 : 0.58;
+  const heroScale = isSocrates ? 0.58 : isPetra ? 0.6 : 0.58;
 
   assets.drawSpriteFrame(ctx, sheetKey, frame, session.px, session.py + 6, {
     facing: drawFacing,

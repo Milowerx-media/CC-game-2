@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=34";
+} from "./level.js?v=35";
 
 export class FXManager {
   constructor() {
@@ -2410,9 +2410,11 @@ function drawPlayer(ctx, assets, player, time) {
 
   // Dash afterimages
   for (const img of player.afterimages) {
-    assets.drawSpriteFrame(ctx, prof.sheet, img.frame, img.x, img.y, {
+    const afterSheet = player.characterId === "socrates" && assets.sheets.socratesSide ? "socratesSide" : prof.sheet;
+    const afterScale = player.characterId === "socrates" && assets.sheets.socratesSide ? 0.5 : prof.spriteScale;
+    assets.drawSpriteFrame(ctx, afterSheet, player.characterId === "socrates" ? "f2" : img.frame, img.x, img.y, {
       facing: img.facing,
-      scale: prof.spriteScale,
+      scale: afterScale,
       alpha: img.alpha * 0.65,
       flash: true
     });
@@ -2471,7 +2473,7 @@ function drawPlayer(ctx, assets, player, time) {
 
     assets.drawSpriteFrame(ctx, hasSide ? "socratesSide" : "socrates", sFrame, player.footX, player.footY + 4, {
       facing: player.facing,
-      scale: hasSide ? 0.56 : prof.spriteScale,
+      scale: hasSide ? 0.5 : prof.spriteScale,
       scaleX: player.scaleX * (player.punchTimer > 0 ? 1.12 : 1),
       scaleY: player.scaleY * breathY,
       rotation: socRot,
@@ -2590,15 +2592,15 @@ const HERO_HAND_ANCHORS = {
     ]
   },
   socrates: {
-    shoulder: { x: 2, y: -74 },
-    raisedGrip: { x: 20, y: -52 },
-    gunScale: 1.02,
+    shoulder: { x: 2, y: -62 },
+    raisedGrip: { x: 18, y: -46 },
+    gunScale: 0.88,
     frames: [
-      { x: 14, y: -41, ang: 0.34 },
-      { x: 10, y: -42, ang: 0.40 },
-      { x: 12, y: -42, ang: 0.36 },
-      { x: 16, y: -41, ang: 0.30 },
-      { x: 13, y: -42, ang: 0.34 }
+      { x: 12, y: -35, ang: 0.34 },
+      { x: 9,  y: -36, ang: 0.40 },
+      { x: 10, y: -36, ang: 0.36 },
+      { x: 14, y: -35, ang: 0.30 },
+      { x: 11, y: -36, ang: 0.34 }
     ]
   }
 };

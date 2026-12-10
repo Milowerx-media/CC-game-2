@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=34";
-import { sound } from "./audio.js?v=34";
+import { RUN_CYCLE } from "./sprites.js?v=35";
+import { sound } from "./audio.js?v=35";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=34";
+} from "./level.js?v=35";
 
 const GRAVITY = 2150;
 
@@ -195,9 +195,9 @@ export class Player {
     const isPetra = this.characterId === "petra";
     const isSocrates = this.characterId === "socrates";
     const worldAngle = this.facing === 1 ? this.aimAngle : Math.PI - this.aimAngle;
-    const pivotX = this.footX + this.facing * (isPetra ? 18 : isSocrates ? 22 : 20);
-    const pivotY = this.footY - (isPetra ? 64 : isSocrates ? 54 : 62);
-    const barrelLen = isPetra ? 58 : isSocrates ? 78 : 74;
+    const pivotX = this.footX + this.facing * (isPetra ? 18 : isSocrates ? 18 : 20);
+    const pivotY = this.footY - (isPetra ? 64 : isSocrates ? 48 : 62);
+    const barrelLen = isPetra ? 58 : isSocrates ? 68 : 74;
     const barrelX = pivotX + Math.cos(worldAngle) * barrelLen;
     const barrelY = pivotY + Math.sin(worldAngle) * barrelLen;
     const baseDmg = prof.bulletDamage || 1;

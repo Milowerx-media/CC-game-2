@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=34";
+import { createCinematicFields } from "./backgrounds.js?v=35";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -209,10 +209,10 @@ export class AssetStore {
       loadImg("assets/petra_side_sheet.png?v=25"),
       loadImg("assets/petra_3q_sheet.png?v=25"),
       loadImg("assets/socrates_portrait.png?v=28"),
-      loadImg("assets/socrates_back_sheet.png?v=30"),
-      loadImg("assets/socrates_front_sheet.png?v=30"),
-      loadImg("assets/socrates_side_sheet.png?v=30"),
-      loadImg("assets/socrates_3q_sheet.png?v=30"),
+      loadImg("assets/socrates_back_sheet.png?v=35"),
+      loadImg("assets/socrates_front_sheet.png?v=35"),
+      loadImg("assets/socrates_side_sheet.png?v=35"),
+      loadImg("assets/socrates_3q_sheet.png?v=35"),
       loadImg("assets/rat_sheet.png"),
       loadImg("assets/cat_sheet.png"),
       loadImg("assets/panther_sheet.png"),
