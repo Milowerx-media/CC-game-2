@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=15";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=16";
 
 export class FXManager {
   constructor() {
@@ -10,15 +10,16 @@ export class FXManager {
     this.shakeTime = 0;
     this.shakeIntensity = 0;
 
-    // Pre-populate ambient drifting city embers & ash
-    for (let i = 0; i < 55; i++) {
+    // Pre-populate ambient drifting wintry nuclear-ash snow & warm fire embers
+    for (let i = 0; i < 65; i++) {
+      const isEmber = i < 24;
       this.embers.push({
         x: Math.random() * 1280,
         y: Math.random() * 720,
-        vx: -18 - Math.random() * 34,
-        vy: -12 - Math.random() * 24,
-        size: 1.4 + Math.random() * 2.6,
-        isEmber: Math.random() < 0.65,
+        vx: isEmber ? -14 - Math.random() * 24 : -12 - Math.random() * 22,
+        vy: isEmber ? -16 - Math.random() * 28 : 18 + Math.random() * 26,
+        size: isEmber ? 1.5 + Math.random() * 2.2 : 1.6 + Math.random() * 2.5,
+        isEmber,
         phase: Math.random() * Math.PI * 2
       });
     }
@@ -169,8 +170,11 @@ export class FXManager {
       e.x += (e.vx + Math.sin(e.phase) * 12) * dt;
       e.y += e.vy * dt;
       if (e.x < -10) e.x = 1290;
-      if (e.y < -10) {
+      if (e.isEmber && e.y < -10) {
         e.y = 730;
+        e.x = Math.random() * 1280;
+      } else if (!e.isEmber && e.y > 730) {
+        e.y = -10;
         e.x = Math.random() * 1280;
       }
     }
@@ -204,8 +208,39 @@ export function renderGame(ctx, state) {
     ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
   }
 
-  // 1. Varied Illustrated Ruined City Street Backdrop (4 distinct neighborhoods cycling seamlessly!)
-  if (assets.bgStrips && assets.bgStrips.length > 0) {
+  // 1. 4 Distinct Dark-Painterly Ruined Cutaway Fields (Icy Blue Skyline + Weathered Brick + Warm Firelight!)
+  if (assets.cinematicFields && assets.cinematicFields.length > 0) {
+    const fields = assets.cinematicFields;
+    const fieldW = 1280;
+    const fieldH = 620;
+    const drawY = 0;
+    const scrollX = cameraX * 0.55;
+    const firstIdx = Math.floor(scrollX / fieldW);
+    const offset = scrollX % fieldW;
+
+    for (let t = -1; t <= 2; t++) {
+      const idx = firstIdx + t;
+      const fieldCanvas = fields[((idx % fields.length) + fields.length) % fields.length];
+      const dx = t * fieldW - offset;
+      ctx.drawImage(fieldCanvas, dx, drawY, fieldW + 2, fieldH);
+
+      // Subtle atmospheric dark-brick divider pillar + warm glow transition between distinct fields
+      const seamGrad = ctx.createLinearGradient(dx - 48, 0, dx + 48, 0);
+      seamGrad.addColorStop(0, "rgba(12, 10, 12, 0)");
+      seamGrad.addColorStop(0.5, "rgba(12, 10, 12, 0.72)");
+      seamGrad.addColorStop(1, "rgba(12, 10, 12, 0)");
+      ctx.fillStyle = seamGrad;
+      ctx.fillRect(dx - 48, 0, 96, fieldH);
+    }
+
+    // Live warm pulsing firelight shimmer across the lower half of the cutaway rooms
+    const firePulse = 0.045 + Math.sin(time * 9.5) * 0.02;
+    const warmWash = ctx.createLinearGradient(0, 260, 0, GROUND_Y);
+    warmWash.addColorStop(0, "rgba(255, 145, 45, 0)");
+    warmWash.addColorStop(1, `rgba(255, 138, 42, ${firePulse})`);
+    ctx.fillStyle = warmWash;
+    ctx.fillRect(0, 260, W, GROUND_Y - 260);
+  } else if (assets.bgStrips && assets.bgStrips.length > 0) {
     // Rich upper apocalyptic sky band above the strip horizon
     const skyGrad = ctx.createLinearGradient(0, 0, 0, 260);
     skyGrad.addColorStop(0, "#1c1824");
@@ -2020,8 +2055,8 @@ function drawEmbers(ctx, embers, time) {
   ctx.save();
   for (const e of embers) {
     const pulse = 0.5 + Math.sin(time * 6 + e.phase) * 0.5;
-    ctx.globalAlpha = e.isEmber ? 0.55 + pulse * 0.4 : 0.25;
-    ctx.fillStyle = e.isEmber ? "#ff9f2e" : "#b8c0cc";
+    ctx.globalAlpha = e.isEmber ? 0.55 + pulse * 0.4 : 0.45 + pulse * 0.25;
+    ctx.fillStyle = e.isEmber ? "#ff9f2e" : "#dce8f5";
     ctx.beginPath();
     ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
     ctx.fill();
