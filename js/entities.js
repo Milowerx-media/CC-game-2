@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=26";
-import { sound } from "./audio.js?v=26";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=26";
+import { RUN_CYCLE } from "./sprites.js?v=27";
+import { sound } from "./audio.js?v=27";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=27";
 
 const GRAVITY = 2150;
 
@@ -94,10 +94,12 @@ export class Player {
     this.punchCooldown = 0;
     this.punchHitIds = new Set();
 
-    // Blaster gun combat
+    // Blaster gun combat & directional aim (0 = forward, -PI/4 = up-diagonal, -PI/2 = straight up)
     this.shootTimer = 0;
     this.shootCooldown = 0;
     this.muzzleFlashTimer = 0;
+    this.aimAngle = 0;
+    this.visualAimAngle = 0;
 
     // Ladder climbing state
     this.onLadder = false;
@@ -155,18 +157,24 @@ export class Player {
     this.muzzleFlashTimer = 0.075;
     this.punchTimer = 0;
 
-    const barrelX = this.footX + this.facing * 88;
-    const barrelY = this.y + 49;
+    const isPetra = this.characterId === "petra";
+    const worldAngle = this.facing === 1 ? this.aimAngle : Math.PI - this.aimAngle;
+    const pivotX = this.footX + this.facing * 20;
+    const pivotY = this.y + (isPetra ? 56 : 52);
+    const barrelX = pivotX + Math.cos(worldAngle) * 76;
+    const barrelY = pivotY + Math.sin(worldAngle) * 76;
     const dmg = isMega ? 2 : 1;
+    const speed = isRapid ? 980 : 920;
     const color = isMega ? "#ffd166" : isRapid ? "#5ceeff" : prof.bulletColor;
 
-    const spreadVys = isRapid ? [-115, 0, 115] : [(Math.random() - 0.5) * 16];
-    for (const svy of spreadVys) {
+    const spreadAngles = isRapid ? [-0.13, 0, 0.13] : [(Math.random() - 0.5) * 0.022];
+    for (const dAng of spreadAngles) {
+      const a = worldAngle + dAng;
       projectiles.push({
         x: barrelX,
         y: barrelY,
-        vx: this.facing * (isRapid ? 960 : 900),
-        vy: svy,
+        vx: Math.cos(a) * speed,
+        vy: Math.sin(a) * speed,
         r: isMega ? 9 : 7,
         friendly: true,
         isBullet: true,
@@ -269,6 +277,24 @@ export class Player {
     const prof = this.profile;
     const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
     const climbDir = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+
+    // Compute upward / diagonal aiming angle (Xbox Left Stick Up, Right Stick twin-stick, or Keyboard W/Up/Q!)
+    let targetAim = 0;
+    if (input.aimActive) {
+      const ax = input.aimX || 0;
+      const ay = input.aimY || 0;
+      if (Math.abs(ax) > 0.22) {
+        this.facing = ax >= 0 ? 1 : -1;
+      }
+      const localX = Math.max(0, ax * this.facing);
+      targetAim = Math.max(-Math.PI / 2, Math.min(0.18, Math.atan2(ay, localX)));
+    } else if (input.aimUp) {
+      targetAim = -Math.PI / 2;
+    } else if (input.up && !this.onLadder) {
+      targetAim = moveDir !== 0 ? -Math.PI / 4 : -Math.PI / 2;
+    }
+    this.aimAngle = targetAim;
+    this.visualAimAngle += (targetAim - this.visualAimAngle) * Math.min(1, dt * 22);
 
     // Find overlapping ladder for grabbing / climbing
     let overlapLadder = null;

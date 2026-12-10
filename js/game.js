@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js?v=26";
-import { sound } from "./audio.js?v=26";
+import { AssetStore } from "./sprites.js?v=27";
+import { sound } from "./audio.js?v=27";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,10 +7,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=26";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=26";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=26";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=26";
+} from "./level.js?v=27";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=27";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=27";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=27";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -84,11 +84,15 @@ const input = {
   right: false,
   up: false,
   down: false,
+  aimUp: false,
   shoot: false,
   gpLeft: false,
   gpRight: false,
   gpUp: false,
   gpDown: false,
+  gpAimActive: false,
+  gpAimX: 0,
+  gpAimY: 0,
   gpShoot: false,
   mouseLeft: false,
   mouseRight: false
@@ -98,10 +102,10 @@ function syncControlsStrip() {
   if (!ui.controlsStrip) return;
   if (gamepadState.connected) {
     ui.controlsStrip.innerHTML =
-      "<span><b>L-STICK</b> Move</span><span><b>A</b> Jump ×2 / Enter Door</span><span><b>RT / RB</b> Shoot</span><span><b>X</b> Punch</span><span><b>B / LB</b> Dash</span><span><b>MENU</b> Pause</span>";
+      "<span><b>L-STICK / R-STICK</b> Move & Aim Up</span><span><b>A</b> Jump ×2 / Enter Door</span><span><b>RT / RB</b> Shoot</span><span><b>X</b> Punch</span><span><b>B / LB</b> Dash</span><span><b>MENU</b> Pause</span>";
   } else {
     ui.controlsStrip.innerHTML =
-      "<span><b>L-CLICK / A</b> Move Left</span><span><b>R-CLICK / D</b> Move Right</span><span><b>MID CLICK / W</b> Jump ×2</span><span><b>SPACE</b> Shoot Gun</span><span><b>J</b> Punch</span><span><b>SHIFT / WHEEL ↓</b> Dash</span>";
+      "<span><b>L-CLICK / A</b> Left</span><span><b>R-CLICK / D</b> Right</span><span><b>MID CLICK</b> Jump ×2</span><span><b>Q / ↑</b> Aim Up</span><span><b>SPACE</b> Shoot Gun</span><span><b>E</b> Enter Door</span>";
   }
 }
 
@@ -173,6 +177,9 @@ function pollGamepad() {
   if (!gp) {
     input.gpLeft = false;
     input.gpRight = false;
+    input.gpUp = false;
+    input.gpDown = false;
+    input.gpAimActive = false;
     input.gpShoot = false;
     return;
   }
@@ -184,12 +191,20 @@ function pollGamepad() {
   const btn = (i) => Boolean(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.35));
   const axisX = gp.axes[0] ?? 0;
   const axisY = gp.axes[1] ?? 0;
+  const rAxisX = gp.axes[2] ?? 0;
+  const rAxisY = gp.axes[3] ?? 0;
 
-  // Left stick + D-pad movement (4-way for 3/4 interiors + horizontal for streets!)
+  // Left stick + D-pad movement (Up also aims blaster upward to shoot flying drones!)
   input.gpLeft = axisX < -0.24 || btn(14);
   input.gpRight = axisX > 0.24 || btn(15);
-  input.gpUp = axisY < -0.24 || btn(12);
-  input.gpDown = axisY > 0.24 || btn(13);
+  input.gpUp = axisY < -0.35 || btn(12);
+  input.gpDown = axisY > 0.35 || btn(13);
+
+  // Right stick twin-stick aiming (tilt upward/diagonally to aim at flying robots!)
+  const rMag = Math.hypot(rAxisX, rAxisY);
+  input.gpAimActive = rMag > 0.32;
+  input.gpAimX = rAxisX;
+  input.gpAimY = rAxisY;
 
   const curA = btn(0); // Xbox A: Jump / Confirm
   const curB = btn(1) || btn(4) || btn(6); // Xbox B / LB / LT: Dash
@@ -704,6 +719,9 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyS" || e.code === "ArrowDown") {
     input.down = true;
   }
+  if (e.code === "KeyQ") {
+    input.aimUp = true;
+  }
 
   // SPACE (plus Command or F) = SHOOT GUN!
   if (e.code === "Space" || isCommandKey || e.code === "KeyF") {
@@ -715,7 +733,7 @@ window.addEventListener("keydown", (e) => {
 
   if (!e.repeat) {
     if (e.code === "KeyW" || e.code === "ArrowUp") {
-      // Only jump with W/Up if NOT standing on a climbable ladder!
+      // Only jump with W/Up if NOT standing on a climbable ladder and NOT holding Shoot to aim up!
       const onOrNearLadder =
         state.player.onLadder ||
         (state.level &&
@@ -726,7 +744,7 @@ window.addEventListener("keydown", (e) => {
               state.player.footY > l.topY + 6 &&
               state.player.footY <= l.bottomY + 14
           ));
-      if (!onOrNearLadder) {
+      if (!onOrNearLadder && !input.shoot) {
         state.player.queueJump();
       }
     }
@@ -747,6 +765,7 @@ window.addEventListener("keyup", (e) => {
     if (state.mode === "playing") state.player.releaseJump();
   }
   if (e.code === "KeyS" || e.code === "ArrowDown") input.down = false;
+  if (e.code === "KeyQ") input.aimUp = false;
   if (e.code === "Space" || e.code === "MetaLeft" || e.code === "MetaRight" || e.key === "Meta" || e.code === "KeyF") {
     input.shoot = false;
   }
@@ -931,17 +950,21 @@ function updatePlaying(dt) {
     left: input.left || input.gpLeft || input.mouseLeft,
     right: input.right || input.gpRight || input.mouseRight,
     up: input.up || input.gpUp,
-    down: input.down || input.gpDown
+    down: input.down || input.gpDown,
+    aimUp: input.aimUp,
+    aimActive: input.gpAimActive,
+    aimX: input.gpAimX,
+    aimY: input.gpAimY
   };
 
-  // Continuous rapid-fire while holding Space / Command / F / Xbox RT / RB
+  p.update(dt, moveInput, state.level.platforms, state.arenaLocked, fx, state.level.ladders);
+
+  // Continuous rapid-fire while holding Space / Command / F / Xbox RT / RB (uses latest aimAngle!)
   if (input.shoot || input.gpShoot) {
     if (p.tryShoot(state.projectiles, fx) && input.gpShoot) {
       rumbleGamepad(0.1, 0.2, 45);
     }
   }
-
-  p.update(dt, moveInput, state.level.platforms, state.arenaLocked, fx, state.level.ladders);
 
   // Fell into a chasm!
   if (p.y > 760) {
@@ -1257,7 +1280,7 @@ function updatePlaying(dt) {
         for (const en of state.enemies) {
           if (en.dead) continue;
           if (aabbOverlap(en, prBox)) {
-            const killed = en.damage(dmg, Math.sign(pr.vx), fx);
+            const killed = en.damage(dmg, Math.sign(pr.vx) || p.facing, fx);
             if (killed) {
               state.kills++;
               bumpCombo();

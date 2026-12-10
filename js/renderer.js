@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=26";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=27";
 
 export class FXManager {
   constructor() {
@@ -1879,11 +1879,27 @@ function drawHeroBlaster(ctx, player, time) {
     : Math.sin(time * 4.2) * 1.5;
 
   ctx.save();
-  // Positioned clearly out in front of chest & gripping hand so the gun stands out boldly!
+  // Positioned clearly out in front of chest & gripping hand, pivoting smoothly when aiming UP!
   ctx.translate(player.footX + player.facing * 20, player.y + (isPetra ? 56 : 52) + bob);
   ctx.scale(player.facing, 1);
-  ctx.rotate(firing ? 0 : 0.06);
+  const aimRot = player.visualAimAngle || 0;
+  ctx.rotate(aimRot !== 0 ? aimRot : firing ? 0 : 0.06);
   ctx.translate(recoil, 0);
+
+  // Subtle upward tactical laser-sight beam when aiming up at flying drones!
+  if (aimRot < -0.18) {
+    const sightGrad = ctx.createLinearGradient(74, -2, 340, -2);
+    sightGrad.addColorStop(0, isPetra ? "rgba(255, 110, 199, 0.55)" : "rgba(92, 238, 255, 0.55)");
+    sightGrad.addColorStop(1, "rgba(92, 238, 255, 0)");
+    ctx.strokeStyle = sightGrad;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(74, -2);
+    ctx.lineTo(340, -2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
   // Subtle drop shadow behind gun for crisp readability
   ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
@@ -1992,21 +2008,24 @@ function drawHeroBlaster(ctx, player, time) {
 function drawProjectile(ctx, pr) {
   ctx.save();
   if (pr.isBullet) {
-    // Sleek plasma blaster bolt with character-colored energy trail
-    const dir = Math.sign(pr.vx) || 1;
+    // Sleek plasma blaster bolt rotated cleanly along any firing angle (horizontal, diagonal, or straight UP!)
+    const angle = Math.atan2(pr.vy, pr.vx);
     const isPink = pr.color === "#ff6ec7";
-    const trailGrad = ctx.createLinearGradient(pr.x - dir * 34, pr.y, pr.x + dir * 10, pr.y);
-    trailGrad.addColorStop(0, isPink ? "rgba(255, 110, 199, 0)" : "rgba(92, 238, 255, 0)");
-    trailGrad.addColorStop(0.6, isPink ? "rgba(255, 110, 199, 0.9)" : "rgba(92, 238, 255, 0.85)");
+    const isGold = pr.color === "#ffd166";
+    ctx.translate(pr.x, pr.y);
+    ctx.rotate(angle);
+    const trailGrad = ctx.createLinearGradient(-34, 0, 10, 0);
+    trailGrad.addColorStop(0, isPink ? "rgba(255, 110, 199, 0)" : isGold ? "rgba(255, 209, 102, 0)" : "rgba(92, 238, 255, 0)");
+    trailGrad.addColorStop(0.6, isPink ? "rgba(255, 110, 199, 0.9)" : isGold ? "rgba(255, 209, 102, 0.9)" : "rgba(92, 238, 255, 0.85)");
     trailGrad.addColorStop(1, "#ffffff");
     ctx.fillStyle = trailGrad;
     ctx.beginPath();
-    ctx.roundRect(pr.x - (dir === 1 ? 30 : 10), pr.y - 4.5, 40, 9, 5);
+    ctx.roundRect(-30, -4.5, 40, 9, 5);
     ctx.fill();
 
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.ellipse(pr.x, pr.y, 9, 3.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 9, 3.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
     return;
