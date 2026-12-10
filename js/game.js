@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=44";
-import { sound } from "./audio.js?v=44";
-import { voices } from "./voices.js?v=44";
+import { AssetStore } from "./sprites.js?v=45";
+import { sound } from "./audio.js?v=45";
+import { voices } from "./voices.js?v=45";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=44";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=44";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=44";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=44";
+} from "./level.js?v=45";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=45";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=45";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=45";
 import {
   MERCHANT_CATALOG,
   SCAVENGE_LOOT_TABLE,
@@ -25,7 +25,7 @@ import {
   removeLootItem,
   rollCrateScavengeLoot,
   sellAllJunk
-} from "./economy.js?v=44";
+} from "./economy.js?v=45";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -171,7 +171,11 @@ const input = {
   gpAimY: 0,
   gpShoot: false,
   mouseLeft: false,
-  mouseRight: false
+  mouseRight: false,
+  mouseMid: false,
+  dashHeld: false,
+  gpJumpHeld: false,
+  gpDashHeld: false
 };
 
 function syncControlsStrip() {
@@ -350,6 +354,8 @@ function pollGamepad() {
     if (curStart && !gamepadState.prevStart) {
       setMode("paused");
     } else {
+      input.gpJumpHeld = curA;
+      input.gpDashHeld = curB;
       if (curA && !gamepadState.prevA) {
         sound.unlock();
         state.player.queueJump();
@@ -1442,6 +1448,7 @@ window.addEventListener("keydown", (e) => {
       state.player.tryPunch(fx, state.projectiles);
     }
     if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK" || e.code === "KeyC") {
+      input.dashHeld = true;
       state.player.tryDash(fx);
     }
     if (e.code === "KeyR" || e.code === "KeyU") {
@@ -1465,6 +1472,9 @@ window.addEventListener("keyup", (e) => {
   if (e.code === "KeyS" || e.code === "ArrowDown") input.down = false;
   if (e.code === "KeyQ") input.aimUp = false;
   if (e.code === "AltLeft" || e.code === "AltRight") input.lockAim = false;
+  if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK" || e.code === "KeyC") {
+    input.dashHeld = false;
+  }
   if (e.code === "Space" || e.code === "MetaLeft" || e.code === "MetaRight" || e.key === "Meta" || e.code === "KeyF") {
     input.shoot = false;
   }
@@ -1554,7 +1564,8 @@ window.addEventListener("mousedown", (e) => {
     // Right Mouse Button: Run Right
     input.mouseRight = true;
   } else if (e.button === 1) {
-    // Middle Mouse Button: Full Jump & Double Jump (never truncated on quick click!)
+    // Middle Mouse Button: Full Jump, Double Jump & Hold for Socrates Peg-Leg Rocket Flight!
+    input.mouseMid = true;
     state.player.queueJump();
   }
 });
@@ -1562,6 +1573,8 @@ window.addEventListener("mousedown", (e) => {
 window.addEventListener("mouseup", (e) => {
   if (e.button === 0) {
     input.mouseLeft = false;
+  } else if (e.button === 1) {
+    input.mouseMid = false;
   } else if (e.button === 2) {
     input.mouseRight = false;
   }
@@ -1771,6 +1784,8 @@ function updatePlaying(dt) {
     right: input.right || input.gpRight || input.mouseRight,
     up: input.up || input.gpUp,
     down: input.down || input.gpDown,
+    jumpHeld: (input.up && !input.shoot) || input.gpJumpHeld || input.mouseMid,
+    dashHeld: input.dashHeld || input.gpDashHeld,
     aimUp: input.aimUp,
     lockAim: input.lockAim || input.gpLockAim,
     aimActive: input.gpAimActive,
@@ -2657,8 +2672,10 @@ function updatePlaying(dt) {
   targetCamX = Math.max(0, Math.min(lvlWorldW - 1280, targetCamX));
   state.cameraX += (targetCamX - state.cameraX) * Math.min(1, dt * 7.5);
 
-  // HUD meters (Boost, Super Charge, Dynamic Chapter Progress!)
-  const dashPct = Math.max(0, Math.min(1, 1 - p.dashCooldown / p.dashMaxCooldown));
+  // HUD meters (Boost / Socrates Peg-Jet Fuel, Super Charge, Dynamic Chapter Progress!)
+  const dashPct = p.characterId === "socrates"
+    ? Math.max(0, Math.min(1, p.jetFuel / (p.jetMaxFuel || 1)))
+    : Math.max(0, Math.min(1, 1 - p.dashCooldown / p.dashMaxCooldown));
   ui.dashFill.style.width = `${dashPct * 100}%`;
   if (ui.superFill) {
     const supPct = Math.max(0, Math.min(100, (p.superCharge / p.maxSuper) * 100));

@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=44";
+} from "./level.js?v=45";
 
 export class FXManager {
   constructor() {
@@ -2247,34 +2247,37 @@ function drawMiniBoss(ctx, assets, mb, time) {
   if (mb.state === "hidden") return;
   ctx.save();
   const flash = mb.hitFlash > 0;
-  const enraged = mb.hp <= mb.maxHp * 0.5;
+  const phase2 = mb.hp <= mb.maxHp * 0.66;
+  const enraged = mb.hp <= mb.maxHp * 0.36;
   const footX = mb.cx;
   const footY = mb.y + mb.h;
   const rushing = mb.state === "sawRush" && Math.abs(mb.vx) > 60;
   const stride = rushing ? Math.sin(mb.runAnimTime * 1.4) : 0;
   const bob = rushing ? Math.abs(stride) * 6 : Math.sin(time * 4.5) * 2;
 
-  // Giant 2× ground shadow
-  ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+  // Colossal 2x Titan ground shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
   ctx.beginPath();
-  ctx.ellipse(footX, GROUND_Y + 4, 112, 18, 0, 0, Math.PI * 2);
+  ctx.ellipse(footX, GROUND_Y + 6, 185, 24, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Enraged Overdrive heat aura below 50% HP!
-  if (enraged) {
-    const pulse = 0.8 + Math.sin(time * 14) * 0.2;
-    const aura = ctx.createRadialGradient(footX, mb.cy, 25, footX, mb.cy, 175 * pulse);
-    aura.addColorStop(0, "rgba(255, 90, 28, 0.42)");
+  // Overdrive / Meltdown heat aura in Phase 2 & Phase 3!
+  if (phase2) {
+    const pulse = 0.82 + Math.sin(time * (enraged ? 18 : 11)) * 0.2;
+    const rad = enraged ? 290 : 230;
+    const aura = ctx.createRadialGradient(footX, mb.cy, 40, footX, mb.cy, rad * pulse);
+    aura.addColorStop(0, enraged ? "rgba(255, 65, 24, 0.52)" : "rgba(255, 130, 34, 0.32)");
     aura.addColorStop(1, "rgba(255, 40, 10, 0)");
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(footX, mb.cy, 175 * pulse, 0, Math.PI * 2);
+    ctx.arc(footX, mb.cy, rad * pulse, 0, Math.PI * 2);
     ctx.fill();
   }
 
   ctx.translate(footX, footY);
-  ctx.scale(mb.facing * 1.85, 1.85);
-  if (rushing) ctx.rotate(0.09);
+  // TRUE COLOSSAL 2× TITAN SCALE (towers 420px tall!)
+  ctx.scale(mb.facing * 3.12, 3.12);
+  if (rushing) ctx.rotate(0.08);
 
   const rustDark = flash ? "#fff7e0" : "#403126";
   const rustMid = flash ? "#fff1cc" : "#7a5436";
@@ -3256,8 +3259,8 @@ function drawPlayer(ctx, assets, player, time) {
       socRot += player.facing * 0.14;
       extraScaleX = 1.12;
     } else if (!player.onGround) {
-      sFrame = player.vy < 0 ? "f1" : "f3";
-      socRot += player.facing * 0.08;
+      sFrame = player.isJetFlying ? "f2" : (player.vy < 0 ? "f1" : "f3");
+      socRot += player.facing * (player.isJetFlying ? 0.22 : 0.08);
     } else if (Math.abs(player.vx) > 40) {
       if (player.stopTimer > 0 && Math.abs(player.vx) < 175 && hasStop) {
         sheetKey = "socratesStop";
@@ -3280,6 +3283,82 @@ function drawPlayer(ctx, assets, player, time) {
       activeWalkFrame = 2;
     } else {
       activeWalkFrame = 2;
+    }
+
+    // SOCRATES BRASS PEG-LEG ROCKET THRUSTER FLAME PLUME!
+    if (player.isJetFlying) {
+      ctx.save();
+      const pegX = player.footX - player.facing * 9;
+      const pegY = player.footY - 2;
+      const flk = 0.82 + Math.sin(time * 58) * 0.24;
+      const len = 76 * flk;
+
+      ctx.translate(pegX, pegY);
+      ctx.rotate(player.facing * -0.18);
+
+      // Blazing ambient glow under brass thruster peg-leg
+      const glow = ctx.createRadialGradient(0, 18, 4, 0, 24, 52 * flk);
+      glow.addColorStop(0, "rgba(255, 245, 200, 0.92)");
+      glow.addColorStop(0.45, "rgba(255, 148, 38, 0.65)");
+      glow.addColorStop(1, "rgba(255, 70, 20, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 24, 52 * flk, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Outer orange-gold rocket jet cone
+      const flame = ctx.createLinearGradient(0, 0, 0, len);
+      flame.addColorStop(0, "#ffffff");
+      flame.addColorStop(0.28, "#7df9ff");
+      flame.addColorStop(0.62, "#ffae36");
+      flame.addColorStop(1, "rgba(255, 64, 24, 0)");
+      ctx.fillStyle = flame;
+      ctx.beginPath();
+      ctx.moveTo(-13, 0);
+      ctx.lineTo(0, len);
+      ctx.lineTo(13, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Inner white-hot core jet
+      ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+      ctx.beginPath();
+      ctx.moveTo(-6, 0);
+      ctx.lineTo(0, len * 0.56);
+      ctx.lineTo(6, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Expanding thruster shock diamonds
+      ctx.strokeStyle = "rgba(125, 249, 255, 0.72)";
+      ctx.lineWidth = 2;
+      for (let r = 0; r < 2; r++) {
+        const ry = 14 + ((time * 180 + r * 26) % 44);
+        ctx.beginPath();
+        ctx.ellipse(0, ry, 10 - r * 2, 3.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Sleek floating PEG-JET fuel indicator whenever Socrates is flying or recharging!
+    if (player.isJetFlying || player.jetFuel < 0.98) {
+      ctx.save();
+      const bw = 54;
+      const bh = 6;
+      const bx = player.footX - bw * 0.5;
+      const by = player.y - 16;
+      ctx.fillStyle = "rgba(10, 14, 20, 0.82)";
+      ctx.strokeStyle = "#ffb84d";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(bx - 1, by - 1, bw + 2, bh + 2, 4);
+      ctx.fill();
+      ctx.stroke();
+      const pct = Math.max(0, Math.min(1, player.jetFuel / (player.jetMaxFuel || 1)));
+      ctx.fillStyle = pct > 0.25 ? "#5ceeff" : "#ff5436";
+      ctx.fillRect(bx, by, bw * pct, bh);
+      ctx.restore();
     }
 
     assets.drawSpriteFrame(ctx, sheetKey, sFrame, player.footX, player.footY + 4, {

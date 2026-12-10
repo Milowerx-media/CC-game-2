@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=44";
-import { sound } from "./audio.js?v=44";
+import { RUN_CYCLE } from "./sprites.js?v=45";
+import { sound } from "./audio.js?v=45";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=44";
+} from "./level.js?v=45";
 
 const GRAVITY = 2150;
 
@@ -135,11 +135,15 @@ export class Player {
     this.jumpBufferTimer = 0;
     this.jumpsRemaining = 2;
 
-    // Dash
+    // Dash & Socrates Brass Peg-Leg Rocket Thruster Flight!
     this.dashTimer = 0;
     this.dashCooldown = 0;
     this.dashMaxCooldown = 0.85;
     this.afterimages = [];
+    this.jetFuel = 1.0;
+    this.jetMaxFuel = 1.0;
+    this.isJetFlying = false;
+    this.jetSoundTimer = 0;
 
     // Punch melee combat & Socrates Rocket-Punch launch
     this.punchTimer = 0;
@@ -583,8 +587,9 @@ export class Player {
       return;
     }
 
-    // Horizontal movement
-    const maxSpeed = this.megaTimer > 0 ? prof.maxSpeed * 1.18 : prof.maxSpeed;
+    // Horizontal movement (Socrates gets high-speed air steering while flying on his Peg-Leg Rocket Thruster!)
+    const baseMaxSpeed = this.megaTimer > 0 ? prof.maxSpeed * 1.18 : prof.maxSpeed;
+    const maxSpeed = this.isJetFlying ? baseMaxSpeed * 1.52 : baseMaxSpeed;
 
     if (this.superBlitzTimer > 0) {
       this.superBlitzTimer -= dt;
@@ -638,8 +643,54 @@ export class Player {
     if (this.onGround) {
       this.coyoteTimer = 0.11;
       this.jumpsRemaining = 2;
+      this.isJetFlying = false;
+      this.jetFuel = Math.min(this.jetMaxFuel, this.jetFuel + dt * 0.92);
     } else {
       this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
+    }
+
+    // SOCRATES SIGNATURE: BRASS PEG-LEG ROCKET THRUSTER — hold Jump (A / W / Mid-Click) or Dash (B / Shift) in midair to FLY over giant bosses!
+    this.jetSoundTimer = Math.max(0, (this.jetSoundTimer || 0) - dt);
+    const wantsJet =
+      this.characterId === "socrates" &&
+      !this.onGround &&
+      !this.onLadder &&
+      this.hurtTimer <= 0 &&
+      this.dashTimer <= 0 &&
+      (input.jumpHeld || input.dashHeld) &&
+      this.jetFuel > 0.02;
+
+    if (wantsJet) {
+      this.isJetFlying = true;
+      this.jetFuel = Math.max(0, this.jetFuel - dt * 0.40);
+      // Powerful smooth rocket lift capable of clearing Ratini's towering 420px Titan Mech!
+      this.vy = Math.max(-520, this.vy - 3600 * dt);
+      if (this.y < 36) {
+        this.y = 36;
+        if (this.vy < 0) this.vy = 0;
+      }
+      if (moveDir !== 0) {
+        this.facing = moveDir;
+        this.vx += moveDir * 2800 * dt;
+        const flyMax = baseMaxSpeed * 1.52;
+        if (Math.abs(this.vx) > flyMax) this.vx = moveDir * flyMax;
+      }
+      // Blazing jet thruster sparks & exhaust smoke pouring out of his brass peg-leg!
+      if (Math.random() < 0.85) {
+        const pegX = this.footX - this.facing * 8;
+        const pegY = this.footY + 4;
+        fx.burstSparks(pegX, pegY, 2, Math.random() < 0.45 ? "#5ceeff" : "#ffae36");
+        if (Math.random() < 0.45) fx.burstDust(pegX, pegY + 8, 1, "#d9c8b0");
+      }
+      if (this.jetSoundTimer <= 0) {
+        sound.playJetThrust();
+        this.jetSoundTimer = 0.095;
+      }
+    } else {
+      this.isJetFlying = false;
+      if (!this.onGround) {
+        this.jetFuel = Math.min(this.jetMaxFuel, this.jetFuel + dt * 0.14);
+      }
     }
 
     // Jump / Double Jump execution
@@ -1419,16 +1470,17 @@ export class IronVultureBoss {
   }
 }
 
-// === MID-LEVEL MINI-BOSS: GIANT 2× RATINI ARMORED SCRAP-MECH ===
+// === MID-LEVEL MINI-BOSS: COLOSSAL 2× TITAN RATINI ARMORED SCRAP-MECH ===
 export class RatiniMiniBoss {
-  constructor(arena = null, maxHp = 42) {
+  constructor(arena = null, maxHp = 150) {
     this.id = nextEntityId++;
     this.arenaLeft = arena ? arena.left : MINIBOSS_ARENA_LEFT;
     this.arenaRight = arena ? arena.right : MINIBOSS_ARENA_RIGHT;
-    this.w = 210;
-    this.h = 252;
-    this.x = this.arenaRight - 280;
-    this.y = -320;
+    // TRUE COLOSSAL 2× TITAN SIZE — towers 420px tall! Fly over him with Socrates's Peg-Leg Thruster!
+    this.w = 330;
+    this.h = 420;
+    this.x = this.arenaRight - 390;
+    this.y = -480;
     this.maxHp = maxHp;
     this.hp = maxHp;
     this.facing = -1;
@@ -1438,11 +1490,12 @@ export class RatiniMiniBoss {
     this.animTime = 0;
     this.runAnimTime = 0;
     this.sawAngle = 0;
-    this.state = "hidden"; // 'hidden' | 'introDrop' | 'idle' | 'sawRush' | 'dynamiteToss' | 'hopSlam' | 'stunned'
+    this.state = "hidden"; // 'hidden' | 'introDrop' | 'idle' | 'sawRush' | 'dynamiteToss' | 'gatlingVolley' | 'hopSlam' | 'stunned'
     this.stateTimer = 0.8;
     this.vx = 0;
     this.vy = 0;
     this.bombCount = 0;
+    this.gatlingCount = 0;
   }
 
   get isInIntro() {
@@ -1459,31 +1512,33 @@ export class RatiniMiniBoss {
 
   startIntro(fx) {
     this.active = true;
-    this.x = this.arenaRight - 290;
-    this.y = -310;
+    this.x = this.arenaRight - 395;
+    this.y = -480;
     this.vx = 0;
-    this.vy = 220;
+    this.vy = 260;
     this.facing = -1;
     this.state = "introDrop";
     this.stateTimer = 1.6;
-    fx.shake(9, 0.35);
+    fx.shake(12, 0.45);
   }
 
   damage(amount, fx) {
     if (!this.active || this.dead || this.isInIntro) return false;
-    this.hp = Math.max(0, this.hp - amount);
+    // Heavy Scrap-Titan armor plating mitigates burst damage during active Saw Rush!
+    const effDmg = this.state === "sawRush" ? Math.max(1, Math.round(amount * 0.6)) : amount;
+    this.hp = Math.max(0, this.hp - effDmg);
     this.hitFlash = 0.14;
     sound.playHit(true);
-    fx.burstSparks(this.cx, this.cy - 20, 18, "#ffd166");
+    fx.burstSparks(this.cx, this.cy - 40, 20, "#ffd166");
     fx.shake(7, 0.14);
 
     if (this.hp <= 0) {
       this.dead = true;
       sound.playExplosion(true);
-      fx.burstDebris(this.cx, this.cy, 62, ["#7a5436", "#d9a234", "#4a535e", "#ff7b1a", "#ff3b30"]);
-      fx.addShockwave(this.cx, this.cy, 240, "#ffd166");
-      fx.addShockwave(this.cx, this.cy, 150, "#ff5436");
-      fx.shake(22, 0.65);
+      fx.burstDebris(this.cx, this.cy, 85, ["#7a5436", "#d9a234", "#4a535e", "#ff7b1a", "#ff3b30"]);
+      fx.addShockwave(this.cx, this.cy, 340, "#ffd166");
+      fx.addShockwave(this.cx, this.cy, 220, "#ff5436");
+      fx.shake(26, 0.78);
       return true;
     }
     return false;
@@ -1494,14 +1549,16 @@ export class RatiniMiniBoss {
     this.animTime += dt;
     this.hitFlash = Math.max(0, this.hitFlash - dt);
     this.stateTimer -= dt;
-    this.sawAngle += dt * (this.state === "sawRush" ? 30 : 11);
-    if (Math.abs(this.vx) > 40) this.runAnimTime += dt * 8.5;
+    this.sawAngle += dt * (this.state === "sawRush" ? 34 : 13);
+    if (Math.abs(this.vx) > 40) this.runAnimTime += dt * 7.5;
 
     const dx = player.footX - this.cx;
-    const enraged = this.hp <= this.maxHp * 0.5;
+    const hpRatio = this.hp / Math.max(1, this.maxHp);
+    const phase2 = hpRatio <= 0.66;
+    const enraged = hpRatio <= 0.36;
 
-    if (enraged && Math.random() < 0.28) {
-      fx.burstSparks(this.cx + (Math.random() - 0.5) * 110, this.y + 85 + Math.random() * 80, 2, "#ff9f2e");
+    if (phase2 && Math.random() < (enraged ? 0.45 : 0.22)) {
+      fx.burstSparks(this.cx + (Math.random() - 0.5) * 190, this.y + 110 + Math.random() * 170, 2, enraged ? "#ff453a" : "#ff9f2e");
     }
 
     if (this.state === "introDrop") {
@@ -1512,9 +1569,9 @@ export class RatiniMiniBoss {
         this.vy = 0;
         sound.playExplosion(true);
         sound.playBossRoar();
-        fx.shake(22, 0.48);
-        fx.burstDust(this.cx, GROUND_Y, 36, "#cfc2b0");
-        fx.addShockwave(this.cx, GROUND_Y, 210, "#ffae36");
+        fx.shake(26, 0.55);
+        fx.burstDust(this.cx, GROUND_Y, 48, "#cfc2b0");
+        fx.addShockwave(this.cx, GROUND_Y, 290, "#ffae36");
         this.state = "idle";
         this.stateTimer = 0.65;
       }
@@ -1526,63 +1583,107 @@ export class RatiniMiniBoss {
       this.vx *= 0.84;
       if (this.stateTimer <= 0) {
         const roll = Math.random();
-        if (roll < 0.44) {
-          // Signature TNT Dynamite Barrage!
+        if (roll < 0.36) {
+          // Signature Multi-Stick TNT Dynamite Barrage!
           this.state = "dynamiteToss";
-          this.stateTimer = enraged ? 1.85 : 1.55;
-          this.bombCount = enraged ? 5 : 3;
-        } else if (roll < 0.76) {
+          this.stateTimer = enraged ? 2.1 : phase2 ? 1.85 : 1.65;
+          this.bombCount = enraged ? 7 : phase2 ? 5 : 4;
+        } else if (roll < 0.60) {
+          // Heavy Twin-Gatling Molten Plasma Volley!
+          this.state = "gatlingVolley";
+          this.stateTimer = enraged ? 1.65 : 1.45;
+          this.gatlingCount = enraged ? 7 : 5;
+          sound.playBossRoar();
+        } else if (roll < 0.82) {
           this.state = "sawRush";
-          this.stateTimer = enraged ? 1.15 : 1.32;
+          this.stateTimer = enraged ? 1.25 : 1.42;
           this.facing = Math.sign(dx) || -1;
-          fx.addShockwave(this.cx, this.cy, 110, "#ffd166");
+          fx.addShockwave(this.cx, this.cy, 150, "#ffd166");
           sound.playDash();
         } else {
           this.state = "hopSlam";
-          this.vy = -820;
-          this.vx = Math.max(-360, Math.min(360, dx * 0.85));
-          this.stateTimer = 2.0;
+          this.vy = -840;
+          this.vx = Math.max(-340, Math.min(340, dx * 0.78));
+          this.stateTimer = 2.1;
           sound.playJump(false);
         }
       }
     } else if (this.state === "sawRush") {
-      if (this.stateTimer < (enraged ? 0.88 : 1.0)) {
-        this.vx = this.facing * (enraged ? 545 : 435);
-        if (Math.random() < 0.65) {
-          fx.burstSparks(this.cx + this.facing * 95, this.y + 135, 3, "#ffd166");
+      if (this.stateTimer < (enraged ? 0.96 : 1.08)) {
+        this.vx = this.facing * (enraged ? 540 : phase2 ? 465 : 405);
+        if (Math.random() < 0.72) {
+          fx.burstSparks(this.cx + this.facing * 155, this.y + 220, 3, "#ffd166");
         }
       } else {
-        this.vx = -this.facing * 40;
+        this.vx = -this.facing * 38;
       }
-      if (this.x <= this.arenaLeft + 18 || this.x + this.w >= this.arenaRight - 18) {
+      if (this.x <= this.arenaLeft + 16 || this.x + this.w >= this.arenaRight - 16) {
         this.vx = 0;
-        fx.shake(14, 0.28);
+        fx.shake(18, 0.34);
         sound.playExplosion(false);
         this.state = "stunned";
-        this.stateTimer = enraged ? 0.6 : 0.8;
+        this.stateTimer = enraged ? 0.55 : 0.75;
       } else if (this.stateTimer <= 0) {
         this.state = "idle";
-        this.stateTimer = enraged ? 0.55 : 0.75;
+        this.stateTimer = enraged ? 0.45 : 0.65;
+      }
+    } else if (this.state === "gatlingVolley") {
+      this.facing = Math.sign(dx) || -1;
+      this.vx *= 0.85;
+      const total = enraged ? 7 : 5;
+      const dur = enraged ? 1.65 : 1.45;
+      const interval = enraged ? 0.20 : 0.25;
+      const elapsed = dur - this.stateTimer;
+      const expected = Math.floor(elapsed / interval);
+      const fired = total - this.gatlingCount;
+
+      if (this.gatlingCount > 0 && expected > fired) {
+        this.gatlingCount--;
+        const muzzleX = this.cx + this.facing * 118;
+        const muzzleY = this.y + 150 + (fired % 2) * 34;
+        const aimDx = player.footX - muzzleX;
+        const aimDy = player.y + 42 - muzzleY;
+        const baseAng = Math.atan2(aimDy, aimDx);
+        const spread = enraged ? [-0.16, 0, 0.16] : [-0.08, 0.08];
+        for (const off of spread) {
+          const a = baseAng + off;
+          const spd = enraged ? 540 : 460;
+          projectiles.push({
+            x: muzzleX,
+            y: muzzleY,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            r: 10,
+            friendly: false,
+            life: 2.6,
+            color: "#ff6b35"
+          });
+        }
+        sound.playBlaster(true);
+        fx.burstSparks(muzzleX, muzzleY, 10, "#ffae36");
+      }
+      if (this.stateTimer <= 0) {
+        this.state = "idle";
+        this.stateTimer = enraged ? 0.48 : 0.68;
       }
     } else if (this.state === "dynamiteToss") {
       // Ratini leans out of his towering cockpit tossing bundled TNT dynamite sticks toward the player!
       this.facing = Math.sign(dx) || -1;
       this.vx *= 0.84;
-      const total = enraged ? 5 : 3;
-      const dur = enraged ? 1.85 : 1.55;
-      const interval = enraged ? 0.30 : 0.42;
+      const total = enraged ? 7 : phase2 ? 5 : 4;
+      const dur = enraged ? 2.1 : phase2 ? 1.85 : 1.65;
+      const interval = enraged ? 0.26 : 0.34;
       const elapsed = dur - this.stateTimer;
       const expected = Math.floor(elapsed / interval);
       const fired = total - this.bombCount;
 
       if (this.bombCount > 0 && expected > fired) {
         this.bombCount--;
-        // Aim dynamically near player + fanned spread so player has to jump/dash to dodge!
-        const leadDist = Math.max(-620, Math.min(620, dx + (fired - (total - 1) * 0.5) * 125));
-        const flightTime = 0.82 + (fired % 2) * 0.14;
+        const leadDist = Math.max(-720, Math.min(720, dx + (fired - (total - 1) * 0.5) * 125));
+        const flightTime = 0.88 + (fired % 2) * 0.14;
         const throwVx = leadDist / flightTime;
-        const startX = this.cx + this.facing * 42;
-        const startY = this.y + 44;
+        const startX = this.cx + this.facing * 72;
+        const startY = this.y + 68;
         const grav = 1040;
         const throwVy = (GROUND_Y - 12 - startY - 0.5 * grav * flightTime * flightTime) / flightTime;
 
@@ -1592,22 +1693,22 @@ export class RatiniMiniBoss {
           vx: throwVx,
           vy: Math.min(-340, throwVy),
           gravity: grav,
-          r: 13,
+          r: 14,
           friendly: false,
           isDynamite: true,
           landed: false,
-          fuseTimer: 0.68, // Sizzles briefly on the street with blast ring so you can dodge!
-          blastRadius: 96,
+          fuseTimer: 0.68,
+          blastRadius: 104,
           spin: 0,
           life: 3.8,
           color: "#ff3b30"
         });
         sound.playPunchSwing();
-        fx.burstSparks(startX, startY, 9, "#ffd166");
+        fx.burstSparks(startX, startY, 10, "#ffd166");
       }
       if (this.stateTimer <= 0) {
         this.state = "idle";
-        this.stateTimer = enraged ? 0.55 : 0.78;
+        this.stateTimer = enraged ? 0.45 : 0.72;
       }
     } else if (this.state === "hopSlam") {
       this.vy += 1780 * dt;
@@ -1616,23 +1717,24 @@ export class RatiniMiniBoss {
         this.vy = 0;
         this.vx = 0;
         sound.playExplosion(true);
-        fx.shake(18, 0.38);
-        fx.burstDust(this.cx, GROUND_Y, 28, "#cfc2b0");
-        // Giant Scrap-Mech stomp unleashes twin ground shockwaves!
+        fx.shake(24, 0.46);
+        fx.burstDust(this.cx, GROUND_Y, 40, "#cfc2b0");
+        // Colossal Titan stomp unleashes fast twin seismic shockwaves!
         if (shockwaves) {
+          const swSpd = enraged ? 480 : 410;
           shockwaves.push(
-            { x: this.cx - 48, y: GROUND_Y - 26, vx: -390, w: 38, h: 26, life: 2.0 },
-            { x: this.cx + 48, y: GROUND_Y - 26, vx: 390, w: 38, h: 26, life: 2.0 }
+            { x: this.cx - 80, y: GROUND_Y - 30, vx: -swSpd, w: 46, h: 30, life: 2.2 },
+            { x: this.cx + 80, y: GROUND_Y - 30, vx: swSpd, w: 46, h: 30, life: 2.2 }
           );
         }
         this.state = "stunned";
-        this.stateTimer = enraged ? 0.55 : 0.75;
+        this.stateTimer = enraged ? 0.48 : 0.68;
       }
     } else if (this.state === "stunned") {
       this.vx *= 0.82;
       if (this.stateTimer <= 0) {
         this.state = "idle";
-        this.stateTimer = enraged ? 0.48 : 0.68;
+        this.stateTimer = enraged ? 0.42 : 0.62;
       }
     }
 
@@ -1642,6 +1744,6 @@ export class RatiniMiniBoss {
       this.y = GROUND_Y - this.h;
       this.vy = 0;
     }
-    this.x = Math.max(this.arenaLeft + 18, Math.min(this.arenaRight - this.w - 18, this.x));
+    this.x = Math.max(this.arenaLeft + 16, Math.min(this.arenaRight - this.w - 16, this.x));
   }
 }

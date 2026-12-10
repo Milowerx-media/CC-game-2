@@ -305,6 +305,23 @@ class SoundEngine {
     osc.stop(t + 0.18);
   }
 
+  playJetThrust() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    // Warm steampunk brass-nozzle rocket jet pulse!
+    this._playNoise(this.noisePink, t, 0.13, "bandpass", this._vary(540, 0.12), 240, 0.9, 0.16, 0.008);
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(this._vary(88, 0.08), t);
+    osc.frequency.exponentialRampToValueAtTime(62, t + 0.11);
+    gain.gain.setValueAtTime(0.055, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    osc.connect(gain).connect(this.sfxBus);
+    osc.start(t);
+    osc.stop(t + 0.125);
+  }
+
   // === COMBAT & WEAPONS ===
 
   playBlaster(isTriple = false) {
