@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=37";
-import { sound } from "./audio.js?v=37";
+import { RUN_CYCLE } from "./sprites.js?v=38";
+import { sound } from "./audio.js?v=38";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=37";
+} from "./level.js?v=38";
 
 const GRAVITY = 2150;
 
@@ -1356,16 +1356,16 @@ export class IronVultureBoss {
   }
 }
 
-// === MID-LEVEL MINI-BOSS: RATINI IN ARMORED SCRAP-MECH (ZONE 3 IRON RAILYARD) ===
+// === MID-LEVEL MINI-BOSS: GIANT 2× RATINI ARMORED SCRAP-MECH (ZONE 3 IRON RAILYARD) ===
 export class RatiniMiniBoss {
   constructor() {
     this.id = nextEntityId++;
-    this.w = 114;
-    this.h = 136;
-    this.x = MINIBOSS_ARENA_RIGHT - 210;
-    this.y = -180;
-    this.maxHp = 18;
-    this.hp = 18;
+    this.w = 210;
+    this.h = 252;
+    this.x = MINIBOSS_ARENA_RIGHT - 280;
+    this.y = -320;
+    this.maxHp = 42;
+    this.hp = 42;
     this.facing = -1;
     this.active = false;
     this.dead = false;
@@ -1373,7 +1373,7 @@ export class RatiniMiniBoss {
     this.animTime = 0;
     this.runAnimTime = 0;
     this.sawAngle = 0;
-    this.state = "hidden"; // 'hidden' | 'introDrop' | 'idle' | 'sawRush' | 'scrapBombs' | 'hopSlam' | 'stunned'
+    this.state = "hidden"; // 'hidden' | 'introDrop' | 'idle' | 'sawRush' | 'dynamiteToss' | 'hopSlam' | 'stunned'
     this.stateTimer = 0.8;
     this.vx = 0;
     this.vy = 0;
@@ -1394,14 +1394,14 @@ export class RatiniMiniBoss {
 
   startIntro(fx) {
     this.active = true;
-    this.x = MINIBOSS_ARENA_RIGHT - 220;
-    this.y = -165;
+    this.x = MINIBOSS_ARENA_RIGHT - 290;
+    this.y = -310;
     this.vx = 0;
-    this.vy = 180;
+    this.vy = 220;
     this.facing = -1;
     this.state = "introDrop";
-    this.stateTimer = 1.4;
-    fx.shake(7, 0.3);
+    this.stateTimer = 1.6;
+    fx.shake(9, 0.35);
   }
 
   damage(amount, fx) {
@@ -1409,42 +1409,47 @@ export class RatiniMiniBoss {
     this.hp = Math.max(0, this.hp - amount);
     this.hitFlash = 0.14;
     sound.playHit(true);
-    fx.burstSparks(this.cx, this.cy - 10, 14, "#ffd166");
-    fx.shake(6, 0.12);
+    fx.burstSparks(this.cx, this.cy - 20, 18, "#ffd166");
+    fx.shake(7, 0.14);
 
     if (this.hp <= 0) {
       this.dead = true;
       sound.playExplosion(true);
-      fx.burstDebris(this.cx, this.cy, 44, ["#7a5436", "#d9a234", "#4a535e", "#ff7b1a"]);
-      fx.addShockwave(this.cx, this.cy, 175, "#ffd166");
-      fx.shake(18, 0.55);
+      fx.burstDebris(this.cx, this.cy, 62, ["#7a5436", "#d9a234", "#4a535e", "#ff7b1a", "#ff3b30"]);
+      fx.addShockwave(this.cx, this.cy, 240, "#ffd166");
+      fx.addShockwave(this.cx, this.cy, 150, "#ff5436");
+      fx.shake(22, 0.65);
       return true;
     }
     return false;
   }
 
-  update(dt, player, projectiles, fx) {
+  update(dt, player, projectiles, shockwaves, fx) {
     if (!this.active || this.dead) return;
     this.animTime += dt;
     this.hitFlash = Math.max(0, this.hitFlash - dt);
     this.stateTimer -= dt;
-    this.sawAngle += dt * (this.state === "sawRush" ? 26 : 9);
-    if (Math.abs(this.vx) > 40) this.runAnimTime += dt * 9;
+    this.sawAngle += dt * (this.state === "sawRush" ? 30 : 11);
+    if (Math.abs(this.vx) > 40) this.runAnimTime += dt * 8.5;
 
     const dx = player.footX - this.cx;
     const enraged = this.hp <= this.maxHp * 0.5;
 
+    if (enraged && Math.random() < 0.28) {
+      fx.burstSparks(this.cx + (Math.random() - 0.5) * 110, this.y + 85 + Math.random() * 80, 2, "#ff9f2e");
+    }
+
     if (this.state === "introDrop") {
-      this.vy += 1800 * dt;
+      this.vy += 1900 * dt;
       this.y += this.vy * dt;
       if (this.y + this.h >= GROUND_Y) {
         this.y = GROUND_Y - this.h;
         this.vy = 0;
-        sound.playExplosion(false);
+        sound.playExplosion(true);
         sound.playBossRoar();
-        fx.shake(16, 0.38);
-        fx.burstDust(this.cx, GROUND_Y, 24, "#cfc2b0");
-        fx.addShockwave(this.cx, GROUND_Y, 150, "#ffae36");
+        fx.shake(22, 0.48);
+        fx.burstDust(this.cx, GROUND_Y, 36, "#cfc2b0");
+        fx.addShockwave(this.cx, GROUND_Y, 210, "#ffae36");
         this.state = "idle";
         this.stateTimer = 0.65;
       }
@@ -1456,88 +1461,113 @@ export class RatiniMiniBoss {
       this.vx *= 0.84;
       if (this.stateTimer <= 0) {
         const roll = Math.random();
-        if (roll < 0.42) {
+        if (roll < 0.44) {
+          // Signature TNT Dynamite Barrage!
+          this.state = "dynamiteToss";
+          this.stateTimer = enraged ? 1.85 : 1.55;
+          this.bombCount = enraged ? 5 : 3;
+        } else if (roll < 0.76) {
           this.state = "sawRush";
-          this.stateTimer = enraged ? 1.15 : 1.3;
+          this.stateTimer = enraged ? 1.15 : 1.32;
           this.facing = Math.sign(dx) || -1;
-          fx.addShockwave(this.cx, this.cy, 68, "#ffd166");
+          fx.addShockwave(this.cx, this.cy, 110, "#ffd166");
           sound.playDash();
-        } else if (roll < 0.78) {
-          this.state = "scrapBombs";
-          this.stateTimer = 1.35;
-          this.bombCount = enraged ? 3 : 2;
         } else {
           this.state = "hopSlam";
-          this.vy = -720;
-          this.vx = Math.max(-340, Math.min(340, dx * 0.9));
-          this.stateTimer = 1.8;
+          this.vy = -820;
+          this.vx = Math.max(-360, Math.min(360, dx * 0.85));
+          this.stateTimer = 2.0;
           sound.playJump(false);
         }
       }
     } else if (this.state === "sawRush") {
-      if (this.stateTimer < (enraged ? 0.85 : 0.98)) {
-        this.vx = this.facing * (enraged ? 520 : 420);
-        if (Math.random() < 0.5) {
-          fx.burstSparks(this.cx + this.facing * 58, this.y + 76, 2, "#ffd166");
+      if (this.stateTimer < (enraged ? 0.88 : 1.0)) {
+        this.vx = this.facing * (enraged ? 545 : 435);
+        if (Math.random() < 0.65) {
+          fx.burstSparks(this.cx + this.facing * 95, this.y + 135, 3, "#ffd166");
         }
       } else {
-        this.vx = -this.facing * 35;
+        this.vx = -this.facing * 40;
       }
-      if (this.x <= MINIBOSS_ARENA_LEFT + 22 || this.x + this.w >= MINIBOSS_ARENA_RIGHT - 22) {
+      if (this.x <= MINIBOSS_ARENA_LEFT + 18 || this.x + this.w >= MINIBOSS_ARENA_RIGHT - 18) {
         this.vx = 0;
-        fx.shake(10, 0.22);
-        sound.playLand();
+        fx.shake(14, 0.28);
+        sound.playExplosion(false);
         this.state = "stunned";
-        this.stateTimer = 0.8;
+        this.stateTimer = enraged ? 0.6 : 0.8;
       } else if (this.stateTimer <= 0) {
         this.state = "idle";
-        this.stateTimer = 0.75;
+        this.stateTimer = enraged ? 0.55 : 0.75;
       }
-    } else if (this.state === "scrapBombs") {
+    } else if (this.state === "dynamiteToss") {
+      // Ratini leans out of his towering cockpit tossing bundled TNT dynamite sticks toward the player!
       this.facing = Math.sign(dx) || -1;
       this.vx *= 0.84;
-      const total = enraged ? 3 : 2;
-      const interval = 0.38;
-      const elapsed = 1.35 - this.stateTimer;
+      const total = enraged ? 5 : 3;
+      const dur = enraged ? 1.85 : 1.55;
+      const interval = enraged ? 0.30 : 0.42;
+      const elapsed = dur - this.stateTimer;
       const expected = Math.floor(elapsed / interval);
       const fired = total - this.bombCount;
+
       if (this.bombCount > 0 && expected > fired) {
         this.bombCount--;
+        // Aim dynamically near player + fanned spread so player has to jump/dash to dodge!
+        const leadDist = Math.max(-620, Math.min(620, dx + (fired - (total - 1) * 0.5) * 125));
+        const flightTime = 0.82 + (fired % 2) * 0.14;
+        const throwVx = leadDist / flightTime;
+        const startX = this.cx + this.facing * 42;
+        const startY = this.y + 44;
+        const grav = 1040;
+        const throwVy = (GROUND_Y - 12 - startY - 0.5 * grav * flightTime * flightTime) / flightTime;
+
         projectiles.push({
-          x: this.cx + this.facing * 32,
-          y: this.y + 34,
-          vx: this.facing * (250 + fired * 115),
-          vy: -470 - fired * 55,
-          gravity: 960,
-          r: 12,
+          x: startX,
+          y: startY,
+          vx: throwVx,
+          vy: Math.min(-340, throwVy),
+          gravity: grav,
+          r: 13,
           friendly: false,
-          life: 2.8,
-          color: "#ff9f2e"
+          isDynamite: true,
+          landed: false,
+          fuseTimer: 0.68, // Sizzles briefly on the street with blast ring so you can dodge!
+          blastRadius: 96,
+          spin: 0,
+          life: 3.8,
+          color: "#ff3b30"
         });
-        sound.playBlaster(false);
-        fx.burstSparks(this.cx + this.facing * 32, this.y + 34, 8, "#ffd166");
+        sound.playPunchSwing();
+        fx.burstSparks(startX, startY, 9, "#ffd166");
       }
       if (this.stateTimer <= 0) {
         this.state = "idle";
-        this.stateTimer = 0.8;
+        this.stateTimer = enraged ? 0.55 : 0.78;
       }
     } else if (this.state === "hopSlam") {
-      this.vy += 1720 * dt;
+      this.vy += 1780 * dt;
       if (this.y + this.h >= GROUND_Y && this.vy > 0) {
         this.y = GROUND_Y - this.h;
         this.vy = 0;
         this.vx = 0;
-        sound.playExplosion(false);
-        fx.shake(12, 0.28);
-        fx.burstDust(this.cx, GROUND_Y, 18, "#cfc2b0");
+        sound.playExplosion(true);
+        fx.shake(18, 0.38);
+        fx.burstDust(this.cx, GROUND_Y, 28, "#cfc2b0");
+        // Giant Scrap-Mech stomp unleashes twin ground shockwaves!
+        if (shockwaves) {
+          shockwaves.push(
+            { x: this.cx - 48, y: GROUND_Y - 26, vx: -390, w: 38, h: 26, life: 2.0 },
+            { x: this.cx + 48, y: GROUND_Y - 26, vx: 390, w: 38, h: 26, life: 2.0 }
+          );
+        }
         this.state = "stunned";
-        this.stateTimer = 0.7;
+        this.stateTimer = enraged ? 0.55 : 0.75;
       }
     } else if (this.state === "stunned") {
       this.vx *= 0.82;
       if (this.stateTimer <= 0) {
         this.state = "idle";
-        this.stateTimer = 0.65;
+        this.stateTimer = enraged ? 0.48 : 0.68;
       }
     }
 
@@ -1547,6 +1577,6 @@ export class RatiniMiniBoss {
       this.y = GROUND_Y - this.h;
       this.vy = 0;
     }
-    this.x = Math.max(MINIBOSS_ARENA_LEFT + 20, Math.min(MINIBOSS_ARENA_RIGHT - this.w - 20, this.x));
+    this.x = Math.max(MINIBOSS_ARENA_LEFT + 18, Math.min(MINIBOSS_ARENA_RIGHT - this.w - 18, this.x));
   }
 }

@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=37";
+} from "./level.js?v=38";
 
 export class FXManager {
   constructor() {
@@ -202,7 +202,7 @@ const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 export function renderGame(ctx, state) {
-  const { assets, cameraX, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, activeQuip } = state;
+  const { assets, cameraX, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, activeQuip, rescueAlly } = state;
   const W = 1280;
   const H = 720;
 
@@ -365,7 +365,10 @@ export function renderGame(ctx, state) {
     drawGroundShockwave(ctx, sw, time);
   }
 
-  // 13. Player Afterimages + Hero Sprite + Comic Combat Quip Speech Bubble!
+  // 13. Player Afterimages + Hero Sprite + Rescue Ally Cameo + Comic Speech Bubble!
+  if (rescueAlly) {
+    drawRescueAlly(ctx, assets, rescueAlly, time);
+  }
   drawPlayer(ctx, assets, player, time);
   if (activeQuip && activeQuip.text) {
     drawHeroSpeechBubble(ctx, player, activeQuip);
@@ -373,7 +376,7 @@ export function renderGame(ctx, state) {
 
   // 14. Projectiles
   for (const pr of projectiles) {
-    drawProjectile(ctx, pr);
+    drawProjectile(ctx, pr, time);
   }
 
   // 15. Punch Arc Slashes, Shockwave Rings, World Particles & Popups
@@ -1717,14 +1720,26 @@ function drawMiniBoss(ctx, assets, mb, time) {
   const stride = rushing ? Math.sin(mb.runAnimTime * 1.4) : 0;
   const bob = rushing ? Math.abs(stride) * 6 : Math.sin(time * 4.5) * 2;
 
-  // Ground shadow
-  ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+  // Giant 2× ground shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
   ctx.beginPath();
-  ctx.ellipse(footX, GROUND_Y + 3, 64, 12, 0, 0, Math.PI * 2);
+  ctx.ellipse(footX, GROUND_Y + 4, 112, 18, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  // Enraged Overdrive heat aura below 50% HP!
+  if (enraged) {
+    const pulse = 0.8 + Math.sin(time * 14) * 0.2;
+    const aura = ctx.createRadialGradient(footX, mb.cy, 25, footX, mb.cy, 175 * pulse);
+    aura.addColorStop(0, "rgba(255, 90, 28, 0.42)");
+    aura.addColorStop(1, "rgba(255, 40, 10, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(footX, mb.cy, 175 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   ctx.translate(footX, footY);
-  ctx.scale(mb.facing, 1);
+  ctx.scale(mb.facing * 1.85, 1.85);
   if (rushing) ctx.rotate(0.09);
 
   const rustDark = flash ? "#fff7e0" : "#403126";
@@ -2401,6 +2416,51 @@ function drawGroundShockwave(ctx, sw, time) {
   ctx.restore();
 }
 
+function drawRescueAlly(ctx, assets, ally, time) {
+  ctx.save();
+  // Heroic golden-green spotlight aura around swooping Freedom Fighter ally!
+  const aura = ctx.createRadialGradient(ally.x, ally.y - 54, 10, ally.x, ally.y - 54, 86);
+  aura.addColorStop(0, "rgba(103, 232, 120, 0.45)");
+  aura.addColorStop(0.55, "rgba(255, 209, 102, 0.22)");
+  aura.addColorStop(1, "rgba(255, 209, 102, 0)");
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.arc(ally.x, ally.y - 54, 86, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (ally.y >= GROUND_Y - 4) {
+    ctx.fillStyle = "rgba(0,0,0,0.42)";
+    ctx.beginPath();
+    ctx.ellipse(ally.x, GROUND_Y + 2, 34, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const sheetKey =
+    ally.heroId === "petra" ? "petraSide" :
+    ally.heroId === "socrates" ? "socratesSide" : "heroSide";
+  const scale = ally.heroId === "socrates" ? 0.5 : ally.heroId === "petra" ? 0.48 : 0.47;
+  const walkFrames = ally.heroId === "socrates" ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
+  const frame = ally.phase === "deliver" ? "idle" : walkFrames[Math.floor(time * 12) % walkFrames.length];
+
+  assets.drawSpriteFrame(ctx, sheetKey, frame, ally.x, ally.y + 3, {
+    facing: ally.facing,
+    scale,
+    rotation: ally.phase === "leave" ? ally.facing * 0.14 : 0
+  });
+
+  // Floating ally rescue speech bubble!
+  if (ally.line) {
+    const fakePlayer = { footX: ally.x, y: ally.y - 108 };
+    drawHeroSpeechBubble(ctx, fakePlayer, {
+      text: ally.line,
+      heroId: ally.heroId,
+      timer: 1.5,
+      maxTimer: 2.0
+    });
+  }
+  ctx.restore();
+}
+
 function drawHeroSpeechBubble(ctx, player, quip) {
   const alpha = Math.min(1, quip.timer / 0.35, (quip.maxTimer - quip.timer + 0.08) / 0.16);
   const accent =
@@ -3044,8 +3104,73 @@ function drawHeroBlaster(ctx, player, time, activeWalkFrame = -1) {
   ctx.restore();
 }
 
-function drawProjectile(ctx, pr) {
+function drawProjectile(ctx, pr, time = 0) {
   ctx.save();
+  if (pr.isDynamite) {
+    // Bundled red TNT Dynamite sticks with sizzling spark fuse & ground blast-radius warning ring!
+    if (pr.landed) {
+      const urg = 1 - Math.max(0, Math.min(1, pr.fuseTimer / 0.68));
+      const pulse = 0.55 + Math.sin(time * (22 + urg * 24)) * 0.45;
+      const rad = pr.blastRadius || 96;
+      // Glowing danger blast-zone circle on the street so you can dodge!
+      ctx.fillStyle = `rgba(255, 59, 48, ${0.12 + urg * 0.22})`;
+      ctx.strokeStyle = `rgba(255, 85, 55, ${0.55 + pulse * 0.45})`;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([10, 6]);
+      ctx.beginPath();
+      ctx.ellipse(pr.x, GROUND_Y + 2, rad, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Urgent floating "! TNT !" warning tag
+      ctx.fillStyle = pulse > 0.5 ? "#ffffff" : "#ffd166";
+      ctx.font = "900 11px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("⚠ TNT ⚠", pr.x, pr.y - 22);
+    }
+
+    ctx.translate(pr.x, pr.y);
+    ctx.rotate(pr.landed ? 0.25 : pr.spin || 0);
+
+    // Bundle of 3 red TNT sticks wrapped with black electrical bands
+    ctx.strokeStyle = "#180808";
+    ctx.lineWidth = 1.8;
+    for (let s = -1; s <= 1; s++) {
+      ctx.fillStyle = s === 0 ? "#ef2d24" : "#b81d18";
+      ctx.beginPath();
+      ctx.roundRect(-13, s * 5.5 - 3.5, 26, 7, 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    // Black binding straps + white TNT label band
+    ctx.fillStyle = "#1a1d24";
+    ctx.fillRect(-7, -9.5, 4, 19);
+    ctx.fillRect(4, -9.5, 4, 19);
+    ctx.fillStyle = "#fff4d6";
+    ctx.fillRect(-3, -5, 7, 10);
+
+    // Twisting fuse cord + bright sizzling spark starburst!
+    ctx.strokeStyle = "#d8c9a8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(13, 0);
+    ctx.quadraticCurveTo(19, -7, 22, -3);
+    ctx.stroke();
+
+    const spk = 6 + Math.sin(time * 45) * 3;
+    const sg = ctx.createRadialGradient(22, -3, 1, 22, -3, spk * 2.2);
+    sg.addColorStop(0, "#ffffff");
+    sg.addColorStop(0.5, "#ffd166");
+    sg.addColorStop(1, "rgba(255, 90, 20, 0)");
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(22, -3, spk * 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+    return;
+  }
   if (pr.isMortar) {
     // Socrates's blazing golden-brass Orbital Artillery Mortar shell!
     const angle = Math.atan2(pr.vy, pr.vx);

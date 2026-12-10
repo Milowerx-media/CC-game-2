@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=37";
-import { sound } from "./audio.js?v=37";
-import { voices } from "./voices.js?v=37";
+import { AssetStore } from "./sprites.js?v=38";
+import { sound } from "./audio.js?v=38";
+import { voices } from "./voices.js?v=38";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -12,10 +12,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=37";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=37";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=37";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=37";
+} from "./level.js?v=38";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=38";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=38";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=38";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -325,6 +325,8 @@ const state = {
   checkpointY: GROUND_Y,
   arenaLocked: false,
   miniBossLocked: false,
+  rescueUsed: false,
+  rescueAlly: null,
 
   level: null,
   player: new Player(120, GROUND_Y),
@@ -371,6 +373,10 @@ function buildFreshRun(fromCheckpoint = false) {
   state.shockwaves = [];
   state.arenaLocked = false;
   state.miniBossLocked = false;
+  state.rescueAlly = null;
+  if (!fromCheckpoint) {
+    state.rescueUsed = false;
+  }
   sound.setBossMode(false);
   sound.setInteriorMode(false);
 
@@ -1145,14 +1151,14 @@ function updatePlaying(dt) {
     }
   }
 
-  // Trigger Mid-Level Mini-Boss Arena (Zone 3: Ratini in Armored Scrap-Mech!)
+  // Trigger Mid-Level Mini-Boss Arena (Zone 3: Giant 2× Ratini Scrap-Mech!)
   if (!state.miniBossLocked && state.miniBoss && !state.miniBoss.dead && p.x >= MINIBOSS_TRIGGER_X) {
     state.miniBossLocked = true;
     state.miniBoss.startIntro(fx);
     sound.setBossMode(true);
-    if (ui.bossTitle) ui.bossTitle.textContent = "⚠ RATINI — ARMORED SCRAP-MECH";
+    if (ui.bossTitle) ui.bossTitle.textContent = "⚠ RATINI — GIANT ARMORED SCRAP-MECH";
     ui.bossHud.classList.remove("hidden");
-    showBanner("MID-LEVEL MINI-BOSS", "RATINI'S ARMORED SCRAP-MECH!", 2.7);
+    showBanner("MID-LEVEL TITAN", "GIANT RATINI SCRAP-MECH — WATCH FOR TNT!", 2.9);
     voices.sayCombatQuip(state.selectedHero, "miniboss", true);
     rumbleGamepad(0.55, 0.6, 320);
   }
@@ -1437,9 +1443,9 @@ function updatePlaying(dt) {
     }
   }
 
-  // Update Mid-Level Mini-Boss (Ratini Scrap-Mech)
+  // Update Mid-Level Mini-Boss (Giant 2× Ratini Scrap-Mech with TNT Dynamite!)
   if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead) {
-    state.miniBoss.update(dt, p, state.projectiles, fx);
+    state.miniBoss.update(dt, p, state.projectiles, state.shockwaves, fx);
     ui.bossBarFill.style.width = `${(state.miniBoss.hp / state.miniBoss.maxHp) * 100}%`;
     if (!state.miniBoss.isInIntro && aabbOverlap(p.hitbox, state.miniBoss)) {
       const dir = p.footX < state.miniBoss.cx ? -1 : 1;
@@ -1447,6 +1453,78 @@ function updatePlaying(dt) {
         state.combo = 0;
         syncHpHud();
         syncScoreHud();
+      }
+    }
+  }
+
+  // === ONCE-PER-RUN FEATHERED FREEDOM FIGHTER RESCUE ASSIST ===
+  // When player drops to critical health (<= 2 HP), another playable hero swoops in with a Health Pack!
+  if (!state.rescueUsed && !state.rescueAlly && p.hp > 0 && p.hp <= 2) {
+    state.rescueUsed = true;
+    const others = ["cockatoo", "petra", "socrates"].filter((id) => id !== state.selectedHero);
+    const allyId = others[Math.floor(Math.random() * others.length)];
+    const rescueLines = {
+      cockatoo: "Need a lift, partner? Catch this Health Pack!",
+      petra: "Hang in there—catch this Med-Pack and get back in the fight!",
+      socrates: "On your feet, soldier! Patch yourself up with this Med-Pack!"
+    };
+    const allyName = HERO_ROSTER[allyId]?.name?.toUpperCase() || "ALLY";
+    state.rescueAlly = {
+      heroId: allyId,
+      x: state.cameraX - 55,
+      y: GROUND_Y,
+      vx: 540,
+      vy: 0,
+      facing: 1,
+      phase: "enter", // 'enter' | 'deliver' | 'leave'
+      timer: 1.35,
+      delivered: false,
+      line: rescueLines[allyId]
+    };
+    sound.playPowerup();
+    showBanner("FREEDOM FIGHTER RESCUE!", `${allyName} IS BRINGING A HEALTH PACK!`, 2.6);
+    voices.speakLine(`rescue_${allyId}`, rescueLines[allyId], allyId);
+  }
+
+  if (state.rescueAlly) {
+    const ally = state.rescueAlly;
+    const stopX = Math.max(state.cameraX + 90, Math.min(state.cameraX + 1140, p.footX - 92));
+    if (ally.phase === "enter") {
+      ally.x += 540 * dt;
+      ally.facing = p.footX >= ally.x ? 1 : -1;
+      if (Math.random() < 0.45) fx.burstSparks(ally.x, ally.y - 36, 2, "#67e878");
+      if (ally.x >= stopX) {
+        ally.x = stopX;
+        ally.phase = "deliver";
+        ally.timer = 1.35;
+        if (!ally.delivered) {
+          ally.delivered = true;
+          const dropX = Math.max(state.cameraX + 60, Math.min(state.cameraX + 1200, (ally.x + p.footX) * 0.5));
+          const dropY = Math.min(GROUND_Y - 26, Math.max(220, p.footY - 26));
+          state.level.pickups.push({ x: dropX, y: dropY, kind: "medkit" });
+          sound.playPickup(true);
+          fx.addShockwave(dropX, dropY, 76, "#67e878");
+          fx.burstSparks(dropX, dropY, 18, "#8bf299");
+          fx.addPopup(dropX, dropY - 24, "+HEALTH PACK DROPPED!", "#67e878", 18);
+        }
+      }
+    } else if (ally.phase === "deliver") {
+      ally.facing = p.footX >= ally.x ? 1 : -1;
+      ally.timer -= dt;
+      if (ally.timer <= 0) {
+        ally.phase = "leave";
+        ally.facing = -1;
+        ally.vx = -560;
+        ally.vy = -520;
+        sound.playJump(true);
+        fx.burstFeathers(ally.x, ally.y - 40, 14, HERO_ROSTER[ally.heroId]?.featherPalette || ["#ffd166"]);
+      }
+    } else if (ally.phase === "leave") {
+      ally.x += ally.vx * dt;
+      ally.y += ally.vy * dt;
+      ally.vy += 1250 * dt;
+      if (ally.x < state.cameraX - 180 || ally.y > 820) {
+        state.rescueAlly = null;
       }
     }
   }
@@ -1535,6 +1613,47 @@ function updatePlaying(dt) {
   // Update Projectiles
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const pr = state.projectiles[i];
+
+    // Special TNT Dynamite physics: arcs through air, lands & sizzles on the street with warning ring, then explodes!
+    if (pr.isDynamite && !pr.friendly) {
+      if (!pr.landed) {
+        pr.vy += (pr.gravity || 1000) * dt;
+        pr.x += pr.vx * dt;
+        pr.y += pr.vy * dt;
+        pr.spin = (pr.spin || 0) + dt * 11;
+        if (Math.random() < 0.6) fx.burstSparks(pr.x, pr.y - 8, 1, "#ffd166");
+        if (pr.y >= GROUND_Y - 10) {
+          pr.y = GROUND_Y - 10;
+          pr.vx = 0;
+          pr.vy = 0;
+          pr.landed = true;
+          sound.playLand();
+          fx.burstDust(pr.x, GROUND_Y, 8, "#cfc2b0");
+        }
+      } else {
+        pr.fuseTimer -= dt;
+        if (Math.random() < 0.7) fx.burstSparks(pr.x + 18, pr.y - 4, 2, "#ffd166");
+        if (pr.fuseTimer <= 0) {
+          const rad = pr.blastRadius || 96;
+          sound.playExplosion(true);
+          fx.addShockwave(pr.x, GROUND_Y - 8, rad, "#ff5436");
+          fx.burstDebris(pr.x, GROUND_Y - 10, 22, ["#ff3b30", "#ff9f2e", "#ffd166", "#3a404a"]);
+          fx.shake(14, 0.28);
+          if (Math.hypot(p.footX - pr.x, (p.y + p.h * 0.5) - (GROUND_Y - 12)) <= rad) {
+            if (p.takeDamage(1, p.footX < pr.x ? -1 : 1, fx)) {
+              state.combo = 0;
+              voices.sayCombatQuip(state.selectedHero, "hurt");
+              syncHpHud();
+              syncScoreHud();
+            }
+          }
+          state.projectiles.splice(i, 1);
+          continue;
+        }
+      }
+      continue;
+    }
+
     if (pr.gravity) pr.vy += pr.gravity * dt;
     pr.x += pr.vx * dt;
     pr.y += pr.vy * dt;
@@ -1776,7 +1895,8 @@ function frameLoop(ts) {
       miniBossLocked: state.miniBossLocked,
       mouseGuide: null,
       nearDoor: state.nearDoor,
-      activeQuip: voices.activeQuip
+      activeQuip: voices.activeQuip,
+      rescueAlly: state.rescueAlly
     });
   }
 
