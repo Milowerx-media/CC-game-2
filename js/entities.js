@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=30";
-import { sound } from "./audio.js?v=30";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=30";
+import { RUN_CYCLE } from "./sprites.js?v=31";
+import { sound } from "./audio.js?v=31";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=31";
 
 const GRAVITY = 2150;
 
@@ -120,6 +120,7 @@ export class Player {
     this.muzzleFlashTimer = 0;
     this.aimAngle = 0;
     this.visualAimAngle = 0;
+    this.gunRaise = 0;
 
     // Ladder climbing state
     this.onLadder = false;
@@ -173,17 +174,19 @@ export class Player {
     const isRapid = this.rapidTimer > 0;
     const isMega = this.megaTimer > 0;
     this.shootCooldown = isRapid ? prof.shootCooldown * 0.56 : prof.shootCooldown;
-    this.shootTimer = 0.34;
+    this.shootTimer = 0.58;
     this.muzzleFlashTimer = 0.075;
     this.punchTimer = 0;
+    this.gunRaise = 1;
 
     const isPetra = this.characterId === "petra";
     const isSocrates = this.characterId === "socrates";
     const worldAngle = this.facing === 1 ? this.aimAngle : Math.PI - this.aimAngle;
-    const pivotX = this.footX + this.facing * 20;
-    const pivotY = this.y + (isPetra ? 56 : isSocrates ? 60 : 52);
-    const barrelX = pivotX + Math.cos(worldAngle) * (isSocrates ? 82 : 76);
-    const barrelY = pivotY + Math.sin(worldAngle) * (isSocrates ? 82 : 76);
+    const pivotX = this.footX + this.facing * (isPetra ? 18 : isSocrates ? 22 : 20);
+    const pivotY = this.footY - (isPetra ? 64 : isSocrates ? 54 : 62);
+    const barrelLen = isPetra ? 58 : isSocrates ? 78 : 74;
+    const barrelX = pivotX + Math.cos(worldAngle) * barrelLen;
+    const barrelY = pivotY + Math.sin(worldAngle) * barrelLen;
     const baseDmg = prof.bulletDamage || 1;
     const dmg = isMega ? baseDmg * 2 : baseDmg;
     const speed = isRapid ? 980 : isSocrates ? 880 : 920;
@@ -317,6 +320,9 @@ export class Player {
     }
     this.aimAngle = targetAim;
     this.visualAimAngle += (targetAim - this.visualAimAngle) * Math.min(1, dt * 22);
+    const wantRaised = this.shootTimer > 0 || targetAim < -0.15;
+    const raiseSpeed = wantRaised ? 26 : 7.5;
+    this.gunRaise += ((wantRaised ? 1 : 0) - this.gunRaise) * Math.min(1, dt * raiseSpeed);
 
     // Find overlapping ladder for grabbing / climbing
     let overlapLadder = null;

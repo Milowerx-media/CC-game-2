@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=30";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=31";
 
 export class FXManager {
   constructor() {
@@ -1817,6 +1817,7 @@ function drawPlayer(ctx, assets, player, time) {
     assets.sheets &&
     assets.sheets[sideSheetKey];
 
+  let activeWalkFrame = -1;
   if (isSocrates) {
     // True 5-frame Side-Profile stride cycle for Socrates (cape billowing, bionic arm & peg-leg striding!)
     const walk5 = ["f0", "f1", "f2", "f3", "f4"];
@@ -1830,7 +1831,10 @@ function drawPlayer(ctx, assets, player, time) {
       sFrame = player.vy < 0 ? "f1" : "f3";
       socRot += player.facing * 0.08;
     } else if (Math.abs(player.vx) > 40) {
-      sFrame = walk5[Math.floor(player.runAnimTime * 1.45) % walk5.length];
+      activeWalkFrame = Math.floor(player.runAnimTime * 1.45) % walk5.length;
+      sFrame = walk5[activeWalkFrame];
+    } else {
+      activeWalkFrame = 2;
     }
 
     assets.drawSpriteFrame(ctx, hasSide ? "socratesSide" : "socrates", sFrame, player.footX, player.footY + 4, {
@@ -1859,9 +1863,10 @@ function drawPlayer(ctx, assets, player, time) {
     }
   } else if (useNewSideIdle || useNewSideWalk) {
     const walkFrames = ["f0", "f1", "f2", "f3", "f4", "f5"];
-    const wFrame = useNewSideWalk
-      ? walkFrames[Math.floor(player.runAnimTime * 1.35) % walkFrames.length]
-      : "idle";
+    activeWalkFrame = useNewSideWalk
+      ? Math.floor(player.runAnimTime * 1.35) % walkFrames.length
+      : 2;
+    const wFrame = useNewSideWalk ? walkFrames[activeWalkFrame] : "idle";
     assets.drawSpriteFrame(ctx, sideSheetKey, wFrame, player.footX, player.footY + 3, {
       facing: player.facing,
       scale: isPetra ? 0.48 : 0.47,
@@ -1881,9 +1886,9 @@ function drawPlayer(ctx, assets, player, time) {
     });
   }
 
-  // Tactical Plasma Blaster held by hero (hidden cleanly during melee punch)
-  if (player.punchTimer <= 0) {
-    drawHeroBlaster(ctx, player, time);
+  // Tactical Plasma Blaster physically HELD in the hero's hand (swings with hand during walk; raises cleanly with arm when shooting/aiming!)
+  if (player.punchTimer <= 0 && !player.onLadder) {
+    drawHeroBlaster(ctx, player, time, activeWalkFrame);
   }
 
   // Active Power-Up Auras around Hero!
@@ -1912,26 +1917,277 @@ function drawPlayer(ctx, assets, player, time) {
   }
 }
 
-function drawHeroBlaster(ctx, player, time) {
-  const isPetra = player.characterId === "petra";
-  const isSocrates = player.characterId === "socrates";
+// Per-frame hand anchor coordinates (relative to footX/footY in facing=+1 space)
+// so each hero actually grips their weapon inside their swinging hand while walking!
+const HERO_HAND_ANCHORS = {
+  cockatoo: {
+    shoulder: { x: -6, y: -82 },
+    raisedGrip: { x: 18, y: -60 },
+    gunScale: 0.94,
+    frames: [
+      { x: -16, y: -44, ang: 0.68 },
+      { x: -10, y: -44, ang: 0.56 },
+      { x: -2,  y: -44, ang: 0.46 },
+      { x: -8,  y: -44, ang: 0.54 },
+      { x: 12,  y: -46, ang: 0.30 },
+      { x: 18,  y: -47, ang: 0.22 }
+    ]
+  },
+  petra: {
+    shoulder: { x: -2, y: -80 },
+    raisedGrip: { x: 16, y: -62 },
+    gunScale: 0.74,
+    frames: [
+      { x: 12, y: -48, ang: 0.36 },
+      { x: -2, y: -45, ang: 0.52 },
+      { x: -4, y: -45, ang: 0.54 },
+      { x: -5, y: -45, ang: 0.56 },
+      { x: 12, y: -48, ang: 0.34 },
+      { x: 16, y: -49, ang: 0.28 }
+    ]
+  },
+  socrates: {
+    shoulder: { x: 2, y: -74 },
+    raisedGrip: { x: 20, y: -52 },
+    gunScale: 1.02,
+    frames: [
+      { x: 14, y: -41, ang: 0.34 },
+      { x: 10, y: -42, ang: 0.40 },
+      { x: 12, y: -42, ang: 0.36 },
+      { x: 16, y: -41, ang: 0.30 },
+      { x: 13, y: -42, ang: 0.34 }
+    ]
+  }
+};
+
+function drawHeroGrippingArm(ctx, charId, shX, shY, grX, grY, raiseAmt) {
+  if (raiseAmt < 0.08) return;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, raiseAmt * 1.4);
+  const elbowX = (shX + grX) * 0.48 - 4;
+  const elbowY = Math.max(shY, grY) + 12;
+
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (charId === "petra") {
+    ctx.strokeStyle = "#7a1432";
+    ctx.lineWidth = 10.5;
+    ctx.beginPath();
+    ctx.moveTo(shX, shY);
+    ctx.lineTo(elbowX, elbowY);
+    ctx.lineTo(grX, grY);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#e85c8a";
+    ctx.lineWidth = 7.5;
+    ctx.beginPath();
+    ctx.moveTo(shX, shY);
+    ctx.lineTo(elbowX, elbowY);
+    ctx.lineTo(grX, grY);
+    ctx.stroke();
+
+    ctx.fillStyle = "#b82038";
+    ctx.strokeStyle = "#520d1a";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(shX, shY, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (charId === "socrates") {
+    ctx.strokeStyle = "#1a1712";
+    ctx.lineWidth = 17;
+    ctx.beginPath();
+    ctx.moveTo(shX, shY);
+    ctx.lineTo(elbowX, elbowY);
+    ctx.lineTo(grX, grY);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#73694f";
+    ctx.lineWidth = 12.5;
+    ctx.beginPath();
+    ctx.moveTo(shX, shY);
+    ctx.lineTo(elbowX, elbowY);
+    ctx.lineTo(grX, grY);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#d9ae52";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(elbowX, elbowY - 3);
+    ctx.lineTo(grX, grY - 3);
+    ctx.stroke();
+
+    ctx.fillStyle = "#c99a3e";
+    ctx.strokeStyle = "#1f1a12";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(elbowX, elbowY, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#4d5d32";
+    ctx.beginPath();
+    ctx.arc(shX, shY, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = "#182414";
+    ctx.lineWidth = 17;
+    ctx.beginPath();
+    ctx.moveTo(shX, shY);
+    ctx.lineTo(elbowX, elbowY);
+    ctx.stroke();
+    ctx.strokeStyle = "#e6ece8";
+    ctx.lineWidth = 12.5;
+    ctx.beginPath();
+    ctx.moveTo(shX, shY);
+    ctx.lineTo(elbowX, elbowY);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#1a2b16";
+    ctx.lineWidth = 15.5;
+    ctx.beginPath();
+    ctx.moveTo(elbowX, elbowY);
+    ctx.lineTo(grX, grY);
+    ctx.stroke();
+    ctx.strokeStyle = "#52783e";
+    ctx.lineWidth = 11;
+    ctx.beginPath();
+    ctx.moveTo(elbowX, elbowY);
+    ctx.lineTo(grX, grY);
+    ctx.stroke();
+
+    ctx.fillStyle = "#3f5c2f";
+    ctx.strokeStyle = "#172412";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(shX, shY, 10, 7.5, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawGrippingHandOverlay(ctx, charId, isForegrip = false) {
+  ctx.save();
+  if (charId === "petra") {
+    ctx.fillStyle = "#e85c8a";
+    ctx.strokeStyle = "#6e1836";
+    ctx.lineWidth = 1.6;
+    if (isForegrip) {
+      ctx.beginPath();
+      ctx.roundRect(22, 2, 11, 8, 4);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(-5, -3, 11, 11, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(-2, -7, 8, 4.5, 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (charId === "socrates") {
+    ctx.fillStyle = "#5c646d";
+    ctx.strokeStyle = "#171a1f";
+    ctx.lineWidth = 2;
+    if (isForegrip) {
+      ctx.beginPath();
+      ctx.roundRect(24, 1, 14, 10, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#d9ae52";
+      ctx.fillRect(27, 4, 8, 3);
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(-7, -5, 15, 14, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#9aa3ad";
+      ctx.fillRect(-3, -3, 9, 4);
+      ctx.fillRect(-3, 2, 9, 4);
+      ctx.fillStyle = "#d9ae52";
+      ctx.fillRect(-6, -8, 10, 4);
+      ctx.strokeRect(-6, -8, 10, 4);
+    }
+  } else {
+    ctx.fillStyle = "#4d7339";
+    ctx.strokeStyle = "#182613";
+    ctx.lineWidth = 2;
+    if (isForegrip) {
+      ctx.beginPath();
+      ctx.roundRect(23, 1, 13, 9.5, 4);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(-6, -4, 13.5, 13, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#263d1b";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-1, -1);
+      ctx.lineTo(6, -1);
+      ctx.moveTo(-1, 3);
+      ctx.lineTo(6, 3);
+      ctx.stroke();
+      ctx.fillStyle = "#5d8746";
+      ctx.strokeStyle = "#182613";
+      ctx.beginPath();
+      ctx.roundRect(-4, -8, 9, 5, 2.5);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawHeroBlaster(ctx, player, time, activeWalkFrame = -1) {
+  const charId = player.characterId || "cockatoo";
+  const isPetra = charId === "petra";
+  const isSocrates = charId === "socrates";
+  const cfg = HERO_HAND_ANCHORS[charId] || HERO_HAND_ANCHORS.cockatoo;
   const firing = player.shootTimer > 0;
-  const recoil = player.muzzleFlashTimer > 0 ? (isSocrates ? -12 : -9) : firing ? -3 : 0;
-  const bob = player.onGround && Math.abs(player.vx) > 45
-    ? Math.sin(player.runAnimTime * Math.PI) * 3
-    : Math.sin(time * 4.2) * 1.5;
+  const r = Math.max(0, Math.min(1, player.gunRaise || 0));
+
+  let hand;
+  if (activeWalkFrame >= 0 && cfg.frames[activeWalkFrame]) {
+    hand = cfg.frames[activeWalkFrame];
+  } else if (player.onGround && Math.abs(player.vx) > 45) {
+    const swing = Math.sin(player.runAnimTime * Math.PI);
+    hand = {
+      x: 4 + swing * 12,
+      y: -48 + Math.abs(swing) * 3,
+      ang: 0.36 - swing * 0.14
+    };
+  } else {
+    hand = cfg.frames[2] || cfg.frames[0];
+  }
+
+  const gripX = hand.x + (cfg.raisedGrip.x - hand.x) * r;
+  const gripY = hand.y + (cfg.raisedGrip.y - hand.y) * r;
+  const aimRot = player.visualAimAngle || 0;
+  const gunAngle = hand.ang * (1 - r) + aimRot * r;
+  const recoil = player.muzzleFlashTimer > 0 ? (isSocrates ? -11 : -8) : firing ? -2.5 : 0;
 
   ctx.save();
-  // Positioned clearly out in front of chest & gripping hand, pivoting smoothly when aiming UP!
-  ctx.translate(player.footX + player.facing * 20, player.y + (isPetra ? 56 : isSocrates ? 60 : 52) + bob);
+  ctx.translate(player.footX, player.footY);
   ctx.scale(player.facing, 1);
-  const aimRot = player.visualAimAngle || 0;
-  ctx.rotate(aimRot !== 0 ? aimRot : firing ? 0 : 0.06);
-  ctx.translate(recoil, 0);
 
-  // Subtle upward tactical laser-sight beam when aiming up at flying drones!
-  if (aimRot < -0.18) {
-    const sightGrad = ctx.createLinearGradient(74, -2, 340, -2);
+  const recoilX = Math.cos(gunAngle) * recoil;
+  const recoilY = Math.sin(gunAngle) * recoil;
+  drawHeroGrippingArm(ctx, charId, cfg.shoulder.x, cfg.shoulder.y, gripX + recoilX, gripY + recoilY, r);
+
+  // Weapon space centered directly on PISTOL GRIP (0, 0) = inside the hero's hand!
+  ctx.translate(gripX + recoilX, gripY + recoilY);
+  ctx.rotate(gunAngle);
+  ctx.scale(cfg.gunScale, cfg.gunScale);
+
+  if (aimRot < -0.18 && r > 0.4) {
+    const sightGrad = ctx.createLinearGradient(74, -10, 340, -10);
     sightGrad.addColorStop(
       0,
       isPetra ? "rgba(255, 110, 199, 0.55)" : isSocrates ? "rgba(255, 184, 77, 0.6)" : "rgba(92, 238, 255, 0.55)"
@@ -1941,111 +2197,125 @@ function drawHeroBlaster(ctx, player, time) {
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 6]);
     ctx.beginPath();
-    ctx.moveTo(74, -2);
-    ctx.lineTo(340, -2);
+    ctx.moveTo(74, -10);
+    ctx.lineTo(340, -10);
     ctx.stroke();
     ctx.setLineDash([]);
   }
 
-  // Subtle drop shadow behind gun for crisp readability
-  ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-  ctx.beginPath();
-  ctx.roundRect(-12, -8, 76, 22, 5);
-  ctx.fill();
+  ctx.save();
+  ctx.translate(0, -10);
 
-  // Rear stock & pistol grip
-  ctx.fillStyle = "#1c222b";
+  // Rear stock
+  ctx.fillStyle = isSocrates ? "#3b2c1d" : "#1c222b";
   ctx.strokeStyle = "#0a0d12";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(-14, -5, 22, 14, 3);
+  ctx.roundRect(-16, -4, 21, 13, 3);
   ctx.fill();
   ctx.stroke();
 
-  // Pistol grip & angled tactical energy magazine
+  // Pistol grip (centered right at local origin!)
   ctx.fillStyle = "#2b3340";
   ctx.beginPath();
-  ctx.roundRect(-2, 6, 10, 15, 3);
+  ctx.roundRect(-4, 5, 10, 15, 3);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = isPetra ? "#c92a4b" : "#3a4654";
+  // Angled tactical energy magazine
+  ctx.fillStyle = isPetra ? "#c92a4b" : isSocrates ? "#8c6b2e" : "#3a4654";
   ctx.beginPath();
   ctx.moveTo(20, 7);
-  ctx.lineTo(31, 7);
-  ctx.lineTo(35, 21);
-  ctx.lineTo(23, 21);
+  ctx.lineTo(30, 7);
+  ctx.lineTo(34, 20);
+  ctx.lineTo(23, 20);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // Chunky high-contrast metallic gunmetal & bright silver receiver (or Brass Military Flak Cannon for Socrates!)
-  const bodyGrad = ctx.createLinearGradient(0, -11, 0, 10);
+  // Chunky metallic receiver (Custom themed per hero!)
+  const bodyGrad = ctx.createLinearGradient(0, -10, 0, 9);
   bodyGrad.addColorStop(0, isPetra ? "#ff6b81" : isSocrates ? "#e2b857" : "#cfd8e3");
   bodyGrad.addColorStop(0.45, isPetra ? "#b82038" : isSocrates ? "#6c7344" : "#6b7888");
   bodyGrad.addColorStop(1, isPetra ? "#6e1020" : isSocrates ? "#3a3f24" : "#2f3845");
   ctx.fillStyle = bodyGrad;
   ctx.strokeStyle = "#0d1117";
-  ctx.lineWidth = 2.4;
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.roundRect(4, -11, 44, 19, 5);
+  ctx.roundRect(2, -10, 44, 18, 5);
   ctx.fill();
   ctx.stroke();
 
-  // Extended heavy twin-rail plasma barrel & bold muzzle brake
-  ctx.fillStyle = "#262f3b";
-  ctx.fillRect(46, -8, 22, 12);
-  ctx.strokeRect(46, -8, 22, 12);
-  ctx.fillStyle = "#e2e8f0";
-  ctx.fillRect(48, -6, 18, 3);
-  ctx.fillStyle = "#181d25";
-  ctx.fillRect(65, -10, 8, 16);
-  ctx.strokeRect(65, -10, 8, 16);
+  // Extended barrel & bold muzzle brake
+  ctx.fillStyle = isSocrates ? "#5e533c" : "#262f3b";
+  ctx.fillRect(45, -7, 21, 11);
+  ctx.strokeRect(45, -7, 21, 11);
+  ctx.fillStyle = isSocrates ? "#f0cf7b" : "#e2e8f0";
+  ctx.fillRect(47, -5, 17, 2.8);
+  ctx.fillStyle = isSocrates ? "#a87e2d" : "#181d25";
+  ctx.fillRect(63, -10, isSocrates ? 10 : 8, isSocrates ? 17 : 15);
+  ctx.strokeRect(63, -10, isSocrates ? 10 : 8, isSocrates ? 17 : 15);
 
-  // Glowing plasma core coils along side of rifle (always luminous!)
-  const coilColor = isPetra ? "#ff6ec7" : "#5ceeff";
+  // Glowing plasma core coils along side of rifle
+  const coilColor = isPetra ? "#ff6ec7" : isSocrates ? "#ffb84d" : "#5ceeff";
   ctx.fillStyle = firing ? "#ffffff" : coilColor;
-  ctx.fillRect(12, -5, 9, 6);
-  ctx.fillRect(24, -5, 9, 6);
-  ctx.fillRect(36, -5, 8, 6);
+  ctx.fillRect(10, -4, 9, 5.5);
+  ctx.fillRect(22, -4, 9, 5.5);
+  ctx.fillRect(34, -4, 8, 5.5);
 
-  // Top tactical reflex scope with glowing laser sight dot
+  // Top tactical reflex scope
   ctx.fillStyle = "#1e2530";
-  ctx.fillRect(14, -18, 22, 7);
-  ctx.strokeRect(14, -18, 22, 7);
+  ctx.fillRect(12, -16, 20, 6);
+  ctx.strokeRect(12, -16, 20, 6);
   ctx.fillStyle = "#ff453a";
-  ctx.fillRect(31, -16, 4, 3);
+  ctx.fillRect(28, -14.5, 3.5, 3);
 
-  // Subtle laser sight beam forward
-  ctx.strokeStyle = isPetra ? "rgba(255, 110, 199, 0.24)" : "rgba(92, 238, 255, 0.24)";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(73, -2);
-  ctx.lineTo(135, -2);
-  ctx.stroke();
+  // Subtle laser sight beam forward ONLY when raised to fire/aim
+  if (r > 0.5) {
+    ctx.strokeStyle = isPetra
+      ? "rgba(255, 110, 199, 0.28)"
+      : isSocrates
+        ? "rgba(255, 184, 77, 0.28)"
+        : "rgba(92, 238, 255, 0.28)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(72, -1.5);
+    ctx.lineTo(132, -1.5);
+    ctx.stroke();
+  }
 
   // Huge bright starburst muzzle flash when firing!
   if (player.muzzleFlashTimer > 0) {
     const f = player.muzzleFlashTimer / 0.075;
-    const glow = ctx.createRadialGradient(78, -2, 3, 78, -2, 38 * f);
+    const glow = ctx.createRadialGradient(77, -1.5, 3, 77, -1.5, 38 * f);
     glow.addColorStop(0, "rgba(255, 255, 235, 0.98)");
-    glow.addColorStop(0.45, isPetra ? "rgba(255, 110, 199, 0.85)" : "rgba(92, 238, 255, 0.85)");
+    glow.addColorStop(
+      0.45,
+      isPetra ? "rgba(255, 110, 199, 0.85)" : isSocrates ? "rgba(255, 184, 77, 0.9)" : "rgba(92, 238, 255, 0.85)"
+    );
     glow.addColorStop(1, "rgba(255, 255, 255, 0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(78, -2, 38 * f, 0, Math.PI * 2);
+    ctx.arc(77, -1.5, 38 * f, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.moveTo(71, -2);
-    ctx.lineTo(96, -15 * f);
-    ctx.lineTo(86, -2);
-    ctx.lineTo(104, -2);
-    ctx.lineTo(86, 2);
-    ctx.lineTo(96, 14 * f);
+    ctx.moveTo(72, -1.5);
+    ctx.lineTo(95, -14 * f);
+    ctx.lineTo(85, -1.5);
+    ctx.lineTo(103, -1.5);
+    ctx.lineTo(85, 2);
+    ctx.lineTo(95, 13 * f);
     ctx.closePath();
     ctx.fill();
+  }
+  ctx.restore();
+
+  // Gripping hand & thumb wrapped RIGHT OVER the pistol grip (plus foregrip support hand when raised!)
+  drawGrippingHandOverlay(ctx, charId, false);
+  if (r > 0.35) {
+    drawGrippingHandOverlay(ctx, charId, true);
   }
 
   ctx.restore();
