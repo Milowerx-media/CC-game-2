@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js?v=25";
-import { sound } from "./audio.js?v=25";
+import { AssetStore } from "./sprites.js?v=26";
+import { sound } from "./audio.js?v=26";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,10 +7,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=25";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=25";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=25";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=25";
+} from "./level.js?v=26";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=26";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=26";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=26";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -98,7 +98,7 @@ function syncControlsStrip() {
   if (!ui.controlsStrip) return;
   if (gamepadState.connected) {
     ui.controlsStrip.innerHTML =
-      "<span><b>L-STICK</b> Move</span><span><b>A</b> Jump ×2</span><span><b>RT / RB</b> Shoot</span><span><b>X</b> Punch</span><span><b>B / LB</b> Dash</span><span><b>MENU</b> Pause</span>";
+      "<span><b>L-STICK</b> Move</span><span><b>A</b> Jump ×2 / Enter Door</span><span><b>RT / RB</b> Shoot</span><span><b>X</b> Punch</span><span><b>B / LB</b> Dash</span><span><b>MENU</b> Pause</span>";
   } else {
     ui.controlsStrip.innerHTML =
       "<span><b>L-CLICK / A</b> Move Left</span><span><b>R-CLICK / D</b> Move Right</span><span><b>MID CLICK / W</b> Jump ×2</span><span><b>SPACE</b> Shoot Gun</span><span><b>J</b> Punch</span><span><b>SHIFT / WHEEL ↓</b> Dash</span>";
@@ -230,7 +230,9 @@ function pollGamepad() {
   } else if (state.mode === "playing") {
     if (curStart && !gamepadState.prevStart) {
       setMode("paused");
-    } else if (btn(12) && state.nearDoor) {
+    } else if (curA && !gamepadState.prevA && state.nearDoor) {
+      sound.unlock();
+      rumbleGamepad(0.12, 0.18, 55);
       enterBuilding(state.nearDoor);
     } else {
       if (curA && !gamepadState.prevA) {
@@ -303,6 +305,7 @@ function buildFreshRun(fromCheckpoint = false) {
   state.shockwaves = [];
   state.arenaLocked = false;
   sound.setBossMode(false);
+  sound.setInteriorMode(false);
 
   if (fromCheckpoint) {
     // Mark earlier checkpoints activated & skip already-passed enemies
@@ -349,7 +352,7 @@ function selectHero(heroId) {
   state.player.setCharacter(heroId);
   syncHeroIdentity();
   sound.unlock();
-  sound.playPickup(false);
+  sound.playUiSelect();
 }
 
 function drawHeroThumbnails() {
@@ -484,7 +487,8 @@ function enterBuilding(door) {
   input.shoot = false;
   input.mouseLeft = false;
   input.mouseRight = false;
-  sound.playCheckpoint();
+  sound.setInteriorMode(true);
+  sound.playDoorEnter();
   setMode("interior");
   showBanner("ENTERING BUILDING", door.name, 1.8);
 }
@@ -502,7 +506,8 @@ function exitBuilding() {
   input.right = false;
   input.up = false;
   input.down = false;
-  sound.playPickup(false);
+  sound.setInteriorMode(false);
+  sound.playDoorExit();
   setMode("playing");
 }
 
@@ -513,7 +518,8 @@ function openDialogue(npc) {
   state.interior.dialogueData = data;
   state.interior.dialogueIndex = 0;
   npc.talked = true;
-  sound.playPickup(false);
+  const pitch = npc.id === "bartender" ? 0.78 : npc.id === "roxie" || npc.id === "echo" ? 1.24 : 1.0;
+  sound.playTalkBlip(pitch);
   renderDialogueUI();
 }
 
@@ -547,7 +553,7 @@ function renderDialogueUI() {
     ui.dlgNextBtn.textContent = "CLOSE";
   } else {
     ui.dlgRewardBtn.classList.add("hidden");
-    ui.dlgNextBtn.textContent = isLast ? "DONE (SPACE / E)" : "NEXT (SPACE / E)";
+    ui.dlgNextBtn.textContent = isLast ? "DONE (A / SPACE / E)" : "NEXT (A / SPACE / E)";
   }
   ui.dialogueBox.classList.remove("hidden");
 }
@@ -587,7 +593,9 @@ function advanceDialogue() {
   const isLast = ses.dialogueIndex >= ses.dialogueData.lines.length - 1;
   if (!isLast) {
     ses.dialogueIndex++;
-    sound.playPickup(false);
+    const npc = ses.activeNpc;
+    const pitch = npc.id === "bartender" ? 0.78 : npc.id === "roxie" || npc.id === "echo" ? 1.24 : 1.0;
+    sound.playTalkBlip(pitch);
     renderDialogueUI();
   } else if (ses.dialogueData.reward && !ses.activeNpc.giftGiven) {
     claimNpcReward();
@@ -1002,6 +1010,7 @@ function updatePlaying(dt) {
     state.arenaLocked = true;
     state.boss.active = true;
     sound.setBossMode(true);
+    sound.playBossRoar();
     ui.bossHud.classList.remove("hidden");
     showBanner("WARNING // SYNDICATE WARLORD", "CALIBAN", 2.6);
     fx.shake(12, 0.45);
@@ -1015,7 +1024,7 @@ function updatePlaying(dt) {
       if (c.broken) continue;
       if (aabbOverlap(punchBox, c)) {
         c.broken = true;
-        sound.playHit(false);
+        sound.playCrateBreak();
         fx.burstDebris(c.x + c.w * 0.5, c.y + c.h * 0.5, 14, ["#9c6b3b", "#66401e", "#ffd166"]);
         state.level.pickups.push({
           x: c.x + c.w * 0.5,
@@ -1037,7 +1046,7 @@ function updatePlaying(dt) {
         pr.vy = -40;
         pr.color = "#7ee068";
         pr.life = 1.6;
-        sound.playHit(false);
+        sound.playDeflect();
         fx.burstSparks(pr.x, pr.y, 10, "#a8ff78");
         addScore(75, pr.x, pr.y - 14, "DEFLECT!");
         state.hitstop = 0.035;
@@ -1231,7 +1240,7 @@ function updatePlaying(dt) {
         if (c.broken) continue;
         if (aabbOverlap(c, prBox)) {
           c.broken = true;
-          sound.playHit(false);
+          sound.playCrateBreak();
           fx.burstDebris(c.x + c.w * 0.5, c.y + c.h * 0.5, 12, ["#9c6b3b", "#66401e", "#ffd166"]);
           state.level.pickups.push({
             x: c.x + c.w * 0.5,

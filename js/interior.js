@@ -1,5 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
+import { sound } from "./audio.js?v=26";
 
 export const INTERIORS = {
   tavern: {
@@ -425,6 +426,7 @@ export function createInteriorSession(interiorId) {
     dirMode: tpl.id !== "bunker" ? "back" : "side",
     moving: false,
     runAnimTime: 0,
+    stepSoundFlag: 0,
     targetX: null,
     targetY: null,
     nearNpc: null,
@@ -484,6 +486,11 @@ export function updateInterior(dt, session, moveVec, player) {
       session.dirMode = "side";
     }
     session.runAnimTime += dt * 10.5;
+    const stepIdx = Math.floor(session.runAnimTime / 3) % 2;
+    if (stepIdx !== session.stepSoundFlag) {
+      session.stepSoundFlag = stepIdx;
+      sound.playStep(true);
+    }
 
     // Perspective vertical travel feels slightly slower deeper into the room
     const depth = getPerspectiveLimits(wb, session.py);
@@ -636,7 +643,7 @@ export function renderInterior(ctx, session, assets, player, time) {
   ctx.fillStyle = "#d8e1ed";
   ctx.font = "700 11.5px Inter, system-ui, sans-serif";
   ctx.fillText(
-    "EXPLORE INSIDE: WASD / Arrows / Click Floor to Walk  •  E / Space / Click Character to Talk  •  Click EXIT to return to street",
+    "EXPLORE INSIDE: L-Stick / WASD / Click Floor to Walk  •  Xbox A / E / Space to Talk  •  Exit Mat or B to leave",
     W * 0.5,
     H - 18
   );
@@ -697,7 +704,7 @@ function drawNPC(ctx, assets, npc, isNear, time) {
   const tagY = npc.y - topOffset;
   ctx.font = "900 11px monospace";
   ctx.textAlign = "center";
-  const label = isNear ? `[E / SPACE / CLICK] TALK TO ${npc.name}` : npc.name;
+  const label = isNear ? `[A / E / CLICK] TALK TO ${npc.name}` : npc.name;
   const tw = ctx.measureText(label).width + 18;
 
   ctx.fillStyle = isNear ? "rgba(10, 15, 22, 0.95)" : "rgba(10, 14, 20, 0.78)";

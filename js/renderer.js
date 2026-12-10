@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=25";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=26";
 
 export class FXManager {
   constructor() {
@@ -1356,7 +1356,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
   if (isNear) {
     const bob = Math.sin(time * 7) * 4;
     const py = dy - 26 + bob;
-    const prompt = `[E / CLICK DOOR] ENTER ${d.name}`;
+    const prompt = `[A (XBOX) / E / CLICK] ENTER ${d.name}`;
     ctx.font = "900 12px monospace";
     const pw = ctx.measureText(prompt).width + 24;
     ctx.fillStyle = "rgba(10, 14, 20, 0.96)";

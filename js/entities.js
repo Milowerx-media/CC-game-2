@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=25";
-import { sound } from "./audio.js?v=25";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=25";
+import { RUN_CYCLE } from "./sprites.js?v=26";
+import { sound } from "./audio.js?v=26";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=26";
 
 const GRAVITY = 2150;
 
@@ -179,7 +179,7 @@ export class Player {
     // Subtle recoil squash & sparks
     this.scaleX = 0.92;
     this.scaleY = 1.05;
-    sound.playBlaster();
+    sound.playBlaster(isRapid);
     fx.burstSparks(barrelX, barrelY, isRapid ? 9 : 6, color);
     return true;
   }
@@ -225,7 +225,7 @@ export class Player {
       this.shieldCharges--;
       this.invulnTimer = 0.85;
       this.vx = knockDir * 220;
-      sound.playHit(false);
+      sound.playShieldBlock();
       fx.addShockwave(this.footX, this.y + 48, 72, "#5ce06b");
       fx.burstSparks(this.footX, this.y + 48, 16, "#8bf299");
       fx.addPopup(this.footX, this.y - 12, this.shieldCharges > 0 ? "SHIELD BLOCK!" : "SHIELD BROKEN!", "#8bf299", 17);
@@ -322,7 +322,7 @@ export class Player {
         const stepIdx = Math.floor(this.climbAnimTime) % 2;
         if (stepIdx !== this.stepSoundFlag) {
           this.stepSoundFlag = stepIdx;
-          sound.playStep();
+          sound.playLadderStep();
         }
       }
 
