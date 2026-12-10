@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=42";
+} from "./level.js?v=43";
 
 export class FXManager {
   constructor() {
@@ -187,6 +187,26 @@ export class FXManager {
   }
 }
 
+// Continuous 1.0x Street-Level Post-Nuclear Landmark Boulevard (all 12 real uploaded exterior buildings!)
+// Enterable doors for Supply & Trade (x=2642), County Hospital/Clinic (x=4327), and Scrap & Repair (x=9645)
+// align dead-center on their real building entrances!
+const CITY_STREET_LANDMARKS = [
+  { x: -120,  w: 1220, key: "burgers" },
+  { x: 1100,  w: 980,  key: "cinema" },
+  { x: 2080,  w: 1125, key: "supply" },
+  { x: 3205,  w: 555,  key: "tech" },
+  { x: 3760,  w: 1135, key: "hospital" },
+  { x: 4895,  w: 1285, key: "supermarket" },
+  { x: 6180,  w: 1300, key: "school" },
+  { x: 7480,  w: 1550, key: "stadium" },
+  { x: 9030,  w: 1230, key: "repair" },
+  { x: 10260, w: 1250, key: "cemetery" },
+  { x: 11510, w: 1270, key: "radio" },
+  { x: 12780, w: 1320, key: "factory" },
+  { x: 14100, w: 1180, key: "tech" },
+  { x: 15280, w: 1620, key: "stadium" }
+];
+
 // Close-up blast-sheared ruined skyscrapers looming right behind the street!
 const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
   id: i,
@@ -250,8 +270,37 @@ export function renderGame(ctx, state) {
   ctx.save();
   ctx.translate(-cameraX, 0);
 
-  // 2. CLOSE-UP 1.0x Street-Level Ruined City Buildings (for Chapter 1 City) OR Chapter Midground Structures!
-  if (theme === "city" && assets.cinematicFields && assets.cinematicFields.length > 0) {
+  // 2. CLOSE-UP 1.0x Street-Level Real Ruined Landmarks (Level 1 City) OR Chapter Midground Structures!
+  if (theme === "city" && assets.exteriors && assets.exteriors.burgers) {
+    const drawY = -10;
+    const drawH = 710; // Aligns real photo sidewalk curb (~83% height) flush right onto GROUND_Y = 590!
+
+    for (let i = 0; i < CITY_STREET_LANDMARKS.length; i++) {
+      const lm = CITY_STREET_LANDMARKS[i];
+      if (lm.x + lm.w < cameraX - 120 || lm.x > cameraX + W + 120) continue;
+      const img = assets.exteriors[lm.key];
+      if (!img) continue;
+      ctx.drawImage(img, lm.x, drawY, lm.w + 2, drawH);
+
+      // Soft dark urban shadow pillar seam blending neighboring real city blocks naturally
+      if (i > 0) {
+        const seamGrad = ctx.createLinearGradient(lm.x - 48, 0, lm.x + 48, 0);
+        seamGrad.addColorStop(0, "rgba(14, 15, 18, 0)");
+        seamGrad.addColorStop(0.5, "rgba(14, 15, 18, 0.78)");
+        seamGrad.addColorStop(1, "rgba(14, 15, 18, 0)");
+        ctx.fillStyle = seamGrad;
+        ctx.fillRect(lm.x - 48, drawY, 96, drawH);
+      }
+    }
+
+    // Gentle atmospheric contrast wash so playable heroes, enemies & bullets pop crisply over the detailed buildings!
+    const contrastWash = ctx.createLinearGradient(0, 120, 0, GROUND_Y);
+    contrastWash.addColorStop(0, "rgba(12, 16, 24, 0.14)");
+    contrastWash.addColorStop(0.65, "rgba(16, 18, 22, 0.24)");
+    contrastWash.addColorStop(1, "rgba(12, 14, 18, 0.38)");
+    ctx.fillStyle = contrastWash;
+    ctx.fillRect(cameraX, 0, W, GROUND_Y + 10);
+  } else if (theme === "city" && assets.cinematicFields && assets.cinematicFields.length > 0) {
     const fields = assets.cinematicFields;
     const fieldW = 1440;
     const fieldH = 685;
@@ -283,7 +332,7 @@ export function renderGame(ctx, state) {
     ctx.fillStyle = warmWash;
     ctx.fillRect(cameraX, 260, W, GROUND_Y - 260);
   } else if (theme !== "city") {
-    drawThemedWorldMidground(ctx, theme, cameraX, time, W);
+    drawThemedWorldMidground(ctx, theme, cameraX, time, W, assets);
   }
 
   // 3. Enterable Full-Height Street-Front Buildings (physically part of the 1.0x city row!)
@@ -1275,6 +1324,54 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
   };
   const previewImg = previewMap[d.id] || assets.interiorHideout;
 
+  // Integrated real-building doorway (Supply & Trade, County Hospital, Scrap & Repair):
+  // Let the actual photo-realistic exterior building shine through, with an inviting warm doorway glow & entry marker!
+  if (d.integratedBackdrop && assets.exteriors && assets.exteriors.supply) {
+    const cx = bx + d.w * 0.5;
+    const doorW = 114;
+    const doorH = 148;
+    const dx = cx - doorW * 0.5;
+    const dy = d.y - doorH;
+    const pulse = 0.72 + Math.sin(time * 5.2 + cx) * 0.24;
+
+    // Warm inviting interior light radiating from the building's actual open doorway
+    const glow = ctx.createRadialGradient(cx, dy + doorH * 0.65, 10, cx, d.y, isNear ? 175 : 130);
+    glow.addColorStop(0, isNear ? "rgba(255, 226, 140, 0.58)" : "rgba(255, 198, 96, 0.36)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, dy + doorH * 0.65, isNear ? 175 : 130, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp glowing ground threshold marker + floating OPEN badge so players immediately spot enterable landmarks!
+    ctx.strokeStyle = d.accent;
+    ctx.lineWidth = isNear ? 3.5 : 2.2;
+    ctx.globalAlpha = isNear ? 0.96 : pulse * 0.8;
+    ctx.beginPath();
+    ctx.ellipse(cx, d.y - 2, isNear ? 62 : 48, 9, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    const bob = Math.sin(time * 6.5) * 4;
+    const badgeY = dy - 18 + bob;
+    const badgeText = isNear ? `[Y / E / CLICK] ENTER ${d.name}` : `▼ OPEN: ${d.sign}`;
+    ctx.font = "900 12px monospace";
+    ctx.textAlign = "center";
+    const pw = ctx.measureText(badgeText).width + 24;
+    ctx.fillStyle = isNear ? "rgba(10, 14, 20, 0.96)" : "rgba(10, 14, 20, 0.84)";
+    ctx.strokeStyle = d.accent;
+    ctx.lineWidth = isNear ? 2.5 : 1.8;
+    ctx.beginPath();
+    ctx.roundRect(cx - pw * 0.5, badgeY - 14, pw, 26, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isNear ? "#ffffff" : d.accent;
+    ctx.fillText(badgeText, cx, badgeY + 3);
+
+    ctx.restore();
+    return;
+  }
+
   // Full-height corrugated steel & weathered brick building flush with the 1.0x city block!
   const wallGrad = ctx.createLinearGradient(bx, by, bx + d.w, d.y);
   wallGrad.addColorStop(0, isSupply ? "#2b3842" : isTrader ? "#3d2d26" : "#3a2420");
@@ -1874,7 +1971,19 @@ function drawThemedChapterBackdrop(ctx, theme, cameraX, time, W, H) {
   ctx.restore();
 }
 
-function drawThemedWorldMidground(ctx, theme, cameraX, time, W) {
+function drawThemedWorldMidground(ctx, theme, cameraX, time, W, assets = null) {
+  // For Level 4 (Clockwork Factory), blend the real industrial Factory facade subtly along the foundry street!
+  if (theme === "factory" && assets && assets.exteriors && assets.exteriors.factory) {
+    const fw = 1280;
+    const startIdx = Math.max(0, Math.floor((cameraX - 100) / fw));
+    const endIdx = Math.ceil((cameraX + W + 100) / fw);
+    ctx.save();
+    ctx.globalAlpha = 0.42;
+    for (let idx = startIdx; idx <= endIdx; idx++) {
+      ctx.drawImage(assets.exteriors.factory, idx * fw, -10, fw + 2, 710);
+    }
+    ctx.restore();
+  }
   // Architectural support pillars & industrial girders matching each non-city chapter
   const step = 420;
   const start = Math.floor((cameraX - step) / step) * step;

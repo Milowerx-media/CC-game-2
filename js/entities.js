@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=42";
-import { sound } from "./audio.js?v=42";
+import { RUN_CYCLE } from "./sprites.js?v=43";
+import { sound } from "./audio.js?v=43";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=42";
+} from "./level.js?v=43";
 
 const GRAVITY = 2150;
 

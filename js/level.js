@@ -519,9 +519,9 @@ function buildLevel1Data() {
 
   const doors = [
     { id: "tavern", x: 1080, y: GROUND_Y, w: 245, h: 350, name: "THE RUSTY TAP BAR", sign: "THE RUSTY TAP", accent: "#ff9f2e" },
-    { id: "supply", x: 2520, y: GROUND_Y, w: 245, h: 350, name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff" },
-    { id: "clinic", x: 4200, y: GROUND_Y, w: 255, h: 355, name: "SECTOR 07 CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" },
-    { id: "repair", x: 9520, y: GROUND_Y, w: 250, h: 352, name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36" }
+    { id: "supply", x: 2520, y: GROUND_Y, w: 245, h: 350, name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff", integratedBackdrop: true },
+    { id: "clinic", x: 4200, y: GROUND_Y, w: 255, h: 355, name: "COUNTY HOSPITAL // CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878", integratedBackdrop: true },
+    { id: "repair", x: 9520, y: GROUND_Y, w: 250, h: 352, name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36", integratedBackdrop: true }
   ];
 
   const ladders = [

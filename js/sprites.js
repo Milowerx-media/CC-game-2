@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=42";
+import { createCinematicFields } from "./backgrounds.js?v=43";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -207,6 +207,7 @@ export class AssetStore {
     this.interiorRepair = null;
     this.interiorArmory = null;
     this.interiorBazaar = null;
+    this.exteriors = {};
     this.npcs = {};
     this.npcActing = {};
     this.ready = false;
@@ -244,7 +245,9 @@ export class AssetStore {
       s1, s2, s3, s4, hideout, trader, supply, bar, clinic, repair, armory, bazaar,
       npcDog, npcTurtle, npcFox, npcCrow, npcRaccoon, npcSheep, npcRobot,
       npcHawk, npcCow, npcBadger, npcTiger, npcMouse, npcLion, npcBull, npcBluebird,
-      bbGrumpy, bbTalk, bbSmug
+      bbGrumpy, bbTalk, bbSmug,
+      extRadio, extRepair, extSupply, extSupermarket, extBurgers, extHospital,
+      extStadium, extSchool, extCemetery, extTech, extCinema, extFactory
     ] = await Promise.all([
       loadImg("assets/hero_sheet.png"),
       loadImg("assets/hero_back_sheet.png?v=25"),
@@ -303,7 +306,19 @@ export class AssetStore {
       loadImg("assets/npc_bluebird.png?v=41"),
       loadImg("assets/npc_bluebird_grumpy.png?v=41"),
       loadImg("assets/npc_bluebird_talk.png?v=41"),
-      loadImg("assets/npc_bluebird_smug.png?v=41")
+      loadImg("assets/npc_bluebird_smug.png?v=41"),
+      loadImg("assets/ext_radio.png?v=43"),
+      loadImg("assets/ext_repair.png?v=43"),
+      loadImg("assets/ext_supply.png?v=43"),
+      loadImg("assets/ext_supermarket.png?v=43"),
+      loadImg("assets/ext_burgers.png?v=43"),
+      loadImg("assets/ext_hospital.png?v=43"),
+      loadImg("assets/ext_stadium.png?v=43"),
+      loadImg("assets/ext_school.png?v=43"),
+      loadImg("assets/ext_cemetery.png?v=43"),
+      loadImg("assets/ext_tech.png?v=43"),
+      loadImg("assets/ext_cinema.png?v=43"),
+      loadImg("assets/ext_factory.png?v=43")
     ]);
 
     this.sheets.hero = hero;
@@ -344,6 +359,20 @@ export class AssetStore {
     this.interiorRepair = repair;
     this.interiorArmory = armory;
     this.interiorBazaar = bazaar;
+    this.exteriors = {
+      radio: extRadio,
+      repair: extRepair,
+      supply: extSupply,
+      supermarket: extSupermarket,
+      burgers: extBurgers,
+      hospital: extHospital,
+      stadium: extStadium,
+      school: extSchool,
+      cemetery: extCemetery,
+      tech: extTech,
+      cinema: extCinema,
+      factory: extFactory
+    };
     this.npcs = {
       dog: npcDog,
       turtle: npcTurtle,
