@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=53";
+} from "./level.js?v=54";
 
 export class FXManager {
   constructor() {
@@ -3594,7 +3594,40 @@ function drawPlayer(ctx, assets, player, time) {
     assets.sheets[sideSheetKey];
 
   let activeWalkFrame = -1;
-  if (isSocrates) {
+  let usingCustomCrouchArt = false;
+  if (player.crouching && player.characterId === "cockatoo" && assets.heroCrouch && assets.heroCrouch.complete && assets.heroCrouch.naturalWidth > 0) {
+    // Dedicated Captain Cockatoo low combat crouch-and-aim sprite!
+    usingCustomCrouchArt = true;
+    const img = assets.heroCrouch;
+    const drawH = 108;
+    const drawW = (img.naturalWidth / img.naturalHeight) * drawH;
+    const recoilX = player.muzzleFlashTimer > 0 ? -5 : (player.shootTimer > 0.42 ? -3 : 0);
+    ctx.save();
+    ctx.translate(player.footX, player.footY + 5);
+    ctx.scale(player.facing * player.scaleX, player.scaleY * breathY);
+    ctx.drawImage(img, -drawW * 0.44 + recoilX, -drawH, drawW, drawH);
+    if (player.hurtTimer > 0.12 && assets.flashSheets && assets.flashSheets.heroCrouch) {
+      ctx.globalAlpha = 0.65;
+      ctx.drawImage(assets.flashSheets.heroCrouch, -drawW * 0.44 + recoilX, -drawH, drawW, drawH);
+    }
+    // Crisp low muzzle flash right at the crouched blaster rifle barrel tip!
+    if (player.muzzleFlashTimer > 0) {
+      const mX = drawW * 0.56 + recoilX + 2;
+      const mY = -47;
+      const isRapid = player.rapidTimer > 0;
+      const isMega = player.megaTimer > 0;
+      const col = isMega ? "#ffd166" : isRapid ? "#5ceeff" : "#7eefff";
+      const fg = ctx.createRadialGradient(mX, mY, 2, mX, mY, 24);
+      fg.addColorStop(0, "#ffffff");
+      fg.addColorStop(0.45, col);
+      fg.addColorStop(1, "rgba(92, 238, 255, 0)");
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(mX, mY, 24, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  } else if (isSocrates) {
     // Full multi-sheet animation suite for Socrates: Side Walk, Skid-Stop, Wide Low Battle Stance, Wind-Up Thrust & Detach Rocket Punch!
     const walk5 = ["f0", "f1", "f2", "f3", "f4"];
     const hasSide = assets.sheets && assets.sheets.socratesSide;
@@ -3730,11 +3763,13 @@ function drawPlayer(ctx, assets, player, time) {
       ctx.restore();
     }
 
+    const crouchScaleY = player.crouching ? 0.76 : 1;
+    const crouchScaleX = player.crouching ? 1.12 : 1;
     assets.drawSpriteFrame(ctx, sheetKey, sFrame, player.footX, player.footY + 4, {
       facing: player.facing,
       scale: drawScale,
-      scaleX: player.scaleX * extraScaleX,
-      scaleY: player.scaleY * breathY,
+      scaleX: player.scaleX * extraScaleX * crouchScaleX,
+      scaleY: player.scaleY * breathY * crouchScaleY,
       rotation: socRot,
       tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
     });
@@ -3760,27 +3795,31 @@ function drawPlayer(ctx, assets, player, time) {
       ? Math.floor(player.runAnimTime * 1.35) % walkFrames.length
       : 2;
     const wFrame = useNewSideWalk ? walkFrames[activeWalkFrame] : "idle";
+    const crouchScaleY = player.crouching ? 0.74 : 1;
+    const crouchScaleX = player.crouching ? 1.12 : 1;
     assets.drawSpriteFrame(ctx, sideSheetKey, wFrame, player.footX, player.footY + 3, {
       facing: player.facing,
       scale: isPetra ? 0.48 : 0.47,
-      scaleX: player.scaleX,
-      scaleY: player.scaleY * breathY,
+      scaleX: player.scaleX * crouchScaleX,
+      scaleY: player.scaleY * breathY * crouchScaleY,
       rotation: rot,
       tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
     });
   } else {
+    const crouchScaleY = player.crouching ? 0.74 : 1;
+    const crouchScaleX = player.crouching ? 1.12 : 1;
     assets.drawSpriteFrame(ctx, prof.sheet, frame, player.footX, player.footY + 3, {
       facing: player.facing,
       scale: prof.spriteScale,
-      scaleX: player.scaleX,
-      scaleY: player.scaleY * breathY,
+      scaleX: player.scaleX * crouchScaleX,
+      scaleY: player.scaleY * breathY * crouchScaleY,
       rotation: rot,
       tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
     });
   }
 
-  // Tactical Plasma Blaster physically HELD in the hero's hand (swings with hand during walk; raises cleanly with arm when shooting/aiming!)
-  if (player.punchTimer <= 0 && !player.onLadder) {
+  // Tactical Plasma Blaster physically HELD in the hero's hand (skip duplicate gun when CC's dedicated crouch-aim sprite is active!)
+  if (!usingCustomCrouchArt && player.punchTimer <= 0 && !player.onLadder) {
     drawHeroBlaster(ctx, player, time, activeWalkFrame);
   }
 
@@ -4071,10 +4110,11 @@ function drawHeroBlaster(ctx, player, time, activeWalkFrame = -1) {
     hand = cfg.frames[2] || cfg.frames[0];
   }
 
+  const crouchDrop = player.crouching ? 22 : 0;
   const gripX = hand.x + (cfg.raisedGrip.x - hand.x) * r;
-  const gripY = hand.y + (cfg.raisedGrip.y - hand.y) * r;
-  const aimRot = player.visualAimAngle || 0;
-  const gunAngle = hand.ang * (1 - r) + aimRot * r;
+  const gripY = hand.y + (cfg.raisedGrip.y - hand.y) * r + crouchDrop;
+  const aimRot = player.crouching ? 0 : (player.visualAimAngle || 0);
+  const gunAngle = player.crouching ? 0 : (hand.ang * (1 - r) + aimRot * r);
   const recoil = player.muzzleFlashTimer > 0 ? (isSocrates ? -11 : -8) : firing ? -2.5 : 0;
 
   ctx.save();
@@ -4083,7 +4123,7 @@ function drawHeroBlaster(ctx, player, time, activeWalkFrame = -1) {
 
   const recoilX = Math.cos(gunAngle) * recoil;
   const recoilY = Math.sin(gunAngle) * recoil;
-  drawHeroGrippingArm(ctx, charId, cfg.shoulder.x, cfg.shoulder.y, gripX + recoilX, gripY + recoilY, r);
+  drawHeroGrippingArm(ctx, charId, cfg.shoulder.x, cfg.shoulder.y + crouchDrop, gripX + recoilX, gripY + recoilY, player.crouching ? 1 : r);
 
   // Weapon space centered directly on PISTOL GRIP (0, 0) = inside the hero's hand!
   ctx.translate(gripX + recoilX, gripY + recoilY);

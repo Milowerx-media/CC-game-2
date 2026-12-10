@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=53";
+import { createCinematicFields } from "./backgrounds.js?v=54";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -196,6 +196,7 @@ export class AssetStore {
       rat: null, cat: null, panther: null, spider: null
     };
     this.heroSheet = null;
+    this.heroCrouch = null;
     this.bgCity = null;
     this.bgStrips = [];
     this.cinematicFields = [];
@@ -452,6 +453,8 @@ export class AssetStore {
     this.flashSheets.panther = this._makeFlashCanvas(panther);
     this.flashSheets.spider = this._makeFlashCanvas(spider);
 
+    this.heroCrouch = await loadImg("assets/hero_crouch.png?v=54");
+    this.flashSheets.heroCrouch = this._makeFlashCanvas(this.heroCrouch);
     this.ready = true;
   }
 

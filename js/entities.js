@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=53";
-import { sound } from "./audio.js?v=53";
+import { RUN_CYCLE } from "./sprites.js?v=54";
+import { sound } from "./audio.js?v=54";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=53";
+} from "./level.js?v=54";
 
 const GRAVITY = 2150;
 
@@ -112,6 +112,7 @@ export class Player {
     this.facing = 1;
     this.onGround = false;
     this.wasOnGround = false;
+    this.crouching = false;
 
     const prof = this.profile;
     this.maxHp = (prof.maxHp || 8) + (this.bonusMaxHp || 0);
@@ -183,6 +184,10 @@ export class Player {
   }
 
   get hitbox() {
+    if (this.crouching) {
+      // Tactical low crouch hurtbox — duck cleanly right under high enemy shots!
+      return { x: this.x, y: this.y + 38, w: this.w, h: this.h - 38 };
+    }
     return { x: this.x, y: this.y, w: this.w, h: this.h };
   }
 
@@ -222,10 +227,13 @@ export class Player {
 
     const isPetra = this.characterId === "petra";
     const isSocrates = this.characterId === "socrates";
-    const worldAngle = this.facing === 1 ? this.aimAngle : Math.PI - this.aimAngle;
-    const pivotX = this.footX + this.facing * (isPetra ? 18 : isSocrates ? 18 : 20);
-    const pivotY = this.footY - (isPetra ? 64 : isSocrates ? 48 : 62);
-    const barrelLen = isPetra ? 58 : isSocrates ? 68 : 74;
+    const effAim = this.crouching ? 0 : this.aimAngle;
+    const worldAngle = this.facing === 1 ? effAim : Math.PI - effAim;
+    const pivotX = this.footX + this.facing * (this.crouching ? 24 : (isPetra ? 18 : isSocrates ? 18 : 20));
+    const pivotY = this.crouching
+      ? this.footY - 38
+      : this.footY - (isPetra ? 64 : isSocrates ? 48 : 62);
+    const barrelLen = this.crouching ? 36 : (isPetra ? 58 : isSocrates ? 68 : 74);
     const barrelX = pivotX + Math.cos(worldAngle) * barrelLen;
     const barrelY = pivotY + Math.sin(worldAngle) * barrelLen;
     const baseDmg = (prof.bulletDamage || 1) + (this.bonusDamage || 0);
@@ -462,8 +470,18 @@ export class Player {
 
     const prof = this.profile;
     const rawMoveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    // Stand-and-Aim Lock (Xbox LT or Keyboard Alt): face & aim cleanly in any direction WITHOUT moving feet!
-    const lockFeet = Boolean(input.lockAim && this.onGround && !this.onLadder);
+    // Low Combat Crouch (Left Joystick Down or Keyboard S / Down Arrow while grounded!)
+    const wantCrouch = Boolean(
+      input.down &&
+      this.onGround &&
+      !this.onLadder &&
+      this.dashTimer <= 0 &&
+      this.superBlitzTimer <= 0 &&
+      this.hurtTimer <= 0
+    );
+    this.crouching = wantCrouch;
+    // Stand-and-Aim Lock OR Crouch: face & aim cleanly left/right WITHOUT running away!
+    const lockFeet = Boolean((input.lockAim || wantCrouch) && this.onGround && !this.onLadder);
     if (lockFeet && rawMoveDir !== 0) {
       this.facing = rawMoveDir;
     }

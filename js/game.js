@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=53";
-import { sound } from "./audio.js?v=53";
-import { voices } from "./voices.js?v=53";
+import { AssetStore } from "./sprites.js?v=54";
+import { sound } from "./audio.js?v=54";
+import { voices } from "./voices.js?v=54";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=53";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=53";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=53";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=53";
+} from "./level.js?v=54";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=54";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=54";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=54";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -36,10 +36,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=53";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=53";
+} from "./economy.js?v=54";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=54";
 
-export const GAME_VERSION = "v1.0.53";
+export const GAME_VERSION = "v1.0.54";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -226,10 +226,10 @@ function syncControlsStrip() {
   if (!ui.controlsStrip) return;
   if (gamepadState.connected) {
     ui.controlsStrip.innerHTML =
-      "<span><b>RT / RB</b> Shoot</span><span><b>LT</b> Throw Bomb</span><span><b>D-PAD ↑↓</b> Swap Bomb</span><span><b>A</b> Jump ×2</span><span><b>Y</b> Door / SUPER</span><span><b>B (in Shop)</b> Phone Trade</span>";
+      "<span><b>L-STICK ↓</b> Crouch / Low Shot</span><span><b>RT / RB</b> Shoot</span><span><b>LT</b> Bomb</span><span><b>D-PAD ↑↓</b> Swap Bomb</span><span><b>Y</b> Door / SUPER</span><span><b>B (Shop)</b> Trade</span>";
   } else {
     ui.controlsStrip.innerHTML =
-      "<span><b>SPACE</b> Shoot</span><span><b>G</b> Throw Bomb</span><span><b>Q</b> Swap Bomb</span><span><b>Y / E</b> Door</span><span><b>I / T</b> Phone Trade</span><span><b>M</b> Ellay Map</span>";
+      "<span><b>S / ↓</b> Crouch / Low Shot</span><span><b>SPACE</b> Shoot</span><span><b>G</b> Bomb</span><span><b>Q</b> Swap Bomb</span><span><b>Y / E</b> Door</span><span><b>M</b> Ellay Map</span>";
   }
 }
 
