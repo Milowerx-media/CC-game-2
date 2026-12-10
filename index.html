@@ -49,7 +49,6 @@
           <span class="combo-sub">COMBO</span>
         </div>
         <div class="hud-actions">
-          <button id="btn-mouse" class="icon-btn active" title="Toggle Mouse Steering">🖱</button>
           <button id="btn-mute" class="icon-btn" title="Toggle Audio (M)">🔊</button>
           <button id="btn-pause" class="icon-btn" title="Pause (P)">⏸</button>
         </div>
@@ -109,8 +108,8 @@
           <div class="controls-col">
             <div class="controls-col-title">⌨ KEYBOARD</div>
             <div class="ctrl"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd><span>Move</span></div>
-            <div class="ctrl"><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd><span>Jump ×2</span></div>
-            <div class="ctrl ctrl-highlight"><kbd>⌘ Cmd</kbd> / <kbd>F</kbd><span>Shoot Blaster</span></div>
+            <div class="ctrl"><kbd>W</kbd> / <kbd>↑</kbd><span>Jump ×2</span></div>
+            <div class="ctrl ctrl-highlight"><kbd>Space</kbd> / <kbd>⌘</kbd><span>Shoot Gun</span></div>
             <div class="ctrl"><kbd>J</kbd> / <kbd>Z</kbd><span>Talon Punch</span></div>
             <div class="ctrl"><kbd>Shift</kbd> / <kbd>K</kbd><span>Boost Dash</span></div>
             <div class="ctrl"><kbd>P</kbd> / <kbd>M</kbd><span>Pause / Mute</span></div>
@@ -118,19 +117,19 @@
 
           <div class="controls-col">
             <div class="controls-col-title">🖱 3-BUTTON MOUSE</div>
-            <div class="ctrl"><kbd>Move Cursor</kbd><span>Run Left / Right</span></div>
+            <div class="ctrl"><kbd>Left Click</kbd><span>Move Left</span></div>
+            <div class="ctrl"><kbd>Right Click</kbd><span>Move Right</span></div>
             <div class="ctrl"><kbd>Mid Click</kbd> / <kbd>Wheel ↑</kbd><span>Jump ×2</span></div>
-            <div class="ctrl ctrl-highlight"><kbd>Left Click</kbd><span>Shoot Blaster</span></div>
-            <div class="ctrl"><kbd>Right Click</kbd><span>Talon Punch</span></div>
+            <div class="ctrl ctrl-highlight"><kbd>Space</kbd><span>Shoot Gun</span></div>
             <div class="ctrl"><kbd>Wheel ↓</kbd><span>Boost Dash</span></div>
-            <div class="ctrl"><kbd>🖱 HUD Btn</kbd><span>Toggle Steer</span></div>
+            <div class="ctrl"><kbd>J</kbd> / <kbd>Z</kbd><span>Talon Punch</span></div>
           </div>
 
           <div class="controls-col">
             <div class="controls-col-title">🎮 XBOX CONTROLLER</div>
             <div class="ctrl"><kbd class="xb">L-Stick</kbd> / <kbd class="xb">D-Pad</kbd><span>Move</span></div>
             <div class="ctrl"><kbd class="xb xb-a">A</kbd><span>Jump ×2</span></div>
-            <div class="ctrl ctrl-highlight"><kbd class="xb">RT</kbd> / <kbd class="xb">RB</kbd><span>Shoot Blaster</span></div>
+            <div class="ctrl ctrl-highlight"><kbd class="xb">RT</kbd> / <kbd class="xb">RB</kbd><span>Shoot Gun</span></div>
             <div class="ctrl"><kbd class="xb xb-x">X</kbd><span>Talon Punch</span></div>
             <div class="ctrl"><kbd class="xb xb-b">B</kbd> / <kbd class="xb">LB</kbd><span>Boost Dash</span></div>
             <div class="ctrl"><kbd class="xb">Menu</kbd><span>Pause / Start</span></div>
@@ -194,15 +193,15 @@
 
     <!-- Subtle Bottom Controls Strip -->
     <div id="controls-strip" class="hidden">
-      <span><b>A/D</b> Move</span>
-      <span><b>SPACE</b> Jump ×2</span>
-      <span><b>⌘ CMD</b> Shoot</span>
-      <span><b>J / CLICK</b> Punch</span>
-      <span><b>SHIFT</b> Dash</span>
-      <span><b>P</b> Pause</span>
+      <span><b>L-CLICK / A</b> Move Left</span>
+      <span><b>R-CLICK / D</b> Move Right</span>
+      <span><b>MID CLICK / W</b> Jump ×2</span>
+      <span><b>SPACE</b> Shoot Gun</span>
+      <span><b>J</b> Punch</span>
+      <span><b>SHIFT / WHEEL ↓</b> Dash</span>
     </div>
   </div>
 
-  <script type="module" src="js/game.js?v=6"></script>
+  <script type="module" src="js/game.js?v=7"></script>
 </body>
 </html>

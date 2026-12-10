@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=7";
 
 export class FXManager {
   constructor() {
@@ -1259,70 +1259,115 @@ function drawPlayer(ctx, assets, player, time) {
 function drawHeroBlaster(ctx, player, time) {
   const isPetra = player.characterId === "petra";
   const firing = player.shootTimer > 0;
-  const recoil = player.muzzleFlashTimer > 0 ? -7 : firing ? -2 : 0;
+  const recoil = player.muzzleFlashTimer > 0 ? -9 : firing ? -3 : 0;
   const bob = player.onGround && Math.abs(player.vx) > 45
-    ? Math.sin(player.runAnimTime * Math.PI) * 2.5
-    : Math.sin(time * 4.2) * 1.2;
+    ? Math.sin(player.runAnimTime * Math.PI) * 3
+    : Math.sin(time * 4.2) * 1.5;
 
   ctx.save();
-  ctx.translate(player.footX + player.facing * 12, player.y + (isPetra ? 55 : 52) + bob);
+  // Positioned clearly out in front of chest & gripping hand so the gun stands out boldly!
+  ctx.translate(player.footX + player.facing * 20, player.y + (isPetra ? 56 : 52) + bob);
   ctx.scale(player.facing, 1);
-  // Aim straight ahead when firing, slightly angled down at tactical ready otherwise
-  ctx.rotate(firing ? 0 : 0.14);
+  ctx.rotate(firing ? 0 : 0.06);
   ctx.translate(recoil, 0);
 
-  // Rifle stock & grip
-  ctx.fillStyle = "#262d36";
+  // Subtle drop shadow behind gun for crisp readability
+  ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
   ctx.beginPath();
-  ctx.roundRect(-8, -4, 18, 12, 3);
+  ctx.roundRect(-12, -8, 76, 22, 5);
   ctx.fill();
-  ctx.fillRect(0, 6, 8, 11);
 
-  // Character-matched receiver (Olive tactical for Captain Cockatoo, Crimson-Gold spy blaster for Petra)
-  ctx.fillStyle = isPetra ? "#b82534" : "#486b3a";
-  ctx.strokeStyle = isPetra ? "#3b0c12" : "#1b2419";
+  // Rear stock & pistol grip
+  ctx.fillStyle = "#1c222b";
+  ctx.strokeStyle = "#0a0d12";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(6, -8, 32, 15, 4);
+  ctx.roundRect(-14, -5, 22, 14, 3);
   ctx.fill();
   ctx.stroke();
 
-  // Heavy gunmetal / gold-trimmed barrel & muzzle brake
-  ctx.fillStyle = isPetra ? "#d9a441" : "#3a4450";
-  ctx.fillRect(36, -6, 16, 8);
-  ctx.fillStyle = "#1f252e";
-  ctx.fillRect(49, -7, 6, 10);
+  // Pistol grip & angled tactical energy magazine
+  ctx.fillStyle = "#2b3340";
+  ctx.beginPath();
+  ctx.roundRect(-2, 6, 10, 15, 3);
+  ctx.fill();
+  ctx.stroke();
 
-  // Glowing plasma core chamber
-  ctx.fillStyle = firing ? (isPetra ? "#ff8ae2" : "#7df9ff") : "#ffd166";
-  ctx.fillRect(14, -4, 16, 4);
+  ctx.fillStyle = isPetra ? "#c92a4b" : "#3a4654";
+  ctx.beginPath();
+  ctx.moveTo(20, 7);
+  ctx.lineTo(31, 7);
+  ctx.lineTo(35, 21);
+  ctx.lineTo(23, 21);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
 
-  // Top tactical rail sight
-  ctx.fillStyle = "#262d36";
-  ctx.fillRect(12, -12, 14, 4);
-  ctx.fillStyle = isPetra ? "#ff6ec7" : "#ff4d4d";
-  ctx.fillRect(23, -11, 3, 2);
+  // Chunky high-contrast metallic gunmetal & bright silver receiver
+  const bodyGrad = ctx.createLinearGradient(0, -11, 0, 10);
+  bodyGrad.addColorStop(0, isPetra ? "#ff6b81" : "#cfd8e3");
+  bodyGrad.addColorStop(0.45, isPetra ? "#b82038" : "#6b7888");
+  bodyGrad.addColorStop(1, isPetra ? "#6e1020" : "#2f3845");
+  ctx.fillStyle = bodyGrad;
+  ctx.strokeStyle = "#0d1117";
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(4, -11, 44, 19, 5);
+  ctx.fill();
+  ctx.stroke();
 
-  // Bright starburst muzzle flash!
+  // Extended heavy twin-rail plasma barrel & bold muzzle brake
+  ctx.fillStyle = "#262f3b";
+  ctx.fillRect(46, -8, 22, 12);
+  ctx.strokeRect(46, -8, 22, 12);
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillRect(48, -6, 18, 3);
+  ctx.fillStyle = "#181d25";
+  ctx.fillRect(65, -10, 8, 16);
+  ctx.strokeRect(65, -10, 8, 16);
+
+  // Glowing plasma core coils along side of rifle (always luminous!)
+  const coilColor = isPetra ? "#ff6ec7" : "#5ceeff";
+  ctx.fillStyle = firing ? "#ffffff" : coilColor;
+  ctx.fillRect(12, -5, 9, 6);
+  ctx.fillRect(24, -5, 9, 6);
+  ctx.fillRect(36, -5, 8, 6);
+
+  // Top tactical reflex scope with glowing laser sight dot
+  ctx.fillStyle = "#1e2530";
+  ctx.fillRect(14, -18, 22, 7);
+  ctx.strokeRect(14, -18, 22, 7);
+  ctx.fillStyle = "#ff453a";
+  ctx.fillRect(31, -16, 4, 3);
+
+  // Subtle laser sight beam forward
+  ctx.strokeStyle = isPetra ? "rgba(255, 110, 199, 0.24)" : "rgba(92, 238, 255, 0.24)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(73, -2);
+  ctx.lineTo(135, -2);
+  ctx.stroke();
+
+  // Huge bright starburst muzzle flash when firing!
   if (player.muzzleFlashTimer > 0) {
     const f = player.muzzleFlashTimer / 0.075;
-    const glow = ctx.createRadialGradient(60, -2, 2, 60, -2, 28 * f);
-    glow.addColorStop(0, "rgba(255, 255, 230, 0.95)");
-    glow.addColorStop(0.45, isPetra ? "rgba(255, 110, 199, 0.75)" : "rgba(92, 238, 255, 0.7)");
+    const glow = ctx.createRadialGradient(78, -2, 3, 78, -2, 38 * f);
+    glow.addColorStop(0, "rgba(255, 255, 235, 0.98)");
+    glow.addColorStop(0.45, isPetra ? "rgba(255, 110, 199, 0.85)" : "rgba(92, 238, 255, 0.85)");
     glow.addColorStop(1, "rgba(255, 255, 255, 0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(60, -2, 28 * f, 0, Math.PI * 2);
+    ctx.arc(78, -2, 38 * f, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.moveTo(54, -2);
-    ctx.lineTo(74, -10 * f);
-    ctx.lineTo(66, -2);
-    ctx.lineTo(78, 0);
-    ctx.lineTo(66, 2);
-    ctx.lineTo(74, 9 * f);
+    ctx.moveTo(71, -2);
+    ctx.lineTo(96, -15 * f);
+    ctx.lineTo(86, -2);
+    ctx.lineTo(104, -2);
+    ctx.lineTo(86, 2);
+    ctx.lineTo(96, 14 * f);
     ctx.closePath();
     ctx.fill();
   }

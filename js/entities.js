@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js";
-import { sound } from "./audio.js";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js";
+import { RUN_CYCLE } from "./sprites.js?v=7";
+import { sound } from "./audio.js?v=7";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=7";
 
 const GRAVITY = 2150;
 
@@ -150,8 +150,8 @@ export class Player {
     this.muzzleFlashTimer = 0.075;
     this.punchTimer = 0;
 
-    const barrelX = this.footX + this.facing * 56;
-    const barrelY = this.y + 46;
+    const barrelX = this.footX + this.facing * 88;
+    const barrelY = this.y + 49;
     const dmg = isMega ? 2 : 1;
     const color = isMega ? "#ffd166" : isRapid ? "#5ceeff" : prof.bulletColor;
 

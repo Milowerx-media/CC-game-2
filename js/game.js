@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js";
-import { sound } from "./audio.js";
+import { AssetStore } from "./sprites.js?v=7";
+import { sound } from "./audio.js?v=7";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,9 +7,9 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js";
+} from "./level.js?v=7";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=7";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=7";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -78,11 +78,8 @@ const input = {
   gpLeft: false,
   gpRight: false,
   gpShoot: false,
-  mouseEnabled: true,
-  mouseActive: false,
-  mouseX: 640,
-  mouseY: 420,
-  mouseShoot: false
+  mouseLeft: false,
+  mouseRight: false
 };
 
 function syncControlsStrip() {
@@ -90,12 +87,9 @@ function syncControlsStrip() {
   if (gamepadState.connected) {
     ui.controlsStrip.innerHTML =
       "<span><b>L-STICK</b> Move</span><span><b>A</b> Jump ×2</span><span><b>RT / RB</b> Shoot</span><span><b>X</b> Punch</span><span><b>B / LB</b> Dash</span><span><b>MENU</b> Pause</span>";
-  } else if (input.mouseEnabled && input.mouseActive) {
-    ui.controlsStrip.innerHTML =
-      "<span><b>CURSOR</b> Move</span><span><b>MID CLICK / WHEEL ↑</b> Jump ×2</span><span><b>LEFT CLICK</b> Shoot</span><span><b>RIGHT CLICK</b> Punch</span><span><b>WHEEL ↓</b> Dash</span>";
   } else {
     ui.controlsStrip.innerHTML =
-      "<span><b>A/D</b> Move</span><span><b>SPACE</b> Jump ×2</span><span><b>⌘ CMD</b> Shoot</span><span><b>J</b> Punch</span><span><b>SHIFT</b> Dash</span><span><b>P</b> Pause</span>";
+      "<span><b>L-CLICK / A</b> Move Left</span><span><b>R-CLICK / D</b> Move Right</span><span><b>MID CLICK / W</b> Jump ×2</span><span><b>SPACE</b> Shoot Gun</span><span><b>J</b> Punch</span><span><b>SHIFT / WHEEL ↓</b> Dash</span>";
   }
 }
 
@@ -181,9 +175,6 @@ function pollGamepad() {
   // Left stick + D-pad horizontal movement
   input.gpLeft = axisX < -0.24 || btn(14);
   input.gpRight = axisX > 0.24 || btn(15);
-  if (input.gpLeft || input.gpRight) {
-    input.mouseActive = false;
-  }
 
   const curA = btn(0); // Xbox A: Jump / Confirm
   const curB = btn(1) || btn(4) || btn(6); // Xbox B / LB / LT: Dash
@@ -457,7 +448,8 @@ window.addEventListener("blur", () => {
   input.left = false;
   input.right = false;
   input.shoot = false;
-  input.mouseShoot = false;
+  input.mouseLeft = false;
+  input.mouseRight = false;
 });
 
 window.addEventListener("keydown", (e) => {
@@ -506,16 +498,13 @@ window.addEventListener("keydown", (e) => {
 
   if (e.code === "KeyA" || e.code === "ArrowLeft") {
     input.left = true;
-    input.mouseActive = false;
-    syncControlsStrip();
   }
   if (e.code === "KeyD" || e.code === "ArrowRight") {
     input.right = true;
-    input.mouseActive = false;
-    syncControlsStrip();
   }
 
-  if (isCommandKey || e.code === "KeyF") {
+  // SPACE (plus Command or F) = SHOOT GUN!
+  if (e.code === "Space" || isCommandKey || e.code === "KeyF") {
     input.shoot = true;
     sound.unlock();
     state.player.tryShoot(state.projectiles, fx);
@@ -523,7 +512,7 @@ window.addEventListener("keydown", (e) => {
   }
 
   if (!e.repeat) {
-    if (e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp") {
+    if (e.code === "KeyW" || e.code === "ArrowUp") {
       state.player.queueJump();
     }
     if (e.code === "KeyJ" || e.code === "KeyZ" || e.code === "KeyX" || e.code === "Enter") {
@@ -538,23 +527,16 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener("keyup", (e) => {
   if (e.code === "KeyA" || e.code === "ArrowLeft") input.left = false;
   if (e.code === "KeyD" || e.code === "ArrowRight") input.right = false;
-  if (e.code === "MetaLeft" || e.code === "MetaRight" || e.key === "Meta" || e.code === "KeyF") {
+  if (e.code === "Space" || e.code === "MetaLeft" || e.code === "MetaRight" || e.key === "Meta" || e.code === "KeyF") {
     input.shoot = false;
   }
-  if (e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp") {
+  if (e.code === "KeyW" || e.code === "ArrowUp") {
     state.player.releaseJump();
   }
 });
 
 // === 3-BUTTON MOUSE CONTROLS ===
-function canvasCoords(e) {
-  const rect = canvas.getBoundingClientRect();
-  return {
-    x: Math.max(0, Math.min(1280, ((e.clientX - rect.left) / rect.width) * 1280)),
-    y: Math.max(0, Math.min(720, ((e.clientY - rect.top) / rect.height) * 720))
-  };
-}
-
+// Left Mouse = Move Left | Right Mouse = Move Right | Middle Mouse (or Wheel Up) = Jump | Space = Shoot!
 function isUiButton(target) {
   return Boolean(target && target.closest && target.closest("button, .overlay-card"));
 }
@@ -567,60 +549,29 @@ window.addEventListener("auxclick", (e) => {
   if (e.button === 1 && state.mode === "playing") e.preventDefault();
 });
 
-window.addEventListener("mousemove", (e) => {
-  const pt = canvasCoords(e);
-  input.mouseX = pt.x;
-  input.mouseY = pt.y;
-  if (state.mode === "playing" && input.mouseEnabled && !input.left && !input.right) {
-    if (!input.mouseActive) {
-      input.mouseActive = true;
-      syncControlsStrip();
-    }
-  }
-});
-
-document.addEventListener("mouseleave", () => {
-  input.mouseActive = false;
-  input.mouseShoot = false;
-});
-
 window.addEventListener("mousedown", (e) => {
   if (isUiButton(e.target)) return;
   if (e.button === 1 || e.button === 2) e.preventDefault();
   if (state.mode !== "playing") return;
   sound.unlock();
 
-  const pt = canvasCoords(e);
-  input.mouseX = pt.x;
-  input.mouseY = pt.y;
-
-  if (input.mouseEnabled) {
-    if (!input.mouseActive) {
-      input.mouseActive = true;
-      syncControlsStrip();
-    }
-    const heroScreenX = state.player.footX - state.cameraX;
-    if (Math.abs(pt.x - heroScreenX) > 10) {
-      state.player.facing = pt.x >= heroScreenX ? 1 : -1;
-    }
-  }
-
   if (e.button === 0) {
-    // Left Click: Shoot Blaster (hold for rapid fire!)
-    input.mouseShoot = true;
-    state.player.tryShoot(state.projectiles, fx);
-  } else if (e.button === 1) {
-    // Middle Click: Jump / Double Jump!
-    state.player.queueJump();
+    // Left Mouse Button: Run Left
+    input.mouseLeft = true;
   } else if (e.button === 2) {
-    // Right Click: Talon Punch!
-    state.player.tryPunch(fx);
+    // Right Mouse Button: Run Right
+    input.mouseRight = true;
+  } else if (e.button === 1) {
+    // Middle Mouse Button: Jump / Double Jump!
+    state.player.queueJump();
   }
 });
 
 window.addEventListener("mouseup", (e) => {
   if (e.button === 0) {
-    input.mouseShoot = false;
+    input.mouseLeft = false;
+  } else if (e.button === 2) {
+    input.mouseRight = false;
   } else if (e.button === 1) {
     state.player.releaseJump();
   }
@@ -646,15 +597,6 @@ window.addEventListener(
   },
   { passive: false }
 );
-
-if (ui.btnMouse) {
-  ui.btnMouse.addEventListener("click", () => {
-    input.mouseEnabled = !input.mouseEnabled;
-    if (!input.mouseEnabled) input.mouseActive = false;
-    ui.btnMouse.classList.toggle("active", input.mouseEnabled);
-    syncControlsStrip();
-  });
-}
 
 ui.btnStart.addEventListener("click", () => startGame(false));
 if (ui.selectCockatoo) ui.selectCockatoo.addEventListener("click", () => selectHero("cockatoo"));
@@ -704,25 +646,13 @@ function updatePlaying(dt) {
   }
 
   const p = state.player;
-  let mouseLeft = false;
-  let mouseRight = false;
-  if (input.mouseEnabled && input.mouseActive && !input.left && !input.right && !input.gpLeft && !input.gpRight) {
-    const heroScreenX = p.footX - state.cameraX;
-    const dxMouse = input.mouseX - heroScreenX;
-    if (dxMouse < -46) mouseLeft = true;
-    else if (dxMouse > 46) mouseRight = true;
-    else if (Math.abs(dxMouse) > 10) {
-      p.facing = dxMouse > 0 ? 1 : -1;
-    }
-  }
-
   const moveInput = {
-    left: input.left || input.gpLeft || mouseLeft,
-    right: input.right || input.gpRight || mouseRight
+    left: input.left || input.gpLeft || input.mouseLeft,
+    right: input.right || input.gpRight || input.mouseRight
   };
 
-  // Continuous rapid-fire while holding Command / F / Left-Click / Xbox RT / RB
-  if (input.shoot || input.gpShoot || input.mouseShoot) {
+  // Continuous rapid-fire while holding Space / Command / F / Xbox RT / RB
+  if (input.shoot || input.gpShoot) {
     if (p.tryShoot(state.projectiles, fx) && input.gpShoot) {
       rumbleGamepad(0.1, 0.2, 45);
     }
@@ -1132,10 +1062,7 @@ function frameLoop(ts) {
       shockwaves: state.shockwaves,
       fx,
       arenaLocked: state.arenaLocked,
-      mouseGuide:
-        state.mode === "playing" && input.mouseEnabled && input.mouseActive
-          ? { active: true, x: input.mouseX, y: input.mouseY }
-          : null
+      mouseGuide: null
     });
   }
 

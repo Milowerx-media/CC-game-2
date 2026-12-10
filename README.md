@@ -14,10 +14,10 @@ A stylized side-scrolling action-platformer set in a destroyed post-collapse cit
 
 | Action | Keyboard | 3-Button Mouse | Xbox Controller |
 | --- | --- | --- | --- |
-| Move | `A` / `D` or `←` / `→` | Move Cursor Left / Right | `Left Stick` / `D-Pad` |
-| Jump / Double Jump | `Space` / `W` / `↑` | `Middle Click` / `Wheel ↑` | `A` |
-| Shoot Blaster | `⌘ Command` / `F` | `Left Click` (hold for rapid fire) | `RT` / `RB` / `Y` |
-| Talon Punch | `J` / `Z` | `Right Click` | `X` |
+| Move Left / Right | `A` / `D` or `←` / `→` | Hold `Left Click` / `Right Click` | `Left Stick` / `D-Pad` |
+| Jump / Double Jump | `W` / `↑` | `Middle Click` / `Wheel ↑` | `A` |
+| Shoot Gun | `Space` / `⌘ Command` / `F` | `Space` | `RT` / `RB` / `Y` |
+| Talon Punch | `J` / `Z` | `J` / `Z` | `X` |
 | Boost Dash | `Shift` / `K` | `Wheel ↓` | `B` / `LB` / `LT` |
 | Pause / Mute | `P` (or `Esc`) / `M` | HUD Buttons | `Menu` |
 
