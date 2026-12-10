@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=48";
+import { createCinematicFields } from "./backgrounds.js?v=49";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -309,8 +309,8 @@ export class AssetStore {
       loadImg("assets/npc_bluebird_talk.png?v=41"),
       loadImg("assets/npc_bluebird_smug.png?v=41"),
       loadImg("assets/ext_radio.png?v=43"),
-      loadImg("assets/ext_repair.png?v=43"),
-      loadImg("assets/ext_supply.png?v=43"),
+      loadImg("assets/ext_repair.png?v=49"),
+      loadImg("assets/ext_supply.png?v=49"),
       loadImg("assets/ext_supermarket.png?v=43"),
       loadImg("assets/ext_burgers.png?v=43"),
       loadImg("assets/ext_hospital.png?v=43"),
@@ -320,8 +320,8 @@ export class AssetStore {
       loadImg("assets/ext_tech.png?v=43"),
       loadImg("assets/ext_cinema.png?v=43"),
       loadImg("assets/ext_factory.png?v=43"),
-      loadImg("assets/ext_warehouse.png?v=44"),
-      loadImg("assets/ext_coffee.png?v=44"),
+      loadImg("assets/ext_warehouse.png?v=49"),
+      loadImg("assets/ext_coffee.png?v=49"),
       loadImg("assets/ext_retirement.png?v=44")
     ]);
 

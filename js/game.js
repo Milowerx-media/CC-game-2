@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=48";
-import { sound } from "./audio.js?v=48";
-import { voices } from "./voices.js?v=48";
+import { AssetStore } from "./sprites.js?v=49";
+import { sound } from "./audio.js?v=49";
+import { voices } from "./voices.js?v=49";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=48";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=48";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=48";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=48";
+} from "./level.js?v=49";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=49";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=49";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=49";
 import {
   MERCHANT_CATALOG,
   SCAVENGE_LOOT_TABLE,
@@ -25,9 +25,9 @@ import {
   removeLootItem,
   rollCrateScavengeLoot,
   sellAllJunk
-} from "./economy.js?v=48";
+} from "./economy.js?v=49";
 
-export const GAME_VERSION = "v1.0.48";
+export const GAME_VERSION = "v1.0.49";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -1122,7 +1122,7 @@ function enterBuilding(door) {
   const session = createInteriorSession(door.id);
   if (!session) return;
   state.interior = session;
-  state.returnDoorX = door.x;
+  state.returnDoorX = door.x + door.w * 0.5;
   input.left = false;
   input.right = false;
   input.up = false;
@@ -1141,7 +1141,7 @@ function exitBuilding() {
   const streetX = state.returnDoorX ?? state.interior.def.streetX;
   closeDialogue();
   state.interior = null;
-  state.player.x = streetX + 55;
+  state.player.x = streetX - state.player.w * 0.5;
   state.player.y = GROUND_Y - state.player.h;
   state.player.vx = 0;
   state.player.vy = 0;
@@ -1553,7 +1553,8 @@ window.addEventListener("mousedown", (e) => {
     const pt = getCanvasPoint(e);
     const d = state.nearDoor;
     const screenX = d.x - state.cameraX;
-    if (pt.x >= screenX && pt.x <= screenX + d.w && pt.y >= d.y - d.h && pt.y <= d.y) {
+    const topY = (d.doorTopY || (d.y - d.h)) - 42;
+    if (pt.x >= screenX - 28 && pt.x <= screenX + d.w + 28 && pt.y >= topY && pt.y <= d.y + 12) {
       enterBuilding(d);
       return;
     }

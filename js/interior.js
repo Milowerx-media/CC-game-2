@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=48";
+import { sound } from "./audio.js?v=49";
 
 export const INTERIORS = {
   tavern: {
@@ -8,7 +8,7 @@ export const INTERIORS = {
     artKey: "interiorBar",
     name: "THE RUSTY TAP — DIVE BAR & LOUNGE",
     subtitle: "SAFE ZONE // SECTOR 07 TAVERN",
-    streetX: 1120,
+    streetX: 1680,
     accentColor: "#ff9f2e",
     // Open concrete barroom floor right in front of the curved bar, vintage jukebox & candlelit booths!
     walkBounds: {

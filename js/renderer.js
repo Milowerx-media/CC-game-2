@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=48";
+} from "./level.js?v=49";
 
 export class FXManager {
   constructor() {
@@ -187,36 +187,75 @@ export class FXManager {
   }
 }
 
-// Continuous 1.0x Street-Level Post-Nuclear Landmark Boulevard (all 15 real uploaded exterior buildings!)
-// Enterable doors for Rusty Tap/Coffee (x=1202), Supply & Trade (x=2642), County Hospital/Clinic (x=4327),
-// and Scrap & Repair (x=9645) align dead-center on their real building entrances!
-const CITY_STREET_LANDMARKS = [
-  { x: -120,  w: 880,  key: "burgers" },
-  { x: 760,   w: 885,  key: "coffee" },
-  { x: 1645,  w: 460,  key: "tech" },
-  { x: 2105,  w: 1075, key: "supply" },
-  { x: 3180,  w: 580,  key: "cinema" },
-  { x: 3760,  w: 1135, key: "hospital" },
-  { x: 4895,  w: 1025, key: "supermarket" },
-  { x: 5920,  w: 900,  key: "school" },
-  { x: 6820,  w: 740,  key: "retirement" },
-  { x: 7560,  w: 1480, key: "stadium" },
-  { x: 9040,  w: 1210, key: "repair" },
-  { x: 10250, w: 1170, key: "warehouse" },
-  { x: 11420, w: 1180, key: "cemetery" },
-  { x: 12600, w: 1220, key: "radio" },
-  { x: 13820, w: 1420, key: "factory" },
-  { x: 15240, w: 1660, key: "stadium" }
-];
+// Seamless 1.0x Close-Up Urban Street Boulevard (ZERO wide desert long shots, ZERO squished images!)
+// Every building tile is rendered at natural 1280x720 scale and overlaps its neighbor by 240px (stride 1040px)
+// with a smooth cosine S-curve alpha cross-fade so walls, sidewalks, asphalt, and sky meld into one unbroken street!
+export const STREET_TILE_W = 1280;
+export const STREET_OVERLAP = 240;
+export const STREET_TILE_STEP = STREET_TILE_W - STREET_OVERLAP; // 1040px
 
-// Theme-specific sequences of the 15 real photo-realistic building exteriors for Levels 2-5 so EVERY level
-// lets heroes walk directly on real photographic streets instead of generated floors!
+// 100% close-up urban building sequences across all 5 levels (no burgers/radio/cemetery long shots!)
+// Enterable buildings sit at dedicated indices so every door trigger locks onto the REAL doorway in the photo:
+//   Level 1 (city):        idx 1 coffee (Rusty Tap), idx 2 supply (Metro Supply), idx 4 hospital (Clinic), idx 9 repair (Garage)
+//   Level 2 (subway):      idx 1 supermarket (Grand Bazaar), idx 7 warehouse (Subway Armory)
+//   Level 3 (docks):       idx 1 coffee (Dockside Rusty Tap), idx 7 repair (Harbor Scrap & Repair)
+//   Level 4 (factory):     idx 1 warehouse (Foundry Safehouse), idx 7 hospital (Foundry Clinic)
+//   Level 5 (skyfortress): idx 1 warehouse (Airship Armory), idx 7 supermarket (Stowaway Bazaar)
 const THEME_LANDMARK_SEQUENCES = {
-  subway: ["warehouse", "supermarket", "tech", "radio", "factory", "hospital", "supply", "cinema", "repair", "stadium", "warehouse"],
-  docks: ["warehouse", "coffee", "repair", "factory", "supply", "cemetery", "radio", "repair", "stadium", "warehouse", "factory"],
-  factory: ["factory", "warehouse", "repair", "radio", "factory", "hospital", "warehouse", "repair", "stadium", "factory", "radio"],
-  skyfortress: ["stadium", "radio", "factory", "warehouse", "tech", "cinema", "radio", "supermarket", "stadium", "factory", "stadium"]
+  city: [
+    "cinema", "coffee", "supply", "tech", "hospital", "supermarket", "school",
+    "stadium", "warehouse", "repair", "retirement", "factory", "tech",
+    "supermarket", "cinema", "stadium", "factory"
+  ],
+  subway: [
+    "tech", "supermarket", "cinema", "warehouse", "hospital", "factory", "stadium",
+    "warehouse", "school", "tech", "supermarket", "factory", "stadium", "warehouse"
+  ],
+  docks: [
+    "warehouse", "coffee", "factory", "tech", "supermarket", "warehouse", "stadium",
+    "repair", "cinema", "factory", "warehouse", "school", "stadium", "factory"
+  ],
+  factory: [
+    "factory", "warehouse", "repair", "factory", "tech", "warehouse", "stadium",
+    "hospital", "factory", "repair", "warehouse", "factory", "stadium", "warehouse"
+  ],
+  skyfortress: [
+    "stadium", "warehouse", "factory", "tech", "cinema", "factory", "stadium",
+    "supermarket", "warehouse", "factory", "tech", "cinema", "stadium", "factory"
+  ]
 };
+
+const _featheredExteriorCache = new WeakMap();
+
+function getFeatheredExterior(img) {
+  if (!img || !img.width) return img;
+  let cached = _featheredExteriorCache.get(img);
+  if (cached) return cached;
+
+  const c = document.createElement("canvas");
+  c.width = STREET_TILE_W;
+  c.height = 720;
+  const g = c.getContext("2d");
+  g.drawImage(img, 0, 0, STREET_TILE_W, 720);
+
+  // Smooth cosine S-curve alpha feather across the left STREET_OVERLAP (240px)
+  // Composited over the preceding opaque tile, total opacity stays 100% everywhere (no dark dip or seam!)
+  const maskGrad = g.createLinearGradient(0, 0, STREET_TILE_W, 0);
+  const blendFrac = STREET_OVERLAP / STREET_TILE_W;
+  const steps = 16;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const ease = 0.5 - 0.5 * Math.cos(Math.PI * t);
+    maskGrad.addColorStop(t * blendFrac, `rgba(0,0,0,${ease.toFixed(4)})`);
+  }
+  maskGrad.addColorStop(1, "rgba(0,0,0,1)");
+  g.globalCompositeOperation = "destination-in";
+  g.fillStyle = maskGrad;
+  g.fillRect(0, 0, STREET_TILE_W, 720);
+
+  _featheredExteriorCache.set(img, c);
+  return c;
+}
 
 // Close-up blast-sheared ruined skyscrapers looming right behind the street!
 const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
@@ -247,8 +286,17 @@ export function renderGame(ctx, state) {
 
   const theme = (level && level.meta && level.meta.theme) || "city";
 
-  // 1. Level-Specific Atmospheric Sky / Tunnel / Storm / Foundry / Airship Backdrop!
-  if (theme === "city") {
+  const usePhotoGround = Boolean(assets.exteriors && assets.exteriors.cinema);
+
+  // 1. Base Sky / Fallback Backdrop (solid atmospheric fill when full-bleed photo streets are active!)
+  if (usePhotoGround) {
+    const baseSky = ctx.createLinearGradient(0, 0, 0, H);
+    baseSky.addColorStop(0, "#cbc6bc");
+    baseSky.addColorStop(0.55, "#7d776e");
+    baseSky.addColorStop(1, "#4a4640");
+    ctx.fillStyle = baseSky;
+    ctx.fillRect(0, 0, W, H);
+  } else if (theme === "city") {
     if (assets.bgCity) {
       const bgW = W * 1.15;
       const bgH = H * 1.15;
@@ -281,83 +329,95 @@ export function renderGame(ctx, state) {
   ctx.save();
   ctx.translate(-cameraX, 0);
 
-  // 2. FULL-BLEED 1.0x REAL PHOTOGRAPHIC EXTERIORS ACROSS ALL 5 LEVELS — THE PHOTO ITSELF IS THE BACKGROUND AND THE GROUND!
-  const usePhotoGround = Boolean(assets.exteriors && assets.exteriors.burgers);
+  // 2. SEAMLESS 1.0x CLOSE-UP PHOTOGRAPHIC BOULEVARD ACROSS ALL 5 LEVELS!
+  // Neighboring close-up buildings cross-fade over 240px with zero hard edges or dark divider stripes!
   if (usePhotoGround) {
-    const drawY = 0;
-    const drawH = 720; // Full-bleed photograph! Heroes & enemies walk directly on the real asphalt road & sidewalks in the photo!
+    const seq = THEME_LANDMARK_SEQUENCES[theme] || THEME_LANDMARK_SEQUENCES.city;
+    const startIdx = Math.max(0, Math.floor((cameraX - STREET_OVERLAP - 48) / STREET_TILE_STEP));
+    const endIdx = Math.ceil((cameraX + W + 48) / STREET_TILE_STEP);
 
-    if (theme === "city") {
-      for (let i = 0; i < CITY_STREET_LANDMARKS.length; i++) {
-        const lm = CITY_STREET_LANDMARKS[i];
-        if (lm.x + lm.w < cameraX - 120 || lm.x > cameraX + W + 120) continue;
-        const img = assets.exteriors[lm.key];
-        if (!img) continue;
-        ctx.drawImage(img, lm.x, drawY, lm.w + 2, drawH);
+    for (let idx = startIdx; idx <= endIdx; idx++) {
+      const key = seq[idx % seq.length];
+      const img = assets.exteriors[key];
+      if (!img) continue;
+      const dx = idx * STREET_TILE_STEP;
+      if (idx === 0) {
+        // Extend slightly left of x=0 to prevent edge flicker during camera shake
+        ctx.drawImage(img, -32, 0, STREET_TILE_W + 32, 720);
+      } else {
+        const feathered = getFeatheredExterior(img);
+        ctx.drawImage(feathered, dx, 0, STREET_TILE_W, 720);
+      }
+    }
 
-        if (i > 0) {
-          const seamGrad = ctx.createLinearGradient(lm.x - 42, 0, lm.x + 42, 0);
-          seamGrad.addColorStop(0, "rgba(14, 15, 18, 0)");
-          seamGrad.addColorStop(0.5, "rgba(14, 15, 18, 0.72)");
-          seamGrad.addColorStop(1, "rgba(14, 15, 18, 0)");
-          ctx.fillStyle = seamGrad;
-          ctx.fillRect(lm.x - 42, drawY, 84, drawH);
-        }
-      }
-    } else {
-      const seq = THEME_LANDMARK_SEQUENCES[theme] || THEME_LANDMARK_SEQUENCES.factory;
-      const tileW = 1280;
-      const startIdx = Math.max(0, Math.floor((cameraX - 120) / tileW));
-      const endIdx = Math.ceil((cameraX + W + 120) / tileW);
-      for (let idx = startIdx; idx <= endIdx; idx++) {
-        const key = seq[idx % seq.length];
-        const img = assets.exteriors[key];
-        const dx = idx * tileW;
-        if (img) ctx.drawImage(img, dx, drawY, tileW + 2, drawH);
-        if (idx > 0) {
-          const seamGrad = ctx.createLinearGradient(dx - 42, 0, dx + 42, 0);
-          seamGrad.addColorStop(0, "rgba(10, 12, 16, 0)");
-          seamGrad.addColorStop(0.5, "rgba(10, 12, 16, 0.75)");
-          seamGrad.addColorStop(1, "rgba(10, 12, 16, 0)");
-          ctx.fillStyle = seamGrad;
-          ctx.fillRect(dx - 42, drawY, 84, drawH);
-        }
-      }
+    // Continuous overhead drooping street powerlines tying all neighboring buildings into one unbroken city block!
+    const wireSpan = 520;
+    const firstWire = Math.floor((cameraX - wireSpan) / wireSpan) * wireSpan;
+    ctx.save();
+    ctx.lineCap = "round";
+    for (let wx = firstWire; wx < cameraX + W + wireSpan; wx += wireSpan) {
+      ctx.strokeStyle = "rgba(28, 26, 24, 0.44)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(wx, 34);
+      ctx.quadraticCurveTo(wx + wireSpan * 0.5, 92, wx + wireSpan, 34);
+      ctx.stroke();
 
-      // Per-level atmospheric color grading & weather right over the real photographic streets!
-      if (theme === "subway") {
-        ctx.fillStyle = "rgba(8, 38, 34, 0.36)";
-        ctx.fillRect(cameraX, 0, W, 720);
-      } else if (theme === "docks") {
-        ctx.fillStyle = "rgba(8, 22, 46, 0.42)";
-        ctx.fillRect(cameraX, 0, W, 720);
-        // Live midnight storm rain streaks
-        ctx.strokeStyle = "rgba(175, 220, 255, 0.30)";
-        ctx.lineWidth = 1.4;
-        for (let r = 0; r < 55; r++) {
-          const rx = cameraX + (((r * 89 - time * 260) % W + W) % W);
-          const ry = ((r * 53 + time * 640) % 720 + 720) % 720;
-          ctx.beginPath();
-          ctx.moveTo(rx, ry);
-          ctx.lineTo(rx - 9, ry + 26);
-          ctx.stroke();
-        }
-      } else if (theme === "factory") {
-        ctx.fillStyle = "rgba(56, 24, 6, 0.32)";
-        ctx.fillRect(cameraX, 0, W, 720);
-      } else if (theme === "skyfortress") {
-        const flash = Math.sin(time * 2.1) > 0.985;
-        ctx.fillStyle = flash ? "rgba(145, 110, 180, 0.25)" : "rgba(32, 12, 38, 0.40)";
-        ctx.fillRect(cameraX, 0, W, 720);
+      ctx.strokeStyle = "rgba(38, 35, 32, 0.30)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(wx, 48);
+      ctx.quadraticCurveTo(wx + wireSpan * 0.5, 114, wx + wireSpan, 48);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Subtle unified atmospheric haze at top sky & lower street curb so adjacent photos share one cohesive grade
+    const skyUnify = ctx.createLinearGradient(0, 0, 0, 145);
+    skyUnify.addColorStop(0, "rgba(205, 198, 186, 0.14)");
+    skyUnify.addColorStop(1, "rgba(205, 198, 186, 0)");
+    ctx.fillStyle = skyUnify;
+    ctx.fillRect(cameraX - 40, 0, W + 80, 145);
+
+    const streetUnify = ctx.createLinearGradient(0, GROUND_Y - 12, 0, 720);
+    streetUnify.addColorStop(0, "rgba(74, 68, 60, 0)");
+    streetUnify.addColorStop(1, "rgba(56, 52, 46, 0.16)");
+    ctx.fillStyle = streetUnify;
+    ctx.fillRect(cameraX - 40, GROUND_Y - 12, W + 80, 720 - GROUND_Y + 12);
+
+    // Per-level atmospheric color grading & weather right over the real photographic streets!
+    if (theme === "subway") {
+      ctx.fillStyle = "rgba(8, 38, 34, 0.34)";
+      ctx.fillRect(cameraX - 40, 0, W + 80, 720);
+    } else if (theme === "docks") {
+      ctx.fillStyle = "rgba(8, 22, 46, 0.40)";
+      ctx.fillRect(cameraX - 40, 0, W + 80, 720);
+      // Live midnight storm rain streaks
+      ctx.strokeStyle = "rgba(175, 220, 255, 0.30)";
+      ctx.lineWidth = 1.4;
+      for (let r = 0; r < 55; r++) {
+        const rx = cameraX + (((r * 89 - time * 260) % W + W) % W);
+        const ry = ((r * 53 + time * 640) % 720 + 720) % 720;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 9, ry + 26);
+        ctx.stroke();
       }
+    } else if (theme === "factory") {
+      ctx.fillStyle = "rgba(56, 24, 6, 0.30)";
+      ctx.fillRect(cameraX - 40, 0, W + 80, 720);
+    } else if (theme === "skyfortress") {
+      const flash = Math.sin(time * 2.1) > 0.985;
+      ctx.fillStyle = flash ? "rgba(145, 110, 180, 0.25)" : "rgba(32, 12, 38, 0.38)";
+      ctx.fillRect(cameraX - 40, 0, W + 80, 720);
     }
 
     // Subtle contrast tint on upper walls so sprites, bullets & HUD pop cleanly while keeping the real street crystal-clear!
     const contrastWash = ctx.createLinearGradient(0, 60, 0, GROUND_Y);
-    contrastWash.addColorStop(0, "rgba(10, 14, 20, 0.08)");
-    contrastWash.addColorStop(1, "rgba(10, 12, 16, 0.16)");
+    contrastWash.addColorStop(0, "rgba(10, 14, 20, 0.06)");
+    contrastWash.addColorStop(1, "rgba(10, 12, 16, 0.14)");
     ctx.fillStyle = contrastWash;
-    ctx.fillRect(cameraX, 0, W, GROUND_Y);
+    ctx.fillRect(cameraX - 40, 0, W + 80, GROUND_Y);
   } else if (theme === "city" && assets.cinematicFields && assets.cinematicFields.length > 0) {
     const fields = assets.cinematicFields;
     const fieldW = 1440;
@@ -1451,45 +1511,66 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
   };
   const previewImg = previewMap[d.id] || assets.interiorHideout;
 
-  // Integrated real-building doorway (Supply & Trade, County Hospital, Scrap & Repair):
-  // Let the actual photo-realistic exterior building shine through, with an inviting warm doorway glow & entry marker!
-  if (d.integratedBackdrop && assets.exteriors && assets.exteriors.supply) {
+  // Integrated REAL photographic doorway (The Rusty Tap, Metro Supply, County Hospital, Scrap & Repair,
+  // Grand Bazaar, Armory & Brick Safehouse): locks warm interior light & interactive entry highlight directly
+  // onto the exact open door rectangle inside the building photograph!
+  if (d.integratedBackdrop && assets.exteriors && assets.exteriors.cinema) {
     const cx = bx + d.w * 0.5;
-    const doorW = 114;
-    const doorH = 148;
-    const dx = cx - doorW * 0.5;
-    const dy = d.y - doorH;
+    const topY = d.doorTopY || (d.y - 175);
+    const botY = d.doorBotY || (d.y - 30);
+    const openH = Math.max(84, botY - topY);
+    const openW = Math.max(96, d.w);
+    const openX = cx - openW * 0.5;
     const pulse = 0.72 + Math.sin(time * 5.2 + cx) * 0.24;
 
-    // Warm inviting interior light radiating from the building's actual open doorway
-    const glow = ctx.createRadialGradient(cx, dy + doorH * 0.65, 10, cx, d.y, isNear ? 175 : 130);
-    glow.addColorStop(0, isNear ? "rgba(255, 226, 140, 0.58)" : "rgba(255, 198, 96, 0.36)");
-    glow.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = glow;
+    // 1. Warm interior glow radiating directly through the real open doorway in the photograph
+    const doorGrad = ctx.createLinearGradient(0, topY, 0, botY);
+    doorGrad.addColorStop(0, isNear ? "rgba(255, 224, 138, 0.40)" : "rgba(255, 198, 96, 0.22)");
+    doorGrad.addColorStop(0.7, isNear ? "rgba(255, 204, 108, 0.30)" : "rgba(255, 184, 78, 0.14)");
+    doorGrad.addColorStop(1, "rgba(255, 170, 60, 0.04)");
+    ctx.fillStyle = doorGrad;
+    ctx.fillRect(openX + 4, topY + 4, openW - 8, openH - 4);
+
+    // 2. Soft floor light spill pouring out of the open doorway onto the real sidewalk
+    const spill = ctx.createRadialGradient(cx, botY, 10, cx, botY + 26, isNear ? 165 : 120);
+    spill.addColorStop(0, isNear ? "rgba(255, 226, 140, 0.42)" : "rgba(255, 196, 92, 0.24)");
+    spill.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = spill;
     ctx.beginPath();
-    ctx.arc(cx, dy + doorH * 0.65, isNear ? 175 : 130, 0, Math.PI * 2);
+    ctx.arc(cx, botY + 8, isNear ? 165 : 120, 0, Math.PI * 2);
     ctx.fill();
 
-    // Crisp glowing ground threshold marker + floating OPEN badge so players immediately spot enterable landmarks!
+    // 3. Subtle glowing doorway jamb frame hugging the real open door when player stands in front of it
     ctx.strokeStyle = d.accent;
-    ctx.lineWidth = isNear ? 3.5 : 2.2;
-    ctx.globalAlpha = isNear ? 0.96 : pulse * 0.8;
+    ctx.lineWidth = isNear ? 3 : 1.6;
+    ctx.globalAlpha = isNear ? 0.88 : pulse * 0.42;
     ctx.beginPath();
-    ctx.ellipse(cx, d.y - 2, isNear ? 62 : 48, 9, 0, 0, Math.PI * 2);
+    ctx.moveTo(openX + 3, botY);
+    ctx.lineTo(openX + 3, topY + 3);
+    ctx.lineTo(openX + openW - 3, topY + 3);
+    ctx.lineTo(openX + openW - 3, botY);
+    ctx.stroke();
+
+    // Crisp threshold mat glow right at the real doorway step
+    ctx.lineWidth = isNear ? 3.2 : 2;
+    ctx.globalAlpha = isNear ? 0.94 : pulse * 0.72;
+    ctx.beginPath();
+    ctx.ellipse(cx, Math.min(d.y - 2, botY + 22), isNear ? openW * 0.44 : openW * 0.34, 8, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    const bob = Math.sin(time * 6.5) * 4;
-    const badgeY = dy - 18 + bob;
-    const badgeText = isNear ? `[Y / E / CLICK] ENTER ${d.name}` : `▼ OPEN: ${d.sign}`;
+    // 4. Crisp sign / entry prompt floating cleanly right above the real open doorway lintel
+    const bob = Math.sin(time * 6.5) * 3.5;
+    const badgeY = topY - 18 + bob;
+    const badgeText = isNear ? `[Y / E / CLICK] ENTER ${d.name}` : `▼ ${d.sign}`;
     ctx.font = "900 12px monospace";
     ctx.textAlign = "center";
     const pw = ctx.measureText(badgeText).width + 24;
-    ctx.fillStyle = isNear ? "rgba(10, 14, 20, 0.96)" : "rgba(10, 14, 20, 0.84)";
+    ctx.fillStyle = isNear ? "rgba(10, 14, 20, 0.96)" : "rgba(10, 14, 20, 0.82)";
     ctx.strokeStyle = d.accent;
-    ctx.lineWidth = isNear ? 2.5 : 1.8;
+    ctx.lineWidth = isNear ? 2.5 : 1.7;
     ctx.beginPath();
-    ctx.roundRect(cx - pw * 0.5, badgeY - 14, pw, 26, 8);
+    ctx.roundRect(cx - pw * 0.5, badgeY - 14, pw, 25, 8);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = isNear ? "#ffffff" : d.accent;

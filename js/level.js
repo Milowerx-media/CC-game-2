@@ -443,11 +443,17 @@ function buildLevel1Data() {
     { type: "barrel", x: 16510, y: GROUND_Y }
   ];
 
+  // Enterable doors locked to the EXACT pixel coordinates of the real open doorway in each close-up building photo!
+  // Tile stride = 1040px (1280px tile with 240px feathered overlap):
+  //   idx 1 coffee (1040):      open double glass doors u=0.500 -> cx=1680
+  //   idx 2 supply (2080):      open storefront door    u=0.535 -> cx=2765
+  //   idx 4 hospital (4160):    open emergency doors    u=0.500 -> cx=4800
+  //   idx 9 repair (9360):      open garage bay         u=0.480 -> cx=9974
   const doors = [
-    { id: "tavern", x: 1080, y: GROUND_Y, w: 245, h: 350, name: "THE RUSTY TAP // CAFE BAR", sign: "THE RUSTY TAP", accent: "#ff9f2e", integratedBackdrop: true },
-    { id: "supply", x: 2520, y: GROUND_Y, w: 245, h: 350, name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff", integratedBackdrop: true },
-    { id: "clinic", x: 4200, y: GROUND_Y, w: 255, h: 355, name: "COUNTY HOSPITAL // CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878", integratedBackdrop: true },
-    { id: "repair", x: 9520, y: GROUND_Y, w: 250, h: 352, name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36", integratedBackdrop: true }
+    { id: "tavern", x: 1606, y: GROUND_Y, w: 148, h: 350, doorTopY: 355, doorBotY: 575, name: "THE RUSTY TAP // CAFE BAR", sign: "THE RUSTY TAP", accent: "#ff9f2e", integratedBackdrop: true },
+    { id: "supply", x: 2689, y: GROUND_Y, w: 152, h: 350, doorTopY: 342, doorBotY: 582, name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff", integratedBackdrop: true },
+    { id: "clinic", x: 4739, y: GROUND_Y, w: 122, h: 355, doorTopY: 468, doorBotY: 566, name: "COUNTY HOSPITAL // CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878", integratedBackdrop: true },
+    { id: "repair", x: 9864, y: GROUND_Y, w: 220, h: 352, doorTopY: 320, doorBotY: 626, name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36", integratedBackdrop: true }
   ];
 
   const ladders = [
@@ -468,53 +474,53 @@ function buildLevel1Data() {
     { x: 16370, topY: 455, bottomY: GROUND_Y, w: 38 }
   ];
 
-  // Friendly outdoor incidental townsfolk strolling safely along pit-free building sidewalks!
+  // Friendly outdoor incidental townsfolk strolling safely along the real building sidewalks!
   const townsfolk = [
     {
-      id: "out_mouse", sprite: "mouse", name: "SQUEAKS", x: 960, y: GROUND_Y,
-      minX: 840, maxX: 1065, facing: 1, scale: 0.96, accent: "#5ceeff", speed: 74,
+      id: "out_mouse", sprite: "mouse", name: "SQUEAKS", x: 1465, y: GROUND_Y,
+      minX: 1345, maxX: 1580, facing: 1, scale: 0.96, accent: "#5ceeff", speed: 74,
       aiState: "walk", aiTimer: 2.2, stepPhase: 0, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Go get 'em, Freedom Fighters!", "The Rusty Beak's open — press Y at the door!", "Watch out for Ratini's thugs ahead!"]
+      lines: ["Go get 'em, Freedom Fighters!", "The Rusty Tap's open — press Y at the door!", "Watch out for Ratini's thugs ahead!"]
     },
     {
-      id: "out_cow", sprite: "cow", name: "BESSIE", x: 1360, y: GROUND_Y,
-      minX: 1330, maxX: 1495, facing: -1, scale: 1.0, accent: "#ffe066", speed: 48,
+      id: "out_cow", sprite: "cow", name: "BESSIE", x: 1855, y: GROUND_Y,
+      minX: 1785, maxX: 1995, facing: -1, scale: 1.0, accent: "#ffe066", speed: 48,
       aiState: "walk", aiTimer: 1.8, stepPhase: 1.2, chatTimer: 0, chatCooldown: 0, activeLine: "",
       lines: ["Stay safe out there, hero!", "Grizzly saved a Rad-Tonic for you inside!", "So glad the Freedom Fighters are back!"]
     },
     {
-      id: "out_badger", sprite: "badger", name: "BARNABY", x: 2430, y: GROUND_Y,
-      minX: 2320, maxX: 2510, facing: 1, scale: 0.98, accent: "#ff6b57", speed: 54,
+      id: "out_badger", sprite: "badger", name: "BARNABY", x: 2555, y: GROUND_Y,
+      minX: 2430, maxX: 2665, facing: 1, scale: 0.98, accent: "#ff6b57", speed: 54,
       aiState: "walk", aiTimer: 2.0, stepPhase: 0.7, chatTimer: 0, chatCooldown: 0, activeLine: "",
       lines: ["Metro Supply's stocked right here!", "Press Y to step inside and gear up!", "Knock Caliban's bots into next week!"]
     },
     {
-      id: "out_hawk", sprite: "hawk", name: "ACE", x: 2860, y: GROUND_Y,
-      minX: 2775, maxX: 3010, facing: -1, scale: 1.02, accent: "#f4a261", speed: 62,
+      id: "out_hawk", sprite: "hawk", name: "ACE", x: 2965, y: GROUND_Y,
+      minX: 2875, maxX: 3115, facing: -1, scale: 1.02, accent: "#f4a261", speed: 62,
       aiState: "walk", aiTimer: 1.5, stepPhase: 2.1, chatTimer: 0, chatCooldown: 0, activeLine: "",
       lines: ["Eyes on the skies — drones ahead!", "Hold LT or Alt to aim straight up!", "Clear skies, Freedom Fighter!"]
     },
     {
-      id: "out_lion", sprite: "lion", name: "MAJOR MANE", x: 4120, y: GROUND_Y,
-      minX: 4000, maxX: 4190, facing: 1, scale: 1.05, accent: "#ffae36", speed: 52,
+      id: "out_lion", sprite: "lion", name: "MAJOR MANE", x: 4590, y: GROUND_Y,
+      minX: 4465, maxX: 4715, facing: 1, scale: 1.05, accent: "#ffae36", speed: 52,
       aiState: "walk", aiTimer: 2.4, stepPhase: 0.4, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Bunker 07 is right behind us!", "Doc Featherstone's inside with full med-patches!", "Show Ratini what real courage looks like!"]
+      lines: ["County Clinic is right behind us!", "Doc Featherstone's inside with full med-patches!", "Show Ratini what real courage looks like!"]
     },
     {
-      id: "out_tiger", sprite: "tiger", name: "COACH STRIPES", x: 4510, y: GROUND_Y,
-      minX: 4465, maxX: 4680, facing: -1, scale: 1.02, accent: "#ff9f2e", speed: 66,
+      id: "out_tiger", sprite: "tiger", name: "COACH STRIPES", x: 4990, y: GROUND_Y,
+      minX: 4895, maxX: 5145, facing: -1, scale: 1.02, accent: "#ff9f2e", speed: 66,
       aiState: "walk", aiTimer: 1.9, stepPhase: 1.8, chatTimer: 0, chatCooldown: 0, activeLine: "",
       lines: ["Hustle up, champ — Railyard's next!", "Tag-swap your squad with LB or Tab!", "Bring home the win for Sector 07!"]
     },
     {
-      id: "out_bull", sprite: "bull", name: "BRUTUS", x: 9390, y: GROUND_Y,
-      minX: 9260, maxX: 9505, facing: 1, scale: 1.06, accent: "#ffd166", speed: 46,
+      id: "out_bull", sprite: "bull", name: "BRUTUS", x: 9720, y: GROUND_Y,
+      minX: 9575, maxX: 9835, facing: 1, scale: 1.06, accent: "#ffd166", speed: 46,
       aiState: "walk", aiTimer: 2.1, stepPhase: 0.9, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Nice work scrapping Ratini's mech!", "Step into the Railyard Post for repairs!", "Mecha-Caliban's waiting down the track!"]
+      lines: ["Nice work scrapping Ratini's mech!", "Step into Scrap & Repair for upgrades!", "Mecha-Caliban's waiting down the street!"]
     },
     {
-      id: "out_bluebird", sprite: "bluebird", name: "STRIDER", x: 9805, y: GROUND_Y,
-      minX: 9770, maxX: 9875, facing: -1, scale: 1.05, accent: "#5ceeff", speed: 60,
+      id: "out_bluebird", sprite: "bluebird", name: "STRIDER", x: 10205, y: GROUND_Y,
+      minX: 10110, maxX: 10335, facing: -1, scale: 1.05, accent: "#5ceeff", speed: 60,
       aiState: "walk", aiTimer: 1.6, stepPhase: 2.5, chatTimer: 0, chatCooldown: 0, activeLine: "",
       lines: ["SQUAWK! Full speed toward Crater Citadel!", "Save that Super Move for Caliban!", "The whole city's behind you!"]
     }
@@ -579,22 +585,23 @@ function buildChapterLevelData(levelIdx) {
     ]
   };
 
+  // Every chapter door aligns directly onto the REAL open doorway of its close-up building tile (idx 1 = 1040, idx 7 = 7280)!
   const doorThemes = {
     1: [
-      { id: "bazaar", x: 960, name: "UNDERGROUND GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8" },
-      { id: "armory", x: 7840, name: "SUBWAY ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
+      { id: "bazaar", x: 1621, w: 118, doorTopY: 392, doorBotY: 536, name: "UNDERGROUND GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8" },
+      { id: "armory", x: 7658, w: 205, doorTopY: 365, doorBotY: 528, name: "SUBWAY ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
     ],
     2: [
-      { id: "tavern", x: 960, name: "DOCKSIDE RUSTY TAP BAR", sign: "THE RUSTY TAP", accent: "#5ceeff" },
-      { id: "repair", x: 7840, name: "HARBOR SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" }
+      { id: "tavern", x: 1606, w: 148, doorTopY: 355, doorBotY: 575, name: "DOCKSIDE RUSTY TAP BAR", sign: "THE RUSTY TAP", accent: "#5ceeff" },
+      { id: "repair", x: 7784, w: 220, doorTopY: 320, doorBotY: 626, name: "HARBOR SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" }
     ],
     3: [
-      { id: "bunker", x: 960, name: "FOUNDRY BRICK SAFEHOUSE", sign: "BRICK SAFEHOUSE", accent: "#ffb84d" },
-      { id: "clinic", x: 7840, name: "FOUNDRY CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" }
+      { id: "bunker", x: 1418, w: 205, doorTopY: 365, doorBotY: 528, name: "FOUNDRY BRICK SAFEHOUSE", sign: "BRICK SAFEHOUSE", accent: "#ffb84d" },
+      { id: "clinic", x: 7859, w: 122, doorTopY: 468, doorBotY: 566, name: "FOUNDRY CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" }
     ],
     4: [
-      { id: "armory", x: 960, name: "AIRSHIP ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" },
-      { id: "bazaar", x: 7840, name: "STOWAWAY CREW BAZAAR", sign: "CREW BAZAAR", accent: "#ffd166" }
+      { id: "armory", x: 1418, w: 205, doorTopY: 365, doorBotY: 528, name: "AIRSHIP ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" },
+      { id: "bazaar", x: 7861, w: 118, doorTopY: 392, doorBotY: 536, name: "STOWAWAY CREW BAZAAR", sign: "CREW BAZAAR", accent: "#ffd166" }
     ]
   };
 
@@ -728,7 +735,7 @@ function buildChapterLevelData(levelIdx) {
   const doors = (doorThemes[levelIdx] || doorThemes[1]).map((d) => ({
     ...d,
     y: GROUND_Y,
-    w: 245,
+    w: d.w || 160,
     h: 350,
     integratedBackdrop: true
   }));
@@ -761,17 +768,19 @@ function buildChapterLevelData(levelIdx) {
   const fA = chapterTownPool[(levelIdx * 2) % chapterTownPool.length];
   const fB = chapterTownPool[(levelIdx * 2 + 1) % chapterTownPool.length];
   const fC = chapterTownPool[(levelIdx * 2 + 2) % chapterTownPool.length];
+  const d0Center = doors[0].x + doors[0].w * 0.5;
+  const d1Center = doors[1].x + doors[1].w * 0.5;
   const townsfolk = [
     {
-      ...fA, id: `ch${levelIdx}_folk_a`, x: 860, y: GROUND_Y, minX: 730, maxX: 950,
+      ...fA, id: `ch${levelIdx}_folk_a`, x: d0Center - 190, y: GROUND_Y, minX: d0Center - 320, maxX: d0Center - 95,
       facing: 1, aiState: "walk", aiTimer: 1.8, stepPhase: 0, chatTimer: 0, chatCooldown: 0, activeLine: ""
     },
     {
-      ...fB, id: `ch${levelIdx}_folk_b`, x: 1260, y: GROUND_Y, minX: 1215, maxX: 1385,
+      ...fB, id: `ch${levelIdx}_folk_b`, x: d0Center + 190, y: GROUND_Y, minX: d0Center + 95, maxX: d0Center + 310,
       facing: -1, aiState: "walk", aiTimer: 2.1, stepPhase: 1.4, chatTimer: 0, chatCooldown: 0, activeLine: ""
     },
     {
-      ...fC, id: `ch${levelIdx}_folk_c`, x: 7740, y: GROUND_Y, minX: 7580, maxX: 7830,
+      ...fC, id: `ch${levelIdx}_folk_c`, x: d1Center - 190, y: GROUND_Y, minX: d1Center - 330, maxX: d1Center - 95,
       facing: 1, aiState: "walk", aiTimer: 1.7, stepPhase: 0.8, chatTimer: 0, chatCooldown: 0, activeLine: ""
     }
   ];
