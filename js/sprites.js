@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=20";
+import { createCinematicFields } from "./backgrounds.js?v=21";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -131,7 +131,7 @@ export class AssetStore {
 
     const [hero, heroBack, petra, rat, cat, panther, spider, bg, s1, s2, s3, s4, hideout, trader, supply] = await Promise.all([
       loadImg("assets/hero_sheet.png"),
-      loadImg("assets/hero_back_sheet.png"),
+      loadImg("assets/hero_back_sheet.png?v=21"),
       loadImg("assets/petra_sheet.png"),
       loadImg("assets/rat_sheet.png"),
       loadImg("assets/cat_sheet.png"),

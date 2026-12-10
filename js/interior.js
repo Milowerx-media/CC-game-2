@@ -737,8 +737,8 @@ function drawInteriorHero(ctx, session, assets, player, time) {
       ? backCycle[Math.floor(session.runAnimTime) % backCycle.length]
       : "idle";
     assets.drawSpriteFrame(ctx, "heroBack", frame, session.px, session.py + 6, {
-      facing: session.facing,
-      scale: 0.44 * lim.scale,
+      facing: 1,
+      scale: 0.46 * lim.scale,
       scaleY: breathY
     });
     return;
