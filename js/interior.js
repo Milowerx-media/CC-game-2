@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=27";
+import { sound } from "./audio.js?v=28";
 
 export const INTERIORS = {
   tavern: {
@@ -47,11 +47,13 @@ export const INTERIORS = {
         talked: false,
         giftGiven: false,
         getDialogue(heroId, giftGiven) {
-          const heroName = heroId === "petra" ? "Petra" : "Captain Cockatoo";
+          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Sergeant Socrates" : "Captain Cockatoo";
           if (!giftGiven) {
             return {
               lines: [
-                `Well I'll be feathered... ${heroName}! Welcome to the Rusty Beak Trading Post.`,
+                heroId === "socrates"
+                  ? "Well I'll be feathered... Sergeant Socrates! Thought you retired after the Feather-Corps siege — still grumbling on that brass peg-leg, eh?"
+                  : `Well I'll be feathered... ${heroName}! Welcome to the Rusty Beak Trading Post.`,
                 "Caliban dropped the big one on Sector 07 and turned downtown into rubble. Ratini's thugs, Caliban's Enforcers, and Clockwork Spiders own the streets now.",
                 "Here — on the house from behind the counter. Drink this Rad-Tonic to restore full armor and activate an Energy Shield!"
               ],
@@ -120,6 +122,15 @@ export const INTERIORS = {
         talked: false,
         giftGiven: false,
         getDialogue(heroId) {
+          if (heroId === "socrates") {
+            return {
+              lines: [
+                "Easy there, Socrates — put that bionic fist away! I know, I know: 'back in my day we cleared two craters before breakfast!'",
+                "Still, nobody hits harder with a heavy brass cannon than you. Teach Caliban and Ratini some military discipline!"
+              ],
+              reward: null
+            };
+          }
           if (heroId === "petra") {
             return {
               lines: [
@@ -182,7 +193,7 @@ export const INTERIORS = {
         talked: false,
         giftGiven: false,
         getDialogue(heroId, giftGiven) {
-          const heroName = heroId === "petra" ? "Petra" : "Captain Cockatoo";
+          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Socrates" : "Captain Cockatoo";
           if (!giftGiven) {
             return {
               lines: [
@@ -252,6 +263,15 @@ export const INTERIORS = {
         talked: false,
         giftGiven: false,
         getDialogue(heroId) {
+          if (heroId === "socrates") {
+            return {
+              lines: [
+                "Ten-hut! Old Man Socrates himself! Word is that bionic arm of yours punched straight through an armored van last Tuesday.",
+                "Don't forget you can aim straight UP to blast those pesky flying drones out of the sky!"
+              ],
+              reward: null
+            };
+          }
           if (heroId === "petra") {
             return {
               lines: [
@@ -312,7 +332,7 @@ export const INTERIORS = {
         talked: false,
         giftGiven: false,
         getDialogue(heroId, giftGiven) {
-          const heroName = heroId === "petra" ? "Agent Petra" : "Captain";
+          const heroName = heroId === "petra" ? "Agent Petra" : heroId === "socrates" ? "Sergeant Socrates" : "Captain";
           if (!giftGiven) {
             return {
               lines: [
@@ -383,6 +403,15 @@ export const INTERIORS = {
         talked: false,
         giftGiven: false,
         getDialogue(heroId) {
+          if (heroId === "socrates") {
+            return {
+              lines: [
+                "Socrates! Caliban's scouts heard your brass peg-leg clanking three blocks away and half his squad already bolted!",
+                "Go show that oversized alley cat why you never mess with a retired warbird."
+              ],
+              reward: null
+            };
+          }
           if (heroId === "petra") {
             return {
               lines: [
@@ -489,7 +518,11 @@ export function updateInterior(dt, session, moveVec, player) {
     const stepIdx = Math.floor(session.runAnimTime / 3) % 2;
     if (stepIdx !== session.stepSoundFlag) {
       session.stepSoundFlag = stepIdx;
-      sound.playStep(true);
+      if (player.characterId === "socrates" && stepIdx === 1) {
+        sound.playLadderStep();
+      } else {
+        sound.playStep(true);
+      }
     }
 
     // Perspective vertical travel feels slightly slower deeper into the room
@@ -729,6 +762,27 @@ function drawNPC(ctx, assets, npc, isNear, time) {
 function drawInteriorHero(ctx, session, assets, player, time) {
   const lim = getPerspectiveLimits(session.def.walkBounds, session.py);
   const isPetra = player.characterId === "petra";
+  const isSocrates = player.characterId === "socrates";
+
+  // Perspective ground contact shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+  ctx.beginPath();
+  ctx.ellipse(session.px, session.py + 5, (isSocrates ? 42 : 36) * lim.scale, 11 * lim.scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (isSocrates) {
+    const breathY = !session.moving ? 1 + Math.sin(time * 3.8) * 0.016 : 1;
+    const waddleRot = session.moving ? Math.sin(session.runAnimTime * 1.1) * 0.08 : 0;
+    const waddleHop = session.moving ? Math.abs(Math.sin(session.runAnimTime * 1.1)) * 7 * lim.scale : 0;
+    assets.drawSpriteFrame(ctx, "socrates", "idle", session.px, session.py + 6 - waddleHop, {
+      facing: session.facing,
+      scale: 0.53 * lim.scale,
+      scaleY: breathY,
+      rotation: waddleRot
+    });
+    return;
+  }
+
   const prefix = isPetra ? "petra" : "hero";
   const dirSuffix =
     session.dirMode === "back" ? "Back" :
@@ -736,12 +790,6 @@ function drawInteriorHero(ctx, session, assets, player, time) {
     session.dirMode === "3q" ? "3q" : "Side";
   const sheetKey = `${prefix}${dirSuffix}`;
   const breathY = !session.moving ? 1 + Math.sin(time * 4.2) * 0.016 : 1;
-
-  // Perspective ground contact shadow
-  ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-  ctx.beginPath();
-  ctx.ellipse(session.px, session.py + 5, 36 * lim.scale, 11 * lim.scale, 0, 0, Math.PI * 2);
-  ctx.fill();
 
   const walkCycle = ["f0", "f1", "f2", "f3", "f4", "f5"];
   const frame = session.moving

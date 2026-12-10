@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=27";
-import { sound } from "./audio.js?v=27";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=27";
+import { RUN_CYCLE } from "./sprites.js?v=28";
+import { sound } from "./audio.js?v=28";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=28";
 
 const GRAVITY = 2150;
 
@@ -33,12 +33,31 @@ export const HERO_ROSTER = {
     callsign: "PETRA",
     sheet: "petra",
     spriteScale: 0.42,
+    maxHp: 8,
     maxSpeed: 465,
     jumpVel: -815,
     doubleJumpVel: -725,
     shootCooldown: 0.165,
+    bulletDamage: 1,
+    punchDamage: 1,
     bulletColor: "#ff6ec7",
     featherPalette: ["#ff6fa5", "#ffd166"]
+  },
+  socrates: {
+    id: "socrates",
+    name: "Socrates",
+    callsign: "SGT. SOCRATES",
+    sheet: "socrates",
+    spriteScale: 0.41,
+    maxHp: 10,
+    maxSpeed: 360,
+    jumpVel: -765,
+    doubleJumpVel: -690,
+    shootCooldown: 0.31,
+    bulletDamage: 2,
+    punchDamage: 2,
+    bulletColor: "#ffb84d",
+    featherPalette: ["#c93b2b", "#4e7037", "#d4a84f"]
   }
 };
 
@@ -68,8 +87,9 @@ export class Player {
     this.onGround = false;
     this.wasOnGround = false;
 
-    this.maxHp = 8;
-    this.hp = 8;
+    const prof = this.profile;
+    this.maxHp = prof.maxHp || 8;
+    this.hp = this.maxHp;
     this.invulnTimer = 0;
     this.hurtTimer = 0;
 
@@ -158,13 +178,15 @@ export class Player {
     this.punchTimer = 0;
 
     const isPetra = this.characterId === "petra";
+    const isSocrates = this.characterId === "socrates";
     const worldAngle = this.facing === 1 ? this.aimAngle : Math.PI - this.aimAngle;
     const pivotX = this.footX + this.facing * 20;
-    const pivotY = this.y + (isPetra ? 56 : 52);
-    const barrelX = pivotX + Math.cos(worldAngle) * 76;
-    const barrelY = pivotY + Math.sin(worldAngle) * 76;
-    const dmg = isMega ? 2 : 1;
-    const speed = isRapid ? 980 : 920;
+    const pivotY = this.y + (isPetra ? 56 : isSocrates ? 60 : 52);
+    const barrelX = pivotX + Math.cos(worldAngle) * (isSocrates ? 82 : 76);
+    const barrelY = pivotY + Math.sin(worldAngle) * (isSocrates ? 82 : 76);
+    const baseDmg = prof.bulletDamage || 1;
+    const dmg = isMega ? baseDmg * 2 : baseDmg;
+    const speed = isRapid ? 980 : isSocrates ? 880 : 920;
     const color = isMega ? "#ffd166" : isRapid ? "#5ceeff" : prof.bulletColor;
 
     const spreadAngles = isRapid ? [-0.13, 0, 0.13] : [(Math.random() - 0.5) * 0.022];
@@ -175,7 +197,7 @@ export class Player {
         y: barrelY,
         vx: Math.cos(a) * speed,
         vy: Math.sin(a) * speed,
-        r: isMega ? 9 : 7,
+        r: isSocrates ? (isMega ? 12 : 10) : (isMega ? 9 : 7),
         friendly: true,
         isBullet: true,
         damage: dmg,
@@ -525,7 +547,11 @@ export class Player {
       const frameIdx = Math.floor(this.runAnimTime) % RUN_CYCLE.length;
       if ((frameIdx === 0 || frameIdx === 2) && frameIdx !== this.stepSoundFlag) {
         this.stepSoundFlag = frameIdx;
-        sound.playStep();
+        if (this.characterId === "socrates" && frameIdx === 2) {
+          sound.playLadderStep();
+        } else {
+          sound.playStep();
+        }
         fx.burstDust(this.footX - this.facing * 12, this.footY, 3, "#b9aea0");
       }
     } else {

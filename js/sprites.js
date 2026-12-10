@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=27";
+import { createCinematicFields } from "./backgrounds.js?v=28";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -92,6 +92,24 @@ export const SPIDER_FRAMES = {
   punch: { x: 944, y: 534, w: 291, h: 263, anchorX: 128, anchorY: 259 }
 };
 
+const SOCRATES_POSE = { x: 0, y: 0, w: 320, h: 380, anchorX: 160, anchorY: 372 };
+export const SOCRATES_FRAMES = {
+  run0: SOCRATES_POSE,
+  run1: SOCRATES_POSE,
+  run2: SOCRATES_POSE,
+  run3: SOCRATES_POSE,
+  jumpRise: SOCRATES_POSE,
+  jumpTuck: SOCRATES_POSE,
+  idle: SOCRATES_POSE,
+  punch: SOCRATES_POSE,
+  f0: SOCRATES_POSE,
+  f1: SOCRATES_POSE,
+  f2: SOCRATES_POSE,
+  f3: SOCRATES_POSE,
+  f4: SOCRATES_POSE,
+  f5: SOCRATES_POSE
+};
+
 const SHEET_MAPS = {
   hero: HERO_FRAMES,
   heroBack: WALK6_FRAMES,
@@ -103,6 +121,7 @@ const SHEET_MAPS = {
   petraFront: WALK6_FRAMES,
   petraSide: WALK6_FRAMES,
   petra3q: WALK6_FRAMES,
+  socrates: SOCRATES_FRAMES,
   rat: RAT_FRAMES,
   cat: CAT_FRAMES,
   panther: PANTHER_FRAMES,
@@ -116,11 +135,13 @@ export class AssetStore {
     this.sheets = {
       hero: null, heroBack: null, heroFront: null, heroSide: null, hero3q: null,
       petra: null, petraBack: null, petraFront: null, petraSide: null, petra3q: null,
+      socrates: null,
       rat: null, cat: null, panther: null, spider: null
     };
     this.flashSheets = {
       hero: null, heroBack: null, heroFront: null, heroSide: null, hero3q: null,
       petra: null, petraBack: null, petraFront: null, petraSide: null, petra3q: null,
+      socrates: null,
       rat: null, cat: null, panther: null, spider: null
     };
     this.heroSheet = null;
@@ -159,6 +180,7 @@ export class AssetStore {
     const [
       hero, heroBack, heroFront, heroSide, hero3q,
       petra, petraBack, petraFront, petraSide, petra3q,
+      socrates,
       rat, cat, panther, spider, bg,
       s1, s2, s3, s4, hideout, trader, supply,
       npcDog, npcTurtle, npcFox, npcCrow, npcRaccoon, npcSheep
@@ -173,6 +195,7 @@ export class AssetStore {
       loadImg("assets/petra_front_sheet.png?v=25"),
       loadImg("assets/petra_side_sheet.png?v=25"),
       loadImg("assets/petra_3q_sheet.png?v=25"),
+      loadImg("assets/socrates_portrait.png?v=28"),
       loadImg("assets/rat_sheet.png"),
       loadImg("assets/cat_sheet.png"),
       loadImg("assets/panther_sheet.png"),
@@ -203,6 +226,7 @@ export class AssetStore {
     this.sheets.petraFront = petraFront;
     this.sheets.petraSide = petraSide;
     this.sheets.petra3q = petra3q;
+    this.sheets.socrates = socrates;
     this.sheets.rat = rat;
     this.sheets.cat = cat;
     this.sheets.panther = panther;
@@ -233,6 +257,7 @@ export class AssetStore {
     this.flashSheets.petraFront = this._makeFlashCanvas(petraFront);
     this.flashSheets.petraSide = this._makeFlashCanvas(petraSide);
     this.flashSheets.petra3q = this._makeFlashCanvas(petra3q);
+    this.flashSheets.socrates = this._makeFlashCanvas(socrates);
     this.flashSheets.rat = this._makeFlashCanvas(rat);
     this.flashSheets.cat = this._makeFlashCanvas(cat);
     this.flashSheets.panther = this._makeFlashCanvas(panther);

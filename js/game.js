@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js?v=27";
-import { sound } from "./audio.js?v=27";
+import { AssetStore } from "./sprites.js?v=28";
+import { sound } from "./audio.js?v=28";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,10 +7,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=27";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=27";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=27";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=27";
+} from "./level.js?v=28";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=28";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=28";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=28";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -45,8 +45,10 @@ const ui = {
   btnStart: document.getElementById("btn-start"),
   selectCockatoo: document.getElementById("select-cockatoo"),
   selectPetra: document.getElementById("select-petra"),
+  selectSocrates: document.getElementById("select-socrates"),
   thumbCockatoo: document.getElementById("thumb-cockatoo"),
   thumbPetra: document.getElementById("thumb-petra"),
+  thumbSocrates: document.getElementById("thumb-socrates"),
   btnResume: document.getElementById("btn-resume"),
   btnSwitchPause: document.getElementById("btn-switch-pause"),
   btnRestartPause: document.getElementById("btn-restart-pause"),
@@ -215,9 +217,12 @@ function pollGamepad() {
   input.gpShoot = curShoot;
 
   if (state.mode === "title") {
+    const heroOrder = ["cockatoo", "petra", "socrates"];
     const navDir = input.gpRight ? 1 : input.gpLeft ? -1 : 0;
     if (navDir !== 0 && navDir !== gamepadState.prevNavDir) {
-      selectHero(navDir > 0 ? "petra" : "cockatoo");
+      const idx = heroOrder.indexOf(state.selectedHero);
+      const nextIdx = (idx + navDir + heroOrder.length) % heroOrder.length;
+      selectHero(heroOrder[nextIdx]);
     }
     gamepadState.prevNavDir = navDir;
     if ((curA && !gamepadState.prevA) || (curStart && !gamepadState.prevStart)) {
@@ -353,9 +358,13 @@ function buildFreshRun(fromCheckpoint = false) {
 function syncHeroIdentity() {
   const prof = HERO_ROSTER[state.selectedHero] || HERO_ROSTER.cockatoo;
   if (ui.hudCallsign) ui.hudCallsign.textContent = prof.callsign;
-  if (ui.portraitRing) ui.portraitRing.classList.toggle("petra", state.selectedHero === "petra");
+  if (ui.portraitRing) {
+    ui.portraitRing.classList.toggle("petra", state.selectedHero === "petra");
+    ui.portraitRing.classList.toggle("socrates", state.selectedHero === "socrates");
+  }
   if (ui.selectCockatoo) ui.selectCockatoo.classList.toggle("selected", state.selectedHero === "cockatoo");
   if (ui.selectPetra) ui.selectPetra.classList.toggle("selected", state.selectedHero === "petra");
+  if (ui.selectSocrates) ui.selectSocrates.classList.toggle("selected", state.selectedHero === "socrates");
   if (ui.btnStart) {
     ui.btnStart.textContent = `DEPLOY AS ${prof.name.toUpperCase()}`;
   }
@@ -380,6 +389,11 @@ function drawHeroThumbnails() {
     const g = ui.thumbPetra.getContext("2d");
     g.clearRect(0, 0, ui.thumbPetra.width, ui.thumbPetra.height);
     assets.drawSpriteFrame(g, "petra3q", "idle", 38, 84, { facing: 1, scale: 0.25 });
+  }
+  if (ui.thumbSocrates) {
+    const g = ui.thumbSocrates.getContext("2d");
+    g.clearRect(0, 0, ui.thumbSocrates.width, ui.thumbSocrates.height);
+    assets.drawSpriteFrame(g, "socrates", "idle", 38, 84, { facing: 1, scale: 0.22 });
   }
 }
 
@@ -658,10 +672,19 @@ window.addEventListener("keydown", (e) => {
   }
 
   if (state.mode === "title") {
-    if (e.code === "Digit1" || e.code === "ArrowLeft" || e.code === "KeyA") {
+    const heroOrder = ["cockatoo", "petra", "socrates"];
+    if (e.code === "Digit1") {
       selectHero("cockatoo");
-    } else if (e.code === "Digit2" || e.code === "ArrowRight" || e.code === "KeyD") {
+    } else if (e.code === "Digit2") {
       selectHero("petra");
+    } else if (e.code === "Digit3") {
+      selectHero("socrates");
+    } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
+      const idx = heroOrder.indexOf(state.selectedHero);
+      selectHero(heroOrder[(idx - 1 + heroOrder.length) % heroOrder.length]);
+    } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+      const idx = heroOrder.indexOf(state.selectedHero);
+      selectHero(heroOrder[(idx + 1) % heroOrder.length]);
     } else if (e.code === "Enter" || e.code === "Space") {
       startGame(false);
     }
@@ -892,6 +915,7 @@ window.addEventListener(
 ui.btnStart.addEventListener("click", () => startGame(false));
 if (ui.selectCockatoo) ui.selectCockatoo.addEventListener("click", () => selectHero("cockatoo"));
 if (ui.selectPetra) ui.selectPetra.addEventListener("click", () => selectHero("petra"));
+if (ui.selectSocrates) ui.selectSocrates.addEventListener("click", () => selectHero("socrates"));
 ui.btnResume.addEventListener("click", () => setMode("playing"));
 if (ui.btnSwitchPause) ui.btnSwitchPause.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
 ui.btnRestartPause.addEventListener("click", () => startGame(false));
@@ -1076,8 +1100,9 @@ function updatePlaying(dt) {
       }
     }
 
-    // 3. Punch enemies (2x damage with Super Power!)
-    const punchDmg = p.megaTimer > 0 ? 2 : 1;
+    // 3. Punch enemies (Socrates's bionic arm hits 2× harder; doubles again with Super Power!)
+    const basePunch = p.profile.punchDamage || 1;
+    const punchDmg = p.megaTimer > 0 ? basePunch * 2 : basePunch;
     for (const en of state.enemies) {
       if (en.dead || p.punchHitIds.has(en.id)) continue;
       if (aabbOverlap(punchBox, en)) {

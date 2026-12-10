@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=27";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=28";
 
 export class FXManager {
   constructor() {
@@ -1804,9 +1804,11 @@ function drawPlayer(ctx, assets, player, time) {
 
   // Use the new crisp Side-Profile sprites for street standing & walking, while keeping original RUNS, JUMPS & PUNCHES!
   const isPetra = player.characterId === "petra";
+  const isSocrates = player.characterId === "socrates";
   const sideSheetKey = isPetra ? "petraSide" : "heroSide";
-  const useNewSideIdle = frame === "idle" && assets.sheets && assets.sheets[sideSheetKey];
+  const useNewSideIdle = !isSocrates && frame === "idle" && assets.sheets && assets.sheets[sideSheetKey];
   const useNewSideWalk =
+    !isSocrates &&
     player.onGround &&
     player.punchTimer <= 0 &&
     player.dashTimer <= 0 &&
@@ -1815,7 +1817,40 @@ function drawPlayer(ctx, assets, player, time) {
     assets.sheets &&
     assets.sheets[sideSheetKey];
 
-  if (useNewSideIdle || useNewSideWalk) {
+  if (isSocrates) {
+    // Expressive crotchety ex-military peg-leg stomp, jump tuck, and heavy bionic-arm punch!
+    const walking = player.onGround && Math.abs(player.vx) > 40 && player.punchTimer <= 0;
+    const stompHop = walking ? Math.abs(Math.sin(player.runAnimTime * Math.PI)) * 7 : 0;
+    let socRot = rot;
+    if (walking) socRot += Math.sin(player.runAnimTime * Math.PI) * 0.085;
+    else if (player.punchTimer > 0) socRot += player.facing * 0.16;
+    else if (!player.onGround) socRot += player.facing * 0.11;
+
+    assets.drawSpriteFrame(ctx, "socrates", frame, player.footX, player.footY + 4 - stompHop, {
+      facing: player.facing,
+      scale: prof.spriteScale,
+      scaleX: player.scaleX * (player.punchTimer > 0 ? 1.1 : 1),
+      scaleY: player.scaleY * breathY,
+      rotation: socRot,
+      tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
+    });
+
+    // Heavy Steampunk Bionic Fist Shock-Burst during Socrates's punch!
+    if (player.punchTimer > 0.05) {
+      ctx.save();
+      const fistX = player.footX + player.facing * 58;
+      const fistY = player.y + 52;
+      const g = ctx.createRadialGradient(fistX, fistY, 4, fistX, fistY, 34);
+      g.addColorStop(0, "rgba(255, 224, 130, 0.92)");
+      g.addColorStop(0.55, "rgba(255, 145, 36, 0.55)");
+      g.addColorStop(1, "rgba(255, 90, 20, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(fistX, fistY, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  } else if (useNewSideIdle || useNewSideWalk) {
     const walkFrames = ["f0", "f1", "f2", "f3", "f4", "f5"];
     const wFrame = useNewSideWalk
       ? walkFrames[Math.floor(player.runAnimTime * 1.35) % walkFrames.length]
@@ -1872,15 +1907,16 @@ function drawPlayer(ctx, assets, player, time) {
 
 function drawHeroBlaster(ctx, player, time) {
   const isPetra = player.characterId === "petra";
+  const isSocrates = player.characterId === "socrates";
   const firing = player.shootTimer > 0;
-  const recoil = player.muzzleFlashTimer > 0 ? -9 : firing ? -3 : 0;
+  const recoil = player.muzzleFlashTimer > 0 ? (isSocrates ? -12 : -9) : firing ? -3 : 0;
   const bob = player.onGround && Math.abs(player.vx) > 45
     ? Math.sin(player.runAnimTime * Math.PI) * 3
     : Math.sin(time * 4.2) * 1.5;
 
   ctx.save();
   // Positioned clearly out in front of chest & gripping hand, pivoting smoothly when aiming UP!
-  ctx.translate(player.footX + player.facing * 20, player.y + (isPetra ? 56 : 52) + bob);
+  ctx.translate(player.footX + player.facing * 20, player.y + (isPetra ? 56 : isSocrates ? 60 : 52) + bob);
   ctx.scale(player.facing, 1);
   const aimRot = player.visualAimAngle || 0;
   ctx.rotate(aimRot !== 0 ? aimRot : firing ? 0 : 0.06);
@@ -1889,7 +1925,10 @@ function drawHeroBlaster(ctx, player, time) {
   // Subtle upward tactical laser-sight beam when aiming up at flying drones!
   if (aimRot < -0.18) {
     const sightGrad = ctx.createLinearGradient(74, -2, 340, -2);
-    sightGrad.addColorStop(0, isPetra ? "rgba(255, 110, 199, 0.55)" : "rgba(92, 238, 255, 0.55)");
+    sightGrad.addColorStop(
+      0,
+      isPetra ? "rgba(255, 110, 199, 0.55)" : isSocrates ? "rgba(255, 184, 77, 0.6)" : "rgba(92, 238, 255, 0.55)"
+    );
     sightGrad.addColorStop(1, "rgba(92, 238, 255, 0)");
     ctx.strokeStyle = sightGrad;
     ctx.lineWidth = 2;
@@ -1933,11 +1972,11 @@ function drawHeroBlaster(ctx, player, time) {
   ctx.fill();
   ctx.stroke();
 
-  // Chunky high-contrast metallic gunmetal & bright silver receiver
+  // Chunky high-contrast metallic gunmetal & bright silver receiver (or Brass Military Flak Cannon for Socrates!)
   const bodyGrad = ctx.createLinearGradient(0, -11, 0, 10);
-  bodyGrad.addColorStop(0, isPetra ? "#ff6b81" : "#cfd8e3");
-  bodyGrad.addColorStop(0.45, isPetra ? "#b82038" : "#6b7888");
-  bodyGrad.addColorStop(1, isPetra ? "#6e1020" : "#2f3845");
+  bodyGrad.addColorStop(0, isPetra ? "#ff6b81" : isSocrates ? "#e2b857" : "#cfd8e3");
+  bodyGrad.addColorStop(0.45, isPetra ? "#b82038" : isSocrates ? "#6c7344" : "#6b7888");
+  bodyGrad.addColorStop(1, isPetra ? "#6e1020" : isSocrates ? "#3a3f24" : "#2f3845");
   ctx.fillStyle = bodyGrad;
   ctx.strokeStyle = "#0d1117";
   ctx.lineWidth = 2.4;
@@ -2011,7 +2050,7 @@ function drawProjectile(ctx, pr) {
     // Sleek plasma blaster bolt rotated cleanly along any firing angle (horizontal, diagonal, or straight UP!)
     const angle = Math.atan2(pr.vy, pr.vx);
     const isPink = pr.color === "#ff6ec7";
-    const isGold = pr.color === "#ffd166";
+    const isGold = pr.color === "#ffd166" || pr.color === "#ffb84d";
     ctx.translate(pr.x, pr.y);
     ctx.rotate(angle);
     const trailGrad = ctx.createLinearGradient(-34, 0, 10, 0);
