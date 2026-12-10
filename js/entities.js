@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=32";
-import { sound } from "./audio.js?v=32";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=32";
+import { RUN_CYCLE } from "./sprites.js?v=33";
+import { sound } from "./audio.js?v=33";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=33";
 
 const GRAVITY = 2150;
 
@@ -902,8 +902,9 @@ export class IronVultureBoss {
     this.id = nextEntityId++;
     this.w = 128;
     this.h = 164;
-    this.x = ARENA_RIGHT - 235;
-    this.y = GROUND_Y - this.h;
+    this.spawnX = ARENA_RIGHT - 260;
+    this.x = this.spawnX;
+    this.y = GROUND_Y + 40; // Starts hidden underground beneath the street!
     this.maxHp = 28;
     this.hp = 28;
     this.facing = -1;
@@ -915,12 +916,39 @@ export class IronVultureBoss {
     this.punchTimer = 0;
     this.aimAngle = Math.PI;
     this.jetActive = false;
+    this.craterOpen = false;
+    this.stompCrouch = 0;
+    this.rumbleSoundTimer = 0;
 
-    this.state = "idle"; // 'idle' | 'charge' | 'slamJump' | 'volley' | 'missileBarrage' | 'stunned'
+    this.state = "hidden"; // 'hidden' | 'introRumble' | 'introErupt' | 'introStomp' | 'idle' | 'charge' | 'slamJump' | 'volley' | 'missileBarrage' | 'stunned'
     this.stateTimer = 1.25;
     this.vx = 0;
     this.vy = 0;
     this.volleyShots = 0;
+  }
+
+  get isInIntro() {
+    return (
+      this.state === "hidden" ||
+      this.state === "introRumble" ||
+      this.state === "introErupt" ||
+      this.state === "introStomp"
+    );
+  }
+
+  startIntro(fx) {
+    this.active = true;
+    this.x = this.spawnX;
+    this.y = GROUND_Y + 45;
+    this.vx = 0;
+    this.vy = 0;
+    this.facing = -1;
+    this.craterOpen = false;
+    this.stompCrouch = 0;
+    this.state = "introRumble";
+    this.stateTimer = 1.2;
+    this.rumbleSoundTimer = 0;
+    fx.shake(7, 1.15);
   }
 
   getSpriteFrame() {
@@ -943,7 +971,7 @@ export class IronVultureBoss {
   }
 
   damage(amount, fx) {
-    if (!this.active || this.dead) return false;
+    if (!this.active || this.dead || this.isInIntro) return false;
     this.hp = Math.max(0, this.hp - amount);
     this.hitFlash = 0.14;
     sound.playHit(true);
@@ -976,7 +1004,82 @@ export class IronVultureBoss {
     const enraged = this.hp <= this.maxHp * 0.5;
     const dx = player.footX - this.cx;
     this.aimAngle = Math.atan2((player.y + 42) - (this.y + 52), dx);
-    this.jetActive = this.state === "slamJump" || (this.state === "charge" && this.stateTimer < (enraged ? 0.75 : 0.9));
+    this.jetActive =
+      this.state === "slamJump" ||
+      (this.state === "introErupt" && this.vy < 40) ||
+      (this.state === "charge" && this.stateTimer < (enraged ? 0.75 : 0.9));
+
+    // === CINEMATIC STREET-BREAK INTRO SEQUENCE ===
+    if (this.state === "introRumble") {
+      // Underground seismic tremor cracking the asphalt open before he bursts through!
+      this.rumbleSoundTimer -= dt;
+      if (this.rumbleSoundTimer <= 0) {
+        this.rumbleSoundTimer = 0.28;
+        sound.playLand();
+      }
+      if (Math.random() < 0.75) {
+        fx.burstDust(this.cx + (Math.random() - 0.5) * 145, GROUND_Y, 2, "#8f8579");
+      }
+      if (Math.random() < 0.45) {
+        fx.burstSparks(this.cx + (Math.random() - 0.5) * 120, GROUND_Y - 2, 2, "#ff9f2e");
+      }
+      if (this.stateTimer <= 0) {
+        // BREAK STRAIGHT UP THROUGH THE STREET!
+        this.state = "introErupt";
+        this.stateTimer = 1.4;
+        this.craterOpen = true;
+        this.y = GROUND_Y + 12;
+        this.vy = -790;
+        sound.playExplosion(true);
+        fx.shake(20, 0.5);
+        fx.burstDebris(this.cx, GROUND_Y - 6, 46, ["#4a5058", "#2d323a", "#78808a", "#ff9f2e", "#ffd166"]);
+        fx.burstDust(this.cx, GROUND_Y, 28, "#c2b6a6");
+        fx.addShockwave(this.cx, GROUND_Y, 165, "#ff9f2e");
+      }
+      return;
+    }
+
+    if (this.state === "introErupt") {
+      this.vy += 1550 * dt;
+      this.y += this.vy * dt;
+      if (Math.random() < 0.6) {
+        fx.burstDust(this.cx + (Math.random() - 0.5) * 70, Math.min(GROUND_Y, this.y + this.h), 2, "#a89d90");
+        fx.burstSparks(this.cx + (Math.random() - 0.5) * 60, Math.min(GROUND_Y, this.y + this.h - 20), 2, "#ffae36");
+      }
+      if (this.y + this.h >= GROUND_Y && this.vy > 0) {
+        // MASSIVE LANDING STOMP!
+        this.y = GROUND_Y - this.h;
+        this.vy = 0;
+        this.stompCrouch = 1.0;
+        this.state = "introStomp";
+        this.stateTimer = 1.05;
+        sound.playExplosion(false);
+        sound.playBossRoar();
+        fx.shake(22, 0.48);
+        fx.burstDebris(this.cx, GROUND_Y - 4, 24, ["#5a6068", "#353a42", "#ff9f2e"]);
+        fx.burstDust(this.cx, GROUND_Y, 26, "#d4c5b2");
+        fx.addShockwave(this.cx, GROUND_Y, 200, "#ff4d4d");
+      }
+      return;
+    }
+
+    if (this.state === "introStomp") {
+      this.facing = Math.sign(dx) || -1;
+      this.stompCrouch = Math.max(0, this.stompCrouch - dt * 1.55);
+      // Heavy warlord stomp & claw flex before lunging into attack!
+      if (this.stateTimer < 0.52 && this.stateTimer > 0.35 && this.punchTimer <= 0) {
+        this.punchTimer = 0.28;
+        sound.playLand();
+        fx.shake(11, 0.2);
+        fx.burstSparks(this.cx + this.facing * 45, this.cy - 8, 12, "#ffae36");
+      }
+      if (this.stateTimer <= 0) {
+        this.stompCrouch = 0;
+        this.state = "idle";
+        this.stateTimer = 0.28; // Immediately launches into his first attack!
+      }
+      return;
+    }
 
     // Phase 2 damaged robot sparks & exhaust smoke
     if (enraged && Math.random() < 0.25) {

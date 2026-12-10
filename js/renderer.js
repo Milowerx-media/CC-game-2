@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=32";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=33";
 
 export class FXManager {
   constructor() {
@@ -1688,8 +1688,116 @@ function drawEnemy(ctx, assets, en, time) {
   }
 }
 
-function drawBoss(ctx, assets, boss, time) {
+function drawBossStreetCrater(ctx, cx, isRumbling, isOpen, time) {
   ctx.save();
+  if (isRumbling && !isOpen) {
+    // Glowing jagged cracks splitting open across the asphalt right before Mecha-Caliban bursts through!
+    const pulse = 0.65 + Math.sin(time * 28) * 0.35;
+    const glow = ctx.createRadialGradient(cx, GROUND_Y + 4, 8, cx, GROUND_Y + 4, 110);
+    glow.addColorStop(0, `rgba(255, 140, 35, ${0.75 * pulse})`);
+    glow.addColorStop(0.55, `rgba(255, 65, 25, ${0.35 * pulse})`);
+    glow.addColorStop(1, "rgba(255, 40, 10, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.ellipse(cx, GROUND_Y + 4, 110, 26, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Jagged glowing fissure lines on the road surface
+    ctx.strokeStyle = "#ffb84d";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 88, GROUND_Y + 2);
+    ctx.lineTo(cx - 42, GROUND_Y - 3);
+    ctx.lineTo(cx - 10, GROUND_Y + 5);
+    ctx.lineTo(cx + 28, GROUND_Y - 4);
+    ctx.lineTo(cx + 85, GROUND_Y + 3);
+    ctx.stroke();
+
+    // Rattling concrete chunks hopping on the vibrating street
+    ctx.fillStyle = "#484f59";
+    for (let i = -3; i <= 3; i++) {
+      const hop = Math.abs(Math.sin(time * 24 + i * 1.9)) * 7;
+      ctx.fillRect(cx + i * 24 - 7, GROUND_Y - 6 - hop, 14, 7);
+    }
+    ctx.restore();
+    return;
+  }
+
+  if (isOpen) {
+    // Permanent jagged shattered-street pit & upturned asphalt chunks left where Mecha-Caliban broke out!
+    const pitGlow = ctx.createRadialGradient(cx, GROUND_Y + 12, 10, cx, GROUND_Y + 12, 95);
+    pitGlow.addColorStop(0, "rgba(255, 95, 28, 0.45)");
+    pitGlow.addColorStop(1, "rgba(10, 12, 16, 0)");
+    ctx.fillStyle = pitGlow;
+    ctx.beginPath();
+    ctx.ellipse(cx, GROUND_Y + 12, 95, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dark abyssal hole in the broken asphalt
+    ctx.fillStyle = "#0b0d12";
+    ctx.strokeStyle = "#3a404a";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(cx, GROUND_Y + 6, 86, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Upturned jagged concrete road slabs framing left & right edges of the hole
+    ctx.fillStyle = "#4a515c";
+    ctx.strokeStyle = "#181c22";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 106, GROUND_Y + 6);
+    ctx.lineTo(cx - 88, GROUND_Y - 22);
+    ctx.lineTo(cx - 64, GROUND_Y - 12);
+    ctx.lineTo(cx - 56, GROUND_Y + 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(cx + 108, GROUND_Y + 6);
+    ctx.lineTo(cx + 86, GROUND_Y - 24);
+    ctx.lineTo(cx + 62, GROUND_Y - 10);
+    ctx.lineTo(cx + 54, GROUND_Y + 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Bent steel rebar jutting out of the broken pavement
+    ctx.strokeStyle = "#8a5a3c";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 82, GROUND_Y - 14);
+    ctx.lineTo(cx - 95, GROUND_Y - 30);
+    ctx.moveTo(cx + 80, GROUND_Y - 16);
+    ctx.lineTo(cx + 96, GROUND_Y - 31);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawBoss(ctx, assets, boss, time) {
+  const craterCenter = (boss.spawnX ?? boss.x) + boss.w * 0.5;
+
+  // Always draw underground rumble fissures OR the shattered street crater!
+  if (boss.state === "introRumble" || boss.craterOpen) {
+    drawBossStreetCrater(ctx, craterCenter, boss.state === "introRumble", boss.craterOpen, time);
+  }
+
+  // Hidden completely underground before erupting!
+  if (boss.state === "hidden" || boss.state === "introRumble") {
+    return;
+  }
+
+  ctx.save();
+  // During street eruption, clip cleanly at the street hole so Mecha-Caliban genuinely rises UP out of the asphalt!
+  if (boss.state === "introErupt") {
+    ctx.beginPath();
+    ctx.rect(boss.x - 160, 0, boss.w + 320, GROUND_Y + 8);
+    ctx.clip();
+  }
+
   const flash = boss.hitFlash > 0;
   const enraged = boss.hp <= boss.maxHp * 0.5;
   const footX = boss.cx;
@@ -1697,8 +1805,9 @@ function drawBoss(ctx, assets, boss, time) {
   const airborne = footY < GROUND_Y - 6;
   const charging = boss.state === "charge" && Math.abs(boss.vx) > 60;
   const stunned = boss.state === "stunned";
+  const crouchDrop = (boss.stompCrouch || 0) * 26;
   const stride = charging ? Math.sin(boss.runAnimTime * 1.35) : 0;
-  const bob = charging ? Math.abs(stride) * 7 : Math.sin(time * 3.8) * 2.5;
+  const bob = (charging ? Math.abs(stride) * 7 : Math.sin(time * 3.8) * 2.5) - crouchDrop;
   const coreColor = enraged ? "#ff2a2a" : "#ff9f2e";
   const accentColor = enraged ? "#ff5e4d" : "#5ceeff";
 

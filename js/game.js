@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js?v=32";
-import { sound } from "./audio.js?v=32";
+import { AssetStore } from "./sprites.js?v=33";
+import { sound } from "./audio.js?v=33";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,10 +7,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=32";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=32";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=32";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=32";
+} from "./level.js?v=33";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=33";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=33";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=33";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -1055,15 +1055,14 @@ function updatePlaying(dt) {
     }
   }
 
-  // Trigger Boss Arena
+  // Trigger Boss Arena — Mecha-Caliban rumbles underground, bursts through the street, stomps, and attacks!
   if (!state.arenaLocked && !state.boss.dead && p.x >= BOSS_TRIGGER_X) {
     state.arenaLocked = true;
-    state.boss.active = true;
+    state.boss.startIntro(fx);
     sound.setBossMode(true);
-    sound.playBossRoar();
     ui.bossHud.classList.remove("hidden");
-    showBanner("WARNING // CYBERNETIC TITAN", "MECHA-CALIBAN MK-IV", 2.8);
-    fx.shake(12, 0.45);
+    showBanner("SEISMIC ALERT // UNDERGROUND BREACH", "MECHA-CALIBAN MK-IV", 3.1);
+    rumbleGamepad(0.65, 0.75, 450);
   }
 
   // Melee Punch Hitbox Interactions!
@@ -1232,7 +1231,7 @@ function updatePlaying(dt) {
     state.boss.update(dt, p, state.projectiles, state.shockwaves, fx);
     ui.bossBarFill.style.width = `${(state.boss.hp / state.boss.maxHp) * 100}%`;
 
-    if (aabbOverlap(p.hitbox, state.boss)) {
+    if (!state.boss.isInIntro && aabbOverlap(p.hitbox, state.boss)) {
       const dir = p.footX < state.boss.cx ? -1 : 1;
       if (p.takeDamage(1, dir, fx)) {
         state.combo = 0;
