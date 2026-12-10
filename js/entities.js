@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=9";
-import { sound } from "./audio.js?v=9";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=9";
+import { RUN_CYCLE } from "./sprites.js?v=10";
+import { sound } from "./audio.js?v=10";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=10";
 
 const GRAVITY = 2150;
 
@@ -474,9 +474,9 @@ export class Enemy {
       this.punchCooldown = 0.35;
       this.jumpCooldown = 0.9;
     } else if (this.type === "spider") {
-      // Clockwork Spider-Beetle skitterer & ambusher!
-      this.w = 78;
-      this.h = 68;
+      // Clockwork Spider-Beetle insect skitterer & ambusher!
+      this.w = 88;
+      this.h = 78;
       this.groundY = spawn.y;
       this.y = spawn.y - this.h;
       this.onGround = true;
@@ -489,6 +489,21 @@ export class Enemy {
       this.punchCooldown = 0.5;
       this.jumpCooldown = 1.4;
       this.fireTimer = 1.7 + Math.random() * 0.9;
+    } else if (this.type === "catTrooper") {
+      // Burly Red-Coat Cat Heavy Enforcer brawler!
+      this.w = 82;
+      this.h = 114;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 3;
+      this.maxHp = 3;
+      this.scoreValue = 325;
+      this.speed = 145;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchCooldown = 0.45;
+      this.jumpCooldown = 1.6;
     } else if (this.type === "drone") {
       this.w = 56;
       this.h = 44;
@@ -550,18 +565,18 @@ export class Enemy {
 
   get punchHitbox() {
     if (
-      (this.type !== "riot" && this.type !== "panther" && this.type !== "spider") ||
+      (this.type !== "riot" && this.type !== "panther" && this.type !== "spider" && this.type !== "catTrooper") ||
       this.punchTimer <= 0.04 ||
       this.punchTimer > 0.22
     ) {
       return null;
     }
-    const reach = this.type === "panther" ? 64 : this.type === "spider" ? 50 : 56;
+    const reach = this.type === "catTrooper" ? 68 : this.type === "panther" ? 64 : this.type === "spider" ? 54 : 56;
     return {
       x: this.facing === 1 ? this.x + this.w - 8 : this.x - reach + 8,
-      y: this.y + (this.type === "spider" ? 10 : 24),
+      y: this.y + (this.type === "spider" ? 12 : 24),
       w: reach,
-      h: this.type === "spider" ? 48 : 54
+      h: this.type === "spider" ? 54 : 58
     };
   }
 
@@ -573,14 +588,14 @@ export class Enemy {
     const dy = (player.y + 44) - this.cy;
     const dist = Math.hypot(dx, dy);
 
-    if (this.type === "riot" || this.type === "panther" || this.type === "spider") {
+    if (this.type === "riot" || this.type === "panther" || this.type === "spider" || this.type === "catTrooper") {
       this.punchTimer = Math.max(0, this.punchTimer - dt);
       this.punchCooldown = Math.max(0, this.punchCooldown - dt);
       this.jumpCooldown = Math.max(0, this.jumpCooldown - dt);
 
-      const aggroRange = this.type === "panther" ? 520 : 440;
-      const inAggro = dist < aggroRange && Math.abs(dy) < 180;
-      const meleeDist = this.type === "panther" ? 96 : this.type === "spider" ? 86 : 88;
+      const aggroRange = this.type === "panther" ? 520 : 460;
+      const inAggro = dist < aggroRange && Math.abs(dy) < 185;
+      const meleeDist = this.type === "catTrooper" ? 102 : this.type === "panther" ? 96 : this.type === "spider" ? 90 : 88;
 
       // Friction on knockback
       if (Math.abs(this.vx) > this.speed * 1.9) {

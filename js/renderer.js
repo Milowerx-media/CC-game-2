@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=9";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=10";
 
 export class FXManager {
   constructor() {
@@ -1257,12 +1257,15 @@ function drawEnemy(ctx, assets, en, time) {
   ctx.save();
   const flash = en.hitFlash > 0;
 
-  if (en.type === "riot" || en.type === "panther" || en.type === "spider") {
+  if (en.type === "riot" || en.type === "panther" || en.type === "spider" || en.type === "catTrooper") {
     const footX = en.cx;
     const footY = en.y + en.h;
-    const sheetKey = en.type === "riot" ? "rat" : en.type;
-    const spriteScale = en.type === "spider" ? 0.36 : en.type === "panther" ? 0.39 : 0.4;
-    const shadowRx = en.type === "spider" ? 38 : 30;
+    const sheetKey = en.type === "riot" ? "rat" : en.type === "catTrooper" ? "cat" : en.type;
+    const spriteScale =
+      en.type === "catTrooper" ? 0.45 :
+      en.type === "spider" ? 0.44 :
+      en.type === "panther" ? 0.39 : 0.4;
+    const shadowRx = en.type === "catTrooper" ? 44 : en.type === "spider" ? 44 : 30;
 
     if (en.onGround) {
       ctx.fillStyle = "rgba(0,0,0,0.4)";

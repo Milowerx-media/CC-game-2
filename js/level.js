@@ -114,24 +114,25 @@ export function createLevelData() {
     { id: 2, x: 5625, y: GROUND_Y, label: "CRATER PLAZA", activated: false }
   ];
 
-  // Well-paced enemy spawns — fun early targets to test your gun, escalating across all 3 zones!
+  // Well-paced enemy spawns — featuring ALL villains (Rat, Clockwork Insect, Red-Coat Cat & Shadow Cat!) right on the streets!
   const enemySpawns = [
-    // Zone 1: Ground Zero Boulevard — early baddies right past the opening car!
-    { type: "riot", x: 700, y: GROUND_Y, patrolMin: 615, patrolMax: 905 },
-    { type: "spider", x: 755, y: 455, patrolMin: 650, patrolMax: 855 },
-    { type: "panther", x: 1320, y: GROUND_Y, patrolMin: 1180, patrolMax: 1455 },
-    { type: "riot", x: 1640, y: GROUND_Y, patrolMin: 1520, patrolMax: 1775 },
-    { type: "spider", x: 2150, y: GROUND_Y, patrolMin: 2030, patrolMax: 2340 },
+    // Zone 1: Ground Zero Boulevard — meet every villain right on street level!
+    { type: "riot", x: 640, y: GROUND_Y, patrolMin: 560, patrolMax: 770 },
+    { type: "spider", x: 855, y: GROUND_Y, patrolMin: 770, patrolMax: 925 },
+    { type: "panther", x: 1325, y: GROUND_Y, patrolMin: 1245, patrolMax: 1455 },
+    { type: "catTrooper", x: 1625, y: GROUND_Y, patrolMin: 1500, patrolMax: 1775 },
+    { type: "spider", x: 2135, y: GROUND_Y, patrolMin: 2025, patrolMax: 2340 },
     { type: "drone", x: 2495, y: 295, patrolMin: 2330, patrolMax: 2650 },
 
-    // Zone 2: Escalating mix of all villain variants
+    // Zone 2: Fallout Overpass
     { type: "spider", x: 3010, y: 525, patrolMin: 2930, patrolMax: 3125 },
     { type: "panther", x: 3270, y: 435, patrolMin: 3185, patrolMax: 3400 },
-    { type: "riot", x: 4050, y: GROUND_Y, patrolMin: 3860, patrolMax: 4260 },
+    { type: "catTrooper", x: 4080, y: GROUND_Y, patrolMin: 3960, patrolMax: 4260 },
+    { type: "spider", x: 4330, y: GROUND_Y, patrolMin: 4220, patrolMax: 4460 },
     { type: "panther", x: 4250, y: 448, patrolMin: 4155, patrolMax: 4390 },
     { type: "turret", x: 4545, y: 515 },
     { type: "spider", x: 4865, y: 515, patrolMin: 4808, patrolMax: 4980 },
-    { type: "panther", x: 5340, y: 495, patrolMin: 5290, patrolMax: 5450 }
+    { type: "catTrooper", x: 5330, y: 495, patrolMin: 5285, patrolMax: 5450 }
   ];
 
   // Atmospheric post-nuclear street props
