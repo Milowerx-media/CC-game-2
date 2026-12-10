@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=47";
-import { sound } from "./audio.js?v=47";
-import { voices } from "./voices.js?v=47";
+import { AssetStore } from "./sprites.js?v=48";
+import { sound } from "./audio.js?v=48";
+import { voices } from "./voices.js?v=48";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=47";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=47";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=47";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=47";
+} from "./level.js?v=48";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=48";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=48";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=48";
 import {
   MERCHANT_CATALOG,
   SCAVENGE_LOOT_TABLE,
@@ -25,7 +25,9 @@ import {
   removeLootItem,
   rollCrateScavengeLoot,
   sellAllJunk
-} from "./economy.js?v=47";
+} from "./economy.js?v=48";
+
+export const GAME_VERSION = "v1.0.48";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -2758,6 +2760,11 @@ function frameLoop(ts) {
 }
 
 // Boot
+const titleVerEl = document.getElementById("title-version");
+const cornerVerEl = document.getElementById("version-badge");
+if (titleVerEl) titleVerEl.textContent = GAME_VERSION;
+if (cornerVerEl) cornerVerEl.textContent = `CC-GAME • ${GAME_VERSION}`;
+
 assets.load().then(() => {
   drawHeroThumbnails();
   syncVoiceUI();

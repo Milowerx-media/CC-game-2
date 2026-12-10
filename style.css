@@ -1651,3 +1651,46 @@ kbd {
   letter-spacing: 0.1em;
   color: rgba(130, 255, 168, 0.8);
 }
+
+/* Game Version Pill & Corner Build Watermark */
+.title-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.title-top-row .eyebrow {
+  margin-bottom: 0;
+}
+
+.version-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: rgba(92, 238, 255, 0.14);
+  border: 1px solid rgba(92, 238, 255, 0.45);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #7df9ff;
+}
+
+.version-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(10, 14, 20, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: rgba(220, 232, 245, 0.72);
+  pointer-events: none;
+  z-index: 26;
+}
