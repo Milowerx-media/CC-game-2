@@ -550,22 +550,28 @@ window.addEventListener("keyup", (e) => {
 function canvasCoords(e) {
   const rect = canvas.getBoundingClientRect();
   return {
-    x: ((e.clientX - rect.left) / rect.width) * 1280,
-    y: ((e.clientY - rect.top) / rect.height) * 720
+    x: Math.max(0, Math.min(1280, ((e.clientX - rect.left) / rect.width) * 1280)),
+    y: Math.max(0, Math.min(720, ((e.clientY - rect.top) / rect.height) * 720))
   };
 }
 
-canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-canvas.addEventListener("auxclick", (e) => {
-  if (e.button === 1) e.preventDefault();
+function isUiButton(target) {
+  return Boolean(target && target.closest && target.closest("button, .overlay-card"));
+}
+
+window.addEventListener("contextmenu", (e) => {
+  if (state.mode === "playing" || e.target === canvas) e.preventDefault();
 });
 
-canvas.addEventListener("mousemove", (e) => {
+window.addEventListener("auxclick", (e) => {
+  if (e.button === 1 && state.mode === "playing") e.preventDefault();
+});
+
+window.addEventListener("mousemove", (e) => {
   const pt = canvasCoords(e);
-  const moved = Math.hypot(pt.x - input.mouseX, pt.y - input.mouseY);
   input.mouseX = pt.x;
   input.mouseY = pt.y;
-  if (state.mode === "playing" && input.mouseEnabled && moved > 5 && !input.left && !input.right) {
+  if (state.mode === "playing" && input.mouseEnabled && !input.left && !input.right) {
     if (!input.mouseActive) {
       input.mouseActive = true;
       syncControlsStrip();
@@ -573,12 +579,13 @@ canvas.addEventListener("mousemove", (e) => {
   }
 });
 
-canvas.addEventListener("mouseleave", () => {
+document.addEventListener("mouseleave", () => {
   input.mouseActive = false;
   input.mouseShoot = false;
 });
 
-canvas.addEventListener("mousedown", (e) => {
+window.addEventListener("mousedown", (e) => {
+  if (isUiButton(e.target)) return;
   if (e.button === 1 || e.button === 2) e.preventDefault();
   if (state.mode !== "playing") return;
   sound.unlock();
@@ -587,10 +594,13 @@ canvas.addEventListener("mousedown", (e) => {
   input.mouseX = pt.x;
   input.mouseY = pt.y;
 
-  // Face toward click if mouse-steering
-  if (input.mouseEnabled && input.mouseActive) {
+  if (input.mouseEnabled) {
+    if (!input.mouseActive) {
+      input.mouseActive = true;
+      syncControlsStrip();
+    }
     const heroScreenX = state.player.footX - state.cameraX;
-    if (Math.abs(pt.x - heroScreenX) > 12) {
+    if (Math.abs(pt.x - heroScreenX) > 10) {
       state.player.facing = pt.x >= heroScreenX ? 1 : -1;
     }
   }
@@ -617,19 +627,19 @@ window.addEventListener("mouseup", (e) => {
 });
 
 let lastWheelActionTime = 0;
-canvas.addEventListener(
+window.addEventListener(
   "wheel",
   (e) => {
     if (state.mode !== "playing") return;
     e.preventDefault();
     const now = performance.now();
-    if (now - lastWheelActionTime < 140) return;
+    if (now - lastWheelActionTime < 130) return;
     lastWheelActionTime = now;
     sound.unlock();
-    if (e.deltaY < -4) {
+    if (e.deltaY < -3) {
       // Wheel Up: Jump / Double Jump
       state.player.queueJump();
-    } else if (e.deltaY > 4) {
+    } else if (e.deltaY > 3) {
       // Wheel Down: Boost Dash
       state.player.tryDash(fx);
     }
@@ -699,9 +709,9 @@ function updatePlaying(dt) {
   if (input.mouseEnabled && input.mouseActive && !input.left && !input.right && !input.gpLeft && !input.gpRight) {
     const heroScreenX = p.footX - state.cameraX;
     const dxMouse = input.mouseX - heroScreenX;
-    if (dxMouse < -58) mouseLeft = true;
-    else if (dxMouse > 58) mouseRight = true;
-    else if (Math.abs(dxMouse) > 14) {
+    if (dxMouse < -46) mouseLeft = true;
+    else if (dxMouse > 46) mouseRight = true;
+    else if (Math.abs(dxMouse) > 10) {
       p.facing = dxMouse > 0 ? 1 : -1;
     }
   }
