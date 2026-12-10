@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js?v=28";
-import { sound } from "./audio.js?v=28";
+import { AssetStore } from "./sprites.js?v=29";
+import { sound } from "./audio.js?v=29";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,10 +7,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=28";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=28";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=28";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=28";
+} from "./level.js?v=29";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=29";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=29";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=29";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -547,6 +547,8 @@ function openDialogue(npc) {
   state.interior.dialogueData = data;
   state.interior.dialogueIndex = 0;
   npc.talked = true;
+  npc.talkGestureTimer = 1.9;
+  npc.talkPhase = 0;
   const pitch = npc.id === "bartender" ? 0.78 : npc.id === "roxie" || npc.id === "echo" ? 1.24 : 1.0;
   sound.playTalkBlip(pitch);
   renderDialogueUI();
@@ -623,6 +625,7 @@ function advanceDialogue() {
   if (!isLast) {
     ses.dialogueIndex++;
     const npc = ses.activeNpc;
+    npc.talkGestureTimer = 1.9;
     const pitch = npc.id === "bartender" ? 0.78 : npc.id === "roxie" || npc.id === "echo" ? 1.24 : 1.0;
     sound.playTalkBlip(pitch);
     renderDialogueUI();

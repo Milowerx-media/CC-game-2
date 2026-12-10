@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=28";
+import { sound } from "./audio.js?v=29";
 
 export const INTERIORS = {
   tavern: {
@@ -446,6 +446,20 @@ function getPerspectiveLimits(wb, y) {
 export function createInteriorSession(interiorId) {
   const tpl = INTERIORS[interiorId];
   if (!tpl) return null;
+  tpl.npcs.forEach((npc, idx) => {
+    if (npc.homeX === undefined) npc.homeX = npc.x;
+    if (npc.homeY === undefined) npc.homeY = npc.y;
+    npc.x = npc.homeX;
+    npc.y = npc.homeY;
+    npc.aiState = "idle";
+    npc.aiTimer = 1.4 + (idx * 1.15) % 2.6;
+    npc.walkTargetX = npc.homeX;
+    npc.walkTargetY = npc.homeY;
+    npc.stepPhase = 0;
+    npc.talkPhase = 0;
+    npc.talkGestureTimer = 0;
+    npc.talkGestureDir = 1;
+  });
   return {
     def: tpl,
     px: tpl.spawn.x,
@@ -467,9 +481,77 @@ export function createInteriorSession(interiorId) {
   };
 }
 
+function updateInteriorNPCs(dt, session) {
+  const wb = session.def.walkBounds;
+  for (const npc of session.npcs) {
+    const isSpeaking = session.activeNpc === npc;
+    const isNear = session.nearNpc === npc;
+
+    if (isSpeaking) {
+      npc.aiState = "idle";
+      npc.facing = session.px >= npc.x ? 1 : -1;
+      npc.talkPhase = (npc.talkPhase || 0) + dt * 10.5;
+      npc.talkGestureTimer = Math.max(0, (npc.talkGestureTimer || 0) - dt);
+      continue;
+    }
+
+    npc.talkGestureTimer = 0;
+
+    // Pause attentively and look toward the hero when they walk right up
+    if (isNear) {
+      npc.aiState = "idle";
+      npc.facing = session.px >= npc.x ? 1 : -1;
+      npc.aiTimer = Math.max(npc.aiTimer || 0, 1.2);
+      continue;
+    }
+
+    npc.aiTimer = (npc.aiTimer ?? 2.0) - dt;
+
+    if (npc.aiState === "walk") {
+      const dx = npc.walkTargetX - npc.x;
+      const dy = npc.walkTargetY - npc.y;
+      const dist = Math.hypot(dx, dy);
+      const walkSpeed = npc.behindCounter ? 34 : 46;
+      if (dist <= 3.5) {
+        npc.x = npc.walkTargetX;
+        npc.y = npc.walkTargetY;
+        npc.aiState = "idle";
+        npc.aiTimer = 2.6 + Math.random() * 3.0;
+      } else {
+        npc.x += (dx / dist) * walkSpeed * dt;
+        npc.y += (dy / dist) * walkSpeed * dt;
+        if (Math.abs(dx) > 1.5) npc.facing = dx >= 0 ? 1 : -1;
+        npc.stepPhase = (npc.stepPhase || 0) + dt * 7.8;
+      }
+    } else if (npc.aiTimer <= 0) {
+      if (Math.random() < 0.68) {
+        // Gentle stroll around their spot (counter clerks stay behind counter; floor NPCs stay in room aisle)
+        const rangeX = npc.behindCounter ? 28 : 42;
+        const rangeY = npc.behindCounter ? 0 : 12;
+        let tx = npc.homeX + (Math.random() * 2 - 1) * rangeX;
+        let ty = npc.homeY + (Math.random() * 2 - 1) * rangeY;
+        if (!npc.behindCounter) {
+          ty = Math.max(wb.minY + 14, Math.min(wb.maxY - 58, ty));
+          const lim = getPerspectiveLimits(wb, ty);
+          tx = Math.max(lim.minX + 26, Math.min(lim.maxX - 26, tx));
+        }
+        npc.walkTargetX = tx;
+        npc.walkTargetY = ty;
+        npc.aiState = "walk";
+      } else {
+        // Quietly look the other way for a moment
+        npc.facing = (npc.facing || 1) * -1;
+        npc.aiTimer = 2.2 + Math.random() * 2.4;
+      }
+    }
+  }
+}
+
 export function updateInterior(dt, session, moveVec, player) {
   const wb = session.def.walkBounds;
   const speed = player.characterId === "petra" ? 295 : 265;
+
+  updateInteriorNPCs(dt, session);
 
   if (session.activeNpc) {
     session.moving = false;
@@ -632,7 +714,7 @@ export function renderInterior(ctx, session, assets, player, time) {
   for (const npc of session.npcs) {
     drawables.push({
       y: npc.y,
-      draw: () => drawNPC(ctx, assets, npc, session.nearNpc === npc, time)
+      draw: () => drawNPC(ctx, assets, npc, session.nearNpc === npc, session.activeNpc === npc, time)
     });
   }
   drawables.push({
@@ -684,12 +766,31 @@ export function renderInterior(ctx, session, assets, player, time) {
   ctx.restore();
 }
 
-function drawNPC(ctx, assets, npc, isNear, time) {
+function drawNPC(ctx, assets, npc, isNear, isSpeaking, time) {
   const s = npc.scale || 0.88;
-  const breath = 1 + Math.sin(time * 3.2 + npc.x * 0.04) * 0.015;
   const img = assets.npcs && npc.sprite ? assets.npcs[npc.sprite] : null;
-  // Bigger, bolder character presence inside every room!
+  // Bigger, bolder character presence inside every room — zero idle pulsing!
   const renderH = 232 * s;
+  const isWalking = npc.aiState === "walk";
+  const facing = npc.facing || 1;
+
+  // Natural motion ONLY while casually walking or gesturing during speech (completely steady when standing!)
+  let tilt = 0;
+  let liftY = 0;
+  let shiftX = 0;
+  if (isSpeaking) {
+    const burst = Math.min(1, (npc.talkGestureTimer || 0) / 1.4);
+    const cadence = Math.sin(npc.talkPhase || 0);
+    const accentWave = Math.sin((npc.talkPhase || 0) * 0.5);
+    const energy = 0.42 + burst * 0.58;
+    // Expressive conversational lean & head/body gesture while speaking
+    tilt = facing * (0.028 + cadence * 0.045 * energy);
+    liftY = Math.max(0, accentWave) * 4.5 * energy;
+    shiftX = facing * (3.5 * energy + Math.max(0, cadence) * 2.5 * energy);
+  } else if (isWalking) {
+    tilt = Math.sin(npc.stepPhase || 0) * 0.032;
+    liftY = Math.abs(Math.sin(npc.stepPhase || 0)) * 3.0;
+  }
 
   ctx.save();
   ctx.translate(npc.x, npc.y);
@@ -702,59 +803,94 @@ function drawNPC(ctx, assets, npc, isNear, time) {
     ctx.fill();
   }
 
-  // Interactive highlight ring when hero walks close
-  if (isNear) {
+  // Crisp static highlight ring when hero walks close (no distracting pulse!)
+  if (isNear || isSpeaking) {
     ctx.strokeStyle = npc.accent;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = isSpeaking ? 3 : 2.5;
     ctx.beginPath();
-    ctx.ellipse(0, 4 * s, (40 + Math.sin(time * 7) * 3) * s, 14 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 4 * s, 40 * s, 14 * s, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
 
   if (img) {
     const aspect = img.width / img.height;
-    const drawH = renderH * breath;
+    const drawH = renderH;
     const drawW = drawH * aspect;
     ctx.save();
-    if (npc.facing === -1) ctx.scale(-1, 1);
     if (npc.behindCounter) {
       // Clip cleanly at counter top so Grizzly / Roxie stand naturally BEHIND the shop counter!
       ctx.beginPath();
-      ctx.rect(-drawW, -drawH - 20, drawW * 2, drawH * 0.62 + 20);
+      ctx.rect(-drawW, -drawH - 28, drawW * 2, drawH * 0.62 + 28);
       ctx.clip();
+      ctx.translate(shiftX, -liftY);
+      ctx.rotate(tilt);
+      if (facing === -1) ctx.scale(-1, 1);
       ctx.drawImage(img, -drawW * 0.5, -drawH + drawH * 0.36, drawW, drawH);
     } else {
+      ctx.translate(shiftX, -liftY);
+      ctx.rotate(tilt);
+      if (facing === -1) ctx.scale(-1, 1);
       ctx.drawImage(img, -drawW * 0.5, -drawH + 4, drawW, drawH);
+    }
+    ctx.restore();
+  }
+
+  // Animated expressive comic gesture arcs right beside the character as they talk!
+  if (isSpeaking) {
+    const burst = Math.min(1, (npc.talkGestureTimer || 0) / 1.4);
+    const wave = (Math.sin((npc.talkPhase || 0) * 1.15) + 1) * 0.5;
+    const gestureY = npc.behindCounter ? -renderH * 0.34 : -renderH * 0.62;
+    const gx = facing * (46 * s);
+
+    ctx.save();
+    ctx.translate(gx, gestureY);
+    ctx.scale(facing, 1);
+    ctx.strokeStyle = npc.accent;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 3; i++) {
+      const r = (10 + i * 7 + wave * 5) * s;
+      const alpha = (0.35 + burst * 0.55) * (1 - i * 0.25);
+      ctx.globalAlpha = Math.max(0.15, alpha);
+      ctx.lineWidth = (2.6 - i * 0.5);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, -0.58, 0.45);
+      ctx.stroke();
     }
     ctx.restore();
   }
   ctx.restore();
 
-  // Crisp floating Name Tag & Talk Prompt
+  // Crisp floating Name Tag / Speaking Indicator
   ctx.save();
   const hasReward = !npc.giftGiven && npc.id !== "pip" && npc.id !== "echo" && npc.id !== "chip";
   const topOffset = npc.behindCounter ? renderH * 0.68 : renderH + 14;
-  const tagY = npc.y - topOffset;
+  const tagY = npc.y - topOffset - liftY;
   ctx.font = "900 11px monospace";
   ctx.textAlign = "center";
-  const label = isNear ? `[A / E / CLICK] TALK TO ${npc.name}` : npc.name;
+
+  const dots = ".".repeat((Math.floor(time * 4) % 3) + 1);
+  const label = isSpeaking
+    ? `💬 ${npc.name} SPEAKING${dots}`
+    : isNear
+      ? `[A / E / CLICK] TALK TO ${npc.name}`
+      : npc.name;
   const tw = ctx.measureText(label).width + 18;
 
-  ctx.fillStyle = isNear ? "rgba(10, 15, 22, 0.95)" : "rgba(10, 14, 20, 0.78)";
-  ctx.strokeStyle = isNear ? npc.accent : "rgba(255,255,255,0.22)";
-  ctx.lineWidth = isNear ? 2 : 1;
+  ctx.fillStyle = (isNear || isSpeaking) ? "rgba(10, 15, 22, 0.95)" : "rgba(10, 14, 20, 0.78)";
+  ctx.strokeStyle = (isNear || isSpeaking) ? npc.accent : "rgba(255,255,255,0.22)";
+  ctx.lineWidth = (isNear || isSpeaking) ? 2 : 1;
   ctx.beginPath();
   ctx.roundRect(npc.x - tw * 0.5, tagY - 14, tw, 22, 6);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = isNear ? "#ffffff" : npc.accent;
+  ctx.fillStyle = (isNear || isSpeaking) ? "#ffffff" : npc.accent;
   ctx.fillText(label, npc.x, tagY + 1);
 
-  if (hasReward && !isNear) {
+  if (hasReward && !isNear && !isSpeaking) {
     ctx.fillStyle = "#ffd166";
     ctx.font = "900 17px Inter, sans-serif";
-    ctx.fillText("★", npc.x, tagY - 18 + Math.sin(time * 6) * 3);
+    ctx.fillText("★", npc.x, tagY - 18);
   }
   ctx.restore();
 }
@@ -771,13 +907,11 @@ function drawInteriorHero(ctx, session, assets, player, time) {
   ctx.fill();
 
   if (isSocrates) {
-    const breathY = !session.moving ? 1 + Math.sin(time * 3.8) * 0.016 : 1;
     const waddleRot = session.moving ? Math.sin(session.runAnimTime * 1.1) * 0.08 : 0;
     const waddleHop = session.moving ? Math.abs(Math.sin(session.runAnimTime * 1.1)) * 7 * lim.scale : 0;
     assets.drawSpriteFrame(ctx, "socrates", "idle", session.px, session.py + 6 - waddleHop, {
       facing: session.facing,
       scale: 0.53 * lim.scale,
-      scaleY: breathY,
       rotation: waddleRot
     });
     return;
@@ -789,7 +923,6 @@ function drawInteriorHero(ctx, session, assets, player, time) {
     session.dirMode === "front" ? "Front" :
     session.dirMode === "3q" ? "3q" : "Side";
   const sheetKey = `${prefix}${dirSuffix}`;
-  const breathY = !session.moving ? 1 + Math.sin(time * 4.2) * 0.016 : 1;
 
   const walkCycle = ["f0", "f1", "f2", "f3", "f4", "f5"];
   const frame = session.moving
@@ -800,7 +933,6 @@ function drawInteriorHero(ctx, session, assets, player, time) {
 
   assets.drawSpriteFrame(ctx, sheetKey, frame, session.px, session.py + 6, {
     facing: drawFacing,
-    scale: (isPetra ? 0.6 : 0.58) * lim.scale,
-    scaleY: breathY
+    scale: (isPetra ? 0.6 : 0.58) * lim.scale
   });
 }

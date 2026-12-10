@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=28";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=29";
 
 export class FXManager {
   constructor() {
