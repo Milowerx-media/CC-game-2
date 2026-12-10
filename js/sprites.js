@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=54";
+import { createCinematicFields } from "./backgrounds.js?v=55";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -209,6 +209,7 @@ export class AssetStore {
     this.interiorArmory = null;
     this.interiorBazaar = null;
     this.exteriors = {};
+    this.panoStrips = [];
     this.items = {};
     this.npcs = {};
     this.npcActing = {};
@@ -453,8 +454,16 @@ export class AssetStore {
     this.flashSheets.panther = this._makeFlashCanvas(panther);
     this.flashSheets.spider = this._makeFlashCanvas(spider);
 
-    this.heroCrouch = await loadImg("assets/hero_crouch.png?v=54");
+    this.heroCrouch = await loadImg("assets/hero_crouch.png?v=55");
     this.flashSheets.heroCrouch = this._makeFlashCanvas(this.heroCrouch);
+    // Load the 4 seamless HD-remastered stitched city panorama strips (1920x720 each!)
+    const panos = await Promise.all([
+      loadImg("assets/pano_0.jpg?v=55"),
+      loadImg("assets/pano_1.jpg?v=55"),
+      loadImg("assets/pano_2.jpg?v=55"),
+      loadImg("assets/pano_3.jpg?v=55")
+    ]);
+    this.panoStrips = panos.filter(Boolean);
     this.ready = true;
   }
 

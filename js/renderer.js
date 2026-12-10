@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=54";
+} from "./level.js?v=55";
 
 export class FXManager {
   constructor() {
@@ -225,6 +225,39 @@ const THEME_LANDMARK_SEQUENCES = {
   ]
 };
 
+// Seamless 4-Strip HD Stitched City Panorama (1920x720 per strip, 180px S-curve cross-dissolve -> 1740px stride!)
+export const PANO_STRIP_W = 1920;
+export const PANO_OVERLAP = 180;
+export const PANO_STRIP_STEP = PANO_STRIP_W - PANO_OVERLAP; // 1740px (full 4-strip Ellay cycle = 6960px!)
+
+function getFeatheredPanoStrip(img) {
+  if (!img || !img.width) return img;
+  let cached = _featheredExteriorCache.get(img);
+  if (cached) return cached;
+
+  const c = document.createElement("canvas");
+  c.width = PANO_STRIP_W;
+  c.height = 720;
+  const g = c.getContext("2d");
+  g.drawImage(img, 0, 0, PANO_STRIP_W, 720);
+
+  const maskGrad = g.createLinearGradient(0, 0, PANO_STRIP_W, 0);
+  const blendFrac = PANO_OVERLAP / PANO_STRIP_W;
+  const steps = 16;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const ease = 0.5 - 0.5 * Math.cos(Math.PI * t);
+    maskGrad.addColorStop(t * blendFrac, `rgba(0,0,0,${ease.toFixed(4)})`);
+  }
+  maskGrad.addColorStop(1, "rgba(0,0,0,1)");
+  g.globalCompositeOperation = "destination-in";
+  g.fillStyle = maskGrad;
+  g.fillRect(0, 0, PANO_STRIP_W, 720);
+
+  _featheredExteriorCache.set(img, c);
+  return c;
+}
+
 const _featheredExteriorCache = new WeakMap();
 
 function getFeatheredExterior(img) {
@@ -286,7 +319,8 @@ export function renderGame(ctx, state) {
 
   const theme = (level && level.meta && level.meta.theme) || "city";
 
-  const usePhotoGround = Boolean(assets.exteriors && assets.exteriors.cinema);
+  const hasPanoStrips = Boolean(assets.panoStrips && assets.panoStrips.length === 4);
+  const usePhotoGround = hasPanoStrips || Boolean(assets.exteriors && assets.exteriors.cinema);
 
   // 1. Base Sky / Fallback Backdrop (solid atmospheric fill when full-bleed photo streets are active!)
   if (usePhotoGround) {
@@ -329,24 +363,39 @@ export function renderGame(ctx, state) {
   ctx.save();
   ctx.translate(-cameraX, 0);
 
-  // 2. SEAMLESS 1.0x CLOSE-UP PHOTOGRAPHIC BOULEVARD ACROSS ALL 5 LEVELS!
-  // Neighboring close-up buildings cross-fade over 240px with zero hard edges or dark divider stripes!
+  // 2. SEAMLESS 1.0x STITCHED HD CITY PANORAMA BOULEVARD ACROSS ALL 5 LEVELS!
   if (usePhotoGround) {
-    const seq = THEME_LANDMARK_SEQUENCES[theme] || THEME_LANDMARK_SEQUENCES.city;
-    const startIdx = Math.max(0, Math.floor((cameraX - STREET_OVERLAP - 48) / STREET_TILE_STEP));
-    const endIdx = Math.ceil((cameraX + W + 48) / STREET_TILE_STEP);
+    if (hasPanoStrips) {
+      const panos = assets.panoStrips;
+      const startIdx = Math.max(0, Math.floor((cameraX - PANO_OVERLAP - 48) / PANO_STRIP_STEP));
+      const endIdx = Math.ceil((cameraX + W + 48) / PANO_STRIP_STEP);
+      for (let idx = startIdx; idx <= endIdx; idx++) {
+        const img = panos[idx % panos.length];
+        if (!img) continue;
+        const dx = idx * PANO_STRIP_STEP;
+        if (idx === 0) {
+          ctx.drawImage(img, -32, 0, PANO_STRIP_W + 32, 720);
+        } else {
+          const feathered = getFeatheredPanoStrip(img);
+          ctx.drawImage(feathered, dx, 0, PANO_STRIP_W, 720);
+        }
+      }
+    } else {
+      const seq = THEME_LANDMARK_SEQUENCES[theme] || THEME_LANDMARK_SEQUENCES.city;
+      const startIdx = Math.max(0, Math.floor((cameraX - STREET_OVERLAP - 48) / STREET_TILE_STEP));
+      const endIdx = Math.ceil((cameraX + W + 48) / STREET_TILE_STEP);
 
-    for (let idx = startIdx; idx <= endIdx; idx++) {
-      const key = seq[idx % seq.length];
-      const img = assets.exteriors[key];
-      if (!img) continue;
-      const dx = idx * STREET_TILE_STEP;
-      if (idx === 0) {
-        // Extend slightly left of x=0 to prevent edge flicker during camera shake
-        ctx.drawImage(img, -32, 0, STREET_TILE_W + 32, 720);
-      } else {
-        const feathered = getFeatheredExterior(img);
-        ctx.drawImage(feathered, dx, 0, STREET_TILE_W, 720);
+      for (let idx = startIdx; idx <= endIdx; idx++) {
+        const key = seq[idx % seq.length];
+        const img = assets.exteriors[key];
+        if (!img) continue;
+        const dx = idx * STREET_TILE_STEP;
+        if (idx === 0) {
+          ctx.drawImage(img, -32, 0, STREET_TILE_W + 32, 720);
+        } else {
+          const feathered = getFeatheredExterior(img);
+          ctx.drawImage(feathered, dx, 0, STREET_TILE_W, 720);
+        }
       }
     }
 
@@ -470,8 +519,8 @@ export function renderGame(ctx, state) {
   // 4. Platforms, Streets, Collapsed Overpasses & Wrecked Cars
   for (const p of level.platforms) {
     if (p.x + p.w < cameraX - 120 || p.x > cameraX + W + 120) continue;
-    // On real photo streets, let the photograph's actual cracked asphalt & sidewalk BE the ground!
-    if (usePhotoGround && p.type === "street") continue;
+    // On real photo streets, let the photograph's actual asphalt & real building awnings/marquees BE the walkable surfaces!
+    if (usePhotoGround && (p.type === "street" || p.type === "awning")) continue;
     drawPlatform(ctx, p, time);
   }
 
@@ -1817,53 +1866,54 @@ function drawCrate(ctx, c) {
 }
 
 function drawPickup(ctx, pk, time, assets) {
-  const bob = Math.sin(time * 4.5 + pk.x * 0.05) * 5;
-  const y = pk.y + bob;
+  // ZERO floating! Every item rests solidly on the ground or directly atop a walkable building awning/marquee!
   const itemImgs = assets && assets.items;
 
-  // Helper: draw actual high-detail painted game-art item on the street with soft rarity aura & ground shadow!
+  // Helper: draw actual high-detail painted game-art item grounded cleanly on its resting surface (pk.y)!
   const drawPaintedItem = (artKey, glowColor, drawSize, labelText = null) => {
     const img = itemImgs && itemImgs[artKey];
     if (!img || !img.complete || img.naturalWidth <= 0) return false;
+    const groundY = pk.y;
+    const centerY = groundY - drawSize * 0.44;
     ctx.save();
-    // Subtle ground contact shadow on the asphalt
-    ctx.fillStyle = "rgba(0, 0, 0, 0.44)";
+    // Solid ground contact shadow right beneath the item's base on the asphalt/awning
+    ctx.fillStyle = "rgba(0, 0, 0, 0.56)";
     ctx.beginPath();
-    ctx.ellipse(pk.x, Math.min(GROUND_Y + 4, pk.y + 30), drawSize * 0.34, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(pk.x, groundY + 1, drawSize * 0.36, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Pulsing rarity halo behind the actual object
-    const pulse = 0.84 + Math.sin(time * 5.2 + pk.x * 0.03) * 0.16;
-    const glow = ctx.createRadialGradient(pk.x, y, 4, pk.x, y, drawSize * 0.66 * pulse);
-    glow.addColorStop(0, `${glowColor}88`);
+    // Subtle grounded luster sheen so items stand out naturally against rubble without floating
+    const pulse = 0.86 + Math.sin(time * 4.0 + pk.x * 0.03) * 0.14;
+    const glow = ctx.createRadialGradient(pk.x, centerY, 4, pk.x, centerY, drawSize * 0.56 * pulse);
+    glow.addColorStop(0, `${glowColor}66`);
     glow.addColorStop(1, `${glowColor}00`);
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(pk.x, y, drawSize * 0.66 * pulse, 0, Math.PI * 2);
+    ctx.arc(pk.x, centerY, drawSize * 0.56 * pulse, 0, Math.PI * 2);
     ctx.fill();
 
-    // Draw the ACTUAL detailed weathered post-nuclear object!
+    // Draw the ACTUAL detailed weathered post-nuclear object sitting right on the ground!
     ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
-    ctx.shadowBlur = 8;
-    ctx.shadowOffsetY = 3;
-    ctx.drawImage(img, pk.x - drawSize * 0.5, y - drawSize * 0.5, drawSize, drawSize);
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 2;
+    ctx.drawImage(img, pk.x - drawSize * 0.5, centerY - drawSize * 0.5, drawSize, drawSize);
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
 
-    // Crisp subtle name tag above the object so players recognize every pickup at a glance
+    // Crisp subtle item tag right above the grounded object
     if (labelText) {
-      ctx.font = "900 9.5px 'JetBrains Mono', monospace";
+      ctx.font = "900 9px 'JetBrains Mono', monospace";
       ctx.textAlign = "center";
-      const tw = ctx.measureText(labelText).width + 12;
-      ctx.fillStyle = "rgba(8, 15, 24, 0.84)";
-      ctx.strokeStyle = `${glowColor}bb`;
-      ctx.lineWidth = 1.2;
+      const tw = ctx.measureText(labelText).width + 10;
+      ctx.fillStyle = "rgba(8, 15, 24, 0.80)";
+      ctx.strokeStyle = `${glowColor}aa`;
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.roundRect(pk.x - tw * 0.5, y - drawSize * 0.5 - 16, tw, 14, 4);
+      ctx.roundRect(pk.x - tw * 0.5, centerY - drawSize * 0.5 - 14, tw, 13, 4);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "#eef6ff";
-      ctx.fillText(labelText, pk.x, y - drawSize * 0.5 - 6);
+      ctx.fillText(labelText, pk.x, centerY - drawSize * 0.5 - 5);
     }
     ctx.restore();
     return true;
@@ -1873,25 +1923,26 @@ function drawPickup(ctx, pk, time, assets) {
     const artKey = (pk.itemDef && (pk.itemDef.art || pk.itemDef.id)) || "scrap_crate";
     const col = pk.lootColor || "#5ceeff";
     const shortName = pk.itemDef ? pk.itemDef.name.replace(/^PRE-WAR |^MILITARY |^VINTAGE |^RETRO |^ELLAY /, "") : "LOOT";
-    if (drawPaintedItem(artKey, col, 58, shortName)) return;
+    if (drawPaintedItem(artKey, col, 48, shortName)) return;
   } else if (pk.kind === "bomb") {
     const artKey = pk.art || `bomb_${pk.bombType || "frag"}`;
     const col = pk.lootColor || "#ff5c4d";
     const label = `+${pk.qty || 2} ${(pk.shortName || pk.bombType || "BOMB").toUpperCase()}`;
-    if (drawPaintedItem(artKey, col, 56, label)) return;
+    if (drawPaintedItem(artKey, col, 46, label)) return;
   } else if (pk.kind === "medkit") {
-    if (drawPaintedItem("medkit_pack", "#5ce06b", 54, "MEDKIT")) return;
+    if (drawPaintedItem("medkit_pack", "#5ce06b", 46, "MEDKIT")) return;
   } else if (pk.kind === "rapid") {
-    if (drawPaintedItem("plasma_barrel", "#5ceeff", 56, "TRIPLE BLASTER")) return;
+    if (drawPaintedItem("plasma_barrel", "#5ceeff", 48, "TRIPLE BLASTER")) return;
   } else if (pk.kind === "shield") {
-    if (drawPaintedItem("shield_cell", "#67e878", 52, "SHIELD")) return;
+    if (drawPaintedItem("shield_cell", "#67e878", 44, "SHIELD")) return;
   } else if (pk.kind === "mega") {
-    if (drawPaintedItem("super_battery", "#ffae36", 54, "2× POWER")) return;
+    if (drawPaintedItem("super_battery", "#ffae36", 46, "2× POWER")) return;
   } else if (pk.kind !== "badge") {
-    // Glowing Cyan Water Vial (street currency!)
-    if (drawPaintedItem("water_vial", "#38e8ff", 48, "WATER VIAL")) return;
+    // Glowing Cyan Water Vial resting right on the street!
+    if (drawPaintedItem("water_vial", "#38e8ff", 40, "WATER VIAL")) return;
   }
 
+  const y = pk.y - 18;
   ctx.save();
   if (pk.kind === "medkit") {
     const glow = ctx.createRadialGradient(pk.x, y, 2, pk.x, y, 32);

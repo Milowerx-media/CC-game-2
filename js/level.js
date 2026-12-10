@@ -270,10 +270,67 @@ export const CAMPAIGN_LEVELS = [
   }
 ];
 
+// Walkable upper building awnings, marquees & canopies aligned to the EXACT pixel of our 4-strip stitched HD panorama!
+// Panorama cycle width = 4 strips * 1740px stride = 6960px. Every cycle repeats these real architectural ledges!
+export const PANO_CYCLE_W = 6960;
+
+const PANO_CYCLE_AWNINGS = [
+  { x: 75,   w: 345, y: 438, label: "Radio Roof" },
+  { x: 460,  w: 275, y: 418, label: "Gas Canopy" },
+  { x: 1110, w: 295, y: 456, label: "Supply & Trade Awning" },
+  { x: 1445, w: 275, y: 452, label: "Burgers Awning" },
+  { x: 1740, w: 175, y: 445, label: "Bakery Awning" },
+  { x: 1922, w: 404, y: 432, label: "Cafe / Rusty Tap Awning" },
+  { x: 2335, w: 157, y: 432, label: "Tech Shop Roof" },
+  { x: 2773, w: 211, y: 430, label: "Cinema Marquee" },
+  { x: 3368, w: 250, y: 408, label: "Post Shop Roof" },
+  { x: 4027, w: 140, y: 432, label: "Retirement Balcony" },
+  { x: 4359, w: 196, y: 448, label: "Hospital Emergency Canopy" },
+  { x: 4628, w: 238, y: 336, label: "Police Roof" },
+  { x: 4878, w: 257, y: 368, label: "Fire Station Roof" },
+  { x: 5988, w: 499, y: 372, label: "Warehouse Roof" }
+];
+
+function buildPanoramaAwnings(worldWidth) {
+  const ledges = [];
+  const numCycles = Math.ceil((worldWidth + 600) / PANO_CYCLE_W);
+  for (let c = 0; c < numCycles; c++) {
+    const base = c * PANO_CYCLE_W;
+    for (const a of PANO_CYCLE_AWNINGS) {
+      if (base + a.x > worldWidth + 200) continue;
+      ledges.push({
+        x: base + a.x,
+        y: a.y,
+        w: a.w,
+        h: 18,
+        type: "awning",
+        oneWay: true,
+        label: a.label
+      });
+    }
+  }
+  return ledges;
+}
+
+function groundPickupsToSurfaces(pickups, awnings) {
+  for (const pk of pickups) {
+    // If an item was placed high (like a Golden Badge or rooftop bonus), snap it solidly onto the nearest walkable awning!
+    const matchAwning = awnings.find((a) => pk.x >= a.x + 14 && pk.x <= a.x + a.w - 14);
+    if (matchAwning && (pk.y < 495 || pk.kind === "badge")) {
+      pk.y = matchAwning.y;
+    } else {
+      // Otherwise rest it squarely on the real street ground — ZERO floating items!
+      pk.y = GROUND_Y;
+    }
+  }
+}
+
 function buildLevel1Data() {
+  const awnings = buildPanoramaAwnings(WORLD_WIDTH);
   const platforms = [
-    // Pure invisible walkable street plane matching the REAL photographic asphalt & sidewalk — zero generated floors or fake platforms!
-    { x: -120, y: GROUND_Y, w: WORLD_WIDTH + 240, h: 160, type: "street", oneWay: false }
+    // Pure invisible walkable street plane + real walkable upper building awnings/marquees (zero fake boxes drawn!)
+    { x: -120, y: GROUND_Y, w: WORLD_WIDTH + 240, h: 160, type: "street", oneWay: false },
+    ...awnings
   ];
 
   const crates = [
@@ -449,17 +506,19 @@ function buildLevel1Data() {
     { type: "barrel", x: 16510, y: GROUND_Y }
   ];
 
-  // Enterable doors locked to the EXACT pixel coordinates of the real open doorway in each close-up building photo!
-  // Tile stride = 1040px (1280px tile with 240px feathered overlap):
-  //   idx 1 coffee (1040):      open double glass doors u=0.500 -> cx=1680
-  //   idx 2 supply (2080):      open storefront door    u=0.535 -> cx=2765
-  //   idx 4 hospital (4160):    open emergency doors    u=0.500 -> cx=4800
-  //   idx 9 repair (9360):      open garage bay         u=0.480 -> cx=9974
+  // Enterable doors locked to the EXACT pixel coordinates of the real open doorways in our 4-strip stitched HD panorama!
+  //   Strip 0 (0):    Scrap & Repair (835), Supply & Trade (1218)
+  //   Strip 1 (1740): Coffee Shop / The Rusty Tap (2070)
+  //   Strip 2 (3480): County Hospital Emergency (4413)
+  //   Strip 3 (5220): Warehouse & Storage (6142)
+  //   Cycle 1 Strip 1 (6960 + 2070 = 9030): Grand Bazaar (post-Ratini restock!)
   const doors = [
-    { id: "tavern", x: 1606, y: GROUND_Y, w: 148, h: 350, doorTopY: 355, doorBotY: 575, name: "THE RUSTY TAP // CAFE BAR", sign: "THE RUSTY TAP", accent: "#ff9f2e", integratedBackdrop: true },
-    { id: "supply", x: 2689, y: GROUND_Y, w: 152, h: 350, doorTopY: 342, doorBotY: 582, name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff", integratedBackdrop: true },
-    { id: "clinic", x: 4739, y: GROUND_Y, w: 122, h: 355, doorTopY: 468, doorBotY: 566, name: "COUNTY HOSPITAL // CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878", integratedBackdrop: true },
-    { id: "repair", x: 9864, y: GROUND_Y, w: 220, h: 352, doorTopY: 320, doorBotY: 626, name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36", integratedBackdrop: true }
+    { id: "repair", x: 835,  y: GROUND_Y, w: 158, h: 350, doorTopY: 425, doorBotY: 588, name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36", integratedBackdrop: true },
+    { id: "supply", x: 1218, y: GROUND_Y, w: 96,  h: 350, doorTopY: 472, doorBotY: 590, name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff", integratedBackdrop: true },
+    { id: "tavern", x: 2070, y: GROUND_Y, w: 108, h: 350, doorTopY: 468, doorBotY: 602, name: "THE RUSTY TAP // CAFE BAR", sign: "THE RUSTY TAP", accent: "#ff9f2e", integratedBackdrop: true },
+    { id: "clinic", x: 4413, y: GROUND_Y, w: 96,  h: 355, doorTopY: 505, doorBotY: 588, name: "COUNTY HOSPITAL // CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878", integratedBackdrop: true },
+    { id: "armory", x: 6142, y: GROUND_Y, w: 104, h: 352, doorTopY: 448, doorBotY: 562, name: "WAREHOUSE ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a", integratedBackdrop: true },
+    { id: "bazaar", x: 9030, y: GROUND_Y, w: 108, h: 350, doorTopY: 468, doorBotY: 602, name: "ELLAY GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8", integratedBackdrop: true }
   ];
 
   const ladders = [
@@ -532,14 +591,21 @@ function buildLevel1Data() {
     }
   ];
 
-  // Ground all crates, non-flying enemies, and reachable pickups naturally onto the real photographic street!
+  // Place bonus grounded rooftop pickups right on top of the Cinema Marquee, Cafe Awning & Supply Awning!
+  pickups.push(
+    { x: 1260, y: 456, kind: "shield" }, // Supply & Trade Awning
+    { x: 2124, y: 432, kind: "rapid" },  // Coffee Shop / Rusty Tap Awning
+    { x: 2878, y: 430, kind: "badge" },  // Right above the CINEMA sign marquee!
+    { x: 4458, y: 448, kind: "medkit" }, // County Hospital Red Emergency Canopy
+    { x: 6240, y: 372, kind: "mega" }    // Warehouse & Storage Roof
+  );
+
+  // Ground all crates, non-flying enemies, and pickups solidly onto the street OR walkable awnings (ZERO floating!)
   for (const c of crates) c.y = GROUND_Y - c.h;
   for (const en of enemySpawns) {
     if (en.type !== "drone") en.y = GROUND_Y;
   }
-  for (const pk of pickups) {
-    pk.y = Math.max(360, Math.min(GROUND_Y - 38, pk.y + 46));
-  }
+  groundPickupsToSurfaces(pickups, awnings);
   // Keep townsfolk strolling along the real sidewalk curb slightly behind the combat lane!
   for (const f of townsfolk) f.y = GROUND_Y - 30;
 
@@ -591,29 +657,33 @@ function buildChapterLevelData(levelIdx) {
     ]
   };
 
-  // Every chapter door aligns directly onto the REAL open doorway of its close-up building tile (idx 1 = 1040, idx 7 = 7280)!
+  // Every chapter door aligns directly onto the REAL open doorway of our 4-strip stitched HD panorama!
+  //   Cycle 0: Scrap & Repair (835), Supply & Trade (1218), Coffee/Tap (2070), Hospital (4413)
+  //   Cycle 1 (+6960): Scrap & Repair (7795), Supply & Trade (8178), Coffee/Bazaar (9030), Hospital (11373)
   const doorThemes = {
     1: [
-      { id: "bazaar", x: 1621, w: 118, doorTopY: 392, doorBotY: 536, name: "UNDERGROUND GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8" },
-      { id: "armory", x: 7658, w: 205, doorTopY: 365, doorBotY: 528, name: "SUBWAY ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
+      { id: "bazaar", x: 2070, w: 108, doorTopY: 468, doorBotY: 602, name: "UNDERGROUND GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8" },
+      { id: "armory", x: 7795, w: 158, doorTopY: 425, doorBotY: 588, name: "SUBWAY ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
     ],
     2: [
-      { id: "tavern", x: 1606, w: 148, doorTopY: 355, doorBotY: 575, name: "DOCKSIDE RUSTY TAP BAR", sign: "THE RUSTY TAP", accent: "#5ceeff" },
-      { id: "repair", x: 7784, w: 220, doorTopY: 320, doorBotY: 626, name: "HARBOR SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" }
+      { id: "tavern", x: 2070, w: 108, doorTopY: 468, doorBotY: 602, name: "DOCKSIDE RUSTY TAP BAR", sign: "THE RUSTY TAP", accent: "#5ceeff" },
+      { id: "repair", x: 7795, w: 158, doorTopY: 425, doorBotY: 588, name: "HARBOR SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" }
     ],
     3: [
-      { id: "bunker", x: 1418, w: 205, doorTopY: 365, doorBotY: 528, name: "FOUNDRY BRICK SAFEHOUSE", sign: "BRICK SAFEHOUSE", accent: "#ffb84d" },
-      { id: "clinic", x: 7859, w: 122, doorTopY: 468, doorBotY: 566, name: "FOUNDRY CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" }
+      { id: "bunker", x: 1218, w: 96,  doorTopY: 472, doorBotY: 590, name: "FOUNDRY BRICK SAFEHOUSE", sign: "BRICK SAFEHOUSE", accent: "#ffb84d" },
+      { id: "clinic", x: 9030, w: 108, doorTopY: 468, doorBotY: 602, name: "FOUNDRY CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" }
     ],
     4: [
-      { id: "armory", x: 1418, w: 205, doorTopY: 365, doorBotY: 528, name: "AIRSHIP ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" },
-      { id: "bazaar", x: 7861, w: 118, doorTopY: 392, doorBotY: 536, name: "STOWAWAY CREW BAZAAR", sign: "CREW BAZAAR", accent: "#ffd166" }
+      { id: "armory", x: 835,  w: 158, doorTopY: 425, doorBotY: 588, name: "AIRSHIP ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" },
+      { id: "bazaar", x: 9030, w: 108, doorTopY: 468, doorBotY: 602, name: "STOWAWAY CREW BAZAAR", sign: "CREW BAZAAR", accent: "#ffd166" }
     ]
   };
 
+  const awnings = buildPanoramaAwnings(worldWidth);
   const platforms = [
-    // Pure invisible walkable street plane matching the REAL photographic street — zero generated floors or fake platforms!
-    { x: -120, y: GROUND_Y, w: worldWidth + 240, h: 160, type: "street", oneWay: false }
+    // Pure invisible walkable street plane + real walkable upper building awnings/marquees (zero fake boxes drawn!)
+    { x: -120, y: GROUND_Y, w: worldWidth + 240, h: 160, type: "street", oneWay: false },
+    ...awnings
   ];
 
   // Add level-themed wreckage props on streets
@@ -791,14 +861,12 @@ function buildChapterLevelData(levelIdx) {
     }
   ];
 
-  // Ground all crates, non-flying enemies, pickups, and sidewalk townsfolk naturally onto the real photographic street!
+  // Ground all crates, non-flying enemies, pickups, and sidewalk townsfolk solidly onto the street or walkable awnings!
   for (const c of crates) c.y = GROUND_Y - c.h;
   for (const en of enemySpawns) {
     if (en.type !== "drone") en.y = GROUND_Y;
   }
-  for (const pk of pickups) {
-    pk.y = Math.max(360, Math.min(GROUND_Y - 38, pk.y + 46));
-  }
+  groundPickupsToSurfaces(pickups, awnings);
   for (const f of townsfolk) f.y = GROUND_Y - 30;
 
   return {
@@ -807,7 +875,7 @@ function buildChapterLevelData(levelIdx) {
     zones: zoneNamesByLevel[levelIdx],
     miniBossArena: mbArena,
     bossArena,
-    platforms: [platforms[0]], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors, ladders: [], townsfolk
+    platforms: [platforms[0], ...awnings], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors, ladders: [], townsfolk
   };
 }
 

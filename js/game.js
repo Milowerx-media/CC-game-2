@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=54";
-import { sound } from "./audio.js?v=54";
-import { voices } from "./voices.js?v=54";
+import { AssetStore } from "./sprites.js?v=55";
+import { sound } from "./audio.js?v=55";
+import { voices } from "./voices.js?v=55";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=54";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=54";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=54";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=54";
+} from "./level.js?v=55";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=55";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=55";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=55";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -36,10 +36,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=54";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=54";
+} from "./economy.js?v=55";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=55";
 
-export const GAME_VERSION = "v1.0.54";
+export const GAME_VERSION = "v1.0.55";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -800,28 +800,47 @@ function buildFreshRun(fromCheckpoint = false) {
 
   state.level = createLevelData(state.levelIndex);
   const meta = state.level.meta || CAMPAIGN_LEVELS[0];
-  // Scatter 16 random glowing scavengeable items from our 40-item Ellay loot pool directly along the street!
+  // Scatter 16 random scavengeable items from our 40-item Ellay loot pool SOLIDLY ON THE GROUND (zero floating!)
   const streetSpan = (state.level.worldWidth || WORLD_WIDTH) - 1400;
   for (let s = 0; s < 16; s++) {
     const sx = 520 + Math.round((s / 15) * streetSpan) + ((s * 97) % 140) - 70;
     const item = rollRandomScavengeItem(true);
     state.level.pickups.push({
       x: sx,
-      y: GROUND_Y - 34,
+      y: GROUND_Y,
       kind: "loot",
       itemDef: item,
       bonusVials: 2 + (s % 4),
       lootColor: CATEGORY_COLORS[item.category] || "#5ceeff"
     });
   }
-  // Scatter 6 glowing Tactical Bomb Supply Pickups (Frag, Cryo, EMP, Napalm!) along the boulevard!
+  // Place 5 bonus rare treasures sitting directly on top of walkable upper building awnings & marquees!
+  const rooftopSpots = [
+    { x: 595,  y: 418 }, // Gas Station Canopy
+    { x: 1320, y: 456 }, // Supply & Trade Awning
+    { x: 2040, y: 432 }, // Cafe / Rusty Tap Awning
+    { x: 2840, y: 430 }, // Above the Cinema Marquee!
+    { x: 6180, y: 372 }  // Warehouse Roof
+  ];
+  for (const spot of rooftopSpots) {
+    const item = rollRandomScavengeItem(true);
+    state.level.pickups.push({
+      x: spot.x,
+      y: spot.y,
+      kind: "loot",
+      itemDef: item,
+      bonusVials: 6,
+      lootColor: CATEGORY_COLORS[item.category] || "#ffd166"
+    });
+  }
+  // Scatter 6 Tactical Bomb Supply Pickups solidly on the ground along the boulevard!
   for (let bi = 0; bi < 6; bi++) {
     const bType = BOMB_ORDER[bi % BOMB_ORDER.length];
     const bDef = BOMB_CATALOG[bType];
     const bx = 980 + Math.round((bi / 5) * (streetSpan - 600));
     state.level.pickups.push({
       x: bx,
-      y: GROUND_Y - 36,
+      y: GROUND_Y,
       kind: "bomb",
       bombType: bType,
       qty: 2,
@@ -1188,9 +1207,9 @@ function movePhoneSelectionX(dir) {
 
 function spawnCrateDrops(c, targetPickups) {
   const cx = c.x + c.w * 0.5;
-  const cy = c.y + 12;
-  // Drop original tactical crate item + a random collectible from our 40-item Ellay loot pool & Water Vials!
-  targetPickups.push({ x: cx - 14, y: cy, kind: c.loot });
+  const cy = GROUND_Y;
+  // Drop original tactical crate item + a random collectible from our 40-item Ellay loot pool solidly on the ground!
+  targetPickups.push({ x: cx - 18, y: cy, kind: c.loot });
   const hasPurifier = Boolean(state.econ && state.econ.hasPurifier);
   const { item, bonusVials } = rollCrateScavengeLoot(hasPurifier);
   targetPickups.push({
@@ -1201,13 +1220,13 @@ function spawnCrateDrops(c, targetPickups) {
     bonusVials,
     lootColor: CATEGORY_COLORS[item.category] || "#5ceeff"
   });
-  // 35% chance for a smashed crate to also pop out a bonus Tactical Bomb!
+  // 35% chance for a smashed crate to also drop a bonus Tactical Bomb onto the ground!
   if (Math.random() < 0.35) {
     const bType = BOMB_ORDER[Math.floor(Math.random() * BOMB_ORDER.length)];
     const bDef = BOMB_CATALOG[bType];
     targetPickups.push({
       x: cx + 2,
-      y: cy - 12,
+      y: cy,
       kind: "bomb",
       bombType: bType,
       qty: 1,
@@ -1225,7 +1244,7 @@ function spawnEnemyLootDrop(en) {
   const base = 3 + Math.floor(Math.random() * 5);
   state.level.pickups.push({
     x: en.cx,
-    y: GROUND_Y - 32,
+    y: GROUND_Y,
     kind: "loot",
     itemDef: item,
     bonusVials: hasPurifier ? Math.ceil(base * 1.5) : base,
@@ -2751,10 +2770,10 @@ function updatePlaying(dt) {
     sound.setBossMode(false);
     ui.bossHud.classList.add("hidden");
     p.addSuper(50);
-    // Reward the player with a Medkit + Super Power drop in the railyard!
+    // Reward the player with a grounded Medkit + Super Power drop on the street!
     state.level.pickups.push(
-      { x: state.miniBoss.cx - 38, y: GROUND_Y - 34, kind: "medkit" },
-      { x: state.miniBoss.cx + 38, y: GROUND_Y - 34, kind: "mega" }
+      { x: state.miniBoss.cx - 38, y: GROUND_Y, kind: "medkit" },
+      { x: state.miniBoss.cx + 38, y: GROUND_Y, kind: "mega" }
     );
     showBanner("BLOCKADE SMASHED!", "RATINI'S SCRAP-MECH DESTROYED — +1500!", 2.6);
     rumbleGamepad(0.75, 0.75, 320);
@@ -2915,10 +2934,10 @@ function updatePlaying(dt) {
     }
   }
 
-  // Collect Pickups (Health Packs, Power-Ups, Freedom Badges & Energy Cells)
+  // Collect Grounded Pickups (Street Ground & Walkable Building Awnings!)
   for (const pk of state.level.pickups) {
     if (pk.collected) continue;
-    const pkBox = { x: pk.x - 20, y: pk.y - 20, w: 40, h: 40 };
+    const pkBox = { x: pk.x - 24, y: pk.y - 46, w: 48, h: 50 };
     if (aabbOverlap(p.hitbox, pkBox)) {
       pk.collected = true;
       if (pk.kind === "medkit") {
