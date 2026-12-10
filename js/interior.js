@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=36";
+import { sound } from "./audio.js?v=37";
 
 export const INTERIORS = {
   tavern: {
@@ -1051,4 +1051,189 @@ function drawInteriorHero(ctx, session, assets, player, time) {
     facing: drawFacing,
     scale: heroScale * lim.scale
   });
+}
+
+// Per-NPC portrait framing & exact eye coordinates (normalized 0..1 on tight PNG) for live blinking & head-tilting!
+const NPC_PORTRAIT_SPECS = {
+  dog: {
+    cropFrac: 0.48, offsetY: 10, pivotU: 0.48, pivotV: 0.36,
+    lidColor: "#c5874c", creaseColor: "#4a2a14",
+    eyes: [
+      { u: 0.435, v: 0.145, rx: 0.044, ry: 0.025 },
+      { u: 0.528, v: 0.145, rx: 0.044, ry: 0.025 }
+    ]
+  },
+  turtle: {
+    cropFrac: 0.42, offsetY: 14, pivotU: 0.50, pivotV: 0.32,
+    lidColor: "#8ca84c", creaseColor: "#364518",
+    eyes: [
+      { u: 0.415, v: 0.144, rx: 0.068, ry: 0.026 },
+      { u: 0.565, v: 0.142, rx: 0.068, ry: 0.026 }
+    ]
+  },
+  fox: {
+    cropFrac: 0.46, offsetY: 8, pivotU: 0.48, pivotV: 0.34,
+    lidColor: "#e6926e", creaseColor: "#451e16",
+    eyes: [
+      { u: 0.418, v: 0.174, rx: 0.056, ry: 0.022 },
+      { u: 0.558, v: 0.172, rx: 0.058, ry: 0.022 }
+    ]
+  },
+  crow: {
+    cropFrac: 0.42, offsetY: 14, pivotU: 0.48, pivotV: 0.30,
+    lidColor: "#505663", creaseColor: "#1d2028",
+    eyes: [
+      { u: 0.415, v: 0.138, rx: 0.055, ry: 0.022 },
+      { u: 0.535, v: 0.136, rx: 0.055, ry: 0.022 }
+    ]
+  },
+  raccoon: {
+    cropFrac: 0.42, offsetY: 12, pivotU: 0.50, pivotV: 0.30,
+    lidColor: "#423e3d", creaseColor: "#161414",
+    eyes: [
+      { u: 0.422, v: 0.145, rx: 0.060, ry: 0.022 },
+      { u: 0.578, v: 0.145, rx: 0.060, ry: 0.022 }
+    ]
+  },
+  sheep: {
+    cropFrac: 0.46, offsetY: 10, pivotU: 0.50, pivotV: 0.34,
+    lidColor: "#f2e1d4", creaseColor: "#5e4138",
+    eyes: [
+      { u: 0.448, v: 0.180, rx: 0.052, ry: 0.024 },
+      { u: 0.592, v: 0.178, rx: 0.052, ry: 0.024 }
+    ]
+  },
+  robot: {
+    cropFrac: 0.46, offsetY: 12, pivotU: 0.48, pivotV: 0.36,
+    lidColor: "#8a6d38", creaseColor: "#261d0e", isMechanical: true,
+    eyes: [
+      { u: 0.312, v: 0.195, rx: 0.092, ry: 0.044 },
+      { u: 0.518, v: 0.198, rx: 0.064, ry: 0.032 }
+    ]
+  }
+};
+
+export function renderDialoguePortrait(canvas, npc, assets, time) {
+  if (!canvas || !npc) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  const img = assets.npcs && npc.sprite ? assets.npcs[npc.sprite] : null;
+  const spec = NPC_PORTRAIT_SPECS[npc.sprite] || NPC_PORTRAIT_SPECS.dog;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+
+  // 1. Warm softly-lit close-up shop-bokeh portrait backdrop!
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.36, 12, W * 0.5, H * 0.5, W * 0.85);
+  bg.addColorStop(0, "rgba(255, 220, 165, 0.24)");
+  bg.addColorStop(0.55, "rgba(38, 44, 58, 0.92)");
+  bg.addColorStop(1, "rgba(12, 16, 24, 0.98)");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle warm bokeh light orbs drifting gently behind the speaker
+  ctx.fillStyle = "rgba(255, 215, 140, 0.10)";
+  for (let i = 0; i < 5; i++) {
+    const bx = ((i * 53 + Math.sin(time * 0.6 + i) * 14) % W + W) % W;
+    const by = 24 + i * 32 + Math.cos(time * 0.5 + i * 2) * 8;
+    ctx.beginPath();
+    ctx.arc(bx, by, 10 + (i % 3) * 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (!img) {
+    ctx.restore();
+    return;
+  }
+
+  // 2. Expressive living head-tilt & conversational nod!
+  const seed = (npc.id || "a").charCodeAt(0) * 0.7;
+  const talkingBurst = Math.min(1, (npc.talkGestureTimer || 0) / 1.5);
+  const curiousTilt = Math.sin(time * 1.65 + seed) * 0.068 + Math.sin(time * 0.72 + seed) * 0.028;
+  const talkTilt = talkingBurst * Math.sin(time * 9.5) * 0.042;
+  const headTilt = curiousTilt + talkTilt;
+  const nodY = talkingBurst * Math.max(0, Math.sin(time * 10.5)) * 4.5 + Math.sin(time * 1.4 + seed) * 1.6;
+  const leanX = Math.sin(time * 1.1 + seed) * 2.4;
+
+  // 3. Natural eye-blink curve (quick natural blink every ~3.2s + occasional double-blink!)
+  const cycle = (time + seed) % 3.6;
+  let blink = 0;
+  if (cycle < 0.16) {
+    blink = Math.sin((cycle / 0.16) * Math.PI);
+  } else if (Math.floor((time + seed) / 3.6) % 3 === 1 && cycle > 0.24 && cycle < 0.38) {
+    blink = Math.sin(((cycle - 0.24) / 0.14) * Math.PI);
+  }
+
+  // Fit close-up crop (head + upper chest!) cleanly into portrait window
+  const srcH = img.height * spec.cropFrac;
+  const scale = (H * 0.96) / srcH;
+  const drawW = img.width * scale;
+  const drawH = img.height * scale;
+
+  const pivotLocalX = img.width * spec.pivotU * scale;
+  const pivotLocalY = img.height * spec.pivotV * scale;
+  const centerX = W * 0.5 + leanX;
+  const pivotScreenY = H * 0.72 + spec.offsetY + nodY;
+
+  ctx.save();
+  ctx.translate(centerX, pivotScreenY);
+  ctx.rotate(headTilt);
+
+  // Draw zoomed-in 3D character render!
+  ctx.drawImage(img, -pivotLocalX, -pivotLocalY, drawW, drawH);
+
+  // 4. Draw smooth animated eyelids right over the character's eyes during blinks!
+  if (blink > 0.05) {
+    for (const eye of spec.eyes) {
+      const ex = -pivotLocalX + img.width * eye.u * scale;
+      const ey = -pivotLocalY + img.height * eye.v * scale;
+      const rx = img.width * eye.rx * scale;
+      const ry = img.height * eye.ry * scale;
+      const lidH = ry * 2 * blink;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, rx * 1.06, ry * 1.06, 0, 0, Math.PI * 2);
+      ctx.clip();
+
+      if (spec.isMechanical) {
+        // Mechanical brass shutter closing from top & bottom like a camera aperture!
+        ctx.fillStyle = spec.lidColor;
+        ctx.fillRect(ex - rx * 1.2, ey - ry * 1.2, rx * 2.4, ry * 1.2 * blink);
+        ctx.fillRect(ex - rx * 1.2, ey + ry * 1.2 - ry * 1.2 * blink, rx * 2.4, ry * 1.2 * blink);
+        ctx.strokeStyle = spec.creaseColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ex - rx, ey - ry + ry * blink);
+        ctx.lineTo(ex + rx, ey - ry + ry * blink);
+        ctx.moveTo(ex - rx, ey + ry - ry * blink);
+        ctx.lineTo(ex + rx, ey + ry - ry * blink);
+        ctx.stroke();
+      } else {
+        // Soft shaded natural eyelid sweeping cleanly down over the eye!
+        ctx.fillStyle = spec.lidColor;
+        ctx.fillRect(ex - rx * 1.2, ey - ry * 1.15, rx * 2.4, lidH * 1.12);
+        // Crisp dark lash-line curve along the bottom edge of the closing lid
+        ctx.strokeStyle = spec.creaseColor;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        const lidBot = ey - ry + lidH;
+        ctx.moveTo(ex - rx, lidBot - 1);
+        ctx.quadraticCurveTo(ex, lidBot + 3 * blink, ex + rx, lidBot - 1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+
+  // Subtle rim vignette & glowing accent frame inner sheen
+  const vig = ctx.createLinearGradient(0, H * 0.72, 0, H);
+  vig.addColorStop(0, "rgba(10, 14, 20, 0)");
+  vig.addColorStop(1, "rgba(10, 14, 20, 0.78)");
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, H * 0.72, W, H * 0.28);
+
+  ctx.restore();
 }

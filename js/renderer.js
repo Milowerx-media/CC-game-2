@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=36";
+} from "./level.js?v=37";
 
 export class FXManager {
   constructor() {
@@ -202,7 +202,7 @@ const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 export function renderGame(ctx, state) {
-  const { assets, cameraX, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor } = state;
+  const { assets, cameraX, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, activeQuip } = state;
   const W = 1280;
   const H = 720;
 
@@ -365,8 +365,11 @@ export function renderGame(ctx, state) {
     drawGroundShockwave(ctx, sw, time);
   }
 
-  // 13. Player Afterimages + Hero Sprite!
+  // 13. Player Afterimages + Hero Sprite + Comic Combat Quip Speech Bubble!
   drawPlayer(ctx, assets, player, time);
+  if (activeQuip && activeQuip.text) {
+    drawHeroSpeechBubble(ctx, player, activeQuip);
+  }
 
   // 14. Projectiles
   for (const pr of projectiles) {
@@ -2395,6 +2398,81 @@ function drawGroundShockwave(ctx, sw, time) {
   ctx.lineTo(sw.x + sw.w, sw.y + sw.h);
   ctx.closePath();
   ctx.fill();
+  ctx.restore();
+}
+
+function drawHeroSpeechBubble(ctx, player, quip) {
+  const alpha = Math.min(1, quip.timer / 0.35, (quip.maxTimer - quip.timer + 0.08) / 0.16);
+  const accent =
+    quip.heroId === "petra" ? "#ff6ec7" : quip.heroId === "socrates" ? "#ffb84d" : "#5ceeff";
+  const tag =
+    quip.heroId === "petra" ? "PETRA" : quip.heroId === "socrates" ? "SOCRATES" : "CAPT. COCKATOO";
+
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, alpha);
+  ctx.font = "800 13px Inter, system-ui, sans-serif";
+
+  // Word-wrap neatly into max 2 lines so callouts stay crisp & readable
+  const words = quip.text.split(" ");
+  const lines = [];
+  let cur = "";
+  const maxLineW = 290;
+  for (const w of words) {
+    const test = cur ? `${cur} ${w}` : w;
+    if (ctx.measureText(test).width > maxLineW && cur) {
+      lines.push(cur);
+      cur = w;
+    } else {
+      cur = test;
+    }
+  }
+  if (cur) lines.push(cur);
+
+  let textW = 0;
+  for (const ln of lines) textW = Math.max(textW, ctx.measureText(ln).width);
+  const bw = Math.max(120, textW + 28);
+  const bh = 22 + lines.length * 18 + 10;
+
+  const bx = player.footX - bw * 0.5;
+  const by = Math.max(76, player.y - bh - 26);
+
+  // Crisp comic speech callout box with pointer tail
+  ctx.fillStyle = "rgba(12, 17, 26, 0.94)";
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, 11);
+  ctx.fill();
+  ctx.stroke();
+
+  // Speech bubble tail pointing down toward the hero
+  ctx.fillStyle = "rgba(12, 17, 26, 0.94)";
+  ctx.beginPath();
+  ctx.moveTo(player.footX - 8, by + bh - 1);
+  ctx.lineTo(player.footX, by + bh + 10);
+  ctx.lineTo(player.footX + 8, by + bh - 1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.beginPath();
+  ctx.moveTo(player.footX - 8, by + bh);
+  ctx.lineTo(player.footX, by + bh + 10);
+  ctx.lineTo(player.footX + 8, by + bh);
+  ctx.stroke();
+
+  // Speaker eyebrow tag
+  ctx.fillStyle = accent;
+  ctx.font = "900 9.5px monospace";
+  ctx.textAlign = "left";
+  ctx.fillText(tag, bx + 13, by + 15);
+
+  // Quip dialogue text
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 13px Inter, system-ui, sans-serif";
+  lines.forEach((ln, idx) => {
+    ctx.fillText(ln, bx + 13, by + 33 + idx * 18);
+  });
+
   ctx.restore();
 }
 

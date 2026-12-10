@@ -1,5 +1,6 @@
-import { AssetStore } from "./sprites.js?v=36";
-import { sound } from "./audio.js?v=36";
+import { AssetStore } from "./sprites.js?v=37";
+import { sound } from "./audio.js?v=37";
+import { voices } from "./voices.js?v=37";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -11,10 +12,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=36";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=36";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=36";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=36";
+} from "./level.js?v=37";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=37";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=37";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=37";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -58,6 +59,7 @@ const ui = {
   thumbPetra: document.getElementById("thumb-petra"),
   thumbSocrates: document.getElementById("thumb-socrates"),
   btnResume: document.getElementById("btn-resume"),
+  btnVoicePause: document.getElementById("btn-voice-pause"),
   btnSwitchPause: document.getElementById("btn-switch-pause"),
   btnRestartPause: document.getElementById("btn-restart-pause"),
   btnCheckpoint: document.getElementById("btn-checkpoint"),
@@ -66,6 +68,7 @@ const ui = {
   btnPlayAgain: document.getElementById("btn-play-again"),
   btnSwitchVic: document.getElementById("btn-switch-vic"),
   btnMouse: document.getElementById("btn-mouse"),
+  btnVoice: document.getElementById("btn-voice"),
   btnMute: document.getElementById("btn-mute"),
   btnPause: document.getElementById("btn-pause"),
 
@@ -79,6 +82,8 @@ const ui = {
   vicRank: document.getElementById("victory-rank"),
 
   dialogueBox: document.getElementById("dialogue-box"),
+  dlgPortraitWrap: document.getElementById("dlg-portrait-wrap"),
+  dlgPortrait: document.getElementById("dlg-portrait"),
   dlgName: document.getElementById("dlg-name"),
   dlgRole: document.getElementById("dlg-role"),
   dlgText: document.getElementById("dlg-text"),
@@ -330,10 +335,25 @@ const state = {
   shockwaves: []
 };
 
+function syncVoiceUI() {
+  const on = voices.ttsEnabled;
+  if (ui.btnVoice) {
+    ui.btnVoice.classList.toggle("active", on);
+    ui.btnVoice.textContent = on ? "🗣" : "🚫";
+    ui.btnVoice.title = on
+      ? "Spoken Voices: ON — Click or press V to disable robot TTS (comic bubbles stay on)"
+      : "Spoken Voices: OFF — Click or press V to re-enable";
+  }
+  if (ui.btnVoicePause) {
+    ui.btnVoicePause.textContent = on ? "VOICES: ON (V)" : "VOICES: OFF (V)";
+  }
+}
+
 function triggerSuperMove() {
   const res = state.player.trySuper(state.projectiles, fx);
   if (!res) return;
   showBanner(res.sub, res.main, 2.0);
+  voices.sayCombatQuip(state.selectedHero, "super", true);
   rumbleGamepad(0.7, 0.75, 280);
   state.hitstop = 0.06;
 }
@@ -532,6 +552,9 @@ function startGame(fromCheckpoint = false) {
   buildFreshRun(fromCheckpoint);
   setMode("playing");
   showBanner("MISSION START", fromCheckpoint ? "REDEPLOYED AT BEACON" : "GROUND ZERO — WARMUP & GRAB POWER-UPS!", 2.6);
+  if (!fromCheckpoint) {
+    voices.sayCombatQuip(state.selectedHero, "start", true);
+  }
 }
 
 // === BUILDING INTERIORS (3/4 TOP-DOWN MODE) & NPC DIALOGUE ===
@@ -585,6 +608,7 @@ function openDialogue(npc) {
 }
 
 function closeDialogue() {
+  voices.stopSpeech();
   if (state.interior) {
     state.interior.activeNpc = null;
     state.interior.dialogueData = null;
@@ -607,6 +631,13 @@ function renderDialogueUI() {
   ui.dlgName.textContent = npc.name;
   ui.dlgRole.textContent = npc.role;
   ui.dlgText.textContent = data.lines[idx];
+  if (ui.dlgPortraitWrap) {
+    ui.dlgPortraitWrap.style.borderColor = npc.accent || "#ff9f2e";
+  }
+
+  // Speak NPC line via recorded clip or toggleable TTS!
+  const lineId = `npc_${npc.id}_${state.selectedHero}_${idx}`;
+  voices.speakNpcLine(lineId, data.lines[idx], npc.id);
 
   if (isLast && data.reward && !npc.giftGiven) {
     ui.dlgRewardBtn.textContent = data.reward.label;
@@ -700,7 +731,13 @@ window.addEventListener("keydown", (e) => {
 
   if (e.code === "KeyM" && !e.metaKey) {
     const muted = sound.toggleMute();
+    voices.setMuted(muted);
     ui.btnMute.textContent = muted ? "🔇" : "🔊";
+    return;
+  }
+  if (e.code === "KeyV" && !e.metaKey) {
+    voices.toggleTts();
+    syncVoiceUI();
     return;
   }
 
@@ -974,9 +1011,22 @@ ui.btnPause.addEventListener("click", () => {
   if (state.mode === "playing") setMode("paused");
   else if (state.mode === "paused") setMode("playing");
 });
+if (ui.btnVoice) {
+  ui.btnVoice.addEventListener("click", () => {
+    voices.toggleTts();
+    syncVoiceUI();
+  });
+}
+if (ui.btnVoicePause) {
+  ui.btnVoicePause.addEventListener("click", () => {
+    voices.toggleTts();
+    syncVoiceUI();
+  });
+}
 ui.btnMute.addEventListener("click", () => {
   sound.unlock();
   const muted = sound.toggleMute();
+  voices.setMuted(muted);
   ui.btnMute.textContent = muted ? "🔇" : "🔊";
 });
 
@@ -1103,6 +1153,7 @@ function updatePlaying(dt) {
     if (ui.bossTitle) ui.bossTitle.textContent = "⚠ RATINI — ARMORED SCRAP-MECH";
     ui.bossHud.classList.remove("hidden");
     showBanner("MID-LEVEL MINI-BOSS", "RATINI'S ARMORED SCRAP-MECH!", 2.7);
+    voices.sayCombatQuip(state.selectedHero, "miniboss", true);
     rumbleGamepad(0.55, 0.6, 320);
   }
 
@@ -1114,6 +1165,7 @@ function updatePlaying(dt) {
     if (ui.bossTitle) ui.bossTitle.textContent = "⚠ MECHA-CALIBAN MK-IV — CYBERNETIC WARLORD";
     ui.bossHud.classList.remove("hidden");
     showBanner("SEISMIC ALERT // UNDERGROUND BREACH", "MECHA-CALIBAN MK-IV", 3.1);
+    voices.sayCombatQuip(state.selectedHero, "boss", true);
     rumbleGamepad(0.65, 0.75, 450);
   }
 
@@ -1255,6 +1307,7 @@ function updatePlaying(dt) {
           p.addSuper(16);
           bumpCombo();
           addScore(en.scoreValue, en.cx, en.y - 12);
+          voices.sayCombatQuip(state.selectedHero, state.combo >= 3 ? "combo" : "kill");
         } else {
           p.addSuper(7);
           fx.addPopup(en.cx, en.y - 12, "CRACK!", "#ffe17d", 15);
@@ -1316,6 +1369,7 @@ function updatePlaying(dt) {
         fx.addShockwave(pk.x, pk.y, 68, "#5ceeff");
         fx.burstSparks(pk.x, pk.y, 16, "#5ceeff");
         fx.addPopup(pk.x, pk.y - 20, "⚡ TRIPLE RAPID BLASTER!", "#7df9ff", 20);
+        voices.sayCombatQuip(state.selectedHero, "powerup");
         rumbleGamepad(0.25, 0.45, 110);
       } else if (pk.kind === "shield") {
         p.shieldCharges = Math.min(3, p.shieldCharges + 2);
@@ -1330,6 +1384,7 @@ function updatePlaying(dt) {
         fx.addShockwave(pk.x, pk.y, 75, "#ffae36");
         fx.burstSparks(pk.x, pk.y, 18, "#ffd166");
         fx.addPopup(pk.x, pk.y - 20, "🔥 2× SUPER POWER!", "#ffd166", 20);
+        voices.sayCombatQuip(state.selectedHero, "powerup");
         rumbleGamepad(0.35, 0.5, 140);
       } else {
         sound.playPickup(false);
@@ -1375,6 +1430,7 @@ function updatePlaying(dt) {
       const dir = p.footX < en.cx ? -1 : 1;
       if (p.takeDamage(1, dir, fx)) {
         state.combo = 0;
+        voices.sayCombatQuip(state.selectedHero, "hurt");
         syncHpHud();
         syncScoreHud();
       }
@@ -1566,6 +1622,7 @@ function updatePlaying(dt) {
               if (!pr.piercing) p.addSuper(14);
               bumpCombo();
               addScore(en.scoreValue, en.cx, en.y - 12);
+              voices.sayCombatQuip(state.selectedHero, state.combo >= 3 ? "combo" : "kill");
               rumbleGamepad(0.45, 0.35, 110);
             } else {
               if (!pr.piercing) p.addSuper(6);
@@ -1658,6 +1715,7 @@ function updatePlaying(dt) {
   ui.progressFill.style.width = `${progPct}%`;
   syncPowerupHud();
 
+  voices.update(dt);
   fx.update(dt);
 }
 
@@ -1698,6 +1756,9 @@ function frameLoop(ts) {
 
   if (state.mode === "interior" && state.interior) {
     renderInterior(ctx, state.interior, assets, state.player, state.time);
+    if (state.interior.activeNpc && ui.dlgPortrait) {
+      renderDialoguePortrait(ui.dlgPortrait, state.interior.activeNpc, assets, state.time);
+    }
   } else if (state.level) {
     renderGame(ctx, {
       assets,
@@ -1714,7 +1775,8 @@ function frameLoop(ts) {
       arenaLocked: state.arenaLocked,
       miniBossLocked: state.miniBossLocked,
       mouseGuide: null,
-      nearDoor: state.nearDoor
+      nearDoor: state.nearDoor,
+      activeQuip: voices.activeQuip
     });
   }
 
@@ -1724,6 +1786,7 @@ function frameLoop(ts) {
 // Boot
 assets.load().then(() => {
   drawHeroThumbnails();
+  syncVoiceUI();
   buildFreshRun(false);
   setMode("title");
   requestAnimationFrame(frameLoop);

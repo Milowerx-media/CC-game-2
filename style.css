@@ -869,19 +869,46 @@ kbd {
   box-shadow: 0 0 28px rgba(255, 185, 65, 0.5);
 }
 
-/* RPG Dialogue Box inside 3/4 Building Interiors */
+/* RPG Dialogue Box inside 3/4 Building Interiors with Live Animated Portrait */
 .dialogue-box {
   position: absolute;
-  bottom: 58px;
+  bottom: 52px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(760px, 88%);
+  width: min(860px, 92%);
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
   background: linear-gradient(180deg, rgba(18, 24, 34, 0.96) 0%, rgba(10, 14, 20, 0.98) 100%);
   border: 2px solid var(--accent-amber);
-  border-radius: 14px;
-  padding: 18px 24px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+  border-radius: 16px;
+  padding: 16px 22px;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.85);
   z-index: 22;
+}
+
+.dlg-portrait-wrap {
+  flex: 0 0 168px;
+  height: 184px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 195, 77, 0.72);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(255, 179, 71, 0.18);
+  background: #10151e;
+}
+
+.dlg-portrait {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dlg-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
 }
 
 .dlg-header {

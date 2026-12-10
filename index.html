@@ -57,7 +57,8 @@
           <span class="combo-sub">COMBO</span>
         </div>
         <div class="hud-actions">
-          <button id="btn-mute" class="icon-btn" title="Toggle Audio (M)">🔊</button>
+          <button id="btn-voice" class="icon-btn active" title="Toggle Spoken Voices (V) — Comic Bubbles Stay On">🗣</button>
+          <button id="btn-mute" class="icon-btn" title="Toggle All Audio (M)">🔊</button>
           <button id="btn-pause" class="icon-btn" title="Pause (P)">⏸</button>
         </div>
       </div>
@@ -165,6 +166,7 @@
         <h2 class="overlay-heading">STAND BY</h2>
         <div class="btn-row">
           <button id="btn-resume" class="primary-btn">RESUME</button>
+          <button id="btn-voice-pause" class="secondary-btn">VOICES: ON</button>
           <button id="btn-switch-pause" class="secondary-btn">SWITCH HERO</button>
           <button id="btn-restart-pause" class="secondary-btn">RESTART RUN</button>
         </div>
@@ -208,16 +210,21 @@
       </div>
     </div>
 
-    <!-- Interactive NPC Dialogue Box (3/4 Interior Mode) -->
+    <!-- Interactive NPC Dialogue Box with Live Close-Up Blinking Portrait -->
     <div id="dialogue-box" class="dialogue-box hidden">
-      <div class="dlg-header">
-        <span id="dlg-name" class="dlg-name">GRIZZLY</span>
-        <span id="dlg-role" class="dlg-role">TAVERN BARTENDER</span>
+      <div id="dlg-portrait-wrap" class="dlg-portrait-wrap">
+        <canvas id="dlg-portrait" class="dlg-portrait" width="184" height="200"></canvas>
       </div>
-      <p id="dlg-text" class="dlg-text"></p>
-      <div class="dlg-actions">
-        <button id="dlg-reward-btn" class="primary-btn hidden" type="button">CLAIM ITEM</button>
-        <button id="dlg-next-btn" class="secondary-btn" type="button">NEXT (SPACE / E)</button>
+      <div class="dlg-body">
+        <div class="dlg-header">
+          <span id="dlg-name" class="dlg-name">GRIZZLY</span>
+          <span id="dlg-role" class="dlg-role">TAVERN BARTENDER</span>
+        </div>
+        <p id="dlg-text" class="dlg-text"></p>
+        <div class="dlg-actions">
+          <button id="dlg-reward-btn" class="primary-btn hidden" type="button">CLAIM ITEM</button>
+          <button id="dlg-next-btn" class="secondary-btn" type="button">NEXT (A / SPACE / E)</button>
+        </div>
       </div>
     </div>
 
@@ -232,6 +239,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/game.js?v=36"></script>
+  <script type="module" src="js/game.js?v=37"></script>
 </body>
 </html>
