@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=8";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=9";
 
 export class FXManager {
   constructor() {
@@ -191,7 +191,7 @@ const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 export function renderGame(ctx, state) {
-  const { assets, cameraX, time, level, player, enemies, boss, projectiles, shockwaves, fx, arenaLocked, mouseGuide } = state;
+  const { assets, cameraX, time, level, player, enemies, boss, projectiles, shockwaves, fx, arenaLocked, mouseGuide, nearDoor } = state;
   const W = 1280;
   const H = 720;
 
@@ -251,7 +251,15 @@ export function renderGame(ctx, state) {
   ctx.save();
   ctx.translate(-cameraX, 0);
 
-  // 3. Background Props (fire barrels, signs, tilted lamps)
+  // 3. Enterable Street-Level Ruined Buildings (Bar & Bunker!)
+  if (level.doors) {
+    for (const door of level.doors) {
+      if (door.x + door.w < cameraX - 180 || door.x > cameraX + W + 180) continue;
+      drawEnterableBuilding(ctx, door, nearDoor === door, time);
+    }
+  }
+
+  // 3b. Background Props (fire barrels, signs, tilted lamps)
   for (const prop of level.props) {
     if (prop.x < cameraX - 200 || prop.x > cameraX + W + 200) continue;
     drawProp(ctx, prop, time);
@@ -486,28 +494,54 @@ function drawCloseNuclearRuins(ctx, scrollX, time, W, H) {
       ctx.stroke();
     }
 
-    // Blown-out concrete floor slabs & glowing interior fires!
+    // Realistic weathered concrete slab seams & soot weathering
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.32)";
+    ctx.lineWidth = 1;
+    for (let sx2 = sx + 32; sx2 < sx + b.w - 16; sx2 += 36) {
+      ctx.beginPath();
+      ctx.moveTo(sx2, topY + 75);
+      ctx.lineTo(sx2, baseY);
+      ctx.stroke();
+    }
+
+    // Blown-out concrete floor slabs, recessed window frames, shattered glass & interior fires!
     for (let wy = topY + 78; wy < baseY - 46; wy += 34) {
-      // Floor slab ledge
-      ctx.fillStyle = "rgba(58, 50, 52, 0.65)";
-      ctx.fillRect(sx + 6, wy + 18, b.w - 12, 4);
+      // Concrete spandrel beam & cracked shadow ledge
+      ctx.fillStyle = "rgba(68, 59, 60, 0.72)";
+      ctx.fillRect(sx + 5, wy + 19, b.w - 10, 5);
+      ctx.fillStyle = "rgba(12, 10, 12, 0.55)";
+      ctx.fillRect(sx + 5, wy + 24, b.w - 10, 3);
 
       for (let wx = sx + 14; wx < sx + b.w - 22; wx += 26) {
         const hash = (wx * 7 + wy * 13) % 11;
+        // Recessed concrete window sill & frame
+        ctx.fillStyle = "rgba(54, 48, 52, 0.85)";
+        ctx.fillRect(wx - 2, wy - 2, 19, 20);
+
         if (b.onFire && hash === 0) {
           // Flickering nuclear fire burning inside the ruined room!
           const flk = 0.7 + Math.sin(time * 12 + wx) * 0.3;
-          ctx.fillStyle = `rgba(255, 118, 28, ${0.78 * flk})`;
+          ctx.fillStyle = `rgba(255, 118, 28, ${0.84 * flk})`;
           ctx.fillRect(wx, wy, 15, 16);
-          ctx.fillStyle = `rgba(255, 224, 120, ${0.85 * flk})`;
+          ctx.fillStyle = `rgba(255, 224, 120, ${0.88 * flk})`;
           ctx.fillRect(wx + 3, wy + 6, 9, 10);
         } else if (hash < 4) {
-          // Blown-out glowing sky visible through hollow window
-          ctx.fillStyle = "rgba(255, 146, 74, 0.2)";
+          // Blown-out sky visible + jagged shattered glass shard in corner
+          ctx.fillStyle = "rgba(255, 146, 74, 0.24)";
           ctx.fillRect(wx, wy, 15, 16);
+          ctx.fillStyle = "rgba(180, 205, 220, 0.35)";
+          ctx.beginPath();
+          ctx.moveTo(wx, wy);
+          ctx.lineTo(wx + 8, wy);
+          ctx.lineTo(wx, wy + 9);
+          ctx.closePath();
+          ctx.fill();
         } else {
-          ctx.fillStyle = "rgba(8, 10, 14, 0.85)";
+          // Dark room interior with subtle diagonal window mullion
+          ctx.fillStyle = "rgba(9, 11, 16, 0.9)";
           ctx.fillRect(wx, wy, 15, 16);
+          ctx.fillStyle = "rgba(140, 165, 185, 0.16)";
+          ctx.fillRect(wx + 1, wy + 1, 13, 3);
         }
       }
     }
@@ -639,46 +673,127 @@ function drawPlatform(ctx, p) {
     }
     ctx.stroke();
   } else if (p.type === "car") {
-    // Wrecked abandoned car (walkable roof!)
+    // Realistic weathered post-blast wrecked sedan (walkable roof!)
     const base = p.y + p.h;
-    // Wheels
-    ctx.fillStyle = "#14181f";
+    const bodyCol = p.color || "#5c6873";
+
+    // Deep cast undercarriage shadow on asphalt
+    ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
     ctx.beginPath();
-    ctx.arc(p.x + 32, base - 10, 14, 0, Math.PI * 2);
-    ctx.arc(p.x + p.w - 32, base - 10, 14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#525b66";
-    ctx.beginPath();
-    ctx.arc(p.x + 32, base - 10, 6, 0, Math.PI * 2);
-    ctx.arc(p.x + p.w - 32, base - 10, 6, 0, Math.PI * 2);
+    ctx.ellipse(p.x + p.w * 0.5, base + 1, p.w * 0.52, 7, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Lower chassis
-    ctx.fillStyle = p.color || "#5c6873";
+    // Sculpted metallic car lower chassis with specular sheen gradient
+    const chassisGrad = ctx.createLinearGradient(0, p.y + 18, 0, base - 8);
+    chassisGrad.addColorStop(0, bodyCol);
+    chassisGrad.addColorStop(0.32, "rgba(255, 232, 200, 0.25)");
+    chassisGrad.addColorStop(0.55, bodyCol);
+    chassisGrad.addColorStop(1, "#1e232b");
+    ctx.fillStyle = bodyCol;
     ctx.beginPath();
-    ctx.roundRect(p.x, p.y + 20, p.w, p.h - 28, 7);
-    ctx.fill();
-
-    // Roof cabin
-    ctx.fillStyle = p.color || "#5c6873";
-    ctx.beginPath();
-    ctx.moveTo(p.x + 24, p.y + 22);
-    ctx.lineTo(p.x + 42, p.y);
-    ctx.lineTo(p.x + p.w - 40, p.y);
-    ctx.lineTo(p.x + p.w - 20, p.y + 22);
+    ctx.moveTo(p.x + 4, base - 12);
+    ctx.lineTo(p.x + 2, p.y + 25);
+    ctx.quadraticCurveTo(p.x + 12, p.y + 18, p.x + 28, p.y + 19);
+    ctx.lineTo(p.x + p.w - 26, p.y + 19);
+    ctx.quadraticCurveTo(p.x + p.w - 4, p.y + 20, p.x + p.w - 2, p.y + 29);
+    ctx.lineTo(p.x + p.w - 4, base - 12);
     ctx.closePath();
     ctx.fill();
+    ctx.fillStyle = chassisGrad;
+    ctx.fill();
 
-    // Shattered dark windows
-    ctx.fillStyle = "#19222c";
-    ctx.fillRect(p.x + 44, p.y + 5, 32, 14);
-    ctx.fillRect(p.x + 82, p.y + 5, 30, 14);
+    // Realistic angled cabin roof & pillars
+    ctx.fillStyle = bodyCol;
+    ctx.beginPath();
+    ctx.moveTo(p.x + 28, p.y + 20);
+    ctx.lineTo(p.x + 46, p.y);
+    ctx.lineTo(p.x + p.w - 46, p.y);
+    ctx.lineTo(p.x + p.w - 22, p.y + 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(12, 16, 22, 0.85)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
-    // Rust streaks & warm top highlight
-    ctx.fillStyle = "rgba(145, 72, 34, 0.45)";
-    ctx.fillRect(p.x + 14, p.y + 30, 34, 10);
-    ctx.fillStyle = "rgba(255, 206, 142, 0.35)";
-    ctx.fillRect(p.x + 42, p.y, p.w - 82, 3);
+    // Shattered safety-glass side windows with realistic glare & cracks
+    const drawGlass = (gx, gy, gw, gh) => {
+      const gg = ctx.createLinearGradient(gx, gy, gx + gw, gy + gh);
+      gg.addColorStop(0, "#1d2a36");
+      gg.addColorStop(0.5, "#0e151c");
+      gg.addColorStop(1, "#2a3b4a");
+      ctx.fillStyle = gg;
+      ctx.fillRect(gx, gy, gw, gh);
+      // Glare streak & fracture cracks
+      ctx.strokeStyle = "rgba(215, 235, 250, 0.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(gx + 3, gy + gh - 2);
+      ctx.lineTo(gx + 14, gy + 2);
+      ctx.moveTo(gx + gw * 0.65, gy + 2);
+      ctx.lineTo(gx + gw * 0.5, gy + gh * 0.6);
+      ctx.lineTo(gx + gw * 0.82, gy + gh - 1);
+      ctx.stroke();
+    };
+    drawGlass(p.x + 46, p.y + 4, (p.w - 98) * 0.52, 14);
+    drawGlass(p.x + 50 + (p.w - 98) * 0.52, p.y + 4, (p.w - 98) * 0.44, 14);
+
+    // Door seam, handle, rust scorch patches & dented hood crease
+    ctx.strokeStyle = "rgba(14, 18, 24, 0.72)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(p.x + p.w * 0.5, p.y + 2);
+    ctx.lineTo(p.x + p.w * 0.5, base - 13);
+    ctx.stroke();
+    ctx.fillStyle = "#b8c2cc";
+    ctx.fillRect(p.x + p.w * 0.5 - 12, p.y + 25, 8, 2.5);
+    ctx.fillRect(p.x + p.w * 0.5 + 6, p.y + 25, 8, 2.5);
+
+    // Rust & blast scorch blotches
+    ctx.fillStyle = "rgba(128, 56, 24, 0.5)";
+    ctx.beginPath();
+    ctx.ellipse(p.x + 26, p.y + 32, 16, 6, -0.1, 0, Math.PI * 2);
+    ctx.ellipse(p.x + p.w - 30, p.y + 30, 14, 5, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Metallic chrome front & rear bumpers + cracked amber headlight & red taillight
+    ctx.fillStyle = "#7a8594";
+    ctx.fillRect(p.x - 2, base - 19, 10, 6);
+    ctx.fillRect(p.x + p.w - 8, base - 19, 10, 6);
+    ctx.fillStyle = "#c92a2a";
+    ctx.fillRect(p.x + 2, p.y + 25, 6, 6);
+    ctx.fillStyle = "#ffd166";
+    ctx.fillRect(p.x + p.w - 8, p.y + 26, 6, 5);
+
+    // Wheel wells, deep rubber tires & detailed alloy rims
+    const wheelXs = [p.x + 33, p.x + p.w - 33];
+    for (const wx of wheelXs) {
+      ctx.fillStyle = "#0b0e13";
+      ctx.beginPath();
+      ctx.arc(wx, base - 11, 17, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#161a21";
+      ctx.beginPath();
+      ctx.arc(wx, base - 11, 14.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#2b323d";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Alloy hub & spokes
+      ctx.fillStyle = "#8a95a3";
+      ctx.beginPath();
+      ctx.arc(wx, base - 11, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#313842";
+      ctx.beginPath();
+      ctx.arc(wx, base - 11, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Warm rim highlight along roof edge so platform top reads clearly
+    ctx.fillStyle = "rgba(255, 214, 155, 0.42)";
+    ctx.fillRect(p.x + 46, p.y, p.w - 92, 2.5);
   } else if (p.type === "bunker") {
     // Concrete barricade bunker
     const g = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
@@ -838,30 +953,178 @@ function drawFireHazard(ctx, hz, time) {
   ctx.restore();
 }
 
+function drawEnterableBuilding(ctx, d, isNear, time) {
+  ctx.save();
+  const bx = d.x;
+  const by = d.y - d.h;
+  const isBar = d.id === "tavern";
+
+  // Realistic weathered brick / concrete street-front building
+  const wallGrad = ctx.createLinearGradient(bx, by, bx + d.w, d.y);
+  wallGrad.addColorStop(0, isBar ? "#4a3228" : "#3a434d");
+  wallGrad.addColorStop(1, isBar ? "#291b16" : "#222830");
+  ctx.fillStyle = wallGrad;
+  ctx.fillRect(bx, by, d.w, d.h);
+
+  // Masonry brick / reinforced concrete panel lines
+  ctx.strokeStyle = "rgba(10, 12, 16, 0.4)";
+  ctx.lineWidth = 1.5;
+  for (let ry = by + 18; ry < d.y; ry += 18) {
+    ctx.beginPath();
+    ctx.moveTo(bx, ry);
+    ctx.lineTo(bx + d.w, ry);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "#161a20";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(bx, by, d.w, d.h);
+
+  // Crumbling roofline parapet & blast damage
+  ctx.fillStyle = isBar ? "#38241c" : "#2d353e";
+  ctx.fillRect(bx - 5, by - 10, d.w + 10, 14);
+
+  // Glowing storefront sign above doorway
+  const flk = 0.85 + Math.sin(time * 10 + bx) * 0.15;
+  ctx.fillStyle = "#12161d";
+  ctx.strokeStyle = d.accent;
+  ctx.lineWidth = 2;
+  ctx.fillRect(bx + 14, by + 18, d.w - 28, 30);
+  ctx.strokeRect(bx + 14, by + 18, d.w - 28, 30);
+  ctx.fillStyle = d.accent;
+  ctx.globalAlpha = flk;
+  ctx.font = "900 12px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(d.sign, bx + d.w * 0.5, by + 37);
+  ctx.globalAlpha = 1;
+
+  // Weathered awning over door
+  ctx.fillStyle = isBar ? "#782b24" : "#2f4f38";
+  ctx.beginPath();
+  ctx.moveTo(bx + 10, by + 64);
+  ctx.lineTo(bx + d.w - 10, by + 64);
+  ctx.lineTo(bx + d.w - 4, by + 80);
+  ctx.lineTo(bx + 4, by + 80);
+  ctx.closePath();
+  ctx.fill();
+
+  // Warm inviting glowing doorway!
+  const doorW = 64;
+  const doorH = 98;
+  const dx = bx + d.w * 0.5 - doorW * 0.5;
+  const dy = d.y - doorH;
+
+  // Warm light spill onto sidewalk
+  const glow = ctx.createRadialGradient(dx + doorW * 0.5, dy + doorH * 0.5, 8, dx + doorW * 0.5, d.y, isNear ? 120 : 85);
+  glow.addColorStop(0, isBar ? "rgba(255, 185, 76, 0.55)" : "rgba(102, 232, 120, 0.48)");
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(dx + doorW * 0.5, dy + doorH * 0.6, isNear ? 120 : 85, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = isNear ? (isBar ? "#ffcf73" : "#8bf299") : (isBar ? "#a3632a" : "#327a44");
+  ctx.strokeStyle = "#181d24";
+  ctx.lineWidth = 3;
+  ctx.fillRect(dx, dy, doorW, doorH);
+  ctx.strokeRect(dx, dy, doorW, doorH);
+
+  // Door frame & dark interior threshold
+  ctx.fillStyle = "rgba(20, 14, 10, 0.45)";
+  ctx.fillRect(dx + 8, dy + 8, doorW - 16, doorH - 10);
+
+  // Interactive prompt floating above the building when player is near!
+  if (isNear) {
+    const bob = Math.sin(time * 7) * 4;
+    const py = by - 26 + bob;
+    const prompt = `[E / CLICK DOOR] ENTER ${d.name}`;
+    ctx.font = "900 12px monospace";
+    const pw = ctx.measureText(prompt).width + 22;
+    ctx.fillStyle = "rgba(12, 16, 22, 0.94)";
+    ctx.strokeStyle = d.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx + d.w * 0.5 - pw * 0.5, py - 15, pw, 26, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(prompt, bx + d.w * 0.5, py + 2);
+  }
+  ctx.restore();
+}
+
 function drawCrate(ctx, c) {
   ctx.save();
-  ctx.fillStyle = "#8a5e34";
-  ctx.fillRect(c.x, c.y, c.w, c.h);
-  ctx.strokeStyle = "#4d3118";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(c.x + 1.5, c.y + 1.5, c.w - 3, c.h - 3);
+  // Cast ground shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+  ctx.fillRect(c.x + 4, c.y + c.h - 2, c.w + 2, 6);
 
-  // Diagonal reinforcement planks
+  // Realistic weathered slatted timber military crate
+  const woodGrad = ctx.createLinearGradient(c.x, c.y, c.x, c.y + c.h);
+  woodGrad.addColorStop(0, "#9e7042");
+  woodGrad.addColorStop(0.5, "#7d532d");
+  woodGrad.addColorStop(1, "#543519");
+  ctx.fillStyle = woodGrad;
+  ctx.fillRect(c.x, c.y, c.w, c.h);
+
+  // Horizontal wood plank seams & grain lines
+  ctx.strokeStyle = "rgba(38, 22, 10, 0.65)";
+  ctx.lineWidth = 1.5;
+  for (let py = c.y + 11; py < c.y + c.h; py += 11) {
+    ctx.beginPath();
+    ctx.moveTo(c.x + 3, py);
+    ctx.lineTo(c.x + c.w - 3, py);
+    ctx.stroke();
+  }
+
+  // Thick beveled wooden frame border
+  ctx.strokeStyle = "#472c14";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(c.x + 2, c.y + 2, c.w - 4, c.h - 4);
+  ctx.strokeStyle = "rgba(255, 220, 170, 0.28)";
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(c.x + 5, c.y + 5);
-  ctx.lineTo(c.x + c.w - 5, c.y + c.h - 5);
-  ctx.moveTo(c.x + c.w - 5, c.y + 5);
-  ctx.lineTo(c.x + 5, c.y + c.h - 5);
+  ctx.moveTo(c.x + 2, c.y + 2);
+  ctx.lineTo(c.x + c.w - 2, c.y + 2);
   ctx.stroke();
 
-  // Loot indicator stripe (green=HP, cyan=Rapid, emerald=Shield, gold=Mega)
+  // Diagonal reinforcement brace
+  ctx.strokeStyle = "#613e1e";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(c.x + 6, c.y + c.h - 6);
+  ctx.lineTo(c.x + c.w - 6, c.y + 6);
+  ctx.stroke();
+
+  // Dark iron corner brackets + metallic rivets
+  ctx.fillStyle = "#2b323b";
+  const bSize = 9;
+  ctx.fillRect(c.x, c.y, bSize, bSize);
+  ctx.fillRect(c.x + c.w - bSize, c.y, bSize, bSize);
+  ctx.fillRect(c.x, c.y + c.h - bSize, bSize, bSize);
+  ctx.fillRect(c.x + c.w - bSize, c.y + c.h - bSize, bSize, bSize);
+  ctx.fillStyle = "#8a96a6";
+  ctx.fillRect(c.x + 3, c.y + 3, 2.5, 2.5);
+  ctx.fillRect(c.x + c.w - 5.5, c.y + 3, 2.5, 2.5);
+  ctx.fillRect(c.x + 3, c.y + c.h - 5.5, 2.5, 2.5);
+  ctx.fillRect(c.x + c.w - 5.5, c.y + c.h - 5.5, 2.5, 2.5);
+
+  // Stenciled tactical loot label badge
   const lootColor =
     c.loot === "medkit" ? "#5ce06b" :
     c.loot === "rapid" ? "#5ceeff" :
     c.loot === "shield" ? "#7bf59b" :
     c.loot === "mega" ? "#ffae36" : "#ffd166";
+  const stencil =
+    c.loot === "medkit" ? "MED" :
+    c.loot === "rapid" ? "GUN" :
+    c.loot === "shield" ? "SHD" :
+    c.loot === "mega" ? "PWR" : "SUP";
+  ctx.fillStyle = "rgba(18, 22, 28, 0.86)";
+  ctx.fillRect(c.x + 7, c.y + c.h * 0.5 - 7, c.w - 14, 14);
   ctx.fillStyle = lootColor;
-  ctx.fillRect(c.x + c.w * 0.5 - 10, c.y + c.h * 0.5 - 5, 20, 10);
+  ctx.font = "900 9px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(stencil, c.x + c.w * 0.5, c.y + c.h * 0.5 + 3);
   ctx.restore();
 }
 

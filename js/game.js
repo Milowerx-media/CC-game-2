@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js?v=8";
-import { sound } from "./audio.js?v=8";
+import { AssetStore } from "./sprites.js?v=9";
+import { sound } from "./audio.js?v=9";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,9 +7,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=8";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=8";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=8";
+} from "./level.js?v=9";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=9";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=9";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=9";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -65,7 +66,14 @@ const ui = {
   vicKills: document.getElementById("vic-kills"),
   vicCombo: document.getElementById("vic-combo"),
   vicTime: document.getElementById("vic-time"),
-  vicRank: document.getElementById("victory-rank")
+  vicRank: document.getElementById("victory-rank"),
+
+  dialogueBox: document.getElementById("dialogue-box"),
+  dlgName: document.getElementById("dlg-name"),
+  dlgRole: document.getElementById("dlg-role"),
+  dlgText: document.getElementById("dlg-text"),
+  dlgRewardBtn: document.getElementById("dlg-reward-btn"),
+  dlgNextBtn: document.getElementById("dlg-next-btn")
 };
 
 const assets = new AssetStore();
@@ -74,9 +82,13 @@ const fx = new FXManager();
 const input = {
   left: false,
   right: false,
+  up: false,
+  down: false,
   shoot: false,
   gpLeft: false,
   gpRight: false,
+  gpUp: false,
+  gpDown: false,
   gpShoot: false,
   mouseLeft: false,
   mouseRight: false
@@ -171,10 +183,13 @@ function pollGamepad() {
 
   const btn = (i) => Boolean(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.35));
   const axisX = gp.axes[0] ?? 0;
+  const axisY = gp.axes[1] ?? 0;
 
-  // Left stick + D-pad horizontal movement
+  // Left stick + D-pad movement (4-way for 3/4 interiors + horizontal for streets!)
   input.gpLeft = axisX < -0.24 || btn(14);
   input.gpRight = axisX > 0.24 || btn(15);
+  input.gpUp = axisY < -0.24 || btn(12);
+  input.gpDown = axisY > 0.24 || btn(13);
 
   const curA = btn(0); // Xbox A: Jump / Confirm
   const curB = btn(1) || btn(4) || btn(6); // Xbox B / LB / LT: Dash
@@ -205,9 +220,18 @@ function pollGamepad() {
     if ((curStart && !gamepadState.prevStart) || (curA && !gamepadState.prevA)) {
       setMode("playing");
     }
+  } else if (state.mode === "interior") {
+    if (curA && !gamepadState.prevA) {
+      interactInterior();
+    } else if (curB && !gamepadState.prevB) {
+      if (state.interior && state.interior.activeNpc) closeDialogue();
+      else if (state.interior && state.interior.nearExit) exitBuilding();
+    }
   } else if (state.mode === "playing") {
     if (curStart && !gamepadState.prevStart) {
       setMode("paused");
+    } else if (btn(12) && state.nearDoor) {
+      enterBuilding(state.nearDoor);
     } else {
       if (curA && !gamepadState.prevA) {
         sound.unlock();
@@ -239,8 +263,10 @@ function pollGamepad() {
 }
 
 const state = {
-  mode: "title", // 'title' | 'playing' | 'paused' | 'gameover' | 'victory'
+  mode: "title", // 'title' | 'playing' | 'interior' | 'paused' | 'gameover' | 'victory'
   selectedHero: "cockatoo",
+  nearDoor: null,
+  interior: null,
   time: 0,
   runTime: 0,
   hitstop: 0,
@@ -415,9 +441,12 @@ function setMode(newMode) {
   ui.gameoverOverlay.classList.toggle("hidden", newMode !== "gameover");
   ui.victoryOverlay.classList.toggle("hidden", newMode !== "victory");
 
-  const showHud = newMode === "playing" || newMode === "paused";
+  const showHud = newMode === "playing" || newMode === "paused" || newMode === "interior";
   ui.hud.classList.toggle("hidden", !showHud);
   ui.controlsStrip.classList.toggle("hidden", newMode !== "playing");
+  if (ui.dialogueBox && newMode !== "interior") {
+    ui.dialogueBox.classList.add("hidden");
+  }
 
   if (newMode === "gameover") {
     ui.goScore.textContent = state.score;
@@ -443,10 +472,148 @@ function startGame(fromCheckpoint = false) {
   showBanner("MISSION START", fromCheckpoint ? "REDEPLOYED AT BEACON" : "GROUND ZERO — WARMUP & GRAB POWER-UPS!", 2.6);
 }
 
+// === BUILDING INTERIORS (3/4 TOP-DOWN MODE) & NPC DIALOGUE ===
+function enterBuilding(door) {
+  const session = createInteriorSession(door.id);
+  if (!session) return;
+  state.interior = session;
+  input.left = false;
+  input.right = false;
+  input.up = false;
+  input.down = false;
+  input.shoot = false;
+  input.mouseLeft = false;
+  input.mouseRight = false;
+  sound.playCheckpoint();
+  setMode("interior");
+  showBanner("ENTERING BUILDING", door.name, 1.8);
+}
+
+function exitBuilding() {
+  if (!state.interior) return;
+  const streetX = state.interior.def.streetX;
+  closeDialogue();
+  state.interior = null;
+  state.player.x = streetX + 55;
+  state.player.y = GROUND_Y - state.player.h;
+  state.player.vx = 0;
+  state.player.vy = 0;
+  input.left = false;
+  input.right = false;
+  input.up = false;
+  input.down = false;
+  sound.playPickup(false);
+  setMode("playing");
+}
+
+function openDialogue(npc) {
+  if (!state.interior || !npc) return;
+  const data = npc.getDialogue(state.selectedHero, npc.giftGiven);
+  state.interior.activeNpc = npc;
+  state.interior.dialogueData = data;
+  state.interior.dialogueIndex = 0;
+  npc.talked = true;
+  sound.playPickup(false);
+  renderDialogueUI();
+}
+
+function closeDialogue() {
+  if (state.interior) {
+    state.interior.activeNpc = null;
+    state.interior.dialogueData = null;
+    state.interior.dialogueIndex = 0;
+  }
+  if (ui.dialogueBox) ui.dialogueBox.classList.add("hidden");
+}
+
+function renderDialogueUI() {
+  const ses = state.interior;
+  if (!ses || !ses.activeNpc || !ses.dialogueData) {
+    if (ui.dialogueBox) ui.dialogueBox.classList.add("hidden");
+    return;
+  }
+  const npc = ses.activeNpc;
+  const data = ses.dialogueData;
+  const idx = ses.dialogueIndex;
+  const isLast = idx >= data.lines.length - 1;
+
+  ui.dlgName.textContent = npc.name;
+  ui.dlgRole.textContent = npc.role;
+  ui.dlgText.textContent = data.lines[idx];
+
+  if (isLast && data.reward && !npc.giftGiven) {
+    ui.dlgRewardBtn.textContent = data.reward.label;
+    ui.dlgRewardBtn.classList.remove("hidden");
+    ui.dlgNextBtn.textContent = "CLOSE";
+  } else {
+    ui.dlgRewardBtn.classList.add("hidden");
+    ui.dlgNextBtn.textContent = isLast ? "DONE (SPACE / E)" : "NEXT (SPACE / E)";
+  }
+  ui.dialogueBox.classList.remove("hidden");
+}
+
+function claimNpcReward() {
+  const ses = state.interior;
+  if (!ses || !ses.activeNpc || !ses.dialogueData || !ses.dialogueData.reward) return;
+  const npc = ses.activeNpc;
+  const rw = ses.dialogueData.reward;
+  if (npc.giftGiven) return;
+  npc.giftGiven = true;
+
+  const p = state.player;
+  if (rw.type === "heal_shield") {
+    p.hp = p.maxHp;
+    p.shieldCharges = Math.min(3, Math.max(2, p.shieldCharges + 2));
+    syncHpHud();
+    sound.playPowerup();
+    showBanner("RAD-TONIC & SHIELD", "FULL 8/8 ARMOR + SHIELD ACTIVE!", 2.2);
+  } else if (rw.type === "rapid") {
+    p.rapidTimer = 22;
+    sound.playPowerup();
+    showBanner("OVERDRIVE COIL", "⚡ TRIPLE RAPID BLASTER READY!", 2.2);
+  } else if (rw.type === "mega") {
+    p.megaTimer = 22;
+    p.shieldCharges = Math.min(3, p.shieldCharges + 1);
+    sound.playPowerup();
+    showBanner("SUPER POWER CORE", "🔥 2× DAMAGE + SPEED BOOST!", 2.2);
+  }
+  syncPowerupHud();
+  closeDialogue();
+}
+
+function advanceDialogue() {
+  const ses = state.interior;
+  if (!ses || !ses.activeNpc || !ses.dialogueData) return;
+  const isLast = ses.dialogueIndex >= ses.dialogueData.lines.length - 1;
+  if (!isLast) {
+    ses.dialogueIndex++;
+    sound.playPickup(false);
+    renderDialogueUI();
+  } else if (ses.dialogueData.reward && !ses.activeNpc.giftGiven) {
+    claimNpcReward();
+  } else {
+    closeDialogue();
+  }
+}
+
+function interactInterior() {
+  const ses = state.interior;
+  if (!ses) return;
+  if (ses.activeNpc) {
+    advanceDialogue();
+  } else if (ses.nearNpc) {
+    openDialogue(ses.nearNpc);
+  } else if (ses.nearExit) {
+    exitBuilding();
+  }
+}
+
 // === INPUT HANDLING ===
 window.addEventListener("blur", () => {
   input.left = false;
   input.right = false;
+  input.up = false;
+  input.down = false;
   input.shoot = false;
   input.mouseLeft = false;
   input.mouseRight = false;
@@ -479,8 +646,24 @@ window.addEventListener("keydown", (e) => {
   }
 
   if (e.code === "KeyP" || e.code === "Escape") {
+    if (state.mode === "interior") {
+      if (state.interior && state.interior.activeNpc) closeDialogue();
+      else exitBuilding();
+      return;
+    }
     if (state.mode === "playing") setMode("paused");
     else if (state.mode === "paused") setMode("playing");
+    return;
+  }
+
+  if (state.mode === "interior") {
+    if (e.code === "KeyA" || e.code === "ArrowLeft") input.left = true;
+    if (e.code === "KeyD" || e.code === "ArrowRight") input.right = true;
+    if (e.code === "KeyW" || e.code === "ArrowUp") input.up = true;
+    if (e.code === "KeyS" || e.code === "ArrowDown") input.down = true;
+    if (!e.repeat && (e.code === "KeyE" || e.code === "Space" || e.code === "Enter")) {
+      interactInterior();
+    }
     return;
   }
 
@@ -495,6 +678,11 @@ window.addEventListener("keydown", (e) => {
   }
 
   if (state.mode !== "playing") return;
+
+  if (!e.repeat && e.code === "KeyE" && state.nearDoor) {
+    enterBuilding(state.nearDoor);
+    return;
+  }
 
   if (e.code === "KeyA" || e.code === "ArrowLeft") {
     input.left = true;
@@ -527,33 +715,92 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener("keyup", (e) => {
   if (e.code === "KeyA" || e.code === "ArrowLeft") input.left = false;
   if (e.code === "KeyD" || e.code === "ArrowRight") input.right = false;
+  if (e.code === "KeyW" || e.code === "ArrowUp") {
+    input.up = false;
+    if (state.mode === "playing") state.player.releaseJump();
+  }
+  if (e.code === "KeyS" || e.code === "ArrowDown") input.down = false;
   if (e.code === "Space" || e.code === "MetaLeft" || e.code === "MetaRight" || e.key === "Meta" || e.code === "KeyF") {
     input.shoot = false;
-  }
-  if (e.code === "KeyW" || e.code === "ArrowUp") {
-    state.player.releaseJump();
   }
 });
 
 // === 3-BUTTON MOUSE CONTROLS ===
-// Left Mouse = Move Left | Right Mouse = Move Right | Middle Mouse (or Wheel Up) = Jump | Space = Shoot!
+// Street: Left Mouse = Move Left | Right Mouse = Move Right | Middle Mouse (tap x2!) = Jump & Double Jump | Space = Shoot!
+// Inside Buildings (3/4): Click floor to walk, Click NPC to talk, Click EXIT to leave!
 function isUiButton(target) {
-  return Boolean(target && target.closest && target.closest("button, .overlay-card"));
+  return Boolean(target && target.closest && target.closest("button, .overlay-card, .dialogue-box"));
+}
+
+function getCanvasPoint(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: ((e.clientX - rect.left) / rect.width) * 1280,
+    y: ((e.clientY - rect.top) / rect.height) * 720
+  };
 }
 
 window.addEventListener("contextmenu", (e) => {
-  if (state.mode === "playing" || e.target === canvas) e.preventDefault();
+  if (state.mode === "playing" || state.mode === "interior" || e.target === canvas) e.preventDefault();
 });
 
 window.addEventListener("auxclick", (e) => {
-  if (e.button === 1 && state.mode === "playing") e.preventDefault();
+  if (e.button === 1 && (state.mode === "playing" || state.mode === "interior")) e.preventDefault();
 });
 
 window.addEventListener("mousedown", (e) => {
   if (isUiButton(e.target)) return;
   if (e.button === 1 || e.button === 2) e.preventDefault();
+
+  if (state.mode === "interior" && state.interior) {
+    sound.unlock();
+    const pt = getCanvasPoint(e);
+    const ses = state.interior;
+    if (ses.activeNpc) {
+      advanceDialogue();
+      return;
+    }
+    // Clicked directly on an NPC? Walk over / talk!
+    for (const npc of ses.npcs) {
+      if (Math.hypot(pt.x - npc.x, pt.y - npc.y) < 48) {
+        if (Math.hypot(ses.px - npc.x, ses.py - npc.y) <= npc.interactRadius + 24) {
+          openDialogue(npc);
+        } else {
+          ses.targetX = npc.x;
+          ses.targetY = npc.y + 42;
+        }
+        return;
+      }
+    }
+    // Clicked on the glowing Exit mat?
+    const ex = ses.def.exitZone;
+    if (pt.x >= ex.x - 16 && pt.x <= ex.x + ex.w + 16 && pt.y >= ex.y - 16 && pt.y <= ex.y + ex.h + 16) {
+      if (ses.nearExit) exitBuilding();
+      else {
+        ses.targetX = ex.x + ex.w * 0.5;
+        ses.targetY = ex.y + 18;
+      }
+      return;
+    }
+    // Otherwise click-to-walk smoothly inside the 3/4 room!
+    ses.targetX = pt.x;
+    ses.targetY = pt.y;
+    return;
+  }
+
   if (state.mode !== "playing") return;
   sound.unlock();
+
+  // Clicking directly on a nearby glowing building doorway enters the 3/4 interior!
+  if (e.button === 0 && state.nearDoor) {
+    const pt = getCanvasPoint(e);
+    const d = state.nearDoor;
+    const screenX = d.x - state.cameraX;
+    if (pt.x >= screenX && pt.x <= screenX + d.w && pt.y >= d.y - d.h && pt.y <= d.y) {
+      enterBuilding(d);
+      return;
+    }
+  }
 
   if (e.button === 0) {
     // Left Mouse Button: Run Left
@@ -562,7 +809,7 @@ window.addEventListener("mousedown", (e) => {
     // Right Mouse Button: Run Right
     input.mouseRight = true;
   } else if (e.button === 1) {
-    // Middle Mouse Button: Jump / Double Jump!
+    // Middle Mouse Button: Full Jump & Double Jump (never truncated on quick click!)
     state.player.queueJump();
   }
 });
@@ -572,8 +819,6 @@ window.addEventListener("mouseup", (e) => {
     input.mouseLeft = false;
   } else if (e.button === 2) {
     input.mouseRight = false;
-  } else if (e.button === 1) {
-    state.player.releaseJump();
   }
 });
 
@@ -609,6 +854,15 @@ if (ui.btnSwitchGo) ui.btnSwitchGo.addEventListener("click", () => { buildFreshR
 ui.btnRestartGo.addEventListener("click", () => startGame(false));
 ui.btnPlayAgain.addEventListener("click", () => startGame(false));
 if (ui.btnSwitchVic) ui.btnSwitchVic.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
+if (ui.dlgRewardBtn) ui.dlgRewardBtn.addEventListener("click", () => claimNpcReward());
+if (ui.dlgNextBtn) ui.dlgNextBtn.addEventListener("click", () => {
+  const ses = state.interior;
+  if (ses && ses.dialogueData && ses.dialogueIndex >= ses.dialogueData.lines.length - 1 && ses.dialogueData.reward && !ses.activeNpc.giftGiven) {
+    closeDialogue();
+  } else {
+    advanceDialogue();
+  }
+});
 ui.btnPause.addEventListener("click", () => {
   if (state.mode === "playing") setMode("paused");
   else if (state.mode === "paused") setMode("playing");
@@ -691,6 +945,18 @@ function updatePlaying(dt) {
       }
       ui.zoneName.textContent = ZONES[zi].name;
       break;
+    }
+  }
+
+  // Detect nearby enterable building doorway
+  state.nearDoor = null;
+  if (state.level.doors) {
+    for (const d of state.level.doors) {
+      const doorCenter = d.x + d.w * 0.5;
+      if (Math.abs(p.footX - doorCenter) < 88 && Math.abs(p.footY - d.y) < 42) {
+        state.nearDoor = d;
+        break;
+      }
     }
   }
 
@@ -1040,6 +1306,20 @@ function frameLoop(ts) {
 
   if (state.mode === "playing") {
     updatePlaying(dt);
+  } else if (state.mode === "interior" && state.interior) {
+    if (state.bannerTimer > 0) {
+      state.bannerTimer -= dt;
+      if (state.bannerTimer <= 0) ui.banner.classList.add("hidden");
+    }
+    const moveVec = {
+      x: (input.right || input.gpRight ? 1 : 0) - (input.left || input.gpLeft ? 1 : 0),
+      y: (input.down || input.gpDown ? 1 : 0) - (input.up || input.gpUp ? 1 : 0)
+    };
+    updateInterior(dt, state.interior, moveVec, state.player);
+    // Auto-exit smoothly if player walks onto the glowing exit mat while pressing Down!
+    if (state.interior.nearExit && (input.down || input.gpDown)) {
+      exitBuilding();
+    }
   } else if (state.mode === "title") {
     // Live atmospheric title preview with hero idling on the ruined boulevard
     state.player.idleTime += dt;
@@ -1049,7 +1329,9 @@ function frameLoop(ts) {
     fx.update(dt * 0.35);
   }
 
-  if (state.level) {
+  if (state.mode === "interior" && state.interior) {
+    renderInterior(ctx, state.interior, assets, state.player, state.time);
+  } else if (state.level) {
     renderGame(ctx, {
       assets,
       cameraX: state.cameraX,
@@ -1062,7 +1344,8 @@ function frameLoop(ts) {
       shockwaves: state.shockwaves,
       fx,
       arenaLocked: state.arenaLocked,
-      mouseGuide: null
+      mouseGuide: null,
+      nearDoor: state.nearDoor
     });
   }
 

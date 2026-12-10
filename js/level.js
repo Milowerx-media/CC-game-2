@@ -150,5 +150,29 @@ export function createLevelData() {
     { type: "barrel", x: 6995, y: GROUND_Y }
   ];
 
-  return { platforms, crates, pickups, hazards, checkpoints, enemySpawns, props };
+  // Enterable street-level buildings leading into 3/4 top-down interiors!
+  const doors = [
+    {
+      id: "tavern",
+      x: 1120,
+      y: GROUND_Y,
+      w: 165,
+      h: 190,
+      name: "THE RUSTY BEAK BAR",
+      sign: "BAR & TONICS",
+      accent: "#ff9f2e"
+    },
+    {
+      id: "bunker",
+      x: 3845,
+      y: GROUND_Y,
+      w: 175,
+      h: 195,
+      name: "BUNKER 07 ARMORY",
+      sign: "SURVIVOR OUTPOST",
+      accent: "#5ce06b"
+    }
+  ];
+
+  return { platforms, crates, pickups, hazards, checkpoints, enemySpawns, props, doors };
 }

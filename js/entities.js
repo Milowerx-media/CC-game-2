@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=8";
-import { sound } from "./audio.js?v=8";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=8";
+import { RUN_CYCLE } from "./sprites.js?v=9";
+import { sound } from "./audio.js?v=9";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=9";
 
 const GRAVITY = 2150;
 
@@ -131,7 +131,7 @@ export class Player {
   }
 
   queueJump() {
-    this.jumpBufferTimer = 0.13;
+    this.jumpBufferTimer = 0.18;
   }
 
   releaseJump() {

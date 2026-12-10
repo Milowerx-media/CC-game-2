@@ -191,17 +191,30 @@
       </div>
     </div>
 
+    <!-- Interactive NPC Dialogue Box (3/4 Interior Mode) -->
+    <div id="dialogue-box" class="dialogue-box hidden">
+      <div class="dlg-header">
+        <span id="dlg-name" class="dlg-name">GRIZZLY</span>
+        <span id="dlg-role" class="dlg-role">TAVERN BARTENDER</span>
+      </div>
+      <p id="dlg-text" class="dlg-text"></p>
+      <div class="dlg-actions">
+        <button id="dlg-reward-btn" class="primary-btn hidden" type="button">CLAIM ITEM</button>
+        <button id="dlg-next-btn" class="secondary-btn" type="button">NEXT (SPACE / E)</button>
+      </div>
+    </div>
+
     <!-- Subtle Bottom Controls Strip -->
     <div id="controls-strip" class="hidden">
       <span><b>L-CLICK / A</b> Move Left</span>
       <span><b>R-CLICK / D</b> Move Right</span>
-      <span><b>MID CLICK / W</b> Jump ×2</span>
+      <span><b>MID CLICK ×2 / W</b> Double Jump</span>
       <span><b>SPACE</b> Shoot Gun</span>
+      <span><b>E</b> Enter Door</span>
       <span><b>J</b> Punch</span>
-      <span><b>SHIFT / WHEEL ↓</b> Dash</span>
     </div>
   </div>
 
-  <script type="module" src="js/game.js?v=8"></script>
+  <script type="module" src="js/game.js?v=9"></script>
 </body>
 </html>

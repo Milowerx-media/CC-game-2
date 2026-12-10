@@ -809,6 +809,57 @@ kbd {
   box-shadow: 0 0 28px rgba(255, 185, 65, 0.5);
 }
 
+/* RPG Dialogue Box inside 3/4 Building Interiors */
+.dialogue-box {
+  position: absolute;
+  bottom: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, 88%);
+  background: linear-gradient(180deg, rgba(18, 24, 34, 0.96) 0%, rgba(10, 14, 20, 0.98) 100%);
+  border: 2px solid var(--accent-amber);
+  border-radius: 14px;
+  padding: 18px 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+  z-index: 22;
+}
+
+.dlg-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.dlg-name {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--accent-gold);
+}
+
+.dlg-role {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.dlg-text {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #f3efe6;
+  margin-bottom: 14px;
+  min-height: 44px;
+}
+
+.dlg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 #controls-strip {
   position: absolute;
   bottom: 10px;
