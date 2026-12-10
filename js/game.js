@@ -8,7 +8,7 @@ import {
   ZONES,
   createLevelData
 } from "./level.js";
-import { Enemy, IronVultureBoss, Player, aabbOverlap } from "./entities.js";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js";
 import { FXManager, isHazardActive, renderGame } from "./renderer.js";
 
 const canvas = document.getElementById("game-canvas");
@@ -17,6 +17,8 @@ const ctx = canvas.getContext("2d");
 // UI elements
 const ui = {
   hud: document.getElementById("hud"),
+  portraitRing: document.getElementById("portrait-ring"),
+  hudCallsign: document.getElementById("hud-callsign"),
   hpPips: document.getElementById("hp-pips"),
   dashFill: document.getElementById("dash-fill"),
   zoneName: document.getElementById("zone-name"),
@@ -39,11 +41,18 @@ const ui = {
   victoryOverlay: document.getElementById("victory-overlay"),
 
   btnStart: document.getElementById("btn-start"),
+  selectCockatoo: document.getElementById("select-cockatoo"),
+  selectPetra: document.getElementById("select-petra"),
+  thumbCockatoo: document.getElementById("thumb-cockatoo"),
+  thumbPetra: document.getElementById("thumb-petra"),
   btnResume: document.getElementById("btn-resume"),
+  btnSwitchPause: document.getElementById("btn-switch-pause"),
   btnRestartPause: document.getElementById("btn-restart-pause"),
   btnCheckpoint: document.getElementById("btn-checkpoint"),
+  btnSwitchGo: document.getElementById("btn-switch-go"),
   btnRestartGo: document.getElementById("btn-restart-go"),
   btnPlayAgain: document.getElementById("btn-play-again"),
+  btnSwitchVic: document.getElementById("btn-switch-vic"),
   btnMouse: document.getElementById("btn-mouse"),
   btnMute: document.getElementById("btn-mute"),
   btnPause: document.getElementById("btn-pause"),
@@ -97,7 +106,8 @@ const gamepadState = {
   prevX: false,
   prevB: false,
   prevStart: false,
-  prevShoot: false
+  prevShoot: false,
+  prevNavDir: 0
 };
 
 function updateGamepadUI(connected, name = "") {
@@ -183,6 +193,11 @@ function pollGamepad() {
   input.gpShoot = curShoot;
 
   if (state.mode === "title") {
+    const navDir = input.gpRight ? 1 : input.gpLeft ? -1 : 0;
+    if (navDir !== 0 && navDir !== gamepadState.prevNavDir) {
+      selectHero(navDir > 0 ? "petra" : "cockatoo");
+    }
+    gamepadState.prevNavDir = navDir;
     if ((curA && !gamepadState.prevA) || (curStart && !gamepadState.prevStart)) {
       startGame(false);
     }
@@ -233,6 +248,7 @@ function pollGamepad() {
 
 const state = {
   mode: "title", // 'title' | 'playing' | 'paused' | 'gameover' | 'victory'
+  selectedHero: "cockatoo",
   time: 0,
   runTime: 0,
   hitstop: 0,
@@ -289,12 +305,46 @@ function buildFreshRun(fromCheckpoint = false) {
   state.comboTimer = 0;
   state.currentZoneIdx = 0;
 
-  state.player.reset(prevCheckpointX, prevCheckpointY);
+  state.player.reset(prevCheckpointX, prevCheckpointY, state.selectedHero);
   state.cameraX = Math.max(0, prevCheckpointX - 300);
 
+  syncHeroIdentity();
   ui.bossHud.classList.add("hidden");
   syncHpHud();
   syncScoreHud();
+}
+
+function syncHeroIdentity() {
+  const prof = HERO_ROSTER[state.selectedHero] || HERO_ROSTER.cockatoo;
+  if (ui.hudCallsign) ui.hudCallsign.textContent = prof.callsign;
+  if (ui.portraitRing) ui.portraitRing.classList.toggle("petra", state.selectedHero === "petra");
+  if (ui.selectCockatoo) ui.selectCockatoo.classList.toggle("selected", state.selectedHero === "cockatoo");
+  if (ui.selectPetra) ui.selectPetra.classList.toggle("selected", state.selectedHero === "petra");
+  if (ui.btnStart) {
+    ui.btnStart.textContent = `DEPLOY AS ${prof.name.toUpperCase()}`;
+  }
+}
+
+function selectHero(heroId) {
+  if (!HERO_ROSTER[heroId]) return;
+  state.selectedHero = heroId;
+  state.player.setCharacter(heroId);
+  syncHeroIdentity();
+  sound.unlock();
+  sound.playPickup(false);
+}
+
+function drawHeroThumbnails() {
+  if (ui.thumbCockatoo) {
+    const g = ui.thumbCockatoo.getContext("2d");
+    g.clearRect(0, 0, ui.thumbCockatoo.width, ui.thumbCockatoo.height);
+    assets.drawSpriteFrame(g, "hero", "idle", 38, 82, { facing: 1, scale: 0.25 });
+  }
+  if (ui.thumbPetra) {
+    const g = ui.thumbPetra.getContext("2d");
+    g.clearRect(0, 0, ui.thumbPetra.width, ui.thumbPetra.height);
+    assets.drawSpriteFrame(g, "petra", "idle", 38, 82, { facing: 1, scale: 0.22 });
+  }
 }
 
 function showBanner(sub, main, duration = 2.4) {
@@ -400,7 +450,11 @@ window.addEventListener("keydown", (e) => {
   }
 
   if (state.mode === "title") {
-    if (e.code === "Enter" || e.code === "Space") {
+    if (e.code === "Digit1" || e.code === "ArrowLeft" || e.code === "KeyA") {
+      selectHero("cockatoo");
+    } else if (e.code === "Digit2" || e.code === "ArrowRight" || e.code === "KeyD") {
+      selectHero("petra");
+    } else if (e.code === "Enter" || e.code === "Space") {
       startGame(false);
     }
     return;
@@ -567,11 +621,16 @@ if (ui.btnMouse) {
 }
 
 ui.btnStart.addEventListener("click", () => startGame(false));
+if (ui.selectCockatoo) ui.selectCockatoo.addEventListener("click", () => selectHero("cockatoo"));
+if (ui.selectPetra) ui.selectPetra.addEventListener("click", () => selectHero("petra"));
 ui.btnResume.addEventListener("click", () => setMode("playing"));
+if (ui.btnSwitchPause) ui.btnSwitchPause.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
 ui.btnRestartPause.addEventListener("click", () => startGame(false));
 ui.btnCheckpoint.addEventListener("click", () => startGame(true));
+if (ui.btnSwitchGo) ui.btnSwitchGo.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
 ui.btnRestartGo.addEventListener("click", () => startGame(false));
 ui.btnPlayAgain.addEventListener("click", () => startGame(false));
+if (ui.btnSwitchVic) ui.btnSwitchVic.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
 ui.btnPause.addEventListener("click", () => {
   if (state.mode === "playing") setMode("paused");
   else if (state.mode === "paused") setMode("playing");
@@ -1025,6 +1084,7 @@ function frameLoop(ts) {
 
 // Boot
 assets.load().then(() => {
+  drawHeroThumbnails();
   buildFreshRun(false);
   setMode("title");
   requestAnimationFrame(frameLoop);

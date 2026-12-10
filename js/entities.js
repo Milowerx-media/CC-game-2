@@ -13,14 +13,53 @@ export function aabbOverlap(a, b) {
   );
 }
 
+export const HERO_ROSTER = {
+  cockatoo: {
+    id: "cockatoo",
+    name: "Captain Cockatoo",
+    callsign: "CAPT. COCKATOO",
+    sheet: "hero",
+    spriteScale: 0.42,
+    maxSpeed: 415,
+    jumpVel: -765,
+    doubleJumpVel: -685,
+    shootCooldown: 0.21,
+    bulletColor: "#5ceeff",
+    featherPalette: ["#f5f7fa", "#ffd166"]
+  },
+  petra: {
+    id: "petra",
+    name: "Petra",
+    callsign: "PETRA",
+    sheet: "petra",
+    spriteScale: 0.37,
+    maxSpeed: 455,
+    jumpVel: -805,
+    doubleJumpVel: -715,
+    shootCooldown: 0.165,
+    bulletColor: "#ff6ec7",
+    featherPalette: ["#ff6fa5", "#ffd166"]
+  }
+};
+
 export class Player {
-  constructor(x, y) {
+  constructor(x, y, characterId = "cockatoo") {
     this.w = 50;
     this.h = 108;
-    this.reset(x, y);
+    this.characterId = characterId;
+    this.reset(x, y, characterId);
   }
 
-  reset(x, y) {
+  get profile() {
+    return HERO_ROSTER[this.characterId] || HERO_ROSTER.cockatoo;
+  }
+
+  setCharacter(characterId) {
+    this.characterId = HERO_ROSTER[characterId] ? characterId : "cockatoo";
+  }
+
+  reset(x, y, characterId = this.characterId) {
+    this.setCharacter(characterId);
     this.x = x;
     this.y = y - this.h;
     this.vx = 0;
@@ -98,7 +137,8 @@ export class Player {
 
   tryShoot(projectiles, fx) {
     if (this.shootCooldown > 0 || this.hurtTimer > 0.12) return false;
-    this.shootCooldown = 0.21;
+    const prof = this.profile;
+    this.shootCooldown = prof.shootCooldown;
     this.shootTimer = 0.34;
     this.muzzleFlashTimer = 0.075;
     this.punchTimer = 0;
@@ -109,21 +149,21 @@ export class Player {
     projectiles.push({
       x: barrelX,
       y: barrelY,
-      vx: this.facing * 880,
+      vx: this.facing * 900,
       vy: (Math.random() - 0.5) * 18,
       r: 7,
       friendly: true,
       isBullet: true,
       damage: 1,
       life: 1.15,
-      color: "#5ceeff"
+      color: prof.bulletColor
     });
 
     // Subtle recoil squash & sparks
     this.scaleX = 0.92;
     this.scaleY = 1.05;
     sound.playBlaster();
-    fx.burstSparks(barrelX, barrelY, 6, "#ffe17d");
+    fx.burstSparks(barrelX, barrelY, 6, prof.bulletColor);
     return true;
   }
 
@@ -195,8 +235,9 @@ export class Player {
     this.scaleY += (1 - this.scaleY) * Math.min(1, dt * 14);
 
     // Horizontal movement
+    const prof = this.profile;
     const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    const maxSpeed = 415;
+    const maxSpeed = prof.maxSpeed;
 
     if (this.dashTimer > 0) {
       this.dashTimer -= dt;
@@ -239,7 +280,7 @@ export class Player {
     // Jump / Double Jump execution
     if (this.jumpBufferTimer > 0 && this.hurtTimer <= 0.1) {
       if (this.coyoteTimer > 0) {
-        this.vy = -765;
+        this.vy = prof.jumpVel;
         this.onGround = false;
         this.coyoteTimer = 0;
         this.jumpBufferTimer = 0;
@@ -250,15 +291,15 @@ export class Player {
         sound.playJump(false);
         fx.burstDust(this.footX, this.footY, 8, "#d8cfc2");
       } else if (this.jumpsRemaining > 0) {
-        this.vy = -685;
+        this.vy = prof.doubleJumpVel;
         this.jumpsRemaining--;
         this.jumpBufferTimer = 0;
         this.dashTimer = 0;
         this.scaleX = 0.86;
         this.scaleY = 1.18;
         sound.playJump(true);
-        fx.burstFeathers(this.footX, this.footY - 18, 9);
-        fx.addShockwave(this.footX, this.footY - 4, 34, "#ffe3a3");
+        fx.burstFeathers(this.footX, this.footY - 18, 9, prof.featherPalette);
+        fx.addShockwave(this.footX, this.footY - 4, 34, prof.featherPalette[0]);
       }
     }
 

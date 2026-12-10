@@ -103,11 +103,18 @@ html, body {
   clip-path: polygon(0 25%, 100% 50%, 15% 100%);
 }
 
+.portrait-ring.petra {
+  background: radial-gradient(circle at 35% 28%, #ffe17d 0%, #f59f3d 34%, #e84b7a 70%, #991b2e 100%);
+  border-color: #ff85c0;
+  box-shadow: 0 0 12px rgba(255, 110, 199, 0.55);
+}
+
 .callsign {
   font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   color: var(--accent-gold);
+  white-space: nowrap;
 }
 
 .vitals {
@@ -418,13 +425,100 @@ html, body {
 }
 
 .game-title {
-  font-size: 58px;
+  font-size: 46px;
   font-weight: 950;
   letter-spacing: 0.06em;
   line-height: 0.95;
   color: #fff;
   text-shadow: 0 6px 26px rgba(0, 0, 0, 0.7);
   margin-bottom: 12px;
+}
+
+.hero-select {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.hero-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hero-card:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.hero-card.selected {
+  background: rgba(95, 184, 78, 0.18);
+  border-color: #7ee068;
+  box-shadow: 0 0 22px rgba(102, 217, 83, 0.35);
+}
+
+.hero-card.petra-card.selected {
+  background: rgba(232, 75, 122, 0.22);
+  border-color: #ff6ec7;
+  box-shadow: 0 0 22px rgba(255, 110, 199, 0.4);
+}
+
+.hero-thumb {
+  width: 60px;
+  height: 68px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.28));
+}
+
+.hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hero-name {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #fff;
+}
+
+.hero-card.selected .hero-name {
+  color: #a9f596;
+}
+
+.hero-card.petra-card.selected .hero-name {
+  color: #ff9de0;
+}
+
+.hero-role {
+  font-size: 11px;
+  line-height: 1.3;
+  color: #c2ccd9;
+}
+
+.hero-key {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #d6dde8;
 }
 
 .game-title span {

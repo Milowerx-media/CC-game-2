@@ -12,6 +12,18 @@ export const HERO_FRAMES = {
   punch: { x: 776, y: 372, w: 244, h: 289, anchorX: 106, anchorY: 286 }
 };
 
+export const PETRA_FRAMES = {
+  run0: { x: 49, y: 25, w: 257, h: 367, anchorX: 134, anchorY: 363 },
+  run1: { x: 367, y: 22, w: 256, h: 361, anchorX: 130, anchorY: 357 },
+  run2: { x: 671, y: 33, w: 252, h: 352, anchorX: 134, anchorY: 348 },
+  run3: { x: 971, y: 34, w: 264, h: 361, anchorX: 142, anchorY: 357 },
+
+  jumpRise: { x: 46, y: 437, w: 249, h: 337, anchorX: 136, anchorY: 333 },
+  jumpTuck: { x: 369, y: 421, w: 238, h: 308, anchorX: 131, anchorY: 304 },
+  idle: { x: 664, y: 466, w: 252, h: 340, anchorX: 135, anchorY: 336 },
+  punch: { x: 952, y: 474, w: 286, h: 330, anchorX: 134, anchorY: 326 }
+};
+
 export const RAT_FRAMES = {
   run0: { x: 31, y: 69, w: 275, h: 320, anchorX: 149, anchorY: 316 },
   run1: { x: 356, y: 63, w: 267, h: 319, anchorX: 143, anchorY: 315 },
@@ -62,6 +74,7 @@ export const SPIDER_FRAMES = {
 
 const SHEET_MAPS = {
   hero: HERO_FRAMES,
+  petra: PETRA_FRAMES,
   rat: RAT_FRAMES,
   cat: CAT_FRAMES,
   panther: PANTHER_FRAMES,
@@ -72,8 +85,8 @@ export const RUN_CYCLE = ["run0", "run1", "run2", "run3"];
 
 export class AssetStore {
   constructor() {
-    this.sheets = { hero: null, rat: null, cat: null, panther: null, spider: null };
-    this.flashSheets = { hero: null, rat: null, cat: null, panther: null, spider: null };
+    this.sheets = { hero: null, petra: null, rat: null, cat: null, panther: null, spider: null };
+    this.flashSheets = { hero: null, petra: null, rat: null, cat: null, panther: null, spider: null };
     this.heroSheet = null;
     this.bgCity = null;
     this.ready = false;
@@ -101,8 +114,9 @@ export class AssetStore {
         img.src = src;
       });
 
-    const [hero, rat, cat, panther, spider, bg] = await Promise.all([
+    const [hero, petra, rat, cat, panther, spider, bg] = await Promise.all([
       loadImg("assets/hero_sheet.png"),
+      loadImg("assets/petra_sheet.png"),
       loadImg("assets/rat_sheet.png"),
       loadImg("assets/cat_sheet.png"),
       loadImg("assets/panther_sheet.png"),
@@ -111,6 +125,7 @@ export class AssetStore {
     ]);
 
     this.sheets.hero = hero;
+    this.sheets.petra = petra;
     this.sheets.rat = rat;
     this.sheets.cat = cat;
     this.sheets.panther = panther;
@@ -119,6 +134,7 @@ export class AssetStore {
     this.bgCity = bg;
 
     this.flashSheets.hero = this._makeFlashCanvas(hero);
+    this.flashSheets.petra = this._makeFlashCanvas(petra);
     this.flashSheets.rat = this._makeFlashCanvas(rat);
     this.flashSheets.cat = this._makeFlashCanvas(cat);
     this.flashSheets.panther = this._makeFlashCanvas(panther);

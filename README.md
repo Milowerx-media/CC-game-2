@@ -1,9 +1,10 @@
 # TALON RUINS
 
-A stylized side-scrolling action-platformer set in a destroyed post-collapse city. Play as an armored cockatoo commando blasting and brawling through Rat Henchmen, Shadow Cat Assassins, Clockwork Spider-Beetles, security drones, and the Cat Commander boss.
+A stylized side-scrolling action-platformer set in a destroyed post-collapse city. Choose between **Captain Cockatoo** and **Petra** to blast and brawl through Rat Henchmen, Shadow Cat Assassins, Clockwork Spider-Beetles, security drones, and the Cat Commander boss.
 
 ## Features
-- **Custom 8-frame transparent sprite sheets** for the Hero and 4 distinct animated villains
+- **2 Playable Heroes**: Choose **Captain Cockatoo** (heavy tactical brawler) or **Petra** (agile spy striker with faster sprint, higher jump, and rapid crimson-gold blaster) on the opening screen
+- **Custom 8-frame transparent sprite sheets** for both playable heroes and 4 distinct animated villains
 - **Dual combat**: Tactical Plasma Blaster + close-quarters Talon Punch (with laser deflection and hitstop)
 - **Full Xbox Controller support** via HTML5 Gamepad API (Left Stick / D-Pad, triggers, face buttons, and Dual-Rumble vibration)
 - **3 Continuous City Zones** with parallax ruins, checkpoints, destructible crates, fire hazards, and a multi-phase boss fight

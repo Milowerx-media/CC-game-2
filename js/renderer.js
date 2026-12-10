@@ -60,7 +60,7 @@ export class FXManager {
     }
   }
 
-  burstFeathers(x, y, count = 8) {
+  burstFeathers(x, y, count = 8, palette = ["#f5f7fa", "#ffd166"]) {
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 70 + Math.random() * 150;
@@ -70,7 +70,7 @@ export class FXManager {
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd - 40,
         size: 5 + Math.random() * 4,
-        color: i % 3 === 0 ? "#ffd166" : "#f5f7fa",
+        color: i % 3 === 0 ? palette[1] : palette[0],
         gravity: 120,
         rot: Math.random() * Math.PI,
         vrot: (Math.random() - 0.5) * 10,
@@ -999,6 +999,7 @@ function drawGroundShockwave(ctx, sw, time) {
 }
 
 function drawPlayer(ctx, assets, player, time) {
+  const prof = player.profile;
   // Ground contact shadow
   if (player.onGround) {
     ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
@@ -1009,9 +1010,9 @@ function drawPlayer(ctx, assets, player, time) {
 
   // Dash afterimages
   for (const img of player.afterimages) {
-    assets.drawHeroFrame(ctx, img.frame, img.x, img.y, {
+    assets.drawSpriteFrame(ctx, prof.sheet, img.frame, img.x, img.y, {
       facing: img.facing,
-      scale: 0.42,
+      scale: prof.spriteScale,
       alpha: img.alpha * 0.65,
       flash: true
     });
@@ -1033,9 +1034,9 @@ function drawPlayer(ctx, assets, player, time) {
   if (player.dashTimer > 0) rot = player.facing * 0.1;
   else if (!player.onGround) rot = player.facing * Math.max(-0.08, Math.min(0.08, player.vy * 0.0001));
 
-  assets.drawHeroFrame(ctx, frame, player.footX, player.footY + 3, {
+  assets.drawSpriteFrame(ctx, prof.sheet, frame, player.footX, player.footY + 3, {
     facing: player.facing,
-    scale: 0.42,
+    scale: prof.spriteScale,
     scaleX: player.scaleX,
     scaleY: player.scaleY * breathY,
     rotation: rot,
@@ -1049,6 +1050,7 @@ function drawPlayer(ctx, assets, player, time) {
 }
 
 function drawHeroBlaster(ctx, player, time) {
+  const isPetra = player.characterId === "petra";
   const firing = player.shootTimer > 0;
   const recoil = player.muzzleFlashTimer > 0 ? -7 : firing ? -2 : 0;
   const bob = player.onGround && Math.abs(player.vx) > 45
@@ -1056,7 +1058,7 @@ function drawHeroBlaster(ctx, player, time) {
     : Math.sin(time * 4.2) * 1.2;
 
   ctx.save();
-  ctx.translate(player.footX + player.facing * 12, player.y + 52 + bob);
+  ctx.translate(player.footX + player.facing * 12, player.y + (isPetra ? 55 : 52) + bob);
   ctx.scale(player.facing, 1);
   // Aim straight ahead when firing, slightly angled down at tactical ready otherwise
   ctx.rotate(firing ? 0 : 0.14);
@@ -1069,29 +1071,29 @@ function drawHeroBlaster(ctx, player, time) {
   ctx.fill();
   ctx.fillRect(0, 6, 8, 11);
 
-  // Olive armored receiver matching hero armor
-  ctx.fillStyle = "#486b3a";
-  ctx.strokeStyle = "#1b2419";
+  // Character-matched receiver (Olive tactical for Captain Cockatoo, Crimson-Gold spy blaster for Petra)
+  ctx.fillStyle = isPetra ? "#b82534" : "#486b3a";
+  ctx.strokeStyle = isPetra ? "#3b0c12" : "#1b2419";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(6, -8, 32, 15, 4);
   ctx.fill();
   ctx.stroke();
 
-  // Heavy gunmetal barrel & muzzle brake
-  ctx.fillStyle = "#3a4450";
+  // Heavy gunmetal / gold-trimmed barrel & muzzle brake
+  ctx.fillStyle = isPetra ? "#d9a441" : "#3a4450";
   ctx.fillRect(36, -6, 16, 8);
   ctx.fillStyle = "#1f252e";
   ctx.fillRect(49, -7, 6, 10);
 
-  // Glowing cyan/amber plasma core chamber
-  ctx.fillStyle = firing ? "#7df9ff" : "#ffd166";
+  // Glowing plasma core chamber
+  ctx.fillStyle = firing ? (isPetra ? "#ff8ae2" : "#7df9ff") : "#ffd166";
   ctx.fillRect(14, -4, 16, 4);
 
   // Top tactical rail sight
   ctx.fillStyle = "#262d36";
   ctx.fillRect(12, -12, 14, 4);
-  ctx.fillStyle = "#ff4d4d";
+  ctx.fillStyle = isPetra ? "#ff6ec7" : "#ff4d4d";
   ctx.fillRect(23, -11, 3, 2);
 
   // Bright starburst muzzle flash!
@@ -1099,8 +1101,8 @@ function drawHeroBlaster(ctx, player, time) {
     const f = player.muzzleFlashTimer / 0.075;
     const glow = ctx.createRadialGradient(60, -2, 2, 60, -2, 28 * f);
     glow.addColorStop(0, "rgba(255, 255, 230, 0.95)");
-    glow.addColorStop(0.45, "rgba(92, 238, 255, 0.7)");
-    glow.addColorStop(1, "rgba(92, 238, 255, 0)");
+    glow.addColorStop(0.45, isPetra ? "rgba(255, 110, 199, 0.75)" : "rgba(92, 238, 255, 0.7)");
+    glow.addColorStop(1, "rgba(255, 255, 255, 0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(60, -2, 28 * f, 0, Math.PI * 2);
@@ -1124,11 +1126,12 @@ function drawHeroBlaster(ctx, player, time) {
 function drawProjectile(ctx, pr) {
   ctx.save();
   if (pr.isBullet) {
-    // Sleek plasma blaster bolt with energy trail
+    // Sleek plasma blaster bolt with character-colored energy trail
     const dir = Math.sign(pr.vx) || 1;
+    const isPink = pr.color === "#ff6ec7";
     const trailGrad = ctx.createLinearGradient(pr.x - dir * 34, pr.y, pr.x + dir * 10, pr.y);
-    trailGrad.addColorStop(0, "rgba(92, 238, 255, 0)");
-    trailGrad.addColorStop(0.6, "rgba(92, 238, 255, 0.85)");
+    trailGrad.addColorStop(0, isPink ? "rgba(255, 110, 199, 0)" : "rgba(92, 238, 255, 0)");
+    trailGrad.addColorStop(0.6, isPink ? "rgba(255, 110, 199, 0.9)" : "rgba(92, 238, 255, 0.85)");
     trailGrad.addColorStop(1, "#ffffff");
     ctx.fillStyle = trailGrad;
     ctx.beginPath();

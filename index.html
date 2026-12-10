@@ -14,8 +14,8 @@
     <div id="hud" class="hidden">
       <div class="hud-left">
         <div class="portrait-badge">
-          <div class="portrait-ring"></div>
-          <span class="callsign">TALON-01</span>
+          <div id="portrait-ring" class="portrait-ring"></div>
+          <span id="hud-callsign" class="callsign">CAPT. COCKATOO</span>
         </div>
         <div class="vitals">
           <div class="hp-row">
@@ -75,7 +75,27 @@
       <div class="overlay-card title-card">
         <div class="eyebrow">SECTOR 07 // POST-COLLAPSE METRO</div>
         <h1 class="game-title">TALON<span>RUINS</span></h1>
-        <p class="tagline">Blast and brawl through the shattered skyline, smash rogue villains, and reclaim the ruined city.</p>
+
+        <!-- Playable Character Select -->
+        <div class="hero-select">
+          <button id="select-cockatoo" class="hero-card selected" type="button">
+            <canvas id="thumb-cockatoo" class="hero-thumb" width="76" height="86"></canvas>
+            <div class="hero-meta">
+              <div class="hero-name">CAPTAIN COCKATOO</div>
+              <div class="hero-role">Heavy Tactical Brawler • Cyan Plasma Rifle</div>
+            </div>
+            <span class="hero-key">1</span>
+          </button>
+
+          <button id="select-petra" class="hero-card petra-card" type="button">
+            <canvas id="thumb-petra" class="hero-thumb" width="76" height="86"></canvas>
+            <div class="hero-meta">
+              <div class="hero-name">PETRA</div>
+              <div class="hero-role">Agile Spy Striker • Faster Sprint, High Jump &amp; Rapid Blaster</div>
+            </div>
+            <span class="hero-key">2</span>
+          </button>
+        </div>
 
         <div id="gamepad-status" class="gamepad-pill">
           <span class="gp-dot"></span>
@@ -126,6 +146,7 @@
         <h2 class="overlay-heading">STAND BY</h2>
         <div class="btn-row">
           <button id="btn-resume" class="primary-btn">RESUME</button>
+          <button id="btn-switch-pause" class="secondary-btn">SWITCH HERO</button>
           <button id="btn-restart-pause" class="secondary-btn">RESTART RUN</button>
         </div>
       </div>
@@ -143,6 +164,7 @@
         </div>
         <div class="btn-row">
           <button id="btn-checkpoint" class="primary-btn">RETRY CHECKPOINT</button>
+          <button id="btn-switch-go" class="secondary-btn">SWITCH HERO</button>
           <button id="btn-restart-go" class="secondary-btn">FULL RESTART</button>
         </div>
       </div>
@@ -162,6 +184,7 @@
         </div>
         <div class="btn-row">
           <button id="btn-play-again" class="primary-btn">PLAY AGAIN</button>
+          <button id="btn-switch-vic" class="secondary-btn">SWITCH HERO</button>
         </div>
       </div>
     </div>
