@@ -49,7 +49,7 @@ export const INTERIORS = {
             return {
               lines: [
                 `Well I'll be feathered... ${heroName}! Welcome to the Rusty Beak Trading Post.`,
-                "Cat Commander dropped the big one on Sector 07 and turned downtown into rubble. His Rat thugs, Red-Coat Enforcers, and Clockwork Spiders own the streets now.",
+                "Caliban dropped the big one on Sector 07 and turned downtown into rubble. Ratini's thugs, Caliban's Enforcers, and Clockwork Spiders own the streets now.",
                 "Here — on the house from behind the counter. Drink this Rad-Tonic to restore full armor and activate an Energy Shield!"
               ],
               reward: { type: "heal_shield", label: "DRINK RAD-TONIC (FULL HP + SHIELD)" }
@@ -58,7 +58,7 @@ export const INTERIORS = {
           return {
             lines: [
               `Stay sharp out there, ${heroName}. My shelves are always open if you need a breather.`,
-              "Cat Commander's holed up in Crater Plaza past the Fallout Overpass. Give him a knuckle sandwich for me!"
+              "Caliban's holed up in Crater Plaza past the Fallout Overpass. Give him a knuckle sandwich for me!"
             ],
             reward: null
           };
@@ -117,7 +117,7 @@ export const INTERIORS = {
             return {
               lines: [
                 "Petra! Still rocking that golden hairdo even after a nuclear winter — respect!",
-                "Word around the Trader sign is you're faster than a laser bolt. Show those cats how it's done!"
+                "Word around the Trader sign is you're faster than a laser bolt. Show Caliban and Ratini how it's done!"
               ],
               reward: null
             };
@@ -178,7 +178,7 @@ export const INTERIORS = {
             return {
               lines: [
                 `Welcome to Metro Supply & Trade, ${heroName}! You made it past the downtown gauntlet!`,
-                "My terminal picked up heavy Red-Coat Cat patrols and Spider-Beetles all across the Fallout Overpass ahead.",
+                "My terminal picked up heavy Caliban Enforcer patrols, Ratini bruisers, and Spider-Beetles all across the Fallout Overpass ahead.",
                 "Here — fresh off the weapon rack. Take this Super Power Cell and an armor recharge on the house!"
               ],
               reward: { type: "mega", label: "CLAIM 2× SUPER POWER + SHIELD" }
@@ -211,7 +211,7 @@ export const INTERIORS = {
             return {
               lines: [
                 "Heya! I was just fixing this old soda machine when you walked in — look what popped out behind the gears!",
-                "Take this Triple-Blaster Overdrive battery. Hold Space and watch those Cat Enforcers scatter!"
+                "Take this Triple-Blaster Overdrive battery. Hold Space and watch Caliban's crew scatter!"
               ],
               reward: { type: "rapid", label: "GRAB TRIPLE BLASTER BATTERY" }
             };
@@ -250,7 +250,7 @@ export const INTERIORS = {
           }
           return {
             lines: [
-              "Captain Cockatoo! I saw you smash a Rat Henchman clear across Ground Zero Boulevard earlier!",
+              "Captain Cockatoo! I saw you smash Ratini clear across Ground Zero Boulevard earlier!",
               "Keep pushing east — the whole city is counting on the Feathered Freedom Fighters!"
             ],
             reward: null
@@ -302,7 +302,7 @@ export const INTERIORS = {
             return {
               lines: [
                 `${heroName}, thank goodness you reached the Brick Safehouse! The Fallout Overpass ahead leads straight into Crater Plaza.`,
-                "Cat Commander is waiting there in full battle fury. Climb the steel ladders or double-jump onto the raised side slabs when he slams the ground!",
+                "Caliban is waiting there in full battle fury. Climb the steel ladders or double-jump onto the raised side slabs when he slams the ground!",
                 "Take our last Super Power Core off the workbench — double firepower and speed boost!"
               ],
               reward: { type: "mega", label: "CLAIM 2× SUPER POWER CORE" }
@@ -310,7 +310,7 @@ export const INTERIORS = {
           }
           return {
             lines: [
-              `Crater Plaza is right past the collapsed bridge, ${heroName}. Take down Cat Commander and free the city!`,
+              `Crater Plaza is right past the collapsed bridge, ${heroName}. Take down Caliban and free the city!`,
               "Doc Featherstone over by the fire barrel can patch you up whenever you need."
             ],
             reward: null
@@ -367,7 +367,7 @@ export const INTERIORS = {
           if (heroId === "petra") {
             return {
               lines: [
-                "Petra! I intercepted Cat Commander's radio — he's terrified of your rapid blaster!",
+                "Petra! I intercepted Caliban's radio — he's terrified of your rapid blaster!",
                 "Stay mobile on those overpass slabs and he won't be able to lay a paw on you."
               ],
               reward: null
@@ -375,7 +375,7 @@ export const INTERIORS = {
           }
           return {
             lines: [
-              "I've been monitoring Cat Commander's comms from this safehouse — he thinks the blast wiped out all the Feathered Freedom Fighters.",
+              "I've been monitoring Caliban's comms from this safehouse — he thinks the blast wiped out all the Feathered Freedom Fighters.",
               "Wait till he sees Captain Cockatoo storm into Crater Plaza!"
             ],
             reward: null

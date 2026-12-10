@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js?v=19";
-import { sound } from "./audio.js?v=19";
+import { AssetStore } from "./sprites.js?v=20";
+import { sound } from "./audio.js?v=20";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,10 +7,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=19";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=19";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=19";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=19";
+} from "./level.js?v=20";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=20";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=20";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=20";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -1003,7 +1003,7 @@ function updatePlaying(dt) {
     state.boss.active = true;
     sound.setBossMode(true);
     ui.bossHud.classList.remove("hidden");
-    showBanner("WARNING // SYNDICATE BOSS", "CAT COMMANDER", 2.6);
+    showBanner("WARNING // SYNDICATE WARLORD", "CALIBAN", 2.6);
     fx.shake(12, 0.45);
   }
 
