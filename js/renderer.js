@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=11";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=12";
 
 export class FXManager {
   constructor() {
@@ -179,6 +179,7 @@ export class FXManager {
 
 // Close-up blast-sheared ruined skyscrapers looming right behind the street!
 const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
+  id: i,
   x: i * 245,
   w: 145 + ((i * 67) % 105),
   h: 250 + ((i * 113) % 240),
@@ -513,22 +514,25 @@ function drawCloseNuclearRuins(ctx, scrollX, time, W, H) {
     }
 
     // Blown-out concrete floor slabs, recessed window frames, shattered glass & interior fires!
-    for (let wy = topY + 78; wy < baseY - 46; wy += 34) {
+    let rowIdx = 0;
+    for (let wy = topY + 78; wy < baseY - 46; wy += 34, rowIdx++) {
       // Concrete spandrel beam & cracked shadow ledge
       ctx.fillStyle = "rgba(68, 59, 60, 0.72)";
       ctx.fillRect(sx + 5, wy + 19, b.w - 10, 5);
       ctx.fillStyle = "rgba(12, 10, 12, 0.55)";
       ctx.fillRect(sx + 5, wy + 24, b.w - 10, 3);
 
-      for (let wx = sx + 14; wx < sx + b.w - 22; wx += 26) {
-        const hash = (wx * 7 + wy * 13) % 11;
+      let colIdx = 0;
+      for (let wx = sx + 14; wx < sx + b.w - 22; wx += 26, colIdx++) {
+        // Stable per-building window hash (never changes as camera scrolls!)
+        const hash = (b.id * 17 + colIdx * 7 + rowIdx * 13) % 11;
         // Recessed concrete window sill & frame
         ctx.fillStyle = "rgba(54, 48, 52, 0.85)";
         ctx.fillRect(wx - 2, wy - 2, 19, 20);
 
         if (b.onFire && hash === 0) {
           // Flickering nuclear fire burning inside the ruined room!
-          const flk = 0.7 + Math.sin(time * 12 + wx) * 0.3;
+          const flk = 0.75 + Math.sin(time * 10 + b.id * 3 + colIdx + rowIdx) * 0.25;
           ctx.fillStyle = `rgba(255, 118, 28, ${0.84 * flk})`;
           ctx.fillRect(wx, wy, 15, 16);
           ctx.fillStyle = `rgba(255, 224, 120, ${0.88 * flk})`;
