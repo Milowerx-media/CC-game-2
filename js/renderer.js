@@ -1,4 +1,10 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=33";
+import {
+  ARENA_LEFT,
+  ARENA_RIGHT,
+  GROUND_Y,
+  MINIBOSS_ARENA_LEFT,
+  MINIBOSS_ARENA_RIGHT
+} from "./level.js?v=34";
 
 export class FXManager {
   constructor() {
@@ -196,7 +202,7 @@ const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 export function renderGame(ctx, state) {
-  const { assets, cameraX, time, level, player, enemies, boss, projectiles, shockwaves, fx, arenaLocked, mouseGuide, nearDoor } = state;
+  const { assets, cameraX, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor } = state;
   const W = 1280;
   const H = 720;
 
@@ -334,12 +340,21 @@ export function renderGame(ctx, state) {
     drawEnemy(ctx, assets, en, time);
   }
 
-  // 10. Boss (Cat Commander)
+  // 10a. Mid-Level Mini-Boss (Ratini in Armored Scrap-Mech!)
+  if (miniBoss && !miniBoss.dead && miniBoss.active && miniBoss.x < cameraX + W + 280) {
+    drawMiniBoss(ctx, assets, miniBoss, time);
+  }
+
+  // 10b. Final Boss (Mecha-Caliban MK-IV)
   if (boss && !boss.dead && boss.x < cameraX + W + 280) {
     drawBoss(ctx, assets, boss, time);
   }
 
-  // 11. Boss Arena Laser Barriers
+  // 11. Arena Laser Barriers (Mini-Boss & Final Boss!)
+  if (miniBossLocked) {
+    drawArenaBarrier(ctx, MINIBOSS_ARENA_LEFT + 6, time);
+    drawArenaBarrier(ctx, MINIBOSS_ARENA_RIGHT - 6, time);
+  }
   if (arenaLocked) {
     drawArenaBarrier(ctx, ARENA_LEFT + 6, time);
     drawArenaBarrier(ctx, ARENA_RIGHT - 6, time);
@@ -1688,6 +1703,183 @@ function drawEnemy(ctx, assets, en, time) {
   }
 }
 
+function drawMiniBoss(ctx, assets, mb, time) {
+  if (mb.state === "hidden") return;
+  ctx.save();
+  const flash = mb.hitFlash > 0;
+  const enraged = mb.hp <= mb.maxHp * 0.5;
+  const footX = mb.cx;
+  const footY = mb.y + mb.h;
+  const rushing = mb.state === "sawRush" && Math.abs(mb.vx) > 60;
+  const stride = rushing ? Math.sin(mb.runAnimTime * 1.4) : 0;
+  const bob = rushing ? Math.abs(stride) * 6 : Math.sin(time * 4.5) * 2;
+
+  // Ground shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+  ctx.beginPath();
+  ctx.ellipse(footX, GROUND_Y + 3, 64, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.translate(footX, footY);
+  ctx.scale(mb.facing, 1);
+  if (rushing) ctx.rotate(0.09);
+
+  const rustDark = flash ? "#fff7e0" : "#403126";
+  const rustMid = flash ? "#fff1cc" : "#7a5436";
+  const hazardYellow = flash ? "#ffffff" : "#e3a92b";
+  const steel = flash ? "#ffffff" : "#626d7a";
+
+  // 1. Smoking Oil-Drum Exhaust Stack on back
+  ctx.fillStyle = rustDark;
+  ctx.strokeStyle = "#12100e";
+  ctx.lineWidth = 2.4;
+  ctx.fillRect(-46, -124 - bob, 14, 48);
+  ctx.strokeRect(-46, -124 - bob, 14, 48);
+  // Exhaust puff
+  ctx.fillStyle = "rgba(45, 48, 52, 0.45)";
+  const puffY = -132 - bob - ((time * 38) % 24);
+  ctx.beginPath();
+  ctx.arc(-39, puffY, 9, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2. Stomping Industrial Scrap-Walker Legs
+  const drawScrapLeg = (hx, sw, front) => {
+    const kx = hx + sw * 16 + 5;
+    const ky = -30;
+    const ax = hx + sw * 22;
+    ctx.strokeStyle = "#121212";
+    ctx.lineWidth = 19;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(hx, -56 - bob);
+    ctx.lineTo(kx, ky);
+    ctx.lineTo(ax, -7);
+    ctx.stroke();
+
+    ctx.strokeStyle = front ? steel : rustDark;
+    ctx.lineWidth = 13;
+    ctx.beginPath();
+    ctx.moveTo(hx, -56 - bob);
+    ctx.lineTo(kx, ky);
+    ctx.lineTo(ax, -7);
+    ctx.stroke();
+
+    ctx.fillStyle = hazardYellow;
+    ctx.strokeStyle = "#141210";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(ax - 14, -13, 32, 13, 3);
+    ctx.fill();
+    ctx.stroke();
+  };
+  drawScrapLeg(-14, -stride, false);
+  drawScrapLeg(14, stride, true);
+
+  // 3. Ratini Himself Piloting inside the Open Roll-Cage Cockpit!
+  if (assets && assets.sheets && assets.sheets.rat) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-36, -152 - bob, 72, 66);
+    ctx.clip();
+    assets.drawSpriteFrame(ctx, "rat", "idle", 2, -62 - bob, {
+      facing: 1,
+      scale: 0.34,
+      tintAlpha: flash ? 0.65 : 0
+    });
+    ctx.restore();
+  }
+
+  // Open steel roll-cage bars framing Ratini
+  ctx.strokeStyle = steel;
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(-26, -96 - bob);
+  ctx.lineTo(-22, -132 - bob);
+  ctx.lineTo(18, -132 - bob);
+  ctx.lineTo(24, -96 - bob);
+  ctx.stroke();
+
+  // 4. Bulky Caution-Striped Scrap-Mech Boiler Chassis
+  ctx.fillStyle = rustMid;
+  ctx.strokeStyle = "#14100d";
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.roundRect(-40, -100 - bob, 78, 52, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  // Hazard yellow & black caution stripe band across front bumper!
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(-36, -72 - bob, 70, 14, 3);
+  ctx.clip();
+  ctx.fillStyle = hazardYellow;
+  ctx.fillRect(-36, -72 - bob, 70, 14);
+  ctx.fillStyle = "#181818";
+  for (let s = -40; s < 45; s += 16) {
+    ctx.beginPath();
+    ctx.moveTo(s, -72 - bob);
+    ctx.lineTo(s + 8, -72 - bob);
+    ctx.lineTo(s + 2, -58 - bob);
+    ctx.lineTo(s - 6, -58 - bob);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.strokeRect(-36, -72 - bob, 70, 14);
+
+  // Glowing headlight / furnace grate
+  ctx.fillStyle = enraged ? "#ff3b30" : "#ffae36";
+  ctx.beginPath();
+  ctx.arc(24, -85 - bob, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // 5. Shoulder Junk-Mortar Tube
+  ctx.save();
+  ctx.translate(-8, -102 - bob);
+  ctx.rotate(-0.65);
+  ctx.fillStyle = "#2b3038";
+  ctx.fillRect(0, -10, 34, 18);
+  ctx.strokeRect(0, -10, 34, 18);
+  ctx.fillStyle = hazardYellow;
+  ctx.fillRect(28, -12, 8, 22);
+  ctx.strokeRect(28, -12, 8, 22);
+  ctx.restore();
+
+  // 6. Giant Spinning Serrated Circular Scrap-Saw Arm!
+  ctx.save();
+  ctx.translate(46, -68 - bob);
+  // Hydraulic arm boom
+  ctx.fillStyle = steel;
+  ctx.fillRect(-36, -7, 36, 14);
+  ctx.strokeRect(-36, -7, 36, 14);
+  // Spinning saw blade!
+  ctx.rotate(mb.sawAngle || time * 12);
+  ctx.fillStyle = flash ? "#ffffff" : "#cfd8e3";
+  ctx.strokeStyle = "#181d24";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const teeth = 12;
+  for (let i = 0; i < teeth * 2; i++) {
+    const r = i % 2 === 0 ? 27 : 19;
+    const a = (i * Math.PI) / teeth;
+    if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#b8362a";
+  ctx.beginPath();
+  ctx.arc(0, 0, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+}
+
 function drawBossStreetCrater(ctx, cx, isRumbling, isOpen, time) {
   ctx.save();
   if (isRumbling && !isOpen) {
@@ -2331,7 +2523,18 @@ function drawPlayer(ctx, assets, player, time) {
     drawHeroBlaster(ctx, player, time, activeWalkFrame);
   }
 
-  // Active Power-Up Auras around Hero!
+  // Active Power-Up & Super Move Auras around Hero!
+  if (player.superFlashTimer > 0 || player.superBlitzTimer > 0) {
+    const col = player.characterId === "petra" ? "255, 110, 199" : player.characterId === "socrates" ? "255, 184, 77" : "92, 238, 255";
+    const aura = ctx.createRadialGradient(player.footX, player.y + 52, 12, player.footX, player.y + 52, 96);
+    aura.addColorStop(0, `rgba(${col}, 0.65)`);
+    aura.addColorStop(1, `rgba(${col}, 0)`);
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(player.footX, player.y + 52, 96, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   if (player.megaTimer > 0) {
     const pulse = 0.85 + Math.sin(time * 14) * 0.15;
     const aura = ctx.createRadialGradient(player.footX, player.y + 52, 12, player.footX, player.y + 52, 74 * pulse);
@@ -2763,6 +2966,33 @@ function drawHeroBlaster(ctx, player, time, activeWalkFrame = -1) {
 
 function drawProjectile(ctx, pr) {
   ctx.save();
+  if (pr.isMortar) {
+    // Socrates's blazing golden-brass Orbital Artillery Mortar shell!
+    const angle = Math.atan2(pr.vy, pr.vx);
+    ctx.translate(pr.x, pr.y);
+    ctx.rotate(angle);
+    const glow = ctx.createRadialGradient(0, 0, 3, 0, 0, 26);
+    glow.addColorStop(0, "rgba(255, 240, 180, 0.95)");
+    glow.addColorStop(0.55, "rgba(255, 145, 36, 0.7)");
+    glow.addColorStop(1, "rgba(255, 80, 20, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#d9a234";
+    ctx.strokeStyle = "#1c160d";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fff6cc";
+    ctx.beginPath();
+    ctx.ellipse(5, 0, 5, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
   if (pr.isBullet) {
     // Sleek plasma blaster bolt rotated cleanly along any firing angle (horizontal, diagonal, or straight UP!)
     const angle = Math.atan2(pr.vy, pr.vx);

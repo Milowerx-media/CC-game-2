@@ -129,7 +129,7 @@ html, body {
   gap: 7px;
 }
 
-.hp-row, .dash-row {
+.hp-row, .dash-row, .super-row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -185,6 +185,39 @@ html, body {
   background: linear-gradient(90deg, #ff9f2e 0%, #ffe17d 100%);
   box-shadow: 0 0 8px rgba(255, 179, 71, 0.6);
   transition: width 0.08s linear;
+}
+
+.super-fill {
+  background: linear-gradient(90deg, #38c6ff 0%, #7ef7ff 55%, #ffd166 100%);
+  box-shadow: 0 0 10px rgba(92, 238, 255, 0.7);
+}
+
+.super-row.ready .super-track {
+  border-color: #ffd166;
+  box-shadow: 0 0 14px rgba(255, 209, 102, 0.75);
+}
+
+.super-ready-tag {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #10151c;
+  background: linear-gradient(90deg, #5ceeff, #ffd166);
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  animation: superGlow 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes superGlow {
+  from { transform: scale(1); box-shadow: 0 0 6px rgba(92, 238, 255, 0.7); }
+  to { transform: scale(1.06); box-shadow: 0 0 14px rgba(255, 209, 102, 0.95); }
+}
+
+.xb-y {
+  background: rgba(255, 209, 102, 0.22) !important;
+  border-color: #ffd166 !important;
+  color: #ffe89e !important;
 }
 
 /* Center Progress */

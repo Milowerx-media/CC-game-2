@@ -1,6 +1,13 @@
-import { RUN_CYCLE } from "./sprites.js?v=33";
-import { sound } from "./audio.js?v=33";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=33";
+import { RUN_CYCLE } from "./sprites.js?v=34";
+import { sound } from "./audio.js?v=34";
+import {
+  ARENA_LEFT,
+  ARENA_RIGHT,
+  GROUND_Y,
+  MINIBOSS_ARENA_LEFT,
+  MINIBOSS_ARENA_RIGHT,
+  WORLD_WIDTH
+} from "./level.js?v=34";
 
 const GRAVITY = 2150;
 
@@ -93,10 +100,16 @@ export class Player {
     this.invulnTimer = 0;
     this.hurtTimer = 0;
 
-    // Power-ups!
+    // Power-ups & Signature Hero Super Move meter!
     this.shieldCharges = 0;
     this.rapidTimer = 0;
     this.megaTimer = 0;
+    this.superCharge = 45;
+    this.maxSuper = 100;
+    this.superBlitzTimer = 0;
+    this.superBlitzHitIds = new Set();
+    this.superBlitzHealed = false;
+    this.superFlashTimer = 0;
 
     // Platformer responsiveness
     this.coyoteTimer = 0;
@@ -217,6 +230,98 @@ export class Player {
     return true;
   }
 
+  addSuper(amount) {
+    const prev = this.superCharge;
+    this.superCharge = Math.min(this.maxSuper, this.superCharge + amount);
+    if (prev < this.maxSuper && this.superCharge >= this.maxSuper) {
+      sound.playPickup(true);
+    }
+  }
+
+  trySuper(projectiles, fx) {
+    if (this.superCharge < this.maxSuper || this.hurtTimer > 0.12) return null;
+    this.superCharge = 0;
+    this.invulnTimer = Math.max(this.invulnTimer, 0.95);
+    this.superFlashTimer = 0.5;
+    this.onLadder = false;
+    this.activeLadder = null;
+    sound.playSuperMove(this.characterId);
+    fx.shake(14, 0.34);
+
+    if (this.characterId === "petra") {
+      // PETRA SUPER: PHANTOM BLADE BLITZ — invincible high-speed slicing rush!
+      this.superBlitzTimer = 0.44;
+      this.superBlitzHitIds.clear();
+      this.superBlitzHealed = false;
+      this.vx = this.facing * 980;
+      this.vy = 0;
+      this.scaleX = 1.3;
+      this.scaleY = 0.82;
+      fx.addShockwave(this.footX, this.y + 52, 130, "#ff6ec7");
+      fx.burstFeathers(this.footX, this.y + 46, 18, this.profile.featherPalette);
+      return { sub: "PETRA SUPER MOVE", main: "PHANTOM BLADE BLITZ!" };
+    }
+
+    if (this.characterId === "socrates") {
+      // SOCRATES SUPER: ORBITAL BRASS MORTAR — 5 explosive artillery shells carpet-bombing ahead!
+      this.shootTimer = 0.65;
+      this.muzzleFlashTimer = 0.09;
+      this.gunRaise = 1;
+      fx.addShockwave(this.footX, this.y + 48, 120, "#ffb84d");
+      fx.burstSparks(this.footX + this.facing * 24, this.y + 20, 22, "#ffd166");
+      for (let i = 0; i < 5; i++) {
+        const vx = this.facing * (240 + i * 155);
+        const vy = -760 - i * 48;
+        projectiles.push({
+          x: this.footX + this.facing * 22,
+          y: this.y + 18,
+          vx,
+          vy,
+          gravity: 1120,
+          r: 13,
+          friendly: true,
+          isBullet: true,
+          isMortar: true,
+          blastRadius: 135,
+          damage: 5,
+          life: 2.6,
+          color: "#ffb84d"
+        });
+      }
+      return { sub: "SOCRATES SUPER MOVE", main: "ORBITAL BRASS MORTAR!" };
+    }
+
+    // CAPTAIN COCKATOO SUPER: FEATHER-STORM BARRAGE — 11 piercing cyan-gold plasma bolts sweeping ground & sky!
+    this.shootTimer = 0.65;
+    this.muzzleFlashTimer = 0.09;
+    this.gunRaise = 1;
+    fx.addShockwave(this.footX, this.y + 52, 145, "#5ceeff");
+    fx.burstFeathers(this.footX, this.y + 46, 20, this.profile.featherPalette);
+    const originX = this.footX + this.facing * 32;
+    const originY = this.y + 48;
+    for (let i = 0; i < 11; i++) {
+      // Sweeps from slightly downward (-12°) all the way up into the sky (-96°) to obliterate ground + flying drones!
+      const localAng = 0.16 - (i / 10) * 1.72;
+      const worldAng = this.facing === 1 ? localAng : Math.PI - localAng;
+      const spd = 960;
+      projectiles.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(worldAng) * spd,
+        vy: Math.sin(worldAng) * spd,
+        r: 11,
+        friendly: true,
+        isBullet: true,
+        piercing: true,
+        hitIds: new Set(),
+        damage: 3,
+        life: 1.25,
+        color: i % 2 === 0 ? "#5ceeff" : "#ffd166"
+      });
+    }
+    return { sub: "CAPTAIN COCKATOO SUPER", main: "FEATHER-STORM BARRAGE!" };
+  }
+
   tryPunch(fx) {
     if (this.punchCooldown > 0 || this.hurtTimer > 0.12) return false;
     this.punchTimer = 0.23;
@@ -281,7 +386,7 @@ export class Player {
     return true;
   }
 
-  update(dt, input, platforms, arenaLocked, fx, ladders = []) {
+  update(dt, input, platforms, arenaBounds, fx, ladders = []) {
     this.idleTime += dt;
     this.invulnTimer = Math.max(0, this.invulnTimer - dt);
     this.hurtTimer = Math.max(0, this.hurtTimer - dt);
@@ -294,6 +399,7 @@ export class Player {
     this.muzzleFlashTimer = Math.max(0, this.muzzleFlashTimer - dt);
     this.rapidTimer = Math.max(0, this.rapidTimer - dt);
     this.megaTimer = Math.max(0, this.megaTimer - dt);
+    this.superFlashTimer = Math.max(0, this.superFlashTimer - dt);
 
     // Recover squash & stretch smoothly
     this.scaleX += (1 - this.scaleX) * Math.min(1, dt * 14);
@@ -423,7 +529,21 @@ export class Player {
     // Horizontal movement
     const maxSpeed = this.megaTimer > 0 ? prof.maxSpeed * 1.18 : prof.maxSpeed;
 
-    if (this.dashTimer > 0) {
+    if (this.superBlitzTimer > 0) {
+      this.superBlitzTimer -= dt;
+      this.vx = this.facing * 980;
+      this.vy = 0;
+      this.afterimages.push({
+        x: this.footX,
+        y: this.footY,
+        facing: this.facing,
+        frame: "punch",
+        alpha: 0.72
+      });
+      if (Math.random() < 0.65) {
+        fx.burstSparks(this.footX, this.y + 52, 3, "#ff6ec7");
+      }
+    } else if (this.dashTimer > 0) {
       this.dashTimer -= dt;
       this.vy = 0;
       if (Math.random() < 0.75) {
@@ -488,7 +608,7 @@ export class Player {
     }
 
     // Gravity
-    if (this.dashTimer <= 0) {
+    if (this.dashTimer <= 0 && this.superBlitzTimer <= 0) {
       this.vy = Math.min(1150, this.vy + GRAVITY * dt);
     }
 
@@ -496,9 +616,9 @@ export class Player {
     const prevBottom = this.y + this.h;
     this.x += this.vx * dt;
 
-    // World / Arena clamps
-    const minX = arenaLocked ? ARENA_LEFT + 18 : 20;
-    const maxX = arenaLocked ? ARENA_RIGHT - this.w - 18 : 7130;
+    // World / Arena clamps (supports Mini-Boss Arena & Final Boss Arena!)
+    const minX = arenaBounds ? arenaBounds.left + 18 : 20;
+    const maxX = arenaBounds ? arenaBounds.right - this.w - 18 : WORLD_WIDTH - 70;
     if (this.x < minX) {
       this.x = minX;
       this.vx = Math.max(0, this.vx);
@@ -1233,5 +1353,200 @@ export class IronVultureBoss {
       this.vy = 0;
     }
     this.x = Math.max(ARENA_LEFT + 22, Math.min(ARENA_RIGHT - this.w - 22, this.x));
+  }
+}
+
+// === MID-LEVEL MINI-BOSS: RATINI IN ARMORED SCRAP-MECH (ZONE 3 IRON RAILYARD) ===
+export class RatiniMiniBoss {
+  constructor() {
+    this.id = nextEntityId++;
+    this.w = 114;
+    this.h = 136;
+    this.x = MINIBOSS_ARENA_RIGHT - 210;
+    this.y = -180;
+    this.maxHp = 18;
+    this.hp = 18;
+    this.facing = -1;
+    this.active = false;
+    this.dead = false;
+    this.hitFlash = 0;
+    this.animTime = 0;
+    this.runAnimTime = 0;
+    this.sawAngle = 0;
+    this.state = "hidden"; // 'hidden' | 'introDrop' | 'idle' | 'sawRush' | 'scrapBombs' | 'hopSlam' | 'stunned'
+    this.stateTimer = 0.8;
+    this.vx = 0;
+    this.vy = 0;
+    this.bombCount = 0;
+  }
+
+  get isInIntro() {
+    return this.state === "hidden" || this.state === "introDrop";
+  }
+
+  get cx() {
+    return this.x + this.w * 0.5;
+  }
+
+  get cy() {
+    return this.y + this.h * 0.5;
+  }
+
+  startIntro(fx) {
+    this.active = true;
+    this.x = MINIBOSS_ARENA_RIGHT - 220;
+    this.y = -165;
+    this.vx = 0;
+    this.vy = 180;
+    this.facing = -1;
+    this.state = "introDrop";
+    this.stateTimer = 1.4;
+    fx.shake(7, 0.3);
+  }
+
+  damage(amount, fx) {
+    if (!this.active || this.dead || this.isInIntro) return false;
+    this.hp = Math.max(0, this.hp - amount);
+    this.hitFlash = 0.14;
+    sound.playHit(true);
+    fx.burstSparks(this.cx, this.cy - 10, 14, "#ffd166");
+    fx.shake(6, 0.12);
+
+    if (this.hp <= 0) {
+      this.dead = true;
+      sound.playExplosion(true);
+      fx.burstDebris(this.cx, this.cy, 44, ["#7a5436", "#d9a234", "#4a535e", "#ff7b1a"]);
+      fx.addShockwave(this.cx, this.cy, 175, "#ffd166");
+      fx.shake(18, 0.55);
+      return true;
+    }
+    return false;
+  }
+
+  update(dt, player, projectiles, fx) {
+    if (!this.active || this.dead) return;
+    this.animTime += dt;
+    this.hitFlash = Math.max(0, this.hitFlash - dt);
+    this.stateTimer -= dt;
+    this.sawAngle += dt * (this.state === "sawRush" ? 26 : 9);
+    if (Math.abs(this.vx) > 40) this.runAnimTime += dt * 9;
+
+    const dx = player.footX - this.cx;
+    const enraged = this.hp <= this.maxHp * 0.5;
+
+    if (this.state === "introDrop") {
+      this.vy += 1800 * dt;
+      this.y += this.vy * dt;
+      if (this.y + this.h >= GROUND_Y) {
+        this.y = GROUND_Y - this.h;
+        this.vy = 0;
+        sound.playExplosion(false);
+        sound.playBossRoar();
+        fx.shake(16, 0.38);
+        fx.burstDust(this.cx, GROUND_Y, 24, "#cfc2b0");
+        fx.addShockwave(this.cx, GROUND_Y, 150, "#ffae36");
+        this.state = "idle";
+        this.stateTimer = 0.65;
+      }
+      return;
+    }
+
+    if (this.state === "idle") {
+      this.facing = Math.sign(dx) || -1;
+      this.vx *= 0.84;
+      if (this.stateTimer <= 0) {
+        const roll = Math.random();
+        if (roll < 0.42) {
+          this.state = "sawRush";
+          this.stateTimer = enraged ? 1.15 : 1.3;
+          this.facing = Math.sign(dx) || -1;
+          fx.addShockwave(this.cx, this.cy, 68, "#ffd166");
+          sound.playDash();
+        } else if (roll < 0.78) {
+          this.state = "scrapBombs";
+          this.stateTimer = 1.35;
+          this.bombCount = enraged ? 3 : 2;
+        } else {
+          this.state = "hopSlam";
+          this.vy = -720;
+          this.vx = Math.max(-340, Math.min(340, dx * 0.9));
+          this.stateTimer = 1.8;
+          sound.playJump(false);
+        }
+      }
+    } else if (this.state === "sawRush") {
+      if (this.stateTimer < (enraged ? 0.85 : 0.98)) {
+        this.vx = this.facing * (enraged ? 520 : 420);
+        if (Math.random() < 0.5) {
+          fx.burstSparks(this.cx + this.facing * 58, this.y + 76, 2, "#ffd166");
+        }
+      } else {
+        this.vx = -this.facing * 35;
+      }
+      if (this.x <= MINIBOSS_ARENA_LEFT + 22 || this.x + this.w >= MINIBOSS_ARENA_RIGHT - 22) {
+        this.vx = 0;
+        fx.shake(10, 0.22);
+        sound.playLand();
+        this.state = "stunned";
+        this.stateTimer = 0.8;
+      } else if (this.stateTimer <= 0) {
+        this.state = "idle";
+        this.stateTimer = 0.75;
+      }
+    } else if (this.state === "scrapBombs") {
+      this.facing = Math.sign(dx) || -1;
+      this.vx *= 0.84;
+      const total = enraged ? 3 : 2;
+      const interval = 0.38;
+      const elapsed = 1.35 - this.stateTimer;
+      const expected = Math.floor(elapsed / interval);
+      const fired = total - this.bombCount;
+      if (this.bombCount > 0 && expected > fired) {
+        this.bombCount--;
+        projectiles.push({
+          x: this.cx + this.facing * 32,
+          y: this.y + 34,
+          vx: this.facing * (250 + fired * 115),
+          vy: -470 - fired * 55,
+          gravity: 960,
+          r: 12,
+          friendly: false,
+          life: 2.8,
+          color: "#ff9f2e"
+        });
+        sound.playBlaster(false);
+        fx.burstSparks(this.cx + this.facing * 32, this.y + 34, 8, "#ffd166");
+      }
+      if (this.stateTimer <= 0) {
+        this.state = "idle";
+        this.stateTimer = 0.8;
+      }
+    } else if (this.state === "hopSlam") {
+      this.vy += 1720 * dt;
+      if (this.y + this.h >= GROUND_Y && this.vy > 0) {
+        this.y = GROUND_Y - this.h;
+        this.vy = 0;
+        this.vx = 0;
+        sound.playExplosion(false);
+        fx.shake(12, 0.28);
+        fx.burstDust(this.cx, GROUND_Y, 18, "#cfc2b0");
+        this.state = "stunned";
+        this.stateTimer = 0.7;
+      }
+    } else if (this.state === "stunned") {
+      this.vx *= 0.82;
+      if (this.stateTimer <= 0) {
+        this.state = "idle";
+        this.stateTimer = 0.65;
+      }
+    }
+
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    if (this.y + this.h > GROUND_Y) {
+      this.y = GROUND_Y - this.h;
+      this.vy = 0;
+    }
+    this.x = Math.max(MINIBOSS_ARENA_LEFT + 20, Math.min(MINIBOSS_ARENA_RIGHT - this.w - 20, this.x));
   }
 }

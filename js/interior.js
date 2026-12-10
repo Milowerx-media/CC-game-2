@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=33";
+import { sound } from "./audio.js?v=34";
 
 export const INTERIORS = {
   tavern: {
@@ -424,7 +424,128 @@ export const INTERIORS = {
           return {
             lines: [
               "I've been monitoring Caliban's comms from this safehouse — he thinks the blast wiped out all the Feathered Freedom Fighters.",
-              "Wait till he sees Captain Cockatoo storm into Crater Plaza!"
+              "Wait till he sees Captain Cockatoo storm into Crater Citadel!"
+            ],
+            reward: null
+          };
+        }
+      }
+    ]
+  },
+
+  outpost: {
+    id: "outpost",
+    artKey: "interiorSupply",
+    name: "RAILYARD RESISTANCE POST",
+    subtitle: "SAFE ZONE // FREIGHT LINE CHECKPOINT",
+    streetX: 9220,
+    accentColor: "#ffd166",
+    walkBounds: {
+      minY: 486,
+      maxY: 670,
+      leftAtTop: 395,
+      rightAtTop: 865,
+      leftAtBottom: 210,
+      rightAtBottom: 1055,
+      scaleAtTop: 0.9,
+      scaleAtBottom: 1.5
+    },
+    spawn: { x: 640, y: 638 },
+    exitZone: { x: 545, y: 636, w: 190, h: 48 },
+    sunbeams: [{ x1: 560, x2: 720, yTop: 25, yBot: 630 }],
+    npcs: [
+      {
+        id: "wrench",
+        sprite: "dog",
+        name: "CHIEF WRENCH",
+        role: "Railyard Engineer",
+        x: 618,
+        y: 472,
+        scale: 0.74,
+        behindCounter: true,
+        interactRadius: 120,
+        accent: "#ffd166",
+        talked: false,
+        giftGiven: false,
+        getDialogue(heroId, giftGiven) {
+          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Sergeant Socrates" : "Captain Cockatoo";
+          if (!giftGiven) {
+            return {
+              lines: [
+                `Hot diggity — ${heroName}! We heard Ratini's Armored Scrap-Mech blow sky-high from two blocks over!`,
+                "That rat was guarding the rail switch into Sector 04's Reactor Core. With him scrapped, the road to Crater Citadel is wide open!",
+                "Take a fresh Field Repair Kit & Energy Shield — you'll need full armor when Mecha-Caliban bursts out of the street!"
+              ],
+              reward: { type: "heal_shield", label: "FIELD REPAIR + SHIELD (FULL HP)" }
+            };
+          }
+          return {
+            lines: [
+              `Save your SUPER MOVE (Xbox Y or Keyboard R) for Mecha-Caliban's second phase, ${heroName}!`
+            ],
+            reward: null
+          };
+        }
+      },
+      {
+        id: "vex",
+        sprite: "crow",
+        facing: -1,
+        name: "PROF. TALON",
+        role: "Resistance Tactician",
+        x: 842,
+        y: 552,
+        scale: 0.9,
+        interactRadius: 115,
+        accent: "#5ceeff",
+        talked: false,
+        giftGiven: false,
+        getDialogue(heroId, giftGiven) {
+          if (!giftGiven) {
+            return {
+              lines: [
+                "Incredible work dismantling Ratini's Scrap-Mech! Look at these intercepted blueprints — Caliban wasn't working alone.",
+                "Even after we topple Mecha-Caliban in Crater Citadel, signals show his Syndicate Sky-Fortress is still orbiting Sector 09!",
+                "Here — slot this Triple-Blaster Overdrive cell into your weapon for the Reactor Core assault!"
+              ],
+              reward: { type: "rapid", label: "EQUIP TRIPLE BLASTER OVERDRIVE" }
+            };
+          }
+          return {
+            lines: [
+              "Watch the skies over the Freight Line — heavy hovering Security Drones patrol the upper girders!"
+            ],
+            reward: null
+          };
+        }
+      },
+      {
+        id: "maggie",
+        sprite: "sheep",
+        facing: 1,
+        name: "MAGGIE",
+        role: "Signal Runner",
+        x: 432,
+        y: 552,
+        scale: 0.9,
+        interactRadius: 115,
+        accent: "#ff6ec7",
+        talked: false,
+        giftGiven: false,
+        getDialogue(heroId) {
+          if (heroId === "socrates") {
+            return {
+              lines: [
+                "Sergeant Socrates! Your Orbital Brass Mortar lit up the entire railyard like the Fourth of July!",
+                "The Feathered Freedom Fighters are rallying behind you — give Mecha-Caliban a salute he'll never forget!"
+              ],
+              reward: null
+            };
+          }
+          return {
+            lines: [
+              "Everyone in the underground shelters just heard the news — the Feathered Freedom Fighters broke Ratini's blockade!",
+              "Push through the Reactor Core and bring peace back to Sector 07!"
             ],
             reward: null
           };

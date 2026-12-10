@@ -1,16 +1,20 @@
-import { AssetStore } from "./sprites.js?v=33";
-import { sound } from "./audio.js?v=33";
+import { AssetStore } from "./sprites.js?v=34";
+import { sound } from "./audio.js?v=34";
 import {
   ARENA_LEFT,
+  ARENA_RIGHT,
   BOSS_TRIGGER_X,
   GROUND_Y,
+  MINIBOSS_ARENA_LEFT,
+  MINIBOSS_ARENA_RIGHT,
+  MINIBOSS_TRIGGER_X,
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=33";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=33";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=33";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=33";
+} from "./level.js?v=34";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=34";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=34";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=34";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -22,6 +26,9 @@ const ui = {
   hudCallsign: document.getElementById("hud-callsign"),
   hpPips: document.getElementById("hp-pips"),
   dashFill: document.getElementById("dash-fill"),
+  superRow: document.getElementById("super-row"),
+  superFill: document.getElementById("super-fill"),
+  superReadyTag: document.getElementById("super-ready-tag"),
   zoneName: document.getElementById("zone-name"),
   progressFill: document.getElementById("progress-fill"),
   scoreValue: document.getElementById("score-value"),
@@ -29,6 +36,7 @@ const ui = {
   comboValue: document.getElementById("combo-value"),
   powerupHud: document.getElementById("powerup-hud"),
   bossHud: document.getElementById("boss-hud"),
+  bossTitle: document.getElementById("boss-title"),
   bossBarFill: document.getElementById("boss-bar-fill"),
   banner: document.getElementById("banner"),
   bannerSub: document.getElementById("banner-sub"),
@@ -104,10 +112,10 @@ function syncControlsStrip() {
   if (!ui.controlsStrip) return;
   if (gamepadState.connected) {
     ui.controlsStrip.innerHTML =
-      "<span><b>L-STICK / R-STICK</b> Move & Aim Up</span><span><b>A</b> Jump ×2 / Enter Door</span><span><b>RT / RB</b> Shoot</span><span><b>X</b> Punch</span><span><b>B / LB</b> Dash</span><span><b>MENU</b> Pause</span>";
+      "<span><b>L/R-STICK</b> Move & Aim Up</span><span><b>A</b> Jump / Door</span><span><b>RT / RB</b> Shoot</span><span><b>X</b> Punch</span><span><b>B</b> Dash</span><span><b>Y</b> SUPER MOVE</span>";
   } else {
     ui.controlsStrip.innerHTML =
-      "<span><b>L-CLICK / A</b> Left</span><span><b>R-CLICK / D</b> Right</span><span><b>MID CLICK</b> Jump ×2</span><span><b>Q / ↑</b> Aim Up</span><span><b>SPACE</b> Shoot Gun</span><span><b>E</b> Enter Door</span>";
+      "<span><b>L/R-CLICK</b> Move</span><span><b>MID CLICK</b> Jump ×2</span><span><b>Q / ↑</b> Aim Up</span><span><b>SPACE</b> Shoot</span><span><b>R / U</b> SUPER MOVE</span><span><b>E</b> Enter Door</span>";
   }
 }
 
@@ -118,6 +126,7 @@ const gamepadState = {
   prevA: false,
   prevX: false,
   prevB: false,
+  prevY: false,
   prevStart: false,
   prevShoot: false,
   prevNavDir: 0
@@ -208,10 +217,11 @@ function pollGamepad() {
   input.gpAimX = rAxisX;
   input.gpAimY = rAxisY;
 
-  const curA = btn(0); // Xbox A: Jump / Confirm
+  const curA = btn(0); // Xbox A: Jump / Enter Door / Confirm
   const curB = btn(1) || btn(4) || btn(6); // Xbox B / LB / LT: Dash
   const curX = btn(2); // Xbox X: Talon Punch
-  const curShoot = btn(7) || btn(5) || btn(3); // Xbox RT / RB / Y: Shoot Blaster
+  const curY = btn(3); // Xbox Y: HERO SUPER MOVE!
+  const curShoot = btn(7) || btn(5); // Xbox RT / RB: Shoot Blaster
   const curStart = btn(9); // Xbox Menu / Start: Pause / Start
 
   input.gpShoot = curShoot;
@@ -270,6 +280,10 @@ function pollGamepad() {
         sound.unlock();
         if (state.player.tryDash(fx)) rumbleGamepad(0.15, 0.35, 80);
       }
+      if (curY && !gamepadState.prevY) {
+        sound.unlock();
+        triggerSuperMove();
+      }
       if (curShoot && !gamepadState.prevShoot) {
         sound.unlock();
         if (state.player.tryShoot(state.projectiles, fx)) rumbleGamepad(0.12, 0.22, 50);
@@ -280,6 +294,7 @@ function pollGamepad() {
   gamepadState.prevA = curA;
   gamepadState.prevB = curB;
   gamepadState.prevX = curX;
+  gamepadState.prevY = curY;
   gamepadState.prevStart = curStart;
   gamepadState.prevShoot = curShoot;
 }
@@ -304,14 +319,24 @@ const state = {
   checkpointX: 120,
   checkpointY: GROUND_Y,
   arenaLocked: false,
+  miniBossLocked: false,
 
   level: null,
   player: new Player(120, GROUND_Y),
   enemies: [],
+  miniBoss: null,
   boss: null,
   projectiles: [],
   shockwaves: []
 };
+
+function triggerSuperMove() {
+  const res = state.player.trySuper(state.projectiles, fx);
+  if (!res) return;
+  showBanner(res.sub, res.main, 2.0);
+  rumbleGamepad(0.7, 0.75, 280);
+  state.hitstop = 0.06;
+}
 
 function buildFreshRun(fromCheckpoint = false) {
   const prevCheckpointX = fromCheckpoint ? state.checkpointX : 120;
@@ -320,19 +345,24 @@ function buildFreshRun(fromCheckpoint = false) {
 
   state.level = createLevelData();
   state.enemies = state.level.enemySpawns.map((s) => new Enemy(s));
+  state.miniBoss = new RatiniMiniBoss();
   state.boss = new IronVultureBoss();
   state.projectiles = [];
   state.shockwaves = [];
   state.arenaLocked = false;
+  state.miniBossLocked = false;
   sound.setBossMode(false);
   sound.setInteriorMode(false);
 
   if (fromCheckpoint) {
-    // Mark earlier checkpoints activated & skip already-passed enemies
+    // Mark earlier checkpoints activated & skip already-passed enemies/mini-boss
     for (const cp of state.level.checkpoints) {
       if (cp.x <= prevCheckpointX + 20) cp.activated = true;
     }
     state.enemies = state.enemies.filter((e) => e.x >= prevCheckpointX - 180);
+    if (prevCheckpointX > MINIBOSS_ARENA_RIGHT) {
+      state.miniBoss.dead = true;
+    }
   } else {
     state.kills = 0;
     state.maxCombo = 1;
@@ -780,6 +810,10 @@ window.addEventListener("keydown", (e) => {
     if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK" || e.code === "KeyC") {
       state.player.tryDash(fx);
     }
+    if (e.code === "KeyR" || e.code === "KeyU") {
+      sound.unlock();
+      triggerSuperMove();
+    }
   }
 });
 
@@ -984,7 +1018,13 @@ function updatePlaying(dt) {
     aimY: input.gpAimY
   };
 
-  p.update(dt, moveInput, state.level.platforms, state.arenaLocked, fx, state.level.ladders);
+  const activeArenaBounds = state.arenaLocked
+    ? { left: ARENA_LEFT, right: ARENA_RIGHT }
+    : state.miniBossLocked
+      ? { left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT }
+      : null;
+
+  p.update(dt, moveInput, state.level.platforms, activeArenaBounds, fx, state.level.ladders);
 
   // Continuous rapid-fire while holding Space / Command / F / Xbox RT / RB (uses latest aimAngle!)
   if (input.shoot || input.gpShoot) {
@@ -1055,14 +1095,109 @@ function updatePlaying(dt) {
     }
   }
 
-  // Trigger Boss Arena — Mecha-Caliban rumbles underground, bursts through the street, stomps, and attacks!
+  // Trigger Mid-Level Mini-Boss Arena (Zone 3: Ratini in Armored Scrap-Mech!)
+  if (!state.miniBossLocked && state.miniBoss && !state.miniBoss.dead && p.x >= MINIBOSS_TRIGGER_X) {
+    state.miniBossLocked = true;
+    state.miniBoss.startIntro(fx);
+    sound.setBossMode(true);
+    if (ui.bossTitle) ui.bossTitle.textContent = "⚠ RATINI — ARMORED SCRAP-MECH";
+    ui.bossHud.classList.remove("hidden");
+    showBanner("MID-LEVEL MINI-BOSS", "RATINI'S ARMORED SCRAP-MECH!", 2.7);
+    rumbleGamepad(0.55, 0.6, 320);
+  }
+
+  // Trigger Final Boss Arena — Mecha-Caliban rumbles underground, bursts through the street, stomps, and attacks!
   if (!state.arenaLocked && !state.boss.dead && p.x >= BOSS_TRIGGER_X) {
     state.arenaLocked = true;
     state.boss.startIntro(fx);
     sound.setBossMode(true);
+    if (ui.bossTitle) ui.bossTitle.textContent = "⚠ MECHA-CALIBAN MK-IV — CYBERNETIC WARLORD";
     ui.bossHud.classList.remove("hidden");
     showBanner("SEISMIC ALERT // UNDERGROUND BREACH", "MECHA-CALIBAN MK-IV", 3.1);
     rumbleGamepad(0.65, 0.75, 450);
+  }
+
+  const handleMiniBossDefeated = () => {
+    state.kills++;
+    state.miniBossLocked = false;
+    sound.setBossMode(false);
+    ui.bossHud.classList.add("hidden");
+    p.addSuper(50);
+    // Reward the player with a Medkit + Super Power drop in the railyard!
+    state.level.pickups.push(
+      { x: state.miniBoss.cx - 38, y: GROUND_Y - 34, kind: "medkit" },
+      { x: state.miniBoss.cx + 38, y: GROUND_Y - 34, kind: "mega" }
+    );
+    showBanner("BLOCKADE SMASHED!", "RATINI'S SCRAP-MECH DESTROYED — +1500!", 2.6);
+    rumbleGamepad(0.75, 0.75, 320);
+  };
+
+  // Petra Super Move: PHANTOM BLADE BLITZ slices through everything in her path!
+  if (p.superBlitzTimer > 0) {
+    const blitzBox = { x: p.x - 18, y: p.y - 12, w: p.w + 36, h: p.h + 18 };
+    for (const c of state.level.crates) {
+      if (c.broken) continue;
+      if (aabbOverlap(blitzBox, c)) {
+        c.broken = true;
+        sound.playCrateBreak();
+        fx.burstDebris(c.x + c.w * 0.5, c.y + c.h * 0.5, 14, ["#9c6b3b", "#66401e", "#ff6ec7"]);
+        state.level.pickups.push({ x: c.x + c.w * 0.5, y: c.y + 12, kind: c.loot });
+      }
+    }
+    for (let pi = state.projectiles.length - 1; pi >= 0; pi--) {
+      const pr = state.projectiles[pi];
+      if (pr.friendly) continue;
+      const prBox = { x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 };
+      if (aabbOverlap(blitzBox, prBox)) {
+        fx.burstSparks(pr.x, pr.y, 8, "#ff6ec7");
+        state.projectiles.splice(pi, 1);
+      }
+    }
+    for (const en of state.enemies) {
+      if (en.dead || p.superBlitzHitIds.has(en.id)) continue;
+      if (aabbOverlap(blitzBox, en)) {
+        p.superBlitzHitIds.add(en.id);
+        const killed = en.damage(5, p.facing, fx);
+        fx.addShockwave(en.cx, en.cy, 72, "#ff6ec7");
+        if (killed) {
+          state.kills++;
+          bumpCombo();
+          addScore(en.scoreValue, en.cx, en.y - 14, "BLITZ KO!");
+          if (!p.superBlitzHealed && p.hp < p.maxHp) {
+            p.superBlitzHealed = true;
+            p.hp = Math.min(p.maxHp, p.hp + 1);
+            syncHpHud();
+          }
+        }
+      }
+    }
+    if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead && !p.superBlitzHitIds.has(state.miniBoss.id)) {
+      if (aabbOverlap(blitzBox, state.miniBoss)) {
+        p.superBlitzHitIds.add(state.miniBoss.id);
+        const killed = state.miniBoss.damage(5, fx);
+        bumpCombo();
+        addScore(killed ? 1500 : 220, state.miniBoss.cx, state.miniBoss.y - 16, killed ? "SCRAPPED!" : "BLITZ!");
+        if (killed) handleMiniBossDefeated();
+      }
+    }
+    if (state.boss.active && !state.boss.dead && !p.superBlitzHitIds.has(state.boss.id)) {
+      if (aabbOverlap(blitzBox, state.boss)) {
+        p.superBlitzHitIds.add(state.boss.id);
+        const killed = state.boss.damage(5, fx);
+        bumpCombo();
+        addScore(killed ? 2500 : 250, state.boss.cx, state.boss.y - 16, killed ? "DESTROYED!" : "BLITZ!");
+        if (killed) {
+          state.kills++;
+          state.arenaLocked = false;
+          sound.setBossMode(false);
+          ui.bossHud.classList.add("hidden");
+          sound.playVictory();
+          window.setTimeout(() => {
+            if (state.mode === "playing") setMode("victory");
+          }, 1350);
+        }
+      }
+    }
   }
 
   // Melee Punch Hitbox Interactions!
@@ -1081,6 +1216,7 @@ function updatePlaying(dt) {
           kind: c.loot
         });
         addScore(50, c.x + 23, c.y - 10, "SMASH!");
+        p.addSuper(6);
         state.hitstop = 0.032;
       }
     }
@@ -1091,6 +1227,7 @@ function updatePlaying(dt) {
       const prBox = { x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 };
       if (aabbOverlap(punchBox, prBox)) {
         pr.friendly = true;
+        pr.gravity = 0;
         pr.vx = p.facing * 640;
         pr.vy = -40;
         pr.color = "#7ee068";
@@ -1098,6 +1235,7 @@ function updatePlaying(dt) {
         sound.playDeflect();
         fx.burstSparks(pr.x, pr.y, 10, "#a8ff78");
         addScore(75, pr.x, pr.y - 14, "DEFLECT!");
+        p.addSuper(15);
         state.hitstop = 0.035;
       }
     }
@@ -1114,20 +1252,36 @@ function updatePlaying(dt) {
         rumbleGamepad(killed ? 0.55 : 0.3, 0.45, killed ? 130 : 80);
         if (killed) {
           state.kills++;
+          p.addSuper(16);
           bumpCombo();
           addScore(en.scoreValue, en.cx, en.y - 12);
         } else {
+          p.addSuper(7);
           fx.addPopup(en.cx, en.y - 12, "CRACK!", "#ffe17d", 15);
         }
       }
     }
 
-    // 4. Punch the Boss!
+    // 4a. Punch Ratini Mini-Boss!
+    if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead && !p.punchHitIds.has(state.miniBoss.id)) {
+      if (aabbOverlap(punchBox, state.miniBoss)) {
+        p.punchHitIds.add(state.miniBoss.id);
+        const killed = state.miniBoss.damage(punchDmg, fx);
+        state.hitstop = killed ? 0.12 : 0.045;
+        p.addSuper(9);
+        bumpCombo();
+        addScore(killed ? 1500 : 100, state.miniBoss.cx, state.miniBoss.y - 16, killed ? "SCRAPPED!" : "SMASH!");
+        if (killed) handleMiniBossDefeated();
+      }
+    }
+
+    // 4b. Punch Mecha-Caliban Boss!
     if (state.boss.active && !state.boss.dead && !p.punchHitIds.has(state.boss.id)) {
       if (aabbOverlap(punchBox, state.boss)) {
         p.punchHitIds.add(state.boss.id);
         const killed = state.boss.damage(punchDmg, fx);
         state.hitstop = killed ? 0.14 : 0.045;
+        p.addSuper(9);
         bumpCombo();
         addScore(killed ? 2500 : 120, state.boss.cx, state.boss.y - 16, killed ? "DESTROYED!" : "SMASH!");
         if (killed) {
@@ -1179,6 +1333,7 @@ function updatePlaying(dt) {
         rumbleGamepad(0.35, 0.5, 140);
       } else {
         sound.playPickup(false);
+        p.addSuper(14);
         addScore(100, pk.x, pk.y - 12);
         fx.burstSparks(pk.x, pk.y, 8, "#ffd166");
       }
@@ -1226,7 +1381,21 @@ function updatePlaying(dt) {
     }
   }
 
-  // Update Boss
+  // Update Mid-Level Mini-Boss (Ratini Scrap-Mech)
+  if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead) {
+    state.miniBoss.update(dt, p, state.projectiles, fx);
+    ui.bossBarFill.style.width = `${(state.miniBoss.hp / state.miniBoss.maxHp) * 100}%`;
+    if (!state.miniBoss.isInIntro && aabbOverlap(p.hitbox, state.miniBoss)) {
+      const dir = p.footX < state.miniBoss.cx ? -1 : 1;
+      if (p.takeDamage(1, dir, fx)) {
+        state.combo = 0;
+        syncHpHud();
+        syncScoreHud();
+      }
+    }
+  }
+
+  // Update Final Boss (Mecha-Caliban MK-IV)
   if (state.boss.active && !state.boss.dead) {
     state.boss.update(dt, p, state.projectiles, state.shockwaves, fx);
     ui.bossBarFill.style.width = `${(state.boss.hp / state.boss.maxHp) * 100}%`;
@@ -1259,12 +1428,82 @@ function updatePlaying(dt) {
     }
   }
 
+  const detonateMortar = (pr) => {
+    const rad = pr.blastRadius || 130;
+    sound.playExplosion(true);
+    fx.addShockwave(pr.x, pr.y, rad, "#ffb84d");
+    fx.burstDebris(pr.x, pr.y, 18, ["#ffb84d", "#ffd166", "#ff6b2b", "#4a515c"]);
+    fx.shake(12, 0.24);
+    for (const c of state.level.crates) {
+      if (c.broken) continue;
+      if (Math.hypot(c.x + c.w * 0.5 - pr.x, c.y + c.h * 0.5 - pr.y) <= rad) {
+        c.broken = true;
+        state.level.pickups.push({ x: c.x + c.w * 0.5, y: c.y + 12, kind: c.loot });
+      }
+    }
+    for (const en of state.enemies) {
+      if (en.dead) continue;
+      if (Math.hypot(en.cx - pr.x, en.cy - pr.y) <= rad) {
+        const killed = en.damage(pr.damage || 5, Math.sign(en.cx - pr.x) || 1, fx);
+        if (killed) {
+          state.kills++;
+          bumpCombo();
+          addScore(en.scoreValue, en.cx, en.y - 14, "BOOM!");
+        }
+      }
+    }
+    if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead && Math.hypot(state.miniBoss.cx - pr.x, state.miniBoss.cy - pr.y) <= rad + 35) {
+      const killed = state.miniBoss.damage(pr.damage || 5, fx);
+      bumpCombo();
+      addScore(killed ? 1500 : 200, state.miniBoss.cx, state.miniBoss.y - 14, killed ? "SCRAPPED!" : "MORTAR!");
+      if (killed) handleMiniBossDefeated();
+    }
+    if (state.boss.active && !state.boss.dead && Math.hypot(state.boss.cx - pr.x, state.boss.cy - pr.y) <= rad + 45) {
+      const killed = state.boss.damage(pr.damage || 5, fx);
+      bumpCombo();
+      addScore(killed ? 2500 : 220, state.boss.cx, state.boss.y - 14, killed ? "DESTROYED!" : "MORTAR!");
+      if (killed) {
+        state.kills++;
+        state.arenaLocked = false;
+        sound.setBossMode(false);
+        ui.bossHud.classList.add("hidden");
+        sound.playVictory();
+        rumbleGamepad(0.85, 0.85, 420);
+        window.setTimeout(() => {
+          if (state.mode === "playing") setMode("victory");
+        }, 1350);
+      }
+    }
+  };
+
   // Update Projectiles
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const pr = state.projectiles[i];
+    if (pr.gravity) pr.vy += pr.gravity * dt;
     pr.x += pr.vx * dt;
     pr.y += pr.vy * dt;
     pr.life -= dt;
+
+    // Gravity bombs/mortars detonate on hitting the street!
+    if (pr.gravity && pr.y >= GROUND_Y - 6) {
+      pr.y = GROUND_Y - 6;
+      if (pr.isMortar) {
+        detonateMortar(pr);
+      } else {
+        sound.playExplosion(false);
+        fx.addShockwave(pr.x, GROUND_Y, 68, pr.color || "#ff9f2e");
+        fx.burstSparks(pr.x, GROUND_Y - 6, 12, "#ffd166");
+        if (!pr.friendly && Math.hypot(p.footX - pr.x, p.footY - GROUND_Y) < 62) {
+          if (p.takeDamage(1, p.footX < pr.x ? -1 : 1, fx)) {
+            state.combo = 0;
+            syncHpHud();
+            syncScoreHud();
+          }
+        }
+      }
+      state.projectiles.splice(i, 1);
+      continue;
+    }
 
     if (pr.life <= 0) {
       state.projectiles.splice(i, 1);
@@ -1282,13 +1521,18 @@ function updatePlaying(dt) {
         }
       }
     } else {
-      // Friendly blaster bullet or deflected bolt hits crates, enemies, or boss!
+      // Friendly blaster bullet, mortar shell, or piercing super bolt!
       let hit = false;
       const dmg = pr.damage ?? 2;
 
       for (const c of state.level.crates) {
         if (c.broken) continue;
         if (aabbOverlap(c, prBox)) {
+          if (pr.isMortar) {
+            detonateMortar(pr);
+            hit = true;
+            break;
+          }
           c.broken = true;
           sound.playCrateBreak();
           fx.burstDebris(c.x + c.w * 0.5, c.y + c.h * 0.5, 12, ["#9c6b3b", "#66401e", "#ffd166"]);
@@ -1298,50 +1542,84 @@ function updatePlaying(dt) {
             kind: c.loot
           });
           addScore(50, c.x + 23, c.y - 10, "BLAST!");
-          hit = true;
-          break;
-        }
-      }
-
-      if (!hit) {
-        for (const en of state.enemies) {
-          if (en.dead) continue;
-          if (aabbOverlap(en, prBox)) {
-            const killed = en.damage(dmg, Math.sign(pr.vx) || p.facing, fx);
-            if (killed) {
-              state.kills++;
-              bumpCombo();
-              addScore(en.scoreValue, en.cx, en.y - 12);
-              rumbleGamepad(0.45, 0.35, 110);
-            } else {
-              fx.addPopup(en.cx, en.y - 12, "HIT!", "#7df9ff", 14);
-            }
+          p.addSuper(6);
+          if (!pr.piercing) {
             hit = true;
             break;
           }
         }
       }
-      if (!hit && state.boss.active && !state.boss.dead && aabbOverlap(state.boss, prBox)) {
-        const killed = state.boss.damage(dmg, fx);
-        bumpCombo();
-        addScore(
-          killed ? 2500 : pr.isBullet ? 90 : 250,
-          state.boss.cx,
-          state.boss.y - 14,
-          killed ? "DESTROYED!" : pr.isBullet ? "HIT!" : "CRITICAL!"
-        );
-        if (killed) {
-          state.kills++;
-          state.arenaLocked = false;
-          sound.setBossMode(false);
-          ui.bossHud.classList.add("hidden");
-          sound.playVictory();
-          rumbleGamepad(0.85, 0.85, 420);
-          window.setTimeout(() => {
-            if (state.mode === "playing") setMode("victory");
-          }, 1350);
+
+      if (!hit) {
+        for (const en of state.enemies) {
+          if (en.dead || (pr.hitIds && pr.hitIds.has(en.id))) continue;
+          if (aabbOverlap(en, prBox)) {
+            if (pr.isMortar) {
+              detonateMortar(pr);
+              hit = true;
+              break;
+            }
+            if (pr.hitIds) pr.hitIds.add(en.id);
+            const killed = en.damage(dmg, Math.sign(pr.vx) || p.facing, fx);
+            if (killed) {
+              state.kills++;
+              if (!pr.piercing) p.addSuper(14);
+              bumpCombo();
+              addScore(en.scoreValue, en.cx, en.y - 12);
+              rumbleGamepad(0.45, 0.35, 110);
+            } else {
+              if (!pr.piercing) p.addSuper(6);
+              fx.addPopup(en.cx, en.y - 12, "HIT!", "#7df9ff", 14);
+            }
+            if (!pr.piercing) {
+              hit = true;
+              break;
+            }
+          }
         }
-        hit = true;
+      }
+      if (!hit && state.miniBoss && state.miniBoss.active && !state.miniBoss.dead && !(pr.hitIds && pr.hitIds.has(state.miniBoss.id)) && aabbOverlap(state.miniBoss, prBox)) {
+        if (pr.isMortar) {
+          detonateMortar(pr);
+          hit = true;
+        } else {
+          if (pr.hitIds) pr.hitIds.add(state.miniBoss.id);
+          const killed = state.miniBoss.damage(dmg, fx);
+          if (!pr.piercing) p.addSuper(6);
+          bumpCombo();
+          addScore(killed ? 1500 : 85, state.miniBoss.cx, state.miniBoss.y - 14, killed ? "SCRAPPED!" : "HIT!");
+          if (killed) handleMiniBossDefeated();
+          if (!pr.piercing) hit = true;
+        }
+      }
+      if (!hit && state.boss.active && !state.boss.dead && !(pr.hitIds && pr.hitIds.has(state.boss.id)) && aabbOverlap(state.boss, prBox)) {
+        if (pr.isMortar) {
+          detonateMortar(pr);
+          hit = true;
+        } else {
+          if (pr.hitIds) pr.hitIds.add(state.boss.id);
+          const killed = state.boss.damage(dmg, fx);
+          if (!pr.piercing) p.addSuper(6);
+          bumpCombo();
+          addScore(
+            killed ? 2500 : pr.isBullet ? 90 : 250,
+            state.boss.cx,
+            state.boss.y - 14,
+            killed ? "DESTROYED!" : pr.isBullet ? "HIT!" : "CRITICAL!"
+          );
+          if (killed) {
+            state.kills++;
+            state.arenaLocked = false;
+            sound.setBossMode(false);
+            ui.bossHud.classList.add("hidden");
+            sound.playVictory();
+            rumbleGamepad(0.85, 0.85, 420);
+            window.setTimeout(() => {
+              if (state.mode === "playing") setMode("victory");
+            }, 1350);
+          }
+          if (!pr.piercing) hit = true;
+        }
       }
       if (hit) state.projectiles.splice(i, 1);
     }
@@ -1358,15 +1636,24 @@ function updatePlaying(dt) {
   let targetCamX;
   if (state.arenaLocked) {
     targetCamX = ARENA_LEFT;
+  } else if (state.miniBossLocked) {
+    targetCamX = MINIBOSS_ARENA_LEFT;
   } else {
     targetCamX = p.x - 420 + p.facing * 95;
   }
   targetCamX = Math.max(0, Math.min(WORLD_WIDTH - 1280, targetCamX));
   state.cameraX += (targetCamX - state.cameraX) * Math.min(1, dt * 7.5);
 
-  // HUD meters
+  // HUD meters (Boost, Super Charge, Progress!)
   const dashPct = Math.max(0, Math.min(1, 1 - p.dashCooldown / p.dashMaxCooldown));
   ui.dashFill.style.width = `${dashPct * 100}%`;
+  if (ui.superFill) {
+    const supPct = Math.max(0, Math.min(100, (p.superCharge / p.maxSuper) * 100));
+    ui.superFill.style.width = `${supPct}%`;
+    const isReady = supPct >= 100;
+    if (ui.superRow) ui.superRow.classList.toggle("ready", isReady);
+    if (ui.superReadyTag) ui.superReadyTag.classList.toggle("hidden", !isReady);
+  }
   const progPct = Math.max(0, Math.min(100, (p.x / (BOSS_TRIGGER_X + 450)) * 100));
   ui.progressFill.style.width = `${progPct}%`;
   syncPowerupHud();
@@ -1419,11 +1706,13 @@ function frameLoop(ts) {
       level: state.level,
       player: state.player,
       enemies: state.enemies,
+      miniBoss: state.miniBoss,
       boss: state.boss,
       projectiles: state.projectiles,
       shockwaves: state.shockwaves,
       fx,
       arenaLocked: state.arenaLocked,
+      miniBossLocked: state.miniBossLocked,
       mouseGuide: null,
       nearDoor: state.nearDoor
     });

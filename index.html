@@ -26,17 +26,23 @@
             <span class="hud-label">BOOST</span>
             <div class="bar-track"><div id="dash-fill" class="bar-fill"></div></div>
           </div>
+          <div id="super-row" class="super-row">
+            <span class="hud-label">SUPER</span>
+            <div class="bar-track super-track"><div id="super-fill" class="bar-fill super-fill"></div></div>
+            <span id="super-ready-tag" class="super-ready-tag hidden">READY [Y / R]</span>
+          </div>
         </div>
       </div>
 
       <div class="hud-center">
-        <div id="zone-name" class="zone-name">ZONE 1 // SHATTERED BOULEVARD</div>
+        <div id="zone-name" class="zone-name">ZONE 1 // GROUND ZERO BOULEVARD</div>
         <div class="progress-track">
           <div id="progress-fill" class="progress-fill"></div>
-          <div class="progress-marker" style="left: 21%"></div>
-          <div class="progress-marker" style="left: 46%"></div>
-          <div class="progress-marker" style="left: 70%"></div>
-          <div class="progress-marker" style="left: 92%"></div>
+          <div class="progress-marker" style="left: 16%"></div>
+          <div class="progress-marker" style="left: 35%"></div>
+          <div class="progress-marker" style="left: 56%"></div>
+          <div class="progress-marker" style="left: 76%"></div>
+          <div class="progress-marker" style="left: 93%"></div>
           <div class="progress-boss-icon">🤖</div>
         </div>
       </div>
@@ -62,7 +68,7 @@
 
     <!-- Boss Health Bar -->
     <div id="boss-hud" class="hidden">
-      <div class="boss-title">⚠ MECHA-CALIBAN MK-IV — CYBERNETIC WARLORD</div>
+      <div id="boss-title" class="boss-title">⚠ MECHA-CALIBAN MK-IV — CYBERNETIC WARLORD</div>
       <div class="boss-bar-track">
         <div id="boss-bar-fill" class="boss-bar-fill"></div>
       </div>
@@ -123,7 +129,7 @@
             <div class="ctrl ctrl-highlight"><kbd>Space</kbd> / <kbd>⌘</kbd><span>Shoot Gun</span></div>
             <div class="ctrl"><kbd>J</kbd> / <kbd>Z</kbd><span>Talon Punch</span></div>
             <div class="ctrl"><kbd>Shift</kbd> / <kbd>K</kbd><span>Boost Dash</span></div>
-            <div class="ctrl"><kbd>P</kbd> / <kbd>M</kbd><span>Pause / Mute</span></div>
+            <div class="ctrl ctrl-highlight"><kbd>R</kbd> / <kbd>U</kbd><span>Super Move</span></div>
           </div>
 
           <div class="controls-col">
@@ -143,7 +149,7 @@
             <div class="ctrl ctrl-highlight"><kbd class="xb">RT</kbd> / <kbd class="xb">RB</kbd><span>Shoot Gun</span></div>
             <div class="ctrl"><kbd class="xb xb-x">X</kbd><span>Talon Punch</span></div>
             <div class="ctrl"><kbd class="xb xb-b">B</kbd> / <kbd class="xb">LB</kbd><span>Boost Dash</span></div>
-            <div class="ctrl"><kbd class="xb">Menu</kbd><span>Pause / Start</span></div>
+            <div class="ctrl ctrl-highlight"><kbd class="xb xb-y">Y</kbd><span>Super Move!</span></div>
           </div>
         </div>
 
@@ -226,6 +232,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/game.js?v=33"></script>
+  <script type="module" src="js/game.js?v=34"></script>
 </body>
 </html>

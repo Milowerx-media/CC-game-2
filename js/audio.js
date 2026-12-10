@@ -747,6 +747,48 @@ class SoundEngine {
     this._playNoise(this.noisePink, t, 0.75, "lowpass", 420, 80, 1.0, 0.22, 0.001, true);
   }
 
+  playSuperMove(charId = "cockatoo") {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    // Dramatic power-surge sub-drop + heroic synth chord + signature FX!
+    const sub = this.ctx.createOscillator();
+    const sg = this.ctx.createGain();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(160, t);
+    sub.frequency.exponentialRampToValueAtTime(34, t + 0.35);
+    sg.gain.setValueAtTime(0.42, t);
+    sg.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+    sub.connect(sg).connect(this.sfxBus);
+    sub.start(t);
+    sub.stop(t + 0.4);
+
+    const chord =
+      charId === "petra"
+        ? [587.33, 880, 1174.66, 1479.98]
+        : charId === "socrates"
+          ? [293.66, 440, 587.33, 880]
+          : [440, 659.25, 880, 1318.51];
+    chord.forEach((f, idx) => {
+      const start = t + idx * 0.035;
+      const osc = this.ctx.createOscillator();
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(3200, start);
+      const gain = this.ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(f, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.11, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+      osc.connect(filter).connect(gain).connect(this.sfxBus);
+      if (this.reverbSend) gain.connect(this.reverbSend);
+      osc.start(start);
+      osc.stop(start + 0.48);
+    });
+
+    this._playNoise(this.noisePink, t, 0.38, "bandpass", 650, 2600, 1.2, 0.3, 0.001, true);
+  }
+
   playVictory() {
     if (this.muted || !this.ctx) return;
     const t = this.ctx.currentTime;
