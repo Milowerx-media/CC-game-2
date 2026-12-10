@@ -89,6 +89,8 @@ export class AssetStore {
     this.flashSheets = { hero: null, petra: null, rat: null, cat: null, panther: null, spider: null };
     this.heroSheet = null;
     this.bgCity = null;
+    this.bgStrips = [];
+    this.interiorHideout = null;
     this.ready = false;
   }
 
@@ -114,14 +116,19 @@ export class AssetStore {
         img.src = src;
       });
 
-    const [hero, petra, rat, cat, panther, spider, bg] = await Promise.all([
+    const [hero, petra, rat, cat, panther, spider, bg, s1, s2, s3, s4, hideout] = await Promise.all([
       loadImg("assets/hero_sheet.png"),
       loadImg("assets/petra_sheet.png"),
       loadImg("assets/rat_sheet.png"),
       loadImg("assets/cat_sheet.png"),
       loadImg("assets/panther_sheet.png"),
       loadImg("assets/spider_sheet.png"),
-      loadImg("assets/bg_city_ruins.png")
+      loadImg("assets/bg_city_ruins.png"),
+      loadImg("assets/bg_strip_1.png"),
+      loadImg("assets/bg_strip_2.png"),
+      loadImg("assets/bg_strip_3.png"),
+      loadImg("assets/bg_strip_4.png"),
+      loadImg("assets/interior_hideout.png")
     ]);
 
     this.sheets.hero = hero;
@@ -132,6 +139,8 @@ export class AssetStore {
     this.sheets.spider = spider;
     this.heroSheet = hero;
     this.bgCity = bg;
+    this.bgStrips = [s1, s2, s3, s4].filter(Boolean);
+    this.interiorHideout = hideout;
 
     this.flashSheets.hero = this._makeFlashCanvas(hero);
     this.flashSheets.petra = this._makeFlashCanvas(petra);

@@ -356,6 +356,14 @@ export function renderInterior(ctx, session, assets, player, time) {
   ctx.fillRect(0, 0, W, H);
 
   // Outer building roof/wall frame (3/4 top-down architectural cutaway!)
+  if (assets.interiorHideout) {
+    // Rich brick hideout & boarded-window art framing the interior!
+    ctx.save();
+    ctx.globalAlpha = 0.42;
+    ctx.drawImage(assets.interiorHideout, 0, 0, W, H);
+    ctx.restore();
+  }
+
   ctx.fillStyle = "#161a22";
   ctx.strokeStyle = def.accentColor;
   ctx.lineWidth = 3;
@@ -364,33 +372,34 @@ export function renderInterior(ctx, session, assets, player, time) {
   ctx.fill();
   ctx.stroke();
 
-  // Back wall (3/4 perspective depth!)
-  const wallGrad = ctx.createLinearGradient(0, rm.y - 44, 0, rm.y + 28);
-  wallGrad.addColorStop(0, "#1d181a");
-  wallGrad.addColorStop(1, def.wallColor);
-  ctx.fillStyle = wallGrad;
-  ctx.fillRect(rm.x, rm.y - 42, rm.w, 68);
-
-  // Cracked boarded windows & neon sign on back wall
-  for (let wx = rm.x + 70; wx < rm.x + rm.w - 110; wx += 220) {
-    ctx.fillStyle = "rgba(255, 112, 42, 0.24)";
-    ctx.fillRect(wx, rm.y - 30, 82, 36);
-    ctx.strokeStyle = "#4d382c";
-    ctx.lineWidth = 4;
+  // Back wall (3/4 perspective depth using rich brick & boarded-window hideout art!)
+  if (assets.interiorHideout) {
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(wx - 4, rm.y - 20);
-    ctx.lineTo(wx + 86, rm.y - 10);
-    ctx.moveTo(wx - 4, rm.y - 4);
-    ctx.lineTo(wx + 86, rm.y - 16);
-    ctx.stroke();
+    ctx.rect(rm.x, rm.y - 48, rm.w, 128);
+    ctx.clip();
+    ctx.drawImage(assets.interiorHideout, rm.x - 30, rm.y - 115, rm.w + 60, 390);
+    // Warm darken gradient toward floor edge for crisp 3/4 depth
+    const wg = ctx.createLinearGradient(0, rm.y - 48, 0, rm.y + 80);
+    wg.addColorStop(0, "rgba(12, 10, 10, 0.15)");
+    wg.addColorStop(1, "rgba(18, 12, 10, 0.58)");
+    ctx.fillStyle = wg;
+    ctx.fillRect(rm.x, rm.y - 48, rm.w, 128);
+    ctx.restore();
+  } else {
+    const wallGrad = ctx.createLinearGradient(0, rm.y - 44, 0, rm.y + 28);
+    wallGrad.addColorStop(0, "#1d181a");
+    wallGrad.addColorStop(1, def.wallColor);
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(rm.x, rm.y - 42, rm.w, 68);
   }
 
   // Floor (3/4 wooden planks for Tavern, tactical concrete tiles for Bunker!)
   ctx.fillStyle = def.floorColor1;
-  ctx.fillRect(rm.x, rm.y + 24, rm.w, rm.h - 24);
+  ctx.fillRect(rm.x, rm.y + 78, rm.w, rm.h - 78);
   if (def.id === "tavern") {
     ctx.fillStyle = def.floorColor2;
-    for (let fy = rm.y + 24; fy < rm.y + rm.h; fy += 24) {
+    for (let fy = rm.y + 78; fy < rm.y + rm.h; fy += 24) {
       ctx.fillRect(rm.x, fy, rm.w, 2);
       for (let fx = rm.x + ((fy * 3) % 80); fx < rm.x + rm.w; fx += 96) {
         ctx.fillRect(fx, fy, 2, 24);
@@ -399,7 +408,7 @@ export function renderInterior(ctx, session, assets, player, time) {
   } else {
     ctx.strokeStyle = "rgba(255,255,255,0.06)";
     ctx.lineWidth = 1.5;
-    for (let fy = rm.y + 24; fy < rm.y + rm.h; fy += 48) {
+    for (let fy = rm.y + 78; fy < rm.y + rm.h; fy += 48) {
       ctx.beginPath();
       ctx.moveTo(rm.x, fy);
       ctx.lineTo(rm.x + rm.w, fy);
@@ -407,7 +416,7 @@ export function renderInterior(ctx, session, assets, player, time) {
     }
     for (let fx = rm.x; fx < rm.x + rm.w; fx += 48) {
       ctx.beginPath();
-      ctx.moveTo(fx, rm.y + 24);
+      ctx.moveTo(fx, rm.y + 78);
       ctx.lineTo(fx, rm.y + rm.h);
       ctx.stroke();
     }

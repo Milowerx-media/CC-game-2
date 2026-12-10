@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=12";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=13";
 
 export class FXManager {
   constructor() {
@@ -204,8 +204,51 @@ export function renderGame(ctx, state) {
     ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
   }
 
-  // 1. Closer Zoomed Post-Nuclear City Backdrop (seamless mirrored parallax scrolling)
-  if (assets.bgCity) {
+  // 1. Varied Illustrated Ruined City Street Backdrop (4 distinct neighborhoods cycling seamlessly!)
+  if (assets.bgStrips && assets.bgStrips.length > 0) {
+    // Rich upper apocalyptic sky band above the strip horizon
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 260);
+    skyGrad.addColorStop(0, "#1c1824");
+    skyGrad.addColorStop(0.55, "#593b34");
+    skyGrad.addColorStop(1, "#8c5b42");
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle nuclear blast horizon glow & mushroom cloud peeking behind the varied city blocks
+    drawNuclearSky(ctx, cameraX * 0.05, time, W, H);
+
+    // Draw the 4 distinct illustrated ruined neighborhoods right behind the street (0.48x parallax!)
+    const strips = assets.bgStrips;
+    const tileW = 1280;
+    const tileH = 626;
+    const drawY = GROUND_Y - tileH + 34;
+    const scrollX = cameraX * 0.48;
+    const firstTile = Math.floor(scrollX / tileW);
+    const offset = scrollX % tileW;
+
+    for (let t = -1; t <= 2; t++) {
+      const idx = firstTile + t;
+      const stripImg = strips[((idx % strips.length) + strips.length) % strips.length];
+      const dx = t * tileW - offset;
+      ctx.drawImage(stripImg, dx, drawY, tileW + 2, tileH);
+
+      // Soft smoky atmospheric blend seam between differing neighborhoods
+      const seamX = dx;
+      const seamGrad = ctx.createLinearGradient(seamX - 65, 0, seamX + 65, 0);
+      seamGrad.addColorStop(0, "rgba(28, 22, 24, 0)");
+      seamGrad.addColorStop(0.5, "rgba(32, 24, 24, 0.42)");
+      seamGrad.addColorStop(1, "rgba(28, 22, 24, 0)");
+      ctx.fillStyle = seamGrad;
+      ctx.fillRect(seamX - 65, drawY, 130, tileH);
+    }
+
+    // Subtle eerie radioactive crater mist rising along the very bottom chasms
+    const mist = ctx.createLinearGradient(0, GROUND_Y + 14, 0, H);
+    mist.addColorStop(0, "rgba(110, 215, 70, 0)");
+    mist.addColorStop(1, "rgba(92, 185, 62, 0.2)");
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, GROUND_Y + 14, W, H - GROUND_Y - 14);
+  } else if (assets.bgCity) {
     const bgW = W * 1.24;
     const bgH = H * 1.24;
     const tileIndex = Math.floor((cameraX * 0.2) / bgW);
@@ -224,29 +267,8 @@ export function renderGame(ctx, state) {
       }
       ctx.restore();
     }
-  } else {
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, "#241418");
-    grad.addColorStop(0.5, "#8f341b");
-    grad.addColorStop(1, "#161214");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
+    drawNuclearSky(ctx, cameraX * 0.05, time, W, H);
   }
-
-  // 1b. Colossal Smoldering Nuclear Mushroom Cloud & Blast Shockwave in the Apocalyptic Sky!
-  drawNuclearSky(ctx, cameraX * 0.05, time, W, H);
-
-  // Scorched fallout atmospheric tint & eerie radioactive crater glow near street bottom
-  const haze = ctx.createLinearGradient(0, 120, 0, H);
-  haze.addColorStop(0, "rgba(255, 86, 28, 0.16)");
-  haze.addColorStop(0.55, "rgba(42, 18, 16, 0.28)");
-  haze.addColorStop(0.84, "rgba(18, 26, 20, 0.42)");
-  haze.addColorStop(1, "rgba(74, 150, 52, 0.34)");
-  ctx.fillStyle = haze;
-  ctx.fillRect(0, 0, W, H);
-
-  // 2. CLOSE-UP Blast-Shattered City Buildings right behind the street (0.56x parallax!)
-  drawCloseNuclearRuins(ctx, cameraX * 0.56, time, W, H);
 
   // === WORLD SPACE ===
   ctx.save();
