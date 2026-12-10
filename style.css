@@ -1694,6 +1694,34 @@ kbd {
   box-shadow: 0 0 7px currentColor;
 }
 
+.pip-thumb-frame {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: radial-gradient(circle at 50% 45%, rgba(34, 62, 86, 0.9), rgba(8, 16, 26, 0.95));
+  border: 1.5px solid rgba(92, 238, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2px;
+}
+
+.pip-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+}
+
+.vial-mini-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 5px rgba(56, 232, 255, 0.7));
+}
+
 .pip-row-price {
   font-weight: 950;
   white-space: nowrap;

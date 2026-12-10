@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=50";
+import { createCinematicFields } from "./backgrounds.js?v=51";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -208,6 +208,7 @@ export class AssetStore {
     this.interiorArmory = null;
     this.interiorBazaar = null;
     this.exteriors = {};
+    this.items = {};
     this.npcs = {};
     this.npcActing = {};
     this.ready = false;
@@ -401,6 +402,26 @@ export class AssetStore {
       bluebird: { grumpy: bbGrumpy, talk: bbTalk, smug: bbSmug }
     };
     this.cinematicFields = createCinematicFields(hideout);
+
+    // Preload all 48 bespoke painterly item artworks (40 scavenge items + merchant gear + Water Vial!)
+    const itemArtKeys = [
+      "desk_fan", "duct_tape", "toaster", "typewriter",
+      "coffee_pot", "wrench", "oil_can", "alarm_clock",
+      "aluminum_can", "copper_spool", "spark_plug", "spray_paint",
+      "lightbulb", "bowling_pin", "cram_tin", "canteen",
+      "radio_tube", "clockwork_gear", "holotape", "circuit_board",
+      "camera_lens", "walkie_talkie", "microscope", "battery_pack",
+      "sonar_chip", "floppy_disk", "pocket_watch", "film_reel",
+      "snow_globe", "sunglasses", "vinyl_record", "comic_book",
+      "compass", "locket", "plasma_barrel", "brass_coil",
+      "fusion_cell", "stimpak", "kevlar_plate", "armor_vest",
+      "rifled_barrel", "rad_tonic", "shield_cell", "purifier",
+      "water_vial", "medkit_pack", "super_battery", "scrap_crate"
+    ];
+    const itemImgs = await Promise.all(itemArtKeys.map((k) => loadImg(`assets/items/${k}.png?v=51`)));
+    itemArtKeys.forEach((k, i) => {
+      if (itemImgs[i]) this.items[k] = itemImgs[i];
+    });
 
     this.flashSheets.hero = this._makeFlashCanvas(hero);
     this.flashSheets.heroBack = this._makeFlashCanvas(heroBack);

@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=50";
-import { sound } from "./audio.js?v=50";
-import { voices } from "./voices.js?v=50";
+import { AssetStore } from "./sprites.js?v=51";
+import { sound } from "./audio.js?v=51";
+import { voices } from "./voices.js?v=51";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=50";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=50";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=50";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=50";
+} from "./level.js?v=51";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=51";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=51";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=51";
 import {
   CATEGORY_COLORS,
   ELLAY_DISTRICTS,
@@ -34,10 +34,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=50";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=50";
+} from "./economy.js?v=51";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=51";
 
-export const GAME_VERSION = "v1.0.50";
+export const GAME_VERSION = "v1.0.51";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -1327,7 +1327,7 @@ function renderPipboy() {
   }
   pipState.selectedItemObj = selItem;
 
-  // Render Left Column: YOUR PACK
+  // Render Left Column: YOUR PACK (with crisp real 34x34 painted item artwork thumbnails!)
   if (playerItems.length === 0) {
     ui.pipList.innerHTML = `<div class="pip-empty">NO ITEMS IN THIS CATEGORY.<br/>Pick up glowing treasures on Ellay's streets, smash crates & defeat Syndicate thugs!</div>`;
   } else {
@@ -1336,15 +1336,19 @@ function renderPipboy() {
         const sel = pipState.selectedSource === "player" && it.id === pipState.selectedId ? " selected" : "";
         const qtyTag = it.qty > 1 ? ` (×${it.qty})` : "";
         const dotCol = RARITY_COLORS[it.rarity] || CATEGORY_COLORS[it.category] || "#5ceeff";
+        const artKey = it.art || it.id;
         return `<button class="pip-row${sel}" data-src="player" data-id="${it.id}" type="button">
-          <span class="pip-row-left"><span class="pip-dot" style="color:${dotCol};background:${dotCol}"></span><span>${it.name}${qtyTag}</span></span>
+          <span class="pip-row-left">
+            <span class="pip-thumb-frame" style="border-color:${dotCol}"><img class="pip-thumb" src="assets/items/${artKey}.png?v=51" alt="" /></span>
+            <span>${it.name}${qtyTag}</span>
+          </span>
           <span class="pip-row-price">💧${it.sellValue}</span>
         </button>`;
       })
       .join("");
   }
 
-  // Render Right Column: MERCHANT STOCK (when trading!)
+  // Render Right Column: MERCHANT STOCK (with crisp real 34x34 painted item artwork thumbnails!)
   if (isTrade && ui.pipMerchantList) {
     if (merchantStock.length === 0) {
       ui.pipMerchantList.innerHTML = `<div class="pip-empty">NO MERCHANT ITEMS IN THIS CATEGORY.</div>`;
@@ -1354,8 +1358,12 @@ function renderPipboy() {
           const sel = pipState.selectedSource === "merchant" && it.id === pipState.selectedId ? " selected" : "";
           const qtyTag = it.qty && it.qty > 1 ? ` (×${it.qty})` : "";
           const dotCol = RARITY_COLORS[it.rarity] || CATEGORY_COLORS[it.category] || "#ffd166";
+          const artKey = it.art || it.origId || it.id;
           return `<button class="pip-row merchant-row${sel}" data-src="merchant" data-id="${it.id}" type="button">
-            <span class="pip-row-left"><span class="pip-dot" style="color:${dotCol};background:${dotCol}"></span><span>${it.name}${qtyTag}</span></span>
+            <span class="pip-row-left">
+              <span class="pip-thumb-frame" style="border-color:${dotCol}"><img class="pip-thumb" src="assets/items/${artKey}.png?v=51" alt="" /></span>
+              <span>${it.name}${qtyTag}</span>
+            </span>
             <span class="pip-row-price" style="color:#ffd166">💧${it.price}</span>
           </button>`;
         })
@@ -1379,8 +1387,8 @@ function renderPipboy() {
   wireRowClicks(ui.pipList);
   wireRowClicks(ui.pipMerchantList);
 
-  // Center Full-Color Item Inspector
-  drawColorItemArt(ui.phoneItemCanvas, selItem, state.time);
+  // Center Full-Color Item Inspector (shows actual 256x256 detailed painted item art!)
+  drawColorItemArt(ui.phoneItemCanvas, selItem, state.time, assets.items);
 
   if (!selItem) {
     ui.pipDetailName.textContent = "NO ITEM SELECTED";
@@ -3210,7 +3218,7 @@ function frameLoop(ts) {
         state.time
       );
     } else if ((pipState.tab === "trade" || pipState.tab === "inv") && ui.phoneItemCanvas) {
-      drawColorItemArt(ui.phoneItemCanvas, pipState.selectedItemObj, state.time);
+      drawColorItemArt(ui.phoneItemCanvas, pipState.selectedItemObj, state.time, assets.items);
     }
     if (ui.phoneRadsGauge && state.econ) {
       drawPhoneRadsGauge(ui.phoneRadsGauge, state.time, state.econ.vials);
@@ -3248,7 +3256,7 @@ assets.load().then(() => {
         state.time
       );
     } else if ((pipState.tab === "trade" || pipState.tab === "inv") && ui.phoneItemCanvas) {
-      drawColorItemArt(ui.phoneItemCanvas, pipState.selectedItemObj, state.time);
+      drawColorItemArt(ui.phoneItemCanvas, pipState.selectedItemObj, state.time, assets.items);
     }
     if (ui.phoneRadsGauge && state.econ) {
       drawPhoneRadsGauge(ui.phoneRadsGauge, state.time, state.econ.vials);

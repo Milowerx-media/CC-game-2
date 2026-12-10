@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=50";
+} from "./level.js?v=51";
 
 export class FXManager {
   constructor() {
@@ -513,7 +513,7 @@ export function renderGame(ctx, state) {
   for (const pk of level.pickups) {
     if (pk.collected) continue;
     if (pk.x < cameraX - 60 || pk.x > cameraX + W + 60) continue;
-    drawPickup(ctx, pk, time);
+    drawPickup(ctx, pk, time, assets);
   }
 
   // 8b. Friendly Outdoor Incidental Townsfolk strolling along safe building sidewalks!
@@ -1804,9 +1804,77 @@ function drawCrate(ctx, c) {
   ctx.restore();
 }
 
-function drawPickup(ctx, pk, time) {
-  const bob = Math.sin(time * 4.5 + pk.x * 0.05) * 6;
+function drawPickup(ctx, pk, time, assets) {
+  const bob = Math.sin(time * 4.5 + pk.x * 0.05) * 5;
   const y = pk.y + bob;
+  const itemImgs = assets && assets.items;
+
+  // Helper: draw actual high-detail painted game-art item on the street with soft rarity aura & ground shadow!
+  const drawPaintedItem = (artKey, glowColor, drawSize, labelText = null) => {
+    const img = itemImgs && itemImgs[artKey];
+    if (!img || !img.complete || img.naturalWidth <= 0) return false;
+    ctx.save();
+    // Subtle ground contact shadow on the asphalt
+    ctx.fillStyle = "rgba(0, 0, 0, 0.44)";
+    ctx.beginPath();
+    ctx.ellipse(pk.x, Math.min(GROUND_Y + 4, pk.y + 30), drawSize * 0.34, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pulsing rarity halo behind the actual object
+    const pulse = 0.84 + Math.sin(time * 5.2 + pk.x * 0.03) * 0.16;
+    const glow = ctx.createRadialGradient(pk.x, y, 4, pk.x, y, drawSize * 0.66 * pulse);
+    glow.addColorStop(0, `${glowColor}88`);
+    glow.addColorStop(1, `${glowColor}00`);
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(pk.x, y, drawSize * 0.66 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw the ACTUAL detailed weathered post-nuclear object!
+    ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 3;
+    ctx.drawImage(img, pk.x - drawSize * 0.5, y - drawSize * 0.5, drawSize, drawSize);
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    // Crisp subtle name tag above the object so players recognize every pickup at a glance
+    if (labelText) {
+      ctx.font = "900 9.5px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      const tw = ctx.measureText(labelText).width + 12;
+      ctx.fillStyle = "rgba(8, 15, 24, 0.84)";
+      ctx.strokeStyle = `${glowColor}bb`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(pk.x - tw * 0.5, y - drawSize * 0.5 - 16, tw, 14, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#eef6ff";
+      ctx.fillText(labelText, pk.x, y - drawSize * 0.5 - 6);
+    }
+    ctx.restore();
+    return true;
+  };
+
+  if (pk.kind === "loot") {
+    const artKey = (pk.itemDef && (pk.itemDef.art || pk.itemDef.id)) || "scrap_crate";
+    const col = pk.lootColor || "#5ceeff";
+    const shortName = pk.itemDef ? pk.itemDef.name.replace(/^PRE-WAR |^MILITARY |^VINTAGE |^RETRO |^ELLAY /, "") : "LOOT";
+    if (drawPaintedItem(artKey, col, 58, shortName)) return;
+  } else if (pk.kind === "medkit") {
+    if (drawPaintedItem("medkit_pack", "#5ce06b", 54, "MEDKIT")) return;
+  } else if (pk.kind === "rapid") {
+    if (drawPaintedItem("plasma_barrel", "#5ceeff", 56, "TRIPLE BLASTER")) return;
+  } else if (pk.kind === "shield") {
+    if (drawPaintedItem("shield_cell", "#67e878", 52, "SHIELD")) return;
+  } else if (pk.kind === "mega") {
+    if (drawPaintedItem("super_battery", "#ffae36", 54, "2× POWER")) return;
+  } else if (pk.kind !== "badge") {
+    // Glowing Cyan Water Vial (street currency!)
+    if (drawPaintedItem("water_vial", "#38e8ff", 48, "WATER VIAL")) return;
+  }
+
   ctx.save();
   if (pk.kind === "medkit") {
     const glow = ctx.createRadialGradient(pk.x, y, 2, pk.x, y, 32);

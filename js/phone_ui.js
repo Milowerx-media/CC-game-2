@@ -2,15 +2,15 @@
 // 1. Live animated full-color vector art showcase for all 40 scavenge items + merchant gear!
 // 2. Full-color interactive City of ELLAY Map with Socrates's Pocket Warp-Beacon Teleport!
 // 3. Hardware bezel analog H2O / Signal gauge!
-import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS } from "./economy.js?v=50";
+import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS } from "./economy.js?v=51";
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
 
-// === 1. FULL-COLOR LIVE ITEM ARTWORK RENDERER (ALL 40+ ITEMS!) ===
-export function drawColorItemArt(canvas, item, time = 0) {
+// === 1. FULL-COLOR LIVE ITEM ARTWORK RENDERER (ALL 48 BESPOKE PAINTED GAME-ART ICONS!) ===
+export function drawColorItemArt(canvas, item, time = 0, itemAssets = null) {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const W = canvas.width;
@@ -23,71 +23,79 @@ export function drawColorItemArt(canvas, item, time = 0) {
   const c1 = (item && item.colors && item.colors[1]) || "#ffd166";
   const c2 = (item && item.colors && item.colors[2]) || "#233245";
 
-  // Rich full-color holographic glass backdrop
-  const bg = ctx.createRadialGradient(W * 0.5, H * 0.44, 10, W * 0.5, H * 0.5, W * 0.62);
-  bg.addColorStop(0, `${c0}33`);
-  bg.addColorStop(0.55, "rgba(12, 24, 38, 0.92)");
+  // Rich full-color holographic studio glass backdrop
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 10, W * 0.5, H * 0.5, W * 0.62);
+  bg.addColorStop(0, `${c0}40`);
+  bg.addColorStop(0.52, "rgba(14, 28, 44, 0.92)");
   bg.addColorStop(1, "rgba(6, 12, 20, 0.98)");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Perspective glowing holo-pedestal grid rings
+  // Subtle holographic inspection pedestal rings
   ctx.save();
-  ctx.strokeStyle = `${rarityCol}44`;
+  ctx.strokeStyle = `${rarityCol}4a`;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.ellipse(W * 0.5, H * 0.80, W * 0.34, 16, 0, 0, Math.PI * 2);
+  ctx.ellipse(W * 0.5, H * 0.86, W * 0.34, 14, 0, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.strokeStyle = `${c0}77`;
+  ctx.strokeStyle = `${c0}88`;
   ctx.beginPath();
-  ctx.ellipse(W * 0.5, H * 0.80, W * 0.21, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(W * 0.5, H * 0.86, W * 0.21, 8, 0, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Ambient drifting color sparkles
+  // Ambient drifting dust motes
   for (let i = 0; i < 12; i++) {
     const a = time * 0.8 + i * 1.17;
-    const px = W * 0.5 + Math.cos(a) * (W * 0.28 + (i % 3) * 14);
-    const py = H * 0.48 + Math.sin(a * 1.3 + i) * (H * 0.25);
+    const px = W * 0.5 + Math.cos(a) * (W * 0.32 + (i % 3) * 12);
+    const py = H * 0.46 + Math.sin(a * 1.3 + i) * (H * 0.28);
     ctx.fillStyle = i % 2 === 0 ? `${c0}88` : `${c1}88`;
     ctx.beginPath();
-    ctx.arc(px, py, 1.5 + (i % 2), 0, Math.PI * 2);
+    ctx.arc(px, py, 1.4 + (i % 2), 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
 
-  if (!item) {
-    // Default glowing Water Vial emblem when nothing selected
-    drawWaterVialHero(ctx, W * 0.5, H * 0.46, 1.15, time);
-    return;
-  }
+  const artKey = item ? (item.art || item.id) : "water_vial";
+  const realImg = itemAssets && (itemAssets[artKey] || (item ? null : itemAssets.water_vial));
 
-  // Gentle 3D-like float & tilt
-  const bob = Math.sin(time * 2.6) * 5;
-  const tilt = Math.sin(time * 1.6) * 0.055;
+  // Gentle 3D-like float & subtle inspection tilt
+  const bob = Math.sin(time * 2.4) * 4.5;
+  const tilt = Math.sin(time * 1.4) * 0.045;
 
-  // Soft pedestal shadow
-  ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+  // Soft studio pedestal shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
   ctx.beginPath();
-  ctx.ellipse(W * 0.5, H * 0.80, 44 - bob * 0.6, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(W * 0.5, H * 0.86, 54 - bob * 0.7, 9, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.save();
-  ctx.translate(W * 0.5, H * 0.45 + bob);
-  ctx.rotate(tilt);
-
-  const art = item.art || item.id;
-  drawSpecificItem(ctx, art, c0, c1, c2, time);
-
-  ctx.restore();
+  if (realImg && realImg.complete && realImg.naturalWidth > 0) {
+    // Draw the ACTUAL high-detail 256x256 painted game-art item!
+    const drawSize = Math.min(W * 0.74, H * 0.84);
+    ctx.save();
+    ctx.translate(W * 0.5, H * 0.45 + bob);
+    ctx.rotate(tilt);
+    ctx.shadowColor = `${rarityCol}66`;
+    ctx.shadowBlur = 18;
+    ctx.drawImage(realImg, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+    ctx.restore();
+  } else if (!item) {
+    drawWaterVialHero(ctx, W * 0.5, H * 0.46, 1.15, time);
+  } else {
+    ctx.save();
+    ctx.translate(W * 0.5, H * 0.45 + bob);
+    ctx.rotate(tilt);
+    drawSpecificItem(ctx, artKey, c0, c1, c2, time);
+    ctx.restore();
+  }
 
   // Rarity corner badge
-  if (item.rarity) {
+  if (item && item.rarity) {
     ctx.save();
     ctx.font = "900 10px 'JetBrains Mono', monospace";
     ctx.textAlign = "left";
     const tag = item.rarity.toUpperCase();
     const tw = ctx.measureText(tag).width + 14;
-    ctx.fillStyle = "rgba(8, 16, 26, 0.84)";
+    ctx.fillStyle = "rgba(8, 16, 26, 0.86)";
     ctx.strokeStyle = rarityCol;
     ctx.lineWidth = 1.4;
     roundRect(ctx, 10, 10, tw, 20, 5);
