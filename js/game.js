@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=52";
-import { sound } from "./audio.js?v=52";
-import { voices } from "./voices.js?v=52";
+import { AssetStore } from "./sprites.js?v=53";
+import { sound } from "./audio.js?v=53";
+import { voices } from "./voices.js?v=53";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=52";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=52";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=52";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=52";
+} from "./level.js?v=53";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=53";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=53";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=53";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -36,10 +36,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=52";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=52";
+} from "./economy.js?v=53";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=53";
 
-export const GAME_VERSION = "v1.0.52";
+export const GAME_VERSION = "v1.0.53";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -159,6 +159,7 @@ const ui = {
   phonePaneItems: document.getElementById("phone-pane-items"),
   phonePaneMap: document.getElementById("phone-pane-map"),
   phonePaneStat: document.getElementById("phone-pane-stat"),
+  phoneColPlayer: document.querySelector(".phone-col-player"),
   phoneColMerchant: document.getElementById("phone-col-merchant"),
   pipList: document.getElementById("pip-list"),
   pipMerchantList: document.getElementById("pip-merchant-list"),
@@ -244,11 +245,14 @@ const gamepadState = {
   prevStart: false,
   prevBack: false,
   prevShoot: false,
+  prevRB: false,
+  prevRT: false,
   prevLT: false,
   prevDUp: false,
   prevDDown: false,
   prevPipY: 0,
   prevPipX: 0,
+  pipNextRepeatY: 0,
   prevNavDir: 0
 };
 
@@ -352,7 +356,9 @@ function pollGamepad() {
   const curX = btn(2); // Xbox X: Talon Punch (street) / Sell All Salvage or Use Item (phone)
   const curY = btn(3); // Xbox Y: ENTER BUILDING (at doorway) OR HERO SUPER MOVE!
   const curSwap = btn(4); // Xbox LB: Tag-Team Hero Swap (street) / Prev Phone Tab (phone)
-  const curShoot = btn(7) || btn(5); // Xbox RT / RB: Shoot Blaster (street) / RB Next Phone Tab (phone)
+  const curRB = btn(5);
+  const curRT = btn(7);
+  const curShoot = curRT || curRB; // Xbox RT / RB: Shoot Blaster (street)
   const curStart = btn(9); // Xbox Menu / Start: Pause / Exit Shop / Close Phone
 
   input.gpShoot = curShoot;
@@ -384,22 +390,51 @@ function pollGamepad() {
       finishStoryCutscene();
     }
   } else if (state.mode === "pipboy") {
-    // Full Xbox Controller Navigation inside the Feather-Phone!
+    // Silky-smooth Xbox Left Joystick + D-Pad Navigation inside the Feather-Phone!
     const tabOrder = pipState.canTrade ? ["stat", "inv", "trade", "map"] : ["stat", "inv", "map"];
-    const pipDirY = (curDDown || axisY > 0.55) ? 1 : (curDUp || axisY < -0.55) ? -1 : 0;
-    const pipDirX = (btn(15) || axisX > 0.55) ? 1 : (btn(14) || axisX < -0.55) ? -1 : 0;
+    const catOrder = ["all", "junk", "tech", "relic", "weapons", "aid", "armor"];
+    const nowMs = performance.now();
+
+    // Dominant-axis lock on Left Joystick (deadzone 0.36) so scrolling Up/Down never accidentally flips columns!
+    const stickMagX = Math.abs(axisX);
+    const stickMagY = Math.abs(axisY);
+    const stickY = stickMagY > 0.36 && stickMagY >= stickMagX * 0.85 ? (axisY > 0 ? 1 : -1) : 0;
+    const stickX = stickMagX > 0.42 && stickMagX > stickMagY * 1.15 ? (axisX > 0 ? 1 : -1) : 0;
+    const pipDirY = curDDown ? 1 : curDUp ? -1 : stickY;
+    const pipDirX = btn(15) ? 1 : btn(14) ? -1 : stickX;
 
     if (curSwap && !gamepadState.prevSwap) {
       const idx = Math.max(0, tabOrder.indexOf(pipState.tab));
       switchPhoneTab(tabOrder[(idx - 1 + tabOrder.length) % tabOrder.length]);
-    } else if (btn(5) && !gamepadState.prevShoot) {
+    } else if (curRB && !gamepadState.prevRB) {
       const idx = Math.max(0, tabOrder.indexOf(pipState.tab));
       switchPhoneTab(tabOrder[(idx + 1) % tabOrder.length]);
+    } else if (curLT && !gamepadState.prevLT && (pipState.tab === "trade" || pipState.tab === "inv")) {
+      const cIdx = Math.max(0, catOrder.indexOf(pipState.cat));
+      pipState.cat = catOrder[(cIdx - 1 + catOrder.length) % catOrder.length];
+      pipState.selectedId = null;
+      pipState.toast = "";
+      sound.playUiSelect();
+      renderPipboy();
+    } else if (curRT && !gamepadState.prevRT && (pipState.tab === "trade" || pipState.tab === "inv")) {
+      const cIdx = Math.max(0, catOrder.indexOf(pipState.cat));
+      pipState.cat = catOrder[(cIdx + 1) % catOrder.length];
+      pipState.selectedId = null;
+      pipState.toast = "";
+      sound.playUiSelect();
+      renderPipboy();
     } else if ((curB && !gamepadState.prevB) || (curStart && !gamepadState.prevStart) || (curBack && !gamepadState.prevBack)) {
       closePipboy();
     } else {
-      if (pipDirY !== 0 && pipDirY !== gamepadState.prevPipY) {
-        movePhoneSelectionY(pipDirY);
+      // Smooth hold-to-scroll auto-repeat when holding Left Joystick Up or Down!
+      if (pipDirY !== 0) {
+        if (pipDirY !== gamepadState.prevPipY) {
+          movePhoneSelectionY(pipDirY);
+          gamepadState.pipNextRepeatY = nowMs + 280;
+        } else if (nowMs >= gamepadState.pipNextRepeatY) {
+          movePhoneSelectionY(pipDirY);
+          gamepadState.pipNextRepeatY = nowMs + 105;
+        }
       }
       if (pipDirX !== 0 && pipDirX !== gamepadState.prevPipX) {
         movePhoneSelectionX(pipDirX);
@@ -509,6 +544,8 @@ function pollGamepad() {
   gamepadState.prevStart = curStart;
   gamepadState.prevBack = curBack;
   gamepadState.prevShoot = curShoot;
+  gamepadState.prevRB = curRB;
+  gamepadState.prevRT = curRT;
   gamepadState.prevLT = curLT;
   gamepadState.prevDUp = curDUp;
   gamepadState.prevDDown = curDDown;
@@ -1469,7 +1506,11 @@ function renderPipboy() {
     ui.phonePaneItems.classList.toggle("hidden", !isItemsTab);
     ui.phonePaneItems.classList.toggle("solo-inv", !isTrade);
   }
-  if (ui.phoneColMerchant) ui.phoneColMerchant.classList.toggle("hidden", !isTrade);
+  if (ui.phoneColPlayer) ui.phoneColPlayer.classList.toggle("active-col", isItemsTab && pipState.selectedSource === "player");
+  if (ui.phoneColMerchant) {
+    ui.phoneColMerchant.classList.toggle("hidden", !isTrade);
+    ui.phoneColMerchant.classList.toggle("active-col", isTrade && pipState.selectedSource === "merchant");
+  }
   if (ui.phonePaneMap) ui.phonePaneMap.classList.toggle("hidden", tab !== "map");
   if (ui.phonePaneStat) ui.phonePaneStat.classList.toggle("hidden", tab !== "stat");
 
@@ -1927,7 +1968,18 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (state.mode === "pipboy") return;
+  if (state.mode === "pipboy") {
+    if (e.code === "ArrowDown" || e.code === "KeyS") movePhoneSelectionY(1);
+    else if (e.code === "ArrowUp" || e.code === "KeyW") movePhoneSelectionY(-1);
+    else if (e.code === "ArrowRight" || e.code === "KeyD") movePhoneSelectionX(1);
+    else if (e.code === "ArrowLeft" || e.code === "KeyA") movePhoneSelectionX(-1);
+    else if (!e.repeat && (e.code === "Enter" || e.code === "Space")) {
+      if (pipState.tab === "map" && ui.btnMapTeleport && !ui.btnMapTeleport.disabled) ui.btnMapTeleport.click();
+      else if (ui.pipBtnPrimary && !ui.pipBtnPrimary.classList.contains("hidden") && !ui.pipBtnPrimary.disabled) ui.pipBtnPrimary.click();
+      else if (ui.pipBtnUse && !ui.pipBtnUse.classList.contains("hidden") && !ui.pipBtnUse.disabled) ui.pipBtnUse.click();
+    }
+    return;
+  }
 
   if (state.mode === "interior") {
     if (e.code === "KeyA" || e.code === "ArrowLeft") input.left = true;
