@@ -16,15 +16,15 @@ export const ZONES = [
 export function createLevelData() {
   // Platforms: type = 'street' | 'overpass' | 'girder' | 'car' | 'bunker'
   const platforms = [
-    // === ZONE 1: GROUND ZERO BOULEVARD (Relaxed Opening!) ===
+    // === ZONE 1: GROUND ZERO BOULEVARD ===
     { x: -80, y: GROUND_Y, w: 1020, h: 160, type: "street", oneWay: false },
-    { x: 410, y: 534, w: 148, h: 56, type: "car", color: "#5e6a75", oneWay: true },
+    { x: 310, y: GROUND_Y - 138, w: 310, h: 138, type: "car", color: "#5e6a75", oneWay: true },
     { x: 640, y: 455, w: 230, h: 30, type: "overpass", oneWay: true },
 
     // Gap 940..1075 (135px — easy warmup jump)
     { x: 1075, y: GROUND_Y, w: 720, h: 160, type: "street", oneWay: false },
     { x: 1210, y: 455, w: 265, h: 32, type: "overpass", oneWay: true },
-    { x: 1565, y: 528, w: 165, h: 62, type: "car", color: "#78493c", oneWay: true },
+    { x: 1490, y: GROUND_Y - 144, w: 300, h: 144, type: "car", color: "#78493c", oneWay: true },
 
     // Gap 1795..2010 with girder bridge
     { x: 1845, y: 498, w: 120, h: 24, type: "girder", oneWay: true },
@@ -42,8 +42,8 @@ export function createLevelData() {
 
     // Ruined Subway Plaza
     { x: 3790, y: GROUND_Y, w: 940, h: 160, type: "street", oneWay: false },
-    { x: 3930, y: 534, w: 152, h: 56, type: "car", color: "#4d6157", oneWay: true },
-    { x: 4145, y: 448, w: 255, h: 32, type: "overpass", oneWay: true },
+    { x: 4035, y: GROUND_Y - 140, w: 305, h: 140, type: "car", color: "#4d6157", oneWay: true },
+    { x: 4145, y: 350, w: 255, h: 32, type: "overpass", oneWay: true },
     { x: 4475, y: 515, w: 140, h: 75, type: "bunker", oneWay: true },
 
     // Collapsed Blast Bridge
@@ -59,7 +59,7 @@ export function createLevelData() {
 
   // Destructible supply crates (punch OR shoot to pop out power-ups & health packs!)
   const crates = [
-    { x: 580, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" },
+    { x: 245, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" },
     { x: 755, y: 455 - 46, w: 46, h: 46, loot: "rapid" },
     { x: 1140, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
     { x: 1320, y: 455 - 46, w: 46, h: 46, loot: "mega" },
@@ -67,7 +67,7 @@ export function createLevelData() {
     { x: 2470, y: 415 - 46, w: 46, h: 46, loot: "rapid" },
     { x: 3020, y: 525 - 46, w: 46, h: 46, loot: "shield" },
     { x: 3580, y: 495 - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 4240, y: 448 - 46, w: 46, h: 46, loot: "mega" },
+    { x: 4240, y: 350 - 46, w: 46, h: 46, loot: "mega" },
     { x: 4635, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
     { x: 5120, y: 425 - 46, w: 46, h: 46, loot: "rapid" },
     { x: 5690, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
@@ -77,8 +77,8 @@ export function createLevelData() {
   // Floating collectibles: Energy Cells, generous Health Packs (medkit), & Power-Ups (rapid, shield, mega)
   const pickups = [
     // Opening training runway power-ups & health packs!
-    { x: 330, y: 530, kind: "cell" },
-    { x: 484, y: 472, kind: "shield" },
+    { x: 215, y: 530, kind: "cell" },
+    { x: 465, y: 392, kind: "shield" },
     { x: 710, y: 400, kind: "cell" },
     { x: 825, y: 400, kind: "medkit" },
     { x: 1008, y: 475, kind: "cell" },
@@ -92,8 +92,8 @@ export function createLevelData() {
     { x: 3355, y: 262, kind: "mega" },
     { x: 3305, y: 262, kind: "medkit" },
     { x: 3405, y: 262, kind: "cell" },
-    { x: 4005, y: 472, kind: "shield" },
-    { x: 4295, y: 392, kind: "medkit" },
+    { x: 4185, y: 395, kind: "shield" },
+    { x: 4295, y: 295, kind: "medkit" },
     { x: 4895, y: 455, kind: "rapid" },
     { x: 5370, y: 438, kind: "medkit" },
 
@@ -129,7 +129,7 @@ export function createLevelData() {
     { type: "panther", x: 3270, y: 435, patrolMin: 3185, patrolMax: 3400 },
     { type: "catTrooper", x: 4080, y: GROUND_Y, patrolMin: 3960, patrolMax: 4260 },
     { type: "spider", x: 4330, y: GROUND_Y, patrolMin: 4220, patrolMax: 4460 },
-    { type: "panther", x: 4250, y: 448, patrolMin: 4155, patrolMax: 4390 },
+    { type: "panther", x: 4250, y: 350, patrolMin: 4155, patrolMax: 4390 },
     { type: "turret", x: 4545, y: 515 },
     { type: "spider", x: 4865, y: 515, patrolMin: 4808, patrolMax: 4980 },
     { type: "catTrooper", x: 5330, y: 495, patrolMin: 5285, patrolMax: 5450 }
@@ -181,7 +181,7 @@ export function createLevelData() {
     { x: 1230, topY: 455, bottomY: GROUND_Y, w: 38 },
     { x: 2402, topY: 415, bottomY: GROUND_Y, w: 38 },
     { x: 3282, topY: 315, bottomY: 435, w: 38 },
-    { x: 4168, topY: 448, bottomY: GROUND_Y, w: 38 },
+    { x: 4168, topY: 350, bottomY: GROUND_Y, w: 38 },
     { x: 5938, topY: 455, bottomY: GROUND_Y, w: 38 },
     { x: 6868, topY: 455, bottomY: GROUND_Y, w: 38 }
   ];

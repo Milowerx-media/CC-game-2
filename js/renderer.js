@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=13";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=14";
 
 export class FXManager {
   constructor() {
@@ -707,127 +707,166 @@ function drawPlatform(ctx, p) {
     }
     ctx.stroke();
   } else if (p.type === "car") {
-    // Realistic weathered post-blast wrecked sedan (walkable roof!)
+    // Realistic full-size wrecked post-blast SUV / sedan (bigger than heroes, walkable roof!)
     const base = p.y + p.h;
     const bodyCol = p.color || "#5c6873";
+    const beltY = p.y + p.h * 0.42; // Hood & window beltline
+    const wheelR = Math.round(p.h * 0.21);
+    const wheelY = base - wheelR + 2;
 
     // Deep cast undercarriage shadow on asphalt
-    ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
     ctx.beginPath();
-    ctx.ellipse(p.x + p.w * 0.5, base + 1, p.w * 0.52, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(p.x + p.w * 0.5, base + 2, p.w * 0.52, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Sculpted metallic car lower chassis with specular sheen gradient
-    const chassisGrad = ctx.createLinearGradient(0, p.y + 18, 0, base - 8);
-    chassisGrad.addColorStop(0, bodyCol);
-    chassisGrad.addColorStop(0.32, "rgba(255, 232, 200, 0.25)");
-    chassisGrad.addColorStop(0.55, bodyCol);
-    chassisGrad.addColorStop(1, "#1e232b");
+    // Sculpted full-scale lower body chassis
+    const chassisGrad = ctx.createLinearGradient(0, beltY, 0, base - 16);
+    chassisGrad.addColorStop(0, "rgba(255, 232, 200, 0.24)");
+    chassisGrad.addColorStop(0.45, "rgba(0, 0, 0, 0)");
+    chassisGrad.addColorStop(1, "rgba(12, 16, 22, 0.72)");
     ctx.fillStyle = bodyCol;
     ctx.beginPath();
-    ctx.moveTo(p.x + 4, base - 12);
-    ctx.lineTo(p.x + 2, p.y + 25);
-    ctx.quadraticCurveTo(p.x + 12, p.y + 18, p.x + 28, p.y + 19);
-    ctx.lineTo(p.x + p.w - 26, p.y + 19);
-    ctx.quadraticCurveTo(p.x + p.w - 4, p.y + 20, p.x + p.w - 2, p.y + 29);
-    ctx.lineTo(p.x + p.w - 4, base - 12);
+    ctx.moveTo(p.x + 8, base - 20);
+    ctx.lineTo(p.x + 4, beltY + 12);
+    ctx.quadraticCurveTo(p.x + 14, beltY - 2, p.x + 42, beltY);
+    ctx.lineTo(p.x + p.w - 46, beltY);
+    ctx.quadraticCurveTo(p.x + p.w - 6, beltY + 2, p.x + p.w - 4, beltY + 22);
+    ctx.lineTo(p.x + p.w - 8, base - 20);
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = chassisGrad;
     ctx.fill();
+    ctx.strokeStyle = "rgba(12, 16, 22, 0.85)";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
 
-    // Realistic angled cabin roof & pillars
+    // Tall realistic cabin roof & angled windshield/rear pillars
+    const cabL = p.x + p.w * 0.16;
+    const cabR = p.x + p.w * 0.78;
+    const roofL = p.x + p.w * 0.26;
+    const roofR = p.x + p.w * 0.67;
     ctx.fillStyle = bodyCol;
     ctx.beginPath();
-    ctx.moveTo(p.x + 28, p.y + 20);
-    ctx.lineTo(p.x + 46, p.y);
-    ctx.lineTo(p.x + p.w - 46, p.y);
-    ctx.lineTo(p.x + p.w - 22, p.y + 20);
+    ctx.moveTo(cabL, beltY + 2);
+    ctx.lineTo(roofL, p.y);
+    ctx.lineTo(roofR, p.y);
+    ctx.lineTo(cabR, beltY + 2);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "rgba(12, 16, 22, 0.85)";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(12, 16, 22, 0.88)";
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Shattered safety-glass side windows with realistic glare & cracks
-    const drawGlass = (gx, gy, gw, gh) => {
-      const gg = ctx.createLinearGradient(gx, gy, gx + gw, gy + gh);
-      gg.addColorStop(0, "#1d2a36");
-      gg.addColorStop(0.5, "#0e151c");
-      gg.addColorStop(1, "#2a3b4a");
+    // Shattered full-size safety-glass side windows with realistic reflections & cracks
+    const winH = beltY - p.y - 12;
+    const drawGlass = (x1, x2, yTop, yBot, slantL, slantR) => {
+      const gg = ctx.createLinearGradient(x1, yTop, x2, yBot);
+      gg.addColorStop(0, "#243442");
+      gg.addColorStop(0.5, "#0d141c");
+      gg.addColorStop(1, "#2f4354");
       ctx.fillStyle = gg;
-      ctx.fillRect(gx, gy, gw, gh);
-      // Glare streak & fracture cracks
-      ctx.strokeStyle = "rgba(215, 235, 250, 0.35)";
-      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(gx + 3, gy + gh - 2);
-      ctx.lineTo(gx + 14, gy + 2);
-      ctx.moveTo(gx + gw * 0.65, gy + 2);
-      ctx.lineTo(gx + gw * 0.5, gy + gh * 0.6);
-      ctx.lineTo(gx + gw * 0.82, gy + gh - 1);
-      ctx.stroke();
-    };
-    drawGlass(p.x + 46, p.y + 4, (p.w - 98) * 0.52, 14);
-    drawGlass(p.x + 50 + (p.w - 98) * 0.52, p.y + 4, (p.w - 98) * 0.44, 14);
-
-    // Door seam, handle, rust scorch patches & dented hood crease
-    ctx.strokeStyle = "rgba(14, 18, 24, 0.72)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(p.x + p.w * 0.5, p.y + 2);
-    ctx.lineTo(p.x + p.w * 0.5, base - 13);
-    ctx.stroke();
-    ctx.fillStyle = "#b8c2cc";
-    ctx.fillRect(p.x + p.w * 0.5 - 12, p.y + 25, 8, 2.5);
-    ctx.fillRect(p.x + p.w * 0.5 + 6, p.y + 25, 8, 2.5);
-
-    // Rust & blast scorch blotches
-    ctx.fillStyle = "rgba(128, 56, 24, 0.5)";
-    ctx.beginPath();
-    ctx.ellipse(p.x + 26, p.y + 32, 16, 6, -0.1, 0, Math.PI * 2);
-    ctx.ellipse(p.x + p.w - 30, p.y + 30, 14, 5, 0.15, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Metallic chrome front & rear bumpers + cracked amber headlight & red taillight
-    ctx.fillStyle = "#7a8594";
-    ctx.fillRect(p.x - 2, base - 19, 10, 6);
-    ctx.fillRect(p.x + p.w - 8, base - 19, 10, 6);
-    ctx.fillStyle = "#c92a2a";
-    ctx.fillRect(p.x + 2, p.y + 25, 6, 6);
-    ctx.fillStyle = "#ffd166";
-    ctx.fillRect(p.x + p.w - 8, p.y + 26, 6, 5);
-
-    // Wheel wells, deep rubber tires & detailed alloy rims
-    const wheelXs = [p.x + 33, p.x + p.w - 33];
-    for (const wx of wheelXs) {
-      ctx.fillStyle = "#0b0e13";
-      ctx.beginPath();
-      ctx.arc(wx, base - 11, 17, Math.PI, Math.PI * 2);
+      ctx.moveTo(x1 + slantL, yTop);
+      ctx.lineTo(x2 - slantR, yTop);
+      ctx.lineTo(x2, yBot);
+      ctx.lineTo(x1, yBot);
+      ctx.closePath();
       ctx.fill();
-
-      ctx.fillStyle = "#161a21";
-      ctx.beginPath();
-      ctx.arc(wx, base - 11, 14.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#2b323d";
+      ctx.strokeStyle = "rgba(10, 14, 20, 0.9)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Alloy hub & spokes
-      ctx.fillStyle = "#8a95a3";
+      // Glare streak & fracture spiderweb cracks
+      ctx.strokeStyle = "rgba(215, 238, 255, 0.34)";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(wx, base - 11, 7.5, 0, Math.PI * 2);
+      ctx.moveTo(x1 + 10, yBot - 4);
+      ctx.lineTo(x1 + 28, yTop + 4);
+      ctx.moveTo((x1 + x2) * 0.58, yTop + 4);
+      ctx.lineTo((x1 + x2) * 0.48, (yTop + yBot) * 0.56);
+      ctx.lineTo((x1 + x2) * 0.72, yBot - 4);
+      ctx.stroke();
+    };
+    const midPillar = (roofL + roofR) * 0.5;
+    drawGlass(cabL + 10, midPillar - 5, p.y + 8, p.y + 8 + winH, 20, 0);
+    drawGlass(midPillar + 5, cabR - 10, p.y + 8, p.y + 8 + winH, 0, 22);
+
+    // Side mirror, door seam lines, handles & protective trim strip
+    ctx.strokeStyle = "rgba(12, 16, 22, 0.75)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(midPillar, p.y + 4);
+    ctx.lineTo(midPillar, base - 22);
+    ctx.moveTo(cabL + 10, beltY + 2);
+    ctx.lineTo(cabL + 10, base - 24);
+    ctx.moveTo(cabR - 10, beltY + 2);
+    ctx.lineTo(cabR - 10, base - 24);
+    ctx.stroke();
+
+    // Side protective molding & chrome door handles
+    ctx.fillStyle = "rgba(22, 27, 34, 0.7)";
+    ctx.fillRect(p.x + 24, beltY + 34, p.w - 48, 6);
+    ctx.fillStyle = "#c4ced9";
+    ctx.fillRect(midPillar - 24, beltY + 12, 15, 4);
+    ctx.fillRect(midPillar + 12, beltY + 12, 15, 4);
+
+    // Rust & blast scorch blotches
+    ctx.fillStyle = "rgba(128, 54, 22, 0.48)";
+    ctx.beginPath();
+    ctx.ellipse(p.x + p.w * 0.14, beltY + 22, 26, 10, -0.1, 0, Math.PI * 2);
+    ctx.ellipse(p.x + p.w * 0.84, beltY + 24, 24, 11, 0.15, 0, Math.PI * 2);
+    ctx.ellipse(p.x + p.w * 0.48, beltY + 46, 28, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Heavy metallic bumpers + cracked headlights & taillights
+    ctx.fillStyle = "#7a8594";
+    ctx.fillRect(p.x - 4, base - 34, 16, 12);
+    ctx.fillRect(p.x + p.w - 12, base - 34, 16, 12);
+    ctx.fillStyle = "#d92b2b";
+    ctx.fillRect(p.x + 4, beltY + 14, 10, 14);
+    ctx.fillStyle = "#ffd166";
+    ctx.fillRect(p.x + p.w - 14, beltY + 16, 11, 12);
+
+    // Full-size wheel wells, deep rubber tires & 5-spoke alloy wheels
+    const wheelXs = [p.x + p.w * 0.21, p.x + p.w * 0.79];
+    for (const wx of wheelXs) {
+      ctx.fillStyle = "#0a0d12";
+      ctx.beginPath();
+      ctx.arc(wx, wheelY, wheelR + 5, Math.PI, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#313842";
+
+      ctx.fillStyle = "#151920";
       ctx.beginPath();
-      ctx.arc(wx, base - 11, 3, 0, Math.PI * 2);
+      ctx.arc(wx, wheelY, wheelR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#2b323d";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Alloy rim & spokes
+      ctx.fillStyle = "#8a96a6";
+      ctx.beginPath();
+      ctx.arc(wx, wheelY, wheelR * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#313945";
+      ctx.lineWidth = 2.5;
+      for (let sp = 0; sp < 5; sp++) {
+        const a = (sp * Math.PI * 2) / 5;
+        ctx.beginPath();
+        ctx.moveTo(wx, wheelY);
+        ctx.lineTo(wx + Math.cos(a) * wheelR * 0.52, wheelY + Math.sin(a) * wheelR * 0.52);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#222830";
+      ctx.beginPath();
+      ctx.arc(wx, wheelY, 5, 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Warm rim highlight along roof edge so platform top reads clearly
-    ctx.fillStyle = "rgba(255, 214, 155, 0.42)";
-    ctx.fillRect(p.x + 46, p.y, p.w - 92, 2.5);
+    ctx.fillStyle = "rgba(255, 214, 155, 0.45)";
+    ctx.fillRect(roofL, p.y, roofR - roofL, 3);
   } else if (p.type === "bunker") {
     // Concrete barricade bunker
     const g = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
