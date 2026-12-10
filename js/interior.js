@@ -713,11 +713,11 @@ function drawNPC(ctx, assets, npc, isNear, time) {
 function drawInteriorHero(ctx, session, assets, player, time) {
   const prof = player.profile;
   const lim = getPerspectiveLimits(session.def.walkBounds, session.py);
+  const backSheetKey = player.characterId === "petra" ? "petraBack" : "heroBack";
   const useBackView =
-    player.characterId === "cockatoo" &&
     session.facingBack &&
     assets.sheets &&
-    assets.sheets.heroBack;
+    assets.sheets[backSheetKey];
 
   const breathY = !session.moving ? 1 + Math.sin(time * 4.2) * 0.018 : 1;
 
@@ -732,9 +732,9 @@ function drawInteriorHero(ctx, session, assets, player, time) {
     const frame = session.moving
       ? backCycle[Math.floor(session.runAnimTime) % backCycle.length]
       : "idle";
-    assets.drawSpriteFrame(ctx, "heroBack", frame, session.px, session.py + 6, {
+    assets.drawSpriteFrame(ctx, backSheetKey, frame, session.px, session.py + 6, {
       facing: 1,
-      scale: 0.46 * lim.scale,
+      scale: (player.characterId === "petra" ? 0.48 : 0.46) * lim.scale,
       scaleY: breathY
     });
     return;

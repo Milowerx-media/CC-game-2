@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=22";
+import { createCinematicFields } from "./backgrounds.js?v=23";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -19,6 +19,14 @@ export const HERO_BACK_FRAMES = {
   back2: { x: 560, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 344 },
   back3: { x: 840, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 344 },
   idle: { x: 280, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 344 }
+};
+
+export const PETRA_BACK_FRAMES = {
+  back0: { x: 0, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 346 },
+  back1: { x: 280, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 346 },
+  back2: { x: 560, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 346 },
+  back3: { x: 840, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 346 },
+  idle: { x: 280, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 346 }
 };
 
 export const PETRA_FRAMES = {
@@ -85,6 +93,7 @@ const SHEET_MAPS = {
   hero: HERO_FRAMES,
   heroBack: HERO_BACK_FRAMES,
   petra: PETRA_FRAMES,
+  petraBack: PETRA_BACK_FRAMES,
   rat: RAT_FRAMES,
   cat: CAT_FRAMES,
   panther: PANTHER_FRAMES,
@@ -95,8 +104,8 @@ export const RUN_CYCLE = ["run0", "run1", "run2", "run3"];
 
 export class AssetStore {
   constructor() {
-    this.sheets = { hero: null, heroBack: null, petra: null, rat: null, cat: null, panther: null, spider: null };
-    this.flashSheets = { hero: null, heroBack: null, petra: null, rat: null, cat: null, panther: null, spider: null };
+    this.sheets = { hero: null, heroBack: null, petra: null, petraBack: null, rat: null, cat: null, panther: null, spider: null };
+    this.flashSheets = { hero: null, heroBack: null, petra: null, petraBack: null, rat: null, cat: null, panther: null, spider: null };
     this.heroSheet = null;
     this.bgCity = null;
     this.bgStrips = [];
@@ -131,13 +140,14 @@ export class AssetStore {
       });
 
     const [
-      hero, heroBack, petra, rat, cat, panther, spider, bg,
+      hero, heroBack, petra, petraBack, rat, cat, panther, spider, bg,
       s1, s2, s3, s4, hideout, trader, supply,
       npcDog, npcTurtle, npcFox, npcCrow, npcRaccoon, npcSheep
     ] = await Promise.all([
       loadImg("assets/hero_sheet.png"),
-      loadImg("assets/hero_back_sheet.png?v=22"),
+      loadImg("assets/hero_back_sheet.png?v=23"),
       loadImg("assets/petra_sheet.png"),
+      loadImg("assets/petra_back_sheet.png?v=23"),
       loadImg("assets/rat_sheet.png"),
       loadImg("assets/cat_sheet.png"),
       loadImg("assets/panther_sheet.png"),
@@ -161,6 +171,7 @@ export class AssetStore {
     this.sheets.hero = hero;
     this.sheets.heroBack = heroBack;
     this.sheets.petra = petra;
+    this.sheets.petraBack = petraBack;
     this.sheets.rat = rat;
     this.sheets.cat = cat;
     this.sheets.panther = panther;
