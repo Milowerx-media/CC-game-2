@@ -18,8 +18,8 @@ export const INTERIORS = {
       rightAtTop: 895,
       leftAtBottom: 235,
       rightAtBottom: 1045,
-      scaleAtTop: 0.64,
-      scaleAtBottom: 1.12
+      scaleAtTop: 0.86,
+      scaleAtBottom: 1.48
     },
     spawn: { x: 640, y: 635 },
     exitZone: { x: 545, y: 636, w: 190, h: 48 },
@@ -155,8 +155,8 @@ export const INTERIORS = {
       rightAtTop: 865,
       leftAtBottom: 210,
       rightAtBottom: 1055,
-      scaleAtTop: 0.68,
-      scaleAtBottom: 1.14
+      scaleAtTop: 0.9,
+      scaleAtBottom: 1.5
     },
     spawn: { x: 640, y: 638 },
     exitZone: { x: 545, y: 636, w: 190, h: 48 },
@@ -287,8 +287,8 @@ export const INTERIORS = {
       rightAtTop: 1085,
       leftAtBottom: 110,
       rightAtBottom: 1125,
-      scaleAtTop: 0.84,
-      scaleAtBottom: 0.98
+      scaleAtTop: 1.08,
+      scaleAtBottom: 1.32
     },
     spawn: { x: 970, y: 580 },
     exitZone: { x: 965, y: 558, w: 155, h: 52 },
@@ -475,7 +475,7 @@ export function updateInterior(dt, session, moveVec, player) {
     } else if (vy > 0.25 || Math.abs(vx) > Math.abs(vy) * 1.45) {
       session.facingBack = false;
     }
-    session.runAnimTime += dt * 8.5;
+    session.runAnimTime += dt * 10.5;
 
     // Perspective vertical travel feels slightly slower deeper into the room
     const depth = getPerspectiveLimits(wb, session.py);
@@ -640,7 +640,8 @@ function drawNPC(ctx, assets, npc, isNear, time) {
   const s = npc.scale || 0.88;
   const breath = 1 + Math.sin(time * 3.2 + npc.x * 0.04) * 0.015;
   const img = assets.npcs && npc.sprite ? assets.npcs[npc.sprite] : null;
-  const renderH = 162 * s;
+  // Bigger, bolder character presence inside every room!
+  const renderH = 232 * s;
 
   ctx.save();
   ctx.translate(npc.x, npc.y);
@@ -728,13 +729,13 @@ function drawInteriorHero(ctx, session, assets, player, time) {
   ctx.fill();
 
   if (useBackView) {
-    const backCycle = ["back0", "back1", "back2", "back3"];
+    const backCycle = ["back0", "back1", "back2", "back3", "back4", "back5"];
     const frame = session.moving
       ? backCycle[Math.floor(session.runAnimTime) % backCycle.length]
       : "idle";
     assets.drawSpriteFrame(ctx, backSheetKey, frame, session.px, session.py + 6, {
       facing: 1,
-      scale: (player.characterId === "petra" ? 0.48 : 0.46) * lim.scale,
+      scale: (player.characterId === "petra" ? 0.6 : 0.58) * lim.scale,
       scaleY: breathY
     });
     return;
@@ -747,7 +748,7 @@ function drawInteriorHero(ctx, session, assets, player, time) {
 
   assets.drawSpriteFrame(ctx, prof.sheet, frame, session.px, session.py + 6, {
     facing: session.facing,
-    scale: prof.spriteScale * lim.scale * 1.05,
+    scale: prof.spriteScale * lim.scale * 1.18,
     scaleY: breathY
   });
 }

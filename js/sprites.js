@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=23";
+import { createCinematicFields } from "./backgrounds.js?v=24";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -14,19 +14,23 @@ export const HERO_FRAMES = {
 };
 
 export const HERO_BACK_FRAMES = {
-  back0: { x: 0, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 344 },
-  back1: { x: 280, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 344 },
-  back2: { x: 560, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 344 },
-  back3: { x: 840, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 344 },
-  idle: { x: 280, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 344 }
+  back0: { x: 0, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  back1: { x: 240, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  back2: { x: 480, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  back3: { x: 720, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  back4: { x: 960, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  back5: { x: 1200, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  idle: { x: 480, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 }
 };
 
 export const PETRA_BACK_FRAMES = {
-  back0: { x: 0, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 346 },
-  back1: { x: 280, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 346 },
-  back2: { x: 560, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 346 },
-  back3: { x: 840, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 346 },
-  idle: { x: 280, y: 0, w: 280, h: 360, anchorX: 140, anchorY: 346 }
+  back0: { x: 0, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  back1: { x: 240, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  back2: { x: 480, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  back3: { x: 720, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  back4: { x: 960, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  back5: { x: 1200, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 },
+  idle: { x: 480, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 328 }
 };
 
 export const PETRA_FRAMES = {
@@ -145,9 +149,9 @@ export class AssetStore {
       npcDog, npcTurtle, npcFox, npcCrow, npcRaccoon, npcSheep
     ] = await Promise.all([
       loadImg("assets/hero_sheet.png"),
-      loadImg("assets/hero_back_sheet.png?v=23"),
+      loadImg("assets/hero_back_sheet.png?v=24"),
       loadImg("assets/petra_sheet.png"),
-      loadImg("assets/petra_back_sheet.png?v=23"),
+      loadImg("assets/petra_back_sheet.png?v=24"),
       loadImg("assets/rat_sheet.png"),
       loadImg("assets/cat_sheet.png"),
       loadImg("assets/panther_sheet.png"),
