@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=39";
-import { sound } from "./audio.js?v=39";
-import { voices } from "./voices.js?v=39";
+import { AssetStore } from "./sprites.js?v=40";
+import { sound } from "./audio.js?v=40";
+import { voices } from "./voices.js?v=40";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=39";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=39";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=39";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=39";
+} from "./level.js?v=40";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=40";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=40";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=40";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -116,11 +116,13 @@ const input = {
   up: false,
   down: false,
   aimUp: false,
+  lockAim: false,
   shoot: false,
   gpLeft: false,
   gpRight: false,
   gpUp: false,
   gpDown: false,
+  gpLockAim: false,
   gpAimActive: false,
   gpAimX: 0,
   gpAimY: 0,
@@ -133,10 +135,10 @@ function syncControlsStrip() {
   if (!ui.controlsStrip) return;
   if (gamepadState.connected) {
     ui.controlsStrip.innerHTML =
-      "<span><b>L/R-STICK</b> Move & Aim Up</span><span><b>A</b> Jump / Door</span><span><b>RT / RB</b> Shoot</span><span><b>LB</b> Tag-Swap Hero</span><span><b>Y</b> SUPER MOVE</span><span><b>B</b> Dash</span>";
+      "<span><b>L-STICK</b> Move</span><span><b>LT + STICK</b> Stand & Aim</span><span><b>A</b> Jump ×2</span><span><b>RT / RB</b> Shoot</span><span><b>Y</b> Door / SUPER</span><span><b>LB</b> Swap Hero</span>";
   } else {
     ui.controlsStrip.innerHTML =
-      "<span><b>L/R-CLICK</b> Move</span><span><b>MID CLICK</b> Jump ×2</span><span><b>TAB</b> Tag-Swap Hero</span><span><b>SPACE</b> Shoot</span><span><b>R / U</b> SUPER MOVE</span><span><b>E</b> Door</span>";
+      "<span><b>A/D / CLICK</b> Move</span><span><b>ALT</b> Stand & Aim</span><span><b>SPACE</b> Shoot</span><span><b>MID CLICK</b> Jump ×2</span><span><b>Y / E</b> Enter Door</span><span><b>TAB</b> Swap Hero</span>";
   }
 }
 
@@ -212,6 +214,7 @@ function pollGamepad() {
     input.gpRight = false;
     input.gpUp = false;
     input.gpDown = false;
+    input.gpLockAim = false;
     input.gpAimActive = false;
     input.gpShoot = false;
     return;
@@ -227,22 +230,28 @@ function pollGamepad() {
   const rAxisX = gp.axes[2] ?? 0;
   const rAxisY = gp.axes[3] ?? 0;
 
-  // Left stick + D-pad movement (Up also aims blaster upward to shoot flying drones!)
-  input.gpLeft = axisX < -0.24 || btn(14);
-  input.gpRight = axisX > 0.24 || btn(15);
+  // Xbox LT (Left Trigger): Lock feet in place so you can aim & shoot 360° without moving!
+  const holdLockAim = btn(6);
+  input.gpLockAim = holdLockAim;
+
+  // Smart upward deadzone: when pushing straight UP to shoot flying drones, ignore tiny X wobble so you stay still!
+  const aimingSteepUp = axisY < -0.52;
+  const xDeadzone = aimingSteepUp ? 0.56 : 0.24;
+  input.gpLeft = axisX < -xDeadzone || btn(14);
+  input.gpRight = axisX > xDeadzone || btn(15);
   input.gpUp = axisY < -0.35 || btn(12);
   input.gpDown = axisY > 0.35 || btn(13);
 
-  // Right stick twin-stick aiming (tilt upward/diagonally to aim at flying robots!)
+  // Right stick twin-stick aiming (always aims in-place without moving feet!)
   const rMag = Math.hypot(rAxisX, rAxisY);
   input.gpAimActive = rMag > 0.32;
   input.gpAimX = rAxisX;
   input.gpAimY = rAxisY;
 
-  const curA = btn(0); // Xbox A: Jump / Enter Door / Confirm
-  const curB = btn(1) || btn(6); // Xbox B / LT: Dash
+  const curA = btn(0); // Xbox A: ALWAYS Jump ×2 on street (never hijacked by doorways!)
+  const curB = btn(1); // Xbox B: Dash
   const curX = btn(2); // Xbox X: Talon Punch
-  const curY = btn(3); // Xbox Y: HERO SUPER MOVE!
+  const curY = btn(3); // Xbox Y: ENTER BUILDING (at doorway) OR HERO SUPER MOVE!
   const curSwap = btn(4); // Xbox LB: LIVE TAG-TEAM HERO SWAP!
   const curShoot = btn(7) || btn(5); // Xbox RT / RB: Shoot Blaster
   const curStart = btn(9); // Xbox Menu / Start: Pause / Start
@@ -293,10 +302,6 @@ function pollGamepad() {
   } else if (state.mode === "playing") {
     if (curStart && !gamepadState.prevStart) {
       setMode("paused");
-    } else if (curA && !gamepadState.prevA && state.nearDoor) {
-      sound.unlock();
-      rumbleGamepad(0.12, 0.18, 55);
-      enterBuilding(state.nearDoor);
     } else {
       if (curA && !gamepadState.prevA) {
         sound.unlock();
@@ -315,7 +320,12 @@ function pollGamepad() {
       }
       if (curY && !gamepadState.prevY) {
         sound.unlock();
-        triggerSuperMove();
+        if (state.nearDoor) {
+          rumbleGamepad(0.12, 0.18, 55);
+          enterBuilding(state.nearDoor);
+        } else {
+          triggerSuperMove();
+        }
       }
       if (curSwap && !gamepadState.prevSwap) {
         sound.unlock();
@@ -1022,7 +1032,7 @@ window.addEventListener("keydown", (e) => {
 
   if (state.mode !== "playing") return;
 
-  if (!e.repeat && e.code === "KeyE" && state.nearDoor) {
+  if (!e.repeat && (e.code === "KeyY" || e.code === "KeyE") && state.nearDoor) {
     enterBuilding(state.nearDoor);
     return;
   }
@@ -1038,6 +1048,9 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.code === "KeyS" || e.code === "ArrowDown") {
     input.down = true;
+  }
+  if (e.code === "AltLeft" || e.code === "AltRight") {
+    input.lockAim = true;
   }
   if (e.code === "KeyQ") {
     input.aimUp = true;
@@ -1094,6 +1107,7 @@ window.addEventListener("keyup", (e) => {
   }
   if (e.code === "KeyS" || e.code === "ArrowDown") input.down = false;
   if (e.code === "KeyQ") input.aimUp = false;
+  if (e.code === "AltLeft" || e.code === "AltRight") input.lockAim = false;
   if (e.code === "Space" || e.code === "MetaLeft" || e.code === "MetaRight" || e.key === "Meta" || e.code === "KeyF") {
     input.shoot = false;
   }
@@ -1311,6 +1325,7 @@ function updatePlaying(dt) {
     up: input.up || input.gpUp,
     down: input.down || input.gpDown,
     aimUp: input.aimUp,
+    lockAim: input.lockAim || input.gpLockAim,
     aimActive: input.gpAimActive,
     aimX: input.gpAimX,
     aimY: input.gpAimY

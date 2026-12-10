@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=39";
-import { sound } from "./audio.js?v=39";
+import { RUN_CYCLE } from "./sprites.js?v=40";
+import { sound } from "./audio.js?v=40";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=39";
+} from "./level.js?v=40";
 
 const GRAVITY = 2150;
 
@@ -425,10 +425,16 @@ export class Player {
     this.scaleY += (1 - this.scaleY) * Math.min(1, dt * 14);
 
     const prof = this.profile;
-    const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    const rawMoveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    // Stand-and-Aim Lock (Xbox LT or Keyboard Alt): face & aim cleanly in any direction WITHOUT moving feet!
+    const lockFeet = Boolean(input.lockAim && this.onGround && !this.onLadder);
+    if (lockFeet && rawMoveDir !== 0) {
+      this.facing = rawMoveDir;
+    }
+    const moveDir = lockFeet ? 0 : rawMoveDir;
     const climbDir = (input.down ? 1 : 0) - (input.up ? 1 : 0);
 
-    // Compute upward / diagonal aiming angle (Xbox Left Stick Up, Right Stick twin-stick, or Keyboard W/Up/Q!)
+    // Compute upward / diagonal aiming angle (Xbox Left Stick Up, LT Lock-Aim, Right Stick, or Keyboard W/Up/Q!)
     let targetAim = 0;
     if (input.aimActive) {
       const ax = input.aimX || 0;
@@ -441,7 +447,7 @@ export class Player {
     } else if (input.aimUp) {
       targetAim = -Math.PI / 2;
     } else if (input.up && !this.onLadder) {
-      targetAim = moveDir !== 0 ? -Math.PI / 4 : -Math.PI / 2;
+      targetAim = rawMoveDir !== 0 ? -Math.PI / 4 : -Math.PI / 2;
     }
     this.aimAngle = targetAim;
     this.visualAimAngle += (targetAim - this.visualAimAngle) * Math.min(1, dt * 22);

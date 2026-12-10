@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=39";
+} from "./level.js?v=40";
 
 export class FXManager {
   constructor() {
@@ -1393,7 +1393,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
   if (isNear) {
     const bob = Math.sin(time * 7) * 4;
     const py = dy - 26 + bob;
-    const prompt = `[A (XBOX) / E / CLICK] ENTER ${d.name}`;
+    const prompt = `[Y / E / CLICK] ENTER ${d.name}`;
     ctx.font = "900 12px monospace";
     const pw = ctx.measureText(prompt).width + 24;
     ctx.fillStyle = "rgba(10, 14, 20, 0.96)";
