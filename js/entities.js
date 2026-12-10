@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=16";
-import { sound } from "./audio.js?v=16";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=16";
+import { RUN_CYCLE } from "./sprites.js?v=17";
+import { sound } from "./audio.js?v=17";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=17";
 
 const GRAVITY = 2150;
 
@@ -19,10 +19,10 @@ export const HERO_ROSTER = {
     name: "Captain Cockatoo",
     callsign: "CAPT. COCKATOO",
     sheet: "hero",
-    spriteScale: 0.42,
-    maxSpeed: 415,
-    jumpVel: -765,
-    doubleJumpVel: -685,
+    spriteScale: 0.48,
+    maxSpeed: 425,
+    jumpVel: -775,
+    doubleJumpVel: -695,
     shootCooldown: 0.21,
     bulletColor: "#5ceeff",
     featherPalette: ["#f5f7fa", "#ffd166"]
@@ -32,10 +32,10 @@ export const HERO_ROSTER = {
     name: "Petra",
     callsign: "PETRA",
     sheet: "petra",
-    spriteScale: 0.37,
-    maxSpeed: 455,
-    jumpVel: -805,
-    doubleJumpVel: -715,
+    spriteScale: 0.42,
+    maxSpeed: 465,
+    jumpVel: -815,
+    doubleJumpVel: -725,
     shootCooldown: 0.165,
     bulletColor: "#ff6ec7",
     featherPalette: ["#ff6fa5", "#ffd166"]

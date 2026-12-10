@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js?v=16";
-import { sound } from "./audio.js?v=16";
+import { AssetStore } from "./sprites.js?v=17";
+import { sound } from "./audio.js?v=17";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,10 +7,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=16";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=16";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=16";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=16";
+} from "./level.js?v=17";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=17";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=17";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=17";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -969,12 +969,12 @@ function updatePlaying(dt) {
     }
   }
 
-  // Detect nearby enterable building doorway
+  // Detect nearby enterable building doorway (generous sidewalk threshold!)
   state.nearDoor = null;
   if (state.level.doors) {
     for (const d of state.level.doors) {
       const doorCenter = d.x + d.w * 0.5;
-      if (Math.abs(p.footX - doorCenter) < 88 && Math.abs(p.footY - d.y) < 42) {
+      if (Math.abs(p.footX - doorCenter) < 115 && Math.abs(p.footY - d.y) < 46) {
         state.nearDoor = d;
         break;
       }

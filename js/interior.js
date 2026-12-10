@@ -1,34 +1,42 @@
-// 3/4 Top-Down Explorable Building Interiors & Interactive NPC Dialogue System
+// Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
+// Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
 
 export const INTERIORS = {
   tavern: {
     id: "tavern",
-    name: "THE RUSTY BEAK TAVERN",
-    subtitle: "SAFE ZONE // UNDERGROUND BAR",
+    artKey: "interiorTrader",
+    name: "THE RUSTY BEAK — TRADER & BAR",
+    subtitle: "SAFE ZONE // SECTOR 07 TRADING POST",
     streetX: 1120,
-    floorColor1: "#3a281e",
-    floorColor2: "#2e1f17",
-    wallColor: "#241b19",
     accentColor: "#ff9f2e",
-    room: { x: 210, y: 120, w: 860, h: 490 },
-    spawn: { x: 640, y: 555 },
-    exitZone: { x: 585, y: 565, w: 110, h: 45 },
-    // Solid furniture obstacles in 3/4 space
-    furniture: [
-      { kind: "bar", x: 300, y: 195, w: 460, h: 68, label: "BAR COUNTER" },
-      { kind: "booth", x: 255, y: 375, w: 135, h: 86 },
-      { kind: "booth", x: 890, y: 365, w: 135, h: 86 },
-      { kind: "table", x: 560, y: 365, w: 110, h: 72 },
-      { kind: "jukebox", x: 965, y: 155, w: 64, h: 72 }
+    // Perspective trapezoidal aisle matching the concrete floor between the real supply shelves!
+    walkBounds: {
+      minY: 458,
+      maxY: 668,
+      // Floor widens smoothly from the back counter (minY) toward the foreground entrance (maxY)
+      leftAtTop: 380,
+      rightAtTop: 895,
+      leftAtBottom: 235,
+      rightAtBottom: 1045,
+      scaleAtTop: 0.64,
+      scaleAtBottom: 1.12
+    },
+    spawn: { x: 640, y: 635 },
+    exitZone: { x: 545, y: 636, w: 190, h: 48 },
+    // Dust/sunbeam light shafts matching the broken skylights in the trader art
+    sunbeams: [
+      { x1: 350, x2: 520, yTop: 45, yBot: 640 },
+      { x1: 720, x2: 920, yTop: 45, yBot: 640 }
     ],
     npcs: [
       {
         id: "bartender",
         name: "GRIZZLY",
-        role: "Tavern Bartender",
-        x: 525,
-        y: 178,
-        interactRadius: 115,
+        role: "Trader & Bartender",
+        x: 640,
+        y: 432,
+        scale: 0.66,
+        interactRadius: 118,
         shirt: "#7c3f2c",
         apron: "#dfd3c3",
         head: "#8c6d53",
@@ -40,17 +48,17 @@ export const INTERIORS = {
           if (!giftGiven) {
             return {
               lines: [
-                `Well I'll be feathered... ${heroName}! Didn't think anyone walked out of Ground Zero alive.`,
-                "Cat Commander dropped the big one on Sector 07 and turned the whole downtown into ash. His Rat thugs and Clockwork Spiders own the streets now.",
-                "Here — on the house. Drink this Rad-Tonic. It'll patch your armor to full and give you an Energy Shield!"
+                `Well I'll be feathered... ${heroName}! Welcome to the Rusty Beak Trading Post.`,
+                "Cat Commander dropped the big one on Sector 07 and turned downtown into rubble. His Rat thugs, Red-Coat Enforcers, and Clockwork Spiders own the streets now.",
+                "Here — on the house from behind the counter. Drink this Rad-Tonic to restore full armor and activate an Energy Shield!"
               ],
               reward: { type: "heal_shield", label: "DRINK RAD-TONIC (FULL HP + SHIELD)" }
             };
           }
           return {
             lines: [
-              `Stay sharp out there, ${heroName}. Keep the bar's door in mind if you need a breather.`,
-              "Word is the Cat Commander's holed up in Crater Plaza past the Fallout Overpass. Give him a knuckle sandwich for me."
+              `Stay sharp out there, ${heroName}. My shelves are always open if you need a breather.`,
+              "Cat Commander's holed up in Crater Plaza past the Fallout Overpass. Give him a knuckle sandwich for me!"
             ],
             reward: null
           };
@@ -59,10 +67,11 @@ export const INTERIORS = {
       {
         id: "scavenger",
         name: "SPARKS",
-        role: "Wasteland Tinker",
-        x: 925,
-        y: 335,
-        interactRadius: 105,
+        role: "Weapons Tinker",
+        x: 865,
+        y: 502,
+        scale: 0.82,
+        interactRadius: 115,
         shirt: "#3c5e6e",
         apron: "#52463a",
         head: "#b08f72",
@@ -73,17 +82,17 @@ export const INTERIORS = {
           if (!giftGiven) {
             return {
               lines: [
-                "Psst! Hey! Check out what I salvaged from a busted Sentinel Drone — an Overdrive Plasma Coil!",
-                "Middle-click twice to double-jump right over those Shadow Cat Assassins, then rain fire from above.",
-                "Take this Triple-Blaster charge. It'll shred the Spider-Beetles before they even lock on!"
+                "Psst! Check out what I mounted on that right pegboard — an Overdrive Plasma Coil salvaged from a busted drone!",
+                "Double-click your middle mouse button to double-jump right over those Shadow Cat Assassins, then rain fire from above.",
+                "Take this Triple-Blaster charge — it'll shred those Clockwork Insects before they even lock on!"
               ],
               reward: { type: "rapid", label: "EQUIP OVERDRIVE COIL (TRIPLE BLASTER)" }
             };
           }
           return {
             lines: [
-              "Pro tip from a gearhead: if a Clockwork Spider shoots a crimson bolt at you, punch it right back with J to deflect it!",
-              "Also keep an eye out for Bunker 07 further down the ruined highway."
+              "Gearhead tip: if a Clockwork Spider fires a red bolt at you, punch it right back with J to deflect it!",
+              "Keep an eye out for the Brick Hideout & Bunker further down the street too."
             ],
             reward: null
           };
@@ -92,10 +101,11 @@ export const INTERIORS = {
       {
         id: "pip",
         name: "OLD MAN PIP",
-        role: "Tavern Regular",
-        x: 325,
-        y: 342,
-        interactRadius: 105,
+        role: "Wasteland Scavenger",
+        x: 412,
+        y: 500,
+        scale: 0.82,
+        interactRadius: 115,
         shirt: "#4f5940",
         apron: "#2b2f28",
         head: "#d9ccb8",
@@ -107,15 +117,15 @@ export const INTERIORS = {
             return {
               lines: [
                 "Petra! Still rocking that golden hairdo even after a nuclear winter — respect!",
-                "Everyone in the ruins says you're faster than a laser bolt. Show those rats how it's done!"
+                "Word around the Trader sign is you're faster than a laser bolt. Show those cats how it's done!"
               ],
               reward: null
             };
           }
           return {
             lines: [
-              "Captain Cockatoo! The legends are true — the green armor didn't even get a scratch in the blast!",
-              "Between you and me, Grizzly's Rad-Tonic tastes like battery acid, but it'll keep you standing."
+              "Captain Cockatoo! The Feathered Freedom Fighters are back — and that green armor didn't even get a scratch!",
+              "Between you and me, Grizzly's Rad-Tonic tastes like jet fuel, but it'll keep you standing."
             ],
             reward: null
           };
@@ -126,30 +136,34 @@ export const INTERIORS = {
 
   bunker: {
     id: "bunker",
-    name: "BUNKER 07 // SURVIVOR ARMORY",
-    subtitle: "SAFE ZONE // FORWARD OUTPOST",
+    artKey: "interiorHideout",
+    name: "BUNKER 07 // BRICK SAFEHOUSE",
+    subtitle: "SAFE ZONE // FREEDOM FIGHTER HIDEOUT",
     streetX: 3860,
-    floorColor1: "#2d353e",
-    floorColor2: "#242b33",
-    wallColor: "#1b2129",
     accentColor: "#5ce06b",
-    room: { x: 210, y: 120, w: 860, h: 490 },
-    spawn: { x: 640, y: 555 },
-    exitZone: { x: 585, y: 565, w: 110, h: 45 },
-    furniture: [
-      { kind: "warmap", x: 520, y: 240, w: 240, h: 115, label: "SECTOR 07 MAP" },
-      { kind: "medbay", x: 255, y: 185, w: 140, h: 85, label: "MED STATION" },
-      { kind: "rack", x: 895, y: 185, w: 135, h: 75, label: "ARMORY" },
-      { kind: "table", x: 880, y: 390, w: 120, h: 70 }
-    ],
+    // Walkable timber floorband right across the user's atmospheric brick-and-fire-barrel hideout!
+    walkBounds: {
+      minY: 530,
+      maxY: 602,
+      leftAtTop: 150,
+      rightAtTop: 1085,
+      leftAtBottom: 110,
+      rightAtBottom: 1125,
+      scaleAtTop: 0.84,
+      scaleAtBottom: 0.98
+    },
+    spawn: { x: 970, y: 580 },
+    exitZone: { x: 965, y: 558, w: 155, h: 52 },
+    sunbeams: [],
     npcs: [
       {
         id: "sarge",
         name: "SARGE TALON",
         role: "Outpost Commander",
-        x: 640,
-        y: 205,
-        interactRadius: 115,
+        x: 720,
+        y: 552,
+        scale: 0.88,
+        interactRadius: 120,
         shirt: "#3e5938",
         apron: "#263322",
         head: "#d6cab8",
@@ -161,9 +175,9 @@ export const INTERIORS = {
           if (!giftGiven) {
             return {
               lines: [
-                `${heroName}, thank goodness you reached Bunker 07! The Fallout Overpass ahead leads straight into Crater Plaza.`,
-                "Cat Commander is waiting there in full battle fury. When he leaps for a ground-slam, double-jump onto the raised side slabs!",
-                "Take our last Super Power Core — it'll double your firepower and boost your speed!"
+                `${heroName}, thank goodness you reached the Brick Safehouse! The Fallout Overpass ahead leads straight into Crater Plaza.`,
+                "Cat Commander is waiting there in full battle fury. Climb the steel ladders or double-jump onto the raised side slabs when he slams the ground!",
+                "Take our last Super Power Core off the workbench — double firepower and speed boost!"
               ],
               reward: { type: "mega", label: "CLAIM 2× SUPER POWER CORE" }
             };
@@ -171,7 +185,7 @@ export const INTERIORS = {
           return {
             lines: [
               `Crater Plaza is right past the collapsed bridge, ${heroName}. Take down Cat Commander and free the city!`,
-              "Doc Featherstone over by the Med Station can patch you up whenever you need."
+              "Doc Featherstone over by the fire barrel can patch you up whenever you need."
             ],
             reward: null
           };
@@ -181,9 +195,10 @@ export const INTERIORS = {
         id: "doc",
         name: "DOC FEATHERSTONE",
         role: "Field Medic",
-        x: 325,
-        y: 300,
-        interactRadius: 105,
+        x: 455,
+        y: 555,
+        scale: 0.88,
+        interactRadius: 115,
         shirt: "#e6edf5",
         apron: "#2ecc40",
         head: "#f2e5d5",
@@ -194,15 +209,15 @@ export const INTERIORS = {
           if (!giftGiven) {
             return {
               lines: [
-                "Hold still — let me scan those feathers for fallout dust! Hmm... a few scrapes, nothing I can't fix.",
-                "Step right up for a full Armor Nano-Patch and fresh Shield charge before you head into Crater Plaza."
+                "Warm up by the fire barrel while I scan those feathers for fallout dust! A few scrapes — nothing I can't fix.",
+                "Step right up for a full Armor Nano-Patch and fresh Shield charge before heading into Crater Plaza."
               ],
               reward: { type: "heal_shield", label: "RECEIVE FULL MED-PATCH (FULL HP + SHIELD)" }
             };
           }
           return {
             lines: [
-              "Vitals are 100% green! Don't forget to grab the Health Pack on the left ledge during the Boss fight if things get hairy."
+              "Vitals are 100% green! Don't forget the Health Pack on the left ledge during the Boss fight if things get hairy."
             ],
             reward: null
           };
@@ -212,9 +227,10 @@ export const INTERIORS = {
         id: "echo",
         name: "ECHO",
         role: "Radio Scout",
-        x: 940,
-        y: 345,
-        interactRadius: 105,
+        x: 255,
+        y: 562,
+        scale: 0.9,
+        interactRadius: 115,
         shirt: "#56436e",
         apron: "#2a2038",
         head: "#c8b9a6",
@@ -225,7 +241,7 @@ export const INTERIORS = {
           if (heroId === "petra") {
             return {
               lines: [
-                "Petra! I picked up Cat Commander's comms — he's terrified of your rapid blaster!",
+                "Petra! I intercepted Cat Commander's radio — he's terrified of your rapid blaster!",
                 "Stay mobile on those overpass slabs and he won't be able to lay a paw on you."
               ],
               reward: null
@@ -233,7 +249,7 @@ export const INTERIORS = {
           }
           return {
             lines: [
-              "I've been intercepting Cat Commander's radio chatter — he thinks the blast wiped out all the heroes.",
+              "I've been monitoring Cat Commander's comms from this safehouse — he thinks the blast wiped out all the Feathered Freedom Fighters.",
               "Wait till he sees Captain Cockatoo storm into Crater Plaza!"
             ],
             reward: null
@@ -243,6 +259,15 @@ export const INTERIORS = {
     ]
   }
 };
+
+function getPerspectiveLimits(wb, y) {
+  const t = Math.max(0, Math.min(1, (y - wb.minY) / Math.max(1, wb.maxY - wb.minY)));
+  return {
+    minX: wb.leftAtTop + (wb.leftAtBottom - wb.leftAtTop) * t,
+    maxX: wb.rightAtTop + (wb.rightAtBottom - wb.rightAtTop) * t,
+    scale: wb.scaleAtTop + (wb.scaleAtBottom - wb.scaleAtTop) * t
+  };
+}
 
 export function createInteriorSession(interiorId) {
   const tpl = INTERIORS[interiorId];
@@ -261,20 +286,14 @@ export function createInteriorSession(interiorId) {
     activeNpc: null,
     dialogueIndex: 0,
     dialogueData: null,
-    // Keep persistent gift tracking on template NPCs so you can revisit cleanly
     npcs: tpl.npcs
   };
 }
 
-function rectHit(x, y, r, box) {
-  return x + r > box.x && x - r < box.x + box.w && y + r > box.y && y - r < box.y + box.h;
-}
-
 export function updateInterior(dt, session, moveVec, player) {
-  const room = session.def.room;
-  const speed = player.characterId === "petra" ? 285 : 255;
+  const wb = session.def.walkBounds;
+  const speed = player.characterId === "petra" ? 295 : 265;
 
-  // Pause movement while talking in dialogue
   if (session.activeNpc) {
     session.moving = false;
     return;
@@ -283,7 +302,6 @@ export function updateInterior(dt, session, moveVec, player) {
   let vx = moveVec.x;
   let vy = moveVec.y;
 
-  // Click-to-walk target support for mouse play inside buildings!
   if (vx !== 0 || vy !== 0) {
     session.targetX = null;
     session.targetY = null;
@@ -305,26 +323,21 @@ export function updateInterior(dt, session, moveVec, player) {
     vx /= Math.max(1, len);
     vy /= Math.max(1, len);
     session.moving = true;
-    if (Math.abs(vx) > 0.1) session.facing = vx >= 0 ? 1 : -1;
+    if (Math.abs(vx) > 0.08) session.facing = vx >= 0 ? 1 : -1;
     session.runAnimTime += dt * 9.5;
 
-    const r = 20;
-    const nx = Math.max(room.x + 28, Math.min(room.x + room.w - 28, session.px + vx * speed * dt));
-    const ny = Math.max(room.y + 42, Math.min(room.y + room.h - 14, session.py + vy * speed * dt));
-
-    let hitX = false;
-    let hitY = false;
-    for (const f of session.def.furniture) {
-      if (rectHit(nx, session.py, r, f)) hitX = true;
-      if (rectHit(session.px, ny, r, f)) hitY = true;
-    }
-    if (!hitX) session.px = nx;
-    if (!hitY) session.py = ny;
+    // Perspective vertical travel feels slightly slower deeper into the room
+    const depth = getPerspectiveLimits(wb, session.py);
+    const ny = Math.max(wb.minY, Math.min(wb.maxY, session.py + vy * speed * 0.65 * dt));
+    const lim = getPerspectiveLimits(wb, ny);
+    const nx = Math.max(lim.minX, Math.min(lim.maxX, session.px + vx * speed * depth.scale * dt));
+    session.px = nx;
+    session.py = ny;
   } else {
     session.moving = false;
   }
 
-  // Detect nearest NPC within talk range
+  // Nearest talkable NPC
   let bestNpc = null;
   let bestDist = Infinity;
   for (const npc of session.npcs) {
@@ -336,158 +349,114 @@ export function updateInterior(dt, session, moveVec, player) {
   }
   session.nearNpc = bestNpc;
 
-  // Detect exit door mat
+  // Exit zone check
   const ex = session.def.exitZone;
   session.nearExit =
-    session.px >= ex.x - 20 &&
-    session.px <= ex.x + ex.w + 20 &&
-    session.py >= ex.y - 26;
+    session.px >= ex.x - 18 &&
+    session.px <= ex.x + ex.w + 18 &&
+    session.py >= ex.y - 18 &&
+    session.py <= ex.y + ex.h + 26;
 }
 
 export function renderInterior(ctx, session, assets, player, time) {
   const W = 1280;
   const H = 720;
   const def = session.def;
-  const rm = def.room;
+  const bgImg = assets[def.artKey] || assets.interiorTrader || assets.interiorHideout;
 
   ctx.save();
-  // Dark outside surround with subtle warm/rad vignette
-  ctx.fillStyle = "#0b0e14";
-  ctx.fillRect(0, 0, W, H);
-
-  // Outer building roof/wall frame (3/4 top-down architectural cutaway!)
-  if (assets.interiorHideout) {
-    // Rich brick hideout & boarded-window art framing the interior!
-    ctx.save();
-    ctx.globalAlpha = 0.42;
-    ctx.drawImage(assets.interiorHideout, 0, 0, W, H);
-    ctx.restore();
+  // 1. Full-bleed photographic 3/4 interior background!
+  if (bgImg) {
+    ctx.drawImage(bgImg, 0, 0, W, H);
+  } else {
+    ctx.fillStyle = "#1b1817";
+    ctx.fillRect(0, 0, W, H);
   }
 
-  ctx.fillStyle = "#161a22";
-  ctx.strokeStyle = def.accentColor;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(rm.x - 18, rm.y - 54, rm.w + 36, rm.h + 74, 14);
-  ctx.fill();
-  ctx.stroke();
-
-  // Back wall (3/4 perspective depth using rich brick & boarded-window hideout art!)
-  if (assets.interiorHideout) {
-    ctx.save();
+  // 2. Atmospheric volumetric skylight shafts & warm flickering lamp light
+  if (def.sunbeams && def.sunbeams.length > 0) {
+    for (const sb of def.sunbeams) {
+      const sg = ctx.createLinearGradient(0, sb.yTop, 0, sb.yBot);
+      sg.addColorStop(0, "rgba(255, 240, 200, 0.12)");
+      sg.addColorStop(0.65, "rgba(255, 224, 170, 0.05)");
+      sg.addColorStop(1, "rgba(255, 224, 170, 0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.moveTo(sb.x1, sb.yTop);
+      ctx.lineTo(sb.x2, sb.yTop);
+      ctx.lineTo(sb.x2 + 65, sb.yBot);
+      ctx.lineTo(sb.x1 - 55, sb.yBot);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else {
+    // Live warm flickering fire barrel glow in Brick Safehouse
+    const flk = 0.8 + Math.sin(time * 11) * 0.2;
+    const fg = ctx.createRadialGradient(565, 515, 10, 565, 515, 210 * flk);
+    fg.addColorStop(0, "rgba(255, 195, 78, 0.28)");
+    fg.addColorStop(1, "rgba(255, 110, 24, 0)");
+    ctx.fillStyle = fg;
     ctx.beginPath();
-    ctx.rect(rm.x, rm.y - 48, rm.w, 128);
-    ctx.clip();
-    ctx.drawImage(assets.interiorHideout, rm.x - 30, rm.y - 115, rm.w + 60, 390);
-    // Warm darken gradient toward floor edge for crisp 3/4 depth
-    const wg = ctx.createLinearGradient(0, rm.y - 48, 0, rm.y + 80);
-    wg.addColorStop(0, "rgba(12, 10, 10, 0.15)");
-    wg.addColorStop(1, "rgba(18, 12, 10, 0.58)");
-    ctx.fillStyle = wg;
-    ctx.fillRect(rm.x, rm.y - 48, rm.w, 128);
-    ctx.restore();
-  } else {
-    const wallGrad = ctx.createLinearGradient(0, rm.y - 44, 0, rm.y + 28);
-    wallGrad.addColorStop(0, "#1d181a");
-    wallGrad.addColorStop(1, def.wallColor);
-    ctx.fillStyle = wallGrad;
-    ctx.fillRect(rm.x, rm.y - 42, rm.w, 68);
+    ctx.arc(565, 515, 210 * flk, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  // Floor (3/4 wooden planks for Tavern, tactical concrete tiles for Bunker!)
-  ctx.fillStyle = def.floorColor1;
-  ctx.fillRect(rm.x, rm.y + 78, rm.w, rm.h - 78);
-  if (def.id === "tavern") {
-    ctx.fillStyle = def.floorColor2;
-    for (let fy = rm.y + 78; fy < rm.y + rm.h; fy += 24) {
-      ctx.fillRect(rm.x, fy, rm.w, 2);
-      for (let fx = rm.x + ((fy * 3) % 80); fx < rm.x + rm.w; fx += 96) {
-        ctx.fillRect(fx, fy, 2, 24);
-      }
-    }
-  } else {
-    ctx.strokeStyle = "rgba(255,255,255,0.06)";
-    ctx.lineWidth = 1.5;
-    for (let fy = rm.y + 78; fy < rm.y + rm.h; fy += 48) {
-      ctx.beginPath();
-      ctx.moveTo(rm.x, fy);
-      ctx.lineTo(rm.x + rm.w, fy);
-      ctx.stroke();
-    }
-    for (let fx = rm.x; fx < rm.x + rm.w; fx += 48) {
-      ctx.beginPath();
-      ctx.moveTo(fx, rm.y + 78);
-      ctx.lineTo(fx, rm.y + rm.h);
-      ctx.stroke();
-    }
-  }
-
-  // Exit doormat glowing at bottom center
+  // 3. Glowing EXIT TO STREET prompt mat
   const ex = def.exitZone;
-  const exPulse = 0.65 + Math.sin(time * 5) * 0.25;
-  ctx.fillStyle = session.nearExit ? "rgba(102, 240, 138, 0.35)" : "rgba(255, 179, 71, 0.22)";
-  ctx.strokeStyle = session.nearExit ? "#67e878" : "#ff9f2e";
+  const exPulse = 0.72 + Math.sin(time * 5.5) * 0.22;
+  ctx.fillStyle = session.nearExit ? "rgba(92, 224, 107, 0.34)" : "rgba(18, 22, 28, 0.74)";
+  ctx.strokeStyle = session.nearExit ? "#67e878" : def.accentColor;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.roundRect(ex.x, ex.y, ex.w, ex.h, 6);
+  ctx.roundRect(ex.x, ex.y, ex.w, ex.h, 8);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "#fff";
-  ctx.font = "900 11px monospace";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 12px monospace";
   ctx.textAlign = "center";
   ctx.globalAlpha = exPulse;
-  ctx.fillText("▼ EXIT TO STREET", ex.x + ex.w * 0.5, ex.y + 27);
+  ctx.fillText("▼ EXIT TO STREET", ex.x + ex.w * 0.5, ex.y + 29);
   ctx.globalAlpha = 1;
 
-  // Click-to-walk subtle ring marker
+  // Click-to-walk perspective floor target ring
   if (session.targetX !== null && session.targetY !== null) {
-    ctx.strokeStyle = "rgba(92, 238, 255, 0.65)";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(92, 238, 255, 0.8)";
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.ellipse(session.targetX, session.targetY, 16, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(session.targetX, session.targetY, 18, 8, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
 
-  // Y-sort drawables (furniture, NPCs, Player!) for genuine 3/4 depth!
+  // 4. Depth Y-sorted NPCs + Hero scaled naturally by perspective floor depth!
   const drawables = [];
-  for (const f of def.furniture) {
-    drawables.push({ y: f.y + f.h, draw: () => drawFurniture(ctx, f, time) });
-  }
   for (const npc of session.npcs) {
     drawables.push({
-      y: npc.y + 18,
+      y: npc.y,
       draw: () => drawNPC(ctx, npc, session.nearNpc === npc, time)
     });
   }
   drawables.push({
-    y: session.py + 12,
+    y: session.py,
     draw: () => drawInteriorHero(ctx, session, assets, player, time)
   });
-
   drawables.sort((a, b) => a.y - b.y);
-  for (const item of drawables) item.draw();
+  for (const d of drawables) d.draw();
 
-  // Warm overhead lantern / tactical lamp pools
-  const lampPts = [
-    { x: rm.x + 220, y: rm.y + 160 },
-    { x: rm.x + 640, y: rm.y + 210 },
-    { x: rm.x + 440, y: rm.y + 390 }
-  ];
-  for (const lp of lampPts) {
-    const g = ctx.createRadialGradient(lp.x, lp.y, 10, lp.x, lp.y, 210);
-    g.addColorStop(0, def.id === "tavern" ? "rgba(255, 178, 72, 0.14)" : "rgba(102, 238, 170, 0.1)");
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
+  // 5. Floating dust motes in the warm interior light
+  ctx.fillStyle = "rgba(255, 238, 195, 0.45)";
+  for (let i = 0; i < 24; i++) {
+    const mx = ((i * 97 + time * (8 + (i % 5) * 3)) % W);
+    const my = 120 + ((i * 53 + Math.sin(time + i) * 24) % 480);
     ctx.beginPath();
-    ctx.arc(lp.x, lp.y, 210, 0, Math.PI * 2);
+    ctx.arc(mx, my, 1.5 + (i % 2), 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Room title header
-  ctx.fillStyle = "rgba(12, 16, 22, 0.85)";
+  // 6. Clean Location Title Pill & Bottom Exploration Controls
+  ctx.fillStyle = "rgba(10, 14, 20, 0.82)";
   ctx.beginPath();
-  ctx.roundRect(W * 0.5 - 230, 22, 460, 56, 10);
+  ctx.roundRect(W * 0.5 - 245, 16, 490, 52, 10);
   ctx.fill();
   ctx.strokeStyle = def.accentColor;
   ctx.lineWidth = 1.5;
@@ -496,214 +465,105 @@ export function renderInterior(ctx, session, assets, player, time) {
   ctx.fillStyle = def.accentColor;
   ctx.font = "800 10px monospace";
   ctx.textAlign = "center";
-  ctx.fillText(def.subtitle, W * 0.5, 41);
+  ctx.fillText(def.subtitle, W * 0.5, 34);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "900 20px Inter, system-ui, sans-serif";
-  ctx.fillText(def.name, W * 0.5, 65);
+  ctx.font = "900 18px Inter, system-ui, sans-serif";
+  ctx.fillText(def.name, W * 0.5, 57);
 
-  // Subtle top-down hint bar
-  ctx.fillStyle = "rgba(12, 16, 22, 0.78)";
+  ctx.fillStyle = "rgba(10, 14, 20, 0.8)";
   ctx.beginPath();
-  ctx.roundRect(W * 0.5 - 320, H - 46, 640, 32, 99);
+  ctx.roundRect(W * 0.5 - 330, H - 36, 660, 28, 99);
   ctx.fill();
   ctx.fillStyle = "#d8e1ed";
-  ctx.font = "700 12px Inter, system-ui, sans-serif";
+  ctx.font = "700 11.5px Inter, system-ui, sans-serif";
   ctx.fillText(
-    "3/4 EXPLORE: WASD / Arrows / Click Floor to Walk  •  E / Space / Click Character to Talk  •  Walk to EXIT to leave",
+    "EXPLORE INSIDE: WASD / Arrows / Click Floor to Walk  •  E / Space / Click Character to Talk  •  Click EXIT to return to street",
     W * 0.5,
-    H - 25
+    H - 18
   );
 
   ctx.restore();
 }
 
-function drawFurniture(ctx, f, time) {
-  ctx.save();
-  // Cast floor shadow
-  ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
-  ctx.beginPath();
-  ctx.roundRect(f.x + 6, f.y + 10, f.w, f.h, 8);
-  ctx.fill();
-
-  if (f.kind === "bar") {
-    // Classic 3/4 wood tavern bar counter with front paneling, brass footrail & bottles!
-    ctx.fillStyle = "#4a2c1c";
-    ctx.fillRect(f.x, f.y + 22, f.w, f.h - 22);
-    ctx.fillStyle = "#7a492b";
-    ctx.strokeStyle = "#2b170d";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(f.x - 4, f.y, f.w + 8, 28, 6);
-    ctx.fill();
-    ctx.stroke();
-
-    // Brass rail & barstools along the front
-    ctx.fillStyle = "#d9a441";
-    ctx.fillRect(f.x + 12, f.y + f.h - 4, f.w - 24, 3);
-    for (let sx = f.x + 48; sx < f.x + f.w - 30; sx += 84) {
-      ctx.fillStyle = "#2b1c15";
-      ctx.beginPath();
-      ctx.arc(sx, f.y + f.h + 10, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#9e3a2b";
-      ctx.beginPath();
-      ctx.arc(sx, f.y + f.h + 8, 11, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Glowing Rad-Tonic bottles & mugs on counter
-    const colors = ["#5ce06b", "#ffb84d", "#5ceeff", "#ff6b6b"];
-    for (let i = 0; i < 6; i++) {
-      const bx = f.x + 36 + i * 74;
-      ctx.fillStyle = colors[i % colors.length];
-      ctx.fillRect(bx, f.y + 4, 8, 14);
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(bx + 2, f.y + 1, 4, 4);
-    }
-  } else if (f.kind === "booth" || f.kind === "table") {
-    ctx.fillStyle = "#5c3924";
-    ctx.strokeStyle = "#26150b";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(f.x, f.y, f.w, f.h - 14, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#3b2315";
-    ctx.fillRect(f.x + 6, f.y + f.h - 14, f.w - 12, 14);
-
-    // Lantern candle on table
-    const flk = 0.8 + Math.sin(time * 12 + f.x) * 0.2;
-    ctx.fillStyle = `rgba(255, 198, 86, ${0.45 * flk})`;
-    ctx.beginPath();
-    ctx.arc(f.x + f.w * 0.5, f.y + 22, 22 * flk, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ffe596";
-    ctx.beginPath();
-    ctx.arc(f.x + f.w * 0.5, f.y + 22, 5, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (f.kind === "jukebox") {
-    ctx.fillStyle = "#5e2420";
-    ctx.strokeStyle = "#ffd166";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(f.x, f.y, f.w, f.h, 14);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = Math.sin(time * 5) > 0 ? "#5ceeff" : "#ff6ec7";
-    ctx.fillRect(f.x + 12, f.y + 14, f.w - 24, 24);
-  } else if (f.kind === "warmap") {
-    ctx.fillStyle = "#22303c";
-    ctx.strokeStyle = "#5ce06b";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(f.x, f.y, f.w, f.h - 14, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#162028";
-    ctx.fillRect(f.x + 8, f.y + f.h - 14, f.w - 16, 14);
-    // Holographic green grid map
-    ctx.strokeStyle = "rgba(92, 224, 107, 0.45)";
-    ctx.lineWidth = 1;
-    for (let gx = f.x + 20; gx < f.x + f.w - 10; gx += 26) {
-      ctx.beginPath();
-      ctx.moveTo(gx, f.y + 10);
-      ctx.lineTo(gx, f.y + f.h - 24);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "#ff4d4d";
-    ctx.beginPath();
-    ctx.arc(f.x + f.w - 42, f.y + 42, 7 + Math.sin(time * 8) * 2, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (f.kind === "medbay" || f.kind === "rack") {
-    ctx.fillStyle = f.kind === "medbay" ? "#d5e0eb" : "#3a4552";
-    ctx.strokeStyle = "#141920";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(f.x, f.y, f.w, f.h - 10, 7);
-    ctx.fill();
-    ctx.stroke();
-    if (f.kind === "medbay") {
-      ctx.fillStyle = "#2ecc40";
-      ctx.fillRect(f.x + f.w * 0.5 - 5, f.y + 16, 10, 32);
-      ctx.fillRect(f.x + f.w * 0.5 - 16, f.y + 27, 32, 10);
-    } else {
-      ctx.fillStyle = "#ffae36";
-      ctx.fillRect(f.x + 14, f.y + 18, f.w - 28, 8);
-      ctx.fillRect(f.x + 14, f.y + 34, f.w - 28, 8);
-    }
-  }
-  ctx.restore();
-}
-
 function drawNPC(ctx, npc, isNear, time) {
-  const bob = Math.sin(time * 3.5 + npc.x * 0.05) * 2.5;
+  const s = npc.scale || 0.85;
+  const bob = Math.sin(time * 3.5 + npc.x * 0.05) * 2.5 * s;
   ctx.save();
-  // Ground shadow
-  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+  ctx.translate(npc.x, npc.y);
+
+  // Perspective floor shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
   ctx.beginPath();
-  ctx.ellipse(npc.x, npc.y + 22, 22, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 6 * s, 26 * s, 9 * s, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Subtle interactive halo when player is close!
+  // Interactive highlight ring when close
   if (isNear) {
     ctx.strokeStyle = npc.accent;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.ellipse(npc.x, npc.y + 22, 30 + Math.sin(time * 7) * 3, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 6 * s, (34 + Math.sin(time * 7) * 3) * s, 13 * s, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
 
-  // Stylized 3/4 character body
+  ctx.scale(s, s);
+
+  // Legs/boots
+  ctx.fillStyle = "#22262e";
+  ctx.fillRect(-13, -18, 10, 22);
+  ctx.fillRect(3, -18, 10, 22);
+
+  // Stylized feathered survivor torso & apron
   ctx.fillStyle = npc.shirt;
-  ctx.strokeStyle = "#161920";
+  ctx.strokeStyle = "#14171d";
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.roundRect(npc.x - 18, npc.y - 16 + bob, 36, 36, 10);
+  ctx.roundRect(-21, -56 + bob, 42, 42, 11);
   ctx.fill();
   ctx.stroke();
 
-  // Apron / tactical vest
   ctx.fillStyle = npc.apron;
-  ctx.fillRect(npc.x - 11, npc.y - 6 + bob, 22, 24);
+  ctx.fillRect(-12, -44 + bob, 24, 28);
 
-  // Expressive head + beak/snout
+  // Head + expressive eyes + beak
   ctx.fillStyle = npc.head;
   ctx.beginPath();
-  ctx.arc(npc.x, npc.y - 26 + bob, 16, 0, Math.PI * 2);
+  ctx.arc(0, -70 + bob, 18, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // Eyes
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.arc(npc.x - 5, npc.y - 28 + bob, 4, 0, Math.PI * 2);
-  ctx.arc(npc.x + 5, npc.y - 28 + bob, 4, 0, Math.PI * 2);
+  ctx.arc(-6, -73 + bob, 4.5, 0, Math.PI * 2);
+  ctx.arc(6, -73 + bob, 4.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = "#141820";
   ctx.beginPath();
-  ctx.arc(npc.x - 4, npc.y - 28 + bob, 2, 0, Math.PI * 2);
-  ctx.arc(npc.x + 6, npc.y - 28 + bob, 2, 0, Math.PI * 2);
+  ctx.arc(-5, -73 + bob, 2.2, 0, Math.PI * 2);
+  ctx.arc(7, -73 + bob, 2.2, 0, Math.PI * 2);
   ctx.fill();
 
-  // Cute bird beak / mustache accent
   ctx.fillStyle = "#e8a02e";
   ctx.beginPath();
-  ctx.moveTo(npc.x - 4, npc.y - 22 + bob);
-  ctx.lineTo(npc.x + 4, npc.y - 22 + bob);
-  ctx.lineTo(npc.x, npc.y - 16 + bob);
+  ctx.moveTo(-5, -65 + bob);
+  ctx.lineTo(5, -65 + bob);
+  ctx.lineTo(0, -58 + bob);
   ctx.closePath();
   ctx.fill();
 
-  // Floating Name Tag & Talk Prompt!
+  ctx.restore();
+
+  // Crisp unscaled floating Name Tag & Talk Prompt!
+  ctx.save();
   const hasReward = !npc.giftGiven && npc.id !== "pip" && npc.id !== "echo";
-  const tagY = npc.y - 54 + bob;
+  const tagY = npc.y - 102 * s + bob;
   ctx.font = "900 11px monospace";
   ctx.textAlign = "center";
   const label = isNear ? `[E / SPACE / CLICK] TALK TO ${npc.name}` : npc.name;
   const tw = ctx.measureText(label).width + 18;
 
-  ctx.fillStyle = isNear ? "rgba(12, 18, 26, 0.94)" : "rgba(12, 16, 22, 0.72)";
-  ctx.strokeStyle = isNear ? npc.accent : "rgba(255,255,255,0.2)";
+  ctx.fillStyle = isNear ? "rgba(10, 15, 22, 0.95)" : "rgba(10, 14, 20, 0.78)";
+  ctx.strokeStyle = isNear ? npc.accent : "rgba(255,255,255,0.22)";
   ctx.lineWidth = isNear ? 2 : 1;
   ctx.beginPath();
   ctx.roundRect(npc.x - tw * 0.5, tagY - 14, tw, 22, 6);
@@ -713,10 +573,9 @@ function drawNPC(ctx, npc, isNear, time) {
   ctx.fillStyle = isNear ? "#ffffff" : npc.accent;
   ctx.fillText(label, npc.x, tagY + 1);
 
-  // Floating golden "!" gift indicator if they have a free item/heal for you!
   if (hasReward && !isNear) {
     ctx.fillStyle = "#ffd166";
-    ctx.font = "900 16px Inter, sans-serif";
+    ctx.font = "900 17px Inter, sans-serif";
     ctx.fillText("★", npc.x, tagY - 18 + Math.sin(time * 6) * 3);
   }
   ctx.restore();
@@ -724,21 +583,22 @@ function drawNPC(ctx, npc, isNear, time) {
 
 function drawInteriorHero(ctx, session, assets, player, time) {
   const prof = player.profile;
+  const lim = getPerspectiveLimits(session.def.walkBounds, session.py);
   const runCycle = ["run0", "run1", "run2", "run3"];
   const frame = session.moving
     ? runCycle[Math.floor(session.runAnimTime) % runCycle.length]
     : "idle";
 
-  // Grounded 3/4 elliptical shadow
-  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+  // Perspective ground contact shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
   ctx.beginPath();
-  ctx.ellipse(session.px, session.py + 8, 28, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(session.px, session.py + 5, 34 * lim.scale, 11 * lim.scale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   const breathY = !session.moving ? 1 + Math.sin(time * 4.2) * 0.018 : 1;
-  assets.drawSpriteFrame(ctx, prof.sheet, frame, session.px, session.py + 8, {
+  assets.drawSpriteFrame(ctx, prof.sheet, frame, session.px, session.py + 6, {
     facing: session.facing,
-    scale: prof.spriteScale * 0.88,
+    scale: prof.spriteScale * lim.scale * 1.12,
     scaleY: breathY
   });
 }

@@ -151,26 +151,26 @@ export function createLevelData() {
     { type: "barrel", x: 6995, y: GROUND_Y }
   ];
 
-  // Enterable street-level buildings leading into 3/4 top-down interiors!
+  // Enterable full-height street-level buildings integrated directly into the 1.0x city block!
   const doors = [
     {
       id: "tavern",
-      x: 1120,
+      x: 1090,
       y: GROUND_Y,
-      w: 165,
-      h: 190,
-      name: "THE RUSTY BEAK BAR",
-      sign: "BAR & TONICS",
+      w: 245,
+      h: 350,
+      name: "THE RUSTY BEAK TRADER",
+      sign: "TRADER & BAR",
       accent: "#ff9f2e"
     },
     {
       id: "bunker",
-      x: 3845,
+      x: 3810,
       y: GROUND_Y,
-      w: 175,
-      h: 195,
-      name: "BUNKER 07 ARMORY",
-      sign: "SURVIVOR OUTPOST",
+      w: 255,
+      h: 355,
+      name: "BUNKER 07 SAFEHOUSE",
+      sign: "BRICK SAFEHOUSE",
       accent: "#5ce06b"
     }
   ];

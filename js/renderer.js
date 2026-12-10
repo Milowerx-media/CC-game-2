@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=16";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=17";
 
 export class FXManager {
   constructor() {
@@ -208,112 +208,76 @@ export function renderGame(ctx, state) {
     ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
   }
 
-  // 1. 4 Distinct Dark-Painterly Ruined Cutaway Fields (Icy Blue Skyline + Weathered Brick + Warm Firelight!)
-  if (assets.cinematicFields && assets.cinematicFields.length > 0) {
-    const fields = assets.cinematicFields;
-    const fieldW = 1280;
-    const fieldH = 620;
-    const drawY = 0;
-    const scrollX = cameraX * 0.55;
-    const firstIdx = Math.floor(scrollX / fieldW);
-    const offset = scrollX % fieldW;
-
-    for (let t = -1; t <= 2; t++) {
-      const idx = firstIdx + t;
-      const fieldCanvas = fields[((idx % fields.length) + fields.length) % fields.length];
-      const dx = t * fieldW - offset;
-      ctx.drawImage(fieldCanvas, dx, drawY, fieldW + 2, fieldH);
-
-      // Subtle atmospheric dark-brick divider pillar + warm glow transition between distinct fields
-      const seamGrad = ctx.createLinearGradient(dx - 48, 0, dx + 48, 0);
-      seamGrad.addColorStop(0, "rgba(12, 10, 12, 0)");
-      seamGrad.addColorStop(0.5, "rgba(12, 10, 12, 0.72)");
-      seamGrad.addColorStop(1, "rgba(12, 10, 12, 0)");
-      ctx.fillStyle = seamGrad;
-      ctx.fillRect(dx - 48, 0, 96, fieldH);
-    }
-
-    // Live warm pulsing firelight shimmer across the lower half of the cutaway rooms
-    const firePulse = 0.045 + Math.sin(time * 9.5) * 0.02;
-    const warmWash = ctx.createLinearGradient(0, 260, 0, GROUND_Y);
-    warmWash.addColorStop(0, "rgba(255, 145, 45, 0)");
-    warmWash.addColorStop(1, `rgba(255, 138, 42, ${firePulse})`);
-    ctx.fillStyle = warmWash;
-    ctx.fillRect(0, 260, W, GROUND_Y - 260);
-  } else if (assets.bgStrips && assets.bgStrips.length > 0) {
-    // Rich upper apocalyptic sky band above the strip horizon
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, 260);
-    skyGrad.addColorStop(0, "#1c1824");
-    skyGrad.addColorStop(0.55, "#593b34");
-    skyGrad.addColorStop(1, "#8c5b42");
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    // Subtle nuclear blast horizon glow & mushroom cloud peeking behind the varied city blocks
-    drawNuclearSky(ctx, cameraX * 0.05, time, W, H);
-
-    // Draw the 4 distinct illustrated ruined neighborhoods right behind the street (0.48x parallax!)
-    const strips = assets.bgStrips;
-    const tileW = 1280;
-    const tileH = 626;
-    const drawY = GROUND_Y - tileH + 34;
-    const scrollX = cameraX * 0.48;
-    const firstTile = Math.floor(scrollX / tileW);
-    const offset = scrollX % tileW;
-
-    for (let t = -1; t <= 2; t++) {
-      const idx = firstTile + t;
-      const stripImg = strips[((idx % strips.length) + strips.length) % strips.length];
-      const dx = t * tileW - offset;
-      ctx.drawImage(stripImg, dx, drawY, tileW + 2, tileH);
-
-      // Soft smoky atmospheric blend seam between differing neighborhoods
-      const seamX = dx;
-      const seamGrad = ctx.createLinearGradient(seamX - 65, 0, seamX + 65, 0);
-      seamGrad.addColorStop(0, "rgba(28, 22, 24, 0)");
-      seamGrad.addColorStop(0.5, "rgba(32, 24, 24, 0.42)");
-      seamGrad.addColorStop(1, "rgba(28, 22, 24, 0)");
-      ctx.fillStyle = seamGrad;
-      ctx.fillRect(seamX - 65, drawY, 130, tileH);
-    }
-
-    // Subtle eerie radioactive crater mist rising along the very bottom chasms
-    const mist = ctx.createLinearGradient(0, GROUND_Y + 14, 0, H);
-    mist.addColorStop(0, "rgba(110, 215, 70, 0)");
-    mist.addColorStop(1, "rgba(92, 185, 62, 0.2)");
-    ctx.fillStyle = mist;
-    ctx.fillRect(0, GROUND_Y + 14, W, H - GROUND_Y - 14);
-  } else if (assets.bgCity) {
-    const bgW = W * 1.24;
-    const bgH = H * 1.24;
-    const tileIndex = Math.floor((cameraX * 0.2) / bgW);
-    const offset = (cameraX * 0.2) % bgW;
-
+  // 1. Far Misty Ruined City Horizon Sky (slow 0.16x parallax behind the close city blocks)
+  if (assets.bgCity) {
+    const bgW = W * 1.15;
+    const bgH = H * 1.15;
+    const tileIndex = Math.floor((cameraX * 0.16) / bgW);
+    const offset = (cameraX * 0.16) % bgW;
     for (let t = -1; t <= 2; t++) {
       const idx = tileIndex + t;
       const drawX = t * bgW - offset;
       ctx.save();
       if (Math.abs(idx) % 2 === 1) {
-        ctx.translate(drawX + bgW, -110);
+        ctx.translate(drawX + bgW, -70);
         ctx.scale(-1, 1);
         ctx.drawImage(assets.bgCity, 0, 0, bgW, bgH);
       } else {
-        ctx.drawImage(assets.bgCity, drawX, -110, bgW, bgH);
+        ctx.drawImage(assets.bgCity, drawX, -70, bgW, bgH);
       }
       ctx.restore();
     }
-    drawNuclearSky(ctx, cameraX * 0.05, time, W, H);
+    // Cold wintry slate tint so the far horizon blends into the close brick city!
+    ctx.fillStyle = "rgba(28, 38, 54, 0.42)";
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    ctx.fillStyle = "#1c2636";
+    ctx.fillRect(0, 0, W, H);
   }
 
-  // === WORLD SPACE ===
+  // === WORLD SPACE (1.0x — CITY BUILDINGS, DOORS, CARS & CHARACTERS ALL LOCKED TOGETHER!) ===
   ctx.save();
   ctx.translate(-cameraX, 0);
 
-  // 3. Enterable Street-Level Ruined Buildings (Bar & Bunker!)
+  // 2. CLOSE-UP 1.0x Street-Level Ruined City Buildings Flush with the Sidewalk!
+  if (assets.cinematicFields && assets.cinematicFields.length > 0) {
+    const fields = assets.cinematicFields;
+    const fieldW = 1440;
+    const fieldH = 685;
+    const drawY = GROUND_Y - fieldH + 92; // Align floorboards flush right onto street curb!
+    const startIdx = Math.max(0, Math.floor((cameraX - 100) / fieldW));
+    const endIdx = Math.ceil((cameraX + W + 100) / fieldW);
+
+    for (let idx = startIdx; idx <= endIdx; idx++) {
+      const fieldCanvas = fields[idx % fields.length];
+      const dx = idx * fieldW;
+      ctx.drawImage(fieldCanvas, dx, drawY, fieldW + 2, fieldH);
+
+      // Solid brick architectural column seam joining neighboring city blocks cleanly
+      if (idx > 0) {
+        const seamGrad = ctx.createLinearGradient(dx - 38, 0, dx + 38, 0);
+        seamGrad.addColorStop(0, "rgba(12, 10, 12, 0)");
+        seamGrad.addColorStop(0.5, "rgba(16, 12, 12, 0.85)");
+        seamGrad.addColorStop(1, "rgba(12, 10, 12, 0)");
+        ctx.fillStyle = seamGrad;
+        ctx.fillRect(dx - 38, drawY, 76, fieldH);
+      }
+    }
+
+    // Live warm pulsing firelight shimmer across the street-level buildings
+    const firePulse = 0.04 + Math.sin(time * 9.5) * 0.018;
+    const warmWash = ctx.createLinearGradient(0, 260, 0, GROUND_Y);
+    warmWash.addColorStop(0, "rgba(255, 145, 45, 0)");
+    warmWash.addColorStop(1, `rgba(255, 138, 42, ${firePulse})`);
+    ctx.fillStyle = warmWash;
+    ctx.fillRect(cameraX, 260, W, GROUND_Y - 260);
+  }
+
+  // 3. Enterable Full-Height Street-Front Buildings (physically part of the 1.0x city row!)
   if (level.doors) {
     for (const door of level.doors) {
-      if (door.x + door.w < cameraX - 180 || door.x > cameraX + W + 180) continue;
-      drawEnterableBuilding(ctx, door, nearDoor === door, time);
+      if (door.x + door.w < cameraX - 240 || door.x > cameraX + W + 240) continue;
+      drawEnterableBuilding(ctx, assets, door, nearDoor === door, time);
     }
   }
 
@@ -1248,101 +1212,157 @@ function drawFireHazard(ctx, hz, time) {
   ctx.restore();
 }
 
-function drawEnterableBuilding(ctx, d, isNear, time) {
+function drawEnterableBuilding(ctx, assets, d, isNear, time) {
   ctx.save();
   const bx = d.x;
   const by = d.y - d.h;
-  const isBar = d.id === "tavern";
+  const isTrader = d.id === "tavern";
+  const previewImg = isTrader ? assets.interiorTrader : assets.interiorHideout;
 
-  // Realistic weathered brick / concrete street-front building
+  // Full-height corrugated steel & weathered brick building flush with the 1.0x city block!
   const wallGrad = ctx.createLinearGradient(bx, by, bx + d.w, d.y);
-  wallGrad.addColorStop(0, isBar ? "#4a3228" : "#3a434d");
-  wallGrad.addColorStop(1, isBar ? "#291b16" : "#222830");
+  wallGrad.addColorStop(0, isTrader ? "#3d2d26" : "#3a2420");
+  wallGrad.addColorStop(0.6, isTrader ? "#29221f" : "#281917");
+  wallGrad.addColorStop(1, "#181414");
   ctx.fillStyle = wallGrad;
   ctx.fillRect(bx, by, d.w, d.h);
 
-  // Masonry brick / reinforced concrete panel lines
-  ctx.strokeStyle = "rgba(10, 12, 16, 0.4)";
+  // Corrugated steel vertical ribs (Trader) or weathered brick rows (Brick Safehouse)
+  ctx.strokeStyle = "rgba(10, 10, 12, 0.45)";
   ctx.lineWidth = 1.5;
-  for (let ry = by + 18; ry < d.y; ry += 18) {
-    ctx.beginPath();
-    ctx.moveTo(bx, ry);
-    ctx.lineTo(bx + d.w, ry);
-    ctx.stroke();
+  if (isTrader) {
+    for (let rx = bx + 10; rx < bx + d.w; rx += 12) {
+      ctx.beginPath();
+      ctx.moveTo(rx, by);
+      ctx.lineTo(rx, d.y);
+      ctx.stroke();
+    }
+  } else {
+    for (let ry = by + 16; ry < d.y; ry += 16) {
+      ctx.beginPath();
+      ctx.moveTo(bx, ry);
+      ctx.lineTo(bx + d.w, ry);
+      ctx.stroke();
+    }
   }
-  ctx.strokeStyle = "#161a20";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(bx, by, d.w, d.h);
 
-  // Crumbling roofline parapet & blast damage
-  ctx.fillStyle = isBar ? "#38241c" : "#2d353e";
-  ctx.fillRect(bx - 5, by - 10, d.w + 10, 14);
+  // Heavy dark iron corner pillars & snow-dusted ruined roofline
+  ctx.fillStyle = "#1d1a1a";
+  ctx.fillRect(bx - 4, by, 10, d.h);
+  ctx.fillRect(bx + d.w - 6, by, 10, d.h);
+  ctx.fillStyle = "#2b2421";
+  ctx.fillRect(bx - 10, by - 12, d.w + 20, 16);
+  ctx.fillStyle = "rgba(205, 222, 238, 0.55)";
+  ctx.fillRect(bx - 8, by - 12, d.w + 16, 4);
 
-  // Glowing storefront sign above doorway
-  const flk = 0.85 + Math.sin(time * 10 + bx) * 0.15;
-  ctx.fillStyle = "#12161d";
+  // Upper boarded-up second-floor windows showing warm interior light!
+  for (let i = 0; i < 2; i++) {
+    const wx = bx + 28 + i * (d.w - 116);
+    const wy = by + 34;
+    ctx.fillStyle = "rgba(255, 175, 72, 0.25)";
+    ctx.fillRect(wx, wy, 60, 56);
+    ctx.strokeStyle = "#16110e";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(wx, wy, 60, 56);
+    ctx.fillStyle = "#4d3626";
+    ctx.fillRect(wx - 4, wy + 12, 68, 9);
+    ctx.fillRect(wx - 4, wy + 34, 68, 9);
+  }
+
+  // Glowing neon storefront sign right above the entrance awning!
+  const flk = 0.84 + Math.sin(time * 11 + bx) * 0.16;
+  ctx.fillStyle = "#101318";
   ctx.strokeStyle = d.accent;
-  ctx.lineWidth = 2;
-  ctx.fillRect(bx + 14, by + 18, d.w - 28, 30);
-  ctx.strokeRect(bx + 14, by + 18, d.w - 28, 30);
+  ctx.lineWidth = 2.5;
+  ctx.fillRect(bx + 22, by + 114, d.w - 44, 34);
+  ctx.strokeRect(bx + 22, by + 114, d.w - 44, 34);
   ctx.fillStyle = d.accent;
   ctx.globalAlpha = flk;
-  ctx.font = "900 12px monospace";
+  ctx.font = "900 14px monospace";
   ctx.textAlign = "center";
-  ctx.fillText(d.sign, bx + d.w * 0.5, by + 37);
+  ctx.fillText(d.sign, bx + d.w * 0.5, by + 136);
   ctx.globalAlpha = 1;
 
-  // Weathered awning over door
-  ctx.fillStyle = isBar ? "#782b24" : "#2f4f38";
+  // Corrugated steel entrance awning & glowing warm porch cage lamp
+  ctx.fillStyle = isTrader ? "#5e2920" : "#2b4231";
   ctx.beginPath();
-  ctx.moveTo(bx + 10, by + 64);
-  ctx.lineTo(bx + d.w - 10, by + 64);
-  ctx.lineTo(bx + d.w - 4, by + 80);
-  ctx.lineTo(bx + 4, by + 80);
+  ctx.moveTo(bx + 12, by + 160);
+  ctx.lineTo(bx + d.w - 12, by + 160);
+  ctx.lineTo(bx + d.w - 2, by + 182);
+  ctx.lineTo(bx + 2, by + 182);
   ctx.closePath();
   ctx.fill();
+  ctx.strokeStyle = "#141212";
+  ctx.lineWidth = 2;
+  ctx.stroke();
 
-  // Warm inviting glowing doorway!
-  const doorW = 64;
-  const doorH = 98;
+  // Wide, inviting open-interior doorway — shows a real mini preview of the interior inside!
+  const doorW = 104;
+  const doorH = 148;
   const dx = bx + d.w * 0.5 - doorW * 0.5;
   const dy = d.y - doorH;
 
-  // Warm light spill onto sidewalk
-  const glow = ctx.createRadialGradient(dx + doorW * 0.5, dy + doorH * 0.5, 8, dx + doorW * 0.5, d.y, isNear ? 120 : 85);
-  glow.addColorStop(0, isBar ? "rgba(255, 185, 76, 0.55)" : "rgba(102, 232, 120, 0.48)");
+  // Warm interior light spilling out onto the ruined sidewalk
+  const glow = ctx.createRadialGradient(
+    dx + doorW * 0.5,
+    dy + doorH * 0.55,
+    12,
+    dx + doorW * 0.5,
+    d.y,
+    isNear ? 165 : 120
+  );
+  glow.addColorStop(0, isTrader ? "rgba(255, 196, 92, 0.52)" : "rgba(110, 232, 130, 0.45)");
   glow.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.arc(dx + doorW * 0.5, dy + doorH * 0.6, isNear ? 120 : 85, 0, Math.PI * 2);
+  ctx.arc(dx + doorW * 0.5, dy + doorH * 0.65, isNear ? 165 : 120, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = isNear ? (isBar ? "#ffcf73" : "#8bf299") : (isBar ? "#a3632a" : "#327a44");
-  ctx.strokeStyle = "#181d24";
-  ctx.lineWidth = 3;
-  ctx.fillRect(dx, dy, doorW, doorH);
+  // Actual preview of the inside room right through the open doorway!
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(dx, dy, doorW, doorH);
+  ctx.clip();
+  if (previewImg) {
+    ctx.drawImage(previewImg, dx - 52, dy - 18, doorW + 104, doorH + 34);
+  } else {
+    ctx.fillStyle = isTrader ? "#a3632a" : "#327a44";
+    ctx.fillRect(dx, dy, doorW, doorH);
+  }
+  ctx.restore();
+
+  // Heavy steel doorframe + sandbag stacks flanking the open entrance!
+  ctx.strokeStyle = isNear ? d.accent : "#181d24";
+  ctx.lineWidth = isNear ? 4 : 3.5;
   ctx.strokeRect(dx, dy, doorW, doorH);
 
-  // Door frame & dark interior threshold
-  ctx.fillStyle = "rgba(20, 14, 10, 0.45)";
-  ctx.fillRect(dx + 8, dy + 8, doorW - 16, doorH - 10);
+  ctx.fillStyle = "#7a705a";
+  ctx.strokeStyle = "#262119";
+  ctx.lineWidth = 1.5;
+  for (let row = 0; row < 3; row++) {
+    ctx.beginPath();
+    ctx.roundRect(dx - 34, d.y - 14 - row * 13, 32, 13, 6);
+    ctx.roundRect(dx + doorW + 2, d.y - 14 - row * 13, 32, 13, 6);
+    ctx.fill();
+    ctx.stroke();
+  }
 
-  // Interactive prompt floating above the building when player is near!
+  // Interactive prompt floating right above the entrance when hero walks up!
   if (isNear) {
     const bob = Math.sin(time * 7) * 4;
-    const py = by - 26 + bob;
+    const py = dy - 26 + bob;
     const prompt = `[E / CLICK DOOR] ENTER ${d.name}`;
     ctx.font = "900 12px monospace";
-    const pw = ctx.measureText(prompt).width + 22;
-    ctx.fillStyle = "rgba(12, 16, 22, 0.94)";
+    const pw = ctx.measureText(prompt).width + 24;
+    ctx.fillStyle = "rgba(10, 14, 20, 0.96)";
     ctx.strokeStyle = d.accent;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(bx + d.w * 0.5 - pw * 0.5, py - 15, pw, 26, 7);
+    ctx.roundRect(bx + d.w * 0.5 - pw * 0.5, py - 15, pw, 28, 8);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(prompt, bx + d.w * 0.5, py + 2);
+    ctx.fillText(prompt, bx + d.w * 0.5, py + 3);
   }
   ctx.restore();
 }
@@ -1557,9 +1577,9 @@ function drawEnemy(ctx, assets, en, time) {
     const footY = en.y + en.h;
     const sheetKey = en.type === "riot" ? "rat" : en.type === "catTrooper" ? "cat" : en.type;
     const spriteScale =
-      en.type === "catTrooper" ? 0.45 :
-      en.type === "spider" ? 0.44 :
-      en.type === "panther" ? 0.39 : 0.4;
+      en.type === "catTrooper" ? 0.5 :
+      en.type === "spider" ? 0.49 :
+      en.type === "panther" ? 0.44 : 0.45;
     const shadowRx = en.type === "catTrooper" ? 44 : en.type === "spider" ? 44 : 30;
 
     if (en.onGround) {
@@ -1702,7 +1722,7 @@ function drawBoss(ctx, assets, boss, time) {
 
   assets.drawSpriteFrame(ctx, "cat", frame, footX, footY + 4, {
     facing: boss.facing,
-    scale: 0.56,
+    scale: 0.62,
     scaleY: breathY,
     tintAlpha: flash ? 0.78 : 0
   });
