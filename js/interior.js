@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=31";
+import { sound } from "./audio.js?v=32";
 
 export const INTERIORS = {
   tavern: {
@@ -336,8 +336,8 @@ export const INTERIORS = {
           if (!giftGiven) {
             return {
               lines: [
-                `${heroName}, thank goodness you reached the Brick Safehouse! The Fallout Overpass ahead leads straight into Crater Plaza.`,
-                "Caliban is waiting there in full battle fury. Climb the steel ladders or double-jump onto the raised side slabs when he slams the ground!",
+                `${heroName}, thank goodness you reached the Brick Safehouse! Ahead lie the Iron Railyard, the Reactor Core, and Crater Citadel.`,
+                "Intel says Caliban rebuilt himself into MECHA-CALIBAN MK-IV — a giant robotic warlord with jet-thrusters, shoulder laser cannons, and plasma rockets!",
                 "Take our last Super Power Core off the workbench — double firepower and speed boost!"
               ],
               reward: { type: "mega", label: "CLAIM 2× SUPER POWER CORE" }

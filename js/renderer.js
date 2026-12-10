@@ -1,4 +1,4 @@
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=31";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=32";
 
 export class FXManager {
   constructor() {
@@ -1694,43 +1694,374 @@ function drawBoss(ctx, assets, boss, time) {
   const enraged = boss.hp <= boss.maxHp * 0.5;
   const footX = boss.cx;
   const footY = boss.y + boss.h;
+  const airborne = footY < GROUND_Y - 6;
+  const charging = boss.state === "charge" && Math.abs(boss.vx) > 60;
+  const stunned = boss.state === "stunned";
+  const stride = charging ? Math.sin(boss.runAnimTime * 1.35) : 0;
+  const bob = charging ? Math.abs(stride) * 7 : Math.sin(time * 3.8) * 2.5;
+  const coreColor = enraged ? "#ff2a2a" : "#ff9f2e";
+  const accentColor = enraged ? "#ff5e4d" : "#5ceeff";
 
-  // Ground shadow
-  ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+  // Heavy ground shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
   ctx.beginPath();
-  ctx.ellipse(footX, GROUND_Y + 3, 64, 12, 0, 0, Math.PI * 2);
+  ctx.ellipse(footX, GROUND_Y + 4, 74, 14, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Enraged crimson aura under Cat Commander
+  // Enraged reactor overload aura
   if (enraged) {
-    const pulse = 0.75 + Math.sin(time * 12) * 0.25;
-    const aura = ctx.createRadialGradient(footX, boss.cy, 15, footX, boss.cy, 105 * pulse);
-    aura.addColorStop(0, "rgba(255, 65, 45, 0.42)");
-    aura.addColorStop(1, "rgba(255, 40, 20, 0)");
+    const pulse = 0.8 + Math.sin(time * 14) * 0.2;
+    const aura = ctx.createRadialGradient(footX, boss.cy, 18, footX, boss.cy, 125 * pulse);
+    aura.addColorStop(0, "rgba(255, 50, 35, 0.44)");
+    aura.addColorStop(1, "rgba(255, 25, 10, 0)");
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(footX, boss.cy, 105 * pulse, 0, Math.PI * 2);
+    ctx.arc(footX, boss.cy, 125 * pulse, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Telegraph ring when winding up a heavy charge
+  // Telegraph ring when winding up a rocket charge
   if (boss.state === "charge") {
-    ctx.strokeStyle = "rgba(255, 80, 50, 0.75)";
+    ctx.strokeStyle = "rgba(255, 80, 50, 0.8)";
     ctx.lineWidth = 4;
+    ctx.setLineDash([12, 8]);
     ctx.beginPath();
-    ctx.arc(footX, boss.cy, 82, 0, Math.PI * 2);
+    ctx.arc(footX, boss.cy, 92, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.setLineDash([]);
   }
 
-  const frame = boss.getSpriteFrame();
-  const breathY = frame === "idle" ? 1 + Math.sin(time * 4.5) * 0.02 : 1;
+  ctx.translate(footX, footY);
+  ctx.scale(boss.facing, 1);
+  if (charging) ctx.rotate(0.11);
+  else if (stunned) ctx.rotate(Math.sin(time * 28) * 0.06);
 
-  assets.drawSpriteFrame(ctx, "cat", frame, footX, footY + 4, {
-    facing: boss.facing,
-    scale: 0.62,
-    scaleY: breathY,
-    tintAlpha: flash ? 0.78 : 0
-  });
+  // Palette (switches cleanly to bright impact-white when hit!)
+  const steelDark = flash ? "#fff7e0" : "#262d36";
+  const steelMid = flash ? "#fff1cc" : "#4b5663";
+  const steelLight = flash ? "#ffffff" : "#8996a5";
+  const armorRed = flash ? "#ffe6d9" : "#9e211b";
+  const armorRedBright = flash ? "#ffffff" : "#d1342a";
+  const brass = flash ? "#fff6d6" : "#d4a442";
+
+  // 1. TWIN JET-PACK THRUSTERS & EXHAUST STACKS (behind torso)
+  ctx.fillStyle = steelDark;
+  ctx.strokeStyle = "#0e1217";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(-56, -138 - bob, 26, 62, 6);
+  ctx.fill();
+  ctx.stroke();
+  // Exhaust chimneys
+  ctx.fillStyle = steelMid;
+  ctx.fillRect(-52, -162 - bob, 8, 26);
+  ctx.strokeRect(-52, -162 - bob, 8, 26);
+  ctx.fillRect(-40, -156 - bob, 8, 22);
+  ctx.strokeRect(-40, -156 - bob, 8, 22);
+
+  // Active jet-thruster flames during rocket jump & charge!
+  if (boss.jetActive || airborne) {
+    const fl = 30 + Math.sin(time * 42) * 12;
+    const jg = ctx.createLinearGradient(-44, -76 - bob, -44, -76 - bob + fl);
+    jg.addColorStop(0, "#ffffff");
+    jg.addColorStop(0.45, enraged ? "#5ceeff" : "#ffd166");
+    jg.addColorStop(1, "rgba(255, 80, 20, 0)");
+    ctx.fillStyle = jg;
+    ctx.beginPath();
+    ctx.moveTo(-54, -76 - bob);
+    ctx.lineTo(-43, -76 - bob + fl);
+    ctx.lineTo(-32, -76 - bob);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 2. ARTICULATED HYDRAULIC MECH LEGS (back leg + front leg)
+  const drawMechLeg = (hipX, swing, isFront) => {
+    const kneeX = hipX + swing * 18 + 6;
+    const kneeY = -36 - Math.max(0, swing) * 6;
+    const ankleX = hipX + swing * 26;
+    const ankleY = airborne ? -16 : -4;
+
+    ctx.save();
+    // Thigh piston
+    ctx.strokeStyle = "#11151b";
+    ctx.lineWidth = 22;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(hipX, -66 - bob);
+    ctx.lineTo(kneeX, kneeY);
+    ctx.lineTo(ankleX, ankleY - 6);
+    ctx.stroke();
+
+    ctx.strokeStyle = isFront ? steelMid : steelDark;
+    ctx.lineWidth = 16;
+    ctx.beginPath();
+    ctx.moveTo(hipX, -66 - bob);
+    ctx.lineTo(kneeX, kneeY);
+    ctx.lineTo(ankleX, ankleY - 6);
+    ctx.stroke();
+
+    // Crimson armored shin guard
+    ctx.fillStyle = isFront ? armorRed : "#6e1713";
+    ctx.strokeStyle = "#101318";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(kneeX - 11, kneeY - 2, 22, 26, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing brass knee servo
+    ctx.fillStyle = brass;
+    ctx.beginPath();
+    ctx.arc(kneeX, kneeY, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Heavy clawed titanium mech foot
+    ctx.fillStyle = steelLight;
+    ctx.beginPath();
+    ctx.roundRect(ankleX - 16, ankleY - 11, 38, 13, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  drawMechLeg(-16, -stride, false);
+  drawMechLeg(14, stride, true);
+
+  // 3. FAR SHOULDER-MOUNTED TWIN ROTARY LASER CANNON (tracks player!)
+  ctx.save();
+  ctx.translate(16, -126 - bob);
+  let localAim = boss.facing === 1 ? boss.aimAngle : Math.PI - boss.aimAngle;
+  if (localAim > Math.PI) localAim -= Math.PI * 2;
+  if (localAim < -Math.PI) localAim += Math.PI * 2;
+  localAim = Math.max(-0.9, Math.min(0.65, localAim));
+  ctx.rotate(localAim);
+  ctx.fillStyle = steelDark;
+  ctx.strokeStyle = "#0b0e13";
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(-14, -12, 46, 22, 5);
+  ctx.fill();
+  ctx.stroke();
+  // Twin glowing plasma barrels
+  ctx.fillStyle = steelLight;
+  ctx.fillRect(30, -9, 26, 6);
+  ctx.strokeRect(30, -9, 26, 6);
+  ctx.fillRect(30, 1, 26, 6);
+  ctx.strokeRect(30, 1, 26, 6);
+  ctx.fillStyle = boss.state === "volley" ? "#ffffff" : "#ff3b30";
+  ctx.fillRect(52, -8, 6, 4);
+  ctx.fillRect(52, 2, 6, 4);
+  ctx.restore();
+
+  // 4. MASSIVE ARMORED MECH TORSO + CRIMSON SYNDICATE WARCOAT MANTLE
+  const chestGrad = ctx.createLinearGradient(-44, -138 - bob, 44, -62 - bob);
+  chestGrad.addColorStop(0, steelLight);
+  chestGrad.addColorStop(0.5, steelMid);
+  chestGrad.addColorStop(1, steelDark);
+  ctx.fillStyle = chestGrad;
+  ctx.strokeStyle = "#0c1015";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-42, -132 - bob);
+  ctx.lineTo(42, -132 - bob);
+  ctx.lineTo(34, -64 - bob);
+  ctx.lineTo(-36, -64 - bob);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Armored crimson warcoat lapels & waist belt (callback to Caliban's red coat!)
+  ctx.fillStyle = armorRed;
+  ctx.beginPath();
+  ctx.moveTo(-44, -132 - bob);
+  ctx.lineTo(-14, -132 - bob);
+  ctx.lineTo(-22, -62 - bob);
+  ctx.lineTo(-48, -56 - bob);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = armorRedBright;
+  ctx.beginPath();
+  ctx.moveTo(16, -132 - bob);
+  ctx.lineTo(44, -132 - bob);
+  ctx.lineTo(40, -64 - bob);
+  ctx.lineTo(22, -66 - bob);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Heavy gold/brass waist belt & reactor buckle
+  ctx.fillStyle = "#1c1f24";
+  ctx.fillRect(-38, -74 - bob, 74, 12);
+  ctx.strokeRect(-38, -74 - bob, 74, 12);
+  ctx.fillStyle = brass;
+  ctx.fillRect(-8, -76 - bob, 20, 16);
+  ctx.strokeRect(-8, -76 - bob, 20, 16);
+
+  // Glowing Arc-Reactor Chest Core!
+  const corePulse = 0.85 + Math.sin(time * (enraged ? 18 : 7)) * 0.15;
+  const cg = ctx.createRadialGradient(4, -104 - bob, 2, 4, -104 - bob, 26 * corePulse);
+  cg.addColorStop(0, "#ffffff");
+  cg.addColorStop(0.45, coreColor);
+  cg.addColorStop(1, "rgba(255, 60, 20, 0)");
+  ctx.fillStyle = cg;
+  ctx.beginPath();
+  ctx.arc(4, -104 - bob, 26 * corePulse, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#161a20";
+  ctx.strokeStyle = brass;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(4, -104 - bob, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = coreColor;
+  ctx.beginPath();
+  ctx.arc(4, -104 - bob, 8.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(4, -104 - bob, 3.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 5. ROBOTIC FELINE WARLORD HEAD (Mecha-Caliban!)
+  ctx.save();
+  ctx.translate(4, -146 - bob);
+
+  // Sharp angular steel cat ears + blinking red radar antennae
+  ctx.fillStyle = steelMid;
+  ctx.strokeStyle = "#0c1015";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-24, -14);
+  ctx.lineTo(-30, -40);
+  ctx.lineTo(-8, -22);
+  ctx.closePath();
+  ctx.moveTo(6, -22);
+  ctx.lineTo(24, -42);
+  ctx.lineTo(22, -14);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Inner glowing ear vents
+  ctx.fillStyle = armorRedBright;
+  ctx.beginPath();
+  ctx.moveTo(-22, -18);
+  ctx.lineTo(-26, -33);
+  ctx.lineTo(-13, -22);
+  ctx.closePath();
+  ctx.moveTo(10, -22);
+  ctx.lineTo(21, -35);
+  ctx.lineTo(19, -18);
+  ctx.closePath();
+  ctx.fill();
+
+  // Armored metallic feline cranium & jaw
+  ctx.fillStyle = steelLight;
+  ctx.beginPath();
+  ctx.roundRect(-24, -24, 52, 34, 9);
+  ctx.fill();
+  ctx.stroke();
+
+  // Snarling hinged steel jaw + metal fangs
+  ctx.fillStyle = steelDark;
+  ctx.beginPath();
+  ctx.roundRect(-14, 2, 42, 13, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  for (let t = 0; t < 4; t++) {
+    ctx.beginPath();
+    ctx.moveTo(-4 + t * 8, 4);
+    ctx.lineTo(0 + t * 8, 11);
+    ctx.lineTo(4 + t * 8, 4);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Glowing crimson cyber-visor eye with laser scanner glint!
+  ctx.fillStyle = "#140808";
+  ctx.beginPath();
+  ctx.roundRect(-10, -15, 34, 12, 4);
+  ctx.fill();
+  ctx.stroke();
+
+  const eyeGlow = ctx.createRadialGradient(10, -9, 1, 10, -9, 18);
+  eyeGlow.addColorStop(0, "#ffffff");
+  eyeGlow.addColorStop(0.4, "#ff2a2a");
+  eyeGlow.addColorStop(1, "rgba(255, 20, 20, 0)");
+  ctx.fillStyle = eyeGlow;
+  ctx.beginPath();
+  ctx.arc(10, -9, 18, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ff3b30";
+  ctx.fillRect(-6, -12, 26, 6);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(6 + Math.sin(time * 9) * 7, -11, 7, 4);
+
+  // Mechanical steel whisker fins
+  ctx.strokeStyle = brass;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(26, -2);
+  ctx.lineTo(38, -5);
+  ctx.moveTo(26, 3);
+  ctx.lineTo(37, 5);
+  ctx.stroke();
+  ctx.restore();
+
+  // 6. NEAR GIANT HYDRAULIC PLASMA-CLAW CRUSHER ARM
+  ctx.save();
+  ctx.translate(-22, -118 - bob);
+  const punchExt = boss.punchTimer > 0 ? 1 : 0;
+  const armAngle = punchExt ? -0.18 : charging ? -0.45 : Math.sin(time * 3.5) * 0.12 + 0.25;
+  ctx.rotate(armAngle);
+
+  // Giant crimson & brass shoulder pauldron
+  ctx.fillStyle = armorRedBright;
+  ctx.strokeStyle = "#0c1015";
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 22, 17, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = brass;
+  ctx.fillRect(-16, -6, 32, 5);
+
+  // Heavy hydraulic forearm extending into giant claw fist
+  const reach = punchExt ? 62 : 44;
+  ctx.fillStyle = steelMid;
+  ctx.beginPath();
+  ctx.roundRect(-8, 8, 22, reach * 0.72, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  // Oversized plasma-charged titanium crusher claw!
+  ctx.translate(4, 12 + reach * 0.72);
+  ctx.fillStyle = steelLight;
+  ctx.beginPath();
+  ctx.roundRect(-16, -10, 34, 28, 7);
+  ctx.fill();
+  ctx.stroke();
+  // Glowing power knuckles
+  ctx.fillStyle = punchExt || enraged ? accentColor : coreColor;
+  ctx.fillRect(-10, -4, 22, 7);
+  // Sharp steel claws
+  ctx.fillStyle = "#e6eef7";
+  for (let c = -10; c <= 10; c += 10) {
+    ctx.beginPath();
+    ctx.moveTo(c - 3, 18);
+    ctx.lineTo(c + 2, 30);
+    ctx.lineTo(c + 5, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
 
   ctx.restore();
 }

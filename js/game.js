@@ -1,5 +1,5 @@
-import { AssetStore } from "./sprites.js?v=31";
-import { sound } from "./audio.js?v=31";
+import { AssetStore } from "./sprites.js?v=32";
+import { sound } from "./audio.js?v=32";
 import {
   ARENA_LEFT,
   BOSS_TRIGGER_X,
@@ -7,10 +7,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=31";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=31";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=31";
-import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=31";
+} from "./level.js?v=32";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, aabbOverlap } from "./entities.js?v=32";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=32";
+import { createInteriorSession, renderInterior, updateInterior } from "./interior.js?v=32";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -1062,7 +1062,7 @@ function updatePlaying(dt) {
     sound.setBossMode(true);
     sound.playBossRoar();
     ui.bossHud.classList.remove("hidden");
-    showBanner("WARNING // SYNDICATE WARLORD", "CALIBAN", 2.6);
+    showBanner("WARNING // CYBERNETIC TITAN", "MECHA-CALIBAN MK-IV", 2.8);
     fx.shake(12, 0.45);
   }
 

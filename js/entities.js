@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=31";
-import { sound } from "./audio.js?v=31";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=31";
+import { RUN_CYCLE } from "./sprites.js?v=32";
+import { sound } from "./audio.js?v=32";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=32";
 
 const GRAVITY = 2150;
 
@@ -896,16 +896,16 @@ export class Enemy {
   }
 }
 
-// === CAT COMMANDER BOSS ===
+// === MECHA-CALIBAN MK-IV ROBOT WARLORD BOSS ===
 export class IronVultureBoss {
   constructor() {
     this.id = nextEntityId++;
-    this.w = 112;
-    this.h = 148;
-    this.x = ARENA_RIGHT - 220;
+    this.w = 128;
+    this.h = 164;
+    this.x = ARENA_RIGHT - 235;
     this.y = GROUND_Y - this.h;
-    this.maxHp = 18;
-    this.hp = 18;
+    this.maxHp = 28;
+    this.hp = 28;
     this.facing = -1;
     this.active = false;
     this.dead = false;
@@ -913,9 +913,11 @@ export class IronVultureBoss {
     this.animTime = 0;
     this.runAnimTime = 0;
     this.punchTimer = 0;
+    this.aimAngle = Math.PI;
+    this.jetActive = false;
 
-    this.state = "idle"; // 'idle' | 'charge' | 'slamJump' | 'volley' | 'stunned'
-    this.stateTimer = 1.2;
+    this.state = "idle"; // 'idle' | 'charge' | 'slamJump' | 'volley' | 'missileBarrage' | 'stunned'
+    this.stateTimer = 1.25;
     this.vx = 0;
     this.vy = 0;
     this.volleyShots = 0;
@@ -945,15 +947,17 @@ export class IronVultureBoss {
     this.hp = Math.max(0, this.hp - amount);
     this.hitFlash = 0.14;
     sound.playHit(true);
-    fx.burstSparks(this.cx, this.cy - 10, 18, "#ffd166");
+    fx.burstSparks(this.cx, this.cy - 12, 16, "#5ceeff");
+    fx.burstSparks(this.cx, this.cy - 6, 10, "#ffd166");
     fx.shake(7, 0.14);
 
     if (this.hp <= 0) {
       this.dead = true;
       sound.playExplosion(true);
-      fx.burstDebris(this.cx, this.cy, 44);
-      fx.addShockwave(this.cx, this.cy, 175, "#ffae36");
-      fx.shake(20, 0.6);
+      fx.burstDebris(this.cx, this.cy, 56, ["#5c6670", "#b8362a", "#ffd166", "#5ceeff"]);
+      fx.addShockwave(this.cx, this.cy, 210, "#ffae36");
+      fx.addShockwave(this.cx, this.cy, 130, "#5ceeff");
+      fx.shake(24, 0.7);
       return true;
     }
     return false;
@@ -971,76 +975,123 @@ export class IronVultureBoss {
 
     const enraged = this.hp <= this.maxHp * 0.5;
     const dx = player.footX - this.cx;
+    this.aimAngle = Math.atan2((player.y + 42) - (this.y + 52), dx);
+    this.jetActive = this.state === "slamJump" || (this.state === "charge" && this.stateTimer < (enraged ? 0.75 : 0.9));
+
+    // Phase 2 damaged robot sparks & exhaust smoke
+    if (enraged && Math.random() < 0.25) {
+      fx.burstSparks(this.cx + (Math.random() - 0.5) * 60, this.y + 42 + Math.random() * 45, 2, "#5ceeff");
+    }
 
     if (this.state === "idle") {
       this.facing = Math.sign(dx) || -1;
       this.vx *= 0.85;
       if (this.stateTimer <= 0) {
         const roll = Math.random();
-        if (roll < 0.38) {
+        if (roll < 0.30) {
           this.state = "charge";
           this.stateTimer = enraged ? 1.05 : 1.25;
           this.facing = Math.sign(dx) || -1;
-          fx.addShockwave(this.cx, this.cy, 70, "#ff4d4d");
-        } else if (roll < 0.72) {
+          fx.addShockwave(this.cx, this.cy, 78, "#ff4d4d");
+          sound.playBossRoar();
+        } else if (roll < 0.58) {
           this.state = "volley";
-          this.stateTimer = 1.6;
+          this.stateTimer = 1.65;
+          this.volleyShots = enraged ? 5 : 3;
+        } else if (roll < 0.80) {
+          this.state = "missileBarrage";
+          this.stateTimer = 1.45;
           this.volleyShots = enraged ? 4 : 3;
         } else {
           this.state = "slamJump";
-          this.vy = -780;
-          this.vx = Math.max(-360, Math.min(360, dx * 0.95));
+          this.vy = -820;
+          this.vx = Math.max(-390, Math.min(390, dx * 0.98));
           this.stateTimer = 2.0;
-          sound.playJump(false);
+          sound.playDash();
         }
       }
     } else if (this.state === "charge") {
-      // Brief telegraph first 0.32s, then rocket charge!
+      // Brief rocket-thruster windup, then jet-boosted hydraulic charge!
       if (this.stateTimer < (enraged ? 0.75 : 0.9)) {
-        this.vx = this.facing * (enraged ? 590 : 470);
-        if (Math.random() < 0.45) {
-          fx.burstDust(this.cx - this.facing * 50, GROUND_Y, 2, "#ff9f2e");
+        this.vx = this.facing * (enraged ? 610 : 490);
+        if (Math.random() < 0.55) {
+          fx.burstDust(this.cx - this.facing * 56, GROUND_Y, 2, "#ff9f2e");
+          fx.burstSparks(this.cx - this.facing * 52, this.cy + 18, 2, "#5ceeff");
         }
       } else {
-        this.vx = -this.facing * 40;
+        this.vx = -this.facing * 45;
       }
 
       if (this.x <= ARENA_LEFT + 26 || this.x + this.w >= ARENA_RIGHT - 26) {
         this.vx = 0;
-        fx.shake(10, 0.22);
+        sound.playExplosion(false);
+        fx.shake(12, 0.25);
         this.state = "stunned";
         this.stateTimer = 0.85;
       } else if (this.stateTimer <= 0) {
         this.state = "idle";
-        this.stateTimer = enraged ? 0.65 : 0.95;
+        this.stateTimer = enraged ? 0.6 : 0.9;
       }
     } else if (this.state === "volley") {
       this.facing = Math.sign(dx) || -1;
       this.vx *= 0.85;
-      const fireInterval = enraged ? 0.34 : 0.44;
-      const elapsed = 1.6 - this.stateTimer;
+      const fireInterval = enraged ? 0.30 : 0.44;
+      const elapsed = 1.65 - this.stateTimer;
       const expectedFired = Math.floor(elapsed / fireInterval);
-      const total = enraged ? 4 : 3;
+      const total = enraged ? 5 : 3;
       const alreadyFired = total - this.volleyShots;
 
       if (this.volleyShots > 0 && expectedFired > alreadyFired) {
         this.volleyShots--;
         this.punchTimer = 0.24;
-        const angle = Math.atan2((player.y + 42) - (this.y + 56), player.footX - this.cx);
-        const spd = enraged ? 440 : 375;
+        const angle = Math.atan2((player.y + 42) - (this.y + 52), player.footX - this.cx);
+        const spd = enraged ? 470 : 395;
         projectiles.push({
-          x: this.cx + this.facing * 56,
-          y: this.y + 56,
+          x: this.cx + this.facing * 62,
+          y: this.y + 50,
           vx: Math.cos(angle) * spd,
           vy: Math.sin(angle) * spd,
           r: 12,
           friendly: false,
-          life: 3.0,
-          color: "#ff5238"
+          life: 3.1,
+          color: "#ff3b30"
         });
-        fx.addPunchArc(this.cx + this.facing * 54, this.y + 56, this.facing);
-        sound.playPunchSwing();
+        fx.burstSparks(this.cx + this.facing * 62, this.y + 50, 7, "#ffae36");
         sound.playLaser();
+      }
+
+      if (this.stateTimer <= 0) {
+        this.state = "idle";
+        this.stateTimer = enraged ? 0.65 : 0.95;
+      }
+    } else if (this.state === "missileBarrage") {
+      // Shoulder-pod fanned plasma rockets arcing across the arena!
+      this.facing = Math.sign(dx) || -1;
+      this.vx *= 0.85;
+      const total = enraged ? 4 : 3;
+      const interval = 0.32;
+      const elapsed = 1.45 - this.stateTimer;
+      const expected = Math.floor(elapsed / interval);
+      const fired = total - this.volleyShots;
+
+      if (this.volleyShots > 0 && expected > fired) {
+        this.volleyShots--;
+        const spreadIdx = fired - (total - 1) * 0.5;
+        const baseAng = Math.atan2((player.y + 30) - (this.y + 32), dx);
+        const ang = baseAng + spreadIdx * 0.22;
+        const spd = enraged ? 420 : 350;
+        projectiles.push({
+          x: this.cx - this.facing * 18,
+          y: this.y + 22,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 45,
+          r: 11,
+          friendly: false,
+          life: 3.2,
+          color: "#ff9f2e"
+        });
+        fx.burstSparks(this.cx - this.facing * 18, this.y + 22, 8, "#ffd166");
+        sound.playBlaster(false);
       }
 
       if (this.stateTimer <= 0) {
