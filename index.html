@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c1016" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>Captain Cockatoo and the Feathered Freedom Fighters</title>
-  <link rel="stylesheet" href="style.css?v=65" />
+  <link rel="stylesheet" href="style.css?v=66" />
 </head>
 <body>
   <div id="game-shell">
@@ -78,6 +80,8 @@
           <span class="combo-sub">COMBO</span>
         </div>
         <div class="hud-actions">
+          <button id="btn-touch-toggle" class="icon-btn" title="Toggle On-Screen Touch Controls">🕹</button>
+          <button id="btn-fullscreen" class="icon-btn" title="Toggle Fullscreen">⛶</button>
           <button id="btn-voice" class="icon-btn active" title="Toggle Spoken Voices (V) — Comic Bubbles Stay On">🗣</button>
           <button id="btn-mute" class="icon-btn" title="Toggle All Audio (U)">🔊</button>
           <button id="btn-pause" class="icon-btn" title="Pause (P)">⏸</button>
@@ -107,7 +111,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">SECTOR 07 // POST-NUCLEAR METRO</div>
-          <span id="title-version" class="version-pill">v1.0.65</span>
+          <span id="title-version" class="version-pill">v1.0.66</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -192,9 +196,11 @@
         </div>
 
         <div class="btn-row">
-          <button id="btn-start" class="primary-btn">DEPLOY INTO RUINS</button>
+          <button id="btn-start" class="primary-btn">LOADING ASSETS...</button>
+          <button id="btn-mobile-fs" class="secondary-btn mobile-only-btn" type="button">⛶ FULLSCREEN</button>
           <button id="btn-highscores" class="secondary-btn" type="button">🏆 HIGH SCORES</button>
         </div>
+        <div class="mobile-touch-badge">📱 TOUCH CONTROLS READY — USE THUMBSTICK + FIRE / JUMP / PUNCH / BOMB!</div>
         <div class="hint-line">Click button or press <kbd>Enter</kbd>, <kbd>Space</kbd>, or Xbox <kbd class="xb xb-a">A</kbd> to start</div>
       </div>
     </div>
@@ -488,6 +494,40 @@
       </div>
     </div>
 
+    <!-- Portrait Rotate Hint Banner (Mobile Only) -->
+    <div id="mobile-rotate-tip" class="mobile-rotate-tip hidden">
+      <span>📱 Tip: Rotate phone sideways for widescreen action</span>
+      <button id="btn-rotate-fs" class="rotate-fs-btn" type="button">⛶ LANDSCAPE</button>
+    </div>
+
+    <!-- Multi-Touch Mobile Arcade Controls (Auto-Enabled on Phones & Tablets) -->
+    <div id="touch-controls" class="touch-controls hidden" aria-label="Touch Gamepad">
+      <div id="touch-stick-zone" class="touch-stick-zone">
+        <div id="touch-stick-base" class="touch-stick-base">
+          <span class="stick-dir stick-up">▲</span>
+          <span class="stick-dir stick-down">▼</span>
+          <span class="stick-dir stick-left">◀</span>
+          <span class="stick-dir stick-right">▶</span>
+          <div id="touch-stick-knob" class="touch-stick-knob"></div>
+        </div>
+      </div>
+
+      <div class="touch-right-cluster">
+        <div class="touch-utility-row">
+          <button id="touch-btn-interact" class="touch-pill-btn touch-interact-btn hidden" type="button">🚪 ENTER</button>
+          <button id="touch-btn-super" class="touch-pill-btn touch-super-btn" type="button">🔥 SUPER</button>
+          <button id="touch-btn-swap" class="touch-pill-btn touch-swap-btn" type="button">🔄 HERO</button>
+        </div>
+        <div class="touch-action-grid">
+          <button id="touch-btn-bomb" class="touch-btn touch-btn-bomb" type="button"><span>💣</span><small>BOMB</small></button>
+          <button id="touch-btn-dash" class="touch-btn touch-btn-dash" type="button"><span>⚡</span><small>DASH</small></button>
+          <button id="touch-btn-punch" class="touch-btn touch-btn-punch" type="button"><span>👊</span><small>PUNCH</small></button>
+          <button id="touch-btn-jump" class="touch-btn touch-btn-jump" type="button"><span>⬆</span><small>JUMP</small></button>
+          <button id="touch-btn-shoot" class="touch-btn touch-btn-shoot" type="button"><span>🔫</span><small>FIRE</small></button>
+        </div>
+      </div>
+    </div>
+
     <!-- Subtle Bottom Controls Strip -->
     <div id="controls-strip" class="hidden">
       <span><b>RT / SPACE</b> Shoot</span>
@@ -498,9 +538,9 @@
       <span><b>M</b> Ellay Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v1.0.65</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v1.0.66</div>
   </div>
 
-  <script type="module" src="js/game.js?v=65"></script>
+  <script type="module" src="js/game.js?v=66"></script>
 </body>
 </html>

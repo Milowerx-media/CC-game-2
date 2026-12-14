@@ -1,4 +1,4 @@
-import { AssetStore } from "./sprites.js?v=65";
+import { AssetStore } from "./sprites.js?v=66";
 import { sound } from "./audio.js?v=65";
 import { voices } from "./voices.js?v=65";
 import {
@@ -42,7 +42,7 @@ import {
 } from "./economy.js?v=65";
 import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=65";
 
-export const GAME_VERSION = "v1.0.65";
+export const GAME_VERSION = "v1.0.66";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -118,6 +118,22 @@ const ui = {
   btnPlayAgain: document.getElementById("btn-play-again"),
   btnSwitchVic: document.getElementById("btn-switch-vic"),
   btnMouse: document.getElementById("btn-mouse"),
+  btnTouchToggle: document.getElementById("btn-touch-toggle"),
+  btnFullscreen: document.getElementById("btn-fullscreen"),
+  btnMobileFs: document.getElementById("btn-mobile-fs"),
+  mobileRotateTip: document.getElementById("mobile-rotate-tip"),
+  btnRotateFs: document.getElementById("btn-rotate-fs"),
+  touchControls: document.getElementById("touch-controls"),
+  touchStickZone: document.getElementById("touch-stick-zone"),
+  touchStickKnob: document.getElementById("touch-stick-knob"),
+  touchBtnInteract: document.getElementById("touch-btn-interact"),
+  touchBtnSuper: document.getElementById("touch-btn-super"),
+  touchBtnSwap: document.getElementById("touch-btn-swap"),
+  touchBtnBomb: document.getElementById("touch-btn-bomb"),
+  touchBtnDash: document.getElementById("touch-btn-dash"),
+  touchBtnPunch: document.getElementById("touch-btn-punch"),
+  touchBtnJump: document.getElementById("touch-btn-jump"),
+  touchBtnShoot: document.getElementById("touch-btn-shoot"),
   btnVoice: document.getElementById("btn-voice"),
   btnMute: document.getElementById("btn-mute"),
   btnPause: document.getElementById("btn-pause"),
@@ -222,8 +238,116 @@ const input = {
   mouseMid: false,
   dashHeld: false,
   gpJumpHeld: false,
-  gpDashHeld: false
+  gpDashHeld: false,
+  touchLeft: false,
+  touchRight: false,
+  touchUp: false,
+  touchDown: false,
+  touchAimUp: false,
+  touchJumpHeld: false,
+  touchShoot: false,
+  touchDashHeld: false,
+  touchStickX: 0,
+  touchStickY: 0
 };
+
+let touchUiEnabled = Boolean(
+  (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+    "ontouchstart" in window ||
+    (navigator.maxTouchPoints && navigator.maxTouchPoints > 0)
+);
+let lastTouchEventTime = 0;
+let pendingStartOnReady = false;
+
+function resetTouchInputs() {
+  input.touchLeft = false;
+  input.touchRight = false;
+  input.touchUp = false;
+  input.touchDown = false;
+  input.touchAimUp = false;
+  input.touchJumpHeld = false;
+  input.touchShoot = false;
+  input.touchDashHeld = false;
+  input.touchStickX = 0;
+  input.touchStickY = 0;
+  if (ui.touchStickKnob) {
+    ui.touchStickKnob.style.transform = "translate3d(0px, 0px, 0)";
+  }
+  document.querySelectorAll(".touch-btn.active, .touch-pill-btn.active").forEach((el) => {
+    el.classList.remove("active");
+  });
+}
+
+function syncTouchControlsVisibility() {
+  if (ui.btnTouchToggle) {
+    ui.btnTouchToggle.classList.toggle("active", touchUiEnabled);
+  }
+  const inInteriorDialogue = state.mode === "interior" && state.interior && state.interior.activeNpc;
+  const showPad = touchUiEnabled && (state.mode === "playing" || (state.mode === "interior" && !inInteriorDialogue));
+  if (ui.touchControls) {
+    ui.touchControls.classList.toggle("hidden", !showPad);
+  }
+  const isPlaying = state.mode === "playing";
+  const combatEls = [ui.touchBtnShoot, ui.touchBtnJump, ui.touchBtnPunch, ui.touchBtnBomb, ui.touchBtnDash, ui.touchBtnSuper, ui.touchBtnSwap];
+  for (const el of combatEls) {
+    if (el) el.classList.toggle("hidden", !isPlaying);
+  }
+  if (ui.mobileRotateTip) {
+    const isPortraitPhone = touchUiEnabled && window.innerHeight > window.innerWidth && window.innerWidth <= 760;
+    const showTip = isPortraitPhone && (state.mode === "playing" || state.mode === "interior");
+    ui.mobileRotateTip.classList.toggle("hidden", !showTip);
+  }
+}
+
+function syncTouchContextButtons() {
+  if (!touchUiEnabled || !ui.touchControls) return;
+  if (state.mode === "playing") {
+    if (ui.touchBtnInteract) {
+      if (state.nearDoor) {
+        ui.touchBtnInteract.classList.remove("hidden");
+        ui.touchBtnInteract.textContent = `🚪 ${state.nearDoor.label ? "ENTER" : "DOOR"}`;
+      } else {
+        ui.touchBtnInteract.classList.add("hidden");
+      }
+    }
+    if (ui.touchBtnSuper && state.player) {
+      ui.touchBtnSuper.classList.toggle("ready", state.player.superMeter >= 100);
+    }
+  } else if (state.mode === "interior" && state.interior) {
+    const ses = state.interior;
+    if (ui.touchBtnInteract) {
+      if (ses.activeNpc) {
+        ui.touchBtnInteract.classList.add("hidden");
+      } else if (ses.nearNpc) {
+        ui.touchBtnInteract.classList.remove("hidden");
+        ui.touchBtnInteract.textContent = `💬 TALK`;
+      } else if (ses.nearExit) {
+        ui.touchBtnInteract.classList.remove("hidden");
+        ui.touchBtnInteract.textContent = `🚪 EXIT`;
+      } else {
+        ui.touchBtnInteract.classList.add("hidden");
+      }
+    }
+  }
+}
+
+async function toggleFullscreenMode(lockLandscape = false) {
+  try {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      const root = document.documentElement;
+      if (root.requestFullscreen) await root.requestFullscreen();
+      else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
+      if (lockLandscape && screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(() => {});
+      }
+    } else {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+    }
+  } catch {
+    // Some mobile browsers restrict fullscreen API; fail silently
+  }
+}
 
 function syncControlsStrip() {
   if (!ui.controlsStrip) return;
@@ -1076,6 +1200,8 @@ function setMode(newMode) {
   if (ui.dialogueBox && newMode !== "interior") {
     ui.dialogueBox.classList.add("hidden");
   }
+  resetTouchInputs();
+  syncTouchControlsVisibility();
 
   if (newMode === "scores") {
     renderHighScoresList();
@@ -1118,6 +1244,11 @@ function setMode(newMode) {
 
 function startGame(fromCheckpoint = false, skipBriefing = false) {
   sound.unlock();
+  if (!assets.ready) {
+    pendingStartOnReady = true;
+    if (ui.btnStart) ui.btnStart.textContent = "LOADING... STARTING SOON";
+    return;
+  }
   buildFreshRun(fromCheckpoint);
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
   syncLevelPreview();
@@ -1990,6 +2121,7 @@ function enterBuilding(door) {
   input.shoot = false;
   input.mouseLeft = false;
   input.mouseRight = false;
+  resetTouchInputs();
   sound.playDoorEnter();
   if (door && door.integratedBackdrop) {
     state.doorWalk = {
@@ -2034,7 +2166,9 @@ function openDialogue(npc) {
   npc.talkPhase = 0;
   const pitch = npc.id === "bartender" ? 0.78 : npc.id === "roxie" || npc.id === "echo" ? 1.24 : 1.0;
   sound.playTalkBlip(pitch);
+  resetTouchInputs();
   renderDialogueUI();
+  syncTouchControlsVisibility();
 }
 
 function closeDialogue() {
@@ -2045,6 +2179,7 @@ function closeDialogue() {
     state.interior.dialogueIndex = 0;
   }
   if (ui.dialogueBox) ui.dialogueBox.classList.add("hidden");
+  syncTouchControlsVisibility();
 }
 
 function renderDialogueUI() {
@@ -2152,6 +2287,8 @@ window.addEventListener("blur", () => {
   input.shoot = false;
   input.mouseLeft = false;
   input.mouseRight = false;
+  input.mouseMid = false;
+  resetTouchInputs();
 });
 
 window.addEventListener("keydown", (e) => {
@@ -2389,15 +2526,64 @@ window.addEventListener("keyup", (e) => {
 // Street: Left Mouse = Move Left | Right Mouse = Move Right | Middle Mouse (tap x2!) = Jump & Double Jump | Space = Shoot!
 // Inside Buildings (3/4): Click floor to walk, Click NPC to talk, Click EXIT to leave!
 function isUiButton(target) {
-  return Boolean(target && target.closest && target.closest("button, .overlay-card, .dialogue-box"));
+  return Boolean(
+    target &&
+      target.closest &&
+      target.closest("button, .overlay-card, .dialogue-box, .touch-controls, .touch-stick-zone, .mobile-rotate-tip, .hud-left, .hud-right")
+  );
 }
 
 function getCanvasPoint(e) {
   const rect = canvas.getBoundingClientRect();
+  const cx = e.clientX !== undefined ? e.clientX : 0;
+  const cy = e.clientY !== undefined ? e.clientY : 0;
   return {
-    x: ((e.clientX - rect.left) / rect.width) * 1280,
-    y: ((e.clientY - rect.top) / rect.height) * 720
+    x: ((cx - rect.left) / rect.width) * 1280,
+    y: ((cy - rect.top) / rect.height) * 720
   };
+}
+
+function handleInteriorTapAt(pt) {
+  const ses = state.interior;
+  if (!ses) return;
+  if (ses.activeNpc) {
+    advanceDialogue();
+    return;
+  }
+  // Tapped directly on an NPC? Walk over / talk!
+  for (const npc of ses.npcs) {
+    const hitW = npc.behindCounter ? 92 : 68;
+    const hitTop = npc.y - (npc.behindCounter ? 190 : 215);
+    const hitBot = npc.y + 32;
+    if (Math.abs(pt.x - npc.x) <= hitW && pt.y >= hitTop && pt.y <= hitBot) {
+      const ix = npc.interactX ?? npc.x;
+      const iy = npc.interactY ?? npc.y;
+      const behindOk = npc.requireBehindY === undefined || ses.py <= npc.requireBehindY;
+      if (behindOk && Math.hypot(ses.px - ix, ses.py - iy) <= npc.interactRadius + 40) {
+        openDialogue(npc);
+      } else if (!behindOk) {
+        ses.targetX = ses.px < 640 ? 318 : 958;
+        ses.targetY = 524;
+      } else {
+        ses.targetX = ix;
+        ses.targetY = iy;
+      }
+      return;
+    }
+  }
+  // Tapped on the glowing Exit mat?
+  const ex = ses.def.exitZone;
+  if (pt.x >= ex.x - 16 && pt.x <= ex.x + ex.w + 16 && pt.y >= ex.y - 16 && pt.y <= ex.y + ex.h + 16) {
+    if (ses.nearExit) exitBuilding();
+    else {
+      ses.targetX = ex.x + ex.w * 0.5;
+      ses.targetY = ex.y + 18;
+    }
+    return;
+  }
+  // Otherwise tap-to-walk smoothly inside the 3/4 room!
+  ses.targetX = pt.x;
+  ses.targetY = pt.y;
 }
 
 window.addEventListener("contextmenu", (e) => {
@@ -2409,52 +2595,14 @@ window.addEventListener("auxclick", (e) => {
 });
 
 window.addEventListener("mousedown", (e) => {
+  // Ignore synthetic mouse events fired right after touch taps on Android/iOS!
+  if (performance.now() - lastTouchEventTime < 750) return;
   if (isUiButton(e.target)) return;
   if (e.button === 1 || e.button === 2) e.preventDefault();
 
   if (state.mode === "interior" && state.interior) {
     sound.unlock();
-    const pt = getCanvasPoint(e);
-    const ses = state.interior;
-    if (ses.activeNpc) {
-      advanceDialogue();
-      return;
-    }
-    // Clicked directly on an NPC? Walk over / talk!
-    for (const npc of ses.npcs) {
-      const hitW = npc.behindCounter ? 86 : 62;
-      const hitTop = npc.y - (npc.behindCounter ? 185 : 210);
-      const hitBot = npc.y + 28;
-      if (Math.abs(pt.x - npc.x) <= hitW && pt.y >= hitTop && pt.y <= hitBot) {
-        const ix = npc.interactX ?? npc.x;
-        const iy = npc.interactY ?? npc.y;
-        const behindOk = npc.requireBehindY === undefined || ses.py <= npc.requireBehindY;
-        if (behindOk && Math.hypot(ses.px - ix, ses.py - iy) <= npc.interactRadius + 40) {
-          openDialogue(npc);
-        } else if (!behindOk) {
-          // Guide hero smoothly around the closest side aisle of the desk!
-          ses.targetX = ses.px < 640 ? 318 : 958;
-          ses.targetY = 524;
-        } else {
-          ses.targetX = ix;
-          ses.targetY = iy;
-        }
-        return;
-      }
-    }
-    // Clicked on the glowing Exit mat?
-    const ex = ses.def.exitZone;
-    if (pt.x >= ex.x - 16 && pt.x <= ex.x + ex.w + 16 && pt.y >= ex.y - 16 && pt.y <= ex.y + ex.h + 16) {
-      if (ses.nearExit) exitBuilding();
-      else {
-        ses.targetX = ex.x + ex.w * 0.5;
-        ses.targetY = ex.y + 18;
-      }
-      return;
-    }
-    // Otherwise click-to-walk smoothly inside the 3/4 room!
-    ses.targetX = pt.x;
-    ses.targetY = pt.y;
+    handleInteriorTapAt(getCanvasPoint(e));
     return;
   }
 
@@ -2487,6 +2635,7 @@ window.addEventListener("mousedown", (e) => {
 });
 
 window.addEventListener("mouseup", (e) => {
+  if (performance.now() - lastTouchEventTime < 750) return;
   if (e.button === 0) {
     input.mouseLeft = false;
   } else if (e.button === 1) {
@@ -2495,6 +2644,263 @@ window.addEventListener("mouseup", (e) => {
     input.mouseRight = false;
   }
 });
+
+// === MULTI-TOUCH MOBILE / ANDROID PIXEL 10 CONTROLS ===
+window.addEventListener(
+  "touchstart",
+  () => {
+    lastTouchEventTime = performance.now();
+    sound.unlock();
+    if (!touchUiEnabled) {
+      touchUiEnabled = true;
+      syncTouchControlsVisibility();
+    }
+  },
+  { passive: true }
+);
+
+window.addEventListener("resize", () => syncTouchControlsVisibility());
+window.addEventListener("orientationchange", () => setTimeout(syncTouchControlsVisibility, 120));
+
+// Direct canvas tap on mobile (enter glowing door on street, or tap NPC/floor/exit inside buildings!)
+canvas.addEventListener(
+  "touchstart",
+  (e) => {
+    if (!e.changedTouches || e.changedTouches.length === 0) return;
+    lastTouchEventTime = performance.now();
+    sound.unlock();
+    const t = e.changedTouches[0];
+    const pt = getCanvasPoint(t);
+    if (state.mode === "interior" && state.interior) {
+      e.preventDefault();
+      handleInteriorTapAt(pt);
+    } else if (state.mode === "playing" && state.nearDoor) {
+      const d = state.nearDoor;
+      const screenX = d.x - state.cameraX;
+      const topY = (d.doorTopY || (d.y - d.h)) - 48;
+      if (pt.x >= screenX - 36 && pt.x <= screenX + d.w + 36 && pt.y >= topY && pt.y <= d.y + 20) {
+        e.preventDefault();
+        enterBuilding(d);
+      }
+    }
+  },
+  { passive: false }
+);
+
+// Virtual Left Thumbstick (multi-touch safe via touch.identifier!)
+if (ui.touchStickZone && ui.touchStickKnob) {
+  let stickTouchId = null;
+  const maxR = 40;
+
+  const updateStickFromClient = (clientX, clientY) => {
+    const rect = ui.touchStickZone.getBoundingClientRect();
+    const cx = rect.left + rect.width * 0.5;
+    const cy = rect.top + rect.height * 0.5;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) {
+      dx = (dx / dist) * maxR;
+      dy = (dy / dist) * maxR;
+    }
+    const nx = dx / maxR;
+    const ny = dy / maxR;
+    ui.touchStickKnob.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+
+    input.touchStickX = Math.abs(nx) > 0.2 ? nx : 0;
+    input.touchStickY = Math.abs(ny) > 0.2 ? ny : 0;
+    input.touchLeft = nx < -0.25;
+    input.touchRight = nx > 0.25;
+    input.touchUp = ny < -0.45;
+    input.touchDown = ny > 0.45;
+    input.touchAimUp = ny < -0.58 && Math.abs(nx) < 0.72;
+  };
+
+  const releaseStick = () => {
+    stickTouchId = null;
+    input.touchStickX = 0;
+    input.touchStickY = 0;
+    input.touchLeft = false;
+    input.touchRight = false;
+    input.touchUp = false;
+    input.touchDown = false;
+    input.touchAimUp = false;
+    ui.touchStickKnob.style.transform = "translate3d(0px, 0px, 0)";
+  };
+
+  ui.touchStickZone.addEventListener(
+    "touchstart",
+    (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      lastTouchEventTime = performance.now();
+      sound.unlock();
+      if (stickTouchId === null && e.changedTouches.length > 0) {
+        const t = e.changedTouches[0];
+        stickTouchId = t.identifier;
+        updateStickFromClient(t.clientX, t.clientY);
+      }
+    },
+    { passive: false }
+  );
+
+  ui.touchStickZone.addEventListener(
+    "touchmove",
+    (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      for (const t of e.changedTouches) {
+        if (t.identifier === stickTouchId) {
+          updateStickFromClient(t.clientX, t.clientY);
+          break;
+        }
+      }
+    },
+    { passive: false }
+  );
+
+  const onStickEnd = (e) => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === stickTouchId) {
+        releaseStick();
+        break;
+      }
+    }
+  };
+  ui.touchStickZone.addEventListener("touchend", onStickEnd, { passive: true });
+  ui.touchStickZone.addEventListener("touchcancel", onStickEnd, { passive: true });
+}
+
+function bindTouchAction(el, onDown, onUp = null) {
+  if (!el) return;
+  let activeTouchId = null;
+  const press = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    lastTouchEventTime = performance.now();
+    sound.unlock();
+    el.classList.add("active");
+    if (onDown) onDown();
+  };
+  const release = (e) => {
+    if (e) e.stopPropagation();
+    el.classList.remove("active");
+    if (onUp) onUp();
+  };
+  el.addEventListener(
+    "touchstart",
+    (e) => {
+      if (activeTouchId === null && e.changedTouches.length > 0) {
+        activeTouchId = e.changedTouches[0].identifier;
+      }
+      press(e);
+    },
+    { passive: false }
+  );
+  const endTouch = (e) => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === activeTouchId || activeTouchId === null) {
+        activeTouchId = null;
+        release(e);
+        break;
+      }
+    }
+  };
+  el.addEventListener("touchend", endTouch, { passive: true });
+  el.addEventListener("touchcancel", endTouch, { passive: true });
+  // Also allow mouse click if user toggled the touch pad on desktop!
+  el.addEventListener("mousedown", (e) => {
+    if (performance.now() - lastTouchEventTime < 750) return;
+    press(e);
+  });
+  el.addEventListener("mouseup", (e) => {
+    if (performance.now() - lastTouchEventTime < 750) return;
+    release(e);
+  });
+  el.addEventListener("mouseleave", () => {
+    if (el.classList.contains("active")) release();
+  });
+}
+
+bindTouchAction(
+  ui.touchBtnShoot,
+  () => {
+    if (state.mode !== "playing") return;
+    input.touchShoot = true;
+    if (state.player) state.player.tryShoot(state.projectiles, fx);
+  },
+  () => {
+    input.touchShoot = false;
+  }
+);
+
+bindTouchAction(
+  ui.touchBtnJump,
+  () => {
+    if (state.mode !== "playing" || !state.player) return;
+    input.touchJumpHeld = true;
+    state.player.queueJump();
+  },
+  () => {
+    input.touchJumpHeld = false;
+    if (state.mode === "playing" && state.player) state.player.releaseJump();
+  }
+);
+
+bindTouchAction(ui.touchBtnPunch, () => {
+  if (state.mode === "playing" && state.player) {
+    state.player.tryPunch(fx, state.projectiles);
+  }
+});
+
+bindTouchAction(ui.touchBtnBomb, () => {
+  if (state.mode === "playing") throwActiveBomb();
+});
+
+bindTouchAction(
+  ui.touchBtnDash,
+  () => {
+    if (state.mode !== "playing" || !state.player) return;
+    input.touchDashHeld = true;
+    state.player.tryDash(fx);
+  },
+  () => {
+    input.touchDashHeld = false;
+  }
+);
+
+bindTouchAction(ui.touchBtnSuper, () => {
+  if (state.mode === "playing") triggerSuperMove();
+});
+
+bindTouchAction(ui.touchBtnSwap, () => {
+  if (state.mode === "playing") cycleTagTeamHero();
+});
+
+bindTouchAction(ui.touchBtnInteract, () => {
+  if (state.mode === "playing" && state.nearDoor) {
+    enterBuilding(state.nearDoor);
+  } else if (state.mode === "interior" && state.interior) {
+    handleInteriorInteract();
+  }
+});
+
+if (ui.btnTouchToggle) {
+  ui.btnTouchToggle.addEventListener("click", () => {
+    touchUiEnabled = !touchUiEnabled;
+    resetTouchInputs();
+    syncTouchControlsVisibility();
+  });
+}
+if (ui.btnFullscreen) {
+  ui.btnFullscreen.addEventListener("click", () => toggleFullscreenMode(touchUiEnabled));
+}
+if (ui.btnMobileFs) {
+  ui.btnMobileFs.addEventListener("click", () => toggleFullscreenMode(true));
+}
+if (ui.btnRotateFs) {
+  ui.btnRotateFs.addEventListener("click", () => toggleFullscreenMode(true));
+}
 
 let lastWheelActionTime = 0;
 window.addEventListener(
@@ -2775,13 +3181,13 @@ function updatePlaying(dt) {
 
   const p = state.player;
   const moveInput = {
-    left: input.left || input.gpLeft || input.mouseLeft,
-    right: input.right || input.gpRight || input.mouseRight,
-    up: input.up || input.gpUp,
-    down: input.down || input.gpDown,
-    jumpHeld: (input.up && !input.shoot) || input.gpJumpHeld || input.mouseMid,
-    dashHeld: input.dashHeld || input.gpDashHeld,
-    aimUp: input.aimUp,
+    left: input.left || input.gpLeft || input.mouseLeft || input.touchLeft,
+    right: input.right || input.gpRight || input.mouseRight || input.touchRight,
+    up: input.up || input.gpUp || input.touchUp,
+    down: input.down || input.gpDown || input.touchDown,
+    jumpHeld: (input.up && !input.shoot) || input.gpJumpHeld || input.mouseMid || input.touchJumpHeld,
+    dashHeld: input.dashHeld || input.gpDashHeld || input.touchDashHeld,
+    aimUp: input.aimUp || input.touchAimUp,
     lockAim: input.lockAim || input.gpLockAim,
     aimActive: input.gpAimActive,
     aimX: input.gpAimX,
@@ -2803,8 +3209,8 @@ function updatePlaying(dt) {
 
   p.update(dt, moveInput, lvl.platforms, activeArenaBounds, fx, lvl.ladders, lvlWorldW);
 
-  // Continuous rapid-fire while holding Space / Command / F / Xbox RT / RB (uses latest aimAngle!)
-  if (input.shoot || input.gpShoot) {
+  // Continuous rapid-fire while holding Space / Command / F / Xbox RT / RB / Touch FIRE!
+  if (input.shoot || input.gpShoot || input.touchShoot) {
     if (p.tryShoot(state.projectiles, fx) && input.gpShoot) {
       rumbleGamepad(0.1, 0.2, 45);
     }
@@ -3967,12 +4373,12 @@ function frameLoop(ts) {
       if (state.bannerTimer <= 0) ui.banner.classList.add("hidden");
     }
     const moveVec = {
-      x: (input.right || input.gpRight ? 1 : 0) - (input.left || input.gpLeft ? 1 : 0),
-      y: (input.down || input.gpDown ? 1 : 0) - (input.up || input.gpUp ? 1 : 0)
+      x: Math.max(-1, Math.min(1, ((input.right || input.gpRight ? 1 : 0) - (input.left || input.gpLeft ? 1 : 0)) + input.touchStickX)),
+      y: Math.max(-1, Math.min(1, ((input.down || input.gpDown ? 1 : 0) - (input.up || input.gpUp ? 1 : 0)) + input.touchStickY))
     };
     updateInterior(dt, state.interior, moveVec, state.player);
     // Auto-exit smoothly if player walks onto the glowing exit mat while pressing Down!
-    if (state.interior.nearExit && (input.down || input.gpDown)) {
+    if (state.interior.nearExit && (input.down || input.gpDown || input.touchDown)) {
       exitBuilding();
     }
   } else if (state.mode === "title") {
@@ -3983,6 +4389,7 @@ function frameLoop(ts) {
   } else {
     fx.update(dt * 0.35);
   }
+  syncTouchContextButtons();
 
   if ((state.mode === "interior" || (state.mode === "pipboy" && pipState.returnMode === "interior")) && state.interior) {
     renderInterior(ctx, state.interior, assets, state.player, state.time);
@@ -4050,12 +4457,25 @@ const cornerVerEl = document.getElementById("version-badge");
 if (titleVerEl) titleVerEl.textContent = GAME_VERSION;
 if (cornerVerEl) cornerVerEl.textContent = `CC-GAME • ${GAME_VERSION}`;
 
-assets.load().then(() => {
-  drawHeroThumbnails();
-  syncVoiceUI();
-  syncLevelPreview();
-  buildFreshRun(false);
-  syncCapsHud();
-  setMode("title");
-  requestAnimationFrame(frameLoop);
-});
+assets
+  .load((loaded, total) => {
+    if (ui.btnStart && !assets.ready) {
+      const pct = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : 0;
+      ui.btnStart.textContent = `LOADING ASSETS ${pct}%...`;
+    }
+  })
+  .then(() => {
+    if (ui.btnStart) ui.btnStart.textContent = "DEPLOY INTO RUINS";
+    drawHeroThumbnails();
+    syncVoiceUI();
+    syncLevelPreview();
+    buildFreshRun(false);
+    syncCapsHud();
+    if (pendingStartOnReady) {
+      pendingStartOnReady = false;
+      startGame(false);
+    } else {
+      setMode("title");
+    }
+    requestAnimationFrame(frameLoop);
+  });

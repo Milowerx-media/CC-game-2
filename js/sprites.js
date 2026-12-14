@@ -242,69 +242,163 @@ export class AssetStore {
   }
 
   _makeFlashCanvas(img) {
-    if (!img) return null;
-    const c = document.createElement("canvas");
-    c.width = img.width;
-    c.height = img.height;
-    const g = c.getContext("2d");
-    g.drawImage(img, 0, 0);
-    g.globalCompositeOperation = "source-in";
-    g.fillStyle = "#fff4d6";
-    g.fillRect(0, 0, c.width, c.height);
-    return c;
+    if (!img || !img.width || !img.height) return null;
+    try {
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext("2d");
+      if (!g) return null;
+      g.drawImage(img, 0, 0);
+      g.globalCompositeOperation = "source-in";
+      g.fillStyle = "#fff4d6";
+      g.fillRect(0, 0, c.width, c.height);
+      return c;
+    } catch {
+      return null;
+    }
   }
 
-  async load() {
-    const loadImg = (src) =>
+  async load(onProgress = null) {
+    const loadImg = (src, track = false) =>
       new Promise((resolve) => {
+        let settled = false;
+        const done = (val) => {
+          if (settled) return;
+          settled = true;
+          if (track) {
+            coreLoaded++;
+            if (onProgress) onProgress(coreLoaded, coreTotal);
+          }
+          resolve(val);
+        };
         const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
+        const timer = setTimeout(() => done(null), 15000);
+        img.onload = () => {
+          clearTimeout(timer);
+          done(img);
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          done(null);
+        };
         img.src = src;
       });
 
+    // STAGE 1: Fast essential boot (heroes, villains, street panoramas, foreground cars)
+    // Lets mobile & desktop players jump straight into gameplay without waiting on 100+ interior/shop icons!
+    const coreSpecs = [
+      ["hero", "assets/hero_sheet.png"],
+      ["heroCrouch", "assets/hero_crouch.png?v=55"],
+      ["heroBack", "assets/hero_back_sheet.png?v=25"],
+      ["petra", "assets/petra_sheet.png"],
+      ["petraBack", "assets/petra_back_sheet.png?v=25"],
+      ["socrates", "assets/socrates_portrait.png?v=28"],
+      ["socratesBack", "assets/socrates_back_sheet.png?v=35"],
+      ["socratesSide", "assets/socrates_side_sheet.png?v=35"],
+      ["socratesStop", "assets/socrates_stop_sheet.png?v=41"],
+      ["socratesStance", "assets/socrates_stance_sheet.png?v=41"],
+      ["socratesPunch", "assets/socrates_punch_sheet.png?v=41"],
+      ["socratesRocket", "assets/socrates_rocket_sheet.png?v=41"],
+      ["rat", "assets/rat_sheet.png"],
+      ["cat", "assets/cat_sheet.png"],
+      ["panther", "assets/panther_sheet.png"],
+      ["spider", "assets/spider_sheet.png"],
+      ["henchBrute", "assets/hench_brute_sheet.png?v=60"],
+      ["henchFerret", "assets/hench_ferret_sheet.png?v=60"],
+      ["henchSaboteur", "assets/hench_saboteur_sheet.png?v=60"],
+      ["henchScout", "assets/hench_scout_sheet.png?v=60"],
+      ["pano0", "assets/pano_0.jpg?v=58"],
+      ["pano1", "assets/pano_1.jpg?v=58"],
+      ["pano2", "assets/pano_2.jpg?v=58"],
+      ["pano3", "assets/pano_3.jpg?v=58"],
+      ["fgCafeCar", "assets/fg/fg_cafe_car.png?v=58"],
+      ["fgClinicCar", "assets/fg/fg_clinic_car.png?v=58"]
+    ];
+
+    let coreLoaded = 0;
+    const coreTotal = coreSpecs.length;
+    if (onProgress) onProgress(0, coreTotal);
+
+    const coreResults = await Promise.all(coreSpecs.map(([, src]) => loadImg(src, true)));
+    const coreMap = {};
+    coreSpecs.forEach(([key], idx) => {
+      coreMap[key] = coreResults[idx];
+    });
+
+    const coreSheetKeys = [
+      "hero", "heroBack", "petra", "petraBack",
+      "socrates", "socratesBack", "socratesSide", "socratesStop",
+      "socratesStance", "socratesPunch", "socratesRocket",
+      "rat", "cat", "panther", "spider",
+      "henchBrute", "henchFerret", "henchSaboteur", "henchScout"
+    ];
+    for (const k of coreSheetKeys) {
+      this.sheets[k] = coreMap[k];
+      this.flashSheets[k] = this._makeFlashCanvas(coreMap[k]);
+    }
+    this.heroSheet = coreMap.hero;
+    this.heroCrouch = coreMap.heroCrouch;
+    this.flashSheets.heroCrouch = this._makeFlashCanvas(coreMap.heroCrouch);
+    this.panoStrips = [coreMap.pano0, coreMap.pano1, coreMap.pano2, coreMap.pano3].filter(Boolean);
+    if (coreMap.fgCafeCar) this.fgVehicles.fg_cafe_car = coreMap.fgCafeCar;
+    if (coreMap.fgClinicCar) this.fgVehicles.fg_clinic_car = coreMap.fgClinicCar;
+    this.ready = true;
+
+    // STAGE 2: Stream interiors, NPCs, item icons & secondary walk sheets in the background!
+    this._secondaryPromise = this._loadSecondary(loadImg);
+  }
+
+  async _loadSecondary(loadImg) {
+    const itemArtKeys = [
+      "desk_fan", "duct_tape", "toaster", "typewriter",
+      "coffee_pot", "wrench", "oil_can", "alarm_clock",
+      "aluminum_can", "copper_spool", "spark_plug", "spray_paint",
+      "lightbulb", "bowling_pin", "cram_tin", "canteen",
+      "radio_tube", "clockwork_gear", "holotape", "circuit_board",
+      "camera_lens", "walkie_talkie", "microscope", "battery_pack",
+      "sonar_chip", "floppy_disk", "pocket_watch", "film_reel",
+      "snow_globe", "sunglasses", "vinyl_record", "comic_book",
+      "compass", "locket", "plasma_barrel", "brass_coil",
+      "fusion_cell", "stimpak", "kevlar_plate", "armor_vest",
+      "rifled_barrel", "rad_tonic", "shield_cell", "purifier",
+      "water_vial", "medkit_pack", "super_battery", "scrap_crate",
+      "bomb_frag", "bomb_cryo", "bomb_emp", "bomb_napalm"
+    ];
+    const npcWalkKeys = ["cow", "bull", "lion", "tiger", "hawk", "badger", "mouse"];
+    const npcActKeys = ["bull", "lion", "tiger", "hawk", "badger"];
+    const extraFgKeys = [
+      "fg_radio_car", "fg_supply_truck", "fg_post_van",
+      "fg_police_car", "fg_fire_truck", "fg_warehouse_van"
+    ];
+
     const [
-      hero, heroBack, heroFront, heroSide, hero3q,
-      petra, petraBack, petraFront, petraSide, petra3q,
-      socrates, socratesBack, socratesFront, socratesSide, socrates3q,
-      socratesStop, socratesStance, socratesPunch, socratesRocket,
+      heroFront, heroSide, hero3q,
+      petraFront, petraSide, petra3q,
+      socratesFront, socrates3q,
       mouseFront, mouse3q, mouseSide, mouseBack,
-      rat, cat, panther, spider, bg,
-      s1, s2, s3, s4, hideout, trader, supply, bar, clinic, repair, armory, bazaar,
+      bg, s1, s2, s3, s4,
+      hideout, trader, supply, bar, clinic, repair, armory, bazaar, fgArmoryDesk,
       npcDog, npcTurtle, npcFox, npcCrow, npcRaccoon, npcSheep, npcRobot,
       npcHawk, npcCow, npcBadger, npcTiger, npcMouse, npcLion, npcBull, npcBluebird,
       bbGrumpy, bbTalk, bbSmug,
       extRadio, extRepair, extSupply, extSupermarket, extBurgers, extHospital,
       extStadium, extSchool, extCemetery, extTech, extCinema, extFactory,
-      extWarehouse, extCoffee, extRetirement
+      extWarehouse, extCoffee, extRetirement,
+      itemImgs, walkImgs, actImgs, extraFgImgs
     ] = await Promise.all([
-      loadImg("assets/hero_sheet.png"),
-      loadImg("assets/hero_back_sheet.png?v=25"),
       loadImg("assets/hero_front_sheet.png?v=25"),
       loadImg("assets/hero_side_sheet.png?v=25"),
       loadImg("assets/hero_3q_sheet.png?v=25"),
-      loadImg("assets/petra_sheet.png"),
-      loadImg("assets/petra_back_sheet.png?v=25"),
       loadImg("assets/petra_front_sheet.png?v=25"),
       loadImg("assets/petra_side_sheet.png?v=25"),
       loadImg("assets/petra_3q_sheet.png?v=25"),
-      loadImg("assets/socrates_portrait.png?v=28"),
-      loadImg("assets/socrates_back_sheet.png?v=35"),
       loadImg("assets/socrates_front_sheet.png?v=35"),
-      loadImg("assets/socrates_side_sheet.png?v=35"),
       loadImg("assets/socrates_3q_sheet.png?v=35"),
-      loadImg("assets/socrates_stop_sheet.png?v=41"),
-      loadImg("assets/socrates_stance_sheet.png?v=41"),
-      loadImg("assets/socrates_punch_sheet.png?v=41"),
-      loadImg("assets/socrates_rocket_sheet.png?v=41"),
       loadImg("assets/mouse_front_sheet.png?v=41"),
       loadImg("assets/mouse_3q_sheet.png?v=41"),
       loadImg("assets/mouse_side_sheet.png?v=41"),
       loadImg("assets/mouse_back_sheet.png?v=41"),
-      loadImg("assets/rat_sheet.png"),
-      loadImg("assets/cat_sheet.png"),
-      loadImg("assets/panther_sheet.png"),
-      loadImg("assets/spider_sheet.png"),
       loadImg("assets/bg_city_ruins.png"),
       loadImg("assets/bg_strip_1.png"),
       loadImg("assets/bg_strip_2.png"),
@@ -318,6 +412,7 @@ export class AssetStore {
       loadImg("assets/interior_repair.png?v=42"),
       loadImg("assets/interior_armory.png?v=42"),
       loadImg("assets/interior_bazaar.png?v=42"),
+      loadImg("assets/fg_armory_desk.png?v=65"),
       loadImg("assets/npc_dog.png?v=22"),
       loadImg("assets/npc_turtle.png?v=22"),
       loadImg("assets/npc_fox.png?v=22"),
@@ -350,37 +445,24 @@ export class AssetStore {
       loadImg("assets/ext_factory.png?v=43"),
       loadImg("assets/ext_warehouse.png?v=49"),
       loadImg("assets/ext_coffee.png?v=49"),
-      loadImg("assets/ext_retirement.png?v=44")
+      loadImg("assets/ext_retirement.png?v=44"),
+      Promise.all(itemArtKeys.map((k) => loadImg(`assets/items/${k}.png?v=52`))),
+      Promise.all(npcWalkKeys.map((k) => loadImg(`assets/npc_${k}_walk.png?v=63`))),
+      Promise.all(npcActKeys.map((k) => loadImg(`assets/npc_${k}_act.png?v=63`))),
+      Promise.all(extraFgKeys.map((k) => loadImg(`assets/fg/${k}.png?v=58`)))
     ]);
 
-    this.sheets.hero = hero;
-    this.sheets.heroBack = heroBack;
-    this.sheets.heroFront = heroFront;
-    this.sheets.heroSide = heroSide;
-    this.sheets.hero3q = hero3q;
-    this.sheets.petra = petra;
-    this.sheets.petraBack = petraBack;
-    this.sheets.petraFront = petraFront;
-    this.sheets.petraSide = petraSide;
-    this.sheets.petra3q = petra3q;
-    this.sheets.socrates = socrates;
-    this.sheets.socratesBack = socratesBack;
-    this.sheets.socratesFront = socratesFront;
-    this.sheets.socratesSide = socratesSide;
-    this.sheets.socrates3q = socrates3q;
-    this.sheets.socratesStop = socratesStop;
-    this.sheets.socratesStance = socratesStance;
-    this.sheets.socratesPunch = socratesPunch;
-    this.sheets.socratesRocket = socratesRocket;
-    this.sheets.mouseFront = mouseFront;
-    this.sheets.mouse3q = mouse3q;
-    this.sheets.mouseSide = mouseSide;
-    this.sheets.mouseBack = mouseBack;
-    this.sheets.rat = rat;
-    this.sheets.cat = cat;
-    this.sheets.panther = panther;
-    this.sheets.spider = spider;
-    this.heroSheet = hero;
+    const extraSheets = {
+      heroFront, heroSide, hero3q,
+      petraFront, petraSide, petra3q,
+      socratesFront, socrates3q,
+      mouseFront, mouse3q, mouseSide, mouseBack
+    };
+    for (const [k, img] of Object.entries(extraSheets)) {
+      this.sheets[k] = img;
+      this.flashSheets[k] = this._makeFlashCanvas(img);
+    }
+
     this.bgCity = bg;
     this.bgStrips = [s1, s2, s3, s4].filter(Boolean);
     this.interiorHideout = hideout;
@@ -391,143 +473,37 @@ export class AssetStore {
     this.interiorRepair = repair;
     this.interiorArmory = armory;
     this.interiorBazaar = bazaar;
+    this.fgArmoryDesk = fgArmoryDesk;
     this.exteriors = {
-      radio: extRadio,
-      repair: extRepair,
-      supply: extSupply,
-      supermarket: extSupermarket,
-      burgers: extBurgers,
-      hospital: extHospital,
-      stadium: extStadium,
-      school: extSchool,
-      cemetery: extCemetery,
-      tech: extTech,
-      cinema: extCinema,
-      factory: extFactory,
-      warehouse: extWarehouse,
-      coffee: extCoffee,
-      retirement: extRetirement
+      radio: extRadio, repair: extRepair, supply: extSupply,
+      supermarket: extSupermarket, burgers: extBurgers, hospital: extHospital,
+      stadium: extStadium, school: extSchool, cemetery: extCemetery,
+      tech: extTech, cinema: extCinema, factory: extFactory,
+      warehouse: extWarehouse, coffee: extCoffee, retirement: extRetirement
     };
     this.npcs = {
-      dog: npcDog,
-      turtle: npcTurtle,
-      fox: npcFox,
-      crow: npcCrow,
-      raccoon: npcRaccoon,
-      sheep: npcSheep,
-      robot: npcRobot,
-      hawk: npcHawk,
-      cow: npcCow,
-      badger: npcBadger,
-      tiger: npcTiger,
-      mouse: npcMouse,
-      lion: npcLion,
-      bull: npcBull,
-      bluebird: npcBluebird
+      dog: npcDog, turtle: npcTurtle, fox: npcFox, crow: npcCrow,
+      raccoon: npcRaccoon, sheep: npcSheep, robot: npcRobot,
+      hawk: npcHawk, cow: npcCow, badger: npcBadger, tiger: npcTiger,
+      mouse: npcMouse, lion: npcLion, bull: npcBull, bluebird: npcBluebird
     };
     this.npcActing = {
       bluebird: { grumpy: bbGrumpy, talk: bbTalk, smug: bbSmug }
     };
     this.cinematicFields = createCinematicFields(hideout);
 
-    // Preload all 48 bespoke painterly item artworks (40 scavenge items + merchant gear + Water Vial!)
-    const itemArtKeys = [
-      "desk_fan", "duct_tape", "toaster", "typewriter",
-      "coffee_pot", "wrench", "oil_can", "alarm_clock",
-      "aluminum_can", "copper_spool", "spark_plug", "spray_paint",
-      "lightbulb", "bowling_pin", "cram_tin", "canteen",
-      "radio_tube", "clockwork_gear", "holotape", "circuit_board",
-      "camera_lens", "walkie_talkie", "microscope", "battery_pack",
-      "sonar_chip", "floppy_disk", "pocket_watch", "film_reel",
-      "snow_globe", "sunglasses", "vinyl_record", "comic_book",
-      "compass", "locket", "plasma_barrel", "brass_coil",
-      "fusion_cell", "stimpak", "kevlar_plate", "armor_vest",
-      "rifled_barrel", "rad_tonic", "shield_cell", "purifier",
-      "water_vial", "medkit_pack", "super_battery", "scrap_crate",
-      "bomb_frag", "bomb_cryo", "bomb_emp", "bomb_napalm"
-    ];
-    const itemImgs = await Promise.all(itemArtKeys.map((k) => loadImg(`assets/items/${k}.png?v=52`)));
     itemArtKeys.forEach((k, i) => {
       if (itemImgs[i]) this.items[k] = itemImgs[i];
     });
-
-    this.flashSheets.hero = this._makeFlashCanvas(hero);
-    this.flashSheets.heroBack = this._makeFlashCanvas(heroBack);
-    this.flashSheets.heroFront = this._makeFlashCanvas(heroFront);
-    this.flashSheets.heroSide = this._makeFlashCanvas(heroSide);
-    this.flashSheets.hero3q = this._makeFlashCanvas(hero3q);
-    this.flashSheets.petra = this._makeFlashCanvas(petra);
-    this.flashSheets.petraBack = this._makeFlashCanvas(petraBack);
-    this.flashSheets.petraFront = this._makeFlashCanvas(petraFront);
-    this.flashSheets.petraSide = this._makeFlashCanvas(petraSide);
-    this.flashSheets.petra3q = this._makeFlashCanvas(petra3q);
-    this.flashSheets.socrates = this._makeFlashCanvas(socrates);
-    this.flashSheets.socratesBack = this._makeFlashCanvas(socratesBack);
-    this.flashSheets.socratesFront = this._makeFlashCanvas(socratesFront);
-    this.flashSheets.socratesSide = this._makeFlashCanvas(socratesSide);
-    this.flashSheets.socrates3q = this._makeFlashCanvas(socrates3q);
-    this.flashSheets.socratesStop = this._makeFlashCanvas(socratesStop);
-    this.flashSheets.socratesStance = this._makeFlashCanvas(socratesStance);
-    this.flashSheets.socratesPunch = this._makeFlashCanvas(socratesPunch);
-    this.flashSheets.socratesRocket = this._makeFlashCanvas(socratesRocket);
-    this.flashSheets.mouseFront = this._makeFlashCanvas(mouseFront);
-    this.flashSheets.mouse3q = this._makeFlashCanvas(mouse3q);
-    this.flashSheets.mouseSide = this._makeFlashCanvas(mouseSide);
-    this.flashSheets.mouseBack = this._makeFlashCanvas(mouseBack);
-    this.flashSheets.rat = this._makeFlashCanvas(rat);
-    this.flashSheets.cat = this._makeFlashCanvas(cat);
-    this.flashSheets.panther = this._makeFlashCanvas(panther);
-    this.flashSheets.spider = this._makeFlashCanvas(spider);
-
-    this.heroCrouch = await loadImg("assets/hero_crouch.png?v=55");
-    this.flashSheets.heroCrouch = this._makeFlashCanvas(this.heroCrouch);
-    this.fgArmoryDesk = await loadImg("assets/fg_armory_desk.png?v=65");
-    // Load the 4 new Syndicate Henchman villain sheets (Badger Brute, Ferret Enforcer, Opossum Saboteur, Rat Scout!)
-    const [hBrute, hFerret, hSaboteur, hScout] = await Promise.all([
-      loadImg("assets/hench_brute_sheet.png?v=60"),
-      loadImg("assets/hench_ferret_sheet.png?v=60"),
-      loadImg("assets/hench_saboteur_sheet.png?v=60"),
-      loadImg("assets/hench_scout_sheet.png?v=60")
-    ]);
-    this.sheets.henchBrute = hBrute;
-    this.sheets.henchFerret = hFerret;
-    this.sheets.henchSaboteur = hSaboteur;
-    this.sheets.henchScout = hScout;
-    this.flashSheets.henchBrute = this._makeFlashCanvas(hBrute);
-    this.flashSheets.henchFerret = this._makeFlashCanvas(hFerret);
-    this.flashSheets.henchSaboteur = this._makeFlashCanvas(hSaboteur);
-    this.flashSheets.henchScout = this._makeFlashCanvas(hScout);
-    // Load the 4 seamless people-sized 2880x720 HD stitched city panorama strips!
-    const panos = await Promise.all([
-      loadImg("assets/pano_0.jpg?v=58"),
-      loadImg("assets/pano_1.jpg?v=58"),
-      loadImg("assets/pano_2.jpg?v=58"),
-      loadImg("assets/pano_3.jpg?v=58")
-    ]);
-    this.panoStrips = panos.filter(Boolean);
-    // Load 8 real Vision-cutout foreground road vehicle overlays extracted 1:1 from 2880x720 pano_0..3.jpg!
-    const fgKeys = [
-      "fg_radio_car", "fg_supply_truck", "fg_cafe_car", "fg_post_van",
-      "fg_clinic_car", "fg_police_car", "fg_fire_truck", "fg_warehouse_van"
-    ];
-    const fgImgs = await Promise.all(fgKeys.map((k) => loadImg(`assets/fg/${k}.png?v=58`)));
-    fgKeys.forEach((k, i) => {
-      if (fgImgs[i]) this.fgVehicles[k] = fgImgs[i];
-    });
-    // Load 7 full 360° 4-angle walking sprite sheets + 5 8-pose acting & gesturing sheets for Ellay inhabitants!
-    const npcWalkKeys = ["cow", "bull", "lion", "tiger", "hawk", "badger", "mouse"];
-    const npcActKeys = ["bull", "lion", "tiger", "hawk", "badger"];
-    const [walkImgs, actImgs] = await Promise.all([
-      Promise.all(npcWalkKeys.map((k) => loadImg(`assets/npc_${k}_walk.png?v=63`))),
-      Promise.all(npcActKeys.map((k) => loadImg(`assets/npc_${k}_act.png?v=63`)))
-    ]);
     npcWalkKeys.forEach((k, i) => {
       if (walkImgs[i]) this.npcWalk[k] = walkImgs[i];
     });
     npcActKeys.forEach((k, i) => {
       if (actImgs[i]) this.npcAct[k] = actImgs[i];
     });
-    this.ready = true;
+    extraFgKeys.forEach((k, i) => {
+      if (extraFgImgs[i]) this.fgVehicles[k] = extraFgImgs[i];
+    });
   }
 
   drawSpriteFrame(ctx, sheetName, frameName, footX, footY, opts = {}) {

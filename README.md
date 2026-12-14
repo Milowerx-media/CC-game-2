@@ -1,8 +1,8 @@
 # Captain Cockatoo and the Feathered Freedom Fighters (`CC-game`)
 
-**Current Version:** `v1.0.65`
+**Current Version:** `v1.0.66`
 
-A 5-level cinematic side-scrolling action game with **1.5× people-sized stitched HD city streets**, **walkable 3/4 building interiors with real furniture occlusion**, **live tag-team hero swapping**, **signature Super Moves**, **4 throwable tactical bombs**, **wearable/breakable Kevlar & Titanium armor with repair shops in every level**, a **4-screen full-color Feather-Phone OS 4.0 trade & City of Ellay Warp-Beacon map system**, **15 unique character merchants**, and **full Xbox Controller, Keyboard, and 3-Button Mouse support**—built as a zero-dependency HTML5 Canvas ES-module web app ready for **GitHub Pages**.
+A 5-level cinematic side-scrolling action game with **1.5× people-sized stitched HD city streets**, **walkable 3/4 building interiors with real furniture occlusion**, **live tag-team hero swapping**, **signature Super Moves**, **4 throwable tactical bombs**, **wearable/breakable Kevlar & Titanium armor with repair shops in every level**, a **4-screen full-color Feather-Phone OS 4.0 trade & City of Ellay Warp-Beacon map system**, **15 unique character merchants**, and **full Android/iOS Multi-Touch, Xbox Controller, Keyboard, and 3-Button Mouse support**—built as a zero-dependency HTML5 Canvas ES-module web app ready for **GitHub Pages**.
 
 ---
 
@@ -32,6 +32,7 @@ Every level opens with a full-screen **Mission Crisis Cutscreen** explaining **T
 - **4-Screen Color Feather-Phone OS 4.0 (`STAT`, `INV`, `TRADE`, `MAP`)**: Trade using scarce **Water Vials (`💧`)** across **15 unique character merchants (70 distinct items)**, scavenge **40+ illustrated items** (starting with only 3 Field Med Packs), inspect your active hero (**Captain Cockatoo**, **Petra**, or **Socrates**) live on the biometric `STAT` screen, and fast-travel across the **City of Ellay Map** once you unlock Socrates's Pocket Warp-Beacon.
 - **Tactical Combat Arsenal & Wearable Armor**: Throw **4 tactical bomb types** (`Frag`, `Cryo Freeze`, `EMP Shock`, `Napalm Fire`), duck & shoot low with Captain Cockatoo's crouch stance, wear **Kevlar Plate / Welded Armor / Titanium Feather Guard** that visibly cracks and falls off unless repaired at Scrap & Repair, and catch **Sergeant Socrates's Bazooka + Bombs supply drop** during the Ratini Titan Mech battle!
 - **Syndicate Enemy Roster**: Battle Rats, Shadow Cats, Clockwork Spiders, Cat Troopers, Security Drones, **The Badger Brute**, **The Ferret Enforcer**, **The Opossum Saboteur**, and **The Rat Scout**, plus 5 chapter mini-bosses and final bosses.
+- **Mobile / Android & iOS Multi-Touch Support**: Fast 2-stage asset streaming for mobile connections, responsive Portrait & Landscape layouts with 1-tap Fullscreen, translucent multi-touch virtual thumbstick + arcade combat buttons (`FIRE`, `JUMP`, `PUNCH`, `BOMB`, `DASH`, `SUPER`, `HERO`, context-aware `ENTER / TALK / EXIT`), and direct tap-to-walk/tap-to-talk inside shops.
 
 ---
 
