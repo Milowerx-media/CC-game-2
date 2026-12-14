@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=64";
+import { sound } from "./audio.js?v=65";
 
 export const INTERIORS = {
   tavern: {
@@ -896,17 +896,25 @@ export const INTERIORS = {
     streetX: 7840,
     accentColor: "#ff5c7a",
     walkBounds: {
-      minY: 530,
-      maxY: 672,
-      leftAtTop: 220,
-      rightAtTop: 1045,
-      leftAtBottom: 155,
-      rightAtBottom: 1115,
-      scaleAtTop: 0.94,
-      scaleAtBottom: 1.48
+      minY: 504,
+      maxY: 676,
+      leftAtTop: 265,
+      rightAtTop: 1015,
+      leftAtBottom: 175,
+      rightAtBottom: 1095,
+      scaleAtTop: 0.86,
+      scaleAtBottom: 1.44
     },
-    spawn: { x: 640, y: 642 },
-    exitZone: { x: 545, y: 636, w: 190, h: 48 },
+    // Solid workbench desk + stacked ammo crates + wire cage: hero must walk AROUND the side & BEHIND the desk!
+    obstacles: [
+      { x1: 358, x2: 924, y1: 540, y2: 628 }
+    ],
+    // Real workbench desk foreground cutout sorted at y=616 so hero & Strider naturally pass BEHIND the desk!
+    fgOverlays: [
+      { artKey: "fgArmoryDesk", sortY: 616 }
+    ],
+    spawn: { x: 640, y: 652 },
+    exitZone: { x: 545, y: 640, w: 190, h: 46 },
     sunbeams: [],
     npcs: [
       {
@@ -915,10 +923,12 @@ export const INTERIORS = {
         name: "STRIDER",
         role: "Armory Quartermaster",
         x: 640,
-        y: 472,
-        scale: 0.80,
-        behindCounter: true,
-        interactRadius: 155,
+        y: 522,
+        scale: 0.96,
+        behindCounter: false,
+        stationaryBehindCounter: true,
+        requireBehindY: 546,
+        interactRadius: 112,
         accent: "#5ceeff",
         talked: false,
         giftGiven: false,
@@ -947,8 +957,8 @@ export const INTERIORS = {
         facing: -1,
         name: "COACH STRIPES",
         role: "Tactical Drill Sergeant",
-        x: 910,
-        y: 575,
+        x: 992,
+        y: 586,
         scale: 0.94,
         interactRadius: 118,
         accent: "#ff9f2e",
@@ -978,8 +988,8 @@ export const INTERIORS = {
         facing: 1,
         name: "MAJOR MANE",
         role: "Operations Commander",
-        x: 340,
-        y: 575,
+        x: 274,
+        y: 586,
         scale: 0.96,
         interactRadius: 118,
         accent: "#ffd166",
@@ -1249,6 +1259,12 @@ function updateInteriorNPCs(dt, session) {
           ty = Math.max(wb.minY + 14, Math.min(wb.maxY - 56, ty));
           const lim = getPerspectiveLimits(wb, ty);
           tx = Math.max(lim.minX + 26, Math.min(lim.maxX - 26, tx));
+          const obsList = session.def.obstacles || [];
+          const hitsObs = obsList.some((o) => tx > o.x1 - 24 && tx < o.x2 + 24 && ty > o.y1 - 12 && ty < o.y2 + 12);
+          if (hitsObs) {
+            tx = npc.homeX;
+            ty = npc.homeY;
+          }
         }
         npc.walkTargetX = tx;
         npc.walkTargetY = ty;
@@ -1323,20 +1339,28 @@ export function updateInterior(dt, session, moveVec, player) {
     }
 
     // Perspective vertical travel feels slightly slower deeper into the room
+    // Slide cleanly around solid furniture obstacles (like the Armory workbench desk!)
+    const obsList = session.def.obstacles || [];
+    const hitsObstacle = (cx, cy) =>
+      obsList.some((o) => cx > o.x1 && cx < o.x2 && cy > o.y1 && cy < o.y2);
+
     const depth = getPerspectiveLimits(wb, session.py);
-    const ny = Math.max(wb.minY, Math.min(wb.maxY, session.py + vy * speed * 0.65 * dt));
+    const tryY = Math.max(wb.minY, Math.min(wb.maxY, session.py + vy * speed * 0.65 * dt));
+    const ny = hitsObstacle(session.px, tryY) ? session.py : tryY;
     const lim = getPerspectiveLimits(wb, ny);
-    const nx = Math.max(lim.minX, Math.min(lim.maxX, session.px + vx * speed * depth.scale * dt));
+    const tryX = Math.max(lim.minX, Math.min(lim.maxX, session.px + vx * speed * depth.scale * dt));
+    const nx = hitsObstacle(tryX, ny) ? session.px : tryX;
     session.px = nx;
     session.py = ny;
   } else {
     session.moving = false;
   }
 
-  // Nearest talkable NPC (supports custom barfront interactX/interactY for bartenders behind wide counters!)
+  // Nearest talkable NPC (respects custom barfront interactX/Y AND behind-the-desk requireBehindY!)
   let bestNpc = null;
   let bestDist = Infinity;
   for (const npc of session.npcs) {
+    if (npc.requireBehindY !== undefined && session.py > npc.requireBehindY) continue;
     const ix = npc.interactX ?? npc.x;
     const iy = npc.interactY ?? npc.y;
     const d = Math.hypot(session.px - ix, session.py - iy);
@@ -1426,7 +1450,7 @@ export function renderInterior(ctx, session, assets, player, time) {
     ctx.stroke();
   }
 
-  // 4. Depth Y-sorted NPCs + Hero scaled naturally by perspective floor depth!
+  // 4. Depth Y-sorted NPCs + Hero + Real Foreground Furniture Overlays (e.g. Armory Workbench Desk!)
   const drawables = [];
   for (const npc of session.npcs) {
     drawables.push({
@@ -1438,6 +1462,16 @@ export function renderInterior(ctx, session, assets, player, time) {
     y: session.py,
     draw: () => drawInteriorHero(ctx, session, assets, player, time)
   });
+  if (def.fgOverlays && def.fgOverlays.length > 0) {
+    for (const ov of def.fgOverlays) {
+      const ovImg = assets[ov.artKey];
+      if (!ovImg) continue;
+      drawables.push({
+        y: ov.sortY,
+        draw: () => ctx.drawImage(ovImg, 0, 0, W, H)
+      });
+    }
+  }
   drawables.sort((a, b) => a.y - b.y);
   for (const d of drawables) d.draw();
 

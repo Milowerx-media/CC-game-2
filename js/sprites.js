@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=64";
+import { createCinematicFields } from "./backgrounds.js?v=65";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -228,6 +228,7 @@ export class AssetStore {
     this.interiorClinic = null;
     this.interiorRepair = null;
     this.interiorArmory = null;
+    this.fgArmoryDesk = null;
     this.interiorBazaar = null;
     this.exteriors = {};
     this.panoStrips = [];
@@ -480,6 +481,7 @@ export class AssetStore {
 
     this.heroCrouch = await loadImg("assets/hero_crouch.png?v=55");
     this.flashSheets.heroCrouch = this._makeFlashCanvas(this.heroCrouch);
+    this.fgArmoryDesk = await loadImg("assets/fg_armory_desk.png?v=65");
     // Load the 4 new Syndicate Henchman villain sheets (Badger Brute, Ferret Enforcer, Opossum Saboteur, Rat Scout!)
     const [hBrute, hFerret, hSaboteur, hScout] = await Promise.all([
       loadImg("assets/hench_brute_sheet.png?v=60"),

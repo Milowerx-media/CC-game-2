@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=64";
-import { sound } from "./audio.js?v=64";
-import { voices } from "./voices.js?v=64";
+import { AssetStore } from "./sprites.js?v=65";
+import { sound } from "./audio.js?v=65";
+import { voices } from "./voices.js?v=65";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=64";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=64";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=64";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=64";
+} from "./level.js?v=65";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=65";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=65";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=65";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -39,10 +39,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=64";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=64";
+} from "./economy.js?v=65";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=65";
 
-export const GAME_VERSION = "v1.0.64";
+export const GAME_VERSION = "v1.0.65";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -2428,8 +2428,13 @@ window.addEventListener("mousedown", (e) => {
       if (Math.abs(pt.x - npc.x) <= hitW && pt.y >= hitTop && pt.y <= hitBot) {
         const ix = npc.interactX ?? npc.x;
         const iy = npc.interactY ?? npc.y;
-        if (Math.hypot(ses.px - ix, ses.py - iy) <= npc.interactRadius + 40) {
+        const behindOk = npc.requireBehindY === undefined || ses.py <= npc.requireBehindY;
+        if (behindOk && Math.hypot(ses.px - ix, ses.py - iy) <= npc.interactRadius + 40) {
           openDialogue(npc);
+        } else if (!behindOk) {
+          // Guide hero smoothly around the closest side aisle of the desk!
+          ses.targetX = ses.px < 640 ? 318 : 958;
+          ses.targetY = 524;
         } else {
           ses.targetX = ix;
           ses.targetY = iy;
