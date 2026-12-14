@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=60";
-import { sound } from "./audio.js?v=60";
+import { RUN_CYCLE } from "./sprites.js?v=61";
+import { sound } from "./audio.js?v=61";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=60";
+} from "./level.js?v=61";
 
 const GRAVITY = 2150;
 
@@ -167,12 +167,14 @@ export class Player {
     this.activeLadder = null;
     this.climbAnimTime = 0;
 
-    // Animation
+    // Animation & special weapons / boss pass-through grace
     this.runAnimTime = 0;
     this.stepSoundFlag = -1;
     this.scaleX = 1;
     this.scaleY = 1;
     this.idleTime = 0;
+    this.bazookaAmmo = 0;
+    this.passThroughTimer = 0;
   }
 
   get footX() {
@@ -238,6 +240,38 @@ export class Player {
     const barrelY = pivotY + Math.sin(worldAngle) * barrelLen;
     const baseDmg = (prof.bulletDamage || 1) + (this.bonusDamage || 0);
     const dmg = isMega ? baseDmg * 2 : baseDmg;
+
+    // HEAVY WASTELAND BAZOOKA MODE (brought by Sergeant Socrates during Ratini's fight!)
+    if (this.bazookaAmmo > 0) {
+      this.bazookaAmmo--;
+      this.shootCooldown = isRapid ? 0.28 : 0.38;
+      const rocketSpd = 820;
+      const rocketDmg = isMega ? 10 : 6;
+      projectiles.push({
+        x: barrelX,
+        y: barrelY,
+        vx: Math.cos(worldAngle) * rocketSpd,
+        vy: Math.sin(worldAngle) * rocketSpd,
+        gravity: 0,
+        r: 14,
+        friendly: true,
+        isBullet: true,
+        isMortar: true,
+        isBazooka: true,
+        blastRadius: 150,
+        damage: rocketDmg,
+        life: 1.9,
+        color: "#ff5c4d"
+      });
+      this.scaleX = 0.84;
+      this.scaleY = 1.12;
+      sound.playExplosion(false);
+      fx.burstSparks(barrelX, barrelY, 14, "#ffd166");
+      fx.burstDust(pivotX - this.facing * 26, pivotY, 8, "#d4c8b8"); // Bazooka rear backblast!
+      fx.shake(5, 0.12);
+      return true;
+    }
+
     const speed = isRapid ? 980 : isSocrates ? 880 : 920;
     const color = isMega ? "#ffd166" : isRapid ? "#5ceeff" : prof.bulletColor;
 
@@ -480,6 +514,7 @@ export class Player {
   update(dt, input, platforms, arenaBounds, fx, ladders = [], worldWidth = WORLD_WIDTH) {
     this.idleTime += dt;
     this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+    this.passThroughTimer = Math.max(0, (this.passThroughTimer || 0) - dt);
     this.hurtTimer = Math.max(0, this.hurtTimer - dt);
     this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
     this.dashCooldown = Math.max(0, this.dashCooldown - dt);

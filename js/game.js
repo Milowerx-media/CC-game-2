@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=60";
-import { sound } from "./audio.js?v=60";
-import { voices } from "./voices.js?v=60";
+import { AssetStore } from "./sprites.js?v=61";
+import { sound } from "./audio.js?v=61";
+import { voices } from "./voices.js?v=61";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=60";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=60";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=60";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=60";
+} from "./level.js?v=61";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=61";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=61";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=61";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -39,10 +39,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=60";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=60";
+} from "./economy.js?v=61";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=61";
 
-export const GAME_VERSION = "v1.0.60";
+export const GAME_VERSION = "v1.0.61";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -584,6 +584,7 @@ const state = {
   arenaLocked: false,
   miniBossLocked: false,
   rescueUsed: false,
+  ratiniAssistUsed: false,
   rescueAlly: null,
 
   level: null,
@@ -879,6 +880,7 @@ function buildFreshRun(fromCheckpoint = false) {
   state.rescueAlly = null;
   if (!fromCheckpoint) {
     state.rescueUsed = false;
+    state.ratiniAssistUsed = false;
     state.badges = 0;
     if (!state.econ || (state.levelIndex === 0 && (state.mode === "title" || state.mode === "gameover" || state.mode === "paused"))) {
       state.econ = createEconomyState();
@@ -1035,6 +1037,11 @@ function syncPowerupHud() {
     const lowStyle = p.wornArmor.durability <= 2 ? ' style="border-color:#ff5c4d;color:#ffb4a8"' : "";
     chips.push(
       `<div class="pu-chip pu-shield"${lowStyle}>🦺 ${p.wornArmor.shortName} ${p.wornArmor.durability}/${p.wornArmor.maxDurability} <div class="pu-bar"><div class="pu-bar-fill" style="width:${pct}%"></div></div></div>`
+    );
+  }
+  if (p.bazookaAmmo > 0) {
+    chips.push(
+      `<div class="pu-chip pu-mega" style="border-color:#ff5c4d;color:#ffd166">🚀 BAZOOKA ×${p.bazookaAmmo}</div>`
     );
   }
   if (p.rapidTimer > 0) {
@@ -3189,7 +3196,23 @@ function updatePlaying(dt) {
     const pkBox = { x: pk.x - 24, y: pk.y - 46, w: 48, h: 50 };
     if (aabbOverlap(p.hitbox, pkBox)) {
       pk.collected = true;
-      if (pk.kind === "medkit") {
+      if (pk.kind === "bazooka") {
+        p.bazookaAmmo = (p.bazookaAmmo || 0) + 10;
+        if (!state.econ) state.econ = createEconomyState();
+        if (!state.econ.bombs) state.econ.bombs = { frag: 0, cryo: 0, emp: 0, napalm: 0 };
+        state.econ.bombs.frag = (state.econ.bombs.frag || 0) + 3;
+        state.econ.bombs.cryo = (state.econ.bombs.cryo || 0) + 2;
+        state.econ.bombs.emp = (state.econ.bombs.emp || 0) + 2;
+        state.econ.bombs.napalm = (state.econ.bombs.napalm || 0) + 2;
+        syncBombHud();
+        sound.playPowerup();
+        fx.addShockwave(pk.x, pk.y, 92, "#ff5c4d");
+        fx.burstSparks(pk.x, pk.y, 24, "#ffd166");
+        fx.addPopup(pk.x, pk.y - 24, "🚀 BAZOOKA (×10) + 9 BOMBS!", "#ffd166", 20);
+        showBanner("HEAVY ORDNANCE EQUIPPED!", "10 BAZOOKA ROCKETS + EXTRA BOMBS — BLAST RATINI!", 2.6);
+        voices.sayCombatQuip(state.selectedHero, "powerup");
+        rumbleGamepad(0.4, 0.6, 150);
+      } else if (pk.kind === "medkit") {
         p.hp = Math.min(p.maxHp, p.hp + 3);
         syncHpHud();
         sound.playPickup(true);
@@ -3459,16 +3482,58 @@ function updatePlaying(dt) {
 
   // Update Mid-Level Mini-Boss (Giant 2× Ratini Scrap-Mech with TNT Dynamite!)
   if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead) {
-    state.miniBoss.update(dt, p, state.projectiles, state.shockwaves, fx);
-    ui.bossBarFill.style.width = `${(state.miniBoss.hp / state.miniBoss.maxHp) * 100}%`;
-    if (!state.miniBoss.isInIntro && aabbOverlap(p.hitbox, state.miniBoss)) {
-      const dir = p.footX < state.miniBoss.cx ? -1 : 1;
-      if (p.takeDamage(1, dir, fx)) {
-        state.combo = 0;
-        syncHpHud();
-        syncScoreHud();
+    const mb = state.miniBoss;
+    mb.update(dt, p, state.projectiles, state.shockwaves, fx);
+    ui.bossBarFill.style.width = `${(mb.hp / mb.maxHp) * 100}%`;
+    if (!mb.isInIntro) {
+      // Allow the player to cleanly PASS RIGHT PAST Ratini when he closes in!
+      // Running directly past him, dashing, crouching under his legs, or leaping past grants slip-through grace!
+      const closeToMb = Math.abs(p.footX - mb.cx) < 145;
+      const pushingPast = Math.abs(p.vx) > 95 && Math.sign(p.vx) === Math.sign(mb.cx - p.footX);
+      if (closeToMb && (p.dashTimer > 0 || p.crouching || !p.onGround || pushingPast)) {
+        if (p.passThroughTimer <= 0.05) {
+          fx.burstDust(p.footX, p.footY, 5, "#d8cfc2");
+        }
+        p.passThroughTimer = Math.max(p.passThroughTimer || 0, 0.52);
+      }
+      const coreBox = { x: mb.x + mb.w * 0.28, y: mb.y + 42, w: mb.w * 0.44, h: mb.h - 76 };
+      if ((p.passThroughTimer || 0) <= 0 && aabbOverlap(p.hitbox, coreBox)) {
+        const dir = p.footX < mb.cx ? -1 : 1;
+        if (p.takeDamage(1, dir, fx)) {
+          state.combo = 0;
+          syncHpHud();
+          syncScoreHud();
+        }
       }
     }
+  }
+
+  // === SERGEANT SOCRATES RATINI-BOSS BAZOOKA & BOMB DROP ASSIST! ===
+  // When fighting Ratini's giant Titan Mech, Socrates charges in with a Heavy Bazooka (10 rockets), extra Bombs & a Med-Pack!
+  const inRatiniFight = Boolean(state.miniBossLocked && state.miniBoss && !state.miniBoss.dead && !state.miniBoss.isInIntro);
+  if (inRatiniFight && !state.ratiniAssistUsed && !state.rescueAlly && p.hp > 0 && (p.hp <= 5 || state.miniBoss.hp <= state.miniBoss.maxHp * 0.85)) {
+    state.ratiniAssistUsed = true;
+    const allyId = state.selectedHero === "socrates" ? "cockatoo" : "socrates";
+    const allyName = HERO_ROSTER[allyId]?.name?.toUpperCase() || "SERGEANT SOCRATES";
+    const line = allyId === "socrates"
+      ? "Hold the line, soldier! Catch this BAZOOKA and extra BOMBS — blow that overgrown rat sky-high!"
+      : "Socrates sent over his heavy BAZOOKA and extra BOMBS — light Ratini up, Sarge!";
+    state.rescueAlly = {
+      heroId: allyId,
+      x: state.cameraX - 55,
+      y: GROUND_Y,
+      vx: 560,
+      vy: 0,
+      facing: 1,
+      phase: "enter",
+      timer: 1.45,
+      delivered: false,
+      isBazookaDrop: true,
+      line
+    };
+    sound.playPowerup();
+    showBanner("SOCRATES SUPPLY DROP!", `${allyName} IS BRINGING A BAZOOKA + BOMBS!`, 2.8);
+    voices.speakLine(`rescue_bazooka_${allyId}`, line, allyId);
   }
 
   // === ONCE-PER-RUN FEATHERED FREEDOM FIGHTER RESCUE ASSIST ===
@@ -3493,6 +3558,7 @@ function updatePlaying(dt) {
       phase: "enter", // 'enter' | 'deliver' | 'leave'
       timer: 1.35,
       delivered: false,
+      isBazookaDrop: false,
       line: rescueLines[allyId]
     };
     sound.playPowerup();
@@ -3506,20 +3572,31 @@ function updatePlaying(dt) {
     if (ally.phase === "enter") {
       ally.x += 540 * dt;
       ally.facing = p.footX >= ally.x ? 1 : -1;
-      if (Math.random() < 0.45) fx.burstSparks(ally.x, ally.y - 36, 2, "#67e878");
+      if (Math.random() < 0.45) fx.burstSparks(ally.x, ally.y - 36, 2, ally.isBazookaDrop ? "#ffae36" : "#67e878");
       if (ally.x >= stopX) {
         ally.x = stopX;
         ally.phase = "deliver";
-        ally.timer = 1.35;
+        ally.timer = 1.45;
         if (!ally.delivered) {
           ally.delivered = true;
-          const dropX = Math.max(state.cameraX + 60, Math.min(state.cameraX + 1200, (ally.x + p.footX) * 0.5));
-          const dropY = Math.min(GROUND_Y - 26, Math.max(220, p.footY - 26));
-          state.level.pickups.push({ x: dropX, y: dropY, kind: "medkit" });
-          sound.playPickup(true);
-          fx.addShockwave(dropX, dropY, 76, "#67e878");
-          fx.burstSparks(dropX, dropY, 18, "#8bf299");
-          fx.addPopup(dropX, dropY - 24, "+HEALTH PACK DROPPED!", "#67e878", 18);
+          const dropX = Math.max(state.cameraX + 75, Math.min(state.cameraX + 1185, (ally.x + p.footX) * 0.5));
+          const dropY = GROUND_Y;
+          if (ally.isBazookaDrop) {
+            state.level.pickups.push(
+              { x: dropX, y: dropY, kind: "bazooka" },
+              { x: dropX - 56, y: dropY, kind: "medkit" }
+            );
+            sound.playPowerup();
+            fx.addShockwave(dropX, dropY - 22, 92, "#ffae36");
+            fx.burstSparks(dropX, dropY - 22, 24, "#ffd166");
+            fx.addPopup(dropX, dropY - 46, "🚀 BAZOOKA + BOMBS + MEDKIT!", "#ffd166", 19);
+          } else {
+            state.level.pickups.push({ x: dropX, y: dropY, kind: "medkit" });
+            sound.playPickup(true);
+            fx.addShockwave(dropX, dropY - 20, 76, "#67e878");
+            fx.burstSparks(dropX, dropY - 20, 18, "#8bf299");
+            fx.addPopup(dropX, dropY - 42, "+HEALTH PACK DROPPED!", "#67e878", 18);
+          }
         }
       }
     } else if (ally.phase === "deliver") {
@@ -3548,12 +3625,20 @@ function updatePlaying(dt) {
     state.boss.update(dt, p, state.projectiles, state.shockwaves, fx);
     ui.bossBarFill.style.width = `${(state.boss.hp / state.boss.maxHp) * 100}%`;
 
-    if (!state.boss.isInIntro && aabbOverlap(p.hitbox, state.boss)) {
-      const dir = p.footX < state.boss.cx ? -1 : 1;
-      if (p.takeDamage(1, dir, fx)) {
-        state.combo = 0;
-        syncHpHud();
-        syncScoreHud();
+    if (!state.boss.isInIntro) {
+      const closeToBoss = Math.abs(p.footX - state.boss.cx) < 130;
+      const pushingPastBoss = Math.abs(p.vx) > 95 && Math.sign(p.vx) === Math.sign(state.boss.cx - p.footX);
+      if (closeToBoss && (p.dashTimer > 0 || p.crouching || !p.onGround || pushingPastBoss)) {
+        p.passThroughTimer = Math.max(p.passThroughTimer || 0, 0.48);
+      }
+      const bossCore = { x: state.boss.x + state.boss.w * 0.25, y: state.boss.y + 34, w: state.boss.w * 0.5, h: state.boss.h - 60 };
+      if ((p.passThroughTimer || 0) <= 0 && aabbOverlap(p.hitbox, bossCore)) {
+        const dir = p.footX < state.boss.cx ? -1 : 1;
+        if (p.takeDamage(1, dir, fx)) {
+          state.combo = 0;
+          syncHpHud();
+          syncScoreHud();
+        }
       }
     }
   }

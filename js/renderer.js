@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=60";
+} from "./level.js?v=61";
 
 export class FXManager {
   constructor() {
@@ -1992,7 +1992,77 @@ function drawPickup(ctx, pk, time, assets) {
     return true;
   };
 
-  if (pk.kind === "loot") {
+  if (pk.kind === "bazooka") {
+    // Socrates's Heavy Wasteland Bazooka Crate resting solidly on the street!
+    const groundY = pk.y;
+    const cy = groundY - 24;
+    ctx.save();
+    ctx.fillStyle = "rgba(0, 0, 0, 0.56)";
+    ctx.beginPath();
+    ctx.ellipse(pk.x, groundY + 1, 34, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const pulse = 0.85 + Math.sin(time * 6) * 0.15;
+    const aura = ctx.createRadialGradient(pk.x, cy, 4, pk.x, cy, 46 * pulse);
+    aura.addColorStop(0, "rgba(255, 110, 56, 0.65)");
+    aura.addColorStop(1, "rgba(255, 110, 56, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(pk.x, cy, 46 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Olive-drab steel Bazooka tube + flared rear exhaust + crimson warhead nose!
+    ctx.save();
+    ctx.translate(pk.x, cy);
+    ctx.rotate(-0.18);
+    ctx.fillStyle = "#4d5d3b";
+    ctx.strokeStyle = "#141a10";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(-30, -8, 54, 16, 4);
+    ctx.fill();
+    ctx.stroke();
+    // Brass bands
+    ctx.fillStyle = "#e0b34c";
+    ctx.fillRect(-14, -8, 6, 16);
+    ctx.fillRect(10, -8, 6, 16);
+    // Flared backblast bell
+    ctx.fillStyle = "#3a452d";
+    ctx.beginPath();
+    ctx.moveTo(-28, -8);
+    ctx.lineTo(-38, -13);
+    ctx.lineTo(-38, 13);
+    ctx.lineTo(-28, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Red rocket warhead peeking out front!
+    ctx.fillStyle = "#ef3b2d";
+    ctx.beginPath();
+    ctx.moveTo(24, -7);
+    ctx.quadraticCurveTo(39, 0, 24, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Crisp floating label right above the bazooka
+    ctx.font = "900 10px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    const lbl = "🚀 BAZOOKA + BOMBS!";
+    const tw = ctx.measureText(lbl).width + 12;
+    ctx.fillStyle = "rgba(18, 10, 8, 0.90)";
+    ctx.strokeStyle = "#ffae36";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(pk.x - tw * 0.5, cy - 38, tw, 16, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffd166";
+    ctx.fillText(lbl, pk.x, cy - 26);
+    ctx.restore();
+    return;
+  } else if (pk.kind === "loot") {
     const artKey = (pk.itemDef && (pk.itemDef.art || pk.itemDef.id)) || "scrap_crate";
     const col = pk.lootColor || "#5ceeff";
     const shortName = pk.itemDef ? pk.itemDef.name.replace(/^PRE-WAR |^MILITARY |^VINTAGE |^RETRO |^ELLAY /, "") : "LOOT";
@@ -4397,6 +4467,75 @@ function drawHeroBlaster(ctx, player, time, activeWalkFrame = -1) {
   ctx.save();
   ctx.translate(0, -10);
 
+  if (player.bazookaAmmo > 0) {
+    // HEAVY WASTELAND BAZOOKA LAUNCHER resting on the hero's shoulder!
+    // Rear exhaust bell
+    ctx.fillStyle = "#333d28";
+    ctx.strokeStyle = "#10140d";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-24, -10);
+    ctx.lineTo(-38, -16);
+    ctx.lineTo(-38, 10);
+    ctx.lineTo(-24, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Heavy olive-drab rocket launch tube
+    ctx.fillStyle = "#4f613d";
+    ctx.beginPath();
+    ctx.roundRect(-26, -12, 84, 20, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Top specular highlight + weathered brass retaining bands
+    ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.fillRect(-22, -10, 76, 5);
+    ctx.fillStyle = "#d9a944";
+    ctx.fillRect(-6, -12, 7, 20);
+    ctx.fillRect(34, -12, 7, 20);
+
+    // Pistol grip & foregrip
+    ctx.fillStyle = "#262d36";
+    ctx.beginPath();
+    ctx.roundRect(-4, 7, 10, 14, 3);
+    ctx.roundRect(22, 6, 9, 12, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Pop-up iron sight
+    ctx.strokeStyle = "#d9a944";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(18, -22, 10, 10);
+
+    // Loaded crimson warhead nosecone protruding from muzzle!
+    ctx.fillStyle = "#ff4433";
+    ctx.strokeStyle = "#1a0a08";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(58, -10);
+    ctx.quadraticCurveTo(78, -2, 58, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing muzzle blast flare on shot
+    if (player.muzzleFlashTimer > 0) {
+      const fl = ctx.createRadialGradient(72, -2, 3, 72, -2, 36);
+      fl.addColorStop(0, "#ffffff");
+      fl.addColorStop(0.45, "#ffd166");
+      fl.addColorStop(1, "rgba(255, 90, 20, 0)");
+      ctx.fillStyle = fl;
+      ctx.beginPath();
+      ctx.arc(72, -2, 36, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
+
   // Rear stock
   ctx.fillStyle = isSocrates ? "#3b2c1d" : "#1c222b";
   ctx.strokeStyle = "#0a0d12";
@@ -4659,6 +4798,55 @@ function drawProjectile(ctx, pr, time = 0) {
     ctx.beginPath();
     ctx.moveTo(6, -3); ctx.lineTo(17, -3);
     ctx.moveTo(6, 3);  ctx.lineTo(17, 3);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  if (pr.isBazooka) {
+    // Roaring Heavy Bazooka Rocket with blazing flame exhaust & red-tipped warhead!
+    const angle = Math.atan2(pr.vy, pr.vx);
+    const flk = 0.8 + Math.sin(time * 58) * 0.25;
+    ctx.translate(pr.x, pr.y);
+    ctx.rotate(angle);
+
+    // Fiery rocket booster exhaust plume
+    const plume = ctx.createLinearGradient(-56 * flk, 0, -10, 0);
+    plume.addColorStop(0, "rgba(255, 80, 20, 0)");
+    plume.addColorStop(0.45, "rgba(255, 130, 32, 0.88)");
+    plume.addColorStop(0.8, "rgba(255, 232, 130, 0.96)");
+    plume.addColorStop(1, "#ffffff");
+    ctx.fillStyle = plume;
+    ctx.beginPath();
+    ctx.moveTo(-10, -7);
+    ctx.lineTo(-56 * flk, 0);
+    ctx.lineTo(-10, 7);
+    ctx.closePath();
+    ctx.fill();
+
+    // Stabilizer fins
+    ctx.fillStyle = "#3b4730";
+    ctx.strokeStyle = "#11160e";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-14, -5); ctx.lineTo(-22, -12); ctx.lineTo(-8, -5);
+    ctx.moveTo(-14, 5);  ctx.lineTo(-22, 12);  ctx.lineTo(-8, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Olive rocket body
+    ctx.fillStyle = "#5b6e44";
+    ctx.beginPath();
+    ctx.roundRect(-14, -6, 22, 12, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Crimson explosive warhead cone
+    ctx.fillStyle = "#ff4233";
+    ctx.beginPath();
+    ctx.moveTo(8, -7);
+    ctx.quadraticCurveTo(25, 0, 8, 7);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
     ctx.restore();
     return;
