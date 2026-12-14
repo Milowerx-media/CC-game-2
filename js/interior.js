@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=61";
+import { sound } from "./audio.js?v=62";
 
 export const INTERIORS = {
   tavern: {
@@ -14,7 +14,7 @@ export const INTERIORS = {
     walkBounds: {
       minY: 505,
       maxY: 670,
-      leftAtTop: 650,
+      leftAtTop: 575,
       rightAtTop: 945,
       leftAtBottom: 475,
       rightAtBottom: 970,
@@ -34,10 +34,16 @@ export const INTERIORS = {
         facing: 1,
         name: "GRIZZLY",
         role: "Rusty Tap Bartender",
-        x: 505,
-        y: 508,
-        scale: 0.78,
+        x: 456,
+        y: 434,
+        scale: 1.24,
         behindCounter: true,
+        useCounterSurfaceY: true,
+        counterShowFrac: 0.56,
+        counterAngle: -0.145,
+        stationaryBehindCounter: true,
+        interactX: 575,
+        interactY: 522,
         interactRadius: 195,
         shirt: "#7c3f2c",
         apron: "#dfd3c3",
@@ -110,7 +116,7 @@ export const INTERIORS = {
         facing: 1,
         name: "OLD MAN PIP",
         role: "Jukebox Regular",
-        x: 695,
+        x: 755,
         y: 525,
         scale: 0.88,
         interactRadius: 115,
@@ -1233,7 +1239,7 @@ function updateInteriorNPCs(dt, session) {
         npc.stepPhase = (npc.stepPhase || 0) + dt * 8.4;
       }
     } else if (npc.aiTimer <= 0) {
-      if (Math.random() < 0.80) {
+      if (Math.random() < 0.80 && !npc.stationaryBehindCounter) {
         // Lively stroll around the shop/room (counter clerks pace behind counter; floor characters roam the aisle!)
         const rangeX = npc.behindCounter ? 46 : 78;
         const rangeY = npc.behindCounter ? 0 : 28;
@@ -1327,11 +1333,13 @@ export function updateInterior(dt, session, moveVec, player) {
     session.moving = false;
   }
 
-  // Nearest talkable NPC
+  // Nearest talkable NPC (supports custom barfront interactX/interactY for bartenders behind wide counters!)
   let bestNpc = null;
   let bestDist = Infinity;
   for (const npc of session.npcs) {
-    const d = Math.hypot(session.px - npc.x, session.py - npc.y);
+    const ix = npc.interactX ?? npc.x;
+    const iy = npc.interactY ?? npc.y;
+    const d = Math.hypot(session.px - ix, session.py - iy);
     if (d <= npc.interactRadius && d < bestDist) {
       bestDist = d;
       bestNpc = npc;
@@ -1545,7 +1553,29 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time) {
     const drawH = renderH;
     const drawW = drawH * aspect;
     ctx.save();
-    if (npc.behindCounter) {
+    if (npc.behindCounter && npc.useCounterSurfaceY) {
+      // Exact angled bar-countertop clip (e.g. Grizzly behind The Rusty Tap mahogany bar!):
+      // Clips flush along the real bar top edge so full head, broad shoulders, red shirt & torso stand proudly behind the bar!
+      const showFrac = npc.counterShowFrac || 0.56;
+      const slope = npc.counterAngle || 0;
+      ctx.beginPath();
+      ctx.moveTo(-drawW, -drawH - 40);
+      ctx.lineTo(drawW, -drawH - 40);
+      ctx.lineTo(drawW, drawW * slope);
+      ctx.lineTo(-drawW, -drawW * slope);
+      ctx.closePath();
+      ctx.clip();
+      ctx.translate(shiftX, -liftY);
+      ctx.rotate(tilt);
+      if (facing === -1) ctx.scale(-1, 1);
+      ctx.drawImage(img, -drawW * 0.5, -drawH * showFrac, drawW, drawH);
+      // Soft contact shadow right along the wooden bar edge
+      const barSh = ctx.createLinearGradient(0, -14, 0, 8);
+      barSh.addColorStop(0, "rgba(0,0,0,0)");
+      barSh.addColorStop(1, "rgba(0,0,0,0.42)");
+      ctx.fillStyle = barSh;
+      ctx.fillRect(-drawW * 0.55, -14, drawW * 1.1, 22);
+    } else if (npc.behindCounter) {
       // Clip cleanly at counter top so counter tenders stand naturally BEHIND the shop counter!
       ctx.beginPath();
       ctx.rect(-drawW, -drawH - 28, drawW * 2, drawH * 0.62 + 28);
@@ -1594,7 +1624,9 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time) {
     "bartender", "scavenger", "roxie", "bolt", "sarge", "doc", "wrench", "vex",
     "clinic_doc", "repair_bull", "repair_bolt", "armory_strider", "armory_tiger", "bazaar_lion", "bazaar_sparks"
   ].includes(npc.id);
-  const topOffset = npc.behindCounter ? renderH * 0.68 : renderH + 14;
+  const topOffset = npc.behindCounter
+    ? (npc.useCounterSurfaceY ? renderH * (npc.counterShowFrac || 0.56) + 12 : renderH * 0.68)
+    : renderH + 14;
   const tagY = npc.y - topOffset - liftY;
   ctx.font = "900 11px monospace";
   ctx.textAlign = "center";

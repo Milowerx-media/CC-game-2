@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=61";
-import { sound } from "./audio.js?v=61";
-import { voices } from "./voices.js?v=61";
+import { AssetStore } from "./sprites.js?v=62";
+import { sound } from "./audio.js?v=62";
+import { voices } from "./voices.js?v=62";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=61";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=61";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=61";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=61";
+} from "./level.js?v=62";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=62";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=62";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=62";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -39,10 +39,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=61";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=61";
+} from "./economy.js?v=62";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=62";
 
-export const GAME_VERSION = "v1.0.61";
+export const GAME_VERSION = "v1.0.62";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -2422,12 +2422,17 @@ window.addEventListener("mousedown", (e) => {
     }
     // Clicked directly on an NPC? Walk over / talk!
     for (const npc of ses.npcs) {
-      if (Math.hypot(pt.x - npc.x, pt.y - npc.y) < 48) {
-        if (Math.hypot(ses.px - npc.x, ses.py - npc.y) <= npc.interactRadius + 24) {
+      const hitW = npc.behindCounter ? 86 : 62;
+      const hitTop = npc.y - (npc.behindCounter ? 185 : 210);
+      const hitBot = npc.y + 28;
+      if (Math.abs(pt.x - npc.x) <= hitW && pt.y >= hitTop && pt.y <= hitBot) {
+        const ix = npc.interactX ?? npc.x;
+        const iy = npc.interactY ?? npc.y;
+        if (Math.hypot(ses.px - ix, ses.py - iy) <= npc.interactRadius + 40) {
           openDialogue(npc);
         } else {
-          ses.targetX = npc.x;
-          ses.targetY = npc.y + 42;
+          ses.targetX = ix;
+          ses.targetY = iy;
         }
         return;
       }
