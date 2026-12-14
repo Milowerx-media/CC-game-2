@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=62";
+import { createCinematicFields } from "./backgrounds.js?v=63";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -234,6 +234,8 @@ export class AssetStore {
     this.fgVehicles = {};
     this.items = {};
     this.npcs = {};
+    this.npcWalk = {};
+    this.npcAct = {};
     this.npcActing = {};
     this.ready = false;
   }
@@ -509,6 +511,19 @@ export class AssetStore {
     const fgImgs = await Promise.all(fgKeys.map((k) => loadImg(`assets/fg/${k}.png?v=58`)));
     fgKeys.forEach((k, i) => {
       if (fgImgs[i]) this.fgVehicles[k] = fgImgs[i];
+    });
+    // Load 7 full 360° 4-angle walking sprite sheets + 5 8-pose acting & gesturing sheets for Ellay inhabitants!
+    const npcWalkKeys = ["cow", "bull", "lion", "tiger", "hawk", "badger", "mouse"];
+    const npcActKeys = ["bull", "lion", "tiger", "hawk", "badger"];
+    const [walkImgs, actImgs] = await Promise.all([
+      Promise.all(npcWalkKeys.map((k) => loadImg(`assets/npc_${k}_walk.png?v=63`))),
+      Promise.all(npcActKeys.map((k) => loadImg(`assets/npc_${k}_act.png?v=63`)))
+    ]);
+    npcWalkKeys.forEach((k, i) => {
+      if (walkImgs[i]) this.npcWalk[k] = walkImgs[i];
+    });
+    npcActKeys.forEach((k, i) => {
+      if (actImgs[i]) this.npcAct[k] = actImgs[i];
     });
     this.ready = true;
   }

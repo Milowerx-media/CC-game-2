@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=62";
+} from "./level.js?v=63";
 
 export class FXManager {
   constructor() {
@@ -3546,26 +3546,61 @@ function drawOutdoorTownsfolk(ctx, assets, folk, time) {
   ctx.ellipse(folk.x, folk.y + 2, 26 * s, 6.5 * s, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const hasMouseWalk = folk.sprite === "mouse" && assets.sheets && assets.sheets.mouseSide;
-  if (hasMouseWalk) {
-    const walk4 = ["f0", "f1", "f2", "f3"];
-    const frame = isWalking
-      ? walk4[Math.floor((folk.stepPhase || 0) * 1.45) % walk4.length]
-      : "idle";
-    const tilt = isChatting ? facing * Math.sin(time * 9) * 0.045 : 0;
-    const hop = isChatting ? Math.max(0, Math.sin(time * 8)) * 3.5 : 0;
-    assets.drawSpriteFrame(ctx, "mouseSide", frame, folk.x, folk.y + 4 - hop, {
-      facing,
-      scale: 0.44 * s,
-      rotation: tilt
-    });
+  const npcWalkSheet = assets.npcWalk && folk.sprite ? assets.npcWalk[folk.sprite] : null;
+  const npcActSheet = assets.npcAct && folk.sprite ? assets.npcAct[folk.sprite] : null;
+
+  if (isWalking && npcWalkSheet) {
+    // Full 4-frame side-profile walking cycle (Row 2 = Right Profile, mirrored cleanly for Left!)
+    const col = Math.floor((folk.stepPhase || 0) * 1.35) % 4;
+    const cellDraw = 166 * s;
+    ctx.save();
+    ctx.translate(folk.x, folk.y + 3);
+    if (facing === -1) ctx.scale(-1, 1);
+    ctx.drawImage(
+      npcWalkSheet,
+      col * 256, 2 * 256, 256, 256,
+      -cellDraw * 0.5, -cellDraw * (244 / 256), cellDraw, cellDraw
+    );
+    ctx.restore();
+  } else if (!isWalking && npcActSheet) {
+    // Full 8-pose acting & gesturing poses when pausing to greet or chat on the sidewalk!
+    let poseIdx = 0;
+    if (isChatting) {
+      const seq = [2, 3, 4, 6, 3, 5];
+      poseIdx = seq[Math.floor(time * 2.1 + folk.x * 0.01) % seq.length];
+    } else {
+      poseIdx = Math.floor(time * 0.35 + folk.x * 0.01) % 2 === 0 ? 0 : 7;
+    }
+    const col = poseIdx % 4;
+    const row = Math.floor(poseIdx / 4);
+    const cellDraw = 166 * s;
+    ctx.save();
+    ctx.translate(folk.x, folk.y + 3);
+    ctx.drawImage(
+      npcActSheet,
+      col * 256, row * 256, 256, 256,
+      -cellDraw * 0.5, -cellDraw * (244 / 256), cellDraw, cellDraw
+    );
+    ctx.restore();
+  } else if (!isWalking && npcWalkSheet) {
+    // Standing front-facing idle frame from multi-angle walk sheet (e.g. Bessie Cow / Squeaks Mouse)
+    const cellDraw = 166 * s;
+    const chatTilt = isChatting ? facing * Math.sin(time * 8) * 0.032 : 0;
+    ctx.save();
+    ctx.translate(folk.x, folk.y + 3);
+    ctx.rotate(chatTilt);
+    ctx.drawImage(
+      npcWalkSheet,
+      0, 0, 256, 256,
+      -cellDraw * 0.5, -cellDraw * (244 / 256), cellDraw, cellDraw
+    );
+    ctx.restore();
   } else {
     const img = assets.npcs && folk.sprite ? assets.npcs[folk.sprite] : null;
     if (img) {
       const renderH = 144 * s;
       const aspect = img.width / img.height;
       const drawW = renderH * aspect;
-      // Keep boots firmly planted on GROUND_Y (zero floating/bouncing off the street!)
       const walkTilt = isWalking ? Math.sin(folk.stepPhase || 0) * 0.048 : 0;
       const chatTilt = isChatting ? facing * (0.035 + Math.sin(time * 9) * 0.035) : 0;
 

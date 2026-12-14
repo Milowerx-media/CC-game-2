@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=62";
+import { sound } from "./audio.js?v=63";
 
 export const INTERIORS = {
   tavern: {
@@ -1529,12 +1529,62 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time) {
     ctx.stroke();
   }
 
+  const walkSheet = assets.npcWalk && npc.sprite ? assets.npcWalk[npc.sprite] : null;
+  const actSheet = assets.npcAct && npc.sprite ? assets.npcAct[npc.sprite] : null;
   const hasWalkSheet =
     npc.walkSheetPrefix &&
     assets.sheets &&
     assets.sheets[`${npc.walkSheetPrefix}Side`];
 
-  if (hasWalkSheet && isWalking && !npc.behindCounter) {
+  if (walkSheet && isWalking && !npc.behindCounter) {
+    // Unified 4x4 360° directional walking sprite sheet (Row 0: Front, Row 1: 3/4, Row 2: Side, Row 3: Back)!
+    const dir = npc.dirMode || "side";
+    const row = dir === "front" ? 0 : dir === "3q" ? 1 : dir === "back" ? 3 : 2;
+    const col = Math.floor((npc.stepPhase || 0) * 1.15) % 4;
+    const cellDraw = renderH * 1.15;
+    const drawFacing = (dir === "back" || dir === "front") ? 1 : facing;
+    ctx.save();
+    if (drawFacing === -1) ctx.scale(-1, 1);
+    ctx.drawImage(
+      walkSheet,
+      col * 256, row * 256, 256, 256,
+      -cellDraw * 0.5, -cellDraw * (244 / 256) + 4, cellDraw, cellDraw
+    );
+    ctx.restore();
+  } else if (actSheet && (!isWalking || npc.behindCounter)) {
+    // 8-Pose Expressive Acting & Gesturing Sprite Sheet (4x2):
+    // 0: Idle, 1: Listening, 2: Raising Hand, 3: Explaining, 4: Emphatic, 5: Thoughtful, 6: Shrug, 7: Casual Rest!
+    let poseIdx = 0;
+    if (isSpeaking) {
+      const talkSeq = [2, 3, 4, 5, 6, 3];
+      poseIdx = talkSeq[Math.floor((npc.talkPhase || 0) * 0.22) % talkSeq.length];
+    } else if (isNear) {
+      poseIdx = Math.floor(time * 0.7) % 3 === 0 ? 2 : 1;
+    } else {
+      poseIdx = Math.floor((time + (npc.homeX || 0) * 0.01) * 0.25) % 2 === 0 ? 0 : 7;
+    }
+    const col = poseIdx % 4;
+    const row = Math.floor(poseIdx / 4);
+    const cellDraw = renderH * 1.15;
+    ctx.save();
+    if (npc.behindCounter) {
+      ctx.beginPath();
+      ctx.rect(-cellDraw, -renderH - 28, cellDraw * 2, renderH * 0.62 + 28);
+      ctx.clip();
+      ctx.drawImage(
+        actSheet,
+        col * 256, row * 256, 256, 256,
+        -cellDraw * 0.5, -renderH + renderH * 0.36 - (cellDraw - renderH) * 0.5, cellDraw, cellDraw
+      );
+    } else {
+      ctx.drawImage(
+        actSheet,
+        col * 256, row * 256, 256, 256,
+        -cellDraw * 0.5, -cellDraw * (244 / 256) + 4, cellDraw, cellDraw
+      );
+    }
+    ctx.restore();
+  } else if (hasWalkSheet && isWalking && !npc.behindCounter) {
     const dir = npc.dirMode || "side";
     const dirSuffix =
       dir === "back" ? "Back" :
