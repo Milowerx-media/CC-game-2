@@ -1,6 +1,6 @@
-import { AssetStore } from "./sprites.js?v=59";
-import { sound } from "./audio.js?v=59";
-import { voices } from "./voices.js?v=59";
+import { AssetStore } from "./sprites.js?v=60";
+import { sound } from "./audio.js?v=60";
+import { voices } from "./voices.js?v=60";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,10 +13,10 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=59";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=59";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=59";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=59";
+} from "./level.js?v=60";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=60";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=60";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=60";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -26,6 +26,7 @@ import {
   MERCHANT_PROFILES,
   RARITY_COLORS,
   SCAVENGE_LOOT_TABLE,
+  WEARABLE_ARMOR_DEFS,
   addLootItem,
   createEconomyState,
   getMerchantProfile,
@@ -38,10 +39,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=59";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, hitTestEllayMap } from "./phone_ui.js?v=59";
+} from "./economy.js?v=60";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=60";
 
-export const GAME_VERSION = "v1.0.59";
+export const GAME_VERSION = "v1.0.60";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -819,6 +820,18 @@ function buildFreshRun(fromCheckpoint = false) {
       lootColor: CATEGORY_COLORS[item.category] || "#5ceeff"
     });
   }
+  // Place a guaranteed wearable Scrap Kevlar Plate on the street before Scrap & Repair so players can try wearing & repairing armor!
+  const starterKevlar = SCAVENGE_LOOT_TABLE.find((i) => i.id === "kevlar_plate");
+  if (starterKevlar) {
+    state.level.pickups.push({
+      x: 1060,
+      y: GROUND_Y,
+      kind: "loot",
+      itemDef: starterKevlar,
+      bonusVials: 4,
+      lootColor: CATEGORY_COLORS.armor || "#5fa8ff"
+    });
+  }
   // Place 5 bonus rare treasures sitting directly on top of walkable upper building awnings & marquees!
   const rooftopSpots = [
     { x: 896,  y: 297 }, // Gas Station Canopy
@@ -867,9 +880,18 @@ function buildFreshRun(fromCheckpoint = false) {
   if (!fromCheckpoint) {
     state.rescueUsed = false;
     state.badges = 0;
-    if (!state.econ) state.econ = createEconomyState();
+    if (!state.econ || (state.levelIndex === 0 && (state.mode === "title" || state.mode === "gameover" || state.mode === "paused"))) {
+      state.econ = createEconomyState();
+    }
   }
   if (!state.econ) state.econ = createEconomyState();
+  // Sync player's worn armor with economy state & wire break/fall-off handler!
+  state.player.wornArmor = state.econ.equippedArmor || null;
+  state.player.onArmorBroken = (arm) => {
+    if (state.econ) state.econ.equippedArmor = null;
+    syncPowerupHud();
+    showBanner("⚠ ARMOR SHATTERED!", `${arm.name} BROKE & FELL OFF — FIND OR BUY NEW ARMOR!`, 2.8);
+  };
   sound.setBossMode(false);
   sound.setInteriorMode(false);
 
@@ -895,6 +917,11 @@ function buildFreshRun(fromCheckpoint = false) {
   state.currentZoneIdx = 0;
 
   state.player.reset(prevCheckpointX, prevCheckpointY, state.selectedHero);
+  state.player.wornArmor = (state.econ && state.econ.equippedArmor) || null;
+  state.player.bonusDamage = (state.econ && state.econ.bonusDamage) || 0;
+  state.player.bonusMaxHp = (state.econ && state.econ.bonusMaxHp) || 0;
+  state.player.maxHp = (state.player.profile.maxHp || 8) + state.player.bonusMaxHp;
+  state.player.hp = state.player.maxHp;
   state.cameraX = Math.max(0, prevCheckpointX - 300);
 
   syncHeroIdentity();
@@ -1001,6 +1028,13 @@ function syncPowerupHud() {
   if (p.shieldCharges > 0) {
     chips.push(
       `<div class="pu-chip pu-shield">🛡️ SHIELD ×${p.shieldCharges}</div>`
+    );
+  }
+  if (p.wornArmor && p.wornArmor.durability > 0) {
+    const pct = Math.round((p.wornArmor.durability / Math.max(1, p.wornArmor.maxDurability)) * 100);
+    const lowStyle = p.wornArmor.durability <= 2 ? ' style="border-color:#ff5c4d;color:#ffb4a8"' : "";
+    chips.push(
+      `<div class="pu-chip pu-shield"${lowStyle}>🦺 ${p.wornArmor.shortName} ${p.wornArmor.durability}/${p.wornArmor.maxDurability} <div class="pu-bar"><div class="pu-bar-fill" style="width:${pct}%"></div></div></div>`
     );
   }
   if (p.rapidTimer > 0) {
@@ -1181,24 +1215,42 @@ function movePhoneSelectionY(dir) {
   }
   if (pipState.tab !== "trade" && pipState.tab !== "inv") return;
   const filterFn = (it) => pipState.cat === "all" || it.category === pipState.cat;
-  const list = pipState.selectedSource === "merchant" && pipState.canTrade && pipState.tab === "trade"
+  const isSoloInv = pipState.tab === "inv" || !pipState.canTrade;
+  const list = pipState.selectedSource === "merchant" && !isSoloInv
     ? getMerchantStock(econ, pipState.storeId).filter(filterFn)
     : econ.items.filter(filterFn);
   if (list.length === 0) return;
   const curIdx = Math.max(0, list.findIndex((i) => i.id === pipState.selectedId));
-  const next = list[(curIdx + dir + list.length) % list.length];
+  const step = isSoloInv && list.length > 2 ? dir * 2 : dir;
+  const next = list[(curIdx + step + list.length * 2) % list.length];
   pipState.selectedId = next.id;
   pipState.toast = "";
   sound.playUiSelect();
   renderPipboy();
-  const container = pipState.selectedSource === "merchant" ? ui.pipMerchantList : ui.pipList;
-  const selEl = container && container.querySelector(".pip-row.selected");
+  const container = pipState.selectedSource === "merchant" && !isSoloInv ? ui.pipMerchantList : ui.pipList;
+  const selEl = container && container.querySelector(".selected");
   if (selEl) selEl.scrollIntoView({ block: "nearest" });
 }
 
 function movePhoneSelectionX(dir) {
   if (pipState.tab === "map") {
     movePhoneSelectionY(dir);
+    return;
+  }
+  if (pipState.tab === "inv" || !pipState.canTrade) {
+    // On the 2-column INV grid, Left/Right moves between card columns cleanly!
+    const econ = state.econ || createEconomyState();
+    const filterFn = (it) => pipState.cat === "all" || it.category === pipState.cat;
+    const list = econ.items.filter(filterFn);
+    if (list.length === 0) return;
+    const curIdx = Math.max(0, list.findIndex((i) => i.id === pipState.selectedId));
+    const next = list[(curIdx + dir + list.length) % list.length];
+    pipState.selectedId = next.id;
+    pipState.toast = "";
+    sound.playUiSelect();
+    renderPipboy();
+    const selEl = ui.pipList && ui.pipList.querySelector(".selected");
+    if (selEl) selEl.scrollIntoView({ block: "nearest" });
     return;
   }
   if (pipState.tab === "trade" && pipState.canTrade) {
@@ -1398,6 +1450,19 @@ function applyEconomyEffect(effect, label) {
     const amt = effect === "shield2" ? 2 : 1;
     p.shieldCharges = Math.min(3, p.shieldCharges + amt);
     sound.playPowerup();
+  } else if (effect === "wear_kevlar" || effect === "wear_welded" || effect === "wear_titanium" || effect === "wear_power") {
+    const armKey = effect.replace("wear_", "");
+    const def = WEARABLE_ARMOR_DEFS[armKey] || WEARABLE_ARMOR_DEFS.kevlar;
+    const worn = { ...def, durability: def.maxDurability };
+    econ.equippedArmor = worn;
+    p.wornArmor = worn;
+    sound.playPowerup();
+  } else if (effect === "repair_armor") {
+    if (econ.equippedArmor) {
+      econ.equippedArmor.durability = econ.equippedArmor.maxDurability;
+      p.wornArmor = econ.equippedArmor;
+    }
+    sound.playPowerup();
   } else if (effect === "perm_hp") {
     econ.bonusMaxHp = (econ.bonusMaxHp || 0) + 2;
     p.bonusMaxHp = econ.bonusMaxHp;
@@ -1443,7 +1508,13 @@ function renderEllayMapPanel() {
       ui.mapDistStatus.style.color = "#ff9c8e";
     }
   }
-  if (ui.mapDistShops) ui.mapDistShops.textContent = dist.shops;
+  if (ui.mapDistShops) {
+    const shopList = (dist.shops || "").split("•").map((s) => s.trim()).filter(Boolean);
+    const icons = ["🍺", "🔧", "✚", "⚙"];
+    ui.mapDistShops.innerHTML = shopList
+      .map((s, idx) => `<span class="map-shop-pill"><span>${icons[idx % icons.length]}</span><span>${s}</span></span>`)
+      .join("");
+  }
   if (ui.mapDistThreat) ui.mapDistThreat.textContent = dist.threat;
 
   if (ui.mapWarpDesc) {
@@ -1494,43 +1565,136 @@ function renderPhoneStatsTab() {
   if (!ui.phoneStatCards) return;
   const econ = state.econ || createEconomyState();
   const p = state.player;
-  const heroProf = HERO_ROSTER[state.selectedHero] || HERO_ROSTER.cockatoo;
+  const heroId = state.selectedHero || "cockatoo";
+  const heroProf = HERO_ROSTER[heroId] || HERO_ROSTER.cockatoo;
   const totalPackItems = econ.items.reduce((s, i) => s + (i.qty || 1), 0);
-  const packWeight = getPackWeight(econ).toFixed(1);
-  const clearedCount = (econ.completedLevels || []).length;
+  const packWeightNum = getPackWeight(econ);
+  const packWeight = packWeightNum.toFixed(1);
+  const weightPct = Math.min(100, Math.round((packWeightNum / 220) * 100));
+  const clearedList = econ.completedLevels || [];
+  const clearedCount = clearedList.length;
+  const curDist = ELLAY_DISTRICTS[state.levelIndex] || ELLAY_DISTRICTS[0];
+
+  const hpCur = p ? p.hp : 8;
+  const hpMax = p ? p.maxHp : 8;
+  const hpRatio = Math.max(0, Math.min(1, hpCur / Math.max(1, hpMax)));
+  const filledSegs = Math.round(hpRatio * 16);
+  const segHtml = Array.from({ length: 16 }, (_, i) => `<span class="${i < filledSegs ? "filled" : ""}"></span>`).join("");
+  const statusText = hpRatio >= 0.75 ? "HEALTHY • FULLY HYDRATED" : hpRatio >= 0.4 ? "SCUFFED • CHECK RATIONS" : "CRITICAL • HEAL NOW!";
+  const statusCol = hpRatio >= 0.75 ? "#4ce88a" : hpRatio >= 0.4 ? "#ffd166" : "#ff6b57";
+
+  const sockets = [
+    { active: (econ.bonusDamage || 0) >= 1, icon: "🔫", title: "Rifled Barrel I" },
+    { active: (econ.bonusDamage || 0) >= 2, icon: "⚡", title: "Rifled Barrel II" },
+    { active: (econ.bonusMaxHp || 0) >= 2, icon: "🛡", title: "Feather-Vest I" },
+    { active: Boolean(econ.hasPurifier), icon: "💧", title: "Water Distiller" },
+    { active: Boolean(econ.teleporterUnlocked), icon: "📡", title: "Warp-Beacon" },
+    { active: clearedCount >= 5, icon: "★", title: "Ellay Liberator" }
+  ];
+  const socketsHtml = sockets
+    .map((s) => `<span class="stat-socket${s.active ? " active" : ""}" title="${s.title}">${s.active ? s.icon : "🔒"}</span>`)
+    .join("");
+
+  const timelineHtml = ELLAY_DISTRICTS.map((d) => {
+    const isCur = d.levelIndex === state.levelIndex;
+    const isClr = clearedList.includes(d.levelIndex);
+    const cls = isCur ? " current" : isClr ? " cleared" : "";
+    return `<div class="stat-node${cls}"><span class="stat-node-dot"></span><span>${d.code}</span></div>`;
+  }).join("");
 
   ui.phoneStatCards.innerHTML = `
-    <div class="stat-card">
-      <div class="stat-card-eyebrow">ACTIVE FREEDOM FIGHTER</div>
-      <div class="stat-card-big" style="color:${heroProf.accent}">${heroProf.name}</div>
-      <div class="stat-card-note">ARMOR: ${p ? `${p.hp}/${p.maxHp}` : "8/8"} • ENERGY SHIELDS: ${p ? p.shieldCharges : 0}/3<br/>SUPER CHARGE: ${p ? Math.round(p.superMeter) : 0}%</div>
+    <div class="stat-hero-card">
+      <div class="stat-card-eyebrow">ACTIVE FREEDOM FIGHTER //</div>
+      <div class="stat-hero-name" style="color:${heroProf.accent}">${heroProf.name}</div>
+      <div class="stat-portrait-box">
+        <canvas id="stat-hero-portrait" width="256" height="208"></canvas>
+      </div>
+      <div class="stat-lvl-bar">
+        <span>LEVEL ${state.levelIndex + 1}</span>
+        <span>${curDist.subtitle.toUpperCase()}</span>
+      </div>
+      <div class="stat-hp-seg-row">
+        <span style="color:#ff6b6b">❤ HEALTH</span>
+        <div class="stat-hp-segs">${segHtml}</div>
+        <span style="color:#6df89e">${Math.round(hpRatio * 100)}%</span>
+      </div>
+      <div class="stat-kv-list">
+        <div class="stat-kv-row"><span>🛡 ARMOR PLATING</span><strong>${hpCur} / ${hpMax}</strong></div>
+        <div class="stat-kv-row"><span>🦺 WORN GEAR</span><strong style="color:${econ.equippedArmor ? (econ.equippedArmor.durability <= 2 ? "#ff6b57" : "#5ceeff") : "#7f9bb2"}">${econ.equippedArmor ? `${econ.equippedArmor.shortName} (${econ.equippedArmor.durability}/${econ.equippedArmor.maxDurability})` : "NONE EQUIPPED"}</strong></div>
+        <div class="stat-kv-row"><span>🔷 ENERGY SHIELDS</span><strong>${p ? p.shieldCharges : 0} / 3</strong></div>
+        <div class="stat-kv-row"><span>⚡ SUPER CHARGE</span><strong>${p ? Math.round(p.superMeter) : 0}%</strong></div>
+      </div>
+      <div class="stat-status-bar">
+        <span style="color:#8ab4d0">STATUS:</span>
+        <span style="color:${statusCol}">${statusText}</span>
+      </div>
     </div>
-    <div class="stat-card">
-      <div class="stat-card-eyebrow">ELLAY WATER RESERVE</div>
-      <div class="stat-card-big" style="color:#5ceeff">💧 ${econ.vials} VIALS</div>
-      <div class="stat-card-note">Clean water is Ellay's most valuable trade currency.<br/>Water Distiller: <b>${econ.hasPurifier ? "INSTALLED (+50%)" : "NOT INSTALLED"}</b></div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-card-eyebrow">SOCRATES'S WARP-BEACON</div>
-      <div class="stat-card-big" style="color:${econ.teleporterUnlocked ? "#4ce88a" : "#ff8c66"}">${econ.teleporterUnlocked ? "⚡ ONLINE" : "🔒 LOCKED"}</div>
-      <div class="stat-card-note">${econ.teleporterUnlocked ? "Open the ELLAY MAP tab to teleport back to any cleared district!" : "Beat Level 1 to receive Socrates's Pocket Warp-Beacon chip!"}</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-card-eyebrow">FIELD PACK & SALVAGE</div>
-      <div class="stat-card-big" style="color:#ffd166">${totalPackItems} ITEMS</div>
-      <div class="stat-card-note">Carry Weight: ${packWeight} / 220 LB • 40 unique wasteland treasures exist across Ellay's 5 districts!</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-card-eyebrow">INSTALLED MODS</div>
-      <div class="stat-card-big" style="color:#ff6b57">+${econ.bonusDamage || 0} DMG / +${econ.bonusMaxHp || 0} HP</div>
-      <div class="stat-card-note">Permanent Rifled Barrel & Titanium Feather-Vest upgrades carry across every district!</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-card-eyebrow">ELLAY CAMPAIGN PROGRESS</div>
-      <div class="stat-card-big" style="color:#d580ff">${clearedCount} / 5 DISTRICTS</div>
-      <div class="stat-card-note">Current Zone: LEVEL ${state.levelIndex + 1} (${(ELLAY_DISTRICTS[state.levelIndex] || ELLAY_DISTRICTS[0]).name})</div>
+
+    <div class="stat-right-grid">
+      <div class="stat-card">
+        <div class="stat-card-eyebrow">ELLAY WATER RESERVE</div>
+        <div class="stat-card-body">
+          <div class="stat-card-icon"><img src="assets/items/water_vial.png?v=52" alt="Water Vial" /></div>
+          <div class="stat-card-info">
+            <div class="stat-card-big" style="color:#5ceeff">💧 ${econ.vials} VIALS</div>
+            <div class="stat-card-note">Clean water is Ellay's most valuable trade currency.<br/>Distiller: <b style="color:${econ.hasPurifier ? "#4ce88a" : "#ffd166"}">${econ.hasPurifier ? "INSTALLED (+50%)" : "UPGRADE AVAILABLE"}</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-eyebrow">SOCRATES'S WARP-BEACON</div>
+        <div class="stat-card-body">
+          <div class="stat-card-icon"><img src="assets/items/purifier.png?v=52" alt="Warp Beacon" /></div>
+          <div class="stat-card-info">
+            <div class="stat-card-big" style="color:${econ.teleporterUnlocked ? "#4ce88a" : "#ff8c66"}">${econ.teleporterUnlocked ? "⚡ ONLINE" : "🔒 LOCKED"}</div>
+            <div class="stat-card-note">${econ.teleporterUnlocked ? "Open the ELLAY MAP tab to warp directly to any cleared district!" : "Beat Level 1 (Downtown Ellay) to unlock Socrates's Pocket Warp-Beacon!"}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-eyebrow">FIELD PACK & SALVAGE</div>
+        <div class="stat-card-body">
+          <div class="stat-card-icon"><img src="assets/items/scrap_crate.png?v=52" alt="Field Pack" /></div>
+          <div class="stat-card-info">
+            <div class="stat-card-big" style="color:#ffd166">${totalPackItems} / 50 ITEMS</div>
+            <div class="stat-card-note">Carry Weight: <b>${packWeight} / 220 LB</b></div>
+            <div class="stat-weight-bar"><div class="stat-weight-fill" style="width:${weightPct}%"></div></div>
+            <div class="stat-card-note">40 unique wasteland treasures across Ellay!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-eyebrow">INSTALLED MODS & PERKS</div>
+        <div class="stat-card-body">
+          <div class="stat-card-icon"><img src="assets/items/rifled_barrel.png?v=52" alt="Weapon Mods" /></div>
+          <div class="stat-card-info">
+            <div class="stat-card-big" style="color:#ff6b57">+${econ.bonusDamage || 0} DMG / +${econ.bonusMaxHp || 0} HP</div>
+            <div class="stat-card-note">Permanent Rifled Barrel & Feather-Vest upgrades carry across every district!</div>
+            <div class="stat-sockets-row">${socketsHtml}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card stat-campaign-card">
+        <div class="stat-card-eyebrow">ELLAY CAMPAIGN PROGRESS</div>
+        <div class="stat-campaign-row">
+          <div>
+            <div class="stat-card-big" style="color:#d580ff;font-size:18px">${clearedCount} / 5 DISTRICTS COMPLETED</div>
+            <div class="stat-card-note">Current Zone: <b style="color:#ffffff">LEVEL ${state.levelIndex + 1} (${curDist.name})</b></div>
+          </div>
+          <div class="stat-timeline">${timelineHtml}</div>
+        </div>
+      </div>
     </div>
   `;
+
+  const statPortraitCanvas = document.getElementById("stat-hero-portrait");
+  if (statPortraitCanvas) {
+    drawStatHeroPortrait(statPortraitCanvas, assets, heroId, state.time);
+  }
 }
 
 function renderPipboy() {
@@ -1641,9 +1805,30 @@ function renderPipboy() {
   }
   pipState.selectedItemObj = selItem;
 
-  // Render Left Column: YOUR PACK (with crisp real 34x34 painted item artwork thumbnails!)
+  // Render Left Column: YOUR PACK (2-column rich item cards on INV tab; sleek rows on TRADE tab!)
   if (playerItems.length === 0) {
     ui.pipList.innerHTML = `<div class="pip-empty">NO ITEMS IN THIS CATEGORY.<br/>Pick up glowing treasures on Ellay's streets, smash crates & defeat Syndicate thugs!</div>`;
+  } else if (!isTrade) {
+    ui.pipList.innerHTML = playerItems
+      .map((it) => {
+        const sel = pipState.selectedSource === "player" && it.id === pipState.selectedId ? " selected" : "";
+        const qtyTag = it.qty > 1 ? ` (×${it.qty})` : "";
+        const dotCol = RARITY_COLORS[it.rarity] || CATEGORY_COLORS[it.category] || "#5ceeff";
+        const catCol = CATEGORY_COLORS[it.category] || "#5ceeff";
+        const artKey = it.art || it.id;
+        return `<button class="pip-inv-card${sel}" data-src="player" data-id="${it.id}" type="button">
+          <span class="pip-inv-thumb" style="border-color:${dotCol}"><img src="assets/items/${artKey}.png?v=52" alt="" /></span>
+          <span class="pip-inv-meta">
+            <span class="pip-inv-name">${it.name}${qtyTag}</span>
+            <span class="pip-inv-badge" style="color:${catCol}">${(it.category || "junk").toUpperCase()}</span>
+            <span class="pip-inv-foot">
+              <span>${(it.weight || 0.5).toFixed(1)} LB</span>
+              <strong>💧 ${it.sellValue}</strong>
+            </span>
+          </span>
+        </button>`;
+      })
+      .join("");
   } else {
     ui.pipList.innerHTML = playerItems
       .map((it) => {
@@ -1685,10 +1870,10 @@ function renderPipboy() {
     }
   }
 
-  // Wire row selection clicks on both columns
+  // Wire row/card selection clicks on both columns
   const wireRowClicks = (container) => {
     if (!container) return;
-    container.querySelectorAll(".pip-row").forEach((btn) => {
+    container.querySelectorAll(".pip-row, .pip-inv-card").forEach((btn) => {
       btn.addEventListener("click", () => {
         pipState.selectedSource = btn.dataset.src;
         pipState.selectedId = btn.dataset.id;
@@ -1701,8 +1886,8 @@ function renderPipboy() {
   wireRowClicks(ui.pipList);
   wireRowClicks(ui.pipMerchantList);
 
-  // Center Full-Color Item Inspector (shows actual 256x256 detailed painted item art!)
-  drawColorItemArt(ui.phoneItemCanvas, selItem, state.time, assets.items);
+  // Center Full-Color Item Inspector (holographic pedestal on INV, curved 360° holo-arrows on TRADE!)
+  drawColorItemArt(ui.phoneItemCanvas, selItem, state.time, assets.items, !isTrade);
 
   if (!selItem) {
     ui.pipDetailName.textContent = "NO ITEM SELECTED";
@@ -3749,7 +3934,12 @@ function frameLoop(ts) {
         state.time
       );
     } else if ((pipState.tab === "trade" || pipState.tab === "inv") && ui.phoneItemCanvas) {
-      drawColorItemArt(ui.phoneItemCanvas, pipState.selectedItemObj, state.time, assets.items);
+      drawColorItemArt(ui.phoneItemCanvas, pipState.selectedItemObj, state.time, assets.items, pipState.tab === "inv" || !pipState.canTrade);
+    } else if (pipState.tab === "stat") {
+      const statPortraitCanvas = document.getElementById("stat-hero-portrait");
+      if (statPortraitCanvas) {
+        drawStatHeroPortrait(statPortraitCanvas, assets, state.selectedHero || "cockatoo", state.time);
+      }
     }
     if (ui.phoneRadsGauge && state.econ) {
       drawPhoneRadsGauge(ui.phoneRadsGauge, state.time, state.econ.vials);

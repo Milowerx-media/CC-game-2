@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=59";
-import { sound } from "./audio.js?v=59";
+import { RUN_CYCLE } from "./sprites.js?v=60";
+import { sound } from "./audio.js?v=60";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=59";
+} from "./level.js?v=60";
 
 const GRAVITY = 2150;
 
@@ -429,6 +429,36 @@ export class Player {
       fx.burstSparks(this.footX, this.y + 48, 16, "#8bf299");
       fx.addPopup(this.footX, this.y - 12, this.shieldCharges > 0 ? "SHIELD BLOCK!" : "SHIELD BROKEN!", "#8bf299", 17);
       fx.shake(7, 0.16);
+      return false;
+    }
+
+    // Wearable Armor (Kevlar Plate, Titanium Guard, Welded Armor, Power-Armor) absorbs hits & wears down until it breaks off!
+    if (this.wornArmor && this.wornArmor.durability > 0) {
+      const arm = this.wornArmor;
+      arm.durability = Math.max(0, arm.durability - 1);
+      this.invulnTimer = 0.85;
+      this.vx = knockDir * 235;
+      sound.playShieldBlock();
+      fx.burstSparks(this.footX, this.y + 52, 16, arm.durability <= 1 ? "#ff6b57" : "#ffd166");
+      if (arm.durability > 0) {
+        const low = arm.durability <= 2;
+        const msg = arm.durability === 1
+          ? `⚠ ${arm.shortName} 1/${arm.maxDurability} — REPAIR SOON!`
+          : `🛡 ${arm.shortName} ${arm.durability}/${arm.maxDurability}`;
+        fx.addPopup(this.footX, this.y - 14, msg, low ? "#ff9f2e" : "#7eefff", low ? 16 : 15);
+        fx.shake(6, 0.14);
+      } else {
+        // Durability reached 0 — the armor shatters and literally falls off onto the street!
+        fx.addShockwave(this.footX, this.y + 50, 86, "#ff6b57");
+        fx.burstSparks(this.footX, this.y + 50, 26, "#ffd166");
+        if (fx.addBrokenArmorDebris) {
+          fx.addBrokenArmorDebris(this.footX, this.y + 50, -knockDir, arm);
+        }
+        fx.addPopup(this.footX, this.y - 18, `💥 ${arm.shortName} BROKE & FELL OFF!`, "#ff5c4d", 18);
+        fx.shake(11, 0.24);
+        this.wornArmor = null;
+        if (typeof this.onArmorBroken === "function") this.onArmorBroken(arm);
+      }
       return false;
     }
 
@@ -918,6 +948,72 @@ export class Enemy {
       this.punchTimer = 0;
       this.punchCooldown = 0.45;
       this.jumpCooldown = 1.6;
+    } else if (this.type === "brute") {
+      // Henchman 01: The Badger Brute — towering sledgehammer bruiser!
+      this.w = 84;
+      this.h = 122;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 5;
+      this.maxHp = 5;
+      this.scoreValue = 420;
+      this.speed = 112;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.44;
+      this.punchCooldown = 0.7;
+      this.jumpCooldown = 2.4;
+    } else if (this.type === "ferret") {
+      // Henchman 02: The Ferret Enforcer — agile trenchcoat crowbar slasher!
+      this.w = 62;
+      this.h = 108;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 3;
+      this.maxHp = 3;
+      this.scoreValue = 290;
+      this.speed = 178;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.34;
+      this.punchCooldown = 0.45;
+      this.jumpCooldown = 1.2;
+    } else if (this.type === "saboteur") {
+      // Henchman 03: The Opossum Saboteur — pipe-wrench & arcing dynamite demolitions expert!
+      this.w = 64;
+      this.h = 104;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 3;
+      this.maxHp = 3;
+      this.scoreValue = 340;
+      this.speed = 136;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.38;
+      this.punchCooldown = 0.55;
+      this.jumpCooldown = 1.8;
+      this.fireTimer = 1.6 + Math.random() * 1.1;
+    } else if (this.type === "scout") {
+      // Henchman 04: The Rat Scout — eyepatch crossbow sniper!
+      this.w = 60;
+      this.h = 102;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 2;
+      this.maxHp = 2;
+      this.scoreValue = 280;
+      this.speed = 158;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.40;
+      this.punchCooldown = 0.6;
+      this.jumpCooldown = 1.5;
+      this.fireTimer = 1.2 + Math.random() * 0.9;
     } else if (this.type === "drone") {
       this.w = 56;
       this.h = 44;
@@ -989,7 +1085,16 @@ export class Enemy {
   }
 
   getSpriteFrame() {
-    if (this.punchTimer > 0) return "punch";
+    const isHench = this.type === "brute" || this.type === "ferret" || this.type === "saboteur" || this.type === "scout";
+    if (this.punchTimer > 0) {
+      if (isHench) {
+        const dur = this.punchDuration || 0.38;
+        const prog = Math.max(0, Math.min(0.999, 1 - this.punchTimer / dur));
+        const idx = Math.floor(prog * 4);
+        return `atk${idx}`;
+      }
+      return "punch";
+    }
     if (this.onLadder) {
       return Math.floor(this.climbAnimTime) % 2 === 0 ? "jumpRise" : "jumpTuck";
     }
@@ -1003,19 +1108,25 @@ export class Enemy {
   }
 
   get punchHitbox() {
-    if (
-      (this.type !== "riot" && this.type !== "panther" && this.type !== "spider" && this.type !== "catTrooper") ||
-      this.punchTimer <= 0.04 ||
-      this.punchTimer > 0.22
-    ) {
+    const isMelee =
+      this.type === "riot" || this.type === "panther" || this.type === "spider" ||
+      this.type === "catTrooper" || this.type === "brute" || this.type === "ferret" ||
+      this.type === "saboteur";
+    if (!isMelee || this.punchTimer <= 0.04 || this.punchTimer > 0.24) {
       return null;
     }
-    const reach = this.type === "catTrooper" ? 68 : this.type === "panther" ? 64 : this.type === "spider" ? 54 : 56;
+    const reach =
+      this.type === "brute" ? 86 :
+      this.type === "catTrooper" ? 68 :
+      this.type === "ferret" ? 72 :
+      this.type === "panther" ? 64 :
+      this.type === "saboteur" ? 60 :
+      this.type === "spider" ? 54 : 56;
     return {
       x: this.facing === 1 ? this.x + this.w - 8 : this.x - reach + 8,
-      y: this.y + (this.type === "spider" ? 12 : 24),
+      y: this.y + (this.type === "spider" ? 12 : 22),
       w: reach,
-      h: this.type === "spider" ? 54 : 58
+      h: this.type === "spider" ? 54 : 64
     };
   }
 
@@ -1060,14 +1171,24 @@ export class Enemy {
     const dy = (player.y + 44) - this.cy;
     const dist = Math.hypot(dx, dy);
 
-    if (this.type === "riot" || this.type === "panther" || this.type === "spider" || this.type === "catTrooper") {
+    if (
+      this.type === "riot" || this.type === "panther" || this.type === "spider" ||
+      this.type === "catTrooper" || this.type === "brute" || this.type === "ferret" ||
+      this.type === "saboteur" || this.type === "scout"
+    ) {
       this.punchTimer = Math.max(0, this.punchTimer - dt);
       this.punchCooldown = Math.max(0, this.punchCooldown - dt);
       this.jumpCooldown = Math.max(0, this.jumpCooldown - dt);
 
-      const aggroRange = this.type === "panther" ? 520 : 460;
-      const inAggro = dist < aggroRange && Math.abs(dy) < 185;
-      const meleeDist = this.type === "catTrooper" ? 102 : this.type === "panther" ? 96 : this.type === "spider" ? 90 : 88;
+      const aggroRange = this.type === "scout" ? 580 : this.type === "saboteur" ? 540 : this.type === "panther" || this.type === "ferret" ? 520 : 460;
+      const inAggro = dist < aggroRange && Math.abs(dy) < 200;
+      const meleeDist =
+        this.type === "brute" ? 114 :
+        this.type === "catTrooper" ? 102 :
+        this.type === "ferret" ? 104 :
+        this.type === "panther" ? 96 :
+        this.type === "spider" ? 90 :
+        this.type === "saboteur" ? 86 : 88;
 
       // Friction on knockback
       if (Math.abs(this.vx) > this.speed * 1.9) {
@@ -1076,31 +1197,92 @@ export class Enemy {
         this.vx *= Math.pow(0.06, dt);
       } else if (inAggro) {
         this.facing = Math.sign(dx) || this.facing;
-        // Close range melee strike (haymaker / brass-gauntlet lunge / spider bite)
-        if (Math.abs(dx) < meleeDist && Math.abs(dy) < 78 && this.punchCooldown <= 0) {
-          this.punchTimer = 0.28;
-          this.punchCooldown = this.type === "panther" ? 0.82 : 1.05;
-          this.vx = this.facing * (this.type === "panther" ? 260 : 195);
+        // Rat Scout: stays at mid-range and fires fast steel crossbow bolts!
+        if (this.type === "scout") {
+          this.fireTimer -= dt;
+          if (Math.abs(dx) < 175) {
+            // Backpedal slightly for a clean crossbow shot
+            this.vx = -this.facing * this.speed * 0.85;
+          } else if (Math.abs(dx) > 410) {
+            this.vx = this.facing * this.speed * 1.15;
+          } else {
+            this.vx *= Math.pow(0.05, dt);
+          }
+          if (this.fireTimer <= 0 && dist < 560) {
+            this.fireTimer = 1.95 + Math.random() * 0.55;
+            this.punchTimer = this.punchDuration || 0.40;
+            projectiles.push({
+              x: this.cx + this.facing * 30,
+              y: this.y + 42,
+              vx: this.facing * 490,
+              vy: Math.max(-75, Math.min(75, dy * 0.45)),
+              r: 7,
+              friendly: false,
+              isBolt: true,
+              life: 2.2,
+              color: "#ffd166"
+            });
+            sound.playPunchSwing();
+          }
+        // Close range melee strike (Badger Brute sledgehammer smash, Ferret crowbar lunge, Saboteur wrench, etc.)
+        } else if (Math.abs(dx) < meleeDist && Math.abs(dy) < 84 && this.punchCooldown <= 0) {
+          this.punchTimer = this.punchDuration || 0.28;
+          this.punchCooldown = this.type === "brute" ? 1.35 : this.type === "ferret" || this.type === "panther" ? 0.85 : 1.05;
+          this.vx = this.facing * (this.type === "ferret" || this.type === "panther" ? 265 : this.type === "brute" ? 145 : 195);
           if (fx) {
             fx.addPunchArc(
-              this.cx + this.facing * (this.type === "spider" ? 38 : 36),
+              this.cx + this.facing * (this.type === "brute" ? 52 : this.type === "ferret" ? 44 : 36),
               this.y + (this.type === "spider" ? 30 : 46),
               this.facing
             );
-            if (this.type === "panther") {
-              fx.burstSparks(this.cx + this.facing * 40, this.y + 44, 6, "#ffd166");
+            if (this.type === "brute") {
+              fx.addShockwave(this.cx + this.facing * 54, this.groundY - 4, 68, "#ffae36");
+              fx.burstDust(this.cx + this.facing * 54, this.groundY, 10, "#cbbba4");
+              fx.shake(6, 0.16);
+            } else if (this.type === "panther" || this.type === "ferret") {
+              fx.burstSparks(this.cx + this.facing * 42, this.y + 44, 7, "#ffd166");
             }
           }
           sound.playPunchSwing();
         } else {
-          const chaseMult = this.type === "panther" ? 1.65 : this.type === "spider" ? 1.5 : 1.55;
+          const chaseMult =
+            this.type === "panther" ? 1.65 :
+            this.type === "ferret" ? 1.55 :
+            this.type === "brute" ? 1.22 :
+            this.type === "saboteur" ? 1.15 :
+            this.type === "spider" ? 1.5 : 1.55;
           this.vx = this.facing * (this.speed * chaseMult);
 
-          // Acrobatic leaps for Panther, pounce leaps for Rat & Spider
-          if (this.onGround && this.jumpCooldown <= 0 && Math.abs(dx) > 125 && Math.abs(dx) < 330) {
-            this.vy = this.type === "panther" ? -680 : this.type === "spider" ? -610 : -560;
+          // Acrobatic leaps for Panther, Ferret, Rat & Spider (Brute stays heavy & grounded!)
+          if (this.type !== "brute" && this.type !== "saboteur" && this.onGround && this.jumpCooldown <= 0 && Math.abs(dx) > 125 && Math.abs(dx) < 330) {
+            this.vy = this.type === "panther" ? -680 : this.type === "ferret" ? -620 : this.type === "spider" ? -610 : -560;
             this.onGround = false;
             this.jumpCooldown = (this.type === "panther" ? 1.55 : 2.15) + Math.random() * 1.0;
+          }
+
+          // Opossum Saboteur tosses arcing lit red TNT dynamite sticks from mid-range!
+          if (this.type === "saboteur" && dist > 155 && dist < 520) {
+            this.fireTimer -= dt;
+            if (this.fireTimer <= 0) {
+              this.fireTimer = 2.65 + Math.random() * 0.65;
+              this.punchTimer = this.punchDuration || 0.38;
+              const flightT = Math.max(0.55, Math.min(1.05, Math.abs(dx) / 340));
+              projectiles.push({
+                x: this.cx + this.facing * 24,
+                y: this.y + 38,
+                vx: dx / flightT,
+                vy: -430 - Math.random() * 60,
+                r: 13,
+                friendly: false,
+                isDynamite: true,
+                fuse: 1.45,
+                blastRadius: 96,
+                spin: 0,
+                life: 3.0,
+                color: "#ff3b30"
+              });
+              sound.playPunchSwing();
+            }
           }
 
           // Spider also fires occasional red optic plasma bolts from mid-range!

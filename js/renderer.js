@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=59";
+} from "./level.js?v=60";
 
 export class FXManager {
   constructor() {
@@ -107,6 +107,29 @@ export class FXManager {
     }
   }
 
+  addBrokenArmorDebris(x, y, dir = 1, armorDef = null) {
+    // Dramatic tumbling broken Kevlar / Titanium chest plate chunks that bounce off the street!
+    const col = (armorDef && armorDef.color) || "#366596";
+    const trim = (armorDef && armorDef.trim) || "#ffd166";
+    for (let i = 0; i < 6; i++) {
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 18,
+        y: y + (Math.random() - 0.5) * 18,
+        vx: dir * (110 + Math.random() * 180) + (Math.random() - 0.5) * 120,
+        vy: -190 - Math.random() * 220,
+        size: i < 2 ? 15 : 8 + Math.random() * 5,
+        color: i % 2 === 0 ? col : trim,
+        gravity: 1100,
+        bounceGround: true,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 16,
+        life: 1.45 + Math.random() * 0.4,
+        maxLife: 1.85,
+        shape: "rect"
+      });
+    }
+  }
+
   burstDebris(x, y, count = 16, palette = ["#5d6875", "#ff9f2e", "#2b323b", "#ff5436"]) {
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
@@ -144,6 +167,12 @@ export class FXManager {
       p.vy += p.gravity * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+      if (p.bounceGround && p.y >= GROUND_Y - 4) {
+        p.y = GROUND_Y - 4;
+        p.vy = -Math.abs(p.vy) * 0.42;
+        p.vx *= 0.68;
+        p.vrot *= 0.6;
+      }
       if (p.rot !== undefined) p.rot += p.vrot * dt;
     }
 
@@ -2463,15 +2492,32 @@ function drawEnemy(ctx, assets, en, time) {
   ctx.save();
   const flash = en.hitFlash > 0;
 
-  if (en.type === "riot" || en.type === "panther" || en.type === "spider" || en.type === "catTrooper") {
+  if (
+    en.type === "riot" || en.type === "panther" || en.type === "spider" ||
+    en.type === "catTrooper" || en.type === "brute" || en.type === "ferret" ||
+    en.type === "saboteur" || en.type === "scout"
+  ) {
     const footX = en.cx;
     const footY = en.y + en.h;
-    const sheetKey = en.type === "riot" ? "rat" : en.type === "catTrooper" ? "cat" : en.type;
+    const sheetKey =
+      en.type === "riot" ? "rat" :
+      en.type === "catTrooper" ? "cat" :
+      en.type === "brute" ? "henchBrute" :
+      en.type === "ferret" ? "henchFerret" :
+      en.type === "saboteur" ? "henchSaboteur" :
+      en.type === "scout" ? "henchScout" : en.type;
     const spriteScale =
+      en.type === "brute" ? 0.64 :
+      en.type === "ferret" ? 0.56 :
+      en.type === "saboteur" ? 0.55 :
+      en.type === "scout" ? 0.54 :
       en.type === "catTrooper" ? 0.5 :
       en.type === "spider" ? 0.49 :
       en.type === "panther" ? 0.44 : 0.45;
-    const shadowRx = en.type === "catTrooper" ? 44 : en.type === "spider" ? 44 : 30;
+    const shadowRx =
+      en.type === "brute" ? 48 :
+      en.type === "catTrooper" ? 44 :
+      en.type === "spider" ? 44 : 32;
 
     if (en.onGround) {
       ctx.fillStyle = "rgba(0,0,0,0.4)";
@@ -3959,6 +4005,71 @@ function drawPlayer(ctx, assets, player, time) {
     drawHeroBlaster(ctx, player, time, activeWalkFrame);
   }
 
+  // Visible Worn Tactical Chest Armor (Kevlar Plate / Titanium Guard / Welded Armor / Power-Armor!)
+  // Shows straps, metallic plating, live battle cracks below 50% durability, and warning sparks when nearly broken!
+  if (player.wornArmor && player.wornArmor.durability > 0) {
+    const arm = player.wornArmor;
+    const durRatio = arm.durability / Math.max(1, arm.maxDurability);
+    const chestX = player.footX + player.facing * 4;
+    const chestY = player.footY - (player.crouching ? 44 : 70);
+    ctx.save();
+    ctx.translate(chestX, chestY);
+    ctx.scale(player.facing, 1);
+
+    // Shoulder harness straps
+    ctx.strokeStyle = "#1b2430";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(-10, -14);
+    ctx.lineTo(-14, -24);
+    ctx.moveTo(10, -14);
+    ctx.lineTo(14, -24);
+    ctx.stroke();
+
+    // Sculpted Kevlar / Titanium tactical chest plate
+    ctx.fillStyle = arm.color || "#366596";
+    ctx.strokeStyle = durRatio <= 0.25 && Math.sin(time * 24) > 0 ? "#ff5c4d" : (arm.trim || "#ffd166");
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-14, -14);
+    ctx.lineTo(14, -14);
+    ctx.lineTo(16, 4);
+    ctx.lineTo(9, 15);
+    ctx.lineTo(-9, 15);
+    ctx.lineTo(-16, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Center bevel plate ridge & rivets
+    ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.fillRect(-10, -10, 20, 7);
+    ctx.fillStyle = arm.trim || "#ffd166";
+    ctx.fillRect(-11, 2, 4, 4);
+    ctx.fillRect(7, 2, 4, 4);
+
+    // Progressive fracture cracks as durability degrades!
+    if (durRatio <= 0.65) {
+      ctx.strokeStyle = durRatio <= 0.3 ? "#ffae36" : "#121820";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-8, -11);
+      ctx.lineTo(-2, -2);
+      ctx.lineTo(6, 5);
+      ctx.stroke();
+    }
+    if (durRatio <= 0.35) {
+      ctx.strokeStyle = "#ff4d4d";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(9, -9);
+      ctx.lineTo(1, 0);
+      ctx.lineTo(-7, 10);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   // Active Power-Up & Super Move Auras around Hero!
   if (player.superFlashTimer > 0 || player.superBlitzTimer > 0) {
     const col = player.characterId === "petra" ? "255, 110, 199" : player.characterId === "socrates" ? "255, 184, 77" : "92, 238, 255";
@@ -4465,6 +4576,37 @@ function drawProjectile(ctx, pr, time = 0) {
     ctx.arc(22, -3, spk * 2.2, 0, Math.PI * 2);
     ctx.fill();
 
+    ctx.restore();
+    return;
+  }
+  if (pr.isBolt) {
+    // Rat Scout's fast whistling steel crossbow bolt with feathered fletching!
+    const ang = Math.atan2(pr.vy || 0, pr.vx || 1);
+    ctx.translate(pr.x, pr.y);
+    ctx.rotate(ang);
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-18, 0);
+    ctx.lineTo(14, 0);
+    ctx.stroke();
+    // Steel arrowhead
+    ctx.fillStyle = "#eef6ff";
+    ctx.beginPath();
+    ctx.moveTo(20, 0);
+    ctx.lineTo(10, -5);
+    ctx.lineTo(10, 5);
+    ctx.closePath();
+    ctx.fill();
+    // Red fletching feathers
+    ctx.fillStyle = "#ff5c4d";
+    ctx.beginPath();
+    ctx.moveTo(-14, 0);
+    ctx.lineTo(-21, -5);
+    ctx.lineTo(-17, 0);
+    ctx.lineTo(-21, 5);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
     return;
   }

@@ -238,7 +238,13 @@ export const SCAVENGE_LOOT_TABLE = [
     desc: "Volatile Syndicate energy core. Sell for 28 Vials OR charge +50% Super Gauge!"
   },
 
-  // === AID & RATIONS (3 items — use anytime OR sell!) ===
+  // === AID & RATIONS (4 items — use anytime OR sell!) ===
+  {
+    id: "med_pack", name: "FIELD MED PACK", category: "aid", rarity: "common",
+    art: "medkit_pack", colors: ["#ff5252", "#ffffff", "#38e8ff"],
+    sellValue: 12, weight: 0.5, useType: "heal4", useLabel: "USE MED PACK (+4 HP)",
+    desc: "Standard Freedom Fighter first-aid bandage & trauma pack. Restores +4 Armor HP immediately."
+  },
   {
     id: "cram_tin", name: "SPICED RATION TIN", category: "aid", rarity: "common",
     art: "cram_tin", colors: ["#4d8cff", "#ff6b57", "#ffd166"],
@@ -258,20 +264,59 @@ export const SCAVENGE_LOOT_TABLE = [
     desc: "Fast-acting Feather-Corps nano-mender syringe. Restores +5 Armor HP."
   },
 
-  // === ARMOR SALVAGE (2 items — equip OR sell!) ===
+  // === WEARABLE ARMOR SALVAGE (2 items — WEAR on hero OR sell!) ===
   {
     id: "kevlar_plate", name: "SCRAP KEVLAR PLATE", category: "armor", rarity: "uncommon",
     art: "kevlar_plate", colors: ["#5fa8ff", "#2e4466", "#ffd166"],
-    sellValue: 26, weight: 2.2, useType: "shield1", useLabel: "EQUIP (+1 SHIELD)",
-    desc: "Reinforced chest armor plate. Sell for 26 Vials OR strap on for +1 Energy Shield!"
+    sellValue: 26, weight: 2.2, useType: "wear_kevlar", useLabel: "WEAR ARMOR (5 HITS)",
+    desc: "Wearable tactical chest plate! Absorbs 5 hits before breaking off — repair anytime at Scrap & Repair!"
   },
   {
     id: "servo_brace", name: "TITANIUM FEATHER GUARD", category: "armor", rarity: "rare",
     art: "armor_vest", colors: ["#4ce88a", "#5fa8ff", "#243447"],
-    sellValue: 38, weight: 3.0, useType: "shield2", useLabel: "EQUIP (+2 SHIELD)",
-    desc: "Heavy Syndicate alloy chest guard. Sell for 38 Vials OR equip for +2 Shield Charges!"
+    sellValue: 38, weight: 3.0, useType: "wear_titanium", useLabel: "WEAR ARMOR (8 HITS)",
+    desc: "Wearable Syndicate alloy chest guard! Absorbs 8 hits before falling off — repairable at Scrap & Repair!"
   }
 ];
+
+export const WEARABLE_ARMOR_DEFS = {
+  kevlar: {
+    id: "kevlar",
+    name: "SCRAP KEVLAR PLATE",
+    shortName: "KEVLAR PLATE",
+    art: "kevlar_plate",
+    maxDurability: 5,
+    color: "#366596",
+    trim: "#ffd166"
+  },
+  welded: {
+    id: "welded",
+    name: "BARNABY'S WELDED ARMOR",
+    shortName: "WELDED ARMOR",
+    art: "kevlar_plate",
+    maxDurability: 6,
+    color: "#8e5c38",
+    trim: "#ffae36"
+  },
+  titanium: {
+    id: "titanium",
+    name: "TITANIUM FEATHER GUARD",
+    shortName: "TITANIUM GUARD",
+    art: "armor_vest",
+    maxDurability: 8,
+    color: "#2d8f6e",
+    trim: "#6df2ff"
+  },
+  power: {
+    id: "power",
+    name: "POWER-ARMOR CHEST RIG",
+    shortName: "POWER-ARMOR",
+    art: "armor_vest",
+    maxDurability: 10,
+    color: "#c77d24",
+    trim: "#5ceeff"
+  }
+};
 
 export const BOMB_ORDER = ["frag", "cryo", "emp", "napalm"];
 
@@ -846,16 +891,16 @@ export const MERCHANT_PROFILES = {
     stock: [
       {
         id: "barnaby_bumper_shield",
-        name: "BARNABY'S WELDED SHIELD",
+        name: "BARNABY'S WELDED ARMOR",
         category: "armor",
         rarity: "uncommon",
         art: "kevlar_plate",
         colors: ["#5fa8ff", "#ffae36", "#2e4466"],
         price: 26,
         weight: 2.4,
-        stat: "+2 ENERGY SHIELDS",
-        desc: "Hammered out of armored van doors on Barnaby's flatbed. Grants +2 Energy Shield charges!",
-        effect: "shield2"
+        stat: "WEAR ARMOR PLATE (6 HITS)",
+        desc: "Hammered out of armored van doors! Straps onto your chest & absorbs 6 hits before breaking off.",
+        effect: "wear_welded"
       },
       {
         id: "barnaby_frags",
@@ -1127,11 +1172,11 @@ export const MERCHANT_PROFILES = {
         rarity: "rare",
         art: "kevlar_plate",
         colors: ["#4ce88a", "#5fa8ff", "#243447"],
-        price: 28,
+        price: 30,
         weight: 2.8,
-        stat: "+2 ENERGY SHIELDS",
-        desc: "Heavy Syndicate alloy chest plate reforged in Brutus's garage. +2 Energy Shield charges!",
-        effect: "shield2"
+        stat: "WEAR TITANIUM ARMOR (8 HITS)",
+        desc: "Wearable Syndicate alloy chest armor! Absorbs 8 hits — repair it here anytime before it falls off!",
+        effect: "wear_titanium"
       },
       {
         id: "brutus_mech_core",
@@ -1614,11 +1659,9 @@ export function rollCrateScavengeLoot(hasPurifier = false) {
 
 export function createEconomyState() {
   const saved = loadWarpProgress();
-  const starterIds = ["desk_fan", "holotape", "sunglasses", "cram_tin"];
-  const starterItems = starterIds
-    .map((id) => SCAVENGE_LOOT_TABLE.find((i) => i.id === id))
-    .filter(Boolean)
-    .map((it) => ({ ...it, qty: 1 }));
+  // Heroes start with NOTHING in their pack except a few Field Med Packs — earn all loot by scavenging!
+  const medPackDef = SCAVENGE_LOOT_TABLE.find((i) => i.id === "med_pack");
+  const starterItems = medPackDef ? [{ ...medPackDef, qty: 3 }] : [];
 
   const merchantVials = {};
   const merchantBuyback = {};
@@ -1628,8 +1671,9 @@ export function createEconomyState() {
   }
 
   return {
-    vials: 45, // Clean Water Vials — the scarce currency of post-nuclear Ellay!
+    vials: 30, // Clean Water Vials — the scarce currency of post-nuclear Ellay!
     items: starterItems,
+    equippedArmor: null, // Wearable armor piece (Kevlar Plate, Titanium Guard, etc.) with live durability!
     bombs: { frag: 4, cryo: 3, emp: 3, napalm: 2 },
     activeBomb: "frag",
     purchases: {},
@@ -1729,6 +1773,26 @@ export function getMerchantStock(econ, merchantId = "grizzly") {
   const key = resolveMerchantId(null, merchantId);
   const prof = MERCHANT_PROFILES[key] || MERCHANT_PROFILES.grizzly;
   const base = (prof.stock || []).map((it) => ({ ...it }));
+  // Scrap & Repair specialists (Brutus, Bolt, Barnaby) offer live Armor Repair whenever your worn plate is damaged!
+  const isRepairMechanic = key === "brutus" || key === "bolt" || key === "barnaby";
+  if (isRepairMechanic && econ && econ.equippedArmor && econ.equippedArmor.durability < econ.equippedArmor.maxDurability) {
+    const arm = econ.equippedArmor;
+    const missing = arm.maxDurability - arm.durability;
+    const cost = Math.max(4, missing * 4);
+    base.unshift({
+      id: "repair_worn_armor",
+      name: `🔧 REPAIR ${arm.shortName} (${arm.durability}/${arm.maxDurability})`,
+      category: "armor",
+      rarity: "rare",
+      art: "wrench",
+      colors: ["#ffae36", "#5ceeff", "#2c3440"],
+      price: cost,
+      weight: 0.0,
+      stat: `RESTORE ${arm.maxDurability}/${arm.maxDurability} DURABILITY`,
+      desc: `Welds cracks & bolts fresh straps onto your worn ${arm.name} so it won't shatter and fall off in battle!`,
+      effect: "repair_armor"
+    });
+  }
   const buybacks = (econ && econ.merchantBuyback && econ.merchantBuyback[key]) || [];
   return [...base, ...buybacks];
 }

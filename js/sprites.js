@@ -1,5 +1,5 @@
 // Pixel-perfect sprite frame definitions measured directly from transparent RGBA sheets
-import { createCinematicFields } from "./backgrounds.js?v=59";
+import { createCinematicFields } from "./backgrounds.js?v=60";
 
 export const HERO_FRAMES = {
   run0: { x: 38, y: 7, w: 217, h: 315, anchorX: 108, anchorY: 312 },
@@ -145,6 +145,21 @@ export const WALK4_FRAMES = {
   idle: { x: 0, y: 0, w: 240, h: 340, anchorX: 120, anchorY: 330 }
 };
 
+export const HENCH_FRAMES = {
+  run0: { x: 0,   y: 0,   w: 256, h: 256, anchorX: 128, anchorY: 244 },
+  run1: { x: 256, y: 0,   w: 256, h: 256, anchorX: 128, anchorY: 244 },
+  run2: { x: 512, y: 0,   w: 256, h: 256, anchorX: 128, anchorY: 244 },
+  run3: { x: 768, y: 0,   w: 256, h: 256, anchorX: 128, anchorY: 244 },
+  atk0: { x: 0,   y: 256, w: 256, h: 256, anchorX: 128, anchorY: 244 },
+  atk1: { x: 256, y: 256, w: 256, h: 256, anchorX: 128, anchorY: 244 },
+  atk2: { x: 512, y: 256, w: 256, h: 256, anchorX: 128, anchorY: 244 },
+  atk3: { x: 768, y: 256, w: 256, h: 256, anchorX: 128, anchorY: 244 },
+  idle: { x: 0,   y: 0,   w: 256, h: 256, anchorX: 128, anchorY: 244 },
+  jumpRise: { x: 256, y: 0, w: 256, h: 256, anchorX: 128, anchorY: 244 },
+  jumpTuck: { x: 768, y: 0, w: 256, h: 256, anchorX: 128, anchorY: 244 },
+  punch: { x: 512, y: 256, w: 256, h: 256, anchorX: 128, anchorY: 244 }
+};
+
 const SHEET_MAPS = {
   hero: HERO_FRAMES,
   heroBack: WALK6_FRAMES,
@@ -172,7 +187,11 @@ const SHEET_MAPS = {
   rat: RAT_FRAMES,
   cat: CAT_FRAMES,
   panther: PANTHER_FRAMES,
-  spider: SPIDER_FRAMES
+  spider: SPIDER_FRAMES,
+  henchBrute: HENCH_FRAMES,
+  henchFerret: HENCH_FRAMES,
+  henchSaboteur: HENCH_FRAMES,
+  henchScout: HENCH_FRAMES
 };
 
 export const RUN_CYCLE = ["run0", "run1", "run2", "run3"];
@@ -185,7 +204,8 @@ export class AssetStore {
       socrates: null, socratesBack: null, socratesFront: null, socratesSide: null, socrates3q: null,
       socratesStop: null, socratesStance: null, socratesPunch: null, socratesRocket: null,
       mouseFront: null, mouse3q: null, mouseSide: null, mouseBack: null,
-      rat: null, cat: null, panther: null, spider: null
+      rat: null, cat: null, panther: null, spider: null,
+      henchBrute: null, henchFerret: null, henchSaboteur: null, henchScout: null
     };
     this.flashSheets = {
       hero: null, heroBack: null, heroFront: null, heroSide: null, hero3q: null,
@@ -193,7 +213,8 @@ export class AssetStore {
       socrates: null, socratesBack: null, socratesFront: null, socratesSide: null, socrates3q: null,
       socratesStop: null, socratesStance: null, socratesPunch: null, socratesRocket: null,
       mouseFront: null, mouse3q: null, mouseSide: null, mouseBack: null,
-      rat: null, cat: null, panther: null, spider: null
+      rat: null, cat: null, panther: null, spider: null,
+      henchBrute: null, henchFerret: null, henchSaboteur: null, henchScout: null
     };
     this.heroSheet = null;
     this.heroCrouch = null;
@@ -457,6 +478,21 @@ export class AssetStore {
 
     this.heroCrouch = await loadImg("assets/hero_crouch.png?v=55");
     this.flashSheets.heroCrouch = this._makeFlashCanvas(this.heroCrouch);
+    // Load the 4 new Syndicate Henchman villain sheets (Badger Brute, Ferret Enforcer, Opossum Saboteur, Rat Scout!)
+    const [hBrute, hFerret, hSaboteur, hScout] = await Promise.all([
+      loadImg("assets/hench_brute_sheet.png?v=60"),
+      loadImg("assets/hench_ferret_sheet.png?v=60"),
+      loadImg("assets/hench_saboteur_sheet.png?v=60"),
+      loadImg("assets/hench_scout_sheet.png?v=60")
+    ]);
+    this.sheets.henchBrute = hBrute;
+    this.sheets.henchFerret = hFerret;
+    this.sheets.henchSaboteur = hSaboteur;
+    this.sheets.henchScout = hScout;
+    this.flashSheets.henchBrute = this._makeFlashCanvas(hBrute);
+    this.flashSheets.henchFerret = this._makeFlashCanvas(hFerret);
+    this.flashSheets.henchSaboteur = this._makeFlashCanvas(hSaboteur);
+    this.flashSheets.henchScout = this._makeFlashCanvas(hScout);
     // Load the 4 seamless people-sized 2880x720 HD stitched city panorama strips!
     const panos = await Promise.all([
       loadImg("assets/pano_0.jpg?v=58"),

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Captain Cockatoo and the Feathered Freedom Fighters</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=60" />
 </head>
 <body>
   <div id="game-shell">
@@ -107,7 +107,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">SECTOR 07 // POST-NUCLEAR METRO</div>
-          <span id="title-version" class="version-pill">v1.0.59</span>
+          <span id="title-version" class="version-pill">v1.0.60</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -426,18 +426,26 @@
               <div id="map-dist-sub" class="map-dist-sub">LEVEL 1 // ASHES OF SECTOR 07</div>
               <div id="map-dist-status" class="map-dist-status">● ACTIVE SECTOR</div>
 
-              <div class="map-info-block">
+              <div class="map-info-block map-shops-block">
                 <div class="map-info-label">SHOPS & SAFE HOUSES</div>
-                <div id="map-dist-shops" class="map-info-val">--</div>
+                <div id="map-dist-shops" class="map-shop-pills">--</div>
               </div>
-              <div class="map-info-block">
-                <div class="map-info-label">SYNDICATE THREAT</div>
+              <div class="map-info-block map-danger-block">
+                <div class="map-danger-head">
+                  <span class="map-info-label map-danger-label">SYNDICATE THREAT</span>
+                  <span class="map-danger-badge">⚠ DANGER</span>
+                </div>
                 <div id="map-dist-threat" class="map-info-val map-threat-val">--</div>
               </div>
 
               <div id="map-warp-card" class="map-warp-card">
                 <div class="map-warp-title">⚡ SOCRATES'S WARP-BEACON</div>
-                <p id="map-warp-desc" class="map-warp-desc">Complete Level 1 to receive Sergeant Socrates's Pocket Warp-Beacon chip and teleport back to cleared Ellay districts anytime!</p>
+                <div class="map-warp-body">
+                  <div class="map-warp-chip">
+                    <img src="assets/items/circuit_board.png?v=52" alt="Warp Chip" />
+                  </div>
+                  <p id="map-warp-desc" class="map-warp-desc">Complete Level 1 to receive Sergeant Socrates's Pocket Warp-Beacon chip and teleport back to cleared Ellay districts anytime!</p>
+                </div>
                 <button id="btn-map-teleport" class="phone-warp-btn" type="button" disabled>🔒 WARP LOCKED</button>
               </div>
             </div>
@@ -490,9 +498,9 @@
       <span><b>M</b> Ellay Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v1.0.59</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v1.0.60</div>
   </div>
 
-  <script type="module" src="js/game.js?v=59"></script>
+  <script type="module" src="js/game.js?v=60"></script>
 </body>
 </html>

@@ -2,15 +2,15 @@
 // 1. Live animated full-color vector art showcase for all 40 scavenge items + merchant gear!
 // 2. Full-color interactive City of ELLAY Map with Socrates's Pocket Warp-Beacon Teleport!
 // 3. Hardware bezel analog H2O / Signal gauge!
-import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS } from "./economy.js?v=59";
+import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS } from "./economy.js?v=60";
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
 
-// === 1. FULL-COLOR LIVE ITEM ARTWORK RENDERER (ALL 48 BESPOKE PAINTED GAME-ART ICONS!) ===
-export function drawColorItemArt(canvas, item, time = 0, itemAssets = null) {
+// === 1. FULL-COLOR LIVE ITEM ARTWORK RENDERER (ALL 52 BESPOKE PAINTED GAME-ART ICONS!) ===
+export function drawColorItemArt(canvas, item, time = 0, itemAssets = null, isInvMode = false) {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const W = canvas.width;
@@ -23,34 +23,103 @@ export function drawColorItemArt(canvas, item, time = 0, itemAssets = null) {
   const c1 = (item && item.colors && item.colors[1]) || "#ffd166";
   const c2 = (item && item.colors && item.colors[2]) || "#233245";
 
-  // Rich full-color holographic studio glass backdrop
-  const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 10, W * 0.5, H * 0.5, W * 0.62);
-  bg.addColorStop(0, `${c0}40`);
-  bg.addColorStop(0.52, "rgba(14, 28, 44, 0.92)");
-  bg.addColorStop(1, "rgba(6, 12, 20, 0.98)");
+  // Deep obsidian-cyan studio CRT backdrop
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.5, 12, W * 0.5, H * 0.5, W * 0.65);
+  bg.addColorStop(0, isInvMode ? "rgba(24, 96, 124, 0.42)" : `${c0}32`);
+  bg.addColorStop(0.55, "rgba(10, 25, 38, 0.94)");
+  bg.addColorStop(1, "rgba(6, 15, 24, 0.99)");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle holographic inspection pedestal rings
-  ctx.save();
-  ctx.strokeStyle = `${rarityCol}4a`;
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.ellipse(W * 0.5, H * 0.86, W * 0.34, 14, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.strokeStyle = `${c0}88`;
-  ctx.beginPath();
-  ctx.ellipse(W * 0.5, H * 0.86, W * 0.21, 8, 0, 0, Math.PI * 2);
-  ctx.stroke();
+  // Fine CRT horizontal scanlines inside stage
+  ctx.fillStyle = "rgba(86, 212, 255, 0.035)";
+  for (let sy = 4; sy < H; sy += 4) {
+    ctx.fillRect(0, sy, W, 1);
+  }
 
-  // Ambient drifting dust motes
-  for (let i = 0; i < 12; i++) {
-    const a = time * 0.8 + i * 1.17;
-    const px = W * 0.5 + Math.cos(a) * (W * 0.32 + (i % 3) * 12);
-    const py = H * 0.46 + Math.sin(a * 1.3 + i) * (H * 0.28);
-    ctx.fillStyle = i % 2 === 0 ? `${c0}88` : `${c1}88`;
+  // Glowing 3D Holographic Pedestal Base (prominent glowing disc in INV mode, subtle ring in TRADE mode)
+  ctx.save();
+  const pedY = H * 0.84;
+  if (isInvMode) {
+    // Upward cyan holographic projection cone
+    const cone = ctx.createLinearGradient(0, pedY, 0, H * 0.22);
+    cone.addColorStop(0, "rgba(74, 232, 248, 0.30)");
+    cone.addColorStop(0.5, "rgba(74, 232, 248, 0.08)");
+    cone.addColorStop(1, "rgba(74, 232, 248, 0)");
+    ctx.fillStyle = cone;
     ctx.beginPath();
-    ctx.arc(px, py, 1.4 + (i % 2), 0, Math.PI * 2);
+    ctx.moveTo(W * 0.5 - W * 0.24, pedY);
+    ctx.lineTo(W * 0.5 - W * 0.34, H * 0.18);
+    ctx.lineTo(W * 0.5 + W * 0.34, H * 0.18);
+    ctx.lineTo(W * 0.5 + W * 0.24, pedY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing holographic pedestal disc
+    const discGrad = ctx.createRadialGradient(W * 0.5, pedY, 6, W * 0.5, pedY, W * 0.28);
+    discGrad.addColorStop(0, "rgba(140, 248, 255, 0.55)");
+    discGrad.addColorStop(0.55, "rgba(44, 180, 210, 0.28)");
+    discGrad.addColorStop(1, "rgba(12, 42, 62, 0.05)");
+    ctx.fillStyle = discGrad;
+    ctx.beginPath();
+    ctx.ellipse(W * 0.5, pedY, W * 0.28, 17, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#62f0ff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(W * 0.5, pedY, W * 0.25, 14, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(98, 240, 255, 0.45)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(W * 0.5, pedY + 4, W * 0.31, 18, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    // Curved 360° holographic rotation arrows flanking the item (TRADE inspector!)
+    const rArc = Math.min(W, H) * 0.38;
+    const pulse = 0.52 + Math.sin(time * 2.6) * 0.18;
+    ctx.strokeStyle = `rgba(94, 216, 232, ${pulse.toFixed(2)})`;
+    ctx.lineWidth = 1.6;
+    // Left curved arc
+    ctx.beginPath();
+    ctx.arc(W * 0.5, H * 0.48, rArc, Math.PI * 0.72, Math.PI * 1.28);
+    ctx.stroke();
+    // Right curved arc
+    ctx.beginPath();
+    ctx.arc(W * 0.5, H * 0.48, rArc, -Math.PI * 0.28, Math.PI * 0.28);
+    ctx.stroke();
+    // Arrowheads
+    const drawTip = (ang, dir) => {
+      const tx = W * 0.5 + Math.cos(ang) * rArc;
+      const ty = H * 0.48 + Math.sin(ang) * rArc;
+      ctx.fillStyle = `rgba(110, 232, 245, ${(pulse + 0.15).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx + Math.cos(ang + dir * 2.1) * 7, ty + Math.sin(ang + dir * 2.1) * 7);
+      ctx.lineTo(tx + Math.cos(ang + dir * 1.0) * 7, ty + Math.sin(ang + dir * 1.0) * 7);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawTip(Math.PI * 1.28, -1);
+    drawTip(Math.PI * 0.28, -1);
+
+    ctx.strokeStyle = `${rarityCol}40`;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(W * 0.5, pedY + 3, W * 0.26, 10, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Ambient floating holo-particles
+  for (let i = 0; i < 10; i++) {
+    const a = time * 0.75 + i * 1.24;
+    const px = W * 0.5 + Math.cos(a) * (W * 0.30 + (i % 3) * 10);
+    const py = H * 0.46 + Math.sin(a * 1.25 + i) * (H * 0.26);
+    ctx.fillStyle = i % 2 === 0 ? "rgba(92, 238, 255, 0.45)" : `${c1}66`;
+    ctx.beginPath();
+    ctx.arc(px, py, 1.3 + (i % 2) * 0.7, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -59,50 +128,49 @@ export function drawColorItemArt(canvas, item, time = 0, itemAssets = null) {
   const realImg = itemAssets && (itemAssets[artKey] || (item ? null : itemAssets.water_vial));
 
   // Gentle 3D-like float & subtle inspection tilt
-  const bob = Math.sin(time * 2.4) * 4.5;
-  const tilt = Math.sin(time * 1.4) * 0.045;
+  const bob = Math.sin(time * 2.3) * 4;
+  const tilt = Math.sin(time * 1.35) * 0.04;
 
   // Soft studio pedestal shadow
-  ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+  ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
   ctx.beginPath();
-  ctx.ellipse(W * 0.5, H * 0.86, 54 - bob * 0.7, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(W * 0.5, pedY + 1, (isInvMode ? 52 : 44) - bob * 0.6, 8, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (realImg && realImg.complete && realImg.naturalWidth > 0) {
-    // Draw the ACTUAL high-detail 256x256 painted game-art item!
-    const drawSize = Math.min(W * 0.74, H * 0.84);
+    const drawSize = Math.min(W * 0.68, H * 0.78);
     ctx.save();
-    ctx.translate(W * 0.5, H * 0.45 + bob);
+    ctx.translate(W * 0.5, H * 0.46 + bob);
     ctx.rotate(tilt);
     ctx.shadowColor = `${rarityCol}66`;
     ctx.shadowBlur = 18;
     ctx.drawImage(realImg, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
     ctx.restore();
   } else if (!item) {
-    drawWaterVialHero(ctx, W * 0.5, H * 0.46, 1.15, time);
+    drawWaterVialHero(ctx, W * 0.5, H * 0.46, 1.12, time);
   } else {
     ctx.save();
-    ctx.translate(W * 0.5, H * 0.45 + bob);
+    ctx.translate(W * 0.5, H * 0.46 + bob);
     ctx.rotate(tilt);
     drawSpecificItem(ctx, artKey, c0, c1, c2, time);
     ctx.restore();
   }
 
-  // Rarity corner badge
+  // Crisp Rarity corner pill
   if (item && item.rarity) {
     ctx.save();
     ctx.font = "900 10px 'JetBrains Mono', monospace";
     ctx.textAlign = "left";
     const tag = item.rarity.toUpperCase();
-    const tw = ctx.measureText(tag).width + 14;
-    ctx.fillStyle = "rgba(8, 16, 26, 0.86)";
+    const tw = ctx.measureText(tag).width + 16;
+    ctx.fillStyle = "rgba(7, 18, 28, 0.90)";
     ctx.strokeStyle = rarityCol;
     ctx.lineWidth = 1.4;
-    roundRect(ctx, 10, 10, tw, 20, 5);
+    roundRect(ctx, 10, 10, tw, 21, 5);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = rarityCol;
-    ctx.fillText(tag, 17, 23);
+    ctx.fillText(tag, 18, 24);
     ctx.restore();
   }
 }
@@ -1117,7 +1185,7 @@ function drawSpecificItem(ctx, art, c0, c1, c2, time) {
   }
 }
 
-// === 2. FULL-COLOR INTERACTIVE MAP OF THE CITY OF ELLAY! ===
+// === 2. FULL-COLOR TACTICAL MAP OF THE CITY OF ELLAY! ===
 export function drawEllayCityMap(canvas, mapState, time = 0) {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
@@ -1127,174 +1195,208 @@ export function drawEllayCityMap(canvas, mapState, time = 0) {
 
   const { currentLevelIndex = 0, selectedLevelIndex = 0, completedLevels = [], teleporterUnlocked = false } = mapState;
 
-  // 1. Base sunlit coastal terrain of Ellay (vibrant full-color tactical cartography!)
+  // 1. Tactical Dark-Slate Coastal Cartography of Ellay
   const landGrad = ctx.createLinearGradient(0, 0, W, H);
-  landGrad.addColorStop(0, "#243b42");
-  landGrad.addColorStop(0.45, "#1b2e3d");
-  landGrad.addColorStop(1, "#1c2638");
+  landGrad.addColorStop(0, "#1d323e");
+  landGrad.addColorStop(0.5, "#152836");
+  landGrad.addColorStop(1, "#12212f");
   ctx.fillStyle = landGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle glowing map grid
-  ctx.strokeStyle = "rgba(86, 212, 255, 0.08)";
+  // Fine aerial city street block network (rotated suburban + downtown grids!)
+  ctx.save();
+  ctx.strokeStyle = "rgba(128, 198, 224, 0.09)";
   ctx.lineWidth = 1;
-  for (let gx = 40; gx < W; gx += 48) {
+  for (let gx = 24; gx < W; gx += 32) {
     ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
   }
-  for (let gy = 40; gy < H; gy += 48) {
+  for (let gy = 24; gy < H; gy += 32) {
     ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
   }
+  // Subtle diagonal downtown city blocks around Sector 07 & Eastside
+  ctx.strokeStyle = "rgba(175, 225, 245, 0.08)";
+  for (let k = -6; k < 16; k++) {
+    ctx.beginPath();
+    ctx.moveTo(W * 0.14 + k * 28, H * 0.25);
+    ctx.lineTo(W * 0.34 + k * 28, H * 0.88);
+    ctx.stroke();
+  }
+  ctx.restore();
 
-  // 2. Pacific Ocean / Santa Monica Bay on West & Southwest coast!
-  const seaGrad = ctx.createLinearGradient(0, H * 0.35, W * 0.36, H);
-  seaGrad.addColorStop(0, "#0a5a8c");
-  seaGrad.addColorStop(0.55, "#0d749e");
-  seaGrad.addColorStop(1, "#083d66");
+  // 2. Pacific Ocean / Ellay Bay (West & Southwest)
+  const seaGrad = ctx.createLinearGradient(0, H * 0.32, W * 0.35, H);
+  seaGrad.addColorStop(0, "#0b4668");
+  seaGrad.addColorStop(0.55, "#0d5b80");
+  seaGrad.addColorStop(1, "#08304d");
   ctx.fillStyle = seaGrad;
   ctx.beginPath();
-  ctx.moveTo(0, H * 0.28);
-  ctx.bezierCurveTo(W * 0.14, H * 0.38, W * 0.17, H * 0.62, W * 0.25, H * 0.74);
-  ctx.bezierCurveTo(W * 0.31, H * 0.84, W * 0.36, H * 0.94, W * 0.44, H);
+  ctx.moveTo(0, H * 0.34);
+  ctx.bezierCurveTo(W * 0.10, H * 0.44, W * 0.14, H * 0.68, W * 0.22, H * 0.82);
+  ctx.bezierCurveTo(W * 0.27, H * 0.90, W * 0.32, H * 0.96, W * 0.38, H);
   ctx.lineTo(0, H);
   ctx.closePath();
   ctx.fill();
 
-  // Animated turquoise coastal surf contour lines
   ctx.strokeStyle = "rgba(92, 238, 255, 0.55)";
-  ctx.lineWidth = 2.4;
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.moveTo(0, H * 0.28);
-  ctx.bezierCurveTo(W * 0.14, H * 0.38, W * 0.17, H * 0.62, W * 0.25, H * 0.74);
-  ctx.bezierCurveTo(W * 0.31, H * 0.84, W * 0.36, H * 0.94, W * 0.44, H);
+  ctx.moveTo(0, H * 0.34);
+  ctx.bezierCurveTo(W * 0.10, H * 0.44, W * 0.14, H * 0.68, W * 0.22, H * 0.82);
+  ctx.bezierCurveTo(W * 0.27, H * 0.90, W * 0.32, H * 0.96, W * 0.38, H);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(125, 245, 255, 0.24)";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(0, H * 0.36);
-  ctx.bezierCurveTo(W * 0.11, H * 0.46, W * 0.13, H * 0.68, W * 0.20, H * 0.79);
-  ctx.bezierCurveTo(W * 0.25, H * 0.88, W * 0.29, H * 0.95, W * 0.34, H);
-  ctx.stroke();
+  // 3. Colored Dashed Tactical District Territory Polygons!
+  const districtZones = [
+    {
+      idx: 0, fill: "rgba(56, 224, 245, 0.13)", stroke: "rgba(92, 238, 255, 0.68)",
+      pts: [[0.24, 0.28], [0.58, 0.24], [0.60, 0.54], [0.46, 0.60], [0.16, 0.54]]
+    },
+    {
+      idx: 1, fill: "rgba(69, 230, 168, 0.13)", stroke: "rgba(69, 230, 168, 0.65)",
+      pts: [[0.22, 0.55], [0.48, 0.56], [0.52, 0.78], [0.28, 0.78]]
+    },
+    {
+      idx: 2, fill: "rgba(62, 168, 255, 0.13)", stroke: "rgba(92, 200, 255, 0.65)",
+      pts: [[0.10, 0.64], [0.30, 0.68], [0.34, 0.92], [0.10, 0.92]]
+    },
+    {
+      idx: 3, fill: "rgba(255, 174, 54, 0.14)", stroke: "rgba(255, 190, 72, 0.70)",
+      pts: [[0.59, 0.42], [0.89, 0.40], [0.91, 0.74], [0.57, 0.72]]
+    },
+    {
+      idx: 4, fill: "rgba(255, 92, 122, 0.15)", stroke: "rgba(255, 110, 134, 0.72)",
+      pts: [[0.60, 0.10], [0.92, 0.10], [0.91, 0.41], [0.58, 0.39]]
+    }
+  ];
+  for (const z of districtZones) {
+    const isSel = z.idx === selectedLevelIndex;
+    ctx.save();
+    ctx.fillStyle = z.fill;
+    ctx.strokeStyle = isSel ? "#ffffff" : z.stroke;
+    ctx.lineWidth = isSel ? 2.2 : 1.4;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    z.pts.forEach(([px, py], i) => {
+      if (i === 0) ctx.moveTo(px * W, py * H);
+      else ctx.lineTo(px * W, py * H);
+    });
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
 
-  // 3. Ellay Hills & Parkland (North) — warm golden-terracotta & emerald contours
-  const hillsGrad = ctx.createLinearGradient(W * 0.18, 0, W * 0.75, H * 0.34);
-  hillsGrad.addColorStop(0, "rgba(76, 178, 108, 0.26)");
-  hillsGrad.addColorStop(0.55, "rgba(218, 152, 68, 0.24)");
-  hillsGrad.addColorStop(1, "rgba(180, 92, 74, 0.18)");
-  ctx.fillStyle = hillsGrad;
-  ctx.beginPath();
-  ctx.moveTo(W * 0.08, 0);
-  ctx.lineTo(W * 0.84, 0);
-  ctx.bezierCurveTo(W * 0.78, H * 0.24, W * 0.58, H * 0.32, W * 0.36, H * 0.27);
-  ctx.bezierCurveTo(W * 0.22, H * 0.24, W * 0.14, H * 0.18, W * 0.08, 0);
-  ctx.closePath();
-  ctx.fill();
-
-  // Iconic "E L L A Y" hillside letters on the northern ridge!
-  ctx.save();
-  ctx.font = "900 13px 'JetBrains Mono', monospace";
-  ctx.fillStyle = "rgba(255, 242, 198, 0.85)";
-  ctx.textAlign = "center";
-  ctx.fillText("E L L A Y   H I L L S", W * 0.45, H * 0.14);
-  ctx.restore();
-
-  // 4. Concrete ELLAY RIVER snaking from north hills to south harbor!
-  ctx.strokeStyle = "rgba(56, 210, 255, 0.38)";
-  ctx.lineWidth = 7;
+  // 4. Winding Ellay River & Glowing Golden Highway Arteries
+  ctx.strokeStyle = "rgba(44, 152, 196, 0.42)";
+  ctx.lineWidth = 8;
   ctx.beginPath();
   ctx.moveTo(W * 0.56, 0);
-  ctx.bezierCurveTo(W * 0.62, H * 0.25, W * 0.58, H * 0.55, W * 0.62, H);
+  ctx.bezierCurveTo(W * 0.61, H * 0.28, W * 0.57, H * 0.58, W * 0.62, H);
   ctx.stroke();
 
-  // 5. Glowing Golden Freeway Network (I-10 / I-405 / I-110)
-  ctx.strokeStyle = "rgba(255, 184, 77, 0.44)";
-  ctx.lineWidth = 3;
-  // East-West Santa Monica Freeway
+  // Golden Freeways (I-10 East-West, I-110 Harbor, Coastal Blvd)
+  ctx.strokeStyle = "rgba(255, 198, 92, 0.58)";
+  ctx.lineWidth = 3.2;
   ctx.beginPath();
-  ctx.moveTo(W * 0.14, H * 0.48);
-  ctx.quadraticCurveTo(W * 0.49, H * 0.44, W * 0.96, H * 0.54);
+  ctx.moveTo(W * 0.08, H * 0.49);
+  ctx.quadraticCurveTo(W * 0.48, H * 0.44, W * 0.96, H * 0.53);
   ctx.stroke();
-  // North-South Harbor Freeway
   ctx.beginPath();
-  ctx.moveTo(W * 0.47, H * 0.18);
-  ctx.quadraticCurveTo(W * 0.48, H * 0.55, W * 0.34, H * 0.92);
+  ctx.moveTo(W * 0.47, H * 0.10);
+  ctx.quadraticCurveTo(W * 0.49, H * 0.54, W * 0.34, H * 0.94);
   ctx.stroke();
-  // Diagonal Coast Highway
   ctx.beginPath();
-  ctx.moveTo(W * 0.20, H * 0.26);
-  ctx.quadraticCurveTo(W * 0.36, H * 0.62, W * 0.78, H * 0.78);
+  ctx.moveTo(W * 0.16, H * 0.30);
+  ctx.quadraticCurveTo(W * 0.42, H * 0.66, W * 0.80, H * 0.82);
   ctx.stroke();
 
-  // Dashed Emerald Subway Metro Line connecting Downtown <-> Subways <-> Harbor
+  // Dashed Campaign Route connecting L1 -> L2 -> L3 -> L4 -> L5
   ctx.save();
-  ctx.setLineDash([7, 6]);
-  ctx.strokeStyle = "rgba(69, 230, 168, 0.65)";
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(W * 0.49, H * 0.45);
-  ctx.lineTo(W * 0.37, H * 0.61);
-  ctx.lineTo(W * 0.22, H * 0.77);
-  ctx.stroke();
-  ctx.restore();
-
-  // 6. Campaign Progression Route linking all 5 Ellay Districts!
-  ctx.save();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.26)";
-  ctx.lineWidth = 2.2;
-  ctx.setLineDash([4, 5]);
+  ctx.strokeStyle = "rgba(125, 240, 255, 0.46)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 5]);
   ctx.beginPath();
   ELLAY_DISTRICTS.forEach((d, idx) => {
-    const x = d.nx * W;
-    const y = d.ny * H;
-    if (idx === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
+    if (idx === 0) ctx.moveTo(d.nx * W, d.ny * H);
+    else ctx.lineTo(d.nx * W, d.ny * H);
   });
   ctx.stroke();
   ctx.restore();
 
-  // 7. Ambient Coastal Radar Sweep Ring from active district
+  // 5. Miniature Tactical Shop Landmarks right on the Ellay map!
+  const landmarks = [
+    { x: 0.34, y: 0.31, label: "RUSTY TAP", icon: "🍺", col: "#ffae36" },
+    { x: 0.21, y: 0.50, label: "METRO SUPPLY", icon: "🔧", col: "#5ceeff" },
+    { x: 0.50, y: 0.77, label: "SCRAP GARAGE", icon: "⚙", col: "#ffd166" },
+    { x: 0.74, y: 0.77, label: "ARMORY VAULT", icon: "⚡", col: "#ff5c7a" }
+  ];
+  for (const lm of landmarks) {
+    const lx = lm.x * W;
+    const ly = lm.y * H;
+    ctx.save();
+    ctx.fillStyle = "rgba(9, 20, 32, 0.88)";
+    ctx.strokeStyle = `${lm.col}aa`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(lx, ly - 10, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = "12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(lm.icon, lx, ly - 9);
+    ctx.textBaseline = "alphabetic";
+    ctx.font = "900 8.5px 'JetBrains Mono', monospace";
+    const lw = ctx.measureText(lm.label).width + 10;
+    ctx.fillStyle = "rgba(7, 15, 24, 0.88)";
+    roundRect(ctx, lx - lw * 0.5, ly + 4, lw, 14, 4);
+    ctx.fill();
+    ctx.strokeStyle = `${lm.col}66`;
+    ctx.stroke();
+    ctx.fillStyle = "#e6f5ff";
+    ctx.fillText(lm.label, lx, ly + 14);
+    ctx.restore();
+  }
+
+  // 6. Active Radar Sweep Ring from current district
   const curDist = ELLAY_DISTRICTS[currentLevelIndex] || ELLAY_DISTRICTS[0];
-  const pingR = ((time * 52) % 140);
-  ctx.strokeStyle = `rgba(92, 238, 255, ${Math.max(0, 0.45 - pingR / 320)})`;
+  const pingR = (time * 54) % 135;
+  ctx.strokeStyle = `rgba(92, 238, 255, ${Math.max(0, 0.44 - pingR / 310)})`;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(curDist.nx * W, curDist.ny * H, pingR, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Ocean & Map Labels
+  // Top Header Badges (matching tactical map mockup!)
   ctx.save();
-  ctx.font = "800 11px 'JetBrains Mono', monospace";
-  ctx.fillStyle = "rgba(155, 236, 255, 0.75)";
-  ctx.textAlign = "left";
-  ctx.fillText("PACIFIC OCEAN", 16, H - 54);
-  ctx.fillStyle = "rgba(155, 236, 255, 0.5)";
-  ctx.fillText("ELLAY BAY", 16, H - 38);
-
-  // Title ribbon top-left
-  ctx.fillStyle = "rgba(9, 18, 30, 0.85)";
-  ctx.strokeStyle = "#38e8ff";
-  ctx.lineWidth = 1.5;
-  roundRect(ctx, 14, 14, 248, 34, 8);
+  ctx.fillStyle = "rgba(7, 17, 27, 0.90)";
+  ctx.strokeStyle = "#48d8ee";
+  ctx.lineWidth = 1.4;
+  roundRect(ctx, 14, 12, 242, 28, 7);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = "#5ceeff";
-  ctx.font = "900 12px 'JetBrains Mono', monospace";
-  ctx.fillText("CITY OF ELLAY // TACTICAL MAP", 26, 35);
-
-  // Socrates Warp-Beacon Status Pill top-right
-  const warpTxt = teleporterUnlocked ? "⚡ WARP-BEACON: ONLINE" : "🔒 WARP-BEACON: LOCKED";
+  ctx.fillStyle = "#62f0ff";
   ctx.font = "900 11px 'JetBrains Mono', monospace";
-  const ww = ctx.measureText(warpTxt).width + 24;
-  ctx.fillStyle = teleporterUnlocked ? "rgba(10, 44, 54, 0.90)" : "rgba(42, 22, 20, 0.88)";
-  ctx.strokeStyle = teleporterUnlocked ? "#38e8ff" : "#ff8c66";
-  roundRect(ctx, W - ww - 14, 14, ww, 30, 8);
+  ctx.textAlign = "left";
+  ctx.fillText("CITY OF ELLAY // TACTICAL MAP", 24, 30);
+
+  ctx.fillStyle = "#e8f6ff";
+  ctx.font = "900 13px 'JetBrains Mono', monospace";
+  ctx.fillText(`ELLAY DISTRICTS // ${curDist.code}`, 16, 60);
+
+  const warpTxt = teleporterUnlocked ? "⚡ WARP-BEACON: ONLINE" : "🔒 WARP-BEACON: LOCKED";
+  ctx.font = "900 10.5px 'JetBrains Mono', monospace";
+  const ww = ctx.measureText(warpTxt).width + 22;
+  ctx.fillStyle = teleporterUnlocked ? "rgba(10, 44, 54, 0.92)" : "rgba(48, 20, 22, 0.90)";
+  ctx.strokeStyle = teleporterUnlocked ? "#38e8ff" : "#e06666";
+  roundRect(ctx, W - ww - 14, 12, ww, 28, 7);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = teleporterUnlocked ? "#7eefff" : "#ffb094";
-  ctx.fillText(warpTxt, W - ww - 2, 33);
+  ctx.fillStyle = teleporterUnlocked ? "#7eefff" : "#ffb09c";
+  ctx.fillText(warpTxt, W - ww - 3, 30);
   ctx.restore();
 
-  // 8. Draw all 5 Interactive Colorful Ellay District Nodes!
+  // 7. Interactive Teardrop Glowing District Pin Markers (L1 – L5)!
   for (const dist of ELLAY_DISTRICTS) {
     const x = dist.nx * W;
     const y = dist.ny * H;
@@ -1303,9 +1405,8 @@ export function drawEllayCityMap(canvas, mapState, time = 0) {
     const isCleared = completedLevels.includes(dist.levelIndex);
     const pulse = 0.85 + Math.sin(time * 5 + dist.levelIndex) * 0.15;
 
-    // Selection glow halo
     if (isSelected || isCurrent) {
-      const halo = ctx.createRadialGradient(x, y, 8, x, y, isSelected ? 46 : 34);
+      const halo = ctx.createRadialGradient(x, y, 6, x, y, isSelected ? 46 : 34);
       halo.addColorStop(0, `${dist.color}88`);
       halo.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = halo;
@@ -1314,73 +1415,186 @@ export function drawEllayCityMap(canvas, mapState, time = 0) {
       ctx.fill();
     }
 
-    // Selected target bracket reticle
-    if (isSelected) {
-      ctx.save();
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2.4;
-      const r = 27 + Math.sin(time * 6) * 2;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Main circular node badge
-    ctx.fillStyle = "#0e1a28";
-    ctx.strokeStyle = dist.color;
-    ctx.lineWidth = isSelected ? 3.5 : 2.5;
+    // Teardrop Map Pin Shape
+    ctx.save();
+    ctx.fillStyle = "#0b1a28";
+    ctx.strokeStyle = isSelected ? "#ffffff" : dist.color;
+    ctx.lineWidth = isSelected ? 3.2 : 2.4;
     ctx.beginPath();
-    ctx.arc(x, y, 20, 0, Math.PI * 2);
+    ctx.arc(x, y - 4, 19, Math.PI * 0.82, Math.PI * 0.18, false);
+    ctx.lineTo(x, y + 23);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Inner color icon per district
-    ctx.fillStyle = dist.color;
-    ctx.font = "900 13px 'JetBrains Mono', monospace";
+    // Inner bright ring
+    ctx.strokeStyle = dist.color;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(x, y - 4, 13.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = isSelected ? "#ffffff" : dist.color;
+    ctx.font = "900 12.5px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(`L${dist.levelIndex + 1}`, x, y + 1);
+    ctx.fillText(`L${dist.levelIndex + 1}`, x, y - 3);
     ctx.textBaseline = "alphabetic";
+    ctx.restore();
 
-    // Cleared Golden Star Badge!
     if (isCleared) {
       ctx.fillStyle = "#ffd166";
       ctx.strokeStyle = "#1b1408";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(x + 15, y - 15, 9, 0, Math.PI * 2);
+      ctx.arc(x + 15, y - 18, 8.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "#1b1408";
-      ctx.font = "900 11px monospace";
-      ctx.fillText("★", x + 15, y - 11);
+      ctx.font = "900 10.5px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("★", x + 15, y - 14);
     }
 
-    // Current Player Marker
     if (isCurrent) {
-      ctx.fillStyle = "#38e8ff";
+      ctx.fillStyle = "#5ceeff";
       ctx.beginPath();
-      ctx.moveTo(x, y - 24 - pulse * 4);
-      ctx.lineTo(x - 7, y - 35 - pulse * 4);
-      ctx.lineTo(x + 7, y - 35 - pulse * 4);
+      ctx.moveTo(x, y - 26 - pulse * 4);
+      ctx.lineTo(x - 6.5, y - 36 - pulse * 4);
+      ctx.lineTo(x + 6.5, y - 36 - pulse * 4);
       ctx.closePath();
       ctx.fill();
     }
 
-    // District Label Pill below node
-    ctx.font = "900 10.5px 'JetBrains Mono', monospace";
+    // Crisp District Pill Label
+    ctx.save();
+    ctx.font = "900 10px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
     const lbl = dist.code;
     const lw = ctx.measureText(lbl).width + 14;
-    ctx.fillStyle = isSelected ? "rgba(18, 36, 54, 0.96)" : "rgba(8, 16, 26, 0.84)";
-    ctx.strokeStyle = isSelected ? "#ffffff" : `${dist.color}aa`;
-    ctx.lineWidth = 1.4;
-    roundRect(ctx, x - lw * 0.5, y + 25, lw, 19, 5);
+    ctx.fillStyle = isSelected ? "rgba(18, 42, 62, 0.96)" : "rgba(7, 16, 26, 0.88)";
+    ctx.strokeStyle = isSelected ? "#ffffff" : `${dist.color}bb`;
+    ctx.lineWidth = 1.3;
+    roundRect(ctx, x - lw * 0.5, y + 26, lw, 18, 5);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = isSelected ? "#ffffff" : dist.color;
-    ctx.fillText(lbl, x, y + 38);
+    ctx.fillText(lbl, x, y + 38.5);
+    ctx.restore();
   }
+}
+
+// === 4. STAT SCREEN BIOMETRIC HERO PORTRAIT (CAPTAIN COCKATOO / PETRA / SOCRATES!) ===
+export function drawStatHeroPortrait(canvas, assets, heroId = "cockatoo", time = 0) {
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const accent =
+    heroId === "petra" ? "#ff6ec7" :
+    heroId === "socrates" ? "#ffd166" : "#5ceeff";
+
+  // Dark tactical biometric grid backdrop
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 10, W * 0.5, H * 0.5, W * 0.72);
+  bg.addColorStop(0, `${accent}30`);
+  bg.addColorStop(0.55, "rgba(9, 24, 38, 0.96)");
+  bg.addColorStop(1, "rgba(5, 14, 24, 0.99)");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Fine biometric reticle grid
+  ctx.strokeStyle = "rgba(86, 212, 255, 0.11)";
+  ctx.lineWidth = 1;
+  for (let gx = 20; gx < W; gx += 22) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+  }
+  for (let gy = 20; gy < H; gy += 22) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+  }
+
+  // Biometric concentric scanner circles behind hero
+  ctx.save();
+  ctx.strokeStyle = "rgba(92, 238, 255, 0.18)";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(W * 0.5, H * 0.47, 72, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.arc(W * 0.5, H * 0.47, 88, time * 0.4, time * 0.4 + Math.PI * 1.5);
+  ctx.stroke();
+  ctx.restore();
+
+  // Draw the ACTUAL ACTIVE HERO (Captain Cockatoo, Petra, or Sergeant Socrates!)
+  const sheet =
+    heroId === "petra" ? "petra3q" :
+    heroId === "socrates" ? "socrates3q" : "hero3q";
+  const breathY = Math.sin(time * 2.5) * 2.5;
+  const heroScale = heroId === "socrates" ? 0.64 : heroId === "petra" ? 0.56 : 0.58;
+
+  // Ground hologram pedestal shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+  ctx.beginPath();
+  ctx.ellipse(W * 0.5, H - 14, 52, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = `${accent}99`;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.ellipse(W * 0.5, H - 14, 60, 10, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  if (assets && assets.drawSpriteFrame) {
+    const drawn = assets.drawSpriteFrame(ctx, sheet, "idle", W * 0.5, H - 14 + breathY, {
+      facing: 1,
+      scale: heroScale
+    });
+    if (!drawn) {
+      const fallbackSheet = heroId === "petra" ? "petra" : heroId === "socrates" ? "socrates" : "hero";
+      assets.drawSpriteFrame(ctx, fallbackSheet, "idle", W * 0.5, H - 14 + breathY, {
+        facing: 1,
+        scale: heroScale * 0.92
+      });
+    }
+  }
+
+  // Sweeping biometric scanner line
+  const scanY = ((time * 48) % (H + 24)) - 12;
+  const scanGrad = ctx.createLinearGradient(0, scanY - 12, 0, scanY + 12);
+  scanGrad.addColorStop(0, "rgba(92, 238, 255, 0)");
+  scanGrad.addColorStop(0.5, `${accent}44`);
+  scanGrad.addColorStop(1, "rgba(92, 238, 255, 0)");
+  ctx.fillStyle = scanGrad;
+  ctx.fillRect(0, scanY - 12, W, 24);
+
+  // Glowing Tactical HUD Corner Brackets
+  const m = 10;
+  const arm = 18;
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  // Top-left
+  ctx.moveTo(m, m + arm); ctx.lineTo(m, m); ctx.lineTo(m + arm, m);
+  // Top-right
+  ctx.moveTo(W - m - arm, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + arm);
+  // Bottom-left
+  ctx.moveTo(m, H - m - arm); ctx.lineTo(m, H - m); ctx.lineTo(m + arm, H - m);
+  // Bottom-right
+  ctx.moveTo(W - m - arm, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - arm);
+  ctx.stroke();
+
+  // Top-right biometric ID badge
+  ctx.fillStyle = "rgba(7, 17, 28, 0.85)";
+  ctx.strokeStyle = `${accent}88`;
+  ctx.lineWidth = 1.2;
+  roundRect(ctx, W - 78, 12, 64, 18, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = accent;
+  ctx.font = "900 9px 'JetBrains Mono', monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("BIO-SYNC", W - 46, 24);
 }
 
 export function hitTestEllayMap(canvas, clientX, clientY) {

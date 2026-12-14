@@ -433,49 +433,53 @@ function buildLevel1Data() {
   ];
 
   const enemySpawns = [
+    // Opening stretch: gentle start (Rat + Ferret Enforcer + Rat Scout!)
     { type: "riot", x: 640, y: GROUND_Y, patrolMin: 560, patrolMax: 770 },
-    { type: "spider", x: 855, y: GROUND_Y, patrolMin: 770, patrolMax: 925 },
-    { type: "panther", x: 1325, y: GROUND_Y, patrolMin: 1245, patrolMax: 1455 },
-    { type: "catTrooper", x: 1625, y: GROUND_Y, patrolMin: 1500, patrolMax: 1775 },
+    { type: "ferret", x: 895, y: GROUND_Y, patrolMin: 790, patrolMax: 1020 },
+    { type: "scout", x: 1480, y: GROUND_Y, patrolMin: 1360, patrolMax: 1640 },
+    { type: "catTrooper", x: 1710, y: GROUND_Y, patrolMin: 1580, patrolMax: 1840 },
+    // Mid-Downtown: Ferrets, Scouts, Spiders & first Opossum Saboteur!
     { type: "spider", x: 2135, y: GROUND_Y, patrolMin: 2025, patrolMax: 2340 },
     { type: "drone", x: 2495, y: 295, patrolMin: 2330, patrolMax: 2650 },
-    { type: "spider", x: 3010, y: 525, patrolMin: 2930, patrolMax: 3125 },
-    { type: "panther", x: 3270, y: 435, patrolMin: 3185, patrolMax: 3400 },
+    { type: "ferret", x: 2960, y: GROUND_Y, patrolMin: 2820, patrolMax: 3100 },
+    { type: "scout", x: 3360, y: GROUND_Y, patrolMin: 3220, patrolMax: 3540 },
     { type: "drone", x: 3570, y: 255, patrolMin: 3420, patrolMax: 3740 },
-    { type: "catTrooper", x: 4080, y: GROUND_Y, patrolMin: 3960, patrolMax: 4260 },
+    { type: "saboteur", x: 4060, y: GROUND_Y, patrolMin: 3920, patrolMax: 4240 },
     { type: "spider", x: 4330, y: GROUND_Y, patrolMin: 4220, patrolMax: 4460 },
-    { type: "panther", x: 4250, y: 350, patrolMin: 4155, patrolMax: 4390 },
-    { type: "turret", x: 4545, y: 515 },
-    { type: "spider", x: 4865, y: 515, patrolMin: 4808, patrolMax: 4980 },
-    { type: "catTrooper", x: 5330, y: 495, patrolMin: 5285, patrolMax: 5450 },
-    { type: "riot", x: 5930, y: GROUND_Y, patrolMin: 5720, patrolMax: 6080 },
+    { type: "panther", x: 4580, y: GROUND_Y, patrolMin: 4440, patrolMax: 4740 },
+    { type: "turret", x: 4820, y: 515 },
+    { type: "ferret", x: 5080, y: GROUND_Y, patrolMin: 4920, patrolMax: 5260 },
+    { type: "scout", x: 5380, y: GROUND_Y, patrolMin: 5220, patrolMax: 5540 },
+    // Iron Railyard: Badger Brute makes his heavy sledgehammer debut!
+    { type: "brute", x: 5930, y: GROUND_Y, patrolMin: 5720, patrolMax: 6100 },
     { type: "drone", x: 6080, y: 265, patrolMin: 5860, patrolMax: 6320 },
-    { type: "catTrooper", x: 6350, y: GROUND_Y, patrolMin: 6180, patrolMax: 6560 },
-    { type: "spider", x: 6290, y: 445, patrolMin: 6170, patrolMax: 6410 },
+    { type: "saboteur", x: 6350, y: GROUND_Y, patrolMin: 6180, patrolMax: 6560 },
+    { type: "scout", x: 6820, y: GROUND_Y, patrolMin: 6680, patrolMax: 7020 },
     { type: "drone", x: 6810, y: 260, patrolMin: 6660, patrolMax: 7020 },
-    { type: "panther", x: 7075, y: 415, patrolMin: 6980, patrolMax: 7180 },
+    { type: "ferret", x: 7140, y: GROUND_Y, patrolMin: 6980, patrolMax: 7320 },
     { type: "drone", x: 7360, y: 255, patrolMin: 7220, patrolMax: 7520 },
-    { type: "riot", x: 9690, y: GROUND_Y, patrolMin: 9520, patrolMax: 9920 },
+    // Scrapyard Freight Line: Mixed Syndicate platoons
+    { type: "saboteur", x: 9690, y: GROUND_Y, patrolMin: 9520, patrolMax: 9920 },
     { type: "drone", x: 9840, y: 235, patrolMin: 9620, patrolMax: 10060 },
-    { type: "catTrooper", x: 10020, y: GROUND_Y, patrolMin: 9840, patrolMax: 10260 },
+    { type: "brute", x: 10040, y: GROUND_Y, patrolMin: 9860, patrolMax: 10280 },
     { type: "turret", x: 10170, y: 510 },
-    { type: "spider", x: 10520, y: 505, patrolMin: 10435, patrolMax: 10620 },
+    { type: "scout", x: 10520, y: GROUND_Y, patrolMin: 10380, patrolMax: 10700 },
     { type: "drone", x: 10810, y: 245, patrolMin: 10640, patrolMax: 11020 },
-    { type: "panther", x: 11075, y: 320, patrolMin: 10990, patrolMax: 11165 },
-    { type: "catTrooper", x: 11340, y: 445, patrolMin: 11250, patrolMax: 11440 },
+    { type: "ferret", x: 11075, y: GROUND_Y, patrolMin: 10940, patrolMax: 11240 },
+    { type: "catTrooper", x: 11380, y: GROUND_Y, patrolMin: 11220, patrolMax: 11560 },
     { type: "drone", x: 11650, y: 250, patrolMin: 11480, patrolMax: 11880 },
     { type: "spider", x: 11970, y: GROUND_Y, patrolMin: 11820, patrolMax: 12180 },
-    { type: "catTrooper", x: 12560, y: GROUND_Y, patrolMin: 12340, patrolMax: 12720 },
+    // Reactor Core & Crater Citadel Approach: Elite Syndicate Guard!
+    { type: "brute", x: 12560, y: GROUND_Y, patrolMin: 12340, patrolMax: 12740 },
     { type: "drone", x: 12640, y: 245, patrolMin: 12420, patrolMax: 12880 },
-    { type: "panther", x: 12600, y: 450, patrolMin: 12490, patrolMax: 12710 },
-    { type: "spider", x: 12880, y: 340, patrolMin: 12780, patrolMax: 12985 },
-    { type: "turret", x: 13040, y: 515 },
+    { type: "scout", x: 12880, y: GROUND_Y, patrolMin: 12720, patrolMax: 13040 },
+    { type: "saboteur", x: 13120, y: GROUND_Y, patrolMin: 12960, patrolMax: 13280 },
     { type: "drone", x: 13340, y: 245, patrolMin: 13180, patrolMax: 13560 },
-    { type: "panther", x: 13595, y: 415, patrolMin: 13500, patrolMax: 13695 },
+    { type: "ferret", x: 13640, y: GROUND_Y, patrolMin: 13480, patrolMax: 13820 },
     { type: "drone", x: 13880, y: 195, patrolMin: 13720, patrolMax: 14060 },
-    { type: "spider", x: 14125, y: 445, patrolMin: 14035, patrolMax: 14230 },
-    { type: "catTrooper", x: 14540, y: GROUND_Y, patrolMin: 14340, patrolMax: 14740 },
-    { type: "riot", x: 14820, y: GROUND_Y, patrolMin: 14660, patrolMax: 14960 },
+    { type: "panther", x: 14160, y: GROUND_Y, patrolMin: 14000, patrolMax: 14320 },
+    { type: "brute", x: 14540, y: GROUND_Y, patrolMin: 14340, patrolMax: 14740 },
+    { type: "scout", x: 14820, y: GROUND_Y, patrolMin: 14660, patrolMax: 14960 },
     { type: "drone", x: 14750, y: 255, patrolMin: 14520, patrolMax: 14960 }
   ];
 
@@ -657,24 +661,28 @@ function buildChapterLevelData(levelIdx) {
     ]
   };
 
-  // Every chapter door aligns directly onto the REAL people-sized open doorway of our 2880x720 HD panorama!
-  //   Cycle 0: Scrap & Repair (1252), Supply & Trade (1827), Coffee/Tap (3105), Warehouse (9213)
+  // Every chapter has ONE Scrap & Repair Garage (aligned directly onto the real Scrap & Repair garage photo!)
+  // plus district shops aligned pixel-for-pixel onto the 2880x720 HD panorama doorways!
   const doorThemes = {
     1: [
+      { id: "repair", x: 1252, w: 237, doorTopY: 308, doorBotY: 552, name: "SUBWAY SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffae36" },
       { id: "bazaar", x: 3112, w: 148, doorTopY: 398, doorBotY: 573, name: "UNDERGROUND GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8" },
       { id: "armory", x: 9213, w: 156, doorTopY: 342, doorBotY: 513, name: "SUBWAY ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
     ],
     2: [
+      { id: "repair", x: 1252, w: 237, doorTopY: 308, doorBotY: 552, name: "HARBOR SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" },
       { id: "tavern", x: 3112, w: 148, doorTopY: 398, doorBotY: 573, name: "DOCKSIDE RUSTY TAP BAR", sign: "THE RUSTY TAP", accent: "#5ceeff" },
-      { id: "repair", x: 9213, w: 156, doorTopY: 342, doorBotY: 513, name: "HARBOR SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" }
+      { id: "armory", x: 9213, w: 156, doorTopY: 342, doorBotY: 513, name: "HARBOR ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
     ],
     3: [
+      { id: "repair", x: 1252, w: 237, doorTopY: 308, doorBotY: 552, name: "FOUNDRY SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffae36" },
       { id: "bunker", x: 1832, w: 108, doorTopY: 405, doorBotY: 555, name: "FOUNDRY BRICK SAFEHOUSE", sign: "BRICK SAFEHOUSE", accent: "#ffb84d" },
-      { id: "clinic", x: 9213, w: 156, doorTopY: 342, doorBotY: 513, name: "FOUNDRY CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" }
+      { id: "clinic", x: 6620, w: 144, doorTopY: 428, doorBotY: 552, name: "FOUNDRY CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" }
     ],
     4: [
-      { id: "armory", x: 1252, w: 237, doorTopY: 308, doorBotY: 552, name: "AIRSHIP ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" },
-      { id: "bazaar", x: 9213, w: 156, doorTopY: 342, doorBotY: 513, name: "STOWAWAY CREW BAZAAR", sign: "CREW BAZAAR", accent: "#ffd166" }
+      { id: "repair", x: 1252, w: 237, doorTopY: 308, doorBotY: 552, name: "AIRSHIP SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffae36" },
+      { id: "bazaar", x: 3112, w: 148, doorTopY: 398, doorBotY: 573, name: "STOWAWAY CREW BAZAAR", sign: "CREW BAZAAR", accent: "#ffd166" },
+      { id: "armory", x: 9213, w: 156, doorTopY: 342, doorBotY: 513, name: "AIRSHIP ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
     ]
   };
 
@@ -756,33 +764,33 @@ function buildChapterLevelData(levelIdx) {
     { id: 4, x: 11690, y: GROUND_Y, label: zoneNamesByLevel[levelIdx][4].title, activated: false }
   ];
 
-  // Level-flavored enemy rosters (higher chapters feature more drones, Shadow Cats, Spiders & Enforcers!)
+  // Level-flavored enemy rosters (paced mix of Ferret Enforcers, Rat Scouts, Opossum Saboteurs & Badger Brutes!)
   const enemySpawns = [
-    { type: levelIdx === 2 ? "panther" : "riot", x: 640, y: GROUND_Y, patrolMin: 500, patrolMax: 840 },
-    { type: "spider", x: 980, y: GROUND_Y, patrolMin: 820, patrolMax: 1150 },
+    { type: levelIdx === 2 ? "ferret" : "scout", x: 640, y: GROUND_Y, patrolMin: 500, patrolMax: 840 },
+    { type: levelIdx === 1 ? "saboteur" : "spider", x: 980, y: GROUND_Y, patrolMin: 820, patrolMax: 1150 },
     { type: "drone", x: 1060, y: 245, patrolMin: 820, patrolMax: 1280 },
-    { type: "catTrooper", x: 1520, y: GROUND_Y, patrolMin: 1380, patrolMax: 1650 },
+    { type: levelIdx >= 3 ? "brute" : "ferret", x: 1560, y: GROUND_Y, patrolMin: 1420, patrolMax: 1740 },
     { type: "drone", x: 2150, y: 245, patrolMin: 1940, patrolMax: 2420 },
     { type: "panther", x: 2960, y: GROUND_Y, patrolMin: 2740, patrolMax: 3180 },
-    { type: "spider", x: 3280, y: 430, patrolMin: 3170, patrolMax: 3395 },
-    { type: "catTrooper", x: 3480, y: GROUND_Y, patrolMin: 3280, patrolMax: 3720 },
+    { type: "scout", x: 3320, y: GROUND_Y, patrolMin: 3170, patrolMax: 3480 },
+    { type: "saboteur", x: 3560, y: GROUND_Y, patrolMin: 3380, patrolMax: 3760 },
     { type: "turret", x: 3810, y: 510 },
     { type: "drone", x: 3620, y: 225, patrolMin: 3400, patrolMax: 3920 },
-    { type: "spider", x: 4450, y: 420, patrolMin: 4370, patrolMax: 4565 },
+    { type: "brute", x: 4460, y: GROUND_Y, patrolMin: 4300, patrolMax: 4640 },
     { type: "drone", x: 4780, y: 205, patrolMin: 4580, patrolMax: 5040 },
-    { type: "panther", x: 5040, y: 445, patrolMin: 4955, patrolMax: 5150 },
+    { type: "ferret", x: 5060, y: GROUND_Y, patrolMin: 4920, patrolMax: 5220 },
     // Post Mini-Boss Gauntlet
-    { type: "catTrooper", x: 7980, y: GROUND_Y, patrolMin: 7780, patrolMax: 8240 },
+    { type: "brute", x: 7980, y: GROUND_Y, patrolMin: 7780, patrolMax: 8240 },
     { type: "drone", x: 8140, y: 220, patrolMin: 7920, patrolMax: 8420 },
-    { type: "spider", x: 8340, y: GROUND_Y, patrolMin: 8140, patrolMax: 8560 },
+    { type: "saboteur", x: 8340, y: GROUND_Y, patrolMin: 8140, patrolMax: 8560 },
     { type: "turret", x: 8560, y: 510 },
     { type: "drone", x: 9240, y: 225, patrolMin: 9020, patrolMax: 9520 },
-    { type: "panther", x: 9550, y: 315, patrolMin: 9475, patrolMax: 9660 },
-    { type: "catTrooper", x: 9850, y: 435, patrolMin: 9760, patrolMax: 9960 },
-    { type: "riot", x: 10240, y: GROUND_Y, patrolMin: 10080, patrolMax: 10460 },
+    { type: "scout", x: 9550, y: GROUND_Y, patrolMin: 9420, patrolMax: 9700 },
+    { type: "ferret", x: 9860, y: GROUND_Y, patrolMin: 9720, patrolMax: 10020 },
+    { type: "catTrooper", x: 10240, y: GROUND_Y, patrolMin: 10080, patrolMax: 10460 },
     { type: "drone", x: 10520, y: 220, patrolMin: 10280, patrolMax: 10780 },
-    { type: "catTrooper", x: 10780, y: GROUND_Y, patrolMin: 10540, patrolMax: 11020 },
-    { type: "spider", x: 10500, y: 445, patrolMin: 10400, patrolMax: 10625 },
+    { type: "brute", x: 10780, y: GROUND_Y, patrolMin: 10540, patrolMax: 11020 },
+    { type: "saboteur", x: 10500, y: GROUND_Y, patrolMin: 10360, patrolMax: 10680 },
     { type: "turret", x: 11130, y: 510 },
     { type: "drone", x: 11180, y: 235, patrolMin: 10960, patrolMax: 11420 }
   ];
