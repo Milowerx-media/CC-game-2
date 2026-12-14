@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=63";
+} from "./level.js?v=64";
 
 export class FXManager {
   constructor() {
@@ -289,15 +289,13 @@ function getFeatheredPanoStrip(img) {
 
 // Real Vision-cutout foreground road vehicles extracted 1:1 from 2880x720 pano_0..3.jpg so heroes, townsfolk (like Ace the Hawk!)
 // and enemies walk naturally BEHIND parked trucks, vans, police cruisers & fire engines in the road!
+// Exact 2.5D ground-plane depth rule: ONLY vehicles whose tires rest strictly BELOW GROUND_Y (636)
+// are drawn in front of street characters! Every vehicle parked further back on/above the curb
+// (fire truck y=616, radio car y=565, supply truck y=625, post van y=625, police car y=637, warehouse van y=626)
+// stays cleanly BEHIND the player and townsfolk so feet always match true perspective!
 const PANO_FG_VEHICLES = [
-  { key: "fg_radio_car",     strip: 0, x: 338,  y: 412, w: 300, h: 195 },
-  { key: "fg_supply_truck",  strip: 0, x: 1838, y: 450, w: 330, h: 202 },
-  { key: "fg_cafe_car",      strip: 0, x: 2482, y: 472, w: 270, h: 202 },
-  { key: "fg_post_van",      strip: 1, x: 2625, y: 420, w: 252, h: 232 },
-  { key: "fg_clinic_car",    strip: 2, x: 892,  y: 532, w: 360, h: 180 },
-  { key: "fg_police_car",    strip: 2, x: 1868, y: 480, w: 285, h: 188 },
-  { key: "fg_fire_truck",    strip: 2, x: 2340, y: 390, w: 330, h: 262 },
-  { key: "fg_warehouse_van", strip: 3, x: 1582, y: 442, w: 270, h: 225 }
+  { key: "fg_cafe_car",      strip: 0, x: 2482, y: 472, w: 270, h: 202 }, // tires at y=651 (in front of GROUND_Y=636)
+  { key: "fg_clinic_car",    strip: 2, x: 892,  y: 532, w: 360, h: 180 }  // tires at y=711 (in front of GROUND_Y=636)
 ];
 
 function drawPanoramaForegroundVehicles(ctx, assets, cameraX, W, theme) {
