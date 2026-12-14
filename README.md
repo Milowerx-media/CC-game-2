@@ -2,7 +2,7 @@
 
 **Current Version:** `v1.0.65`
 
-A 5-level cinematic side-scrolling action game with **walkable 3/4 building interiors**, **live tag-team hero swapping**, **signature Super Moves**, a **Fallout Pip-Boy 3000 scavenge & merchant system**, and **full Xbox Controller, Keyboard, and 3-Button Mouse support**—built as a zero-dependency HTML5 Canvas ES-module web app ready for **GitHub Pages**.
+A 5-level cinematic side-scrolling action game with **1.5× people-sized stitched HD city streets**, **walkable 3/4 building interiors with real furniture occlusion**, **live tag-team hero swapping**, **signature Super Moves**, **4 throwable tactical bombs**, **wearable/breakable Kevlar & Titanium armor with repair shops in every level**, a **4-screen full-color Feather-Phone OS 4.0 trade & City of Ellay Warp-Beacon map system**, **15 unique character merchants**, and **full Xbox Controller, Keyboard, and 3-Button Mouse support**—built as a zero-dependency HTML5 Canvas ES-module web app ready for **GitHub Pages**.
 
 ---
 
@@ -27,11 +27,11 @@ Every level opens with a full-screen **Mission Crisis Cutscreen** explaining **T
 ---
 
 ## Key Features
-- **Real Photographic Streets & Foreground Parallax**: Heroes, enemies, bosses, and strolling sidewalk townsfolk walk directly on the real cracked asphalt and sidewalks of 15 ruined landmark exteriors, with multi-speed foreground parallax overlays (utility cables, barriers, fire hydrants, dust wisps).
-- **8 Unique Walkable 3/4 Interiors**: Enter **The Rusty Tap**, **Metro Supply & Trade**, **Clinic & Chems**, **Scrap & Repair Garage**, **Armory & Ammo Vault**, **The Grand Wasteland Bazaar**, **Brick Safehouse**, and **Trader Warehouse**. Every character inside strolls around, gestures while speaking, and features a live blinking & head-tilting close-up dialogue portrait.
-- **Pip-Boy 3000 CRT Merchant & Scavenge System**: Smash wooden crates outdoors to scavenge **Bottle Caps (`c`)** and collectible **Junk, Weapons, Aid, and Armor** items. Open the green CRT **Pip-Boy Trader** inside any store (`📟 TRADE` / `I` / `T`) to sell junk in one click or buy shields, stimpaks, overdrive coils, and permanent damage/armor upgrades.
-- **Dynamic Audio & Combat Quips**: Studio-grade synthesized Web Audio SFX and music, comic speech-bubble hero quips, toggleable voices (`V` / `🗣`), and optional custom recorded MP3 voice clips (`assets/voices/`).
-- **Collectibles & Hall of Fame**: 5 Golden Feathered Freedom Badges (`🪶`) per level, chain-reaction TNT fuel barrels, ally health-pack rescue cameos, and a saved local High-Score Hall of Fame.
+- **1.5× People-Sized Stitched HD City Boulevard & Walk-Through Shop Doors**: 4 seamless `2880×720` panoramic street strips with life-sized doorways, walkable upper building awnings/marquees, true ground-plane vehicle depth sorting, and 3D foreground parallax overpasses.
+- **8 Unique Walkable 3/4 Interiors & 360° Animated Inhabitants**: Enter **The Rusty Tap**, **Metro Supply & Trade**, **Clinic & Chems**, **Scrap & Repair Garage** (available in every level!), **Armory & Ammo Vault** (walk around and behind the workbench desk to meet Strider!), **The Grand Wasteland Bazaar**, **Brick Safehouse**, and **Trader Warehouse**. Townsfolk walk in full 360° perspective and cycle through 8 expressive gesturing poses indoors and outdoors.
+- **4-Screen Color Feather-Phone OS 4.0 (`STAT`, `INV`, `TRADE`, `MAP`)**: Trade using scarce **Water Vials (`💧`)** across **15 unique character merchants (70 distinct items)**, scavenge **40+ illustrated items** (starting with only 3 Field Med Packs), inspect your active hero (**Captain Cockatoo**, **Petra**, or **Socrates**) live on the biometric `STAT` screen, and fast-travel across the **City of Ellay Map** once you unlock Socrates's Pocket Warp-Beacon.
+- **Tactical Combat Arsenal & Wearable Armor**: Throw **4 tactical bomb types** (`Frag`, `Cryo Freeze`, `EMP Shock`, `Napalm Fire`), duck & shoot low with Captain Cockatoo's crouch stance, wear **Kevlar Plate / Welded Armor / Titanium Feather Guard** that visibly cracks and falls off unless repaired at Scrap & Repair, and catch **Sergeant Socrates's Bazooka + Bombs supply drop** during the Ratini Titan Mech battle!
+- **Syndicate Enemy Roster**: Battle Rats, Shadow Cats, Clockwork Spiders, Cat Troopers, Security Drones, **The Badger Brute**, **The Ferret Enforcer**, **The Opossum Saboteur**, and **The Rat Scout**, plus 5 chapter mini-bosses and final bosses.
 
 ---
 
@@ -40,17 +40,19 @@ Every level opens with a full-screen **Mission Crisis Cutscreen** explaining **T
 | Action | Keyboard | 3-Button Mouse | Xbox Controller |
 | --- | --- | --- | --- |
 | Move Left / Right | `A` / `D` or `←` / `→` | Hold `Left Click` / `Right Click` | `Left Stick` / `D-Pad` |
+| Crouch & Shoot Low | `S` / `↓` | — | `Left Stick Down` / `D-Pad ↓` |
 | Jump / Double Jump | `W` / `↑` | `Middle Click` / `Wheel ↑` | `A` |
 | **Socrates Peg-Jet Flight** | Hold `W` / `↑` (or `Shift`) in air | Hold `Middle Click` in air | Hold `A` (or `B`) in air |
-| Shoot Gun | `Space` / `⌘ Command` / `F` | `Space` | `RT` / `RB` |
-| Stand & Aim Without Moving | Hold `Alt` + Direction / `Q` Up | `Q` Aim Straight Up | Hold `LT` + Stick / `R-Stick` |
+| Shoot Gun / Bazooka | `Space` / `⌘ Command` / `F` | `Space` | `RT` / `RB` |
+| Throw / Switch Tactical Bombs | `G` (Throw) / `Q` (Switch) | HUD Bomb Pill | `LT` (Throw) / `D-Pad ↑↓` (Switch) |
 | Punch / Rocket Punch | `J` / `Z` / `X` | `J` / `Z` | `X` |
 | Boost Dash | `Shift` / `K` / `C` | `Wheel ↓` | `B` |
 | Enter Building / Talk | `Y` / `E` | Click Door / NPC | `Y` (Enter) / `A` (Talk) |
 | Live Tag-Team Hero Swap | `Tab` | — | `LB` |
 | Signature Super Move | `R` / `U` | — | `Y` (away from door) |
-| Pip-Boy Pack / Trader | `I` (or `T` inside stores) | Click `📟` Caps / `TRADE` | — |
-| Toggle Voices / Mute / Pause | `V` / `M` / `P` (or `Esc`) | HUD Buttons | `Menu` (Pause) |
+| Feather-Phone Pack / Trade / Map | `I` / `T` (in shop) / `M` (Map) | HUD Vials / Ellay Map | `B` (in shop) / `Back` (Pack/Map) |
+| Phone Navigation | Arrow Keys / `Enter` / `Esc` | Click | `L-Stick` Scroll • `LB/RB` Tabs • `LT/RT` or `R-Stick` Sub-Cats • `A` Buy/Sell • `X` Sell All |
+| Toggle Voices / Mute / Pause | `V` / `U` / `P` (or `Esc`) | HUD Buttons | `Menu` (Pause) |
 
 ---
 
