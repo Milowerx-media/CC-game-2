@@ -4,7 +4,19 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=72";
+} from "./level.js?v=73";
+
+// Shared Mobile Close-Up Camera Zoom transform (also used by game.js to invert clicks/taps 1:1!)
+export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720) {
+  if (!zoom || zoom <= 1.01) return { zoom: 1, tx: 0, ty: 0 };
+  const clampedFocusX = Math.max(0, Math.min(W, focusScreenX));
+  const rawTx = W * 0.5 - clampedFocusX * zoom;
+  const tx = Math.min(0, Math.max(W - W * zoom, rawTx));
+  // Lock ground curb (GROUND_Y + 48) cleanly near bottom of screen so heroes & enemies fill the phone screen!
+  const rawTy = H - (GROUND_Y + 48) * zoom;
+  const ty = Math.min(0, Math.max(H - H * zoom, rawTy));
+  return { zoom, tx, ty };
+}
 
 export class FXManager {
   constructor() {
@@ -365,13 +377,20 @@ const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 export function renderGame(ctx, state) {
-  const { assets, cameraX, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, bombs, firePools, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, nearSafe, doorWalk, activeQuip, rescueAlly } = state;
+  const { assets, cameraX, cameraZoom = 1, hallFade = 0, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, bombs, firePools, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, nearSafe, doorWalk, activeQuip, rescueAlly } = state;
   const W = 1280;
   const H = 720;
 
   // Always reset transform at frame start so no error can ever accumulate or corrupt the canvas
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.save();
+
+  // Mobile Close-Up Camera Zoom (auto-active on phones so heroes & action feel crisp and big!)
+  if (cameraZoom > 1.01 && player) {
+    const zt = computeCameraZoomTransform(cameraZoom, player.footX - cameraX, W, H);
+    ctx.translate(zt.tx, zt.ty);
+    ctx.scale(zt.zoom, zt.zoom);
+  }
 
   // Camera screen shake
   if (fx.shakeTime > 0) {
@@ -381,11 +400,15 @@ export function renderGame(ctx, state) {
 
   const theme = (level && level.meta && level.meta.theme) || "city";
 
-  const hasPanoStrips = Boolean(assets.panoStrips && assets.panoStrips.length === 4);
-  const usePhotoGround = hasPanoStrips || Boolean(assets.exteriors && assets.exteriors.cinema);
+  const isHallway = Boolean(level && level.isHallway);
+  const hasPanoStrips = !isHallway && Boolean(assets.panoStrips && assets.panoStrips.length === 4);
+  const usePhotoGround = !isHallway && (hasPanoStrips || Boolean(assets.exteriors && assets.exteriors.cinema));
 
-  // 1. Base Sky / Fallback Backdrop (solid atmospheric fill when full-bleed photo streets are active!)
-  if (usePhotoGround) {
+  // 1. Base Sky / Fallback Backdrop (or Multi-Floor Side-Scrolling Infested Hallway!)
+  if (isHallway) {
+    ctx.fillStyle = (level.palette && level.palette.wallBot) || "#181512";
+    ctx.fillRect(0, 0, W, H);
+  } else if (usePhotoGround) {
     const baseSky = ctx.createLinearGradient(0, 0, 0, H);
     baseSky.addColorStop(0, "#cbc6bc");
     baseSky.addColorStop(0.55, "#7d776e");
@@ -425,8 +448,10 @@ export function renderGame(ctx, state) {
   ctx.save();
   ctx.translate(-cameraX, 0);
 
-  // 2. SEAMLESS 1.0x STITCHED HD CITY PANORAMA BOULEVARD ACROSS ALL 5 LEVELS!
-  if (usePhotoGround) {
+  // 2. SEAMLESS 1.0x STITCHED HD CITY PANORAMA BOULEVARD (or Multi-Floor Infested Hallway Corridor!)
+  if (isHallway) {
+    drawHallwayInterior(ctx, level, cameraX, time, W, H, nearDoor);
+  } else if (usePhotoGround) {
     if (hasPanoStrips) {
       const panos = assets.panoStrips;
       const startIdx = Math.max(0, Math.floor((cameraX - PANO_OVERLAP - 48) / PANO_STRIP_STEP));
@@ -564,8 +589,8 @@ export function renderGame(ctx, state) {
     drawThemedWorldMidground(ctx, theme, cameraX, time, W, assets);
   }
 
-  // 3. Enterable Full-Height Street-Front Buildings (physically part of the 1.0x city row!)
-  if (level.doors) {
+  // 3. Enterable Full-Height Street-Front Buildings (skip inside hallway dungeons — drawn by drawHallwayInterior!)
+  if (!isHallway && level.doors) {
     for (const door of level.doors) {
       if (door.x + door.w < cameraX - 240 || door.x > cameraX + W + 240) continue;
       drawEnterableBuilding(ctx, assets, door, nearDoor === door, time);
@@ -581,8 +606,8 @@ export function renderGame(ctx, state) {
   // 4. Platforms, Streets, Collapsed Overpasses & Wrecked Cars
   for (const p of level.platforms) {
     if (p.x + p.w < cameraX - 120 || p.x > cameraX + W + 120) continue;
-    // On real photo streets, let the photograph's actual asphalt & real building awnings/marquees BE the walkable surfaces!
-    if (usePhotoGround && (p.type === "street" || p.type === "awning")) continue;
+    // On real photo streets or hallways, let the painted corridor floor / photo asphalt BE the walkable surface!
+    if ((usePhotoGround || isHallway) && (p.type === "street" || p.type === "awning")) continue;
     drawPlatform(ctx, p, time);
   }
 
@@ -728,8 +753,10 @@ export function renderGame(ctx, state) {
   drawEmbers(ctx, fx.embers, time);
 
   // 17. Rich Foreground Parallax Overlays panning right in FRONT of the player!
-  // Hide heavy opaque bridge piers during boss locks so Giant Ratini & Mecha-Caliban always have a clear arena view!
-  drawForegroundPass(ctx, cameraX, time, W, H, Boolean(miniBossLocked || arenaLocked));
+  // Suppressed inside hallways and during boss locks!
+  if (!isHallway) {
+    drawForegroundPass(ctx, cameraX, time, W, H, Boolean(miniBossLocked || arenaLocked));
+  }
 
   // 18. Optional Subtle 3-Button Mouse Tactical Reticle when steering with mouse
   if (mouseGuide && mouseGuide.active) {
@@ -737,6 +764,13 @@ export function renderGame(ctx, state) {
   }
 
   ctx.restore();
+
+  // 19. Crisp black fade-cut overlay when climbing stairwell floors or entering/exiting infested hallways!
+  if (hallFade > 0.01) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = `rgba(6, 8, 12, ${Math.min(1, hallFade).toFixed(3)})`;
+    ctx.fillRect(0, 0, W, H);
+  }
 }
 
 function drawMouseGuide(ctx, mg, heroScreenX) {
@@ -2575,6 +2609,12 @@ function drawThemedWorldMidground(ctx, theme, cameraX, time, W, assets = null) {
 function drawEnemy(ctx, assets, en, time) {
   ctx.save();
   const flash = en.hitFlash > 0;
+
+  if (en.type === "roach" || en.type === "beetle" || en.type === "wasp") {
+    drawGiantInsect(ctx, en, time, flash);
+    ctx.restore();
+    return;
+  }
 
   if (
     en.type === "riot" || en.type === "panther" || en.type === "spider" ||
@@ -5126,6 +5166,402 @@ function drawEmbers(ctx, embers, time) {
     ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.restore();
+}
+
+function drawGiantInsect(ctx, en, time, flash) {
+  const cx = en.cx;
+  const footY = en.y + en.h;
+  const f = en.facing || -1;
+  const walk = Math.sin((en.runAnimTime || time * 9) * 2.2);
+
+  // Status tint overlay helpers
+  const frozen = en.freezeTimer > 0;
+  const stunned = en.stunTimer > 0;
+  const burning = en.burnTimer > 0;
+
+  if (en.type === "roach") {
+    // Ground shadow
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.beginPath();
+    ctx.ellipse(cx, footY + 2, 42, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(cx, footY);
+    ctx.scale(f, 1);
+
+    // 6 rapid skittering jointed insect legs!
+    ctx.strokeStyle = "#2b160c";
+    ctx.lineWidth = 3.5;
+    for (let i = -1; i <= 1; i++) {
+      const lx = i * 20;
+      const swing = (i % 2 === 0 ? walk : -walk) * 10;
+      ctx.beginPath();
+      ctx.moveTo(lx, -18);
+      ctx.lineTo(lx + swing * 0.6, -8);
+      ctx.lineTo(lx + swing + 8, 2);
+      ctx.stroke();
+    }
+
+    // Glossy segmented amber-brown rad-roach carapace
+    const shell = ctx.createLinearGradient(0, -48, 0, -10);
+    shell.addColorStop(0, flash ? "#ffffff" : frozen ? "#8cf4ff" : "#8c4a20");
+    shell.addColorStop(1, flash ? "#ffe6aa" : frozen ? "#3182a8" : "#3d1c0a");
+    ctx.fillStyle = shell;
+    ctx.strokeStyle = "#180a04";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.ellipse(-4, -24, 42, 18, -0.06, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Carapace plate ridges
+    ctx.strokeStyle = "rgba(255, 190, 120, 0.25)";
+    ctx.lineWidth = 2;
+    for (let r = -22; r <= 12; r += 11) {
+      ctx.beginPath();
+      ctx.arc(r, -24, 15, -Math.PI * 0.42, Math.PI * 0.42);
+      ctx.stroke();
+    }
+
+    // Head, glowing red compound eyes & whipping antennae
+    ctx.fillStyle = flash ? "#ffffff" : "#4a220e";
+    ctx.beginPath();
+    ctx.ellipse(34, -22, 12, 10, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ff453a";
+    ctx.beginPath();
+    ctx.arc(40, -25, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Long twitching antennae
+    ctx.strokeStyle = "#7a3d1c";
+    ctx.lineWidth = 2;
+    const ant = Math.sin(time * 22 + cx) * 7;
+    ctx.beginPath();
+    ctx.moveTo(42, -26);
+    ctx.quadraticCurveTo(60, -44 + ant, 74, -36 - ant);
+    ctx.moveTo(42, -23);
+    ctx.quadraticCurveTo(58, -32 - ant, 70, -18 + ant);
+    ctx.stroke();
+    ctx.restore();
+  } else if (en.type === "beetle") {
+    // Ground shadow
+    ctx.fillStyle = "rgba(0,0,0,0.48)";
+    ctx.beginPath();
+    ctx.ellipse(cx, footY + 2, 46, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(cx, footY);
+    ctx.scale(f, 1);
+
+    // Heavy clawed beetle legs
+    ctx.strokeStyle = "#162618";
+    ctx.lineWidth = 4.5;
+    for (let i = -1; i <= 1; i++) {
+      const lx = i * 22;
+      const swing = (i % 2 === 0 ? walk : -walk) * 8;
+      ctx.beginPath();
+      ctx.moveTo(lx, -22);
+      ctx.lineTo(lx + swing * 0.5, -10);
+      ctx.lineTo(lx + swing + 6, 2);
+      ctx.stroke();
+    }
+
+    // Heavy domed iridescent radioactive-green beetle carapace!
+    const dome = ctx.createRadialGradient(-6, -42, 6, 0, -28, 46);
+    dome.addColorStop(0, flash ? "#ffffff" : frozen ? "#9ef7ff" : "#74e84c");
+    dome.addColorStop(0.55, flash ? "#e4ffd4" : frozen ? "#2f85ad" : "#2d6e24");
+    dome.addColorStop(1, "#122914");
+    ctx.fillStyle = dome;
+    ctx.strokeStyle = "#0a160c";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(-6, -30, 42, 26, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing toxic acid sacs along back
+    ctx.fillStyle = "#b8ff52";
+    for (let s = -22; s <= 6; s += 14) {
+      ctx.beginPath();
+      ctx.arc(s, -44 + Math.sin(time * 8 + s) * 1.5, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Armored horned head & giant stag pincers!
+    ctx.fillStyle = "#1c381c";
+    ctx.beginPath();
+    ctx.arc(32, -26, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Curved rhino/stag horn
+    ctx.strokeStyle = "#c9e8a8";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(42, -30);
+    ctx.quadraticCurveTo(60, -34, 62, -52);
+    ctx.stroke();
+    ctx.fillStyle = "#ffae36";
+    ctx.beginPath();
+    ctx.arc(38, -29, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  } else if (en.type === "wasp") {
+    // Hovering Giant Buzz-Wasp!
+    ctx.save();
+    ctx.translate(cx, en.cy);
+    ctx.scale(f, 1);
+    const wingFlap = Math.sin(time * 62 + cx) * 0.55;
+
+    // Translucent buzzing wings
+    ctx.save();
+    ctx.fillStyle = "rgba(220, 245, 255, 0.52)";
+    ctx.strokeStyle = "rgba(180, 225, 255, 0.8)";
+    ctx.lineWidth = 1.6;
+    ctx.rotate(-0.45 + wingFlap);
+    ctx.beginPath();
+    ctx.ellipse(-6, -24, 24, 9, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.rotate(-wingFlap * 1.4);
+    ctx.beginPath();
+    ctx.ellipse(-12, -20, 18, 7, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Yellow & black striped abdomen + sharp stinger!
+    ctx.fillStyle = flash ? "#ffffff" : frozen ? "#8cf4ff" : "#ffd13b";
+    ctx.strokeStyle = "#141210";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.ellipse(-18, 4, 24, 13, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Black wasp stripes
+    ctx.fillStyle = "#161618";
+    ctx.fillRect(-30, -7, 6, 22);
+    ctx.fillRect(-18, -8, 6, 23);
+    // Sharp venom stinger tip
+    ctx.beginPath();
+    ctx.moveTo(-40, 10);
+    ctx.lineTo(-54, 16);
+    ctx.lineTo(-38, 16);
+    ctx.closePath();
+    ctx.fill();
+
+    // Thorax & angry compound-eye head
+    ctx.fillStyle = flash ? "#ffffff" : "#292622";
+    ctx.beginPath();
+    ctx.ellipse(8, -2, 14, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffd13b";
+    ctx.beginPath();
+    ctx.arc(24, -4, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ff3b30";
+    ctx.beginPath();
+    ctx.ellipse(28, -5, 4.5, 6, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Status feedback ring / HP pips above giant insects
+  if (burning) {
+    ctx.fillStyle = "rgba(255, 110, 28, 0.45)";
+    ctx.beginPath();
+    ctx.arc(cx, en.cy, 24, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (stunned) {
+    ctx.strokeStyle = "#d580ff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, en.y - 6, 12, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (en.hp < en.maxHp) {
+    const bw = 44;
+    ctx.fillStyle = "rgba(0,0,0,0.65)";
+    ctx.fillRect(cx - bw * 0.5, en.y - 14, bw, 5);
+    ctx.fillStyle = "#7eff4d";
+    ctx.fillRect(cx - bw * 0.5, en.y - 14, bw * Math.max(0, en.hp / en.maxHp), 5);
+  }
+}
+
+function drawHallwayInterior(ctx, level, cameraX, time, W, H, nearDoor) {
+  const hallW = level.worldWidth || 1960;
+  const pal = level.palette || { wallTop: "#2d2620", wallBot: "#1c1814", trim: "#d49a42", floorCol: "#342f2a" };
+
+  ctx.save();
+  // 1. Gritty multi-floor corridor back wall gradient + wainscoting paneling
+  const wallGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+  wallGrad.addColorStop(0, "#12100e");
+  wallGrad.addColorStop(0.14, pal.wallTop);
+  wallGrad.addColorStop(0.68, pal.wallBot);
+  wallGrad.addColorStop(1, "#161310");
+  ctx.fillStyle = wallGrad;
+  ctx.fillRect(0, 0, hallW, GROUND_Y);
+
+  // Ceiling concrete beam & industrial pipes
+  ctx.fillStyle = "#14161a";
+  ctx.fillRect(0, 0, hallW, 88);
+  ctx.fillStyle = "#2b3038";
+  ctx.fillRect(0, 82, hallW, 12);
+  ctx.strokeStyle = "#48525e";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(0, 62);
+  ctx.lineTo(hallW, 62);
+  ctx.stroke();
+
+  // Wainscoting chair-rail & colored building stripe
+  ctx.fillStyle = pal.trim;
+  ctx.globalAlpha = 0.32;
+  ctx.fillRect(0, 420, hallW, 12);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+  ctx.fillRect(0, 432, hallW, GROUND_Y - 432);
+
+  // Repeating hallway background doors, lockers, cobwebs & flickering fluorescent ceiling tubes!
+  for (let bx = 260; bx < hallW - 260; bx += 320) {
+    // Flickering fluorescent light fixture + volumetric cone
+    const flick = Math.sin(time * 19 + bx * 0.03) > -0.82 ? 1 : 0.25;
+    ctx.fillStyle = `rgba(235, 248, 255, ${(0.85 * flick).toFixed(2)})`;
+    ctx.fillRect(bx - 42, 88, 84, 7);
+    const cone = ctx.createLinearGradient(bx, 95, bx, GROUND_Y);
+    cone.addColorStop(0, `rgba(215, 240, 255, ${(0.16 * flick).toFixed(3)})`);
+    cone.addColorStop(1, "rgba(215, 240, 255, 0)");
+    ctx.fillStyle = cone;
+    ctx.beginPath();
+    ctx.moveTo(bx - 48, 95);
+    ctx.lineTo(bx + 48, 95);
+    ctx.lineTo(bx + 150, GROUND_Y);
+    ctx.lineTo(bx - 150, GROUND_Y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Closed numbered hallway office/apartment door in background
+    const roomNum = (level.floor || 1) * 100 + Math.floor(bx / 320);
+    ctx.fillStyle = "#1e1a18";
+    ctx.strokeStyle = "#3c352f";
+    ctx.lineWidth = 3;
+    ctx.fillRect(bx - 48, 365, 96, GROUND_Y - 365);
+    ctx.strokeRect(bx - 48, 365, 96, GROUND_Y - 365);
+    ctx.fillStyle = "#2b2522";
+    ctx.fillRect(bx - 38, 378, 76, 110);
+    ctx.fillStyle = "#d9c8a4";
+    ctx.font = "800 12px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(`RM ${roomNum}`, bx, 405);
+
+    // Giant insect cobweb tucked in ceiling corner!
+    ctx.strokeStyle = "rgba(220, 232, 235, 0.22)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(bx + 120, 94); ctx.lineTo(bx + 180, 154);
+    ctx.moveTo(bx + 145, 94); ctx.lineTo(bx + 180, 130);
+    ctx.moveTo(bx + 120, 94); ctx.quadraticCurveTo(bx + 152, 128, bx + 180, 128);
+    ctx.stroke();
+  }
+
+  // 2. Cracked tiled corridor floor below GROUND_Y
+  const floorGrad = ctx.createLinearGradient(0, GROUND_Y, 0, H);
+  floorGrad.addColorStop(0, pal.floorCol);
+  floorGrad.addColorStop(1, "#12100e");
+  ctx.fillStyle = floorGrad;
+  ctx.fillRect(0, GROUND_Y, hallW, H - GROUND_Y);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, GROUND_Y);
+  ctx.lineTo(hallW, GROUND_Y);
+  ctx.stroke();
+  // Perspective floor tile lines
+  ctx.strokeStyle = "rgba(0, 0, 0, 0.32)";
+  ctx.lineWidth = 2;
+  for (let tx = 0; tx <= hallW; tx += 96) {
+    ctx.beginPath();
+    ctx.moveTo(tx, GROUND_Y);
+    ctx.lineTo(tx - 36, H);
+    ctx.stroke();
+  }
+
+  // 3. Draw Left Exit / Stairs Down & Right Ascending Stairwell!
+  for (const d of level.doors || []) {
+    const isNear = nearDoor === d;
+    const pulse = 0.65 + Math.sin(time * 5.2) * 0.35;
+    if (d.isStairsUp) {
+      // Dramatic side-scrolling ascending industrial staircase leading up to the next floor!
+      ctx.fillStyle = "#161a20";
+      ctx.strokeStyle = isNear ? "#ffd166" : "#4a5564";
+      ctx.lineWidth = isNear ? 3.5 : 2.5;
+      ctx.fillRect(d.x, d.doorTopY, d.w, d.h);
+      ctx.strokeRect(d.x, d.doorTopY, d.w, d.h);
+
+      // Rising angled staircase treads & handrail going up-right!
+      const steps = 8;
+      for (let s = 0; s < steps; s++) {
+        const sx = d.x + 12 + s * 16;
+        const sy = GROUND_Y - 14 - s * 22;
+        ctx.fillStyle = s % 2 === 0 ? "#5a6675" : "#45505e";
+        ctx.fillRect(sx, sy, 34, 12);
+        ctx.strokeStyle = "#181d24";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(sx, sy, 34, 12);
+      }
+      // Yellow safety handrail
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(d.x + 14, GROUND_Y - 56);
+      ctx.lineTo(d.x + d.w - 10, d.doorTopY + 18);
+      ctx.stroke();
+    } else {
+      // Left glowing green Street Fire-Exit Door OR Descending Stairwell!
+      ctx.fillStyle = "#18211d";
+      ctx.strokeStyle = isNear ? d.accent : "#485852";
+      ctx.lineWidth = isNear ? 3.5 : 2.5;
+      ctx.fillRect(d.x, d.doorTopY, d.w, d.h);
+      ctx.strokeRect(d.x, d.doorTopY, d.w, d.h);
+      // Push-bar crash handle
+      ctx.fillStyle = "#c9d4df";
+      ctx.fillRect(d.x + 16, d.doorTopY + d.h * 0.52, d.w - 32, 10);
+    }
+
+    // Illuminated Overhead Sign Box (`EXIT STREET` / `▼ FLOOR 1` / `▲ FLOOR 2`)
+    const cx = d.x + d.w * 0.5;
+    const signY = d.doorTopY - 38;
+    ctx.fillStyle = "rgba(10, 14, 18, 0.94)";
+    ctx.strokeStyle = d.accent;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(cx - 72, signY, 144, 28, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = d.accent;
+    ctx.font = "900 12px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(d.sign, cx, signY + 14);
+
+    if (isNear) {
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 11px 'JetBrains Mono', monospace";
+      ctx.fillText(`[Y / E / CLICK] ${d.name}`, cx, signY - 14 - pulse * 3);
+    }
+  }
+
+  // Floor badge watermark painted right on the corridor wall
+  ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+  ctx.font = "900 54px 'JetBrains Mono', monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(`FLOOR ${level.floor || 1} / ${level.maxFloors || 3}`, hallW * 0.5, 260);
   ctx.restore();
 }
 

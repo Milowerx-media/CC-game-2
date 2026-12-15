@@ -13,11 +13,12 @@ import {
   MINIBOSS_TRIGGER_X,
   WORLD_WIDTH,
   ZONES,
+  createHallwayFloorData,
   createLevelData
-} from "./level.js?v=72";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=72";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=72";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=68";
+} from "./level.js?v=73";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=73";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=73";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=73";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -43,7 +44,7 @@ import {
 } from "./economy.js?v=65";
 import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=65";
 
-export const GAME_VERSION = "v1.0.72";
+export const GAME_VERSION = "v1.0.73";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -119,6 +120,7 @@ const ui = {
   btnPlayAgain: document.getElementById("btn-play-again"),
   btnSwitchVic: document.getElementById("btn-switch-vic"),
   btnMouse: document.getElementById("btn-mouse"),
+  btnZoom: document.getElementById("btn-zoom"),
   btnTouchToggle: document.getElementById("btn-touch-toggle"),
   btnFullscreen: document.getElementById("btn-fullscreen"),
   btnMobileFs: document.getElementById("btn-mobile-fs"),
@@ -386,7 +388,13 @@ function syncTouchContextButtons() {
         ui.touchBtnInteract.textContent = "🔓 PICK SAFE";
       } else if (state.nearDoor) {
         ui.touchBtnInteract.classList.remove("hidden");
-        ui.touchBtnInteract.textContent = `🚪 ${state.nearDoor.label ? "ENTER" : "DOOR"}`;
+        ui.touchBtnInteract.textContent = state.nearDoor.isStairsUp
+          ? `▲ ${state.nearDoor.sign}`
+          : state.nearDoor.isStairsDown
+            ? `▼ ${state.nearDoor.sign}`
+            : state.nearDoor.isHallExit
+              ? "🚪 EXIT"
+              : "🚪 ENTER";
       } else {
         ui.touchBtnInteract.classList.add("hidden");
       }
@@ -778,6 +786,11 @@ const state = {
   nearSafe: null,
   doorWalk: null,
   interior: null,
+  streetSnapshot: null,
+  hallFloorsCache: {},
+  hallFade: 0,
+  hallTransition: null,
+  mobileZoom: false,
   time: 0,
   runTime: 0,
   hitstop: 0,
@@ -988,6 +1001,26 @@ function finishStoryCutscene() {
   if (cb) cb();
 }
 
+function isPhoneViewport() {
+  const coarse = typeof window !== "undefined" && (navigator.maxTouchPoints > 0 || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches));
+  const shortSide = typeof window !== "undefined" ? Math.min(window.innerWidth, window.innerHeight) : 900;
+  return Boolean(coarse && shortSide <= 580);
+}
+
+state.mobileZoom = isPhoneViewport();
+
+function getActiveCameraZoom() {
+  return state.mobileZoom ? 1.42 : 1.0;
+}
+
+function syncZoomUI() {
+  if (!ui.btnZoom) return;
+  ui.btnZoom.classList.toggle("active", state.mobileZoom);
+  ui.btnZoom.title = state.mobileZoom
+    ? "Close-Up Phone Zoom: ON (1.42×) — Click to switch to Wide View"
+    : "Close-Up Phone Zoom: OFF (1.0×) — Click to zoom in closer";
+}
+
 function syncVoiceUI() {
   const on = voices.ttsEnabled;
   if (ui.btnVoice) {
@@ -1114,6 +1147,10 @@ function buildFreshRun(fromCheckpoint = false) {
   state.arenaLocked = false;
   state.miniBossLocked = false;
   state.rescueAlly = null;
+  state.streetSnapshot = null;
+  state.hallFloorsCache = {};
+  state.hallTransition = null;
+  state.hallFade = 0;
   if (!fromCheckpoint) {
     state.rescueUsed = false;
     state.ratiniAssistUsed = false;
@@ -2217,9 +2254,123 @@ function renderPipboy() {
   if (ui.pipToast) ui.pipToast.textContent = pipState.toast;
 }
 
-// === BUILDING INTERIORS (3/4 TOP-DOWN MODE) & NPC DIALOGUE ===
+// === BUILDING INTERIORS (3/4 SHOPS + MULTI-FLOOR SIDE-SCROLLING GIANT INSECT HALLWAYS) ===
+function startHallFadeTransition(onMidpoint) {
+  state.hallTransition = { phase: "out", t: 0, dur: 0.22, onMidpoint };
+  state.hallFade = 0.01;
+}
+
+function loadHallwayFloor(hallDoor, floorNum, spawnSide = "left") {
+  const cacheKey = `${hallDoor.id}_f${floorNum}`;
+  let entry = state.hallFloorsCache[cacheKey];
+  if (!entry) {
+    const floorLevel = createHallwayFloorData(hallDoor, floorNum);
+    const floorEnemies = floorLevel.enemySpawns.map((s) => new Enemy(s));
+    entry = { level: floorLevel, enemies: floorEnemies };
+    state.hallFloorsCache[cacheKey] = entry;
+  }
+  state.level = entry.level;
+  state.enemies = entry.enemies;
+  state.miniBoss = null;
+  state.boss = { active: false, dead: true, x: 99999, y: 0, w: 1, h: 1, cx: 99999, cy: 0 };
+  state.projectiles = [];
+  state.shockwaves = [];
+  state.bombs = [];
+  state.firePools = [];
+  state.arenaLocked = false;
+  state.miniBossLocked = false;
+  state.rescueAlly = null;
+
+  const hallW = state.level.worldWidth || 1960;
+  state.player.x = spawnSide === "right" ? hallW - 265 : 195;
+  state.player.y = GROUND_Y - state.player.h;
+  state.player.vx = 0;
+  state.player.vy = 0;
+  state.player.facing = spawnSide === "right" ? -1 : 1;
+  state.cameraX = Math.max(0, Math.min(hallW - 1280, state.player.footX - 420));
+  if (ui.zoneName) ui.zoneName.textContent = `${hallDoor.name} // FLOOR ${floorNum} OF ${hallDoor.floors || 3} (INSECT NEST)`;
+  sound.setBossMode(false);
+  sound.setInteriorMode(false);
+  syncMusicState();
+  showBanner(
+    `${hallDoor.name} — FLOOR ${floorNum} OF ${hallDoor.floors || 3}`,
+    floorNum >= (hallDoor.floors || 3)
+      ? "TOP FLOOR! CLEAR THE GIANT INSECTS & PICK THE PENTHOUSE SAFE!"
+      : "GIANT INSECT INFESTATION! FIGHT TO THE STAIRS ON THE RIGHT!",
+    2.5
+  );
+}
+
+function enterHallwayBuilding(door) {
+  state.doorWalk = null;
+  if (!state.streetSnapshot) {
+    state.streetSnapshot = {
+      level: state.level,
+      enemies: state.enemies,
+      miniBoss: state.miniBoss,
+      boss: state.boss,
+      arenaLocked: state.arenaLocked,
+      miniBossLocked: state.miniBossLocked,
+      returnX: door.x + door.w * 0.5,
+      zoneText: ui.zoneName ? ui.zoneName.textContent : ""
+    };
+  }
+  startHallFadeTransition(() => {
+    loadHallwayFloor(door, 1, "left");
+  });
+}
+
+function changeHallwayFloor(door) {
+  if (!state.level || !state.level.isHallway || !state.level.hallDoor) return;
+  const hallDoor = state.level.hallDoor;
+  const goingUp = Boolean(door.isStairsUp);
+  sound.playDoorEnter();
+  startHallFadeTransition(() => {
+    loadHallwayFloor(hallDoor, door.targetFloor, goingUp ? "left" : "right");
+  });
+}
+
+function exitHallwayToStreet() {
+  if (!state.streetSnapshot) return;
+  sound.playDoorExit();
+  startHallFadeTransition(() => {
+    const snap = state.streetSnapshot;
+    state.streetSnapshot = null;
+    state.level = snap.level;
+    state.enemies = snap.enemies;
+    state.miniBoss = snap.miniBoss;
+    state.boss = snap.boss;
+    state.arenaLocked = snap.arenaLocked;
+    state.miniBossLocked = snap.miniBossLocked;
+    state.projectiles = [];
+    state.shockwaves = [];
+    state.bombs = [];
+    state.firePools = [];
+    state.player.x = snap.returnX - state.player.w * 0.5;
+    state.player.y = GROUND_Y - state.player.h;
+    state.player.vx = 0;
+    state.player.vy = 0;
+    state.cameraX = Math.max(0, Math.min((state.level.worldWidth || WORLD_WIDTH) - 1280, state.player.footX - 420));
+    if (ui.zoneName && snap.zoneText) ui.zoneName.textContent = snap.zoneText;
+    syncMusicState();
+    showBanner("BACK ON THE BOULEVARD", "SECTOR 07 STREET", 1.6);
+  });
+}
+
 function finishEnterBuilding(door) {
   state.doorWalk = null;
+  if (door && door.isHallExit) {
+    exitHallwayToStreet();
+    return;
+  }
+  if (door && (door.isStairsUp || door.isStairsDown)) {
+    changeHallwayFloor(door);
+    return;
+  }
+  if (door && door.isDungeon) {
+    enterHallwayBuilding(door);
+    return;
+  }
   const session = createInteriorSession(door.id);
   if (!session) return;
   state.interior = session;
@@ -2230,7 +2381,7 @@ function finishEnterBuilding(door) {
 }
 
 function enterBuilding(door) {
-  if (state.doorWalk) return;
+  if (state.doorWalk || state.hallTransition) return;
   input.left = false;
   input.right = false;
   input.up = false;
@@ -2239,6 +2390,10 @@ function enterBuilding(door) {
   input.mouseLeft = false;
   input.mouseRight = false;
   resetTouchInputs();
+  if (door && (door.isHallExit || door.isStairsUp || door.isStairsDown)) {
+    finishEnterBuilding(door);
+    return;
+  }
   sound.playDoorEnter();
   if (door && door.integratedBackdrop) {
     state.doorWalk = {
@@ -2598,6 +2753,11 @@ window.addEventListener("keydown", (e) => {
 
   if (!e.repeat) {
     if (e.code === "KeyW" || e.code === "ArrowUp") {
+      // Pressing Up while standing directly at a Hallway Stairwell climbs/descends floors immediately!
+      if (state.nearDoor && (state.nearDoor.isStairsUp || state.nearDoor.isStairsDown)) {
+        enterBuilding(state.nearDoor);
+        return;
+      }
       // Only jump with W/Up if NOT standing on a climbable ladder and NOT holding Shoot to aim up!
       const onOrNearLadder =
         state.player.onLadder ||
@@ -2676,10 +2836,25 @@ function getCanvasPoint(e) {
   const rect = canvas.getBoundingClientRect();
   const cx = e.clientX !== undefined ? e.clientX : 0;
   const cy = e.clientY !== undefined ? e.clientY : 0;
-  return {
-    x: ((cx - rect.left) / rect.width) * 1280,
-    y: ((cy - rect.top) / rect.height) * 720
-  };
+  const sx = ((cx - rect.left) / rect.width) * 1280;
+  const sy = ((cy - rect.top) / rect.height) * 720;
+
+  const zoom = getActiveCameraZoom();
+  if (zoom > 1.01) {
+    if (state.mode === "playing" && state.player) {
+      const zt = computeCameraZoomTransform(zoom, state.player.footX - state.cameraX, 1280, 720);
+      return { x: (sx - zt.tx) / zt.zoom, y: (sy - zt.ty) / zt.zoom };
+    }
+    if (state.mode === "interior" && state.interior) {
+      const iz = Math.min(1.24, 1 + (zoom - 1) * 0.52);
+      const fx = state.interior.px ?? 640;
+      const fy = state.interior.py ?? 468;
+      const tx = Math.min(0, Math.max(1280 - 1280 * iz, 640 - fx * iz));
+      const ty = Math.min(0, Math.max(720 - 720 * iz, 396 - fy * iz));
+      return { x: (sx - tx) / iz, y: (sy - ty) / iz };
+    }
+  }
+  return { x: sx, y: sy };
 }
 
 function handleInteriorTapAt(pt) {
@@ -3312,6 +3487,18 @@ if (ui.btnVoicePause) {
   ui.btnVoicePause.addEventListener("click", () => {
     voices.toggleTts();
     syncVoiceUI();
+  });
+}
+if (ui.btnZoom) {
+  ui.btnZoom.addEventListener("click", () => {
+    sound.unlock();
+    state.mobileZoom = !state.mobileZoom;
+    syncZoomUI();
+    showBanner(
+      state.mobileZoom ? "🔍 CLOSE-UP CAMERA (1.42×)" : "🔭 WIDE CAMERA (1.0×)",
+      state.mobileZoom ? "ZOOMED IN FOR CRISP CLOSE-UP ACTION!" : "FULL WIDESCREEN BOULEVARD VIEW",
+      1.6
+    );
   });
 }
 if (ui.btnMusic) {
@@ -4878,7 +5065,27 @@ function frameLoop(ts) {
     pollGamepad();
 
     if (state.mode === "playing") {
-      updatePlaying(dt);
+      // Smooth fade-cut transition when entering/exiting infested hallways or climbing stairwell floors!
+      if (state.hallTransition) {
+        const tr = state.hallTransition;
+        tr.t += dt;
+        if (tr.phase === "out") {
+          state.hallFade = Math.min(1, tr.t / tr.dur);
+          if (tr.t >= tr.dur) {
+            if (tr.onMidpoint) tr.onMidpoint();
+            tr.phase = "in";
+            tr.t = 0;
+          }
+        } else {
+          state.hallFade = Math.max(0, 1 - tr.t / tr.dur);
+          if (tr.t >= tr.dur) {
+            state.hallFade = 0;
+            state.hallTransition = null;
+          }
+        }
+      } else {
+        updatePlaying(dt);
+      }
     } else if (state.mode === "lockpick") {
       lockpick.update(dt);
       lockpick.render(state.time);
@@ -4907,7 +5114,7 @@ function frameLoop(ts) {
     syncTouchContextButtons();
 
     if ((state.mode === "interior" || (state.mode === "pipboy" && pipState.returnMode === "interior")) && state.interior) {
-      renderInterior(ctx, state.interior, assets, state.player, state.time);
+      renderInterior(ctx, state.interior, assets, state.player, state.time, getActiveCameraZoom());
       if (state.interior.activeNpc && ui.dlgPortrait) {
         renderDialoguePortrait(ui.dlgPortrait, state.interior.activeNpc, assets, state.time);
       }
@@ -4915,6 +5122,8 @@ function frameLoop(ts) {
       renderGame(ctx, {
         assets,
         cameraX: state.cameraX,
+        cameraZoom: state.mode === "title" ? 1 : getActiveCameraZoom(),
+        hallFade: state.hallFade || 0,
         time: state.time,
         level: state.level,
         player: state.player,
@@ -4988,6 +5197,7 @@ assets
     drawHeroThumbnails();
     syncVoiceUI();
     syncMusicUI();
+    syncZoomUI();
     syncLevelPreview();
     buildFreshRun(false);
     syncCapsHud();

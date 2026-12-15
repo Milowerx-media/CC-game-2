@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=72";
+} from "./level.js?v=73";
 
 const GRAVITY = 2150;
 
@@ -1057,6 +1057,49 @@ export class Enemy {
       this.punchCooldown = 0.6;
       this.jumpCooldown = 1.5;
       this.fireTimer = 1.2 + Math.random() * 0.9;
+    } else if (this.type === "roach") {
+      // Giant Rad-Roach: fast scuttling armored indoor pest!
+      this.w = 88;
+      this.h = 54;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 2;
+      this.maxHp = 2;
+      this.scoreValue = 220;
+      this.speed = 185;
+      this.runAnimTime = Math.random() * 5;
+      this.punchTimer = 0;
+      this.punchDuration = 0.24;
+      this.punchCooldown = 0.5;
+      this.jumpCooldown = 1.4;
+    } else if (this.type === "beetle") {
+      // Giant Acid Beetle: heavy horned carapace that spits glowing corrosive acid globs!
+      this.w = 96;
+      this.h = 68;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 4;
+      this.maxHp = 4;
+      this.scoreValue = 360;
+      this.speed = 112;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.34;
+      this.punchCooldown = 0.7;
+      this.jumpCooldown = 2.6;
+      this.fireTimer = 1.5 + Math.random() * 0.9;
+    } else if (this.type === "wasp") {
+      // Giant Buzz-Wasp: hovering striped aerial insect that fires venom stingers!
+      this.w = 78;
+      this.h = 54;
+      this.baseY = spawn.y;
+      this.hp = 2;
+      this.maxHp = 2;
+      this.scoreValue = 260;
+      this.speed = 148;
+      this.fireTimer = 1.4 + Math.random() * 0.8;
     } else if (this.type === "drone") {
       this.w = 56;
       this.h = 44;
@@ -1154,7 +1197,7 @@ export class Enemy {
     const isMelee =
       this.type === "riot" || this.type === "panther" || this.type === "spider" ||
       this.type === "catTrooper" || this.type === "brute" || this.type === "ferret" ||
-      this.type === "saboteur";
+      this.type === "saboteur" || this.type === "roach" || this.type === "beetle";
     if (!isMelee || this.punchTimer <= 0.04 || this.punchTimer > 0.24) {
       return null;
     }
@@ -1198,7 +1241,7 @@ export class Enemy {
       if (this.stunTimer > 0) this.stunTimer = Math.max(0, this.stunTimer - dt);
       this.punchTimer = 0;
       this.vx *= Math.pow(0.01, dt);
-      if (this.type !== "drone" && this.type !== "turret") {
+      if (this.type !== "drone" && this.type !== "wasp" && this.type !== "turret") {
         this.vy = Math.min(900, this.vy + 1850 * dt);
         this.y += this.vy * dt;
         if (this.y + this.h >= GROUND_Y) {
@@ -1217,7 +1260,8 @@ export class Enemy {
     if (
       this.type === "riot" || this.type === "panther" || this.type === "spider" ||
       this.type === "catTrooper" || this.type === "brute" || this.type === "ferret" ||
-      this.type === "saboteur" || this.type === "scout"
+      this.type === "saboteur" || this.type === "scout" || this.type === "roach" ||
+      this.type === "beetle"
     ) {
       this.punchTimer = Math.max(0, this.punchTimer - dt);
       this.punchCooldown = Math.max(0, this.punchCooldown - dt);
@@ -1328,6 +1372,27 @@ export class Enemy {
             }
           }
 
+          // Giant Acid Beetle spits glowing green acid globs!
+          if (this.type === "beetle" && dist > 155 && dist < 520) {
+            this.fireTimer -= dt;
+            if (this.fireTimer <= 0) {
+              this.fireTimer = 2.25;
+              const spd = 340;
+              projectiles.push({
+                x: this.cx + this.facing * 36,
+                y: this.y + 24,
+                vx: this.facing * spd,
+                vy: -150,
+                gravity: 460,
+                r: 10,
+                friendly: false,
+                life: 2.5,
+                color: "#7eff4d"
+              });
+              sound.playLaser();
+            }
+          }
+
           // Spider also fires occasional red optic plasma bolts from mid-range!
           if (this.type === "spider" && dist > 180 && dist < 480) {
             this.fireTimer -= dt;
@@ -1370,10 +1435,10 @@ export class Enemy {
       this.x = Math.max(this.patrolMin - 28, Math.min(this.patrolMax - this.w + 28, this.x));
 
       if (this.onGround && Math.abs(this.vx) > 35 && this.punchTimer <= 0) {
-        const animRate = this.type === "spider" ? 11.0 : this.type === "panther" ? 10.5 : 8.5;
+        const animRate = this.type === "spider" || this.type === "roach" ? 11.5 : this.type === "panther" ? 10.5 : 8.5;
         this.runAnimTime += dt * animRate * Math.min(1.4, Math.abs(this.vx) / 170);
       }
-    } else if (this.type === "drone") {
+    } else if (this.type === "drone" || this.type === "wasp") {
       if (Math.abs(this.vx) > this.speed + 20) {
         this.vx *= Math.pow(0.03, dt);
       } else {
@@ -1382,23 +1447,25 @@ export class Enemy {
         this.vx = this.facing * this.speed;
       }
       this.x += this.vx * dt;
-      this.y = this.baseY + Math.sin(this.animTime * 3.1) * 16;
+      const bobAmp = this.type === "wasp" ? 26 : 16;
+      const bobFreq = this.type === "wasp" ? 4.8 : 3.1;
+      this.y = this.baseY + Math.sin(this.animTime * bobFreq) * bobAmp;
 
       if (dist < 560) {
         this.facing = Math.sign(dx) || this.facing;
         this.fireTimer -= dt;
         if (this.fireTimer <= 0) {
-          this.fireTimer = 2.15;
-          const speed = 370;
+          this.fireTimer = this.type === "wasp" ? 1.85 : 2.15;
+          const speed = this.type === "wasp" ? 410 : 370;
           projectiles.push({
             x: this.cx + this.facing * 20,
             y: this.cy + 6,
             vx: (dx / dist) * speed,
             vy: (dy / dist) * speed,
-            r: 8,
+            r: this.type === "wasp" ? 7 : 8,
             friendly: false,
             life: 2.8,
-            color: "#ff4f4f"
+            color: this.type === "wasp" ? "#ffd166" : "#ff4f4f"
           });
           sound.playLaser();
         }

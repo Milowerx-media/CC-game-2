@@ -499,6 +499,186 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
   return { safes, destructibles };
 }
 
+// === ENTERABLE SIDE-SCROLLING INFESTED BUILDINGS (EVERY BUILDING ON THE STREET!) ===
+// Every building facade along the 10,440px panorama cycle that isn't already a 3/4 merchant shop
+// becomes a multi-floor side-scrolling hallway overrun ONLY by Giant Insects!
+const INFESTED_BUILDING_TEMPLATES = [
+  { x: 325,  w: 118, doorTopY: 400, doorBotY: 560, name: "RADIO FREE WASTELAND",   sign: "RADIO HALLS",    accent: "#ffae36", floors: 3, wallTop: "#362b22", wallBot: "#241d17", trim: "#d49a42", floorCol: "#3c352d" },
+  { x: 830,  w: 118, doorTopY: 405, doorBotY: 560, name: "OCTANE GAS MART",        sign: "GAS MART",       accent: "#5ceeff", floors: 2, wallTop: "#223438", wallBot: "#172427", trim: "#48b8c9", floorCol: "#353c40" },
+  { x: 2290, w: 122, doorTopY: 405, doorBotY: 562, name: "GREASY SPOON BURGERS",   sign: "BURGER HALL",    accent: "#ff6b57", floors: 2, wallTop: "#3d2624", wallBot: "#261816", trim: "#e35a4b", floorCol: "#3d3632" },
+  { x: 2675, w: 112, doorTopY: 405, doorBotY: 562, name: "OLD ELLAY BAKERY",       sign: "BAKERY HALL",    accent: "#ffd166", floors: 2, wallTop: "#3b3024", wallBot: "#261f18", trim: "#d4a652", floorCol: "#40372e" },
+  { x: 3560, w: 118, doorTopY: 405, doorBotY: 562, name: "TECH & PAWN CORRIDORS",  sign: "TECH HALLS",     accent: "#7eefff", floors: 3, wallTop: "#1f2a38", wallBot: "#141b26", trim: "#4db8e8", floorCol: "#2b323d" },
+  { x: 4255, w: 134, doorTopY: 398, doorBotY: 565, name: "ROXY CINEMA BACKSTAGE",  sign: "ROXY CINEMA",    accent: "#ff5c8a", floors: 3, wallTop: "#3d1c28", wallBot: "#241017", trim: "#e04c7a", floorCol: "#38222a" },
+  { x: 5185, w: 122, doorTopY: 400, doorBotY: 560, name: "DEAD-LETTER POST HALL",  sign: "POST OFFICE",    accent: "#8ee67e", floors: 3, wallTop: "#29342a", wallBot: "#1b241c", trim: "#7ab86b", floorCol: "#343b34" },
+  { x: 6090, w: 118, doorTopY: 405, doorBotY: 560, name: "SUNRISE HALLWAYS",       sign: "SUNRISE HOME",   accent: "#6ee0c8", floors: 3, wallTop: "#253636", wallBot: "#182424", trim: "#58b8a6", floorCol: "#353d3d" },
+  { x: 7430, w: 132, doorTopY: 390, doorBotY: 560, name: "FIRE STATION #7 BAYS",   sign: "FIRE STATION",   accent: "#ff5c4d", floors: 3, wallTop: "#3d2220", wallBot: "#261413", trim: "#d94b3d", floorCol: "#383434" }
+];
+
+function buildInfestedBuildingDoors(worldWidth, existingDoors = [], mbArena = null, bossArena = null) {
+  const extra = [];
+  const numCycles = Math.ceil((worldWidth - 1100) / PANO_CYCLE_W);
+  let idx = 0;
+  for (let c = 0; c < numCycles; c++) {
+    const base = c * PANO_CYCLE_W;
+    for (const tpl of INFESTED_BUILDING_TEMPLATES) {
+      const dx = base + tpl.x;
+      if (dx < 240 || dx > worldWidth - 1350) continue;
+      // Don't overlap an existing 3/4 merchant shop door or boss lock arenas!
+      if (existingDoors.some((d) => Math.abs((d.x + d.w * 0.5) - (dx + tpl.w * 0.5)) < 220)) continue;
+      if (mbArena && dx > mbArena.left - 140 && dx < mbArena.right + 140) continue;
+      if (bossArena && dx > bossArena.left - 240) continue;
+      extra.push({
+        id: `hall_${idx++}`,
+        isDungeon: true,
+        x: dx,
+        y: GROUND_Y,
+        w: tpl.w,
+        h: 345,
+        doorTopY: tpl.doorTopY,
+        doorBotY: tpl.doorBotY,
+        name: tpl.name,
+        sign: tpl.sign,
+        accent: tpl.accent,
+        floors: tpl.floors,
+        palette: { wallTop: tpl.wallTop, wallBot: tpl.wallBot, trim: tpl.trim, floorCol: tpl.floorCol },
+        integratedBackdrop: true
+      });
+    }
+  }
+  return extra;
+}
+
+export function createHallwayFloorData(door, floorNum = 1) {
+  const maxFloors = door.floors || 3;
+  const floor = Math.max(1, Math.min(maxFloors, floorNum));
+  const hallW = 1960;
+  const isTopFloor = floor >= maxFloors;
+
+  // Deterministic seed per building+floor so floors feel distinct & replayable
+  const seedBase = (door.x || 300) + floor * 733;
+  const insectPool = ["roach", "spider", "beetle", "wasp"];
+  const insectCount = 4 + floor * 2; // Floor 1: 6 bugs, Floor 2: 8 bugs, Floor 3: 10 bugs!
+  const enemySpawns = [];
+
+  for (let i = 0; i < insectCount; i++) {
+    const frac = (i + 0.65) / (insectCount + 0.5);
+    const ex = Math.round(360 + frac * (hallW - 640));
+    const type = insectPool[(seedBase + i * 3 + floor) % insectPool.length];
+    if (type === "wasp") {
+      enemySpawns.push({
+        type: "wasp",
+        x: ex,
+        y: 280 + ((seedBase + i * 53) % 130),
+        patrolMin: Math.max(240, ex - 220),
+        patrolMax: Math.min(hallW - 240, ex + 220)
+      });
+    } else {
+      enemySpawns.push({
+        type,
+        x: ex,
+        y: GROUND_Y,
+        patrolMin: Math.max(220, ex - 210),
+        patrolMax: Math.min(hallW - 220, ex + 210)
+      });
+    }
+  }
+
+  // Supply crates tucked along the corridor
+  const crates = [
+    { x: 540, y: GROUND_Y - 46, w: 46, h: 46, loot: floor === 1 ? "medkit" : "rapid" },
+    { x: 1120, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" },
+    { x: 1520, y: GROUND_Y - 46, w: 46, h: 46, loot: isTopFloor ? "mega" : "medkit" }
+  ];
+
+  // Top Floor holds a clickable Saw-Wheel Syndicate Safe (Fallout-style Lockpicking!)
+  const safes = isTopFloor
+    ? [
+        {
+          id: `${door.id}_top_safe`,
+          x: hallW - 320,
+          y: GROUND_Y - 68,
+          w: 62,
+          h: 68,
+          hp: 4,
+          maxHp: 4,
+          cracked: false,
+          hitFlash: 0,
+          onRoof: false,
+          label: `${door.name} PENTHOUSE`
+        }
+      ]
+    : [];
+
+  // Interactive Hallway Doors: Left = Exit to Street (Floor 1) or Stairs Down (Floor 2+), Right = Stairs Up!
+  const doors = [
+    {
+      id: floor === 1 ? "hall_exit_street" : "hall_stairs_down",
+      isHallExit: floor === 1,
+      isStairsDown: floor > 1,
+      targetFloor: floor - 1,
+      x: 74,
+      y: GROUND_Y,
+      w: 116,
+      h: 210,
+      doorTopY: GROUND_Y - 210,
+      doorBotY: GROUND_Y,
+      name: floor === 1 ? "EXIT TO STREET" : `STAIRS DOWN → FLOOR ${floor - 1}`,
+      sign: floor === 1 ? "EXIT STREET" : `▼ FLOOR ${floor - 1}`,
+      accent: floor === 1 ? "#67e878" : "#5ceeff"
+    }
+  ];
+  if (!isTopFloor) {
+    doors.push({
+      id: "hall_stairs_up",
+      isStairsUp: true,
+      targetFloor: floor + 1,
+      x: hallW - 220,
+      y: GROUND_Y,
+      w: 148,
+      h: 230,
+      doorTopY: GROUND_Y - 230,
+      doorBotY: GROUND_Y,
+      name: `STAIRS UP → FLOOR ${floor + 1}`,
+      sign: `▲ FLOOR ${floor + 1}`,
+      accent: "#ffd166"
+    });
+  }
+
+  return {
+    isHallway: true,
+    hallDoor: door,
+    floor,
+    maxFloors,
+    palette: door.palette || { wallTop: "#2c2824", wallBot: "#1c1916", trim: "#d49a42", floorCol: "#34302b" },
+    meta: {
+      num: floor,
+      title: `${door.name} — FLOOR ${floor}/${maxFloors}`,
+      shortTitle: `${door.sign} F${floor}`,
+      theme: "hallway"
+    },
+    worldWidth: hallW,
+    zones: [{ startX: 0, name: `${door.name} // FLOOR ${floor} OF ${maxFloors} (GIANT INSECT NEST)` }],
+    miniBossArena: { triggerX: 999999, left: 999999, right: 999999 },
+    bossArena: { triggerX: 999999, left: 999999, right: 999999 },
+    platforms: [{ x: -60, y: GROUND_Y, w: hallW + 120, h: 160, type: "street", oneWay: false }],
+    crates,
+    explosiveBarrels: [],
+    pickups: [
+      { x: 840, y: GROUND_Y, kind: "cell" },
+      { x: 1360, y: GROUND_Y, kind: "medkit" }
+    ],
+    hazards: [],
+    checkpoints: [],
+    enemySpawns,
+    props: [],
+    doors,
+    ladders: [],
+    townsfolk: [],
+    safes,
+    destructibles: []
+  };
+}
+
 function groundPickupsToSurfaces(pickups, awnings) {
   for (const pk of pickups) {
     // If an item was placed high (like a Golden Badge or rooftop bonus), snap it solidly onto the nearest walkable awning!
@@ -803,8 +983,9 @@ function buildLevel1Data() {
 
   const mbArena1 = { triggerX: MINIBOSS_TRIGGER_X, left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT };
   const bArena1 = { triggerX: BOSS_TRIGGER_X, left: ARENA_LEFT, right: ARENA_RIGHT };
-  const roofLadders = buildRooftopLadders(awnings, doors);
-  const { safes, destructibles } = buildSecretSafesAndProps(WORLD_WIDTH, awnings, doors, mbArena1, bArena1);
+  const allDoors = [...doors, ...buildInfestedBuildingDoors(WORLD_WIDTH, doors, mbArena1, bArena1)];
+  const roofLadders = buildRooftopLadders(awnings, allDoors);
+  const { safes, destructibles } = buildSecretSafesAndProps(WORLD_WIDTH, awnings, allDoors, mbArena1, bArena1);
 
   return {
     meta: CAMPAIGN_LEVELS[0],
@@ -812,7 +993,7 @@ function buildLevel1Data() {
     zones: ZONES,
     miniBossArena: mbArena1,
     bossArena: bArena1,
-    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors, ladders: roofLadders, townsfolk, safes, destructibles
+    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk, safes, destructibles
   };
 }
 
@@ -1069,8 +1250,9 @@ function buildChapterLevelData(levelIdx) {
   groundPickupsToSurfaces(pickups, awnings);
   for (const f of townsfolk) f.y = GROUND_Y;
 
-  const roofLadders = buildRooftopLadders(awnings, doors);
-  const { safes, destructibles } = buildSecretSafesAndProps(worldWidth, awnings, doors, mbArena, bossArena);
+  const allDoors = [...doors, ...buildInfestedBuildingDoors(worldWidth, doors, mbArena, bossArena)];
+  const roofLadders = buildRooftopLadders(awnings, allDoors);
+  const { safes, destructibles } = buildSecretSafesAndProps(worldWidth, awnings, allDoors, mbArena, bossArena);
 
   return {
     meta,
@@ -1078,7 +1260,7 @@ function buildChapterLevelData(levelIdx) {
     zones: zoneNamesByLevel[levelIdx],
     miniBossArena: mbArena,
     bossArena,
-    platforms: [platforms[0], ...awnings], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors, ladders: roofLadders, townsfolk, safes, destructibles
+    platforms: [platforms[0], ...awnings], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk, safes, destructibles
   };
 }
 

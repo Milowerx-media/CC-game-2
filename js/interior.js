@@ -1380,13 +1380,24 @@ export function updateInterior(dt, session, moveVec, player) {
     session.py <= ex.y + ex.h + 26;
 }
 
-export function renderInterior(ctx, session, assets, player, time) {
+export function renderInterior(ctx, session, assets, player, time, cameraZoom = 1) {
   const W = 1280;
   const H = 720;
   const def = session.def;
   const bgImg = assets[def.artKey] || assets.interiorTrader || assets.interiorHideout;
 
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.save();
+  // Mobile close-up zoom inside shops so heroes & shopkeepers look big & vibrant on phones!
+  if (cameraZoom > 1.01) {
+    const iz = Math.min(1.24, 1 + (cameraZoom - 1) * 0.52);
+    const fx = session.px ?? W * 0.5;
+    const fy = session.py ?? H * 0.65;
+    const tx = Math.min(0, Math.max(W - W * iz, W * 0.5 - fx * iz));
+    const ty = Math.min(0, Math.max(H - H * iz, H * 0.55 - fy * iz));
+    ctx.translate(tx, ty);
+    ctx.scale(iz, iz);
+  }
   // 1. Full-bleed photographic 3/4 interior background!
   if (bgImg) {
     ctx.drawImage(bgImg, 0, 0, W, H);
