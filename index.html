@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0c1016" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Captain Cockatoo and the Feathered Freedom Fighters</title>
-  <link rel="stylesheet" href="style.css?v=71" />
+  <link rel="stylesheet" href="style.css?v=72" />
 </head>
 <body>
   <div id="game-shell">
@@ -112,7 +112,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">SECTOR 07 // POST-NUCLEAR METRO</div>
-          <span id="title-version" class="version-pill">v1.0.71</span>
+          <span id="title-version" class="version-pill">v1.0.72</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -495,6 +495,32 @@
       </div>
     </div>
 
+    <!-- Fallout-Style Syndicate Safe Lockpicking Overlay (with Sergeant Socrates!) -->
+    <div id="lockpick-overlay" class="overlay hidden">
+      <div class="lockpick-shell">
+        <div class="lockpick-socrates-tip">
+          <img class="lockpick-socrates-img" src="assets/socrates_portrait.png?v=28" alt="Sergeant Socrates" />
+          <div class="lockpick-tip-body">
+            <div class="lockpick-tip-name">SGT. SOCRATES // LOCKPICK COACH</div>
+            <div id="lockpick-tip-text" class="lockpick-tip-text">
+              Rotate Left Stick or Mouse to angle the paperclip, then push Right Stick or hold D / TURN LOCK to twist the screwdriver!
+            </div>
+          </div>
+        </div>
+
+        <canvas id="lockpick-canvas" class="lockpick-canvas" width="640" height="390"></canvas>
+
+        <div class="lockpick-footer">
+          <div id="lockpick-tier" class="lockpick-tier">NOVICE LOCK // SYNDICATE SAFE</div>
+          <div id="lockpick-clips" class="lockpick-clips">6 Paperclips Remaining</div>
+          <div class="lockpick-actions">
+            <button id="btn-lockpick-turn" class="lockpick-turn-btn" type="button">🔧 HOLD TO TURN LOCK (R-STICK / D)</button>
+            <button id="btn-lockpick-exit" class="lockpick-exit-btn" type="button">ESC / B — EXIT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Portrait Rotate Hint Banner (Mobile Only) -->
     <div id="mobile-rotate-tip" class="mobile-rotate-tip hidden">
       <span>📱 Tip: Rotate phone sideways for widescreen action</span>
@@ -539,9 +565,9 @@
       <span><b>M</b> Ellay Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v1.0.71</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v1.0.72</div>
   </div>
 
-  <script type="module" src="js/game.js?v=71"></script>
+  <script type="module" src="js/game.js?v=72"></script>
 </body>
 </html>

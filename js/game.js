@@ -1,6 +1,7 @@
-import { AssetStore } from "./sprites.js?v=70";
+import { AssetStore } from "./sprites.js?v=72";
 import { sound } from "./audio.js?v=68";
 import { voices } from "./voices.js?v=68";
+import { LockpickMinigame } from "./lockpick.js?v=72";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -13,9 +14,9 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=69";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=71";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=71";
+} from "./level.js?v=72";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=72";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=72";
 import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=68";
 import {
   BOMB_CATALOG,
@@ -42,7 +43,7 @@ import {
 } from "./economy.js?v=65";
 import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=65";
 
-export const GAME_VERSION = "v1.0.71";
+export const GAME_VERSION = "v1.0.72";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -139,6 +140,14 @@ const ui = {
   btnMute: document.getElementById("btn-mute"),
   btnPause: document.getElementById("btn-pause"),
 
+  lockpickOverlay: document.getElementById("lockpick-overlay"),
+  lockpickCanvas: document.getElementById("lockpick-canvas"),
+  lockpickTipText: document.getElementById("lockpick-tip-text"),
+  lockpickTier: document.getElementById("lockpick-tier"),
+  lockpickClips: document.getElementById("lockpick-clips"),
+  btnLockpickTurn: document.getElementById("btn-lockpick-turn"),
+  btnLockpickExit: document.getElementById("btn-lockpick-exit"),
+
   goScore: document.getElementById("go-score"),
   goKills: document.getElementById("go-kills"),
   goCombo: document.getElementById("go-combo"),
@@ -216,6 +225,72 @@ const ui = {
 
 const assets = new AssetStore();
 const fx = new FXManager();
+
+const lockpick = new LockpickMinigame({
+  overlay: ui.lockpickOverlay,
+  canvas: ui.lockpickCanvas,
+  tipText: ui.lockpickTipText,
+  tierEl: ui.lockpickTier,
+  clipsEl: ui.lockpickClips,
+  btnTurn: ui.btnLockpickTurn,
+  btnExit: ui.btnLockpickExit
+});
+
+function openSafeLockpick(sf) {
+  if (!sf || sf.cracked || state.mode !== "playing") return;
+  input.left = false;
+  input.right = false;
+  input.up = false;
+  input.down = false;
+  input.shoot = false;
+  input.mouseLeft = false;
+  input.mouseRight = false;
+  resetTouchInputs();
+  setMode("lockpick");
+  lockpick.open(sf, {
+    onRumble: (a, b, ms) => rumbleGamepad(a, b, ms),
+    onClose: () => {
+      if (state.mode === "lockpick") setMode("playing");
+    },
+    onUnlocked: (unlockedSafe, tier) => {
+      if (unlockedSafe && !unlockedSafe.cracked && state.level) {
+        unlockedSafe.cracked = true;
+        const cx = unlockedSafe.x + unlockedSafe.w * 0.5;
+        const cy = unlockedSafe.y + unlockedSafe.h * 0.5;
+        const dropY = unlockedSafe.y + unlockedSafe.h;
+        fx.addShockwave(cx, cy, 130, "#67e878");
+        fx.burstDebris(cx, cy, 26, ["#ffd166", "#67e878", "#ffae36", "#ffffff"]);
+        fx.shake(10, 0.25);
+        addScore(tier ? tier.score : 500, cx, unlockedSafe.y - 20, "🔓 VAULT PICKED!");
+        if (state.player) state.player.addSuper(25);
+        showBanner("🔓 VAULT UNLOCKED!", `${(unlockedSafe.label || "SYNDICATE SAFE").toUpperCase()} — RARE STASH & WATER VIALS!`, 2.4);
+
+        const rareItem = rollRandomScavengeItem(true);
+        state.level.pickups.push({
+          x: cx - 22,
+          y: dropY,
+          kind: "loot",
+          itemDef: rareItem,
+          bonusVials: tier ? tier.bonusVials : 18,
+          lootColor: CATEGORY_COLORS[rareItem.category] || "#ffd166"
+        });
+        const bType = BOMB_ORDER[Math.floor(Math.random() * BOMB_ORDER.length)];
+        const bDef = BOMB_CATALOG[bType];
+        state.level.pickups.push({
+          x: cx + 26,
+          y: dropY,
+          kind: "bomb",
+          bombType: bType,
+          qty: 2,
+          art: bDef.art,
+          shortName: bDef.shortName,
+          lootColor: bDef.color
+        });
+      }
+      setMode("playing");
+    }
+  });
+}
 
 const input = {
   left: false,
@@ -306,7 +381,10 @@ function syncTouchContextButtons() {
   if (!touchUiEnabled || !ui.touchControls) return;
   if (state.mode === "playing") {
     if (ui.touchBtnInteract) {
-      if (state.nearDoor) {
+      if (state.nearSafe) {
+        ui.touchBtnInteract.classList.remove("hidden");
+        ui.touchBtnInteract.textContent = "🔓 PICK SAFE";
+      } else if (state.nearDoor) {
         ui.touchBtnInteract.classList.remove("hidden");
         ui.touchBtnInteract.textContent = `🚪 ${state.nearDoor.label ? "ENTER" : "DOOR"}`;
       } else {
@@ -597,6 +675,8 @@ function pollGamepad() {
     if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB)) {
       setMode("title");
     }
+  } else if (state.mode === "lockpick") {
+    lockpick.applyGamepad(axisX, rAxisX, rAxisY, curRT || curA, curB && !gamepadState.prevB, 1 / 60);
   } else if (state.mode === "paused") {
     if ((curStart && !gamepadState.prevStart) || (curA && !gamepadState.prevA)) {
       setMode("playing");
@@ -639,7 +719,10 @@ function pollGamepad() {
       }
       if (curY && !gamepadState.prevY) {
         sound.unlock();
-        if (state.nearDoor) {
+        if (state.nearSafe) {
+          rumbleGamepad(0.14, 0.2, 65);
+          openSafeLockpick(state.nearSafe);
+        } else if (state.nearDoor) {
           rumbleGamepad(0.12, 0.18, 55);
           enterBuilding(state.nearDoor);
         } else {
@@ -692,6 +775,7 @@ const state = {
   storyIdx: 0,
   storyOnDone: null,
   nearDoor: null,
+  nearSafe: null,
   doorWalk: null,
   interior: null,
   time: 0,
@@ -1221,6 +1305,7 @@ function setMode(newMode) {
   if (ui.storyOverlay) ui.storyOverlay.classList.toggle("hidden", newMode !== "story");
   if (ui.scoresOverlay) ui.scoresOverlay.classList.toggle("hidden", newMode !== "scores");
   if (ui.pipboyOverlay) ui.pipboyOverlay.classList.toggle("hidden", newMode !== "pipboy");
+  if (ui.lockpickOverlay) ui.lockpickOverlay.classList.toggle("hidden", newMode !== "lockpick");
 
   const showHud = newMode === "playing" || newMode === "paused" || newMode === "interior" || newMode === "pipboy";
   ui.hud.classList.toggle("hidden", !showHud);
@@ -2468,8 +2553,17 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
+  if (state.mode === "lockpick") {
+    lockpick.handleKeyDown(e.code);
+    return;
+  }
+
   if (state.mode !== "playing") return;
 
+  if (!e.repeat && (e.code === "KeyY" || e.code === "KeyE") && state.nearSafe) {
+    openSafeLockpick(state.nearSafe);
+    return;
+  }
   if (!e.repeat && (e.code === "KeyY" || e.code === "KeyE") && state.nearDoor) {
     enterBuilding(state.nearDoor);
     return;
@@ -2546,6 +2640,10 @@ window.addEventListener("keydown", (e) => {
 });
 
 window.addEventListener("keyup", (e) => {
+  if (state.mode === "lockpick") {
+    lockpick.handleKeyUp(e.code);
+    return;
+  }
   if (e.code === "KeyA" || e.code === "ArrowLeft") input.left = false;
   if (e.code === "KeyD" || e.code === "ArrowRight") input.right = false;
   if (e.code === "KeyW" || e.code === "ArrowUp") {
@@ -2650,6 +2748,19 @@ window.addEventListener("mousedown", (e) => {
   if (state.mode !== "playing") return;
   sound.unlock();
 
+  // Clicking directly on ANY locked Syndicate Safe launches the Fallout-style Lockpicking Mini-Game!
+  if (e.button === 0 && state.level && state.level.safes) {
+    const pt = getCanvasPoint(e);
+    for (const sf of state.level.safes) {
+      if (sf.cracked) continue;
+      const sx = sf.x - state.cameraX;
+      if (pt.x >= sx - 46 && pt.x <= sx + sf.w + 46 && pt.y >= sf.y - 54 && pt.y <= sf.y + sf.h + 26) {
+        openSafeLockpick(sf);
+        return;
+      }
+    }
+  }
+
   // Clicking directly on a nearby glowing building doorway OR its floating prompt badge enters the 3/4 interior!
   if (e.button === 0 && state.nearDoor) {
     const pt = getCanvasPoint(e);
@@ -2724,13 +2835,27 @@ canvas.addEventListener(
     if (state.mode === "interior" && state.interior) {
       e.preventDefault();
       handleInteriorTapAt(pt);
-    } else if (state.mode === "playing" && state.nearDoor) {
-      const d = state.nearDoor;
-      const screenX = d.x - state.cameraX;
-      const topY = (d.doorTopY || (d.y - d.h)) - 76;
-      if (pt.x >= screenX - 76 && pt.x <= screenX + d.w + 76 && pt.y >= topY && pt.y <= d.y + 24) {
-        e.preventDefault();
-        enterBuilding(d);
+    } else if (state.mode === "playing") {
+      // Tapping directly on any locked Syndicate Safe opens the Lockpicking Mini-Game!
+      if (state.level && state.level.safes) {
+        for (const sf of state.level.safes) {
+          if (sf.cracked) continue;
+          const sx = sf.x - state.cameraX;
+          if (pt.x >= sx - 50 && pt.x <= sx + sf.w + 50 && pt.y >= sf.y - 56 && pt.y <= sf.y + sf.h + 30) {
+            e.preventDefault();
+            openSafeLockpick(sf);
+            return;
+          }
+        }
+      }
+      if (state.nearDoor) {
+        const d = state.nearDoor;
+        const screenX = d.x - state.cameraX;
+        const topY = (d.doorTopY || (d.y - d.h)) - 76;
+        if (pt.x >= screenX - 76 && pt.x <= screenX + d.w + 76 && pt.y >= topY && pt.y <= d.y + 24) {
+          e.preventDefault();
+          enterBuilding(d);
+        }
       }
     }
   },
@@ -2928,7 +3053,9 @@ bindTouchAction(ui.touchBtnSwap, () => {
 });
 
 bindTouchAction(ui.touchBtnInteract, () => {
-  if (state.mode === "playing" && state.nearDoor) {
+  if (state.mode === "playing" && state.nearSafe) {
+    openSafeLockpick(state.nearSafe);
+  } else if (state.mode === "playing" && state.nearDoor) {
     enterBuilding(state.nearDoor);
   } else if (state.mode === "interior" && state.interior) {
     handleInteriorInteract();
@@ -3358,6 +3485,20 @@ function updatePlaying(dt) {
           folk.facing = -(folk.facing || 1);
           folk.aiTimer = 1.0 + Math.random() * 1.4;
         }
+      }
+    }
+  }
+
+  // Detect nearby locked Syndicate Safe (click/tap it OR press Y / E to pick its lock!)
+  state.nearSafe = null;
+  if (state.level.safes) {
+    for (const sf of state.level.safes) {
+      if (sf.cracked) continue;
+      const scx = sf.x + sf.w * 0.5;
+      const sFootY = sf.y + sf.h;
+      if (Math.abs(p.footX - scx) < 105 && Math.abs(p.footY - sFootY) < 65) {
+        state.nearSafe = sf;
+        break;
       }
     }
   }
@@ -4738,6 +4879,9 @@ function frameLoop(ts) {
 
     if (state.mode === "playing") {
       updatePlaying(dt);
+    } else if (state.mode === "lockpick") {
+      lockpick.update(dt);
+      lockpick.render(state.time);
     } else if (state.mode === "interior" && state.interior) {
       if (state.bannerTimer > 0) {
         state.bannerTimer -= dt;
@@ -4786,6 +4930,7 @@ function frameLoop(ts) {
         miniBossLocked: state.miniBossLocked,
         mouseGuide: null,
         nearDoor: state.nearDoor,
+        nearSafe: state.nearSafe,
         doorWalk: state.doorWalk,
         activeQuip: voices.activeQuip,
         rescueAlly: state.rescueAlly

@@ -367,18 +367,34 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
     "Warehouse Roof"
   ]);
   let safeIdx = 0;
+  // Place 1 easy-to-spot street-level Syndicate Safe right in the open early boulevard so players can test lockpicking right away!
+  if (worldWidth > 2000) {
+    safes.push({
+      id: `safe_${safeIdx++}`,
+      x: 1030,
+      y: GROUND_Y - 68,
+      w: 62,
+      h: 68,
+      hp: 4,
+      maxHp: 4,
+      cracked: false,
+      hitFlash: 0,
+      onRoof: false,
+      label: "Boulevard Vault"
+    });
+  }
   for (const a of awnings) {
     if (!roofSafeLabels.has(a.label)) continue;
     if (a.x > worldWidth - 950) continue;
-    const sx = Math.round(a.x + a.w * 0.54 - 23);
+    const sx = Math.round(a.x + a.w * 0.54 - 31);
     safes.push({
       id: `safe_${safeIdx++}`,
       x: sx,
-      y: a.y - 44,
-      w: 46,
-      h: 44,
-      hp: 3,
-      maxHp: 3,
+      y: a.y - 68,
+      w: 62,
+      h: 68,
+      hp: 4,
+      maxHp: 4,
       cracked: false,
       hitFlash: 0,
       onRoof: true,
@@ -386,23 +402,44 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
     });
   }
 
-  // Helper to keep street props clear of enterable doorways & boss lock boundaries
+  // Known parked cars / foreground vehicle spans inside each 10,440px panorama cycle so hydrants & gas pumps
+  // NEVER spawn behind any car, truck, van, or foreground vehicle overlay!
+  const VEHICLE_NO_SPAWN_RANGES = [
+    [520, 960],    // Early Gas Station parked car (fixes first hydrant behind car!)
+    [1420, 1880],  // Supply & Trade pickup truck
+    [2380, 2860],  // Cafe foreground car overlay (fg_cafe_car)
+    [3540, 3980],  // Tech / Post parked van
+    [5940, 6560],  // Clinic foreground car overlay (fg_clinic_car)
+    [6940, 7660],  // Fire Station fire truck
+    [9050, 9620]   // Warehouse delivery van
+  ];
+
+  // Helper to keep street props clear of enterable doorways, parked cars, safes & boss lock boundaries
   const isClearStreetX = (x) => {
     if (x < 420 || x > worldWidth - 1350) return false;
-    if (doors.some((d) => x > d.x - 95 && x < d.x + d.w + 95)) return false;
-    if (mbArena && Math.abs(x - mbArena.left) < 120) return false;
+    if (doors.some((d) => x > d.x - 105 && x < d.x + d.w + 105)) return false;
+    if (safes.some((sf) => !sf.onRoof && Math.abs(x - sf.x) < 110)) return false;
+    const modX = ((x % PANO_CYCLE_W) + PANO_CYCLE_W) % PANO_CYCLE_W;
+    if (VEHICLE_NO_SPAWN_RANGES.some(([a, b]) => modX >= a && modX <= b)) return false;
+    if (mbArena && Math.abs(x - mbArena.left) < 130) return false;
     if (bossArena && x > bossArena.left - 180) return false;
     return true;
   };
 
-  // 2. Interactive Street Props tiled organically down the boulevard!
+  // 2. Interactive Street Props tiled organically down open curb zones of the boulevard!
   let propIdx = 0;
-  for (let x = 660; x < worldWidth - 1400; x += 620) {
-    const jitter = ((propIdx * 137) % 150) - 75;
-    const px = Math.round(x + jitter);
+  for (let x = 490; x < worldWidth - 1400; x += 560) {
+    const jitter = ((propIdx * 137) % 120) - 60;
+    let px = Math.round(x + jitter);
+    // If jitter landed near a car or doorway, nudge cleanly into an open curb gap!
     if (!isClearStreetX(px)) {
-      propIdx++;
-      continue;
+      const nudges = [140, -140, 240, -240];
+      const good = nudges.find((n) => isClearStreetX(px + n));
+      if (good === undefined) {
+        propIdx++;
+        continue;
+      }
+      px += good;
     }
     const mod = propIdx % 3;
     if (mod === 0) {

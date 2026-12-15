@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=69";
+} from "./level.js?v=72";
 
 export class FXManager {
   constructor() {
@@ -365,7 +365,7 @@ const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 export function renderGame(ctx, state) {
-  const { assets, cameraX, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, bombs, firePools, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, doorWalk, activeQuip, rescueAlly } = state;
+  const { assets, cameraX, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, bombs, firePools, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, nearSafe, doorWalk, activeQuip, rescueAlly } = state;
   const W = 1280;
   const H = 720;
 
@@ -619,11 +619,11 @@ export function renderGame(ctx, state) {
       drawExplosiveBarrel(ctx, b, time);
     }
   }
-  // 7b. Secret Armored Rooftop Safes & Interactive Destructible Street Props (Hydrants, Gas Pumps, Neon Signs!)
+  // 7b. Secret Armored Syndicate Safes (Clickable to Pick Lock!) & Interactive Destructible Street Props
   if (level.safes) {
     for (const sf of level.safes) {
       if (sf.x + sf.w < cameraX - 80 || sf.x > cameraX + W + 80) continue;
-      drawSecretSafe(ctx, sf, time);
+      drawSecretSafe(ctx, assets, sf, time, nearSafe === sf);
     }
   }
   if (level.destructibles) {
@@ -5129,93 +5129,89 @@ function drawEmbers(ctx, embers, time) {
   ctx.restore();
 }
 
-function drawSecretSafe(ctx, sf, time) {
+function drawSecretSafe(ctx, assets, sf, time, isNear = false) {
   ctx.save();
   const cx = sf.x + sf.w * 0.5;
   const cy = sf.y + sf.h * 0.5;
   const flash = sf.hitFlash > 0;
 
-  // Ground shadow right on the rooftop ledge
-  ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+  // Ground shadow right on the rooftop ledge or street curb
+  ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
   ctx.beginPath();
-  ctx.ellipse(cx, sf.y + sf.h + 2, sf.w * 0.58, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, sf.y + sf.h + 2, sf.w * 0.56, 7, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  const img = assets && assets.safeSyndicate;
   if (sf.cracked) {
-    // Blown-open empty safe shell
-    ctx.fillStyle = "#262c34";
-    ctx.strokeStyle = "#11151b";
-    ctx.lineWidth = 2;
-    ctx.fillRect(sf.x + 2, sf.y + 10, sf.w - 4, sf.h - 10);
-    ctx.strokeRect(sf.x + 2, sf.y + 10, sf.w - 4, sf.h - 10);
-    ctx.fillStyle = "#10141a";
-    ctx.fillRect(sf.x + 7, sf.y + 15, sf.w - 14, sf.h - 18);
-    // Hinged bent safe door lying popped open to the side
-    ctx.fillStyle = "#485463";
-    ctx.fillRect(sf.x + sf.w - 4, sf.y + 16, 16, sf.h - 16);
-    ctx.strokeRect(sf.x + sf.w - 4, sf.y + 16, 16, sf.h - 16);
+    // Dimmed unlocked vault shell with open green light
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.globalAlpha = 0.52;
+      ctx.drawImage(img, sf.x - 4, sf.y - 4, sf.w + 8, sf.h + 6);
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.fillStyle = "#262c34";
+      ctx.fillRect(sf.x + 2, sf.y + 10, sf.w - 4, sf.h - 10);
+    }
+    ctx.fillStyle = "#67e878";
+    ctx.font = "900 9px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("OPEN", cx, sf.y - 6);
     ctx.restore();
     return;
   }
 
-  // Subtle golden secret-stash beacon glow so sharp-eyed players spot rooftop safes!
-  const glint = 0.5 + Math.sin(time * 4.2 + sf.x * 0.01) * 0.5;
-  const aura = ctx.createRadialGradient(cx, cy, 4, cx, cy, 42);
-  aura.addColorStop(0, `rgba(255, 214, 102, ${0.26 + glint * 0.24})`);
+  // Subtle golden secret-stash beacon glow so sharp-eyed players spot clickable Syndicate safes!
+  const glint = 0.5 + Math.sin(time * 4.5 + sf.x * 0.01) * 0.5;
+  const aura = ctx.createRadialGradient(cx, cy, 8, cx, cy, isNear ? 64 : 48);
+  aura.addColorStop(0, isNear ? "rgba(255, 214, 102, 0.58)" : `rgba(255, 214, 102, ${0.24 + glint * 0.2})`);
   aura.addColorStop(1, "rgba(255, 214, 102, 0)");
   ctx.fillStyle = aura;
   ctx.beginPath();
-  ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+  ctx.arc(cx, cy, isNear ? 64 : 48, 0, Math.PI * 2);
   ctx.fill();
 
-  // Heavy riveted armored Syndicate safe body
-  const grad = ctx.createLinearGradient(sf.x, sf.y, sf.x, sf.y + sf.h);
-  grad.addColorStop(0, flash ? "#fff4cc" : "#566373");
-  grad.addColorStop(1, flash ? "#ffe08a" : "#252c36");
-  ctx.fillStyle = grad;
-  ctx.strokeStyle = "#12161d";
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.roundRect(sf.x, sf.y, sf.w, sf.h, 5);
-  ctx.fill();
-  ctx.stroke();
-
-  // Recessed armored door frame + corner bolts
-  ctx.strokeStyle = "#8a99ad";
-  ctx.lineWidth = 1.6;
-  ctx.strokeRect(sf.x + 5, sf.y + 5, sf.w - 10, sf.h - 10);
-
-  // Golden brass combination vault wheel
-  ctx.fillStyle = "#ffd166";
-  ctx.strokeStyle = "#5c3b08";
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 9, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.strokeStyle = "#3a2505";
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(cx - 6, cy); ctx.lineTo(cx + 6, cy);
-  ctx.moveTo(cx, cy - 6); ctx.lineTo(cx, cy + 6);
-  ctx.stroke();
-
-  // Cracks as the safe takes damage
-  if (sf.hp < sf.maxHp) {
-    ctx.strokeStyle = "#ffae36";
-    ctx.lineWidth = 2;
+  if (img && img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, sf.x - 4, sf.y - 4, sf.w + 8, sf.h + 6);
+    if (flash) {
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = "#fff5cc";
+      ctx.fillRect(sf.x, sf.y, sf.w, sf.h);
+      ctx.globalAlpha = 1;
+    }
+  } else {
+    ctx.fillStyle = flash ? "#fff4cc" : "#4a5564";
+    ctx.strokeStyle = "#12161d";
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.moveTo(sf.x + 7, sf.y + 8);
-    ctx.lineTo(cx - 4, cy - 2);
-    ctx.lineTo(sf.x + 12, sf.y + sf.h - 6);
+    ctx.roundRect(sf.x, sf.y, sf.w, sf.h, 5);
+    ctx.fill();
     ctx.stroke();
   }
 
-  // Tiny floating rooftop "LOCKED SAFE" shimmer tag
-  ctx.fillStyle = "#ffd166";
-  ctx.font = "900 9px 'JetBrains Mono', monospace";
-  ctx.textAlign = "center";
-  ctx.fillText("🔒 SAFE", cx, sf.y - 7 - glint * 3);
+  // Interactive prompt badge when near OR inviting clickable tag!
+  if (isNear) {
+    const bw = 158;
+    const bh = 22;
+    const bx = cx - bw * 0.5;
+    const by = sf.y - 30 - glint * 3;
+    ctx.fillStyle = "rgba(12, 16, 22, 0.92)";
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffd166";
+    ctx.font = "900 10px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🔓 CLICK / Y / E: PICK LOCK", cx, by + bh * 0.5);
+  } else {
+    ctx.fillStyle = "#ffd166";
+    ctx.font = "900 9px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("🔓 SAFE (CLICK)", cx, sf.y - 8 - glint * 3);
+  }
   ctx.restore();
 }
 

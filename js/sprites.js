@@ -231,6 +231,7 @@ export class AssetStore {
     };
     this.heroSheet = null;
     this.heroCrouch = null;
+    this.safeSyndicate = null;
     this.bgCity = null;
     this.bgStrips = [];
     this.cinematicFields = [];
@@ -322,6 +323,7 @@ export class AssetStore {
       ["henchSaboteur", "assets/hench_saboteur_sheet.png?v=60"],
       ["henchScout", "assets/hench_scout_sheet.png?v=60"],
       ["ratiniMech", "assets/ratini_mech_sheet.png?v=70"],
+      ["safeSyndicate", "assets/safe_syndicate.png?v=72"],
       ["pano0", "assets/pano_0.jpg?v=58"],
       ["pano1", "assets/pano_1.jpg?v=58"],
       ["pano2", "assets/pano_2.jpg?v=58"],
@@ -355,6 +357,7 @@ export class AssetStore {
     this.heroSheet = coreMap.hero;
     this.heroCrouch = coreMap.heroCrouch;
     this.flashSheets.heroCrouch = this._makeFlashCanvas(coreMap.heroCrouch);
+    this.safeSyndicate = coreMap.safeSyndicate;
     this.panoStrips = [coreMap.pano0, coreMap.pano1, coreMap.pano2, coreMap.pano3].filter(Boolean);
     if (coreMap.fgCafeCar) this.fgVehicles.fg_cafe_car = coreMap.fgCafeCar;
     if (coreMap.fgClinicCar) this.fgVehicles.fg_clinic_car = coreMap.fgClinicCar;
