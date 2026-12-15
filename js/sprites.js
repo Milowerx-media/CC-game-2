@@ -341,6 +341,8 @@ export class AssetStore {
       ["propHydrant", "assets/prop_hydrant.png?v=77"],
       ["propGaspump", "assets/prop_gaspump.png?v=77"],
       ["propBarrel", "assets/prop_barrel.png?v=77"],
+      ["itemKevlar", "assets/items/kevlar_plate.png?v=52"],
+      ["itemArmorVest", "assets/items/armor_vest.png?v=52"],
       ["pano0", "assets/pano_0.jpg?v=58"],
       ["pano1", "assets/pano_1.jpg?v=58"],
       ["pano2", "assets/pano_2.jpg?v=58"],
@@ -391,6 +393,8 @@ export class AssetStore {
     if (coreMap.propHydrant) this.props.hydrant = coreMap.propHydrant;
     if (coreMap.propGaspump) this.props.gaspump = coreMap.propGaspump;
     if (coreMap.propBarrel) this.props.barrel = coreMap.propBarrel;
+    if (coreMap.itemKevlar) this.items.kevlar_plate = coreMap.itemKevlar;
+    if (coreMap.itemArmorVest) this.items.armor_vest = coreMap.itemArmorVest;
     this.panoStrips = [coreMap.pano0, coreMap.pano1, coreMap.pano2, coreMap.pano3].filter(Boolean);
     if (coreMap.fgCafeCar) this.fgVehicles.fg_cafe_car = coreMap.fgCafeCar;
     if (coreMap.fgClinicCar) this.fgVehicles.fg_clinic_car = coreMap.fgClinicCar;

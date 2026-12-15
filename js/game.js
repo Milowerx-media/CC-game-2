@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=77";
-import { sound } from "./audio.js?v=77";
-import { voices } from "./voices.js?v=77";
-import { LockpickMinigame } from "./lockpick.js?v=77";
+import { AssetStore } from "./sprites.js?v=78";
+import { sound } from "./audio.js?v=78";
+import { voices } from "./voices.js?v=78";
+import { LockpickMinigame } from "./lockpick.js?v=78";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,10 +15,10 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=77";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=77";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=77";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=77";
+} from "./level.js?v=78";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=78";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=78";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=78";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -41,10 +41,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=65";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=77";
+} from "./economy.js?v=78";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=78";
 
-export const GAME_VERSION = "v1.0.77";
+export const GAME_VERSION = "v1.0.78";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -83,10 +83,23 @@ const ui = {
   victoryOverlay: document.getElementById("victory-overlay"),
   storyOverlay: document.getElementById("story-overlay"),
   scoresOverlay: document.getElementById("scores-overlay"),
+  settingsOverlay: document.getElementById("settings-overlay"),
 
   btnStart: document.getElementById("btn-start"),
+  btnSettingsTitle: document.getElementById("btn-settings-title"),
   btnHighscores: document.getElementById("btn-highscores"),
   btnScoresClose: document.getElementById("btn-scores-close"),
+  setBubbles: document.getElementById("set-bubbles"),
+  setBubblesVal: document.getElementById("set-bubbles-val"),
+  setVoices: document.getElementById("set-voices"),
+  setVoicesVal: document.getElementById("set-voices-val"),
+  setMusic: document.getElementById("set-music"),
+  setMusicVal: document.getElementById("set-music-val"),
+  setSfx: document.getElementById("set-sfx"),
+  setSfxVal: document.getElementById("set-sfx-val"),
+  setZoom: document.getElementById("set-zoom"),
+  setZoomVal: document.getElementById("set-zoom-val"),
+  btnSettingsClose: document.getElementById("btn-settings-close"),
   scoresList: document.getElementById("scores-list"),
   levelSelect: document.getElementById("level-select"),
   levelBriefPreview: document.getElementById("level-brief-preview"),
@@ -112,6 +125,7 @@ const ui = {
   thumbSocrates: document.getElementById("thumb-socrates"),
   thumbBetto: document.getElementById("thumb-betto"),
   btnResume: document.getElementById("btn-resume"),
+  btnSettingsPause: document.getElementById("btn-settings-pause"),
   btnVoicePause: document.getElementById("btn-voice-pause"),
   btnSwitchPause: document.getElementById("btn-switch-pause"),
   btnRestartPause: document.getElementById("btn-restart-pause"),
@@ -708,6 +722,20 @@ function pollGamepad() {
     }
   } else if (state.mode === "lockpick") {
     lockpick.applyGamepad(axisX, rAxisX, rAxisY, curRT || curA, curB && !gamepadState.prevB, 1 / 60);
+  } else if (state.mode === "settings") {
+    const btns = getSettingsButtons();
+    const navDir = (input.gpDown || input.gpRight) ? 1 : (input.gpUp || input.gpLeft) ? -1 : 0;
+    if (navDir !== 0 && navDir !== gamepadState.prevNavDir && btns.length > 0) {
+      settingsFocusIdx = (settingsFocusIdx + navDir + btns.length) % btns.length;
+      syncSettingsFocus();
+      sound.playUiSelect();
+    }
+    gamepadState.prevNavDir = navDir;
+    if (curA && !gamepadState.prevA && btns[settingsFocusIdx]) {
+      btns[settingsFocusIdx].click();
+    } else if ((curB && !gamepadState.prevB) || (curStart && !gamepadState.prevStart)) {
+      closeSettings();
+    }
   } else if (state.mode === "paused") {
     const btns = getPauseButtons();
     const navDir = (input.gpRight || input.gpDown) ? 1 : (input.gpLeft || input.gpUp) ? -1 : 0;
@@ -1414,9 +1442,77 @@ function syncPowerupHud() {
 }
 
 let pauseFocusIdx = 0;
+let settingsFocusIdx = 0;
+let settingsReturnMode = "title";
+
+const SETTINGS_KEY = "cc_game_settings_v1";
+const gameSettings = (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+    return { speechBubbles: saved.speechBubbles !== false };
+  } catch {
+    return { speechBubbles: true };
+  }
+})();
+
+function saveGameSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(gameSettings));
+  } catch { /* ignore */ }
+}
+
+function getActiveInputProfile() {
+  if (gamepadState.connected) return gamepadState.isPlayStation ? "playstation" : "xbox";
+  if (touchState.enabled) return "touch";
+  return "keyboard";
+}
+
+function getSettingsButtons() {
+  return [ui.setBubbles, ui.setVoices, ui.setMusic, ui.setSfx, ui.setZoom, ui.btnSettingsClose].filter(Boolean);
+}
+
+function syncSettingsFocus() {
+  const btns = getSettingsButtons();
+  if (btns.length === 0) return;
+  settingsFocusIdx = ((settingsFocusIdx % btns.length) + btns.length) % btns.length;
+  btns.forEach((btn, i) => {
+    const on = state.mode === "settings" && i === settingsFocusIdx;
+    btn.classList.toggle("settings-focused", on);
+    btn.classList.toggle("pause-focused", on && btn === ui.btnSettingsClose);
+  });
+}
+
+function syncSettingsUI() {
+  const setPill = (el, on, labelOn = "ON", labelOff = "OFF") => {
+    if (!el) return;
+    el.textContent = on ? labelOn : labelOff;
+    el.classList.toggle("on", Boolean(on));
+    el.classList.toggle("off", !on);
+  };
+  setPill(ui.setBubblesVal, gameSettings.speechBubbles);
+  setPill(ui.setVoicesVal, voices.ttsEnabled);
+  setPill(ui.setMusicVal, sound.musicEnabled);
+  setPill(ui.setSfxVal, !sound.muted);
+  setPill(ui.setZoomVal, getActiveCameraZoom() > 1.01, "ON (CLOSE)", "WIDE (1×)");
+}
+
+function openSettings(returnMode = "title") {
+  settingsReturnMode = returnMode;
+  settingsFocusIdx = 0;
+  setMode("settings");
+  syncSettingsUI();
+  syncSettingsFocus();
+  sound.unlock();
+  sound.playUiSelect();
+}
+
+function closeSettings() {
+  setMode(settingsReturnMode || "title");
+  sound.playUiSelect();
+}
 
 function getPauseButtons() {
-  return [ui.btnResume, ui.btnVoicePause, ui.btnSwitchPause, ui.btnRestartPause].filter(Boolean);
+  return [ui.btnResume, ui.btnSettingsPause, ui.btnVoicePause, ui.btnSwitchPause, ui.btnRestartPause].filter(Boolean);
 }
 
 function syncPauseFocus() {
@@ -1436,6 +1532,7 @@ function setMode(newMode) {
   ui.victoryOverlay.classList.toggle("hidden", newMode !== "victory");
   if (ui.storyOverlay) ui.storyOverlay.classList.toggle("hidden", newMode !== "story");
   if (ui.scoresOverlay) ui.scoresOverlay.classList.toggle("hidden", newMode !== "scores");
+  if (ui.settingsOverlay) ui.settingsOverlay.classList.toggle("hidden", newMode !== "settings");
   if (ui.pipboyOverlay) ui.pipboyOverlay.classList.toggle("hidden", newMode !== "pipboy");
   if (ui.lockpickOverlay) ui.lockpickOverlay.classList.toggle("hidden", newMode !== "lockpick");
 
@@ -1443,6 +1540,7 @@ function setMode(newMode) {
     pauseFocusIdx = 0;
   }
   syncPauseFocus();
+  syncSettingsFocus();
 
   const showHud = newMode === "playing" || newMode === "paused" || newMode === "interior" || newMode === "pipboy";
   ui.hud.classList.toggle("hidden", !showHud);
@@ -1842,13 +1940,24 @@ function applyEconomyEffect(effect, label) {
     const amt = effect === "shield2" ? 2 : 1;
     p.shieldCharges = Math.min(3, p.shieldCharges + amt);
     sound.playPowerup();
-  } else if (effect === "wear_kevlar" || effect === "wear_welded" || effect === "wear_titanium" || effect === "wear_power") {
-    const armKey = effect.replace("wear_", "");
+  } else if (effect === "wear_kevlar" || effect === "wear_welded" || effect === "wear_titanium" || effect === "wear_power" || effect === "wear_power_hp") {
+    const isPowerHp = effect === "wear_power_hp";
+    const armKey = isPowerHp ? "power" : effect.replace("wear_", "");
     const def = WEARABLE_ARMOR_DEFS[armKey] || WEARABLE_ARMOR_DEFS.kevlar;
     const worn = { ...def, durability: def.maxDurability };
     econ.equippedArmor = worn;
     p.wornArmor = worn;
+    if (isPowerHp) {
+      econ.bonusMaxHp = (econ.bonusMaxHp || 0) + 2;
+      p.bonusMaxHp = econ.bonusMaxHp;
+      p.maxHp = (p.profile.maxHp || 8) + econ.bonusMaxHp;
+      p.hp = p.maxHp;
+    }
     sound.playPowerup();
+    syncHpHud();
+    syncPowerupHud();
+    pipState.toast = `🦺 EQUIPPED: ${worn.name} (${worn.durability}/${worn.maxDurability} HITS)!`;
+    return;
   } else if (effect === "repair_armor") {
     if (econ.equippedArmor) {
       econ.equippedArmor.durability = econ.equippedArmor.maxDurability;
@@ -2085,7 +2194,7 @@ function renderPhoneStatsTab() {
 
   const statPortraitCanvas = document.getElementById("stat-hero-portrait");
   if (statPortraitCanvas) {
-    drawStatHeroPortrait(statPortraitCanvas, assets, heroId, state.time);
+    drawStatHeroPortrait(statPortraitCanvas, assets, heroId, state.time, state.player ? state.player.wornArmor : null);
   }
 }
 
@@ -2125,7 +2234,10 @@ function renderPipboy() {
   const wt = getPackWeight(econ).toFixed(1);
   if (ui.phoneFootLeft) ui.phoneFootLeft.textContent = `⚖ WT ${wt} / 220 LB • 💧 ${econ.vials} WATER VIALS`;
   if (ui.pipHeroStats && p) {
-    ui.pipHeroStats.textContent = `ARMOR: ${p.hp}/${p.maxHp} • BONUS DMG: +${econ.bonusDamage || 0} • SHIELDS: ${p.shieldCharges}`;
+    const wornTxt = econ.equippedArmor && econ.equippedArmor.durability > 0
+      ? ` • 🦺 ${econ.equippedArmor.shortName} (${econ.equippedArmor.durability}/${econ.equippedArmor.maxDurability})`
+      : "";
+    ui.pipHeroStats.textContent = `HP: ${p.hp}/${p.maxHp}${wornTxt} • DMG: +${econ.bonusDamage || 0} • SHIELDS: ${p.shieldCharges}`;
   }
   if (ui.phoneRadsGauge) drawPhoneRadsGauge(ui.phoneRadsGauge, state.time, econ.vials);
 
@@ -2726,6 +2838,28 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
+  if (state.mode === "settings") {
+    const btns = getSettingsButtons();
+    if (e.code === "Escape") {
+      closeSettings();
+      return;
+    }
+    if (btns.length > 0) {
+      if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "ArrowLeft" || e.code === "KeyA") {
+        settingsFocusIdx = (settingsFocusIdx - 1 + btns.length) % btns.length;
+        syncSettingsFocus();
+        sound.playUiSelect();
+      } else if (e.code === "ArrowDown" || e.code === "KeyS" || e.code === "ArrowRight" || e.code === "KeyD") {
+        settingsFocusIdx = (settingsFocusIdx + 1) % btns.length;
+        syncSettingsFocus();
+        sound.playUiSelect();
+      } else if (!e.repeat && (e.code === "Enter" || e.code === "Space")) {
+        btns[settingsFocusIdx]?.click();
+      }
+    }
+    return;
+  }
+
   if (state.mode === "paused") {
     const btns = getPauseButtons();
     if (e.code === "KeyP" || e.code === "Escape") {
@@ -2796,7 +2930,7 @@ window.addEventListener("keydown", (e) => {
     if (e.code === "KeyD" || e.code === "ArrowRight") input.right = true;
     if (e.code === "KeyW" || e.code === "ArrowUp") input.up = true;
     if (e.code === "KeyS" || e.code === "ArrowDown") input.down = true;
-    if (!e.repeat && e.code === "KeyT" && state.interior) {
+    if (!e.repeat && (e.code === "KeyT" || e.code === "KeyB") && state.interior) {
       openPipboy(true, null, "trade");
       return;
     }
@@ -3354,6 +3488,8 @@ bindTouchAction(ui.touchBtnSwap, () => {
 bindTouchAction(ui.touchBtnPause, () => {
   if (state.mode === "playing" || state.mode === "interior") {
     setMode("paused");
+  } else if (state.mode === "settings") {
+    closeSettings();
   } else if (state.mode === "paused") {
     setMode("playing");
   }
@@ -3431,6 +3567,48 @@ if (ui.btnNextLevel) {
     }
   });
 }
+if (ui.btnSettingsTitle) ui.btnSettingsTitle.addEventListener("click", () => openSettings("title"));
+if (ui.btnSettingsPause) ui.btnSettingsPause.addEventListener("click", () => openSettings("paused"));
+if (ui.btnSettingsClose) ui.btnSettingsClose.addEventListener("click", () => closeSettings());
+if (ui.setBubbles) {
+  ui.setBubbles.addEventListener("click", () => {
+    gameSettings.speechBubbles = !gameSettings.speechBubbles;
+    saveGameSettings();
+    syncSettingsUI();
+    sound.playUiSelect();
+  });
+}
+if (ui.setVoices) {
+  ui.setVoices.addEventListener("click", () => {
+    voices.toggleTts();
+    syncVoiceUI();
+    syncSettingsUI();
+    sound.playUiSelect();
+  });
+}
+if (ui.setMusic) {
+  ui.setMusic.addEventListener("click", () => {
+    sound.toggleMusic();
+    syncMusicUI();
+    syncSettingsUI();
+    sound.playUiSelect();
+  });
+}
+if (ui.setSfx) {
+  ui.setSfx.addEventListener("click", () => {
+    sound.toggleMute();
+    if (ui.btnMute) ui.btnMute.textContent = sound.muted ? "🔇" : "🔊";
+    syncSettingsUI();
+    sound.playUiSelect();
+  });
+}
+if (ui.setZoom) {
+  ui.setZoom.addEventListener("click", () => {
+    if (ui.btnZoom) ui.btnZoom.click();
+    syncSettingsUI();
+  });
+}
+
 if (ui.selectCockatoo) ui.selectCockatoo.addEventListener("click", () => selectHero("cockatoo"));
 if (ui.selectPetra) ui.selectPetra.addEventListener("click", () => selectHero("petra"));
 if (ui.selectSocrates) ui.selectSocrates.addEventListener("click", () => selectHero("socrates"));
@@ -3515,11 +3693,10 @@ if (ui.pipBtnPrimary) {
       const item = stock.find((i) => i.id === pipState.selectedId);
       if (!item || econ.vials < item.price) return;
       if (item.isBuyback) {
-        // Re-buy a previously sold item back into your pack!
+        // Re-buy a previously sold item — and if it's wearable armor, equip it immediately so you look badass right away!
         econ.vials -= item.price;
         if (econ.merchantVials) econ.merchantVials[storeId] = (econ.merchantVials[storeId] || 0) + item.price;
         const origDef = SCAVENGE_LOOT_TABLE.find((s) => s.id === item.origId) || item;
-        addLootItem(econ, origDef, 1);
         const bbList = econ.merchantBuyback?.[storeId];
         if (bbList) {
           const bIdx = bbList.findIndex((b) => b.id === item.id);
@@ -3528,8 +3705,13 @@ if (ui.pipBtnPrimary) {
             if (bbList[bIdx].qty <= 0) bbList.splice(bIdx, 1);
           }
         }
-        sound.playPickup(true);
-        pipState.toast = `💧 BOUGHT BACK ${item.name}!`;
+        if (origDef.useType && origDef.useType.startsWith("wear_")) {
+          applyEconomyEffect(origDef.useType, `EQUIPPED ${origDef.name}!`);
+        } else {
+          addLootItem(econ, origDef, 1);
+          sound.playPickup(true);
+          pipState.toast = `💧 BOUGHT BACK ${item.name}!`;
+        }
         renderPipboy();
         return;
       }
@@ -5254,7 +5436,7 @@ function frameLoop(ts) {
     syncTouchContextButtons();
 
     if ((state.mode === "interior" || (state.mode === "pipboy" && pipState.returnMode === "interior")) && state.interior) {
-      renderInterior(ctx, state.interior, assets, state.player, state.time, getActiveCameraZoom());
+      renderInterior(ctx, state.interior, assets, state.player, state.time, getActiveCameraZoom(), getActiveInputProfile());
       if (state.interior.activeNpc && ui.dlgPortrait) {
         renderDialoguePortrait(ui.dlgPortrait, state.interior.activeNpc, assets, state.time);
       }
@@ -5282,7 +5464,8 @@ function frameLoop(ts) {
         nearSafe: state.nearSafe,
         doorWalk: state.doorWalk,
         activeQuip: voices.activeQuip,
-        rescueAlly: state.rescueAlly
+        rescueAlly: state.rescueAlly,
+        showSpeechBubbles: gameSettings.speechBubbles
       });
     }
 
@@ -5305,7 +5488,7 @@ function frameLoop(ts) {
       } else if (pipState.tab === "stat") {
         const statPortraitCanvas = document.getElementById("stat-hero-portrait");
         if (statPortraitCanvas) {
-          drawStatHeroPortrait(statPortraitCanvas, assets, state.selectedHero || "cockatoo", state.time);
+          drawStatHeroPortrait(statPortraitCanvas, assets, state.selectedHero || "cockatoo", state.time, state.player ? state.player.wornArmor : null);
         }
       }
       if (ui.phoneRadsGauge && state.econ) {

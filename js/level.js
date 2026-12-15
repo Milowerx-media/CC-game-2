@@ -644,9 +644,21 @@ export function createHallwayFloorData(door, floorNum = 1) {
     });
   }
 
+  // Assign rich thematic run-down building archetype so every building interior looks & feels unique!
+  const nm = `${door.name || ""} ${door.sign || ""} ${door.id || ""}`.toLowerCase();
+  const hallStyle =
+    nm.includes("hosp") || nm.includes("clinic") || nm.includes("med") ? "hospital" :
+    nm.includes("school") || nm.includes("hillside") || nm.includes("office") ? "school" :
+    nm.includes("ware") || nm.includes("fact") || nm.includes("foundry") || nm.includes("dock") || nm.includes("station") || nm.includes("rail") ? "industrial" :
+    nm.includes("market") || nm.includes("burger") || nm.includes("coffee") || nm.includes("cafe") || nm.includes("diner") ? "market" :
+    nm.includes("cinema") || nm.includes("radio") || nm.includes("stad") || nm.includes("theater") ? "cinema" :
+    "tenement";
+
   return {
     isHallway: true,
     hallDoor: door,
+    hallStyle,
+    hallSeed: seedBase,
     floor,
     maxFloors,
     palette: door.palette || { wallTop: "#2c2824", wallBot: "#1c1916", trim: "#d49a42", floorCol: "#34302b" },

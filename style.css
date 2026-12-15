@@ -72,6 +72,10 @@ html, body {
   z-index: 10;
 }
 
+#hud button {
+  pointer-events: auto;
+}
+
 .hud-left, .hud-right {
   display: flex;
   align-items: center;
@@ -3582,4 +3586,97 @@ kbd {
     max-height: 46dvh;
     width: auto;
   }
+}
+
+/* === SETTINGS MENU & BETTO HUD RING === */
+.portrait-ring.betto {
+  background: radial-gradient(circle at 35% 30%, #7affea, #2188e8 65%, #113068);
+  box-shadow: 0 0 12px rgba(72, 240, 208, 0.72);
+}
+
+.settings-card {
+  width: min(560px, 94vw);
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 16px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(110, 175, 220, 0.28);
+  background: rgba(14, 22, 34, 0.88);
+  color: #edf4ff;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.12s ease, transform 0.12s ease, background 0.12s ease;
+}
+
+.settings-row:hover,
+.settings-row.settings-focused {
+  border-color: #ffd166;
+  background: rgba(30, 44, 62, 0.96);
+  box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.25), 0 0 14px rgba(255, 209, 102, 0.3);
+  transform: translateY(-1px);
+}
+
+.settings-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.settings-label small {
+  font-size: 11px;
+  font-weight: 500;
+  color: #93acc7;
+  letter-spacing: 0;
+}
+
+.settings-pill {
+  min-width: 58px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 900;
+}
+
+.settings-pill.on {
+  background: linear-gradient(135deg, #27c46b, #15803d);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(39, 196, 107, 0.45);
+}
+
+.settings-pill.off {
+  background: rgba(120, 46, 46, 0.72);
+  color: #ffd0cc;
+  border: 1px solid rgba(255, 110, 100, 0.45);
+}
+
+.phone-toast:not(:empty) {
+  padding: 7px 10px;
+  margin-top: 6px;
+  border-radius: 7px;
+  background: rgba(20, 74, 48, 0.92);
+  border: 1.5px solid #4ce88a;
+  color: #e9fff2;
+  font-weight: 900;
+  text-align: center;
+  box-shadow: 0 0 14px rgba(76, 232, 138, 0.35);
 }

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0c1016" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Captain Cockatoo and the Feathered Freedom Fighters</title>
-  <link rel="stylesheet" href="style.css?v=77" />
+  <link rel="stylesheet" href="style.css?v=78" />
 </head>
 <body>
   <div id="game-shell">
@@ -113,7 +113,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">SECTOR 07 // POST-NUCLEAR METRO</div>
-          <span id="title-version" class="version-pill">v1.0.77</span>
+          <span id="title-version" class="version-pill">v1.0.78</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -209,6 +209,7 @@
         <div class="btn-row">
           <button id="btn-start" class="primary-btn">LOADING ASSETS...</button>
           <button id="btn-mobile-fs" class="secondary-btn mobile-only-btn" type="button">⛶ FULLSCREEN</button>
+          <button id="btn-settings-title" class="secondary-btn" type="button">⚙ SETTINGS</button>
           <button id="btn-highscores" class="secondary-btn" type="button">🏆 HIGH SCORES</button>
         </div>
         <div class="mobile-touch-badge">📱 TOUCH CONTROLS READY — USE THUMBSTICK + FIRE / JUMP / PUNCH / BOMB!</div>
@@ -223,10 +224,45 @@
         <h2 class="overlay-heading">STAND BY</h2>
         <div class="btn-row">
           <button id="btn-resume" class="primary-btn">RESUME</button>
+          <button id="btn-settings-pause" class="secondary-btn">⚙ SETTINGS</button>
           <button id="btn-voice-pause" class="secondary-btn">VOICES: ON</button>
           <button id="btn-switch-pause" class="secondary-btn">SWITCH HERO</button>
           <button id="btn-restart-pause" class="secondary-btn">RESTART RUN</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Settings Overlay (Accessible from Title Screen & Stand-By!) -->
+    <div id="settings-overlay" class="overlay hidden">
+      <div class="overlay-card settings-card">
+        <div class="eyebrow">GAME OPTIONS</div>
+        <h2 class="overlay-heading">⚙ SETTINGS</h2>
+        <div class="settings-list">
+          <button id="set-bubbles" class="settings-row" type="button">
+            <span class="settings-label">💬 HERO SPEECH BUBBLES <small>Floating text quips above heroes</small></span>
+            <span id="set-bubbles-val" class="settings-pill on">ON</span>
+          </button>
+          <button id="set-voices" class="settings-row" type="button">
+            <span class="settings-label">🗣 HERO VOICES <small>Spoken dialogue &amp; combat voice lines</small></span>
+            <span id="set-voices-val" class="settings-pill on">ON</span>
+          </button>
+          <button id="set-music" class="settings-row" type="button">
+            <span class="settings-label">🎵 MUSIC SOUNDTRACK <small>Dynamic background &amp; boss music</small></span>
+            <span id="set-music-val" class="settings-pill on">ON</span>
+          </button>
+          <button id="set-sfx" class="settings-row" type="button">
+            <span class="settings-label">🔊 SOUND EFFECTS <small>Blasters, explosions, punches &amp; UI</small></span>
+            <span id="set-sfx-val" class="settings-pill on">ON</span>
+          </button>
+          <button id="set-zoom" class="settings-row" type="button">
+            <span class="settings-label">🔍 CLOSE-UP CAMERA <small>Zoomed-in view for phones &amp; close action</small></span>
+            <span id="set-zoom-val" class="settings-pill off">AUTO</span>
+          </button>
+        </div>
+        <div class="btn-row">
+          <button id="btn-settings-close" class="primary-btn" type="button">✔ DONE &amp; BACK</button>
+        </div>
+        <div class="hint-line">Use <kbd>↑</kbd><kbd>↓</kbd> / Stick to choose • <kbd>Enter</kbd> / <kbd class="xb xb-a">A</kbd> / <kbd class="xb xb-a">✕</kbd> to toggle • <kbd>Esc</kbd> / <kbd class="xb xb-b">B</kbd> / <kbd class="xb xb-b">○</kbd> to close</div>
       </div>
     </div>
 
@@ -577,9 +613,9 @@
       <span><b>M</b> Ellay Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v1.0.77</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v1.0.78</div>
   </div>
 
-  <script type="module" src="js/game.js?v=77"></script>
+  <script type="module" src="js/game.js?v=78"></script>
 </body>
 </html>

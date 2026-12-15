@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=77";
+import { sound } from "./audio.js?v=78";
 
 export const INTERIORS = {
   tavern: {
@@ -264,10 +264,12 @@ export const INTERIORS = {
         facing: -1,
         name: "BOLT",
         role: "Clockwork Automaton Mechanic",
-        x: 842,
-        y: 552,
-        scale: 0.9,
-        interactRadius: 115,
+        x: 760,
+        y: 556,
+        scale: 0.94,
+        patrolRangeX: 135,
+        patrolRangeY: 36,
+        interactRadius: 125,
         shirt: "#8f3b28",
         apron: "#363e47",
         head: "#a68b72",
@@ -576,10 +578,12 @@ export const INTERIORS = {
         name: "BRUTUS",
         role: "Heavy Railyard Engineer",
         x: 640,
-        y: 448,
-        scale: 0.78,
+        y: 482,
+        scale: 1.52,
         behindCounter: true,
-        interactRadius: 125,
+        useCounterSurfaceY: true,
+        counterShowFrac: 0.72,
+        interactRadius: 175,
         accent: "#ffd166",
         talked: false,
         giftGiven: false,
@@ -803,10 +807,12 @@ export const INTERIORS = {
         name: "BRUTUS",
         role: "Master Mech Mechanic",
         x: 515,
-        y: 458,
-        scale: 0.78,
+        y: 482,
+        scale: 1.52,
         behindCounter: true,
-        interactRadius: 130,
+        useCounterSurfaceY: true,
+        counterShowFrac: 0.72,
+        interactRadius: 175,
         accent: "#ffae36",
         talked: false,
         giftGiven: false,
@@ -835,10 +841,12 @@ export const INTERIORS = {
         facing: -1,
         name: "BOLT",
         role: "Power-Armor Automaton",
-        x: 825,
-        y: 552,
-        scale: 0.92,
-        interactRadius: 118,
+        x: 775,
+        y: 556,
+        scale: 0.96,
+        patrolRangeX: 130,
+        patrolRangeY: 36,
+        interactRadius: 125,
         accent: "#5ceeff",
         talked: false,
         giftGiven: false,
@@ -1249,12 +1257,17 @@ function updateInteriorNPCs(dt, session) {
         npc.stepPhase = (npc.stepPhase || 0) + dt * 8.4;
       }
     } else if (npc.aiTimer <= 0) {
-      if (Math.random() < 0.80 && !npc.stationaryBehindCounter) {
+      const walkChance = npc.sprite === "robot" ? 0.92 : 0.80;
+      if (Math.random() < walkChance && !npc.stationaryBehindCounter) {
         // Lively stroll around the shop/room (counter clerks pace behind counter; floor characters roam the aisle!)
-        const rangeX = npc.behindCounter ? 46 : 78;
-        const rangeY = npc.behindCounter ? 0 : 28;
+        const rangeX = npc.patrolRangeX ?? (npc.behindCounter ? 46 : 78);
+        const rangeY = npc.patrolRangeY ?? (npc.behindCounter ? 0 : 28);
         let tx = npc.homeX + (Math.random() * 2 - 1) * rangeX;
         let ty = npc.homeY + (Math.random() * 2 - 1) * rangeY;
+        // Ensure Bolt & patrolling NPCs always pick a meaningful visible stride across the floor!
+        if (Math.abs(tx - npc.x) < 36 && !npc.behindCounter) {
+          tx = npc.homeX + (npc.x >= npc.homeX ? -rangeX * 0.85 : rangeX * 0.85);
+        }
         if (!npc.behindCounter) {
           ty = Math.max(wb.minY + 14, Math.min(wb.maxY - 56, ty));
           const lim = getPerspectiveLimits(wb, ty);
@@ -1272,7 +1285,7 @@ function updateInteriorNPCs(dt, session) {
       } else {
         // Quietly look the other way for a moment
         npc.facing = (npc.facing || 1) * -1;
-        npc.aiTimer = 1.6 + Math.random() * 1.8;
+        npc.aiTimer = npc.sprite === "robot" ? 0.7 + Math.random() * 0.8 : 1.6 + Math.random() * 1.8;
       }
     }
   }
@@ -1380,7 +1393,7 @@ export function updateInterior(dt, session, moveVec, player) {
     session.py <= ex.y + ex.h + 26;
 }
 
-export function renderInterior(ctx, session, assets, player, time, cameraZoom = 1) {
+export function renderInterior(ctx, session, assets, player, time, cameraZoom = 1, inputProfile = "keyboard") {
   const W = 1280;
   const H = 720;
   const def = session.def;
@@ -1466,7 +1479,7 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
   for (const npc of session.npcs) {
     drawables.push({
       y: npc.y,
-      draw: () => drawNPC(ctx, assets, npc, session.nearNpc === npc, session.activeNpc === npc, time)
+      draw: () => drawNPC(ctx, assets, npc, session.nearNpc === npc, session.activeNpc === npc, time, inputProfile)
     });
   }
   drawables.push({
@@ -1513,30 +1526,92 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
   ctx.font = "900 18px Inter, system-ui, sans-serif";
   ctx.fillText(def.name, W * 0.5, 57);
 
-  ctx.fillStyle = "rgba(10, 14, 20, 0.8)";
+  // Visual device-aware bottom shop control guide with actual button icons!
+  const barW = 730;
+  ctx.fillStyle = "rgba(10, 14, 20, 0.88)";
+  ctx.strokeStyle = "rgba(92, 238, 255, 0.35)";
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.roundRect(W * 0.5 - 330, H - 36, 660, 28, 99);
+  ctx.roundRect(W * 0.5 - barW * 0.5, H - 39, barW, 31, 99);
   ctx.fill();
-  ctx.fillStyle = "#d8e1ed";
-  ctx.font = "700 11.5px Inter, system-ui, sans-serif";
-  ctx.fillText(
-    "EXPLORE: L-Stick / WASD  •  A / E Talk  •  B / T Phone Trade (💧 Vials)  •  M Ellay Map  •  Walk Down to Exit",
-    W * 0.5,
-    H - 18
-  );
+  ctx.stroke();
+
+  const drawBtnGlyph = (gx, gy, text, bg, fg = "#ffffff", isCircle = true) => {
+    ctx.save();
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = "rgba(255,255,255,0.5)";
+    ctx.lineWidth = 1.5;
+    if (isCircle) {
+      ctx.beginPath();
+      ctx.arc(gx, gy, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(gx - 12, gy - 9, 24, 18, 4);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.fillStyle = fg;
+    ctx.font = "900 11px Inter, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, gx, gy + 0.5);
+    ctx.restore();
+  };
+
+  ctx.textBaseline = "middle";
+  ctx.font = "800 12px Inter, system-ui, sans-serif";
+  if (inputProfile === "touch") {
+    ctx.fillStyle = "#e8f4ff";
+    ctx.textAlign = "center";
+    ctx.fillText("📱 MOVE: Left Stick / Tap Floor   •   💬 TALK: Tap 💬 TALK Button   •   🛒 BUY & SELL: Tap 📱 TRADE Button   •   Walk Down to Exit", W * 0.5, H - 23);
+  } else if (inputProfile === "playstation") {
+    const baseY = H - 23;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#d8e1ed";
+    ctx.fillText("MOVE: L-Stick", W * 0.5 - 335, baseY);
+    drawBtnGlyph(W * 0.5 - 210, baseY, "✕", "#3b82f6");
+    ctx.fillStyle = "#e8f4ff"; ctx.fillText("Talk", W * 0.5 - 194, baseY);
+    drawBtnGlyph(W * 0.5 - 130, baseY, "○", "#ef4444");
+    ctx.fillStyle = "#ffd166"; ctx.fillText("OPEN TRADE (💧 Vials)", W * 0.5 - 114, baseY);
+    ctx.fillStyle = "#d8e1ed"; ctx.fillText("•  Touchpad: Ellay Map  •  Walk Down to Exit", W * 0.5 + 48, baseY);
+  } else if (inputProfile === "xbox") {
+    const baseY = H - 23;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#d8e1ed";
+    ctx.fillText("MOVE: L-Stick", W * 0.5 - 335, baseY);
+    drawBtnGlyph(W * 0.5 - 210, baseY, "A", "#22c55e");
+    ctx.fillStyle = "#e8f4ff"; ctx.fillText("Talk", W * 0.5 - 194, baseY);
+    drawBtnGlyph(W * 0.5 - 130, baseY, "B", "#ef4444");
+    ctx.fillStyle = "#ffd166"; ctx.fillText("OPEN TRADE (💧 Vials)", W * 0.5 - 114, baseY);
+    ctx.fillStyle = "#d8e1ed"; ctx.fillText("•  View: Ellay Map  •  Walk Down to Exit", W * 0.5 + 48, baseY);
+  } else {
+    const baseY = H - 23;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#d8e1ed";
+    ctx.fillText("MOVE: WASD/Click", W * 0.5 - 342, baseY);
+    drawBtnGlyph(W * 0.5 - 194, baseY, "E", "#2a3548", "#67e878", false);
+    ctx.fillStyle = "#e8f4ff"; ctx.fillText("Talk", W * 0.5 - 176, baseY);
+    drawBtnGlyph(W * 0.5 - 118, baseY, "B", "#b82d24", "#ffd166", false);
+    ctx.fillStyle = "#ffd166"; ctx.fillText("or [I] OPEN TRADE (💧 Vials)", W * 0.5 - 100, baseY);
+    ctx.fillStyle = "#d8e1ed"; ctx.fillText("•  [M] Map  •  Walk Down to Exit", W * 0.5 + 104, baseY);
+  }
+  ctx.textBaseline = "alphabetic";
 
   ctx.restore();
 }
 
-function drawNPC(ctx, assets, npc, isNear, isSpeaking, time) {
+function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "keyboard") {
   const s = npc.scale || 0.88;
   const img = assets.npcs && npc.sprite ? assets.npcs[npc.sprite] : null;
   // Bigger, bolder character presence inside every room — zero idle pulsing!
   const renderH = 232 * s;
   const isWalking = npc.aiState === "walk";
+  const isRobot = npc.sprite === "robot";
   const facing = npc.facing || 1;
 
-  // Natural motion ONLY while casually walking or gesturing during speech (completely steady when standing!)
+  // Natural motion while walking or gesturing during speech (Bolt gets a lively mechanical servo stomp stride!)
   let tilt = 0;
   let liftY = 0;
   let shiftX = 0;
@@ -1545,15 +1620,21 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time) {
     const cadence = Math.sin(npc.talkPhase || 0);
     const accentWave = Math.sin((npc.talkPhase || 0) * 0.5);
     const energy = 0.42 + burst * 0.58;
-    // Expressive conversational lean & head/body gesture while speaking
     tilt = facing * (0.028 + cadence * 0.045 * energy);
     liftY = Math.max(0, accentWave) * 4.5 * energy;
     shiftX = facing * (3.5 * energy + Math.max(0, cadence) * 2.5 * energy);
   } else if (isWalking) {
-    tilt = Math.sin(npc.stepPhase || 0) * 0.032;
-    liftY = Math.abs(Math.sin(npc.stepPhase || 0)) * 3.0;
+    const ph = npc.stepPhase || 0;
+    if (isRobot) {
+      // Crisp mechanical hydraulic stomp stride so Bolt unmistakably marches around the workshop!
+      tilt = Math.sin(ph * 1.15) * 0.085;
+      liftY = Math.abs(Math.sin(ph * 1.15)) * 9.5;
+      shiftX = Math.cos(ph * 1.15) * 2.5;
+    } else {
+      tilt = Math.sin(ph) * 0.032;
+      liftY = Math.abs(Math.sin(ph)) * 3.0;
+    }
   } else {
-    // Natural alive idle breathing, subtle conversational weight-shift & glance when waiting!
     const seed = (npc.id || "n").charCodeAt(0) * 0.91 + (npc.homeX || 0) * 0.01;
     tilt = Math.sin(time * 1.15 + seed) * (isNear ? 0.028 : 0.016);
     liftY = (Math.sin(time * 2.1 + seed) + 1) * 0.9;
@@ -1628,7 +1709,18 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time) {
     const row = Math.floor(poseIdx / 4);
     const cellDraw = renderH * 1.15;
     ctx.save();
-    if (npc.behindCounter) {
+    if (npc.behindCounter && npc.useCounterSurfaceY) {
+      // Raised commanding posture behind counter (e.g. Brutus the giant bull towering proudly behind the mech bay desk!)
+      const showFrac = npc.counterShowFrac || 0.72;
+      ctx.beginPath();
+      ctx.rect(-cellDraw, -cellDraw - 40, cellDraw * 2, cellDraw + 46);
+      ctx.clip();
+      ctx.drawImage(
+        actSheet,
+        col * 256, row * 256, 256, 256,
+        -cellDraw * 0.5, -cellDraw * showFrac, cellDraw, cellDraw
+      );
+    } else if (npc.behindCounter) {
       ctx.beginPath();
       ctx.rect(-cellDraw, -renderH - 28, cellDraw * 2, renderH * 0.62 + 28);
       ctx.clip();
@@ -1763,28 +1855,92 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time) {
   ctx.textAlign = "center";
 
   const dots = ".".repeat((Math.floor(time * 4) % 3) + 1);
-  const label = isSpeaking
-    ? `💬 ${npc.name} SPEAKING${dots}`
-    : isNear
-      ? `[A / E] TALK • [B] TRADE — ${npc.name}`
-      : npc.name;
-  const tw = ctx.measureText(label).width + 18;
+  if (isNear && !isSpeaking) {
+    // Rich visual button graphic card right above the merchant so players IMMEDIATELY see how to Talk & Trade!
+    const bob = Math.sin(time * 4.5) * 2.5;
+    const boxY = Math.max(76, tagY - 38 + bob);
+    const cardW = inputProfile === "touch" ? 268 : 264;
+    const cardH = 48;
+    const leftX = Math.max(12, Math.min(1268 - cardW, npc.x - cardW * 0.5));
 
-  ctx.fillStyle = (isNear || isSpeaking) ? "rgba(10, 15, 22, 0.95)" : "rgba(10, 14, 20, 0.78)";
-  ctx.strokeStyle = (isNear || isSpeaking) ? npc.accent : "rgba(255,255,255,0.22)";
-  ctx.lineWidth = (isNear || isSpeaking) ? 2 : 1;
-  ctx.beginPath();
-  ctx.roundRect(npc.x - tw * 0.5, tagY - 14, tw, 22, 6);
-  ctx.fill();
-  ctx.stroke();
+    ctx.fillStyle = "rgba(8, 14, 22, 0.95)";
+    ctx.strokeStyle = npc.accent || "#ffd166";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(leftX, boxY, cardW, cardH, 10);
+    ctx.fill();
+    ctx.stroke();
 
-  ctx.fillStyle = (isNear || isSpeaking) ? "#ffffff" : npc.accent;
-  ctx.fillText(label, npc.x, tagY + 1);
+    // Merchant name header
+    ctx.fillStyle = npc.accent || "#ffd166";
+    ctx.font = "900 10.5px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(npc.name, leftX + cardW * 0.5, boxY + 14);
 
-  if (hasReward && !isNear && !isSpeaking) {
-    ctx.fillStyle = "#ffd166";
-    ctx.font = "900 17px Inter, sans-serif";
-    ctx.fillText("★", npc.x, tagY - 18);
+    // Visual Talk & Trade button glyphs side by side!
+    const rowY = boxY + 34;
+    const drawIconPill = (px, bg, sym, label, labelCol, isCircle = true) => {
+      ctx.save();
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = "rgba(255,255,255,0.65)";
+      ctx.lineWidth = 1.5;
+      if (isCircle) {
+        ctx.beginPath();
+        ctx.arc(px, rowY, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.roundRect(px - 11, rowY - 8.5, 22, 17, 4);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 10.5px Inter, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(sym, px, rowY + 0.5);
+      ctx.fillStyle = labelCol;
+      ctx.font = "900 11px Inter, system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(label, px + 15, rowY + 0.5);
+      ctx.restore();
+    };
+
+    if (inputProfile === "touch") {
+      drawIconPill(leftX + 26, "#1f6f43", "💬", "TAP TALK", "#b4ffd0", false);
+      drawIconPill(leftX + 138, "#c27d12", "📱", "TAP TRADE", "#ffe07d", false);
+    } else if (inputProfile === "playstation") {
+      drawIconPill(leftX + 28, "#3b82f6", "✕", "TALK", "#e2f0ff", true);
+      drawIconPill(leftX + 124, "#ef4444", "○", "TRADE SHOP", "#ffd166", true);
+    } else if (inputProfile === "xbox") {
+      drawIconPill(leftX + 28, "#22c55e", "A", "TALK", "#e2f0ff", true);
+      drawIconPill(leftX + 124, "#ef4444", "B", "TRADE SHOP", "#ffd166", true);
+    } else {
+      drawIconPill(leftX + 28, "#2a3b4e", "E", "TALK", "#e2f0ff", false);
+      drawIconPill(leftX + 116, "#b82d24", "B", "or I • TRADE", "#ffd166", false);
+    }
+  } else {
+    const label = isSpeaking ? `💬 ${npc.name} SPEAKING${dots}` : npc.name;
+    const tw = ctx.measureText(label).width + 18;
+    const clampTagY = Math.max(78, tagY);
+
+    ctx.fillStyle = isSpeaking ? "rgba(10, 15, 22, 0.95)" : "rgba(10, 14, 20, 0.78)";
+    ctx.strokeStyle = isSpeaking ? npc.accent : "rgba(255,255,255,0.22)";
+    ctx.lineWidth = isSpeaking ? 2 : 1;
+    ctx.beginPath();
+    ctx.roundRect(npc.x - tw * 0.5, clampTagY - 14, tw, 22, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isSpeaking ? "#ffffff" : npc.accent;
+    ctx.fillText(label, npc.x, clampTagY + 1);
+
+    if (hasReward && !isSpeaking) {
+      ctx.fillStyle = "#ffd166";
+      ctx.font = "900 17px Inter, sans-serif";
+      ctx.fillText("★", npc.x, clampTagY - 18);
+    }
   }
   ctx.restore();
 }
@@ -1800,6 +1956,26 @@ function drawInteriorHero(ctx, session, assets, player, time) {
   ctx.beginPath();
   ctx.ellipse(session.px, session.py + 5, (isSocrates ? 42 : 36) * lim.scale, 11 * lim.scale, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  // Render the Hero's equipped 3D Painted Tactical Armor right inside every shop too!
+  const drawShopArmor = () => {
+    const arm = player && player.wornArmor;
+    if (!arm || arm.durability <= 0 || session.dirMode === "back") return;
+    const armImg = assets && assets.items && (assets.items[arm.art || "armor_vest"] || assets.items.armor_vest || assets.items.kevlar_plate);
+    if (!armImg || !armImg.complete || armImg.naturalWidth <= 0) return;
+    const aw = (isSocrates ? 78 : isBetto ? 66 : 70) * lim.scale;
+    const ah = aw * (armImg.naturalHeight / armImg.naturalWidth);
+    const ay = session.py - (isSocrates ? 118 : isBetto ? 124 : 120) * lim.scale;
+    ctx.save();
+    ctx.translate(session.px, ay);
+    if (session.dirMode !== "front") ctx.scale(session.facing, 1);
+    if (arm.id === "power" || arm.id === "titanium") {
+      ctx.shadowColor = arm.trim || "#5ceeff";
+      ctx.shadowBlur = 10;
+    }
+    ctx.drawImage(armImg, -aw * 0.5, -ah * 0.45, aw, ah);
+    ctx.restore();
+  };
 
   if (isBetto) {
     const walkImg = assets && assets.npcWalk && assets.npcWalk.bluebird;
@@ -1819,6 +1995,7 @@ function drawInteriorHero(ctx, session, assets, player, time) {
       ctx.scale(drawFacing, 1);
       ctx.drawImage(walkImg, col * cw, row * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
       ctx.restore();
+      drawShopArmor();
       return;
     }
     const stillImg = assets && assets.npcs && assets.npcs.bluebird;
@@ -1830,6 +2007,7 @@ function drawInteriorHero(ctx, session, assets, player, time) {
       ctx.scale(session.facing, 1);
       ctx.drawImage(stillImg, -drawW * 0.5, -drawH, drawW, drawH);
       ctx.restore();
+      drawShopArmor();
       return;
     }
   }
@@ -1869,6 +2047,7 @@ function drawInteriorHero(ctx, session, assets, player, time) {
       });
     }
   }
+  drawShopArmor();
 }
 
 // Per-NPC portrait framing & exact eye coordinates (normalized 0..1 on tight PNG) for live blinking & head-tilting!

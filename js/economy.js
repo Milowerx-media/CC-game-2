@@ -1160,9 +1160,9 @@ export const MERCHANT_PROFILES = {
         colors: ["#ffae36", "#5fa8ff", "#243447"],
         price: 66,
         weight: 3.6,
-        stat: "PERMANENT +2 MAX HP",
-        desc: "Riveted straight off a salvaged Power-Armor rig! Permanently adds +2 Max HP & heals full!",
-        effect: "perm_hp",
+        stat: "WEAR POWER-ARMOR (10 HITS) + 2 MAX HP",
+        desc: "Riveted straight off a salvaged Exo-Rig! Equips heavy 3D Power-Armor (10 hits) & permanently adds +2 Max HP!",
+        effect: "wear_power_hp",
         maxPurchases: 1
       },
       {

@@ -2,7 +2,7 @@
 // 1. Live animated full-color vector art showcase for all 40 scavenge items + merchant gear!
 // 2. Full-color interactive City of ELLAY Map with Socrates's Pocket Warp-Beacon Teleport!
 // 3. Hardware bezel analog H2O / Signal gauge!
-import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS } from "./economy.js?v=65";
+import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS } from "./economy.js?v=78";
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -1485,7 +1485,7 @@ export function drawEllayCityMap(canvas, mapState, time = 0) {
 }
 
 // === 4. STAT SCREEN BIOMETRIC HERO PORTRAIT (CAPTAIN COCKATOO / PETRA / SOCRATES!) ===
-export function drawStatHeroPortrait(canvas, assets, heroId = "cockatoo", time = 0) {
+export function drawStatHeroPortrait(canvas, assets, heroId = "cockatoo", time = 0, wornArmor = null) {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const W = canvas.width;
@@ -1571,6 +1571,21 @@ export function drawStatHeroPortrait(canvas, assets, heroId = "cockatoo", time =
         facing: 1,
         scale: heroScale * 0.92
       });
+    }
+  }
+
+  // Show equipped 3D tactical armor right on the biometric hero portrait!
+  if (wornArmor && wornArmor.durability > 0 && assets && assets.items) {
+    const armImg = assets.items[wornArmor.art || "armor_vest"] || assets.items.armor_vest || assets.items.kevlar_plate;
+    if (armImg && armImg.complete && armImg.naturalWidth > 0) {
+      const aw = heroId === "socrates" ? 78 : 70;
+      const ah = aw * (armImg.naturalHeight / armImg.naturalWidth);
+      const ay = (heroId === "socrates" ? H - 118 : H - 122) + breathY;
+      ctx.save();
+      ctx.shadowColor = wornArmor.trim || "#5ceeff";
+      ctx.shadowBlur = 10;
+      ctx.drawImage(armImg, W * 0.5 - aw * 0.5, ay, aw, ah);
+      ctx.restore();
     }
   }
 
