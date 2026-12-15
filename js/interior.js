@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=83";
+import { sound } from "./audio.js?v=84";
 
 export const INTERIORS = {
   tavern: {
@@ -578,12 +578,14 @@ export const INTERIORS = {
         name: "BRUTUS",
         role: "Heavy Railyard Engineer",
         x: 640,
-        y: 482,
-        scale: 1.52,
+        y: 404,
+        scale: 1.38,
         behindCounter: true,
         useCounterSurfaceY: true,
-        counterShowFrac: 0.72,
-        interactRadius: 175,
+        counterShowFrac: 0.56,
+        interactX: 640,
+        interactY: 472,
+        interactRadius: 155,
         accent: "#ffd166",
         talked: false,
         giftGiven: false,
@@ -806,13 +808,15 @@ export const INTERIORS = {
         sprite: "bull",
         name: "BRUTUS",
         role: "Master Mech Mechanic",
-        x: 515,
-        y: 482,
-        scale: 1.52,
+        x: 525,
+        y: 398,
+        scale: 1.38,
         behindCounter: true,
         useCounterSurfaceY: true,
-        counterShowFrac: 0.72,
-        interactRadius: 175,
+        counterShowFrac: 0.56,
+        interactX: 525,
+        interactY: 472,
+        interactRadius: 155,
         accent: "#ffae36",
         talked: false,
         giftGiven: false,
@@ -1710,16 +1714,22 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
     const cellDraw = renderH * 1.15;
     ctx.save();
     if (npc.behindCounter && npc.useCounterSurfaceY) {
-      // Raised commanding posture behind counter (e.g. Brutus the giant bull towering proudly behind the mech bay desk!)
-      const showFrac = npc.counterShowFrac || 0.72;
+      // Exact desk/countertop clip at local y <= 0 so Brutus stands 100% BEHIND the Scrap & Repair service desk (zero legs sticking through!)
+      const showFrac = npc.counterShowFrac || 0.56;
       ctx.beginPath();
-      ctx.rect(-cellDraw, -cellDraw - 40, cellDraw * 2, cellDraw + 46);
+      ctx.rect(-cellDraw, -cellDraw - 60, cellDraw * 2, cellDraw + 60);
       ctx.clip();
       ctx.drawImage(
         actSheet,
         col * 256, row * 256, 256, 256,
         -cellDraw * 0.5, -cellDraw * showFrac, cellDraw, cellDraw
       );
+      // Soft contact shadow along the wooden desk top edge so he blends naturally behind the counter!
+      const deskSh = ctx.createLinearGradient(0, -14, 0, 2);
+      deskSh.addColorStop(0, "rgba(0,0,0,0)");
+      deskSh.addColorStop(1, "rgba(0,0,0,0.48)");
+      ctx.fillStyle = deskSh;
+      ctx.fillRect(-cellDraw * 0.42, -14, cellDraw * 0.84, 16);
     } else if (npc.behindCounter) {
       ctx.beginPath();
       ctx.rect(-cellDraw, -renderH - 28, cellDraw * 2, renderH * 0.62 + 28);
@@ -1848,20 +1858,25 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
     "clinic_doc", "repair_bull", "repair_bolt", "armory_strider", "armory_tiger", "bazaar_lion", "bazaar_sparks"
   ].includes(npc.id);
   const topOffset = npc.behindCounter
-    ? (npc.useCounterSurfaceY ? renderH * (npc.counterShowFrac || 0.56) + 12 : renderH * 0.68)
-    : renderH + 14;
+    ? (npc.useCounterSurfaceY ? renderH * 1.15 * (npc.counterShowFrac || 0.56) + 14 : renderH * 0.72)
+    : renderH + 16;
   const tagY = npc.y - topOffset - liftY;
   ctx.font = "900 11px monospace";
   ctx.textAlign = "center";
 
   const dots = ".".repeat((Math.floor(time * 4) % 3) + 1);
   if (isNear && !isSpeaking) {
-    // Rich visual button graphic card right above the merchant so players IMMEDIATELY see how to Talk & Trade!
+    // Visual button prompt card ALWAYS hovering cleanly above the merchant's head (or beside their shoulder if near ceiling — NEVER over their face!)
     const bob = Math.sin(time * 4.5) * 2.5;
-    const boxY = Math.max(76, tagY - 38 + bob);
     const cardW = inputProfile === "touch" ? 268 : 264;
     const cardH = 48;
-    const leftX = Math.max(12, Math.min(1268 - cardW, npc.x - cardW * 0.5));
+    let boxY = tagY - 40 + bob;
+    let leftX = Math.max(12, Math.min(1268 - cardW, npc.x - cardW * 0.5));
+    if (boxY < 74) {
+      // Tall NPC near ceiling (like Brutus behind the desk): float prompt cleanly to their right side so it never covers their face!
+      boxY = Math.max(76, npc.y - topOffset * 0.62);
+      leftX = Math.min(1268 - cardW, npc.x + 92);
+    }
 
     ctx.fillStyle = "rgba(8, 14, 22, 0.95)";
     ctx.strokeStyle = npc.accent || "#ffd166";

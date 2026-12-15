@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=83";
-import { sound } from "./audio.js?v=83";
-import { voices } from "./voices.js?v=83";
-import { LockpickMinigame } from "./lockpick.js?v=83";
+import { AssetStore } from "./sprites.js?v=84";
+import { sound } from "./audio.js?v=84";
+import { voices } from "./voices.js?v=84";
+import { LockpickMinigame } from "./lockpick.js?v=84";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,10 +15,10 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=83";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=83";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=83";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=83";
+} from "./level.js?v=84";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=84";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=84";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=84";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -44,7 +44,7 @@ import {
 } from "./economy.js?v=80";
 import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=80";
 
-export const GAME_VERSION = "v1.0.83";
+export const GAME_VERSION = "v1.0.84";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -3112,7 +3112,7 @@ function getCanvasPoint(e) {
   const zoom = getActiveCameraZoom();
   if (zoom > 1.01) {
     if (state.mode === "playing" && state.player) {
-      const zt = computeCameraZoomTransform(zoom, state.player.footX - state.cameraX, 1280, 720);
+      const zt = computeCameraZoomTransform(zoom, state.player.footX - state.cameraX, 1280, 720, state.player.footY - 96);
       return { x: (sx - zt.tx) / zt.zoom, y: (sy - zt.ty) / zt.zoom };
     }
     if (state.mode === "interior" && state.interior) {
@@ -3561,7 +3561,13 @@ window.addEventListener(
   { passive: false }
 );
 
-ui.btnStart.addEventListener("click", () => startGame(false));
+ui.btnStart.addEventListener("click", () => {
+  // Automatically enter true edge-to-edge Fullscreen on mobile phones when tapping DEPLOY (hides Chrome's URL bar like a movie!)
+  if (touchUiEnabled && !document.fullscreenElement) {
+    toggleFullscreenMode(true);
+  }
+  startGame(false);
+});
 if (ui.btnHighscores) ui.btnHighscores.addEventListener("click", () => setMode("scores"));
 if (ui.btnScoresClose) ui.btnScoresClose.addEventListener("click", () => setMode("title"));
 if (ui.btnStoryNext) ui.btnStoryNext.addEventListener("click", () => advanceStoryBeat());

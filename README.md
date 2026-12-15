@@ -1,6 +1,6 @@
 # Captain Cockatoo and the Feathered Freedom Fighters (`CC-game`)
 
-**Current Version:** `v1.0.83`
+**Current Version:** `v1.0.84`
 
 A 5-level cinematic side-scrolling action game with **1.5× people-sized stitched HD city streets**, **walkable 3/4 building interiors with real furniture occlusion**, **live tag-team hero swapping**, **signature Super Moves**, **4 throwable tactical bombs**, **wearable/breakable Kevlar & Titanium armor with repair shops in every level**, a **4-screen full-color Feather-Phone OS 4.0 trade & City of Ellay Warp-Beacon map system**, **15 unique character merchants**, a **4-track dynamic crossfading soundtrack with automatic dialogue ducking**, and **full Android/iOS Multi-Touch, Xbox Controller, Keyboard, and 3-Button Mouse support**—built as a zero-dependency HTML5 Canvas ES-module web app ready for **GitHub Pages**.
 

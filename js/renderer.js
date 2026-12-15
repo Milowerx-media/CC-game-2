@@ -4,17 +4,20 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=83";
+} from "./level.js?v=84";
 
-// Shared Mobile Close-Up Camera Zoom transform (also used by game.js to invert clicks/taps 1:1!)
-export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720) {
+// Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
+export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
   if (!zoom || zoom <= 1.01) return { zoom: 1, tx: 0, ty: 0 };
   const clampedFocusX = Math.max(0, Math.min(W, focusScreenX));
   const rawTx = W * 0.5 - clampedFocusX * zoom;
   const tx = Math.min(0, Math.max(W - W * zoom, rawTx));
-  // Lock ground curb (GROUND_Y + 48) cleanly near bottom of screen so heroes & enemies fill the phone screen!
-  const rawTy = H - (GROUND_Y + 48) * zoom;
-  const ty = Math.min(0, Math.max(H - H * zoom, rawTy));
+  // Track hero vertically so climbing ladders & fighting on rooftops keeps the entire hero & sky framed cleanly!
+  // On ground (focusScreenY ≈ 506), lands flush at the bottom street curb; on rooftops (focusScreenY ≈ 215), pans smoothly UP!
+  const targetScreenY = H * 0.62;
+  const rawTy = targetScreenY - focusScreenY * zoom;
+  const minTy = H - (GROUND_Y + 48) * zoom; // Never scroll past bottom street curb
+  const ty = Math.min(0, Math.max(Math.max(H - H * zoom, minTy), rawTy));
   return { zoom, tx, ty };
 }
 
@@ -385,9 +388,11 @@ export function renderGame(ctx, state) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.save();
 
-  // Mobile Close-Up Camera Zoom (auto-active on phones so heroes & action feel crisp and big!)
+  // Mobile Close-Up Camera Zoom (tracks hero BOTH horizontally & vertically on streets, ladders, and rooftops!)
+  let activeZoomT = { zoom: 1, tx: 0, ty: 0 };
   if (cameraZoom > 1.01 && player) {
-    const zt = computeCameraZoomTransform(cameraZoom, player.footX - cameraX, W, H);
+    const zt = computeCameraZoomTransform(cameraZoom, player.footX - cameraX, W, H, player.footY - 96);
+    activeZoomT = zt;
     ctx.translate(zt.tx, zt.ty);
     ctx.scale(zt.zoom, zt.zoom);
   }
@@ -731,7 +736,9 @@ export function renderGame(ctx, state) {
   }
 
   if (showSpeechBubbles && activeQuip && activeQuip.text) {
-    drawHeroSpeechBubble(ctx, player, activeQuip);
+    // Compute visible top Y in world coordinates so speech bubbles ALWAYS hover above the hero's head even at 1.92x phone zoom!
+    const visTopY = activeZoomT.zoom > 1.01 ? (-activeZoomT.ty / activeZoomT.zoom) + 54 : 70;
+    drawHeroSpeechBubble(ctx, player, activeQuip, visTopY);
   }
 
   // 14. Projectiles & Spinning Thrown Bombs!
@@ -4128,7 +4135,7 @@ function drawRescueAlly(ctx, assets, ally, time) {
   ctx.restore();
 }
 
-function drawHeroSpeechBubble(ctx, player, quip) {
+function drawHeroSpeechBubble(ctx, player, quip, minVisTopY = 70) {
   const alpha = Math.min(1, quip.timer / 0.35, (quip.maxTimer - quip.timer + 0.08) / 0.16);
   const accent =
     quip.heroId === "petra" ? "#ff6ec7" :
@@ -4164,18 +4171,19 @@ function drawHeroSpeechBubble(ctx, player, quip) {
   const bw = Math.max(120, textW + 28);
   const bh = 22 + lines.length * 18 + 10;
 
-  // Raise speech bubble WELL ABOVE every hero's full head/crest (never covering Betto's or any hero's face!)
+  // Raise speech bubble WELL ABOVE every hero's full head/crest (never covering any hero's face!)
   const footY = player.footY ?? (player.y + 110);
-  const spriteTopY = footY - (player.crouching ? 168 : 226);
+  const spriteTopY = footY - (player.crouching ? 176 : 238);
   let bx = player.footX - bw * 0.5;
   let by = spriteTopY - bh - 16;
   let shiftedSide = false;
 
-  // If the hero is high up on a rooftop or mid-jump near the top of the frame, shift bubble to the SIDE instead of dropping over their face!
-  if (by < 68) {
-    by = Math.max(68, spriteTopY - bh * 0.35);
+  // If placing overhead would clip above the visible HUD/top edge (e.g. on zoomed phones or tall rooftops),
+  // place the bubble cleanly to the SIDE of their head instead of EVER dropping down over their face!
+  if (by < minVisTopY) {
+    by = Math.max(minVisTopY, spriteTopY - bh * 0.45);
     const sideDir = (player.facing || 1) >= 0 ? 1 : -1;
-    bx = sideDir > 0 ? player.footX + 68 : player.footX - bw - 68;
+    bx = sideDir > 0 ? player.footX + 74 : player.footX - bw - 74;
     shiftedSide = true;
   }
 
@@ -6266,33 +6274,131 @@ function drawDestructibleProp(ctx, assets, prop, time) {
       ctx.fillRect(cx - 10, GROUND_Y - 14, 20, 14);
       ctx.strokeRect(cx - 10, GROUND_Y - 14, 20, 14);
 
-      // Active roaring high-pressure water geyser blasting skyward!
+      // === 3D PIXAR-STYLE PRESSURIZED VOLUMETRIC WATER GEYSER ===
       if (prop.geyserTimer > 0) {
-        const gHeight = 205 + Math.sin(time * 28) * 24;
+        const gHeight = 218 + Math.sin(time * 26) * 20;
         const gAlpha = Math.min(1, prop.geyserTimer / 0.8);
+        const topY = GROUND_Y - 14 - gHeight;
         ctx.globalAlpha = gAlpha;
-        const wg = ctx.createLinearGradient(cx, GROUND_Y - 12, cx, GROUND_Y - 12 - gHeight);
-        wg.addColorStop(0, "rgba(210, 248, 255, 0.95)");
-        wg.addColorStop(0.55, "rgba(72, 214, 255, 0.82)");
-        wg.addColorStop(1, "rgba(180, 245, 255, 0)");
-        ctx.fillStyle = wg;
+
+        // 1. Rippling glossy street puddle rings spreading around hydrant base
+        const pudGrad = ctx.createRadialGradient(cx, GROUND_Y + 2, 8, cx, GROUND_Y + 2, 74);
+        pudGrad.addColorStop(0, "rgba(170, 238, 255, 0.55)");
+        pudGrad.addColorStop(0.55, "rgba(42, 160, 224, 0.38)");
+        pudGrad.addColorStop(1, "rgba(24, 110, 170, 0)");
+        ctx.fillStyle = pudGrad;
         ctx.beginPath();
-        ctx.moveTo(cx - 9, GROUND_Y - 12);
-        ctx.quadraticCurveTo(cx - 24, GROUND_Y - gHeight * 0.6, cx - 34 + Math.sin(time * 18) * 6, GROUND_Y - 12 - gHeight);
-        ctx.lineTo(cx + 34 + Math.cos(time * 16) * 6, GROUND_Y - 12 - gHeight);
-        ctx.quadraticCurveTo(cx + 24, GROUND_Y - gHeight * 0.6, cx + 9, GROUND_Y - 12);
+        ctx.ellipse(cx, GROUND_Y + 2, 74, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(225, 252, 255, 0.5)";
+        ctx.lineWidth = 1.6;
+        for (let r = 0; r < 2; r++) {
+          const rf = (time * 1.4 + r * 0.5) % 1;
+          ctx.beginPath();
+          ctx.ellipse(cx, GROUND_Y + 2, 18 + rf * 52, 4 + rf * 9, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 2. Soft sunlit mist & refractive moisture haze wrapping the geyser column
+        const mistGrad = ctx.createRadialGradient(cx, topY + 28, 12, cx, topY + 46, 86);
+        mistGrad.addColorStop(0, "rgba(235, 252, 255, 0.52)");
+        mistGrad.addColorStop(0.55, "rgba(110, 218, 255, 0.24)");
+        mistGrad.addColorStop(1, "rgba(110, 218, 255, 0)");
+        ctx.fillStyle = mistGrad;
+        ctx.beginPath();
+        ctx.arc(cx, topY + 42, 86, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. 3D Cylindrical Refractive Water Jet (deep cerulean shaded edges -> translucent aqua -> bright specular center!)
+        const colGrad = ctx.createLinearGradient(cx - 22, 0, cx + 22, 0);
+        colGrad.addColorStop(0, "rgba(18, 108, 168, 0.86)");
+        colGrad.addColorStop(0.24, "rgba(74, 206, 250, 0.92)");
+        colGrad.addColorStop(0.46, "rgba(238, 253, 255, 0.96)");
+        colGrad.addColorStop(0.72, "rgba(58, 188, 240, 0.88)");
+        colGrad.addColorStop(1, "rgba(14, 90, 148, 0.82)");
+        ctx.fillStyle = colGrad;
+        const wobL = Math.sin(time * 24) * 3.5;
+        const wobR = Math.cos(time * 22) * 3.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, GROUND_Y - 12);
+        ctx.bezierCurveTo(cx - 14 + wobL, GROUND_Y - gHeight * 0.4, cx - 18 - wobL, topY + 46, cx - 26 + wobL, topY + 10);
+        ctx.quadraticCurveTo(cx, topY - 14, cx + 26 + wobR, topY + 10);
+        ctx.bezierCurveTo(cx + 18 - wobR, topY + 46, cx + 14 + wobR, GROUND_Y - gHeight * 0.4, cx + 10, GROUND_Y - 12);
         ctx.closePath();
         ctx.fill();
 
-        // White foam core stream + top crown splash
-        ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
-        ctx.fillRect(cx - 5, GROUND_Y - 12 - gHeight * 0.85, 10, gHeight * 0.85);
-        for (let i = 0; i < 6; i++) {
-          const ang = (i / 6) * Math.PI * 2 + time * 10;
-          const sx = cx + Math.cos(ang) * (20 + (i % 2) * 14);
-          const sy = GROUND_Y - 12 - gHeight * 0.88 + Math.sin(ang) * 14;
+        // 4. High-speed upward rippling specular water highlight ribbons inside the 3D jet!
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+        ctx.lineCap = "round";
+        for (let s = 0; s < 5; s++) {
+          const frac = (time * 3.4 + s * 0.2) % 1;
+          const sy = GROUND_Y - 16 - frac * (gHeight - 24);
+          const sx = cx + ((s % 3) - 1) * 5 + Math.sin(time * 18 + s) * 2;
+          ctx.lineWidth = 2.4 + (1 - frac) * 2;
           ctx.beginPath();
-          ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + Math.sin(time * 14 + s) * 2, sy - 22);
+          ctx.stroke();
+        }
+
+        // 5. Parabolic 3D Cascading Water Arcs & Glossy Falling Droplets spraying left & right from the erupting crown!
+        for (const side of [-1, 1]) {
+          for (let a = 0; a < 3; a++) {
+            const span = 44 + a * 20;
+            const arcGrad = ctx.createLinearGradient(cx, topY + 14, cx + side * span, GROUND_Y);
+            arcGrad.addColorStop(0, "rgba(240, 253, 255, 0.92)");
+            arcGrad.addColorStop(0.45, "rgba(86, 212, 252, 0.72)");
+            arcGrad.addColorStop(1, "rgba(42, 164, 224, 0.14)");
+            ctx.strokeStyle = arcGrad;
+            ctx.lineWidth = 6.5 - a * 1.4;
+            ctx.beginPath();
+            ctx.moveTo(cx + side * 6, topY + 16);
+            ctx.quadraticCurveTo(
+              cx + side * (span * 0.85),
+              topY - 10 + a * 12 + Math.sin(time * 20 + a) * 5,
+              cx + side * (span + 16),
+              GROUND_Y - 6
+            );
+            ctx.stroke();
+          }
+        }
+
+        // 6. Sculpted 3D Frothy White Foam Plume at Crown & Pressurized Nozzle Base + Sparkling Falling Droplets!
+        const drawFoamBlob = (fx, fy, fr) => {
+          const fg = ctx.createRadialGradient(fx - fr * 0.3, fy - fr * 0.3, fr * 0.15, fx, fy, fr);
+          fg.addColorStop(0, "#ffffff");
+          fg.addColorStop(0.6, "rgba(210, 246, 255, 0.92)");
+          fg.addColorStop(1, "rgba(76, 194, 240, 0)");
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        // Crown erupting foam puffs
+        for (let i = 0; i < 7; i++) {
+          const ang = (i / 7) * Math.PI * 2 + time * 7;
+          drawFoamBlob(cx + Math.cos(ang) * (15 + (i % 2) * 12), topY + 12 + Math.sin(ang) * 9, 12 + (i % 3) * 4);
+        }
+        // Pressurized nozzle base foam collar
+        drawFoamBlob(cx - 8, GROUND_Y - 15, 11);
+        drawFoamBlob(cx + 8, GROUND_Y - 15, 11);
+        drawFoamBlob(cx, GROUND_Y - 19, 13);
+
+        // Sparkling 3D sunlit water droplets falling through the air
+        for (let d = 0; d < 12; d++) {
+          const dt = (time * 1.8 + d * 0.083) % 1;
+          const dir = d % 2 === 0 ? 1 : -1;
+          const spread = 24 + (d % 4) * 18;
+          const dx = cx + dir * (12 + dt * spread);
+          const dy = topY + 6 - Math.sin(dt * Math.PI) * 28 + dt * dt * (gHeight + 18);
+          const dr = 3.2 - dt * 1.1;
+          ctx.fillStyle = "rgba(140, 232, 255, 0.92)";
+          ctx.beginPath();
+          ctx.ellipse(dx, dy, dr * 0.85, dr * 1.35, dir * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(dx - dr * 0.25, dy - dr * 0.35, dr * 0.4, 0, Math.PI * 2);
           ctx.fill();
         }
       }
