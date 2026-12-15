@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=79";
+} from "./level.js?v=80";
 
 // Shared Mobile Close-Up Camera Zoom transform (also used by game.js to invert clicks/taps 1:1!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720) {
@@ -4117,7 +4117,7 @@ function drawRescueAlly(ctx, assets, ally, time) {
 
   // Floating ally rescue speech bubble!
   if (ally.line) {
-    const fakePlayer = { footX: ally.x, y: ally.y - 108 };
+    const fakePlayer = { footX: ally.x, footY: ally.y, y: ally.y - 108, facing: ally.facing || 1 };
     drawHeroSpeechBubble(ctx, fakePlayer, {
       text: ally.line,
       heroId: ally.heroId,
@@ -4164,10 +4164,20 @@ function drawHeroSpeechBubble(ctx, player, quip) {
   const bw = Math.max(120, textW + 28);
   const bh = 22 + lines.length * 18 + 10;
 
-  const bx = player.footX - bw * 0.5;
-  // Float cleanly ABOVE the hero's full crest/head (never covering Betto's or any hero's face!)
-  const headTopY = player.footY ? (player.footY - (player.crouching ? 148 : 204)) : (player.y - 64);
-  const by = Math.max(76, headTopY - bh - 12);
+  // Raise speech bubble WELL ABOVE every hero's full head/crest (never covering Betto's or any hero's face!)
+  const footY = player.footY ?? (player.y + 110);
+  const spriteTopY = footY - (player.crouching ? 168 : 226);
+  let bx = player.footX - bw * 0.5;
+  let by = spriteTopY - bh - 16;
+  let shiftedSide = false;
+
+  // If the hero is high up on a rooftop or mid-jump near the top of the frame, shift bubble to the SIDE instead of dropping over their face!
+  if (by < 68) {
+    by = Math.max(68, spriteTopY - bh * 0.35);
+    const sideDir = (player.facing || 1) >= 0 ? 1 : -1;
+    bx = sideDir > 0 ? player.footX + 68 : player.footX - bw - 68;
+    shiftedSide = true;
+  }
 
   // Crisp comic speech callout box with pointer tail
   ctx.fillStyle = "rgba(12, 17, 26, 0.94)";
@@ -4178,20 +4188,22 @@ function drawHeroSpeechBubble(ctx, player, quip) {
   ctx.fill();
   ctx.stroke();
 
-  // Speech bubble tail pointing down toward the hero
-  ctx.fillStyle = "rgba(12, 17, 26, 0.94)";
-  ctx.beginPath();
-  ctx.moveTo(player.footX - 8, by + bh - 1);
-  ctx.lineTo(player.footX, by + bh + 10);
-  ctx.lineTo(player.footX + 8, by + bh - 1);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = accent;
-  ctx.beginPath();
-  ctx.moveTo(player.footX - 8, by + bh);
-  ctx.lineTo(player.footX, by + bh + 10);
-  ctx.lineTo(player.footX + 8, by + bh);
-  ctx.stroke();
+  // Speech bubble tail pointing cleanly toward the hero's head (bottom tail when overhead, side tail when shifted on rooftops!)
+  if (!shiftedSide) {
+    ctx.fillStyle = "rgba(12, 17, 26, 0.94)";
+    ctx.beginPath();
+    ctx.moveTo(player.footX - 8, by + bh - 1);
+    ctx.lineTo(player.footX, by + bh + 11);
+    ctx.lineTo(player.footX + 8, by + bh - 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = accent;
+    ctx.beginPath();
+    ctx.moveTo(player.footX - 8, by + bh);
+    ctx.lineTo(player.footX, by + bh + 11);
+    ctx.lineTo(player.footX + 8, by + bh);
+    ctx.stroke();
+  }
 
   // Speaker eyebrow tag
   ctx.fillStyle = accent;

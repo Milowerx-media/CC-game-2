@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=79";
-import { sound } from "./audio.js?v=79";
-import { voices } from "./voices.js?v=79";
-import { LockpickMinigame } from "./lockpick.js?v=79";
+import { AssetStore } from "./sprites.js?v=80";
+import { sound } from "./audio.js?v=80";
+import { voices } from "./voices.js?v=80";
+import { LockpickMinigame } from "./lockpick.js?v=80";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,10 +15,10 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=79";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=79";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=79";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=79";
+} from "./level.js?v=80";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=80";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=80";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=80";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -41,10 +41,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=79";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=79";
+} from "./economy.js?v=80";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=80";
 
-export const GAME_VERSION = "v1.0.79";
+export const GAME_VERSION = "v1.0.80";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -407,12 +407,13 @@ function syncTouchContextButtons() {
   if (state.mode === "playing") {
     if (ui.touchBtnTrade) ui.touchBtnTrade.classList.add("hidden");
     if (ui.touchBtnInteract) {
+      ui.touchBtnInteract.classList.remove("hidden");
       ui.touchBtnInteract.classList.toggle("safe-mode", Boolean(state.nearSafe));
       if (state.nearSafe) {
-        ui.touchBtnInteract.classList.remove("hidden");
+        ui.touchBtnInteract.classList.remove("idle-dim");
         ui.touchBtnInteract.textContent = "🔓 PICK SAFE";
       } else if (state.nearDoor) {
-        ui.touchBtnInteract.classList.remove("hidden");
+        ui.touchBtnInteract.classList.remove("idle-dim");
         ui.touchBtnInteract.textContent = state.nearDoor.isStairsUp
           ? `▲ ${state.nearDoor.sign}`
           : state.nearDoor.isStairsDown
@@ -421,7 +422,9 @@ function syncTouchContextButtons() {
               ? "🚪 EXIT"
               : "🚪 ENTER";
       } else {
-        ui.touchBtnInteract.classList.add("hidden");
+        // Keep ENTER visibly stacked right under PAUSE on the right side (subtle/dimmed until near a door or safe!)
+        ui.touchBtnInteract.classList.add("idle-dim");
+        ui.touchBtnInteract.textContent = "🚪 ENTER";
       }
     }
     if (ui.touchBtnSuper && state.player) {
@@ -437,13 +440,15 @@ function syncTouchContextButtons() {
       if (ses.activeNpc) {
         ui.touchBtnInteract.classList.add("hidden");
       } else if (ses.nearNpc) {
-        ui.touchBtnInteract.classList.remove("hidden");
+        ui.touchBtnInteract.classList.remove("hidden", "idle-dim");
         ui.touchBtnInteract.textContent = `💬 TALK`;
       } else if (ses.nearExit) {
-        ui.touchBtnInteract.classList.remove("hidden");
+        ui.touchBtnInteract.classList.remove("hidden", "idle-dim");
         ui.touchBtnInteract.textContent = `🚪 EXIT`;
       } else {
-        ui.touchBtnInteract.classList.add("hidden");
+        ui.touchBtnInteract.classList.remove("hidden");
+        ui.touchBtnInteract.classList.add("idle-dim");
+        ui.touchBtnInteract.textContent = `💬 TALK`;
       }
     }
   }

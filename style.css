@@ -2861,12 +2861,52 @@ kbd {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 
+.touch-side-stack {
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right, 10px));
+  top: max(54px, calc(env(safe-area-inset-top, 6px) + 46px));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  z-index: 36;
+  pointer-events: none;
+}
+
+.touch-side-stack .touch-pill-btn {
+  min-width: 96px;
+  text-align: center;
+  padding: 9px 12px;
+  font-size: 11px;
+}
+
 .touch-interact-btn {
   background: linear-gradient(180deg, #ffcf4d, #d48215);
   border-color: #fff2b2;
   color: #161006;
   box-shadow: 0 0 18px rgba(255, 209, 102, 0.72);
   animation: superGlow 0.9s ease-in-out infinite alternate;
+}
+
+.touch-interact-btn.idle-dim {
+  background: rgba(14, 20, 30, 0.62);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: rgba(220, 232, 245, 0.62);
+  box-shadow: none;
+  animation: none;
+}
+
+.touch-pause-btn {
+  background: rgba(18, 26, 38, 0.86);
+  border-color: rgba(140, 200, 255, 0.45);
+  color: #e8f4ff;
+}
+
+.touch-trade-btn {
+  background: linear-gradient(180deg, #34d399, #0f766e);
+  border-color: #a7f3d0;
+  color: #062118;
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.6);
 }
 
 .touch-super-btn {
