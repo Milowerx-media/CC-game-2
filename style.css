@@ -599,10 +599,12 @@ html, body {
   box-shadow: 0 0 22px rgba(72, 240, 208, 0.45);
 }
 
-.pause-focused {
+.pause-focused,
+.gp-focused {
   outline: 3px solid #ffd166 !important;
-  box-shadow: 0 0 22px rgba(255, 209, 102, 0.78) !important;
-  transform: translateY(-2px) scale(1.04);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.34), 0 0 22px rgba(255, 190, 64, 0.65) !important;
+  transform: scale(1.03);
 }
 
 .hero-thumb {

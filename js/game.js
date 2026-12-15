@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=84";
-import { sound } from "./audio.js?v=84";
-import { voices } from "./voices.js?v=84";
-import { LockpickMinigame } from "./lockpick.js?v=84";
+import { AssetStore } from "./sprites.js?v=85";
+import { sound } from "./audio.js?v=85";
+import { voices } from "./voices.js?v=85";
+import { LockpickMinigame } from "./lockpick.js?v=85";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,10 +15,10 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=84";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=84";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=84";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=84";
+} from "./level.js?v=85";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=85";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=85";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=85";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -41,10 +41,12 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=80";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=80";
+} from "./economy.js?v=85";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=85";
 
-export const GAME_VERSION = "v1.0.84";
+export const GAME_VERSION = "v1.0.85";
+// Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
+const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo"];
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -512,8 +514,41 @@ const gamepadState = {
   prevPipX: 0,
   prevPipRightX: 0,
   pipNextRepeatY: 0,
-  prevNavDir: 0
+  prevNavDir: 0,
+  prevNavY: 0,
+  titleRow: 0, // 0 = heroes, 1 = levels, 2 = action buttons (Play / Settings / Scores)
+  titleBtnIdx: 0,
+  storyFocusIdx: 0 // 0 = CONTINUE, 1 = SKIP TO ACTION
 };
+
+function getTitleActionButtons() {
+  return [ui.btnStart, ui.btnSettingsTitle, ui.btnHighscores].filter(Boolean);
+}
+
+function syncTitleGamepadFocus() {
+  const heroCards = [ui.selectCockatoo, ui.selectPetra, ui.selectSocrates, ui.selectBetto].filter(Boolean);
+  const lvlPills = ui.levelSelect ? Array.from(ui.levelSelect.querySelectorAll(".lvl-pill")) : [];
+  const actBtns = getTitleActionButtons();
+  heroCards.forEach((el) => el.classList.remove("gp-focused"));
+  lvlPills.forEach((el) => el.classList.remove("gp-focused"));
+  actBtns.forEach((el) => el.classList.remove("gp-focused"));
+  if (state.mode !== "title") return;
+  if (gamepadState.titleRow === 0) {
+    const map = { cockatoo: ui.selectCockatoo, petra: ui.selectPetra, socrates: ui.selectSocrates, betto: ui.selectBetto };
+    if (map[state.selectedHero]) map[state.selectedHero].classList.add("gp-focused");
+  } else if (gamepadState.titleRow === 1) {
+    const pill = lvlPills.find((el) => Number(el.dataset.level) === state.levelIndex);
+    if (pill) pill.classList.add("gp-focused");
+  } else {
+    const btn = actBtns[gamepadState.titleBtnIdx % Math.max(1, actBtns.length)];
+    if (btn) btn.classList.add("gp-focused");
+  }
+}
+
+function syncStoryGamepadFocus() {
+  const btns = [ui.btnStoryNext, ui.btnStorySkip].filter(Boolean);
+  btns.forEach((el, i) => el.classList.toggle("gp-focused", state.mode === "story" && i === gamepadState.storyFocusIdx));
+}
 
 function updateGamepadUI(connected, name = "") {
   const isPS = connected && detectPlayStationController(name);
@@ -629,15 +664,38 @@ function pollGamepad() {
 
   if (state.mode === "title") {
     const heroOrder = ["cockatoo", "petra", "socrates", "betto"];
-    const navDir = input.gpRight ? 1 : input.gpLeft ? -1 : 0;
-    if (navDir !== 0 && navDir !== gamepadState.prevNavDir) {
-      const idx = heroOrder.indexOf(state.selectedHero);
-      const nextIdx = (idx + navDir + heroOrder.length) % heroOrder.length;
-      selectHero(heroOrder[nextIdx]);
+    const actBtns = getTitleActionButtons();
+    const navX = (input.gpRight || btn(15)) ? 1 : (input.gpLeft || btn(14)) ? -1 : 0;
+    const navY = (input.gpDown || curDDown) ? 1 : (input.gpUp || curDUp) ? -1 : 0;
+
+    if (navY !== 0 && navY !== gamepadState.prevNavY) {
+      gamepadState.titleRow = (gamepadState.titleRow + navY + 3) % 3;
+      syncTitleGamepadFocus();
+      sound.playUiSelect();
     }
-    gamepadState.prevNavDir = navDir;
-    if ((curA && !gamepadState.prevA) || (curStart && !gamepadState.prevStart)) {
+    if (navX !== 0 && navX !== gamepadState.prevNavDir) {
+      if (gamepadState.titleRow === 0) {
+        const idx = heroOrder.indexOf(state.selectedHero);
+        selectHero(heroOrder[(idx + navX + heroOrder.length) % heroOrder.length]);
+      } else if (gamepadState.titleRow === 1) {
+        selectLevel((state.levelIndex + navX + CAMPAIGN_LEVELS.length) % CAMPAIGN_LEVELS.length);
+      } else if (actBtns.length > 0) {
+        gamepadState.titleBtnIdx = (gamepadState.titleBtnIdx + navX + actBtns.length) % actBtns.length;
+        sound.playUiSelect();
+      }
+      syncTitleGamepadFocus();
+    }
+    gamepadState.prevNavDir = navX;
+    gamepadState.prevNavY = navY;
+
+    if (curStart && !gamepadState.prevStart) {
       startGame(false);
+    } else if (curA && !gamepadState.prevA) {
+      if (gamepadState.titleRow === 2 && actBtns[gamepadState.titleBtnIdx]) {
+        actBtns[gamepadState.titleBtnIdx].click();
+      } else {
+        startGame(false);
+      }
     }
   } else if (state.mode === "gameover") {
     if ((curA && !gamepadState.prevA) || (curStart && !gamepadState.prevStart)) {
@@ -648,13 +706,23 @@ function pollGamepad() {
       startGame(false);
     }
   } else if (state.mode === "story") {
-    if ((curA && !gamepadState.prevA) || (curStart && !gamepadState.prevStart)) {
-      advanceStoryBeat();
-    } else if (curB && !gamepadState.prevB) {
+    const navX = (input.gpRight || btn(15) || input.gpDown || curDDown) ? 1 : (input.gpLeft || btn(14) || input.gpUp || curDUp) ? -1 : 0;
+    if (navX !== 0 && navX !== gamepadState.prevNavDir) {
+      gamepadState.storyFocusIdx = (gamepadState.storyFocusIdx + 1) % 2;
+      syncStoryGamepadFocus();
+      sound.playUiSelect();
+    }
+    gamepadState.prevNavDir = navX;
+    if ((curB && !gamepadState.prevB) || (curY && !gamepadState.prevY)) {
       finishStoryCutscene();
+    } else if (curA && !gamepadState.prevA) {
+      if (gamepadState.storyFocusIdx === 1) finishStoryCutscene();
+      else advanceStoryBeat();
+    } else if (curStart && !gamepadState.prevStart) {
+      advanceStoryBeat();
     }
   } else if (state.mode === "pipboy") {
-    // Silky-smooth Xbox Left Joystick + D-Pad Navigation inside the Feather-Phone!
+    // Silky-smooth Xbox Left Joystick + D-Pad Navigation inside the Feather-Phone (including Center Action Buttons!)
     const tabOrder = pipState.canTrade ? ["stat", "inv", "trade", "map"] : ["stat", "inv", "map"];
     const catOrder = ["all", "junk", "tech", "relic", "weapons", "aid", "armor"];
     const nowMs = performance.now();
@@ -675,6 +743,7 @@ function pollGamepad() {
       const cIdx = Math.max(0, catOrder.indexOf(pipState.cat));
       pipState.cat = catOrder[(cIdx + delta + catOrder.length) % catOrder.length];
       pipState.selectedId = null;
+      pipState.focusArea = pipState.selectedSource === "merchant" ? "merchant" : "player";
       pipState.toast = "";
       sound.playUiSelect();
       renderPipboy();
@@ -709,10 +778,22 @@ function pollGamepad() {
       if (curA && !gamepadState.prevA) {
         if (pipState.tab === "map") {
           if (ui.btnMapTeleport && !ui.btnMapTeleport.disabled) ui.btnMapTeleport.click();
+        } else if (pipState.focusArea === "actions") {
+          const btns = getPhoneActionButtons();
+          const btnEl = btns[Math.max(0, Math.min(btns.length - 1, pipState.actionBtnIdx))];
+          if (btnEl && !btnEl.disabled) btnEl.click();
         } else if (ui.pipBtnPrimary && !ui.pipBtnPrimary.classList.contains("hidden") && !ui.pipBtnPrimary.disabled) {
           ui.pipBtnPrimary.click();
         } else if (ui.pipBtnUse && !ui.pipBtnUse.classList.contains("hidden") && !ui.pipBtnUse.disabled) {
           ui.pipBtnUse.click();
+        }
+      }
+      // Xbox Y / PS △: Instant USE / WEAR ARMOR button right from anywhere in TRADE or INV!
+      if (curY && !gamepadState.prevY) {
+        if (ui.pipBtnUse && !ui.pipBtnUse.classList.contains("hidden") && !ui.pipBtnUse.disabled) {
+          ui.pipBtnUse.click();
+        } else if (pipState.tab === "map" && ui.btnMapTeleport && !ui.btnMapTeleport.disabled) {
+          ui.btnMapTeleport.click();
         }
       }
       if (curX && !gamepadState.prevX) {
@@ -961,8 +1042,15 @@ function syncLevelPreview() {
   }
 }
 
-function selectLevel(idx) {
+function selectLevel(idx, autoHero = true) {
   state.levelIndex = Math.max(0, Math.min(CAMPAIGN_LEVELS.length - 1, idx));
+  if (autoHero && LEVEL_AUTO_HERO[state.levelIndex]) {
+    state.selectedHero = LEVEL_AUTO_HERO[state.levelIndex];
+    if (ui.selectCockatoo) ui.selectCockatoo.classList.toggle("selected", state.selectedHero === "cockatoo");
+    if (ui.selectPetra) ui.selectPetra.classList.toggle("selected", state.selectedHero === "petra");
+    if (ui.selectSocrates) ui.selectSocrates.classList.toggle("selected", state.selectedHero === "socrates");
+    if (ui.selectBetto) ui.selectBetto.classList.toggle("selected", state.selectedHero === "betto");
+  }
   if (ui.levelSelect) {
     ui.levelSelect.querySelectorAll(".lvl-pill").forEach((el) => {
       el.classList.toggle("selected", Number(el.dataset.level) === state.levelIndex);
@@ -970,6 +1058,7 @@ function selectLevel(idx) {
   }
   syncLevelPreview();
   syncHeroIdentity();
+  syncTitleGamepadFocus();
   sound.unlock();
   sound.playUiSelect();
 }
@@ -1050,8 +1139,10 @@ function openStoryCutscene(beats, onDone, isOutro = false) {
   state.storyIdx = 0;
   state.storyOnDone = onDone;
   state.storyIsOutro = isOutro;
+  gamepadState.storyFocusIdx = 0;
   setMode("story");
   renderStoryBeat();
+  syncStoryGamepadFocus();
 }
 
 function renderStoryBeat() {
@@ -1707,6 +1798,26 @@ function throwActiveBomb() {
   rumbleGamepad(0.18, 0.28, 70);
 }
 
+function getPhoneActionButtons() {
+  return [ui.pipBtnPrimary, ui.pipBtnSellStack, ui.pipBtnUse].filter(
+    (b) => b && !b.classList.contains("hidden") && !b.disabled
+  );
+}
+
+function syncPhoneActionFocus() {
+  [ui.pipBtnPrimary, ui.pipBtnSellStack, ui.pipBtnUse].forEach((b) => {
+    if (b) b.classList.remove("gp-focused");
+  });
+  if (pipState.focusArea !== "actions") return;
+  const btns = getPhoneActionButtons();
+  if (btns.length === 0) {
+    pipState.focusArea = pipState.selectedSource === "merchant" ? "merchant" : "player";
+    return;
+  }
+  pipState.actionBtnIdx = Math.max(0, Math.min(btns.length - 1, pipState.actionBtnIdx));
+  btns[pipState.actionBtnIdx].classList.add("gp-focused");
+}
+
 function movePhoneSelectionY(dir) {
   const econ = state.econ || createEconomyState();
   if (pipState.tab === "map") {
@@ -1716,6 +1827,16 @@ function movePhoneSelectionY(dir) {
     return;
   }
   if (pipState.tab !== "trade" && pipState.tab !== "inv") return;
+  if (pipState.focusArea === "actions") {
+    const btns = getPhoneActionButtons();
+    if (btns.length > 0) {
+      pipState.actionBtnIdx = (pipState.actionBtnIdx + dir + btns.length) % btns.length;
+      sound.playUiSelect();
+      syncPhoneActionFocus();
+      return;
+    }
+    pipState.focusArea = pipState.selectedSource === "merchant" ? "merchant" : "player";
+  }
   const filterFn = (it) => pipState.cat === "all" || it.category === pipState.cat;
   const isSoloInv = pipState.tab === "inv" || !pipState.canTrade;
   const list = pipState.selectedSource === "merchant" && !isSoloInv
@@ -1739,13 +1860,40 @@ function movePhoneSelectionX(dir) {
     movePhoneSelectionY(dir);
     return;
   }
+  const btns = getPhoneActionButtons();
   if (pipState.tab === "inv" || !pipState.canTrade) {
-    // On the 2-column INV grid, Left/Right moves between card columns cleanly!
+    // Step smoothly between 2-column pack list and the Center Action Button (WEAR ARMOR / USE)!
+    if (pipState.focusArea === "actions") {
+      if (dir < 0 || pipState.actionBtnIdx === 0 && dir < 0) {
+        pipState.focusArea = "player";
+        sound.playUiSelect();
+        syncPhoneActionFocus();
+        return;
+      }
+      if (btns.length > 1) {
+        pipState.actionBtnIdx = (pipState.actionBtnIdx + dir + btns.length) % btns.length;
+        sound.playUiSelect();
+        syncPhoneActionFocus();
+      } else {
+        pipState.focusArea = "player";
+        sound.playUiSelect();
+        syncPhoneActionFocus();
+      }
+      return;
+    }
     const econ = state.econ || createEconomyState();
     const filterFn = (it) => pipState.cat === "all" || it.category === pipState.cat;
     const list = econ.items.filter(filterFn);
     if (list.length === 0) return;
     const curIdx = Math.max(0, list.findIndex((i) => i.id === pipState.selectedId));
+    // Pressing Right from the right column (odd index) enters the center USE / EQUIP action button!
+    if (dir > 0 && btns.length > 0 && (curIdx % 2 === 1 || list.length === 1)) {
+      pipState.focusArea = "actions";
+      pipState.actionBtnIdx = 0;
+      sound.playUiSelect();
+      syncPhoneActionFocus();
+      return;
+    }
     const next = list[(curIdx + dir + list.length) % list.length];
     pipState.selectedId = next.id;
     pipState.toast = "";
@@ -1756,11 +1904,64 @@ function movePhoneSelectionX(dir) {
     return;
   }
   if (pipState.tab === "trade" && pipState.canTrade) {
-    pipState.selectedSource = dir > 0 ? "merchant" : "player";
-    pipState.selectedId = null;
-    pipState.toast = "";
-    sound.playUiSelect();
-    renderPipboy();
+    // 3-Quadrant Trade Navigation: YOUR PACK <-> CENTER ACTION BUTTONS (SELL / WEAR ARMOR / BUY) <-> MERCHANT STOCK!
+    if (pipState.focusArea === "player") {
+      if (dir > 0) {
+        if (btns.length > 0) {
+          pipState.focusArea = "actions";
+          pipState.actionBtnIdx = 0;
+          sound.playUiSelect();
+          syncPhoneActionFocus();
+        } else {
+          pipState.focusArea = "merchant";
+          pipState.selectedSource = "merchant";
+          pipState.selectedId = null;
+          sound.playUiSelect();
+          renderPipboy();
+        }
+      }
+    } else if (pipState.focusArea === "actions") {
+      if (dir > 0) {
+        if (pipState.actionBtnIdx + 1 < btns.length) {
+          pipState.actionBtnIdx++;
+          sound.playUiSelect();
+          syncPhoneActionFocus();
+        } else {
+          pipState.focusArea = "merchant";
+          pipState.selectedSource = "merchant";
+          pipState.selectedId = null;
+          sound.playUiSelect();
+          renderPipboy();
+        }
+      } else if (dir < 0) {
+        if (pipState.actionBtnIdx > 0) {
+          pipState.actionBtnIdx--;
+          sound.playUiSelect();
+          syncPhoneActionFocus();
+        } else {
+          pipState.focusArea = "player";
+          pipState.selectedSource = "player";
+          sound.playUiSelect();
+          renderPipboy();
+        }
+      }
+    } else {
+      // Currently in MERCHANT STOCK
+      if (dir < 0) {
+        if (btns.length > 0) {
+          pipState.focusArea = "actions";
+          pipState.actionBtnIdx = btns.length - 1;
+          sound.playUiSelect();
+          syncPhoneActionFocus();
+        } else {
+          pipState.focusArea = "player";
+          pipState.selectedSource = "player";
+          pipState.selectedId = null;
+          sound.playUiSelect();
+          renderPipboy();
+        }
+      }
+    }
   }
 }
 
@@ -1817,6 +2018,8 @@ const pipState = {
   tab: "trade", // "stat" | "inv" | "trade" | "map"
   cat: "all",
   selectedSource: "player", // "player" | "merchant"
+  focusArea: "player", // "player" | "actions" | "merchant"
+  actionBtnIdx: 0,
   selectedId: null,
   selectedItemObj: null,
   selectedDistrictIdx: 0,
@@ -1828,6 +2031,8 @@ const pipState = {
 function switchPhoneTab(tab) {
   if (tab === "trade" && !pipState.canTrade) tab = "inv";
   pipState.tab = tab;
+  pipState.focusArea = pipState.selectedSource === "merchant" && tab === "trade" ? "merchant" : "player";
+  pipState.actionBtnIdx = 0;
   pipState.toast = "";
   sound.playUiSelect();
   renderPipboy();
@@ -1851,6 +2056,8 @@ function openPipboy(canTrade = false, title = null, startTab = null, merchantNpc
   if (pipState.tab === "trade" && !canTrade) pipState.tab = "inv";
   pipState.cat = "all";
   pipState.selectedSource = canTrade && state.econ.items.length === 0 ? "merchant" : "player";
+  pipState.focusArea = pipState.selectedSource;
+  pipState.actionBtnIdx = 0;
   pipState.selectedId = null;
   pipState.selectedDistrictIdx = state.levelIndex || 0;
   pipState.toast = "";
@@ -2468,7 +2675,7 @@ function renderPipboy() {
 
     if (selItem.useType) {
       ui.pipBtnUse.classList.remove("hidden");
-      ui.pipBtnUse.textContent = `⚡ ${selItem.useLabel || "USE"}`;
+      ui.pipBtnUse.textContent = `[Y] ⚡ ${selItem.useLabel || "USE"}`;
       ui.pipBtnUse.disabled = false;
     } else {
       ui.pipBtnUse.classList.add("hidden");
@@ -2476,6 +2683,7 @@ function renderPipboy() {
   }
 
   if (ui.pipToast) ui.pipToast.textContent = pipState.toast;
+  syncPhoneActionFocus();
 }
 
 // === BUILDING INTERIORS (3/4 SHOPS + MULTI-FLOOR SIDE-SCROLLING GIANT INSECT HALLWAYS) ===
@@ -2485,10 +2693,11 @@ function startHallFadeTransition(onMidpoint) {
 }
 
 function loadHallwayFloor(hallDoor, floorNum, spawnSide = "left") {
-  const cacheKey = `${hallDoor.id}_f${floorNum}`;
+  // Globally unique cache key per level + building door + exact X + floor so safes NEVER share state across buildings!
+  const cacheKey = `L${state.levelIndex}_${hallDoor.id}_x${Math.round(hallDoor.x || 0)}_f${floorNum}`;
   let entry = state.hallFloorsCache[cacheKey];
   if (!entry) {
-    const floorLevel = createHallwayFloorData(hallDoor, floorNum);
+    const floorLevel = createHallwayFloorData(hallDoor, floorNum, state.levelIndex);
     const floorEnemies = floorLevel.enemySpawns.map((s) => new Enemy(s));
     entry = { level: floorLevel, enemies: floorEnemies };
     state.hallFloorsCache[cacheKey] = entry;
@@ -4205,52 +4414,16 @@ function updatePlaying(dt) {
     }
   };
 
-  // Crack Armored Secret Rooftop Safes for high-value loot, Water Vials & Bomb Packs!
-  const hitSecretSafe = (sf, dmg = 1) => {
+  // Armored Syndicate Safes are BULLET-PROOF & BLAST-PROOF — stray hallway gunfire NEVER cracks them off-screen!
+  // Walk up and press Y / E / Click to open the tactile Fallout-style Lockpicking minigame!
+  const hitSecretSafe = (sf) => {
     if (!sf || sf.cracked) return;
-    sf.hp -= dmg;
     sf.hitFlash = 0.14;
     const cx = sf.x + sf.w * 0.5;
     const cy = sf.y + sf.h * 0.5;
-    if (sf.hp > 0) {
-      sound.playDeflect();
-      fx.burstSparks(cx, cy, 10, "#ffd166");
-      fx.addPopup(cx, sf.y - 10, `CLANG! (${sf.hp})`, "#ffd166", 13);
-      return;
-    }
-    sf.cracked = true;
-    sound.playExplosion(false);
-    sound.playPowerup();
-    fx.addShockwave(cx, cy, 95, "#ffd166");
-    fx.burstDebris(cx, cy, 22, ["#ffd166", "#566373", "#ffae36", "#ffffff"]);
-    fx.shake(10, 0.24);
-    addScore(350, cx, sf.y - 18, "🔓 SAFE CRACKED! +350");
-    p.addSuper(18);
-    rumbleGamepad(0.45, 0.4, 150);
-
-    // Burst out rare scavenge item + Water Vial cache + Tactical Bomb Pack right onto the rooftop!
-    const dropY = sf.y + sf.h;
-    const rareItem = rollRandomScavengeItem(true);
-    lvl.pickups.push({
-      x: cx - 18,
-      y: dropY,
-      kind: "loot",
-      itemDef: rareItem,
-      bonusVials: 14,
-      lootColor: CATEGORY_COLORS[rareItem.category] || "#ffd166"
-    });
-    const bType = BOMB_ORDER[Math.floor(Math.random() * BOMB_ORDER.length)];
-    const bDef = BOMB_CATALOG[bType];
-    lvl.pickups.push({
-      x: cx + 24,
-      y: dropY,
-      kind: "bomb",
-      bombType: bType,
-      qty: 2,
-      art: bDef.art,
-      shortName: bDef.shortName,
-      lootColor: bDef.color
-    });
+    sound.playDeflect();
+    fx.burstSparks(cx, cy, 8, "#ffd166");
+    fx.addPopup(cx, sf.y - 10, "🔒 LOCKPICK [Y / CLICK]", "#ffd166", 12);
   };
 
   // Interactive Destructible Street Props: Hydrant Water Geysers, Exploding Gas Pumps & Shocking Neon Signs!
@@ -4575,7 +4748,7 @@ function updatePlaying(dt) {
     const basePunch = p.profile.punchDamage || 1;
     const punchDmg = p.megaTimer > 0 ? basePunch * 2 : basePunch;
     for (const en of state.enemies) {
-      if (en.dead || p.punchHitIds.has(en.id)) continue;
+      if (en.dead || en.flankWaiting || p.punchHitIds.has(en.id)) continue;
       if (aabbOverlap(punchBox, en)) {
         p.punchHitIds.add(en.id);
         const killed = en.damage(punchDmg, p.facing, fx);
@@ -4741,8 +4914,9 @@ function updatePlaying(dt) {
   // Update Enemies, Enemy Punches & Contact Damage
   for (const en of state.enemies) {
     if (en.dead) continue;
-    if (Math.abs(en.x - p.x) > 1350) continue;
+    if (!en.flankWaiting && Math.abs(en.x - p.x) > 1350) continue;
     en.update(dt, p, state.projectiles, fx);
+    if (en.flankWaiting) continue;
 
     const enemyPunch = en.punchHitbox;
     if (enemyPunch && aabbOverlap(p.hitbox, enemyPunch)) {
@@ -5312,7 +5486,7 @@ function updatePlaying(dt) {
 
       if (!hit) {
         for (const en of state.enemies) {
-          if (en.dead || (pr.hitIds && pr.hitIds.has(en.id))) continue;
+          if (en.dead || en.flankWaiting || (pr.hitIds && pr.hitIds.has(en.id))) continue;
           if (aabbOverlap(en, prBox)) {
             if (pr.isMortar) {
               detonateMortar(pr);

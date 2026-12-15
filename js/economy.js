@@ -1222,7 +1222,7 @@ export const MERCHANT_PROFILES = {
 
   strider: {
     id: "strider",
-    merchantName: "BETTO",
+    merchantName: "SGT. TALON",
     shopTitle: "ARMORY & AMMO VAULT",
     specialty: "MOSTLY GUNS, MODS & ALL BOMBS",
     shortTag: "GUNS & BOMBS",
@@ -1245,7 +1245,7 @@ export const MERCHANT_PROFILES = {
       },
       {
         id: "strider_rail_accel",
-        name: "BETTO'S RAIL-ACCELERATOR",
+        name: "TALON'S RAIL-ACCELERATOR",
         category: "weapons",
         rarity: "rare",
         art: "brass_coil",

@@ -238,6 +238,7 @@ export class AssetStore {
     this.props = {};
     this.insects = {};
     this.hallways = {};
+    this.enemyDrone = null;
     this.bgCity = null;
     this.bgStrips = [];
     this.cinematicFields = [];
@@ -280,23 +281,19 @@ export class AssetStore {
   }
 
   async load(onProgress = null) {
-    const loadImg = (src, track = false) =>
+    const loadImgOnce = (src, timeoutMs = 14000) =>
       new Promise((resolve) => {
         let settled = false;
         const done = (val) => {
           if (settled) return;
           settled = true;
-          if (track) {
-            coreLoaded++;
-            if (onProgress) onProgress(coreLoaded, coreTotal);
-          }
           resolve(val);
         };
         const img = new Image();
-        const timer = setTimeout(() => done(null), 15000);
+        const timer = setTimeout(() => done(null), timeoutMs);
         img.onload = () => {
           clearTimeout(timer);
-          done(img);
+          done(img.naturalWidth > 0 ? img : null);
         };
         img.onerror = () => {
           clearTimeout(timer);
@@ -304,6 +301,38 @@ export class AssetStore {
         };
         img.src = src;
       });
+
+    const loadImg = async (src, track = false) => {
+      let img = await loadImgOnce(src, 14000);
+      if (!img) {
+        // Automatic retry with cache-bust suffix so transient network hiccups never leave a black-box sprite!
+        const sep = src.includes("?") ? "&" : "?";
+        img = await loadImgOnce(`${src}${sep}r=1`, 14000);
+      }
+      if (!img) {
+        const sep = src.includes("?") ? "&" : "?";
+        img = await loadImgOnce(`${src}${sep}r=2`, 14000);
+      }
+      if (track) {
+        coreLoaded++;
+        if (onProgress) onProgress(coreLoaded, coreTotal);
+      }
+      return img;
+    };
+
+    const runBatched = async (items, fn, concurrency = 10) => {
+      const results = new Array(items.length);
+      let cursor = 0;
+      const worker = async () => {
+        while (cursor < items.length) {
+          const idx = cursor++;
+          results[idx] = await fn(items[idx], idx);
+        }
+      };
+      const workers = Array.from({ length: Math.min(concurrency, items.length) }, () => worker());
+      await Promise.all(workers);
+      return results;
+    };
 
     // STAGE 1: Fast essential boot (heroes, villains, street panoramas, foreground cars)
     // Lets mobile & desktop players jump straight into gameplay without waiting on 100+ interior/shop icons!
@@ -348,6 +377,12 @@ export class AssetStore {
       ["insectRoach", "assets/insect_roach.png?v=79"],
       ["insectBeetle", "assets/insect_beetle.png?v=79"],
       ["insectWasp", "assets/insect_wasp.png?v=79"],
+      ["enemyDrone", "assets/enemy_drone.png?v=85"],
+      ["hallBank", "assets/hall_bank.jpg?v=85"],
+      ["hallLobby", "assets/hall_lobby.jpg?v=85"],
+      ["hallFloor1", "assets/hall_floor1.jpg?v=85"],
+      ["hallFloor2", "assets/hall_floor2.jpg?v=85"],
+      ["hallPenthouse", "assets/hall_penthouse.jpg?v=85"],
       ["hallTenement", "assets/hall_tenement.jpg?v=83"],
       ["hallHospital", "assets/hall_hospital.jpg?v=83"],
       ["hallIndustrial", "assets/hall_industrial.jpg?v=83"],
@@ -364,7 +399,7 @@ export class AssetStore {
     const coreTotal = coreSpecs.length;
     if (onProgress) onProgress(0, coreTotal);
 
-    const coreResults = await Promise.all(coreSpecs.map(([, src]) => loadImg(src, true)));
+    const coreResults = await runBatched(coreSpecs, ([, src]) => loadImg(src, true), 10);
     const coreMap = {};
     coreSpecs.forEach(([key], idx) => {
       coreMap[key] = coreResults[idx];
@@ -416,6 +451,15 @@ export class AssetStore {
       this.insects.wasp = coreMap.insectWasp;
       this.flashSheets.insect_wasp = this._makeFlashCanvas(coreMap.insectWasp);
     }
+    if (coreMap.enemyDrone) {
+      this.enemyDrone = coreMap.enemyDrone;
+      this.flashSheets.enemyDrone = this._makeFlashCanvas(coreMap.enemyDrone);
+    }
+    if (coreMap.hallBank) this.hallways.bank = coreMap.hallBank;
+    if (coreMap.hallLobby) this.hallways.lobby = coreMap.hallLobby;
+    if (coreMap.hallFloor1) this.hallways.floor1 = coreMap.hallFloor1;
+    if (coreMap.hallFloor2) this.hallways.floor2 = coreMap.hallFloor2;
+    if (coreMap.hallPenthouse) this.hallways.penthouse = coreMap.hallPenthouse;
     if (coreMap.hallTenement) this.hallways.tenement = coreMap.hallTenement;
     if (coreMap.hallHospital) this.hallways.hospital = coreMap.hallHospital;
     if (coreMap.hallIndustrial) this.hallways.industrial = coreMap.hallIndustrial;
@@ -516,7 +560,7 @@ export class AssetStore {
   drawSpriteFrame(ctx, sheetName, frameName, footX, footY, opts = {}) {
     const sheet = this.sheets[sheetName];
     const frames = SHEET_MAPS[sheetName];
-    if (!sheet || !frames) return false;
+    if (!sheet || !frames || !sheet.complete || sheet.naturalWidth === 0) return false;
     const f = frames[frameName] || frames.idle;
     const flashCanvas = this.flashSheets[sheetName];
 

@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=84";
+} from "./level.js?v=85";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -1756,70 +1756,29 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
   };
   const previewImg = previewMap[d.id] || assets.interiorHideout;
 
-  // Integrated REAL photographic doorway (The Rusty Tap, Metro Supply, County Hospital, Scrap & Repair,
-  // Grand Bazaar, Armory & Brick Safehouse): locks warm interior light & interactive entry highlight directly
-  // onto the exact open door rectangle inside the building photograph!
+  // Integrated REAL painted building doorway: ZERO bright yellow/cyan frames or fake open-door overlays!
+  // Let the actual door in the photograph stay 100% crisp & believable, with ONLY a subtle name pill above it.
   if (d.integratedBackdrop && ((assets.panoStrips && assets.panoStrips.length === 4) || (assets.exteriors && assets.exteriors.cinema))) {
     const cx = bx + d.w * 0.5;
     const topY = d.doorTopY || (d.y - 175);
-    const botY = d.doorBotY || (d.y - 30);
-    const openH = Math.max(84, botY - topY);
-    const openW = Math.max(96, d.w);
-    const openX = cx - openW * 0.5;
-    const pulse = 0.72 + Math.sin(time * 5.2 + cx) * 0.24;
-
-    // 1. Warm interior glow radiating directly through the real open doorway in the photograph
-    const doorGrad = ctx.createLinearGradient(0, topY, 0, botY);
-    doorGrad.addColorStop(0, isNear ? "rgba(255, 224, 138, 0.40)" : "rgba(255, 198, 96, 0.22)");
-    doorGrad.addColorStop(0.7, isNear ? "rgba(255, 204, 108, 0.30)" : "rgba(255, 184, 78, 0.14)");
-    doorGrad.addColorStop(1, "rgba(255, 170, 60, 0.04)");
-    ctx.fillStyle = doorGrad;
-    ctx.fillRect(openX + 4, topY + 4, openW - 8, openH - 4);
-
-    // 2. Soft floor light spill pouring out of the open doorway onto the real sidewalk
-    const spill = ctx.createRadialGradient(cx, botY, 10, cx, botY + 26, isNear ? 165 : 120);
-    spill.addColorStop(0, isNear ? "rgba(255, 226, 140, 0.42)" : "rgba(255, 196, 92, 0.24)");
-    spill.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = spill;
-    ctx.beginPath();
-    ctx.arc(cx, botY + 8, isNear ? 165 : 120, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 3. Subtle glowing doorway jamb frame hugging the real open door when player stands in front of it
-    ctx.strokeStyle = d.accent;
-    ctx.lineWidth = isNear ? 3 : 1.6;
-    ctx.globalAlpha = isNear ? 0.88 : pulse * 0.42;
-    ctx.beginPath();
-    ctx.moveTo(openX + 3, botY);
-    ctx.lineTo(openX + 3, topY + 3);
-    ctx.lineTo(openX + openW - 3, topY + 3);
-    ctx.lineTo(openX + openW - 3, botY);
-    ctx.stroke();
-
-    // Crisp threshold mat glow right at the real doorway step
-    ctx.lineWidth = isNear ? 3.2 : 2;
-    ctx.globalAlpha = isNear ? 0.94 : pulse * 0.72;
-    ctx.beginPath();
-    ctx.ellipse(cx, Math.min(d.y - 2, botY + 22), isNear ? openW * 0.44 : openW * 0.34, 8, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-
-    // 4. Crisp sign / entry prompt floating cleanly right above the real open doorway lintel
-    const bob = Math.sin(time * 6.5) * 3.5;
+    const bob = isNear ? Math.sin(time * 6.5) * 3 : 0;
     const badgeY = Math.max(58, topY - 18 + bob);
-    const badgeText = isNear ? `[Y / E / CLICK] WALK INTO ${d.name}` : `▼ ${d.sign}`;
-    ctx.font = "900 12px monospace";
+    const badgeText = isNear ? `[Y / E] ENTER ${d.name}` : d.sign;
+    ctx.font = isNear ? "900 12px monospace" : "800 10px monospace";
     ctx.textAlign = "center";
-    const pw = ctx.measureText(badgeText).width + 24;
-    ctx.fillStyle = isNear ? "rgba(10, 14, 20, 0.96)" : "rgba(10, 14, 20, 0.82)";
-    ctx.strokeStyle = d.accent;
-    ctx.lineWidth = isNear ? 2.5 : 1.7;
+    const pw = ctx.measureText(badgeText).width + (isNear ? 22 : 16);
+    const ph = isNear ? 24 : 20;
+    ctx.globalAlpha = isNear ? 1 : 0.78;
+    ctx.fillStyle = isNear ? "rgba(10, 14, 20, 0.94)" : "rgba(10, 14, 20, 0.68)";
+    ctx.strokeStyle = isNear ? d.accent : "rgba(255,255,255,0.28)";
+    ctx.lineWidth = isNear ? 2.2 : 1.1;
     ctx.beginPath();
-    ctx.roundRect(cx - pw * 0.5, badgeY - 14, pw, 25, 8);
+    ctx.roundRect(cx - pw * 0.5, badgeY - ph * 0.5, pw, ph, 7);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = isNear ? "#ffffff" : d.accent;
-    ctx.fillText(badgeText, cx, badgeY + 3);
+    ctx.fillStyle = isNear ? "#ffffff" : "#e8e2d5";
+    ctx.textBaseline = "middle";
+    ctx.fillText(badgeText, cx, badgeY);
 
     ctx.restore();
     return;
@@ -2673,6 +2632,7 @@ function drawThemedWorldMidground(ctx, theme, cameraX, time, W, assets = null) {
 }
 
 function drawEnemy(ctx, assets, en, time) {
+  if (en.flankWaiting) return;
   ctx.save();
   const flash = en.hitFlash > 0;
 
@@ -2714,60 +2674,83 @@ function drawEnemy(ctx, assets, en, time) {
       ctx.beginPath();
       ctx.ellipse(footX, footY + 2, shadowRx, 7, 0, 0, Math.PI * 2);
       ctx.fill();
+    } else if (en.ambushState === "wallcrawl") {
+      ctx.fillStyle = "rgba(0,0,0,0.34)";
+      ctx.beginPath();
+      ctx.ellipse(footX, en.cy + 16, shadowRx * 0.85, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    const drawn = assets.drawSpriteFrame(ctx, sheetKey, en.getSpriteFrame(), footX, footY + 3, {
+    const drawY = en.ambushState === "ceiling" ? en.y + 4 : footY + 3;
+    const drawOpts = {
       facing: en.facing,
       scale: spriteScale,
+      scaleY: en.ambushState === "ceiling" ? -1 : 1,
+      rotation: en.ambushState === "wallcrawl" ? (en.wallTilt || 0.22) * en.facing : 0,
       tintAlpha: flash ? 0.78 : 0
-    });
-
+    };
+    let drawn = assets.drawSpriteFrame(ctx, sheetKey, en.getSpriteFrame(), footX, drawY, drawOpts);
+    // Zero black-box fallback: if a henchman sheet is ever still decoding, fall back cleanly to an already-loaded villain sheet!
     if (!drawn) {
-      ctx.fillStyle = flash ? "#fff4d6" : "#4b5563";
-      ctx.fillRect(en.x, en.y, en.w, en.h);
+      const fbKey = en.type === "brute" ? "cat" : en.type === "ferret" ? "panther" : "rat";
+      drawn = assets.drawSpriteFrame(ctx, fbKey, "idle", footX, drawY, { ...drawOpts, scale: 0.46 });
     }
   } else if (en.type === "drone") {
-    // Hovering Crimson Security Drone
-    ctx.translate(en.cx, en.cy);
+    // 3D Pixar-Style Syndicate Hover Attack Drone!
+    const bob = Math.sin(time * 5.2 + en.cx * 0.01) * 4;
+    ctx.translate(en.cx, en.cy + bob);
     ctx.scale(en.facing, 1);
 
-    // Thruster flame
-    const thr = 10 + Math.sin(time * 28) * 4;
-    ctx.fillStyle = "#ff8c2e";
-    ctx.beginPath();
-    ctx.moveTo(-10, 16);
-    ctx.lineTo(0, 16 + thr);
-    ctx.lineTo(10, 16);
-    ctx.fill();
+    const droneImg = assets && assets.enemyDrone;
+    if (droneImg && droneImg.complete && droneImg.naturalWidth > 0) {
+      const drawW = 88;
+      const drawH = drawW * (droneImg.naturalHeight / droneImg.naturalWidth);
+      const tilt = Math.max(-0.14, Math.min(0.14, (en.vx || 0) * 0.00055));
+      ctx.rotate(tilt);
 
-    // Rotors
-    ctx.fillStyle = "#8f9aa8";
-    ctx.fillRect(-28, -22, 56, 4);
+      // Animated cyan thruster flare under side repulsors
+      const flk = 0.8 + Math.sin(time * 36 + en.id) * 0.25;
+      const thrustGrad = ctx.createRadialGradient(-20, 14, 2, -20, 16, 22 * flk);
+      thrustGrad.addColorStop(0, "rgba(190, 250, 255, 0.92)");
+      thrustGrad.addColorStop(0.5, "rgba(72, 210, 255, 0.48)");
+      thrustGrad.addColorStop(1, "rgba(72, 210, 255, 0)");
+      ctx.fillStyle = thrustGrad;
+      ctx.beginPath();
+      ctx.arc(-20, 16, 22 * flk, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Armored spherical pod
-    ctx.fillStyle = flash ? "#fff4d6" : "#3a4350";
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 26, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#191e26";
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
+      ctx.drawImage(droneImg, -drawW * 0.5, -drawH * 0.52, drawW, drawH);
 
-    // Red armor plate
-    ctx.fillStyle = flash ? "#fff" : "#b8362a";
-    ctx.beginPath();
-    ctx.ellipse(0, -5, 19, 9, 0, Math.PI, Math.PI * 2);
-    ctx.fill();
+      // Pulsing crimson optical scanner lens glint
+      const eyeGlow = ctx.createRadialGradient(14, -2, 1, 14, -2, 14 + Math.sin(time * 12) * 3);
+      eyeGlow.addColorStop(0, "rgba(255, 90, 70, 0.72)");
+      eyeGlow.addColorStop(1, "rgba(255, 40, 20, 0)");
+      ctx.fillStyle = eyeGlow;
+      ctx.beginPath();
+      ctx.arc(14, -2, 16, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Glowing scanner optic
-    ctx.fillStyle = "#ff3b30";
-    ctx.beginPath();
-    ctx.arc(13, 2, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    ctx.arc(15, 0, 2, 0, Math.PI * 2);
-    ctx.fill();
+      if (flash && assets.flashSheets && assets.flashSheets.enemyDrone) {
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(assets.flashSheets.enemyDrone, -drawW * 0.5, -drawH * 0.52, drawW, drawH);
+      }
+    } else {
+      const thr = 10 + Math.sin(time * 28) * 4;
+      ctx.fillStyle = "#ff8c2e";
+      ctx.beginPath();
+      ctx.moveTo(-10, 16);
+      ctx.lineTo(0, 16 + thr);
+      ctx.lineTo(10, 16);
+      ctx.fill();
+      ctx.fillStyle = flash ? "#fff4d6" : "#3a4350";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 26, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ff3b30";
+      ctx.beginPath();
+      ctx.arc(13, 2, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
   } else if (en.type === "turret") {
     ctx.translate(en.cx, en.y + en.h);
     // Tripod base
@@ -4488,29 +4471,15 @@ function drawPlayer(ctx, assets, player, time) {
       sFrame = player.isJetFlying ? "f2" : (player.vy < 0 ? "f1" : "f3");
       socRot += player.facing * (player.isJetFlying ? 0.22 : 0.08);
     } else if (Math.abs(player.vx) > 28) {
-      if (player.stopTimer > 0 && Math.abs(player.vx) < 165 && hasStop) {
-        sheetKey = "socratesStop";
-        const stProg = 1 - Math.max(0, Math.min(1, player.stopTimer / 0.26));
-        sFrame = walk5[Math.min(4, Math.floor(stProg * 5))];
-      } else {
-        const sRatio = Math.min(1.4, Math.abs(player.vx) / 240);
-        activeWalkFrame = Math.floor(player.runAnimTime * (1.28 + sRatio * 0.26)) % walk5.length;
-        sFrame = walk5[activeWalkFrame];
-        socRot += player.facing * Math.min(0.08, sRatio * 0.05);
-      }
-    } else if (player.stopTimer > 0 && hasStop) {
-      sheetKey = "socratesStop";
-      const stProg = 1 - Math.max(0, Math.min(1, player.stopTimer / 0.26));
-      sFrame = walk5[Math.min(4, Math.floor(stProg * 5))];
-      activeWalkFrame = 2;
-    } else if ((player.gunRaise > 0.35 || player.shootTimer > 0) && hasStance) {
-      // Wide Low Battle Stance while aiming/firing!
-      sheetKey = "socratesStance";
-      const stIdx = Math.floor((time * 4.2) % walk5.length);
-      sFrame = walk5[stIdx];
-      activeWalkFrame = 2;
+      // Keep Socrates cleanly locked to his consistent side-profile sheet (zero front-view snap or size pop when stopping!)
+      const sRatio = Math.min(1.4, Math.abs(player.vx) / 240);
+      activeWalkFrame = Math.floor(player.runAnimTime * (1.28 + sRatio * 0.26)) % walk5.length;
+      sFrame = walk5[activeWalkFrame];
+      socRot += player.facing * Math.min(0.08, sRatio * 0.05);
     } else {
+      // Consistent side-profile idle & shooting stance at identical scale (0.62) — never switches to front angle!
       activeWalkFrame = 2;
+      sFrame = player.shootTimer > 0 ? "f1" : "f2";
     }
 
     // SOCRATES BRASS PEG-LEG ROCKET THRUSTER FLAME PLUME!
@@ -5765,11 +5734,18 @@ function drawGiantInsect(ctx, assets, en, time, flash) {
       const squashX = 1 + walk * 0.035;
       const squashY = 1 - Math.abs(walk) * 0.035;
 
-      // Ground contact shadow
-      ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-      ctx.beginPath();
-      ctx.ellipse(cx, footY + 3, drawW * 0.36, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
+      // Ground or wall contact shadow
+      if (en.onGround) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+        ctx.beginPath();
+        ctx.ellipse(cx, footY + 3, drawW * 0.36, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (en.ambushState === "wallcrawl") {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+        ctx.beginPath();
+        ctx.ellipse(cx, en.cy + 14, drawW * 0.34, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Subtle eerie green radioactive glow around Rhino-Beetle!
       if (isBeetle) {
@@ -5783,9 +5759,21 @@ function drawGiantInsect(ctx, assets, en, time, flash) {
       }
 
       ctx.save();
-      ctx.translate(cx, footY + 4 - strideBob);
-      ctx.scale(f * squashX, squashY);
-      ctx.rotate(rockTilt);
+      if (en.ambushState === "ceiling") {
+        // Upside-down clinging onto the ceiling rafters ready to drop!
+        ctx.translate(cx, en.y + 8);
+        ctx.scale(f * squashX, -squashY);
+        ctx.rotate(rockTilt);
+      } else if (en.ambushState === "wallcrawl") {
+        // Crawling briskly across the cracked back wall!
+        ctx.translate(cx, en.cy + drawH * 0.35);
+        ctx.scale(f * squashX * 0.92, squashY * 0.92);
+        ctx.rotate((en.wallTilt || 0.24) * f + rockTilt);
+      } else {
+        ctx.translate(cx, footY + 4 - strideBob);
+        ctx.scale(f * squashX, squashY);
+        ctx.rotate(rockTilt);
+      }
       if (frozen) ctx.filter = "hue-rotate(155deg) saturate(1.4) brightness(1.15)";
       ctx.drawImage(spriteImg, -drawW * 0.5, -drawH, drawW, drawH);
       ctx.filter = "none";
@@ -6066,20 +6054,22 @@ function drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor) 
   const style = level.hallStyle || "tenement";
   const floor = level.floor || 1;
 
-  // Map every enterable building to its matching full-bleed photorealistic 3D Nano Banana hallway backdrop!
-  // Varying across floors as you climb up so upper floors feel fresh & distinct.
+  // Map every enterable building to its matching full-bleed photorealistic 3D interior backdrop!
+  // Bank gets the photorealistic Marble Grand Bank Vault Hall; other buildings progress naturally
+  // from Ground Floor Lobby -> Ruined Hallway Floor 1/2 -> Blown-Out Penthouse Top Floor!
   const floorMap = {
-    hospital:   ["hospital", "tenement", "hospital"],
-    school:     ["tenement", "commercial", "hospital"],
-    industrial: ["industrial", "tenement", "industrial"],
-    market:     ["commercial", "industrial", "tenement"],
-    cinema:     ["commercial", "tenement", "industrial"],
-    tenement:   ["tenement", "hospital", "commercial"]
+    bank:       ["bank", "floor1", "penthouse"],
+    hospital:   ["hospital", "floor2", "penthouse"],
+    school:     ["lobby", "floor2", "penthouse"],
+    industrial: ["lobby", "floor1", "penthouse"],
+    market:     ["lobby", "floor2", "penthouse"],
+    cinema:     ["lobby", "floor1", "penthouse"],
+    tenement:   ["lobby", "floor1", "penthouse"]
   };
   const seq = floorMap[style] || floorMap.tenement;
   const hallKey = seq[(floor - 1) % seq.length];
   const hallImg =
-    (assets && assets.hallways && (assets.hallways[hallKey] || assets.hallways.tenement)) ||
+    (assets && assets.hallways && (assets.hallways[hallKey] || assets.hallways.lobby || assets.hallways.tenement)) ||
     (assets && assets.interiorHideout);
 
   ctx.save();
@@ -6119,49 +6109,30 @@ function drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor) 
     ctx.fillRect(0, 0, hallW, H);
   }
 
-  // Sleek translucent doorway / stairwell glow portals integrated cleanly over the 3D left exit & right stairwell!
-  // (ZERO big opaque cartoon rectangles blocking the 3D architecture!)
+  // Clean, unobtrusive exit & stairwell signs ONLY at the left and right ends — ZERO coded rectangle overlays!
   for (const d of level.doors || []) {
     const isNear = nearDoor === d;
     const pulse = 0.65 + Math.sin(time * 5.2) * 0.35;
     const cx = d.x + d.w * 0.5;
+    const signY = d.doorTopY - 24;
 
-    // Soft glowing floor threshold ring + subtle doorway rim light
-    const glowGrad = ctx.createLinearGradient(0, d.doorTopY, 0, GROUND_Y);
-    glowGrad.addColorStop(0, "rgba(0,0,0,0)");
-    glowGrad.addColorStop(1, isNear ? `${d.accent}44` : `${d.accent}20`);
-    ctx.fillStyle = glowGrad;
-    ctx.fillRect(d.x, d.doorTopY, d.w, GROUND_Y - d.doorTopY);
-
-    ctx.strokeStyle = isNear ? d.accent : `${d.accent}88`;
-    ctx.lineWidth = isNear ? 3 : 1.8;
-    ctx.strokeRect(d.x, d.doorTopY, d.w, GROUND_Y - d.doorTopY);
-
-    // Subtle floor glow mat
-    ctx.fillStyle = isNear ? `${d.accent}55` : `${d.accent}28`;
+    ctx.fillStyle = isNear ? "rgba(8, 12, 18, 0.94)" : "rgba(8, 12, 18, 0.76)";
+    ctx.strokeStyle = isNear ? d.accent : "rgba(255,255,255,0.34)";
+    ctx.lineWidth = isNear ? 2.4 : 1.3;
     ctx.beginPath();
-    ctx.ellipse(cx, GROUND_Y + 2, d.w * 0.48, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Crisp overhead illuminated sign (`EXIT STREET` / `▼ FLOOR 1` / `▲ FLOOR 2`)
-    const signY = d.doorTopY - 38;
-    ctx.fillStyle = "rgba(8, 12, 18, 0.88)";
-    ctx.strokeStyle = d.accent;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.roundRect(cx - 72, signY, 144, 28, 6);
+    ctx.roundRect(cx - 72, signY, 144, 26, 7);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = d.accent;
+    ctx.fillStyle = isNear ? d.accent : "#ebe5d8";
     ctx.font = "900 12px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(d.sign, cx, signY + 14);
+    ctx.fillText(d.sign, cx, signY + 13);
 
     if (isNear) {
       ctx.fillStyle = "#ffffff";
       ctx.font = "900 11px 'JetBrains Mono', monospace";
-      ctx.fillText(`[Y / E / CLICK] ${d.name}`, cx, signY - 14 - pulse * 3);
+      ctx.fillText(`[Y / E] ${d.name}`, cx, signY - 14 - pulse * 3);
     }
   }
 

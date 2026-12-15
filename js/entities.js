@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=84";
-import { sound } from "./audio.js?v=84";
+import { RUN_CYCLE } from "./sprites.js?v=85";
+import { sound } from "./audio.js?v=85";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=84";
+} from "./level.js?v=85";
 
 const GRAVITY = 2150;
 
@@ -788,15 +788,17 @@ export class Player {
       this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
     }
 
-    // SOCRATES SIGNATURE: BRASS PEG-LEG ROCKET THRUSTER — hold Jump (A / W / Mid-Click) or Dash (B / Shift) in midair to FLY over giant bosses!
+    // SOCRATES SIGNATURE: BRASS PEG-LEG ROCKET THRUSTER — ONLY activates when actively pushing UP while airborne!
+    // Never triggers when pushing forward to walk or simply tapping/holding Jump.
     this.jetSoundTimer = Math.max(0, (this.jetSoundTimer || 0) - dt);
+    const pushingUp = Boolean(input.up || input.gpUp || input.touchUp);
     const wantsJet =
       this.characterId === "socrates" &&
       !this.onGround &&
       !this.onLadder &&
       this.hurtTimer <= 0 &&
       this.dashTimer <= 0 &&
-      (input.jumpHeld || input.dashHeld) &&
+      pushingUp &&
       this.jetFuel > 0.02;
 
     if (wantsJet) {
@@ -1169,6 +1171,28 @@ export class Enemy {
     this.stunTimer = 0;
     this.burnTimer = 0;
     this.burnTick = 0;
+
+    // 3D Hallway Insect Ambush Modes: ceiling drop, back-wall crawl, or rear-flank ambush from behind!
+    this.ambushMode = spawn.ambushMode || "floor";
+    this.ambushState = "floor";
+    this.wallY = spawn.wallY || 300;
+    this.flankTriggerX = spawn.flankTriggerX || 520;
+    this.flankWaiting = false;
+    this.wallTilt = 0;
+    if (this.type === "roach" || this.type === "beetle" || this.type === "spider") {
+      if (this.ambushMode === "ceiling") {
+        this.ambushState = "ceiling";
+        this.y = 76;
+        this.onGround = false;
+      } else if (this.ambushMode === "wallcrawl") {
+        this.ambushState = "wallcrawl";
+        this.y = this.wallY;
+        this.onGround = false;
+      } else if (this.ambushMode === "flank") {
+        this.ambushState = "flank";
+        this.flankWaiting = true;
+      }
+    }
   }
 
   applyStatus(kind, dur) {
@@ -1196,6 +1220,13 @@ export class Enemy {
   }
 
   damage(amount, knockDir, fx) {
+    if (this.flankWaiting) return false;
+    // Knocking a ceiling-clinging or wall-crawling insect forces it straight onto the corridor floor!
+    if (this.ambushState === "ceiling" || this.ambushState === "wallcrawl") {
+      this.ambushState = "floor";
+      this.onGround = false;
+      this.vy = Math.max(this.vy, 120);
+    }
     // Frozen enemies take +50% bonus shatter damage!
     const finalAmt = this.freezeTimer > 0 ? Math.ceil(amount * 1.5) : amount;
     this.hp -= finalAmt;
@@ -1304,6 +1335,66 @@ export class Enemy {
     const dx = player.footX - this.cx;
     const dy = (player.y + 44) - this.cy;
     const dist = Math.hypot(dx, dy);
+
+    // 1. Rear-Flank Ambush Bug: bursts out from BEHIND the player once they advance deeper down the corridor!
+    if (this.flankWaiting) {
+      if (player.footX >= this.flankTriggerX) {
+        this.flankWaiting = false;
+        this.ambushState = "floor";
+        this.x = Math.max(70, player.footX - 360);
+        this.y = this.groundY - this.h;
+        this.facing = 1;
+        this.vx = this.speed * 1.65;
+        this.onGround = true;
+        if (fx) {
+          fx.burstDust(this.cx, this.groundY, 10, "#cbbba4");
+          fx.addPopup(this.cx, this.y - 12, "⚠ BEHIND YOU!", "#ff5c4d", 13);
+        }
+      }
+      return;
+    }
+
+    // 2. Ceiling-Clinging Bug: skitters upside-down across the rafters and DROPS DOWN onto the player!
+    if (this.ambushState === "ceiling") {
+      this.facing = Math.sign(dx) || this.facing;
+      this.vx = this.facing * this.speed * 0.48;
+      this.x += this.vx * dt;
+      this.x = Math.max(this.patrolMin, Math.min(this.patrolMax - this.w, this.x));
+      this.y = 74 + Math.sin(this.animTime * 7) * 3;
+      this.runAnimTime += dt * 9;
+      if (Math.abs(dx) < 270) {
+        this.ambushState = "floor";
+        this.onGround = false;
+        this.vy = 210;
+        this.vx = Math.sign(dx || 1) * this.speed * 0.85;
+        if (fx) {
+          fx.burstDust(this.cx, this.y + 12, 8, "#cbbba4");
+          fx.addPopup(this.cx, this.y + 38, "⚠ DROP AMBUSH!", "#ffd166", 12);
+        }
+        sound.playPunchSwing();
+      }
+      return;
+    }
+
+    // 3. Back-Wall Crawling Bug: crawls freely along the cracked corridor wall before leaping onto the floor!
+    if (this.ambushState === "wallcrawl") {
+      this.facing = Math.sign(dx) || this.facing;
+      this.vx = this.facing * this.speed * 0.95;
+      this.x += this.vx * dt;
+      this.x = Math.max(this.patrolMin, Math.min(this.patrolMax - this.w, this.x));
+      const targetWallY = Math.max(195, Math.min(445, this.wallY + Math.sin(this.animTime * 2.6 + this.id) * 65));
+      this.wallTilt = Math.cos(this.animTime * 2.6 + this.id) * 0.28;
+      this.y += (targetWallY - this.y) * Math.min(1, dt * 4.5);
+      this.runAnimTime += dt * 11;
+      if (Math.abs(dx) < 235) {
+        this.ambushState = "floor";
+        this.onGround = false;
+        this.vy = -120;
+        this.vx = Math.sign(dx || 1) * this.speed * 1.25;
+        if (fx) fx.burstDust(this.cx, this.cy, 7, "#cbbba4");
+      }
+      return;
+    }
 
     if (
       this.type === "riot" || this.type === "panther" || this.type === "spider" ||

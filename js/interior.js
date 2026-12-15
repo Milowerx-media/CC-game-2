@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=84";
+import { sound } from "./audio.js?v=85";
 
 export const INTERIORS = {
   tavern: {
@@ -611,9 +611,9 @@ export const INTERIORS = {
       },
       {
         id: "vex",
-        sprite: "bluebird",
+        sprite: "crow",
         facing: -1,
-        name: "BETTO",
+        name: "SCOUT KRAW",
         role: "Resistance Tactician",
         x: 842,
         y: 552,
@@ -626,7 +626,7 @@ export const INTERIORS = {
           if (!giftGiven) {
             return {
               lines: [
-                "SQUAWK! Incredible work dismantling Ratini's Scrap-Mech! Look at these intercepted blueprints — Caliban wasn't working alone!",
+                "CAW! Incredible work dismantling Ratini's Scrap-Mech! Look at these intercepted blueprints — Caliban wasn't working alone!",
                 "Even after we topple Mecha-Caliban in Crater Citadel, signals show his Syndicate Sky-Fortress is orbiting above Sector 09!",
                 "Here — slot this Triple-Blaster Overdrive cell into your weapon for the Reactor Core assault!"
               ],
@@ -931,8 +931,8 @@ export const INTERIORS = {
     npcs: [
       {
         id: "armory_strider",
-        sprite: "bluebird",
-        name: "BETTO",
+        sprite: "hawk",
+        name: "SGT. TALON",
         role: "Armory Quartermaster",
         x: 640,
         y: 522,
@@ -945,11 +945,14 @@ export const INTERIORS = {
         talked: false,
         giftGiven: false,
         getDialogue(heroId, giftGiven) {
-          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Sergeant Socrates" : "Captain Cockatoo";
+          const heroName =
+            heroId === "petra" ? "Petra" :
+            heroId === "socrates" ? "Sergeant Socrates" :
+            heroId === "betto" ? "Betto" : "Captain Cockatoo";
           if (!giftGiven) {
             return {
               lines: [
-                `SQUAWK! Welcome to the Armory & Ammo Vault, ${heroName}! Every plasma cell, brass shell, and overdrive coil in the resistance is racked right here!`,
+                `SCREECH! Welcome to the Armory & Ammo Vault, ${heroName}! Every plasma cell, brass shell, and overdrive coil in the resistance is racked right here!`,
                 "Load up this Triple-Blaster Overdrive rig — you're going to need serious firepower for the boss ahead!"
               ],
               reward: { type: "rapid", label: "LOAD TRIPLE BLASTER OVERDRIVE" }
@@ -957,7 +960,7 @@ export const INTERIORS = {
           }
           return {
             lines: [
-              "Keep your sights high and your triggers warm! Tag-swap between Cockatoo, Petra, and Socrates anytime with LB or Tab!"
+              "Keep your sights high and your triggers warm! Tag-swap between Cockatoo, Petra, Socrates, and Betto anytime with LB or Tab!"
             ],
             reward: null
           };

@@ -275,18 +275,17 @@ export const CAMPAIGN_LEVELS = [
 export const PANO_CYCLE_W = 10440;
 
 const PANO_CYCLE_AWNINGS = [
-  { x: 76,   w: 205, y: 312, label: "Radio Roof" },
-  { x: 690,  w: 412, y: 297, label: "Gas Canopy" },
+  { x: 118,  w: 215, y: 318, label: "Radio Roof" },
+  { x: 702,  w: 365, y: 297, label: "Gas Canopy" },
   { x: 1665, w: 442, y: 354, label: "Supply & Trade Awning" },
   { x: 2168, w: 412, y: 348, label: "Burgers Awning" },
   { x: 2610, w: 262, y: 338, label: "Bakery Awning" },
   { x: 2883, w: 606, y: 318, label: "Cafe / Rusty Tap Awning" },
   { x: 3502, w: 236, y: 318, label: "Tech Shop Roof" },
   { x: 4160, w: 316, y: 315, label: "Cinema Marquee" },
-  { x: 5052, w: 375, y: 282, label: "Post Shop Roof" },
   { x: 6040, w: 210, y: 318, label: "Retirement Balcony" },
   { x: 6538, w: 294, y: 342, label: "Hospital Emergency Canopy" },
-  { x: 7317, w: 386, y: 222, label: "Fire Station Roof" },
+  { x: 7378, w: 320, y: 230, label: "Fire Station Roof" },
   { x: 8982, w: 748, y: 228, label: "Warehouse Roof" }
 ];
 
@@ -355,14 +354,12 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
   const safes = [];
   const destructibles = [];
 
-  // 1. Secret Armored Syndicate Safes perched on upper rooftops/marquees!
+  // 1. Secret Armored Syndicate Safes perched strictly on solid real building rooftops/marquees!
   const roofSafeLabels = new Set([
-    "Radio Roof",
     "Gas Canopy",
     "Supply & Trade Awning",
     "Cafe / Rusty Tap Awning",
     "Cinema Marquee",
-    "Post Shop Roof",
     "Fire Station Roof",
     "Warehouse Roof"
   ]);
@@ -550,37 +547,48 @@ function buildInfestedBuildingDoors(worldWidth, existingDoors = [], mbArena = nu
   return extra;
 }
 
-export function createHallwayFloorData(door, floorNum = 1) {
+export function createHallwayFloorData(door, floorNum = 1, levelIdx = 0) {
   const maxFloors = door.floors || 3;
   const floor = Math.max(1, Math.min(maxFloors, floorNum));
   const hallW = 1960;
   const isTopFloor = floor >= maxFloors;
 
   // Deterministic seed per building+floor so floors feel distinct & replayable
-  const seedBase = (door.x || 300) + floor * 733;
+  const seedBase = Math.round(door.x || 300) + floor * 733 + levelIdx * 1999;
   const insectPool = ["roach", "spider", "beetle", "wasp"];
-  const insectCount = 4 + floor * 2; // Floor 1: 6 bugs, Floor 2: 8 bugs, Floor 3: 10 bugs!
+  const insectCount = 5 + floor * 2; // Floor 1: 7 bugs, Floor 2: 9 bugs, Floor 3: 11 bugs!
   const enemySpawns = [];
 
   for (let i = 0; i < insectCount; i++) {
-    const frac = (i + 0.65) / (insectCount + 0.5);
-    const ex = Math.round(360 + frac * (hallW - 640));
+    const frac = (i + 0.55) / (insectCount + 0.35);
+    const ex = Math.round(350 + frac * (hallW - 600));
     const type = insectPool[(seedBase + i * 3 + floor) % insectPool.length];
     if (type === "wasp") {
       enemySpawns.push({
         type: "wasp",
         x: ex,
-        y: 280 + ((seedBase + i * 53) % 130),
-        patrolMin: Math.max(240, ex - 220),
-        patrolMax: Math.min(hallW - 240, ex + 220)
+        y: 165 + ((seedBase + i * 53) % 190),
+        patrolMin: Math.max(220, ex - 240),
+        patrolMax: Math.min(hallW - 220, ex + 240),
+        ambushMode: i % 3 === 0 ? "ceiling" : "air"
       });
     } else {
+      // Dynamic 3D hallway bug ambushes: crawling across walls, dropping from ceiling rafters, or flanking from behind!
+      const modeRoll = (seedBase + i * 5) % 5;
+      const ambushMode =
+        modeRoll === 0 ? "ceiling" :
+        modeRoll === 1 ? "wallcrawl" :
+        modeRoll === 2 ? "flank" :
+        "floor";
       enemySpawns.push({
         type,
-        x: ex,
+        x: ambushMode === "flank" ? Math.max(96, ex - 520) : ex,
         y: GROUND_Y,
-        patrolMin: Math.max(220, ex - 210),
-        patrolMax: Math.min(hallW - 220, ex + 210)
+        wallY: 225 + ((seedBase + i * 47) % 185),
+        flankTriggerX: Math.min(hallW - 320, Math.max(460, ex + 90)),
+        ambushMode,
+        patrolMin: 160,
+        patrolMax: hallW - 180
       });
     }
   }
@@ -592,11 +600,11 @@ export function createHallwayFloorData(door, floorNum = 1) {
     { x: 1520, y: GROUND_Y - 46, w: 46, h: 46, loot: isTopFloor ? "mega" : "medkit" }
   ];
 
-  // Top Floor holds a clickable Saw-Wheel Syndicate Safe (Fallout-style Lockpicking!)
+  // Top Floor holds a unique, independent clickable Saw-Wheel Syndicate Safe (Fallout-style Lockpicking!)
   const safes = isTopFloor
     ? [
         {
-          id: `${door.id}_top_safe`,
+          id: `L${levelIdx}_${door.id}_x${Math.round(door.x)}_f${floor}_safe`,
           x: hallW - 320,
           y: GROUND_Y - 88,
           w: 80,
@@ -606,7 +614,7 @@ export function createHallwayFloorData(door, floorNum = 1) {
           cracked: false,
           hitFlash: 0,
           onRoof: false,
-          label: `${door.name} PENTHOUSE`
+          label: `${door.name} VAULT`
         }
       ]
     : [];
@@ -649,10 +657,11 @@ export function createHallwayFloorData(door, floorNum = 1) {
   // Assign rich thematic run-down building archetype so every building interior looks & feels unique!
   const nm = `${door.name || ""} ${door.sign || ""} ${door.id || ""}`.toLowerCase();
   const hallStyle =
-    nm.includes("hosp") || nm.includes("clinic") || nm.includes("med") ? "hospital" :
-    nm.includes("school") || nm.includes("hillside") || nm.includes("office") ? "school" :
-    nm.includes("ware") || nm.includes("fact") || nm.includes("foundry") || nm.includes("dock") || nm.includes("station") || nm.includes("rail") ? "industrial" :
-    nm.includes("market") || nm.includes("burger") || nm.includes("coffee") || nm.includes("cafe") || nm.includes("diner") ? "market" :
+    nm.includes("bank") || nm.includes("vault") ? "bank" :
+    nm.includes("hosp") || nm.includes("clinic") || nm.includes("med") || nm.includes("sunrise") ? "hospital" :
+    nm.includes("school") || nm.includes("hillside") || nm.includes("library") ? "school" :
+    nm.includes("ware") || nm.includes("fact") || nm.includes("foundry") || nm.includes("dock") || nm.includes("station") || nm.includes("police") || nm.includes("fire") ? "industrial" :
+    nm.includes("market") || nm.includes("bakery") || nm.includes("gas") || nm.includes("tech") ? "market" :
     nm.includes("cinema") || nm.includes("radio") || nm.includes("stad") || nm.includes("theater") ? "cinema" :
     "tenement";
 
