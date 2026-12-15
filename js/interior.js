@@ -1552,6 +1552,22 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time) {
   } else if (isWalking) {
     tilt = Math.sin(npc.stepPhase || 0) * 0.032;
     liftY = Math.abs(Math.sin(npc.stepPhase || 0)) * 3.0;
+  } else {
+    // Natural alive idle breathing, subtle conversational weight-shift & glance when waiting!
+    const seed = (npc.id || "n").charCodeAt(0) * 0.91 + (npc.homeX || 0) * 0.01;
+    tilt = Math.sin(time * 1.15 + seed) * (isNear ? 0.028 : 0.016);
+    liftY = (Math.sin(time * 2.1 + seed) + 1) * 0.9;
+    shiftX = Math.sin(time * 0.8 + seed) * (isNear ? 2.2 : 1.1);
+  }
+
+  // Natural rhythmic eye-blink curve for every shopkeeper right inside the room!
+  const blinkSeed = (npc.id || "n").charCodeAt(0) * 1.17;
+  const blinkCycle = (time + blinkSeed) % 3.5;
+  let roomBlink = 0;
+  if (blinkCycle < 0.15) {
+    roomBlink = Math.sin((blinkCycle / 0.15) * Math.PI);
+  } else if (Math.floor((time + blinkSeed) / 3.5) % 3 === 1 && blinkCycle > 0.22 && blinkCycle < 0.35) {
+    roomBlink = Math.sin(((blinkCycle - 0.22) / 0.13) * Math.PI);
   }
 
   ctx.save();
@@ -1684,6 +1700,26 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time) {
       ctx.rotate(tilt);
       if (facing === -1) ctx.scale(-1, 1);
       ctx.drawImage(img, -drawW * 0.5, -drawH + 4, drawW, drawH);
+    }
+    // Live eyelid blink overlay right on full-body interior shopkeepers so they feel genuinely alive!
+    if (roomBlink > 0.18 && img) {
+      const spec = NPC_PORTRAIT_SPECS[npc.sprite] || NPC_PORTRAIT_SPECS.dog;
+      const topY = npc.behindCounter && npc.useCounterSurfaceY
+        ? -drawH * (npc.counterShowFrac || 0.56)
+        : npc.behindCounter
+          ? -drawH + drawH * 0.36
+          : -drawH + 4;
+      const lidH = Math.max(2.5, drawH * 0.036 * roomBlink);
+      const lidW = Math.max(4, drawW * 0.072);
+      ctx.fillStyle = spec.lidColor || "#5c4632";
+      for (const eye of [spec.leftEye, spec.rightEye]) {
+        if (!eye) continue;
+        const ex = -drawW * 0.5 + eye.x * drawW;
+        const ey = topY + eye.y * drawH;
+        ctx.beginPath();
+        ctx.ellipse(ex, ey, lidW, lidH, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.restore();
   }

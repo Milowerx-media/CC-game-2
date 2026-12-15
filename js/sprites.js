@@ -233,6 +233,8 @@ export class AssetStore {
     this.heroCrouch = null;
     this.safeSyndicate = null;
     this.calibanHoverChair = null;
+    this.calibanHoverFire = null;
+    this.weapons = {};
     this.bgCity = null;
     this.bgStrips = [];
     this.cinematicFields = [];
@@ -326,6 +328,10 @@ export class AssetStore {
       ["ratiniMech", "assets/ratini_mech_sheet.png?v=70"],
       ["safeSyndicate", "assets/safe_syndicate.png?v=72"],
       ["calibanHoverChair", "assets/caliban_hover_chair.png?v=74"],
+      ["calibanHoverFire", "assets/caliban_hover_fire.png?v=75"],
+      ["weaponCockatoo", "assets/weapon_cockatoo.png?v=75"],
+      ["weaponPetra", "assets/weapon_petra.png?v=75"],
+      ["weaponSocrates", "assets/weapon_socrates.png?v=75"],
       ["pano0", "assets/pano_0.jpg?v=58"],
       ["pano1", "assets/pano_1.jpg?v=58"],
       ["pano2", "assets/pano_2.jpg?v=58"],
@@ -362,6 +368,11 @@ export class AssetStore {
     this.safeSyndicate = coreMap.safeSyndicate;
     this.calibanHoverChair = coreMap.calibanHoverChair;
     this.flashSheets.calibanHoverChair = this._makeFlashCanvas(coreMap.calibanHoverChair);
+    this.calibanHoverFire = coreMap.calibanHoverFire;
+    this.flashSheets.calibanHoverFire = this._makeFlashCanvas(coreMap.calibanHoverFire);
+    if (coreMap.weaponCockatoo) this.weapons.cockatoo = coreMap.weaponCockatoo;
+    if (coreMap.weaponPetra) this.weapons.petra = coreMap.weaponPetra;
+    if (coreMap.weaponSocrates) this.weapons.socrates = coreMap.weaponSocrates;
     this.panoStrips = [coreMap.pano0, coreMap.pano1, coreMap.pano2, coreMap.pano3].filter(Boolean);
     if (coreMap.fgCafeCar) this.fgVehicles.fg_cafe_car = coreMap.fgCafeCar;
     if (coreMap.fgClinicCar) this.fgVehicles.fg_clinic_car = coreMap.fgClinicCar;

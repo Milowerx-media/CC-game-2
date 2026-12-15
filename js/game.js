@@ -1,4 +1,4 @@
-import { AssetStore } from "./sprites.js?v=74";
+import { AssetStore } from "./sprites.js?v=75";
 import { sound } from "./audio.js?v=68";
 import { voices } from "./voices.js?v=68";
 import { LockpickMinigame } from "./lockpick.js?v=72";
@@ -17,8 +17,8 @@ import {
   createLevelData
 } from "./level.js?v=74";
 import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=74";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=74";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=74";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=75";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=75";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -44,7 +44,7 @@ import {
 } from "./economy.js?v=65";
 import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=65";
 
-export const GAME_VERSION = "v1.0.74";
+export const GAME_VERSION = "v1.0.75";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");

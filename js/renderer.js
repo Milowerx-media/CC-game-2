@@ -2926,13 +2926,19 @@ function drawMiniBoss(ctx, assets, mb, time) {
     const breatheY = walking ? 1 : 1 + Math.sin(time * 5.2) * 0.014;
     const breatheX = walking ? 1 : 1 - Math.sin(time * 5.2) * 0.01;
 
-    // Rising industrial exhaust smoke puffs behind the mech stack
-    const smokeX = footX - mb.facing * 126;
-    const smokeY = footY - 355 - ((time * 48) % 44);
-    ctx.fillStyle = "rgba(42, 46, 52, 0.42)";
-    ctx.beginPath();
-    ctx.arc(smokeX, smokeY, 16 + ((time * 18) % 14), 0, Math.PI * 2);
-    ctx.fill();
+    // Billowing multi-puff dark industrial exhaust smoke rising continuously from Ratini's rear stack!
+    const smokeBaseX = footX - mb.facing * 124;
+    const smokeBaseY = footY - 352;
+    for (let si = 0; si < 6; si++) {
+      const prog = ((time * 0.72 + si / 6) % 1);
+      const sx = smokeBaseX - mb.facing * (prog * 34) + Math.sin(time * 3.5 + si * 2.1) * (10 + prog * 16);
+      const sy = smokeBaseY - prog * 118;
+      const sr = 12 + prog * 34;
+      ctx.fillStyle = `rgba(38, 42, 48, ${((1 - prog) * 0.56).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Draw towering 430px colossal Ratini Mech sprite!
     assets.drawSpriteFrame(ctx, "ratiniMech", frameName, footX, footY + 6, {
@@ -2944,7 +2950,76 @@ function drawMiniBoss(ctx, assets, mb, time) {
       tintAlpha: flash ? 0.72 : 0
     });
 
-    // Live glowing red furnace eye pulse & spinning saw sparks when rushing!
+    // === LIVE SPINNING SERRATED SAW BLADE OVERLAY + GRINDING SPARKS! ===
+    const sawX = footX + mb.facing * 98;
+    const sawY = footY - 196;
+    const sawSpin = mb.sawAngle || time * (rushing ? 32 : 14);
+    ctx.save();
+    ctx.translate(sawX, sawY);
+    ctx.rotate(mb.facing * sawSpin);
+
+    // Metallic spin-blur motion sheen when revving or rushing!
+    const blurGrad = ctx.createRadialGradient(0, 0, 18, 0, 0, 56);
+    blurGrad.addColorStop(0, "rgba(220, 232, 245, 0)");
+    blurGrad.addColorStop(0.68, rushing ? "rgba(255, 224, 150, 0.34)" : "rgba(205, 218, 232, 0.16)");
+    blurGrad.addColorStop(1, "rgba(255, 190, 90, 0)");
+    ctx.fillStyle = blurGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, 56, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 14-tooth rotating weathered-steel serrated circular saw disc!
+    const bladeGrad = ctx.createRadialGradient(-8, -8, 6, 0, 0, 48);
+    bladeGrad.addColorStop(0, "#adb8c4");
+    bladeGrad.addColorStop(0.55, "#6b7682");
+    bladeGrad.addColorStop(0.85, "#424952");
+    bladeGrad.addColorStop(1, "#cfd8e3");
+    ctx.fillStyle = bladeGrad;
+    ctx.strokeStyle = "#171b21";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    const teeth = 14;
+    for (let i = 0; i < teeth * 2; i++) {
+      const r = i % 2 === 0 ? 50 : 37;
+      const a = (i * Math.PI) / teeth + (i % 2 === 0 ? 0.08 : 0);
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner bolted hub & glowing hot-orange center core
+    ctx.fillStyle = "#3a404a";
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = rushing || enraged ? "#ff6b35" : "#d9822b";
+    ctx.beginPath();
+    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Live flying golden-orange grinding sparks spraying off the spinning saw teeth!
+    const sparkCount = rushing ? 10 : 5;
+    for (let k = 0; k < sparkCount; k++) {
+      const spPhase = ((time * (rushing ? 9 : 5) + k * 0.37) % 1);
+      const spAng = -0.7 + ((k * 1.9) % 2.4);
+      const dist = 36 + spPhase * (rushing ? 78 : 42);
+      const gx = sawX + Math.cos(spAng) * dist * mb.facing;
+      const gy = sawY + Math.sin(spAng) * dist + spPhase * spPhase * 28;
+      ctx.strokeStyle = k % 2 === 0 ? "#fff5b8" : "#ff9f2e";
+      ctx.globalAlpha = Math.max(0, 1 - spPhase);
+      ctx.lineWidth = rushing ? 2.6 : 1.8;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx - Math.cos(spAng) * 10 * mb.facing, gy - Math.sin(spAng) * 10);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // Live glowing red furnace eye pulse!
     const eyeX = footX + mb.facing * 42;
     const eyeY = footY - 224;
     const eyeR = enraged ? 34 : 22;
@@ -3277,38 +3352,69 @@ function drawBoss(ctx, assets, boss, time) {
     ctx.closePath();
     ctx.fill();
 
-    // Draw the crisp 3D Hover-Throne Caliban sprite!
-    const drawW = 216;
-    const drawH = 198;
-    ctx.drawImage(assets.calibanHoverChair, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
-    if (flash && assets.flashSheets && assets.flashSheets.calibanHoverChair) {
+    // Draw the crisp 3D Hover-Throne Caliban sprite (swaps seamlessly to Nano Banana FIRING OVERDRIVE pose when attacking!)
+    const isFiringPose = Boolean(
+      assets.calibanHoverFire &&
+      assets.calibanHoverFire.complete &&
+      assets.calibanHoverFire.naturalWidth > 0 &&
+      (boss.state === "crestVolley" || boss.state === "skyStrafe" || boss.state === "hoverDive" || (boss.crestCharge || 0) > 0.65)
+    );
+    const activeChairImg = isFiringPose ? assets.calibanHoverFire : assets.calibanHoverChair;
+    const activeFlashImg = isFiringPose ? assets.flashSheets?.calibanHoverFire : assets.flashSheets?.calibanHoverChair;
+    const drawW = isFiringPose ? 226 : 216;
+    const drawH = isFiringPose ? 204 : 198;
+    const recoilKick = isFiringPose ? -Math.abs(Math.sin(time * 24)) * 5 : 0;
+    ctx.drawImage(activeChairImg, -drawW * 0.5 + recoilKick, -drawH * 0.5, drawW, drawH);
+    if (flash && activeFlashImg) {
       ctx.globalAlpha = 0.65;
-      ctx.drawImage(assets.flashSheets.calibanHoverChair, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+      ctx.drawImage(activeFlashImg, -drawW * 0.5 + recoilKick, -drawH * 0.5, drawW, drawH);
       ctx.globalAlpha = 1;
     }
     ctx.restore();
 
-    // Glowing Golden Energy Flare right inside the Circular Medallion above Caliban's head!
+    // Glowing Golden Energy Flare + Rotating Aperture Ring & Crackling Lightning right inside the Circle above Caliban's head!
     const crX = boss.crestX;
     const crY = boss.crestY + hoverBob;
     const charge = Math.max(0.25, boss.crestCharge || 0.3);
-    const crRad = (22 + charge * 26) * (0.9 + Math.sin(time * 26) * 0.12);
+    const crRad = (24 + charge * 30) * (0.9 + Math.sin(time * 28) * 0.14);
     const crGrad = ctx.createRadialGradient(crX, crY, 2, crX, crY, crRad);
     crGrad.addColorStop(0, "#ffffff");
-    crGrad.addColorStop(0.35, "rgba(255, 224, 96, 0.92)");
-    crGrad.addColorStop(0.7, "rgba(255, 148, 32, 0.45)");
+    crGrad.addColorStop(0.35, "rgba(255, 224, 96, 0.95)");
+    crGrad.addColorStop(0.7, "rgba(255, 148, 32, 0.52)");
     crGrad.addColorStop(1, "rgba(255, 120, 20, 0)");
     ctx.fillStyle = crGrad;
     ctx.beginPath();
     ctx.arc(crX, crY, crRad, 0, Math.PI * 2);
     ctx.fill();
 
-    if (charge > 0.7) {
-      ctx.strokeStyle = "rgba(255, 236, 150, 0.85)";
-      ctx.lineWidth = 2.4;
+    if (charge > 0.6) {
+      // Rotating glowing arcane-tech firing ring + crackling golden lightning arcs!
+      ctx.save();
+      ctx.translate(crX, crY);
+      ctx.rotate(time * 8);
+      ctx.strokeStyle = "rgba(255, 240, 165, 0.92)";
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([10, 6]);
       ctx.beginPath();
-      ctx.arc(crX, crY, 15 + ((time * 42) % 18), 0, Math.PI * 2);
+      ctx.arc(0, 0, 18 + Math.sin(time * 22) * 4, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Crackling plasma bolts darting forward from the golden circle
+      ctx.strokeStyle = "#fff5b8";
+      ctx.lineWidth = 2.2;
+      for (let b = 0; b < 3; b++) {
+        const ang = (boss.aimAngle || 0) + (b - 1) * 0.25 + Math.sin(time * 40 + b) * 0.12;
+        const len = 34 + ((time * 95 + b * 23) % 36);
+        const mx = crX + Math.cos(ang) * (len * 0.5) + (Math.random() - 0.5) * 10;
+        const my = crY + Math.sin(ang) * (len * 0.5) + (Math.random() - 0.5) * 10;
+        ctx.beginPath();
+        ctx.moveTo(crX, crY);
+        ctx.lineTo(mx, my);
+        ctx.lineTo(crX + Math.cos(ang) * len, crY + Math.sin(ang) * len);
+        ctx.stroke();
+      }
     }
 
     ctx.restore();
@@ -4335,9 +4441,9 @@ function drawPlayer(ctx, assets, player, time) {
     });
   }
 
-  // Tactical Plasma Blaster physically HELD in the hero's hand (skip duplicate gun when CC's dedicated crouch-aim sprite is active!)
+  // Tactical 3D Plasma Blaster physically HELD in the hero's hand (skip duplicate gun when CC's dedicated crouch-aim sprite is active!)
   if (!usingCustomCrouchArt && player.punchTimer <= 0 && !player.onLadder) {
-    drawHeroBlaster(ctx, player, time, activeWalkFrame);
+    drawHeroBlaster(ctx, assets, player, time, activeWalkFrame);
   }
 
   // Visible Worn Tactical Chest Armor (Kevlar Plate / Titanium Guard / Welded Armor / Power-Armor!)
@@ -4670,7 +4776,7 @@ function drawGrippingHandOverlay(ctx, charId, isForegrip = false) {
   ctx.restore();
 }
 
-function drawHeroBlaster(ctx, player, time, activeWalkFrame = -1) {
+function drawHeroBlaster(ctx, assets, player, time, activeWalkFrame = -1) {
   const charId = player.characterId || "cockatoo";
   const isPetra = charId === "petra";
   const isSocrates = charId === "socrates";
@@ -4706,6 +4812,73 @@ function drawHeroBlaster(ctx, player, time, activeWalkFrame = -1) {
 
   const recoilX = Math.cos(gunAngle) * recoil;
   const recoilY = Math.sin(gunAngle) * recoil;
+
+  // === REAL 3D NANO BANANA RENDERED WEAPON HELD CLEANLY IN HAND (ZERO PIXELATED VECTOR GUN OR FAKE FOREARM TUBE!) ===
+  const weaponImg = assets && assets.weapons && assets.weapons[charId];
+  if (player.bazookaAmmo <= 0 && weaponImg && weaponImg.complete && weaponImg.naturalWidth > 0) {
+    ctx.translate(gripX + recoilX, gripY + recoilY);
+    ctx.rotate(gunAngle);
+
+    // Subtle laser sightline when aiming upward at flying wasps/drones/Hover-Throne Caliban
+    if (aimRot < -0.18 && r > 0.4) {
+      const sightGrad = ctx.createLinearGradient(58, -10, 320, -10);
+      sightGrad.addColorStop(
+        0,
+        isPetra ? "rgba(255, 110, 199, 0.55)" : isSocrates ? "rgba(255, 184, 77, 0.6)" : "rgba(92, 238, 255, 0.55)"
+      );
+      sightGrad.addColorStop(1, "rgba(92, 238, 255, 0)");
+      ctx.strokeStyle = sightGrad;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(58, -10);
+      ctx.lineTo(320, -10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Crisp 3D rifle scaled cleanly to match the hero's body proportions, anchored right at the pistol grip!
+    const wDrawW = isSocrates ? 96 : isPetra ? 86 : 90;
+    const wDrawH = (weaponImg.naturalHeight / weaponImg.naturalWidth) * wDrawW;
+    const gripOffsetX = isSocrates ? -34 : -26;
+    const gripOffsetY = -wDrawH * 0.72;
+    ctx.drawImage(weaponImg, gripOffsetX, gripOffsetY, wDrawW, wDrawH);
+
+    // Subtle shaded fingers wrapping right over the 3D pistol grip so he is unmistakably HOLDING the weapon!
+    drawGrippingHandOverlay(ctx, charId, false);
+
+    // Bright plasma starburst muzzle flash right at the 3D barrel tip!
+    if (player.muzzleFlashTimer > 0) {
+      const f = player.muzzleFlashTimer / 0.075;
+      const mX = gripOffsetX + wDrawW + 2;
+      const mY = gripOffsetY + wDrawH * 0.38;
+      const glow = ctx.createRadialGradient(mX, mY, 3, mX, mY, 38 * f);
+      glow.addColorStop(0, "rgba(255, 255, 235, 0.98)");
+      glow.addColorStop(
+        0.45,
+        isPetra ? "rgba(255, 110, 199, 0.85)" : isSocrates ? "rgba(255, 184, 77, 0.9)" : "rgba(92, 238, 255, 0.85)"
+      );
+      glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(mX, mY, 38 * f, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(mX - 4, mY);
+      ctx.lineTo(mX + 18, mY - 12 * f);
+      ctx.lineTo(mX + 9, mY);
+      ctx.lineTo(mX + 26, mY);
+      ctx.lineTo(mX + 9, mY + 2);
+      ctx.lineTo(mX + 18, mY + 12 * f);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
+
   drawHeroGrippingArm(ctx, charId, cfg.shoulder.x, cfg.shoulder.y + crouchDrop, gripX + recoilX, gripY + recoilY, player.crouching ? 1 : r);
 
   // Weapon space centered directly on PISTOL GRIP (0, 0) = inside the hero's hand!
