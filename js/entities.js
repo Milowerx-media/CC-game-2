@@ -1848,7 +1848,10 @@ export class RatiniMiniBoss {
     this.hitFlash = Math.max(0, this.hitFlash - dt);
     this.stateTimer -= dt;
     this.sawAngle += dt * (this.state === "sawRush" ? 34 : 13);
-    if (Math.abs(this.vx) > 40) this.runAnimTime += dt * 7.5;
+    if (Math.abs(this.vx) > 22) {
+      const strideSpeed = Math.min(11.5, Math.max(4.5, Math.abs(this.vx) / 42));
+      this.runAnimTime += dt * strideSpeed;
+    }
 
     const dx = player.footX - this.cx;
     const hpRatio = this.hp / Math.max(1, this.maxHp);
@@ -1878,7 +1881,12 @@ export class RatiniMiniBoss {
 
     if (this.state === "idle") {
       this.facing = Math.sign(dx) || -1;
-      this.vx *= 0.84;
+      // Menacing heavy mechanical stomp toward the hero between special attacks so his 6-frame mech walk shines!
+      if (Math.abs(dx) > 235) {
+        this.vx = this.facing * (enraged ? 155 : phase2 ? 130 : 108);
+      } else {
+        this.vx *= 0.84;
+      }
       if (this.stateTimer <= 0) {
         const roll = Math.random();
         if (roll < 0.36) {

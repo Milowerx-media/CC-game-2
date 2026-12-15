@@ -160,6 +160,16 @@ export const HENCH_FRAMES = {
   punch: { x: 512, y: 256, w: 256, h: 256, anchorX: 128, anchorY: 244 }
 };
 
+export const RATINI_MECH_FRAMES = {
+  f0: { x: 0, y: 0, w: 220, h: 280, anchorX: 110, anchorY: 272 },
+  f1: { x: 220, y: 0, w: 220, h: 280, anchorX: 110, anchorY: 272 },
+  f2: { x: 440, y: 0, w: 220, h: 280, anchorX: 110, anchorY: 272 },
+  f3: { x: 660, y: 0, w: 220, h: 280, anchorX: 110, anchorY: 272 },
+  f4: { x: 880, y: 0, w: 220, h: 280, anchorX: 110, anchorY: 272 },
+  f5: { x: 1100, y: 0, w: 220, h: 280, anchorX: 110, anchorY: 272 },
+  idle: { x: 0, y: 0, w: 220, h: 280, anchorX: 110, anchorY: 272 }
+};
+
 const SHEET_MAPS = {
   hero: HERO_FRAMES,
   heroBack: WALK6_FRAMES,
@@ -191,7 +201,8 @@ const SHEET_MAPS = {
   henchBrute: HENCH_FRAMES,
   henchFerret: HENCH_FRAMES,
   henchSaboteur: HENCH_FRAMES,
-  henchScout: HENCH_FRAMES
+  henchScout: HENCH_FRAMES,
+  ratiniMech: RATINI_MECH_FRAMES
 };
 
 export const RUN_CYCLE = ["run0", "run1", "run2", "run3"];
@@ -205,7 +216,8 @@ export class AssetStore {
       socratesStop: null, socratesStance: null, socratesPunch: null, socratesRocket: null,
       mouseFront: null, mouse3q: null, mouseSide: null, mouseBack: null,
       rat: null, cat: null, panther: null, spider: null,
-      henchBrute: null, henchFerret: null, henchSaboteur: null, henchScout: null
+      henchBrute: null, henchFerret: null, henchSaboteur: null, henchScout: null,
+      ratiniMech: null
     };
     this.flashSheets = {
       hero: null, heroBack: null, heroFront: null, heroSide: null, hero3q: null,
@@ -214,7 +226,8 @@ export class AssetStore {
       socratesStop: null, socratesStance: null, socratesPunch: null, socratesRocket: null,
       mouseFront: null, mouse3q: null, mouseSide: null, mouseBack: null,
       rat: null, cat: null, panther: null, spider: null,
-      henchBrute: null, henchFerret: null, henchSaboteur: null, henchScout: null
+      henchBrute: null, henchFerret: null, henchSaboteur: null, henchScout: null,
+      ratiniMech: null
     };
     this.heroSheet = null;
     this.heroCrouch = null;
@@ -308,6 +321,7 @@ export class AssetStore {
       ["henchFerret", "assets/hench_ferret_sheet.png?v=60"],
       ["henchSaboteur", "assets/hench_saboteur_sheet.png?v=60"],
       ["henchScout", "assets/hench_scout_sheet.png?v=60"],
+      ["ratiniMech", "assets/ratini_mech_sheet.png?v=70"],
       ["pano0", "assets/pano_0.jpg?v=58"],
       ["pano1", "assets/pano_1.jpg?v=58"],
       ["pano2", "assets/pano_2.jpg?v=58"],
@@ -331,7 +345,8 @@ export class AssetStore {
       "socrates", "socratesBack", "socratesSide", "socratesStop",
       "socratesStance", "socratesPunch", "socratesRocket",
       "rat", "cat", "panther", "spider",
-      "henchBrute", "henchFerret", "henchSaboteur", "henchScout"
+      "henchBrute", "henchFerret", "henchSaboteur", "henchScout",
+      "ratiniMech"
     ];
     for (const k of coreSheetKeys) {
       this.sheets[k] = coreMap[k];

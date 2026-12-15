@@ -2871,6 +2871,55 @@ function drawMiniBoss(ctx, assets, mb, time) {
     ctx.fill();
   }
 
+  // === REAL 3D-RENDERED 6-FRAME RATINI TITAN MECH WALK CYCLE SPRITE SHEET! ===
+  if (assets && assets.sheets && assets.sheets.ratiniMech) {
+    const walking = Math.abs(mb.vx) > 22;
+    const frameIdx = walking
+      ? Math.floor(mb.runAnimTime * 1.15) % 6
+      : mb.state === "hopSlam"
+        ? 2
+        : mb.state === "stunned"
+          ? 1
+          : 0;
+    const frameName = `f${frameIdx}`;
+    const tilt = rushing ? mb.facing * 0.065 : mb.state === "stunned" ? -mb.facing * 0.05 : 0;
+    const breatheY = walking ? 1 : 1 + Math.sin(time * 5.2) * 0.014;
+    const breatheX = walking ? 1 : 1 - Math.sin(time * 5.2) * 0.01;
+
+    // Rising industrial exhaust smoke puffs behind the mech stack
+    const smokeX = footX - mb.facing * 126;
+    const smokeY = footY - 355 - ((time * 48) % 44);
+    ctx.fillStyle = "rgba(42, 46, 52, 0.42)";
+    ctx.beginPath();
+    ctx.arc(smokeX, smokeY, 16 + ((time * 18) % 14), 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw towering 430px colossal Ratini Mech sprite!
+    assets.drawSpriteFrame(ctx, "ratiniMech", frameName, footX, footY + 6, {
+      facing: mb.facing,
+      scale: 1.68,
+      scaleX: breatheX,
+      scaleY: breatheY,
+      rotation: tilt,
+      tintAlpha: flash ? 0.72 : 0
+    });
+
+    // Live glowing red furnace eye pulse & spinning saw sparks when rushing!
+    const eyeX = footX + mb.facing * 42;
+    const eyeY = footY - 224;
+    const eyeR = enraged ? 34 : 22;
+    const eyeGlow = ctx.createRadialGradient(eyeX, eyeY, 2, eyeX, eyeY, eyeR);
+    eyeGlow.addColorStop(0, enraged ? "rgba(255, 90, 50, 0.85)" : "rgba(255, 140, 48, 0.55)");
+    eyeGlow.addColorStop(1, "rgba(255, 60, 20, 0)");
+    ctx.fillStyle = eyeGlow;
+    ctx.beginPath();
+    ctx.arc(eyeX, eyeY, eyeR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+    return;
+  }
+
   ctx.translate(footX, footY);
   // TRUE COLOSSAL 2× TITAN SCALE (towers 420px tall!)
   ctx.scale(mb.facing * 3.12, 3.12);
