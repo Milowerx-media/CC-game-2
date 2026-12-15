@@ -13,9 +13,9 @@ import {
   WORLD_WIDTH,
   ZONES,
   createLevelData
-} from "./level.js?v=65";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=68";
-import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=65";
+} from "./level.js?v=69";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=69";
+import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=69";
 import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=68";
 import {
   BOMB_CATALOG,
@@ -42,7 +42,7 @@ import {
 } from "./economy.js?v=65";
 import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=65";
 
-export const GAME_VERSION = "v1.0.68";
+export const GAME_VERSION = "v1.0.69";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -3493,7 +3493,248 @@ function updatePlaying(dt) {
         }
       }
     }
+    if (lvl.safes) {
+      for (const sf of lvl.safes) {
+        if (!sf.cracked && Math.hypot(sf.x + sf.w * 0.5 - bx, sf.y + sf.h * 0.5 - by) <= rad + 20) {
+          hitSecretSafe(sf, 3);
+        }
+      }
+    }
+    if (lvl.destructibles) {
+      for (const prop of lvl.destructibles) {
+        if (!prop.broken && Math.hypot(prop.x + prop.w * 0.5 - bx, prop.y + prop.h * 0.5 - by) <= rad + 20) {
+          hitDestructibleProp(prop, 3);
+        }
+      }
+    }
   };
+
+  // Crack Armored Secret Rooftop Safes for high-value loot, Water Vials & Bomb Packs!
+  const hitSecretSafe = (sf, dmg = 1) => {
+    if (!sf || sf.cracked) return;
+    sf.hp -= dmg;
+    sf.hitFlash = 0.14;
+    const cx = sf.x + sf.w * 0.5;
+    const cy = sf.y + sf.h * 0.5;
+    if (sf.hp > 0) {
+      sound.playDeflect();
+      fx.burstSparks(cx, cy, 10, "#ffd166");
+      fx.addPopup(cx, sf.y - 10, `CLANG! (${sf.hp})`, "#ffd166", 13);
+      return;
+    }
+    sf.cracked = true;
+    sound.playExplosion(false);
+    sound.playPowerup();
+    fx.addShockwave(cx, cy, 95, "#ffd166");
+    fx.burstDebris(cx, cy, 22, ["#ffd166", "#566373", "#ffae36", "#ffffff"]);
+    fx.shake(10, 0.24);
+    addScore(350, cx, sf.y - 18, "🔓 SAFE CRACKED! +350");
+    p.addSuper(18);
+    rumbleGamepad(0.45, 0.4, 150);
+
+    // Burst out rare scavenge item + Water Vial cache + Tactical Bomb Pack right onto the rooftop!
+    const dropY = sf.y + sf.h;
+    const rareItem = rollRandomScavengeItem(true);
+    lvl.pickups.push({
+      x: cx - 18,
+      y: dropY,
+      kind: "loot",
+      itemDef: rareItem,
+      bonusVials: 14,
+      lootColor: CATEGORY_COLORS[rareItem.category] || "#ffd166"
+    });
+    const bType = BOMB_ORDER[Math.floor(Math.random() * BOMB_ORDER.length)];
+    const bDef = BOMB_CATALOG[bType];
+    lvl.pickups.push({
+      x: cx + 24,
+      y: dropY,
+      kind: "bomb",
+      bombType: bType,
+      qty: 2,
+      art: bDef.art,
+      shortName: bDef.shortName,
+      lootColor: bDef.color
+    });
+  };
+
+  // Interactive Destructible Street Props: Hydrant Water Geysers, Exploding Gas Pumps & Shocking Neon Signs!
+  const explodeGasPump = (prop) => {
+    if (!prop || prop.broken) return;
+    prop.broken = true;
+    prop.igniting = false;
+    const gx = prop.x + prop.w * 0.5;
+    const gy = prop.y + prop.h * 0.5;
+    const rad = 195;
+    sound.playExplosion(true);
+    fx.addShockwave(gx, gy, rad, "#ff5436");
+    fx.addShockwave(gx, gy, rad * 0.65, "#ffd166");
+    fx.burstDebris(gx, gy, 36, ["#e0312b", "#ff9f2e", "#ffd166", "#232830"]);
+    fx.shake(18, 0.42);
+    addScore(250, gx, prop.y - 20, "⛽ GAS PUMP BOOM!");
+    p.addSuper(16);
+    rumbleGamepad(0.7, 0.65, 220);
+
+    state.firePools.push({
+      x: gx,
+      y: GROUND_Y - 2,
+      radius: 130,
+      life: 3.0,
+      maxLife: 3.0,
+      tickTimer: 0
+    });
+    for (const c of lvl.crates) {
+      if (!c.broken && Math.hypot(c.x + c.w * 0.5 - gx, c.y + c.h * 0.5 - gy) <= rad) {
+        c.broken = true;
+        spawnCrateDrops(c, lvl.pickups);
+      }
+    }
+    for (const en of state.enemies) {
+      if (en.dead) continue;
+      if (Math.hypot(en.cx - gx, en.cy - gy) <= rad) {
+        const killed = en.damage(8, Math.sign(en.cx - gx) || 1, fx);
+        if (killed) {
+          state.kills++;
+          bumpCombo();
+          addScore(en.scoreValue, en.cx, en.y - 14, "FUEL KO!");
+          spawnEnemyLootDrop(en);
+        }
+      }
+    }
+    if (lvl.explosiveBarrels) {
+      for (const bar of lvl.explosiveBarrels) {
+        if (!bar.exploded && Math.hypot(bar.x + bar.w * 0.5 - gx, bar.y + bar.h * 0.5 - gy) <= rad + 25) {
+          detonateBarrel(bar);
+        }
+      }
+    }
+  };
+
+  const hitDestructibleProp = (prop, dmg = 1) => {
+    if (!prop || prop.broken) return;
+    prop.hp -= dmg;
+    prop.hitFlash = 0.14;
+    const px = prop.x + prop.w * 0.5;
+    const py = prop.y + prop.h * 0.5;
+
+    if (prop.kind === "hydrant") {
+      prop.broken = true;
+      prop.geyserTimer = 5.5;
+      sound.playCrateBreak();
+      sound.playPickup(true);
+      fx.burstSparks(px, GROUND_Y - 22, 24, "#7eefff");
+      fx.addShockwave(px, GROUND_Y - 14, 85, "#5ceeff");
+      addScore(100, px, prop.y - 16, "💦 HYDRANT GEYSER!");
+      p.addSuper(8);
+    } else if (prop.kind === "gaspump") {
+      if (prop.hp <= 0) {
+        if (dmg >= 3) {
+          explodeGasPump(prop);
+        } else if (!prop.igniting) {
+          prop.igniting = true;
+          prop.fuseTimer = 0.28;
+          sound.playDeflect();
+          fx.burstSparks(px, py, 16, "#ffae36");
+        }
+      } else {
+        sound.playDeflect();
+        fx.burstSparks(px, py, 12, "#ffae36");
+        fx.addPopup(px, prop.y - 10, "FUEL LEAK!", "#ff9f2e", 13);
+      }
+    } else if (prop.kind === "neonsign") {
+      if (prop.hp > 0) {
+        sound.playDeflect();
+        fx.burstSparks(px, py, 14, prop.accent || "#38e8ff");
+        return;
+      }
+      prop.broken = true;
+      sound.playExplosion(false);
+      sound.playDeflect();
+      fx.addShockwave(px, py, 145, prop.accent || "#38e8ff");
+      fx.burstSparks(px, py, 34, prop.accent || "#38e8ff");
+      fx.burstDebris(px, py, 18, [prop.accent || "#38e8ff", "#ffffff", "#252c36"]);
+      fx.shake(8, 0.2);
+      addScore(140, px, py - 16, "⚡ SHORT CIRCUIT!");
+      p.addSuper(10);
+      // Stun & shock every enemy below the shattering neon sign!
+      for (const en of state.enemies) {
+        if (en.dead) continue;
+        if (Math.abs(en.cx - px) <= 165) {
+          en.applyStatus("stun", 2.8);
+          const killed = en.damage(3, Math.sign(en.cx - px) || 1, fx);
+          if (killed) {
+            state.kills++;
+            bumpCombo();
+            addScore(en.scoreValue, en.cx, en.y - 14, "ZAPPED!");
+            spawnEnemyLootDrop(en);
+          }
+        }
+      }
+      // Drop a scavengeable salvage item onto the street below!
+      const scrap = rollRandomScavengeItem(false);
+      lvl.pickups.push({
+        x: px,
+        y: GROUND_Y,
+        kind: "loot",
+        itemDef: scrap,
+        bonusVials: 4,
+        lootColor: CATEGORY_COLORS[scrap.category] || "#5ceeff"
+      });
+    }
+  };
+
+  // Tick rooftop safe hit flashes + active hydrant water geysers & igniting gas pumps!
+  if (lvl.safes) {
+    for (const sf of lvl.safes) {
+      if (sf.hitFlash > 0) sf.hitFlash = Math.max(0, sf.hitFlash - dt);
+    }
+  }
+  if (lvl.destructibles) {
+    for (const prop of lvl.destructibles) {
+      if (prop.hitFlash > 0) prop.hitFlash = Math.max(0, prop.hitFlash - dt);
+      if (prop.kind === "gaspump" && prop.igniting && !prop.broken) {
+        prop.fuseTimer -= dt;
+        if (Math.random() < 0.7) fx.burstSparks(prop.x + prop.w * 0.5, prop.y + 18, 2, "#ff9f2e");
+        if (prop.fuseTimer <= 0) explodeGasPump(prop);
+      }
+      if (prop.kind === "hydrant" && prop.broken && prop.geyserTimer > 0) {
+        prop.geyserTimer = Math.max(0, prop.geyserTimer - dt);
+        const hx = prop.x + prop.w * 0.5;
+        if (Math.random() < 0.45) {
+          fx.burstSparks(hx + (Math.random() - 0.5) * 26, GROUND_Y - 120 - Math.random() * 90, 1, "#b8fbff");
+        }
+        // Knock enemies backward & upward in the pressurized water stream!
+        for (const en of state.enemies) {
+          if (en.dead) continue;
+          if (Math.abs(en.cx - hx) < 62 && en.y + en.h > GROUND_Y - 220) {
+            const pushDir = en.cx >= hx ? 1 : -1;
+            en.vx = pushDir * 390;
+            en.vy = Math.min(en.vy || 0, -240);
+            en.onGround = false;
+            if (!en._hydrantCd || en._hydrantCd <= 0) {
+              en._hydrantCd = 0.65;
+              const killed = en.damage(1, pushDir, fx);
+              if (killed) {
+                state.kills++;
+                bumpCombo();
+                addScore(en.scoreValue, en.cx, en.y - 14, "WASHED OUT!");
+                spawnEnemyLootDrop(en);
+              }
+            }
+          }
+          if (en._hydrantCd > 0) en._hydrantCd -= dt;
+        }
+        // Running through the clean water geyser fills +3 Water Vials once!
+        if (!prop.vialBonusGiven && Math.abs(p.footX - hx) < 52 && p.footY > GROUND_Y - 160) {
+          prop.vialBonusGiven = true;
+          if (!state.econ) state.econ = createEconomyState();
+          state.econ.vials += 3;
+          syncCapsHud();
+          sound.playPickup(true);
+          fx.addPopup(hx, p.y - 26, "💧 +3 CLEAN WATER!", "#5ceeff", 15);
+        }
+      }
+    }
+  }
 
   const handleMiniBossDefeated = () => {
     state.kills++;
@@ -3579,6 +3820,25 @@ function updatePlaying(dt) {
       for (const b of lvl.explosiveBarrels) {
         if (!b.exploded && aabbOverlap(punchBox, b)) {
           detonateBarrel(b);
+        }
+      }
+    }
+    // 0b. Punch Secret Rooftop Safes & Destructible Street Props!
+    if (lvl.safes) {
+      for (const sf of lvl.safes) {
+        if (!sf.cracked && !p.punchHitIds.has(sf.id) && aabbOverlap(punchBox, sf)) {
+          p.punchHitIds.add(sf.id);
+          hitSecretSafe(sf, 1);
+          state.hitstop = 0.03;
+        }
+      }
+    }
+    if (lvl.destructibles) {
+      for (const prop of lvl.destructibles) {
+        if (!prop.broken && !p.punchHitIds.has(prop.id) && aabbOverlap(punchBox, prop)) {
+          p.punchHitIds.add(prop.id);
+          hitDestructibleProp(prop, 1);
+          state.hitstop = 0.028;
         }
       }
     }
@@ -3833,6 +4093,20 @@ function updatePlaying(dt) {
           if (bar.exploded) continue;
           if (Math.hypot(bar.x + bar.w * 0.5 - b.x, bar.y + bar.h * 0.5 - b.y) <= rad) {
             detonateBarrel(bar);
+          }
+        }
+      }
+      if (state.level.safes) {
+        for (const sf of state.level.safes) {
+          if (!sf.cracked && Math.hypot(sf.x + sf.w * 0.5 - b.x, sf.y + sf.h * 0.5 - b.y) <= rad) {
+            hitSecretSafe(sf, 3);
+          }
+        }
+      }
+      if (state.level.destructibles) {
+        for (const prop of state.level.destructibles) {
+          if (!prop.broken && Math.hypot(prop.x + prop.w * 0.5 - b.x, prop.y + prop.h * 0.5 - b.y) <= rad) {
+            hitDestructibleProp(prop, 3);
           }
         }
       }
@@ -4272,6 +4546,42 @@ function updatePlaying(dt) {
           if (b.exploded) continue;
           if (aabbOverlap(b, prBox)) {
             detonateBarrel(b);
+            if (!pr.piercing) {
+              hit = true;
+              break;
+            }
+          }
+        }
+      }
+
+      if (!hit && state.level.safes) {
+        for (const sf of state.level.safes) {
+          if (sf.cracked) continue;
+          if (aabbOverlap(sf, prBox)) {
+            if (pr.isMortar) {
+              detonateMortar(pr);
+              hit = true;
+              break;
+            }
+            hitSecretSafe(sf, dmg);
+            if (!pr.piercing) {
+              hit = true;
+              break;
+            }
+          }
+        }
+      }
+
+      if (!hit && state.level.destructibles) {
+        for (const prop of state.level.destructibles) {
+          if (prop.broken) continue;
+          if (aabbOverlap(prop, prBox)) {
+            if (pr.isMortar) {
+              detonateMortar(pr);
+              hit = true;
+              break;
+            }
+            hitDestructibleProp(prop, dmg);
             if (!pr.piercing) {
               hit = true;
               break;

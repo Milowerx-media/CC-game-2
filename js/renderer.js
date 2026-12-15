@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=65";
+} from "./level.js?v=69";
 
 export class FXManager {
   constructor() {
@@ -369,6 +369,8 @@ export function renderGame(ctx, state) {
   const W = 1280;
   const H = 720;
 
+  // Always reset transform at frame start so no error can ever accumulate or corrupt the canvas
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.save();
 
   // Camera screen shake
@@ -617,6 +619,19 @@ export function renderGame(ctx, state) {
       drawExplosiveBarrel(ctx, b, time);
     }
   }
+  // 7b. Secret Armored Rooftop Safes & Interactive Destructible Street Props (Hydrants, Gas Pumps, Neon Signs!)
+  if (level.safes) {
+    for (const sf of level.safes) {
+      if (sf.x + sf.w < cameraX - 80 || sf.x > cameraX + W + 80) continue;
+      drawSecretSafe(ctx, sf, time);
+    }
+  }
+  if (level.destructibles) {
+    for (const prop of level.destructibles) {
+      if (prop.x + prop.w < cameraX - 110 || prop.x > cameraX + W + 110) continue;
+      drawDestructibleProp(ctx, prop, time);
+    }
+  }
 
   // 8. Pickups (Energy Cells & Medkits)
   for (const pk of level.pickups) {
@@ -713,7 +728,8 @@ export function renderGame(ctx, state) {
   drawEmbers(ctx, fx.embers, time);
 
   // 17. Rich Foreground Parallax Overlays panning right in FRONT of the player!
-  drawForegroundPass(ctx, cameraX, time, W, H);
+  // Hide heavy opaque bridge piers during boss locks so Giant Ratini & Mecha-Caliban always have a clear arena view!
+  drawForegroundPass(ctx, cameraX, time, W, H, Boolean(miniBossLocked || arenaLocked));
 
   // 18. Optional Subtle 3-Button Mouse Tactical Reticle when steering with mouse
   if (mouseGuide && mouseGuide.active) {
@@ -2763,6 +2779,7 @@ function drawEnemy(ctx, assets, en, time) {
 }
 
 function drawThrownBomb(ctx, assets, b, time) {
+  if (!b || !Number.isFinite(b.x) || !Number.isFinite(b.y)) return;
   ctx.save();
   // Glowing tactical fuse/element aura
   const glow = ctx.createRadialGradient(b.x, b.y, 3, b.x, b.y, 34);
@@ -2788,6 +2805,7 @@ function drawThrownBomb(ctx, assets, b, time) {
 }
 
 function drawFirePool(ctx, fp, time) {
+  if (!fp || !Number.isFinite(fp.x) || !Number.isFinite(fp.y) || !Number.isFinite(fp.radius)) return;
   ctx.save();
   const alpha = Math.min(1, fp.life / 0.9);
   ctx.globalAlpha = alpha;
@@ -2822,13 +2840,14 @@ function drawFirePool(ctx, fp, time) {
 }
 
 function drawMiniBoss(ctx, assets, mb, time) {
-  if (mb.state === "hidden") return;
+  if (!mb || mb.state === "hidden") return;
+  const footX = mb.cx;
+  const footY = mb.y + mb.h;
+  if (!Number.isFinite(footX) || !Number.isFinite(footY) || !Number.isFinite(mb.cy)) return;
   ctx.save();
   const flash = mb.hitFlash > 0;
   const phase2 = mb.hp <= mb.maxHp * 0.66;
   const enraged = mb.hp <= mb.maxHp * 0.36;
-  const footX = mb.cx;
-  const footY = mb.y + mb.h;
   const rushing = mb.state === "sawRush" && Math.abs(mb.vx) > 60;
   const stride = rushing ? Math.sin(mb.runAnimTime * 1.4) : 0;
   const bob = rushing ? Math.abs(stride) * 6 : Math.sin(time * 4.5) * 2;
@@ -5040,7 +5059,278 @@ function drawEmbers(ctx, embers, time) {
   ctx.restore();
 }
 
-function drawForegroundPass(ctx, cameraX, time, W, H) {
+function drawSecretSafe(ctx, sf, time) {
+  ctx.save();
+  const cx = sf.x + sf.w * 0.5;
+  const cy = sf.y + sf.h * 0.5;
+  const flash = sf.hitFlash > 0;
+
+  // Ground shadow right on the rooftop ledge
+  ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+  ctx.beginPath();
+  ctx.ellipse(cx, sf.y + sf.h + 2, sf.w * 0.58, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (sf.cracked) {
+    // Blown-open empty safe shell
+    ctx.fillStyle = "#262c34";
+    ctx.strokeStyle = "#11151b";
+    ctx.lineWidth = 2;
+    ctx.fillRect(sf.x + 2, sf.y + 10, sf.w - 4, sf.h - 10);
+    ctx.strokeRect(sf.x + 2, sf.y + 10, sf.w - 4, sf.h - 10);
+    ctx.fillStyle = "#10141a";
+    ctx.fillRect(sf.x + 7, sf.y + 15, sf.w - 14, sf.h - 18);
+    // Hinged bent safe door lying popped open to the side
+    ctx.fillStyle = "#485463";
+    ctx.fillRect(sf.x + sf.w - 4, sf.y + 16, 16, sf.h - 16);
+    ctx.strokeRect(sf.x + sf.w - 4, sf.y + 16, 16, sf.h - 16);
+    ctx.restore();
+    return;
+  }
+
+  // Subtle golden secret-stash beacon glow so sharp-eyed players spot rooftop safes!
+  const glint = 0.5 + Math.sin(time * 4.2 + sf.x * 0.01) * 0.5;
+  const aura = ctx.createRadialGradient(cx, cy, 4, cx, cy, 42);
+  aura.addColorStop(0, `rgba(255, 214, 102, ${0.26 + glint * 0.24})`);
+  aura.addColorStop(1, "rgba(255, 214, 102, 0)");
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Heavy riveted armored Syndicate safe body
+  const grad = ctx.createLinearGradient(sf.x, sf.y, sf.x, sf.y + sf.h);
+  grad.addColorStop(0, flash ? "#fff4cc" : "#566373");
+  grad.addColorStop(1, flash ? "#ffe08a" : "#252c36");
+  ctx.fillStyle = grad;
+  ctx.strokeStyle = "#12161d";
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(sf.x, sf.y, sf.w, sf.h, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  // Recessed armored door frame + corner bolts
+  ctx.strokeStyle = "#8a99ad";
+  ctx.lineWidth = 1.6;
+  ctx.strokeRect(sf.x + 5, sf.y + 5, sf.w - 10, sf.h - 10);
+
+  // Golden brass combination vault wheel
+  ctx.fillStyle = "#ffd166";
+  ctx.strokeStyle = "#5c3b08";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = "#3a2505";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(cx - 6, cy); ctx.lineTo(cx + 6, cy);
+  ctx.moveTo(cx, cy - 6); ctx.lineTo(cx, cy + 6);
+  ctx.stroke();
+
+  // Cracks as the safe takes damage
+  if (sf.hp < sf.maxHp) {
+    ctx.strokeStyle = "#ffae36";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sf.x + 7, sf.y + 8);
+    ctx.lineTo(cx - 4, cy - 2);
+    ctx.lineTo(sf.x + 12, sf.y + sf.h - 6);
+    ctx.stroke();
+  }
+
+  // Tiny floating rooftop "LOCKED SAFE" shimmer tag
+  ctx.fillStyle = "#ffd166";
+  ctx.font = "900 9px 'JetBrains Mono', monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("🔒 SAFE", cx, sf.y - 7 - glint * 3);
+  ctx.restore();
+}
+
+function drawDestructibleProp(ctx, prop, time) {
+  ctx.save();
+  const cx = prop.x + prop.w * 0.5;
+  const flash = prop.hitFlash > 0;
+
+  if (prop.kind === "hydrant") {
+    // Ground shadow
+    ctx.fillStyle = "rgba(0,0,0,0.42)";
+    ctx.beginPath();
+    ctx.ellipse(cx, GROUND_Y + 2, 18, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (prop.broken) {
+      // Sheared-off hydrant stub
+      ctx.fillStyle = "#8a1c1c";
+      ctx.strokeStyle = "#1a0a0a";
+      ctx.lineWidth = 2;
+      ctx.fillRect(cx - 10, GROUND_Y - 14, 20, 14);
+      ctx.strokeRect(cx - 10, GROUND_Y - 14, 20, 14);
+
+      // Active roaring high-pressure water geyser blasting skyward!
+      if (prop.geyserTimer > 0) {
+        const gHeight = 205 + Math.sin(time * 28) * 24;
+        const gAlpha = Math.min(1, prop.geyserTimer / 0.8);
+        ctx.globalAlpha = gAlpha;
+        const wg = ctx.createLinearGradient(cx, GROUND_Y - 12, cx, GROUND_Y - 12 - gHeight);
+        wg.addColorStop(0, "rgba(210, 248, 255, 0.95)");
+        wg.addColorStop(0.55, "rgba(72, 214, 255, 0.82)");
+        wg.addColorStop(1, "rgba(180, 245, 255, 0)");
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.moveTo(cx - 9, GROUND_Y - 12);
+        ctx.quadraticCurveTo(cx - 24, GROUND_Y - gHeight * 0.6, cx - 34 + Math.sin(time * 18) * 6, GROUND_Y - 12 - gHeight);
+        ctx.lineTo(cx + 34 + Math.cos(time * 16) * 6, GROUND_Y - 12 - gHeight);
+        ctx.quadraticCurveTo(cx + 24, GROUND_Y - gHeight * 0.6, cx + 9, GROUND_Y - 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // White foam core stream + top crown splash
+        ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+        ctx.fillRect(cx - 5, GROUND_Y - 12 - gHeight * 0.85, 10, gHeight * 0.85);
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2 + time * 10;
+          const sx = cx + Math.cos(ang) * (20 + (i % 2) * 14);
+          const sy = GROUND_Y - 12 - gHeight * 0.88 + Math.sin(ang) * 14;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    // Intact vintage crimson fire hydrant
+    ctx.fillStyle = flash ? "#ffffff" : "#d92b2b";
+    ctx.strokeStyle = "#1c0b0b";
+    ctx.lineWidth = 2;
+    ctx.fillRect(cx - 10, prop.y + 10, 20, prop.h - 10);
+    ctx.strokeRect(cx - 10, prop.y + 10, 20, prop.h - 10);
+    // Side nozzle caps
+    ctx.fillStyle = "#c9d4df";
+    ctx.fillRect(cx - 15, prop.y + 16, 6, 8);
+    ctx.strokeRect(cx - 15, prop.y + 16, 6, 8);
+    ctx.fillRect(cx + 9, prop.y + 16, 6, 8);
+    ctx.strokeRect(cx + 9, prop.y + 16, 6, 8);
+    // Dome top nut
+    ctx.fillStyle = flash ? "#ffffff" : "#b81d1d";
+    ctx.beginPath();
+    ctx.arc(cx, prop.y + 11, 11, Math.PI, 0);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffd166";
+    ctx.fillRect(cx - 3, prop.y - 2, 6, 5);
+  } else if (prop.kind === "gaspump") {
+    ctx.fillStyle = "rgba(0,0,0,0.48)";
+    ctx.beginPath();
+    ctx.ellipse(cx, GROUND_Y + 2, 26, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (prop.broken) {
+      // Charred blackened pump stump with rising smoke wisp
+      ctx.fillStyle = "#1b1d22";
+      ctx.strokeStyle = "#0b0d10";
+      ctx.lineWidth = 2;
+      ctx.fillRect(prop.x + 4, GROUND_Y - 18, prop.w - 8, 18);
+      ctx.strokeRect(prop.x + 4, GROUND_Y - 18, prop.w - 8, 18);
+      ctx.restore();
+      return;
+    }
+
+    const warn = prop.igniting && Math.floor(time * 24) % 2 === 0;
+    ctx.fillStyle = flash || warn ? "#fff0b8" : "#c92a2a";
+    ctx.strokeStyle = "#171212";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(prop.x + 3, prop.y + 8, prop.w - 6, prop.h - 8, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Retro fuel meter window
+    ctx.fillStyle = warn ? "#ff5436" : "#e8e3d5";
+    ctx.fillRect(prop.x + 9, prop.y + 16, prop.w - 18, 18);
+    ctx.strokeRect(prop.x + 9, prop.y + 16, prop.w - 18, 18);
+    ctx.fillStyle = "#1c1c1c";
+    ctx.font = "900 8px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("FUEL", cx, prop.y + 28);
+
+    // Chrome top globe + black fuel hose loop
+    ctx.fillStyle = warn ? "#ffae36" : "#ffd166";
+    ctx.beginPath();
+    ctx.arc(cx, prop.y + 5, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#1b1e24";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(prop.x + prop.w - 3, prop.y + 24);
+    ctx.quadraticCurveTo(prop.x + prop.w + 13, prop.y + 42, prop.x + prop.w - 2, prop.y + 54);
+    ctx.stroke();
+
+    if (prop.igniting) {
+      ctx.fillStyle = "#ffd166";
+      ctx.font = "900 11px 'JetBrains Mono', monospace";
+      ctx.fillText("⚠ BOOM!", cx, prop.y - 10);
+    }
+  } else if (prop.kind === "neonsign") {
+    // Support steel pole from street up to the hanging neon sign
+    ctx.strokeStyle = "#2b323d";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(cx, GROUND_Y);
+    ctx.lineTo(cx, prop.y + prop.h);
+    ctx.stroke();
+
+    if (prop.broken) {
+      // Bent snapping dark metal sign frame dangling crookedly
+      ctx.translate(cx, prop.y + prop.h * 0.5);
+      ctx.rotate(0.28);
+      ctx.fillStyle = "#1a1f27";
+      ctx.strokeStyle = "#3a424e";
+      ctx.lineWidth = 2;
+      ctx.fillRect(-prop.w * 0.5, -prop.h * 0.5, prop.w, prop.h);
+      ctx.strokeRect(-prop.w * 0.5, -prop.h * 0.5, prop.w, prop.h);
+      ctx.restore();
+      return;
+    }
+
+    const flicker = prop.hp < prop.maxHp ? (Math.sin(time * 42) > -0.2 ? 1 : 0.35) : (0.88 + Math.sin(time * 9 + prop.x) * 0.12);
+    const col = prop.accent || "#38e8ff";
+
+    // Neon glow halo
+    ctx.save();
+    ctx.globalAlpha = 0.28 * flicker;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.roundRect(prop.x - 8, prop.y - 8, prop.w + 16, prop.h + 16, 10);
+    ctx.fill();
+    ctx.restore();
+
+    // Sign frame
+    ctx.fillStyle = flash ? "#ffffff" : "rgba(12, 16, 24, 0.92)";
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.roundRect(prop.x, prop.y, prop.w, prop.h, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing neon lettering
+    ctx.fillStyle = flash ? "#12161d" : col;
+    ctx.globalAlpha = flicker;
+    ctx.font = "900 12px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(prop.text || "SECTOR 07", cx, prop.y + prop.h * 0.5);
+  }
+  ctx.restore();
+}
+
+function drawForegroundPass(ctx, cameraX, time, W, H, hideHeavyForeground = false) {
   ctx.save();
 
   // 1. UPPER FOREGROUND PARALLAX (1.26x): Silhouetted overhanging utility poles & sagging power cables!
@@ -5068,11 +5358,13 @@ function drawForegroundPass(ctx, cameraX, time, W, H) {
 
   // 1b. DRAMATIC FULL-HEIGHT 3D FOREGROUND PARALLAX STRUCTURES (1.46x):
   // Massive bridges, steel truss girders & highway overpass pillars coming toward the viewer so characters walk BEHIND them!
+  // Suppressed during boss arenas so Giant Ratini & Mecha-Caliban always have a 100% unobstructed view!
   const bridgeSpace = 2100;
   const bridgeScroll = cameraX * 1.46;
   const bStart = Math.floor((bridgeScroll - 420) / bridgeSpace);
   const bEnd = Math.ceil((bridgeScroll + W + 420) / bridgeSpace);
   for (let bi = bStart; bi <= bEnd; bi++) {
+    if (hideHeavyForeground) break;
     if (bi <= 0) continue; // Keep starting spawn clear!
     const bx = bi * bridgeSpace - bridgeScroll;
     const bType = ((bi % 3) + 3) % 3;

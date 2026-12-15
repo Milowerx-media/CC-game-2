@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=65";
+} from "./level.js?v=69";
 
 const GRAVITY = 2150;
 
@@ -183,6 +183,14 @@ export class Player {
 
   get footY() {
     return this.y + this.h;
+  }
+
+  get cx() {
+    return this.x + this.w * 0.5;
+  }
+
+  get cy() {
+    return this.y + this.h * 0.5;
   }
 
   get hitbox() {

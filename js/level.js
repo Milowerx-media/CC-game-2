@@ -311,6 +311,157 @@ function buildPanoramaAwnings(worldWidth) {
   return ledges;
 }
 
+// Climbable industrial steel fire-escape ladders leading straight up to secret rooftops & marquees!
+const ROOFTOP_LADDER_LABELS = new Set([
+  "Gas Canopy",
+  "Supply & Trade Awning",
+  "Cafe / Rusty Tap Awning",
+  "Cinema Marquee",
+  "Hospital Emergency Canopy",
+  "Fire Station Roof",
+  "Warehouse Roof"
+]);
+
+function buildRooftopLadders(awnings, doors = []) {
+  const ladders = [];
+  for (const a of awnings) {
+    if (!ROOFTOP_LADDER_LABELS.has(a.label)) continue;
+    // Place ladder cleanly near the left or right building edge so it never blocks an enterable door!
+    let lx = a.x + 26;
+    const nearDoor = doors.some((d) => Math.abs((d.x + d.w * 0.5) - (lx + 18)) < 95);
+    if (nearDoor) lx = a.x + a.w - 64;
+    ladders.push({
+      x: Math.round(lx),
+      topY: a.y,
+      bottomY: GROUND_Y,
+      w: 38,
+      label: a.label
+    });
+  }
+  return ladders;
+}
+
+// Secret Armored Rooftop Safes & Interactive Destructible Street Props (Gas Pumps, Fire Hydrants, Buzzing Neon Signs!)
+const NEON_SIGN_TEXTS = [
+  "CALIBAN OBEY",
+  "ELLAY MOTEL",
+  "RAD-TONIC 24H",
+  "SECTOR 07",
+  "SCRAP PAWN",
+  "SYNDICATE ZONE"
+];
+
+function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = null, bossArena = null) {
+  const safes = [];
+  const destructibles = [];
+
+  // 1. Secret Armored Syndicate Safes perched on upper rooftops/marquees!
+  const roofSafeLabels = new Set([
+    "Radio Roof",
+    "Gas Canopy",
+    "Supply & Trade Awning",
+    "Cafe / Rusty Tap Awning",
+    "Cinema Marquee",
+    "Post Shop Roof",
+    "Fire Station Roof",
+    "Warehouse Roof"
+  ]);
+  let safeIdx = 0;
+  for (const a of awnings) {
+    if (!roofSafeLabels.has(a.label)) continue;
+    if (a.x > worldWidth - 950) continue;
+    const sx = Math.round(a.x + a.w * 0.54 - 23);
+    safes.push({
+      id: `safe_${safeIdx++}`,
+      x: sx,
+      y: a.y - 44,
+      w: 46,
+      h: 44,
+      hp: 3,
+      maxHp: 3,
+      cracked: false,
+      hitFlash: 0,
+      onRoof: true,
+      label: a.label
+    });
+  }
+
+  // Helper to keep street props clear of enterable doorways & boss lock boundaries
+  const isClearStreetX = (x) => {
+    if (x < 420 || x > worldWidth - 1350) return false;
+    if (doors.some((d) => x > d.x - 95 && x < d.x + d.w + 95)) return false;
+    if (mbArena && Math.abs(x - mbArena.left) < 120) return false;
+    if (bossArena && x > bossArena.left - 180) return false;
+    return true;
+  };
+
+  // 2. Interactive Street Props tiled organically down the boulevard!
+  let propIdx = 0;
+  for (let x = 660; x < worldWidth - 1400; x += 620) {
+    const jitter = ((propIdx * 137) % 150) - 75;
+    const px = Math.round(x + jitter);
+    if (!isClearStreetX(px)) {
+      propIdx++;
+      continue;
+    }
+    const mod = propIdx % 3;
+    if (mod === 0) {
+      // Pressurized Red Fire Hydrant — smash to unleash a knockback water geyser + clean Water Vials!
+      destructibles.push({
+        id: `prop_${propIdx}`,
+        kind: "hydrant",
+        x: px,
+        y: GROUND_Y - 46,
+        w: 30,
+        h: 46,
+        hp: 1,
+        maxHp: 1,
+        broken: false,
+        hitFlash: 0,
+        geyserTimer: 0,
+        vialBonusGiven: false
+      });
+    } else if (mod === 1) {
+      // Exploding Vintage Gas Pump — shoots sparks then triggers a massive chain-reaction fireball!
+      destructibles.push({
+        id: `prop_${propIdx}`,
+        kind: "gaspump",
+        x: px,
+        y: GROUND_Y - 72,
+        w: 44,
+        h: 72,
+        hp: 2,
+        maxHp: 2,
+        broken: false,
+        igniting: false,
+        fuseTimer: 0,
+        hitFlash: 0
+      });
+    } else {
+      // Buzzing Overhead Neon Sign — blast to rain live electric shock sparks stunning enemies underneath!
+      const signText = NEON_SIGN_TEXTS[propIdx % NEON_SIGN_TEXTS.length];
+      const colors = ["#ff4d8d", "#38e8ff", "#ffae36", "#5ce06b"];
+      destructibles.push({
+        id: `prop_${propIdx}`,
+        kind: "neonsign",
+        x: px,
+        y: GROUND_Y - 196,
+        w: 112,
+        h: 42,
+        hp: 2,
+        maxHp: 2,
+        broken: false,
+        hitFlash: 0,
+        text: signText,
+        accent: colors[propIdx % colors.length]
+      });
+    }
+    propIdx++;
+  }
+
+  return { safes, destructibles };
+}
+
 function groundPickupsToSurfaces(pickups, awnings) {
   for (const pk of pickups) {
     // If an item was placed high (like a Golden Badge or rooftop bonus), snap it solidly onto the nearest walkable awning!
@@ -613,13 +764,18 @@ function buildLevel1Data() {
   // Keep EVERY outdoor townsfolk's feet planted solidly on GROUND_Y (zero floating above the street!)
   for (const f of townsfolk) f.y = GROUND_Y;
 
+  const mbArena1 = { triggerX: MINIBOSS_TRIGGER_X, left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT };
+  const bArena1 = { triggerX: BOSS_TRIGGER_X, left: ARENA_LEFT, right: ARENA_RIGHT };
+  const roofLadders = buildRooftopLadders(awnings, doors);
+  const { safes, destructibles } = buildSecretSafesAndProps(WORLD_WIDTH, awnings, doors, mbArena1, bArena1);
+
   return {
     meta: CAMPAIGN_LEVELS[0],
     worldWidth: WORLD_WIDTH,
     zones: ZONES,
-    miniBossArena: { triggerX: MINIBOSS_TRIGGER_X, left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT },
-    bossArena: { triggerX: BOSS_TRIGGER_X, left: ARENA_LEFT, right: ARENA_RIGHT },
-    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors, ladders: [], townsfolk
+    miniBossArena: mbArena1,
+    bossArena: bArena1,
+    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors, ladders: roofLadders, townsfolk, safes, destructibles
   };
 }
 
@@ -876,13 +1032,16 @@ function buildChapterLevelData(levelIdx) {
   groundPickupsToSurfaces(pickups, awnings);
   for (const f of townsfolk) f.y = GROUND_Y;
 
+  const roofLadders = buildRooftopLadders(awnings, doors);
+  const { safes, destructibles } = buildSecretSafesAndProps(worldWidth, awnings, doors, mbArena, bossArena);
+
   return {
     meta,
     worldWidth,
     zones: zoneNamesByLevel[levelIdx],
     miniBossArena: mbArena,
     bossArena,
-    platforms: [platforms[0], ...awnings], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors, ladders: [], townsfolk
+    platforms: [platforms[0], ...awnings], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors, ladders: roofLadders, townsfolk, safes, destructibles
   };
 }
 
