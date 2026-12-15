@@ -235,6 +235,7 @@ export class AssetStore {
     this.calibanHoverChair = null;
     this.calibanHoverFire = null;
     this.weapons = {};
+    this.props = {};
     this.bgCity = null;
     this.bgStrips = [];
     this.cinematicFields = [];
@@ -334,6 +335,12 @@ export class AssetStore {
       ["weaponCockatoo", "assets/weapon_cockatoo.png?v=75"],
       ["weaponPetra", "assets/weapon_petra.png?v=75"],
       ["weaponSocrates", "assets/weapon_socrates.png?v=75"],
+      ["npcBluebird", "assets/npc_bluebird.png?v=41"],
+      ["npcBluebirdWalk", "assets/npc_bluebird_walk.png?v=76"],
+      ["propDynamite", "assets/prop_dynamite.png?v=77"],
+      ["propHydrant", "assets/prop_hydrant.png?v=77"],
+      ["propGaspump", "assets/prop_gaspump.png?v=77"],
+      ["propBarrel", "assets/prop_barrel.png?v=77"],
       ["pano0", "assets/pano_0.jpg?v=58"],
       ["pano1", "assets/pano_1.jpg?v=58"],
       ["pano2", "assets/pano_2.jpg?v=58"],
@@ -375,6 +382,15 @@ export class AssetStore {
     if (coreMap.weaponCockatoo) this.weapons.cockatoo = coreMap.weaponCockatoo;
     if (coreMap.weaponPetra) this.weapons.petra = coreMap.weaponPetra;
     if (coreMap.weaponSocrates) this.weapons.socrates = coreMap.weaponSocrates;
+    if (coreMap.npcBluebird) this.npcs.bluebird = coreMap.npcBluebird;
+    if (coreMap.npcBluebirdWalk) {
+      this.npcWalk.bluebird = coreMap.npcBluebirdWalk;
+      this.flashSheets.bluebirdWalk = this._makeFlashCanvas(coreMap.npcBluebirdWalk);
+    }
+    if (coreMap.propDynamite) this.props.dynamite = coreMap.propDynamite;
+    if (coreMap.propHydrant) this.props.hydrant = coreMap.propHydrant;
+    if (coreMap.propGaspump) this.props.gaspump = coreMap.propGaspump;
+    if (coreMap.propBarrel) this.props.barrel = coreMap.propBarrel;
     this.panoStrips = [coreMap.pano0, coreMap.pano1, coreMap.pano2, coreMap.pano3].filter(Boolean);
     if (coreMap.fgCafeCar) this.fgVehicles.fg_cafe_car = coreMap.fgCafeCar;
     if (coreMap.fgClinicCar) this.fgVehicles.fg_clinic_car = coreMap.fgClinicCar;

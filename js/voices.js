@@ -115,6 +115,45 @@ export const COMBAT_QUIPS = {
     victory: [
       { id: "petra_victory_01", text: "Flawless! Tell the syndicate Petra sends her regards!" }
     ]
+  },
+
+  betto: {
+    start: [
+      { id: "betto_start_01", text: "Remember: if you run faster than your problems, you're just tired AND have problems!" },
+      { id: "betto_start_02", text: "Always shoot where the bad guy IS, not where he WASN'T. Write that down!" },
+      { id: "betto_start_03", text: "A wise bird once told me: don't blink with your eyes open. Deep, right?" }
+    ],
+    kill: [
+      { id: "betto_kill_01", text: "Never fight on an empty stomach—unless it's somebody else's stomach!" },
+      { id: "betto_kill_02", text: "Knowledge is power! Which explains why my nightlight never turns on!" },
+      { id: "betto_kill_03", text: "Confucius say: he who ducks too late gets a free haircut!" },
+      { id: "betto_kill_04", text: "A bird in the hand is worth... wait, why am I holding a bird?!" },
+      { id: "betto_kill_05", text: "If life gives you lemons, throw 'em at a robot and run!" }
+    ],
+    combo: [
+      { id: "betto_combo_01", text: "Two wrongs don't make a right, but three blasts make a pile of scrap!" },
+      { id: "betto_combo_02", text: "You can't spell 'victory' without 'beep'! Wait... yes you can!" }
+    ],
+    hurt: [
+      { id: "betto_hurt_01", text: "Ow! What doesn't kill you hurts REALLY bad!" },
+      { id: "betto_hurt_02", text: "Hey! Pain is just weakness leaving the... nope, that's definitely just pain!" }
+    ],
+    powerup: [
+      { id: "betto_powerup_01", text: "Ooh! Finders keepers, losers... probably also looking for this!" },
+      { id: "betto_powerup_02", text: "You know what they say: never look a gift laser in the barrel!" }
+    ],
+    super: [
+      { id: "betto_super_01", text: "Early bird gets the worm—TURBO BIRD GETS EVERYBODY! STAMPEDE!" }
+    ],
+    miniboss: [
+      { id: "betto_miniboss_01", text: "Whoa, big rat! Remember: the bigger they are, the... uh, heavier they are!" }
+    ],
+    boss: [
+      { id: "betto_boss_01", text: "A flying chair?! My grandma had one of those, except it didn't shoot lasers!" }
+    ],
+    victory: [
+      { id: "betto_victory_01", text: "When one door closes, another door is probably also locked. We won anyway!" }
+    ]
   }
 };
 
@@ -274,6 +313,8 @@ class VoiceManager {
         return { pitch: 0.76, rate: 0.96, female: false };
       case "bolt":
         return { pitch: 0.92, rate: 1.08, female: false };
+      case "betto":
+        return { pitch: 1.22, rate: 1.16, female: false };
       default:
         return { pitch: 1.04, rate: 1.08, female: false };
     }

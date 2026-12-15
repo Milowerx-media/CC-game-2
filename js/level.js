@@ -367,14 +367,14 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
     "Warehouse Roof"
   ]);
   let safeIdx = 0;
-  // Place 1 easy-to-spot street-level Syndicate Safe right in the open early boulevard so players can test lockpicking right away!
+  // Place 1 prominent street-level Saw-Wheel Syndicate Safe right near spawn (x=560) so you see the awesome safe art right away!
   if (worldWidth > 2000) {
     safes.push({
       id: `safe_${safeIdx++}`,
-      x: 1030,
-      y: GROUND_Y - 68,
-      w: 62,
-      h: 68,
+      x: 560,
+      y: GROUND_Y - 92,
+      w: 84,
+      h: 92,
       hp: 4,
       maxHp: 4,
       cracked: false,
@@ -386,13 +386,13 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
   for (const a of awnings) {
     if (!roofSafeLabels.has(a.label)) continue;
     if (a.x > worldWidth - 950) continue;
-    const sx = Math.round(a.x + a.w * 0.54 - 31);
+    const sx = Math.round(a.x + a.w * 0.54 - 39);
     safes.push({
       id: `safe_${safeIdx++}`,
       x: sx,
-      y: a.y - 68,
-      w: 62,
-      h: 68,
+      y: a.y - 84,
+      w: 76,
+      h: 84,
       hp: 4,
       maxHp: 4,
       cracked: false,
@@ -596,9 +596,9 @@ export function createHallwayFloorData(door, floorNum = 1) {
         {
           id: `${door.id}_top_safe`,
           x: hallW - 320,
-          y: GROUND_Y - 68,
-          w: 62,
-          h: 68,
+          y: GROUND_Y - 88,
+          w: 80,
+          h: 88,
           hp: 4,
           maxHp: 4,
           cracked: false,

@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=65";
-import { sound } from "./audio.js?v=68";
+import { RUN_CYCLE } from "./sprites.js?v=77";
+import { sound } from "./audio.js?v=77";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=74";
+} from "./level.js?v=77";
 
 const GRAVITY = 2150;
 
@@ -65,6 +65,22 @@ export const HERO_ROSTER = {
     punchDamage: 2,
     bulletColor: "#ffb84d",
     featherPalette: ["#c93b2b", "#4e7037", "#d4a84f"]
+  },
+  betto: {
+    id: "betto",
+    name: "Betto",
+    callsign: "BETTO",
+    sheet: "hero",
+    spriteScale: 0.54,
+    maxHp: 8,
+    maxSpeed: 495,
+    jumpVel: -825,
+    doubleJumpVel: -740,
+    shootCooldown: 0.175,
+    bulletDamage: 1,
+    punchDamage: 1,
+    bulletColor: "#48f0d0",
+    featherPalette: ["#56a8f5", "#ffd166", "#64b860"]
   }
 };
 
@@ -325,6 +341,38 @@ export class Player {
     this.activeLadder = null;
     sound.playSuperMove(this.characterId);
     fx.shake(14, 0.34);
+
+    if (this.characterId === "betto") {
+      // BETTO SUPER: TURBO ROADRUNNER STAMPEDE — supersonic turquoise blitz + 8 piercing cobalt feather-bolts!
+      this.superBlitzTimer = 0.42;
+      this.dashTimer = 0.42;
+      this.invulnTimer = Math.max(this.invulnTimer, 0.72);
+      this.vx = this.facing * 1040;
+      this.vy = 0;
+      this.scaleX = 1.32;
+      this.scaleY = 0.8;
+      fx.addShockwave(this.footX, this.y + 52, 145, "#48f0d0");
+      fx.burstFeathers(this.footX, this.y + 46, 22, this.profile.featherPalette);
+      for (let i = 0; i < 8; i++) {
+        const localAng = 0.14 - (i / 7) * 1.45;
+        const worldAng = this.facing === 1 ? localAng : Math.PI - localAng;
+        projectiles.push({
+          x: this.footX + this.facing * 26,
+          y: this.y + 48,
+          vx: Math.cos(worldAng) * 980,
+          vy: Math.sin(worldAng) * 980,
+          r: 10,
+          friendly: true,
+          isBullet: true,
+          piercing: true,
+          hitIds: new Set(),
+          damage: 3,
+          life: 1.15,
+          color: i % 2 === 0 ? "#48f0d0" : "#ffd166"
+        });
+      }
+      return { sub: "BETTO SUPER MOVE", main: "TURBO ROADRUNNER STAMPEDE!" };
+    }
 
     if (this.characterId === "petra") {
       // PETRA SUPER: PHANTOM BLADE BLITZ — invincible high-speed slicing rush!

@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=74";
+} from "./level.js?v=77";
 
 // Shared Mobile Close-Up Camera Zoom transform (also used by game.js to invert clicks/taps 1:1!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720) {
@@ -641,7 +641,7 @@ export function renderGame(ctx, state) {
     for (const b of level.explosiveBarrels) {
       if (b.exploded) continue;
       if (b.x + b.w < cameraX - 80 || b.x > cameraX + W + 80) continue;
-      drawExplosiveBarrel(ctx, b, time);
+      drawExplosiveBarrel(ctx, assets, b, time);
     }
   }
   // 7b. Secret Armored Syndicate Safes (Clickable to Pick Lock!) & Interactive Destructible Street Props
@@ -654,7 +654,7 @@ export function renderGame(ctx, state) {
   if (level.destructibles) {
     for (const prop of level.destructibles) {
       if (prop.x + prop.w < cameraX - 110 || prop.x > cameraX + W + 110) continue;
-      drawDestructibleProp(ctx, prop, time);
+      drawDestructibleProp(ctx, assets, prop, time);
     }
   }
 
@@ -736,7 +736,7 @@ export function renderGame(ctx, state) {
 
   // 14. Projectiles & Spinning Thrown Bombs!
   for (const pr of projectiles) {
-    drawProjectile(ctx, pr, time);
+    drawProjectile(ctx, assets, pr, time);
   }
   if (bombs && bombs.length > 0) {
     for (const b of bombs) {
@@ -1645,32 +1645,88 @@ export function isHazardActive(hz, time) {
 
 function drawFireHazard(ctx, hz, time) {
   const st = isHazardActive(hz, time);
+  const cx = hz.x + hz.w * 0.5;
   ctx.save();
-  // Ruptured pipe grate
-  ctx.fillStyle = "#242932";
-  ctx.fillRect(hz.x, hz.y - 8, hz.w, 10);
-  ctx.fillStyle = st.active || st.warning ? "#ff6b2b" : "#5e3c2c";
-  ctx.fillRect(hz.x + 5, hz.y - 6, hz.w - 10, 4);
+  // Heavy riveted cast-iron street vent grate
+  ctx.fillStyle = "#1d222b";
+  ctx.strokeStyle = "#0b0e12";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(hz.x - 2, hz.y - 10, hz.w + 4, 12, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = st.active || st.warning ? "#ff7b24" : "#4b3528";
+  ctx.fillRect(hz.x + 5, hz.y - 7, hz.w - 10, 5);
 
   if (st.warning) {
-    // Telegraph heat shimmer
-    ctx.fillStyle = "rgba(255, 130, 40, 0.45)";
-    ctx.fillRect(hz.x + 6, hz.y - 26, hz.w - 12, 20);
+    // Glowing pre-ignition orange ember haze
+    const wg = ctx.createRadialGradient(cx, hz.y - 6, 4, cx, hz.y - 18, hz.w * 0.85);
+    wg.addColorStop(0, "rgba(255, 224, 120, 0.85)");
+    wg.addColorStop(0.55, "rgba(255, 110, 30, 0.45)");
+    wg.addColorStop(1, "rgba(255, 45, 10, 0)");
+    ctx.fillStyle = wg;
+    ctx.beginPath();
+    ctx.arc(cx, hz.y - 14, hz.w * 0.85, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   if (st.active) {
-    const h = 102 + Math.sin(time * 36) * 12;
-    const g = ctx.createLinearGradient(0, hz.y, 0, hz.y - h);
-    g.addColorStop(0, "#fff2a6");
-    g.addColorStop(0.45, "#ff7b1a");
-    g.addColorStop(1, "rgba(255, 45, 20, 0)");
-    ctx.fillStyle = g;
+    const h = 114 + Math.sin(time * 32 + hz.x) * 14;
+    // Ambient fiery ground illumination halo
+    const halo = ctx.createRadialGradient(cx, hz.y - 24, 10, cx, hz.y - 36, hz.w * 1.45);
+    halo.addColorStop(0, "rgba(255, 165, 45, 0.52)");
+    halo.addColorStop(0.6, "rgba(255, 72, 18, 0.2)");
+    halo.addColorStop(1, "rgba(255, 36, 0, 0)");
+    ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.moveTo(hz.x + 4, hz.y - 4);
-    ctx.lineTo(hz.x + hz.w * 0.5, hz.y - h);
-    ctx.lineTo(hz.x + hz.w - 4, hz.y - 4);
+    ctx.arc(cx, hz.y - 34, hz.w * 1.45, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3 layered Pixar-style volumetric curling flame plumes (crimson outer -> amber mid -> white-hot inner core)
+    const plumes = [
+      { ox: -hz.w * 0.24, w: hz.w * 0.34, hMul: 0.78, phase: 0.8 },
+      { ox: hz.w * 0.24, w: hz.w * 0.34, hMul: 0.82, phase: 2.3 },
+      { ox: 0, w: hz.w * 0.48, hMul: 1.0, phase: 0 }
+    ];
+    for (const p of plumes) {
+      const px = cx + p.ox;
+      const ph = h * p.hMul + Math.sin(time * 26 + p.phase) * 9;
+      const sway = Math.sin(time * 18 + p.phase) * 9;
+      const og = ctx.createLinearGradient(px, hz.y - 2, px + sway, hz.y - ph);
+      og.addColorStop(0, "#fff8c4");
+      og.addColorStop(0.28, "#ffae2b");
+      og.addColorStop(0.68, "#f04618");
+      og.addColorStop(1, "rgba(180, 20, 8, 0)");
+      ctx.fillStyle = og;
+      ctx.beginPath();
+      ctx.moveTo(px - p.w, hz.y - 4);
+      ctx.bezierCurveTo(px - p.w * 1.15, hz.y - ph * 0.45, px - p.w * 0.3 + sway, hz.y - ph * 0.82, px + sway, hz.y - ph);
+      ctx.bezierCurveTo(px + p.w * 0.35 + sway, hz.y - ph * 0.82, px + p.w * 1.1, hz.y - ph * 0.45, px + p.w, hz.y - 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Luminous white-gold plasma core at nozzle
+    const coreG = ctx.createLinearGradient(cx, hz.y - 4, cx, hz.y - h * 0.56);
+    coreG.addColorStop(0, "#ffffff");
+    coreG.addColorStop(0.55, "#ffe47a");
+    coreG.addColorStop(1, "rgba(255, 165, 30, 0)");
+    ctx.fillStyle = coreG;
+    ctx.beginPath();
+    ctx.moveTo(cx - hz.w * 0.24, hz.y - 4);
+    ctx.quadraticCurveTo(cx + Math.sin(time * 24) * 5, hz.y - h * 0.62, cx + hz.w * 0.24, hz.y - 4);
     ctx.closePath();
     ctx.fill();
+
+    // Rising glowing ember sparks
+    for (let i = 0; i < 4; i++) {
+      const et = (time * 2.2 + i * 0.25) % 1;
+      const ex = cx + Math.sin(time * 8 + i * 2.1) * (hz.w * 0.42);
+      const ey = hz.y - 16 - et * (h + 26);
+      ctx.fillStyle = `rgba(255, 232, 145, ${(1 - et).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 2.4 * (1 - et * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   ctx.restore();
 }
@@ -2356,13 +2412,36 @@ function drawPickup(ctx, pk, time, assets) {
   ctx.restore();
 }
 
-function drawExplosiveBarrel(ctx, b, time) {
+function drawExplosiveBarrel(ctx, assets, b, time) {
   ctx.save();
-  // Cast ground shadow
-  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-  ctx.fillRect(b.x + 4, b.y + b.h - 2, b.w + 2, 6);
+  const cx = b.x + b.w * 0.5;
+  const footY = b.y + b.h;
+  // Soft elliptical contact shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+  ctx.beginPath();
+  ctx.ellipse(cx, footY + 2, b.w * 0.62, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Crimson metallic fuel drum
+  const img = assets && assets.props && assets.props.barrel;
+  if (img && img.complete && img.naturalWidth > 0) {
+    const drawH = Math.max(b.h + 16, 74);
+    const drawW = (img.naturalWidth / img.naturalHeight) * drawH;
+    // Subtle volatile red-amber warning pulse halo
+    const pulse = 0.22 + Math.sin(time * 7 + b.x) * 0.14;
+    const glow = ctx.createRadialGradient(cx, footY - drawH * 0.45, 6, cx, footY - drawH * 0.45, drawW * 0.72);
+    glow.addColorStop(0, `rgba(255, 130, 36, ${pulse.toFixed(2)})`);
+    glow.addColorStop(1, "rgba(255, 60, 12, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, footY - drawH * 0.45, drawW * 0.72, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.drawImage(img, cx - drawW * 0.5, footY - drawH + 3, drawW, drawH);
+    ctx.restore();
+    return;
+  }
+
+  // Fallback metallic fuel drum if sprite still loading
   const grad = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y);
   grad.addColorStop(0, "#7c1414");
   grad.addColorStop(0.35, "#e0312b");
@@ -2375,26 +2454,6 @@ function drawExplosiveBarrel(ctx, b, time) {
   ctx.roundRect(b.x, b.y, b.w, b.h, 5);
   ctx.fill();
   ctx.stroke();
-
-  // Heavy metal rim hoops
-  ctx.fillStyle = "#2b2f38";
-  ctx.fillRect(b.x - 1, b.y + 8, b.w + 2, 4);
-  ctx.fillRect(b.x - 1, b.y + b.h - 13, b.w + 2, 4);
-
-  // Caution yellow center band with pulsing flame icon
-  ctx.fillStyle = "#ffd166";
-  ctx.fillRect(b.x + 2, b.y + 18, b.w - 4, 16);
-  ctx.fillStyle = "#1a1410";
-  ctx.font = "900 10px monospace";
-  ctx.textAlign = "center";
-  ctx.fillText("TNT", b.x + b.w * 0.5, b.y + 29);
-
-  // Subtle volatile spark glint on top cap
-  const pulse = 0.55 + Math.sin(time * 9 + b.x) * 0.45;
-  ctx.fillStyle = `rgba(255, 224, 120, ${pulse})`;
-  ctx.beginPath();
-  ctx.arc(b.x + b.w * 0.5, b.y + 3, 3.5, 0, Math.PI * 2);
-  ctx.fill();
   ctx.restore();
 }
 
@@ -2849,31 +2908,59 @@ function drawFirePool(ctx, fp, time) {
   ctx.save();
   const alpha = Math.min(1, fp.life / 0.9);
   ctx.globalAlpha = alpha;
-  // Scorching molten asphalt glow
-  const poolGrad = ctx.createRadialGradient(fp.x, fp.y, 12, fp.x, fp.y, fp.radius);
-  poolGrad.addColorStop(0, "rgba(255, 165, 40, 0.72)");
-  poolGrad.addColorStop(0.6, "rgba(255, 72, 18, 0.48)");
-  poolGrad.addColorStop(1, "rgba(255, 40, 0, 0)");
+  // Scorching molten asphalt volumetric glow
+  const poolGrad = ctx.createRadialGradient(fp.x, fp.y, 10, fp.x, fp.y, fp.radius * 1.08);
+  poolGrad.addColorStop(0, "rgba(255, 215, 110, 0.85)");
+  poolGrad.addColorStop(0.45, "rgba(255, 112, 24, 0.62)");
+  poolGrad.addColorStop(0.8, "rgba(190, 32, 8, 0.28)");
+  poolGrad.addColorStop(1, "rgba(180, 20, 0, 0)");
   ctx.fillStyle = poolGrad;
   ctx.beginPath();
-  ctx.ellipse(fp.x, fp.y, fp.radius, 22, 0, 0, Math.PI * 2);
+  ctx.ellipse(fp.x, fp.y, fp.radius * 1.08, 25, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Roaring tongue flames across the napalm pool
+  // Layered Pixar-style curling napalm flame plumes + white-gold cores + rising glowing embers!
   const count = 9;
   for (let i = 0; i < count; i++) {
     const t = (i / (count - 1)) * 2 - 1;
     const fx = fp.x + t * (fp.radius * 0.78);
-    const height = (1 - Math.abs(t) * 0.45) * (42 + Math.sin(time * 24 + i * 1.7) * 14);
-    const fg = ctx.createLinearGradient(0, fp.y + 4, 0, fp.y - height);
-    fg.addColorStop(0, "#fff4a8");
-    fg.addColorStop(0.45, "#ff7b1a");
-    fg.addColorStop(1, "rgba(255, 36, 12, 0)");
+    const height = (1 - Math.abs(t) * 0.42) * (54 + Math.sin(time * 22 + i * 1.7) * 16);
+    const sway = Math.sin(time * 15 + i * 1.3) * 8;
+    const fw = 15 + (1 - Math.abs(t)) * 5;
+    const fg = ctx.createLinearGradient(fx, fp.y + 4, fx + sway, fp.y - height);
+    fg.addColorStop(0, "#fffbe0");
+    fg.addColorStop(0.28, "#ffbe3b");
+    fg.addColorStop(0.66, "#ee4816");
+    fg.addColorStop(1, "rgba(160, 18, 6, 0)");
     ctx.fillStyle = fg;
     ctx.beginPath();
-    ctx.moveTo(fx - 13, fp.y + 2);
-    ctx.quadraticCurveTo(fx + Math.sin(time * 16 + i) * 6, fp.y - height, fx + 13, fp.y + 2);
+    ctx.moveTo(fx - fw, fp.y + 2);
+    ctx.bezierCurveTo(fx - fw * 1.15, fp.y - height * 0.42, fx - fw * 0.3 + sway, fp.y - height * 0.8, fx + sway, fp.y - height);
+    ctx.bezierCurveTo(fx + fw * 0.35 + sway, fp.y - height * 0.8, fx + fw * 1.1, fp.y - height * 0.42, fx + fw, fp.y + 2);
     ctx.closePath();
+    ctx.fill();
+
+    // Inner bright core
+    const ig = ctx.createLinearGradient(fx, fp.y + 2, fx + sway * 0.5, fp.y - height * 0.52);
+    ig.addColorStop(0, "#ffffff");
+    ig.addColorStop(0.6, "#ffe178");
+    ig.addColorStop(1, "rgba(255, 160, 30, 0)");
+    ctx.fillStyle = ig;
+    ctx.beginPath();
+    ctx.moveTo(fx - fw * 0.46, fp.y + 2);
+    ctx.quadraticCurveTo(fx + sway * 0.5, fp.y - height * 0.56, fx + fw * 0.46, fp.y + 2);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Rising glowing ember sparks drifting off the napalm pool
+  for (let i = 0; i < 6; i++) {
+    const et = (time * 1.7 + i * 0.17) % 1;
+    const ex = fp.x + Math.sin(i * 2.4 + time * 4) * (fp.radius * 0.65);
+    const ey = fp.y - 10 - et * 76;
+    ctx.fillStyle = `rgba(255, 224, 130, ${((1 - et) * 0.9).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(ex, ey, 2.2 * (1 - et * 0.4), 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -4000,18 +4087,33 @@ function drawRescueAlly(ctx, assets, ally, time) {
     ctx.fill();
   }
 
-  const sheetKey =
-    ally.heroId === "petra" ? "petraSide" :
-    ally.heroId === "socrates" ? "socratesSide" : "heroSide";
-  const scale = ally.heroId === "socrates" ? 0.62 : ally.heroId === "petra" ? 0.53 : 0.525;
-  const walkFrames = ally.heroId === "socrates" ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
-  const frame = ally.phase === "deliver" ? "idle" : walkFrames[Math.floor(time * 12) % walkFrames.length];
+  if (ally.heroId === "betto" && assets.npcWalk && assets.npcWalk.bluebird && assets.npcWalk.bluebird.complete) {
+    const img = assets.npcWalk.bluebird;
+    const cw = img.naturalWidth / 4;
+    const ch = img.naturalHeight / 4;
+    const col = ally.phase === "deliver" ? 0 : Math.floor(time * 10) % 4;
+    const drawH = 186;
+    const drawW = drawH * (cw / ch);
+    ctx.save();
+    ctx.translate(ally.x, ally.y + 10);
+    ctx.rotate(ally.phase === "leave" ? ally.facing * 0.14 : 0);
+    ctx.scale(ally.facing, 1);
+    ctx.drawImage(img, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
+    ctx.restore();
+  } else {
+    const sheetKey =
+      ally.heroId === "petra" ? "petraSide" :
+      ally.heroId === "socrates" ? "socratesSide" : "heroSide";
+    const scale = ally.heroId === "socrates" ? 0.62 : ally.heroId === "petra" ? 0.53 : 0.525;
+    const walkFrames = ally.heroId === "socrates" ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
+    const frame = ally.phase === "deliver" ? "idle" : walkFrames[Math.floor(time * 12) % walkFrames.length];
 
-  assets.drawSpriteFrame(ctx, sheetKey, frame, ally.x, ally.y + 3, {
-    facing: ally.facing,
-    scale,
-    rotation: ally.phase === "leave" ? ally.facing * 0.14 : 0
-  });
+    assets.drawSpriteFrame(ctx, sheetKey, frame, ally.x, ally.y + 3, {
+      facing: ally.facing,
+      scale,
+      rotation: ally.phase === "leave" ? ally.facing * 0.14 : 0
+    });
+  }
 
   // Floating ally rescue speech bubble!
   if (ally.line) {
@@ -4029,9 +4131,13 @@ function drawRescueAlly(ctx, assets, ally, time) {
 function drawHeroSpeechBubble(ctx, player, quip) {
   const alpha = Math.min(1, quip.timer / 0.35, (quip.maxTimer - quip.timer + 0.08) / 0.16);
   const accent =
-    quip.heroId === "petra" ? "#ff6ec7" : quip.heroId === "socrates" ? "#ffb84d" : "#5ceeff";
+    quip.heroId === "petra" ? "#ff6ec7" :
+    quip.heroId === "socrates" ? "#ffb84d" :
+    quip.heroId === "betto" ? "#48f0d0" : "#5ceeff";
   const tag =
-    quip.heroId === "petra" ? "PETRA" : quip.heroId === "socrates" ? "SOCRATES" : "CAPT. COCKATOO";
+    quip.heroId === "petra" ? "PETRA" :
+    quip.heroId === "socrates" ? "SOCRATES" :
+    quip.heroId === "betto" ? "BETTO" : "CAPT. COCKATOO";
 
   ctx.save();
   ctx.globalAlpha = Math.max(0, alpha);
@@ -4115,6 +4221,7 @@ function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
   const charId = player.characterId || "cockatoo";
   const isSoc = charId === "socrates";
   const isPetra = charId === "petra";
+  const isBetto = charId === "betto";
   const backSheet = isSoc ? "socratesBack" : isPetra ? "petraBack" : "heroBack";
   const frameCount = isSoc ? 5 : 6;
   const frameIdx = Math.floor(time * 13) % frameCount;
@@ -4127,6 +4234,19 @@ function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
   ctx.beginPath();
   ctx.ellipse(curX, curY + 2, 28 * depthScale, 6.5 * depthScale, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  if (isBetto && assets.npcWalk && assets.npcWalk.bluebird && assets.npcWalk.bluebird.complete) {
+    const img = assets.npcWalk.bluebird;
+    const cw = img.naturalWidth / 4;
+    const ch = img.naturalHeight / 4;
+    const col = Math.floor(time * 10) % 4;
+    const drawH = 186 * depthScale;
+    const drawW = drawH * (cw / ch);
+    ctx.globalAlpha = fadeAlpha;
+    ctx.drawImage(img, col * cw, 3 * ch, cw, ch, curX - drawW * 0.5, curY - drawH + 8, drawW, drawH);
+    ctx.restore();
+    return;
+  }
 
   const drawn = assets.drawSpriteFrame(ctx, backSheet, frameName, curX, curY, {
     facing: 1,
@@ -4155,6 +4275,20 @@ function drawPlayer(ctx, assets, player, time) {
 
   // Dash afterimages
   for (const img of player.afterimages) {
+    if (player.characterId === "betto" && assets.flashSheets && assets.flashSheets.bluebirdWalk) {
+      const fSheet = assets.flashSheets.bluebirdWalk;
+      const cw = fSheet.width / 4;
+      const ch = fSheet.height / 4;
+      const drawH = 186;
+      const drawW = drawH * (cw / ch);
+      ctx.save();
+      ctx.globalAlpha = img.alpha * 0.55;
+      ctx.translate(img.x, img.y + 8);
+      ctx.scale(img.facing, 1);
+      ctx.drawImage(fSheet, 1 * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+      continue;
+    }
     const afterSheet = player.characterId === "socrates" && assets.sheets.socratesSide ? "socratesSide" : prof.sheet;
     const afterScale = player.characterId === "socrates" && assets.sheets.socratesSide ? 0.62 : prof.spriteScale;
     assets.drawSpriteFrame(ctx, afterSheet, player.characterId === "socrates" ? "f2" : img.frame, img.x, img.y, {
@@ -4184,8 +4318,9 @@ function drawPlayer(ctx, assets, player, time) {
   // Silky-smooth 6-frame HD Side-Profile walk & run cycle across ALL ground speeds (no choppy 4-frame sheet snapping!)
   const isPetra = player.characterId === "petra";
   const isSocrates = player.characterId === "socrates";
+  const isBetto = player.characterId === "betto";
   const sideSheetKey = isPetra ? "petraSide" : "heroSide";
-  const hasSideSheet = Boolean(!isSocrates && assets.sheets && assets.sheets[sideSheetKey]);
+  const hasSideSheet = Boolean(!isSocrates && !isBetto && assets.sheets && assets.sheets[sideSheetKey]);
   const useNewSideIdle = hasSideSheet && frame === "idle";
   const useNewSideWalk =
     hasSideSheet &&
@@ -4197,24 +4332,71 @@ function drawPlayer(ctx, assets, player, time) {
   let usingCustomCrouchArt = false;
   let usingLadderBackView = false;
   if (player.onLadder) {
-    // Use the exact same back-view shop walk sprite when climbing steel ladders!
-    const backKey = isSocrates ? "socratesBack" : isPetra ? "petraBack" : "heroBack";
-    const backFrames = isSocrates ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
-    const climbIdx = Math.floor(Math.abs(player.climbAnimTime || 0) * 1.45) % backFrames.length;
-    const backScale = isSocrates ? 0.62 : isPetra ? 0.53 : 0.525;
-    if (assets.sheets && assets.sheets[backKey]) {
+    if (isBetto && assets.npcWalk && assets.npcWalk.bluebird && assets.npcWalk.bluebird.complete) {
       usingLadderBackView = true;
-      assets.drawSpriteFrame(ctx, backKey, backFrames[climbIdx], player.footX, player.footY + 4, {
-        facing: 1,
-        scale: backScale,
-        scaleX: player.scaleX,
-        scaleY: player.scaleY,
-        tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
-      });
+      const bSheet = assets.npcWalk.bluebird;
+      const cw = bSheet.naturalWidth / 4;
+      const ch = bSheet.naturalHeight / 4;
+      const col = Math.floor(Math.abs(player.climbAnimTime || 0) * 1.3) % 4;
+      const drawH = 186;
+      const drawW = drawH * (cw / ch);
+      ctx.save();
+      ctx.translate(player.footX, player.footY + 10);
+      ctx.scale(player.scaleX, player.scaleY);
+      ctx.drawImage(bSheet, col * cw, 3 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+    } else {
+      // Use the exact same back-view shop walk sprite when climbing steel ladders!
+      const backKey = isSocrates ? "socratesBack" : isPetra ? "petraBack" : "heroBack";
+      const backFrames = isSocrates ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
+      const climbIdx = Math.floor(Math.abs(player.climbAnimTime || 0) * 1.45) % backFrames.length;
+      const backScale = isSocrates ? 0.62 : isPetra ? 0.53 : 0.525;
+      if (assets.sheets && assets.sheets[backKey]) {
+        usingLadderBackView = true;
+        assets.drawSpriteFrame(ctx, backKey, backFrames[climbIdx], player.footX, player.footY + 4, {
+          facing: 1,
+          scale: backScale,
+          scaleX: player.scaleX,
+          scaleY: player.scaleY,
+          tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
+        });
+      }
     }
   }
   if (usingLadderBackView) {
     // Already rendered back-view ladder climbing sprite above!
+  } else if (isBetto) {
+    // Playable Betto (Street-Smart Cobalt Roadrunner) using his crisp 4-angle Nano Banana walk sheet!
+    const bSheet = assets.npcWalk && assets.npcWalk.bluebird;
+    const isMoving = player.onGround && Math.abs(player.vx) > 26;
+    const spdRatio = Math.min(1.6, Math.abs(player.vx) / 280);
+    const col = !player.onGround ? 1 : isMoving ? Math.floor(player.runAnimTime * (1.25 + spdRatio * 0.25)) % 4 : 0;
+    activeWalkFrame = col;
+    const runLean = isMoving ? player.facing * Math.min(0.13, spdRatio * 0.08) : 0;
+    const strideBob = isMoving ? Math.abs(Math.sin(player.runAnimTime * Math.PI * 0.65)) * (3 + spdRatio * 3) : 0;
+    const crouchScaleY = player.crouching ? 0.72 : 1;
+    const crouchScaleX = player.crouching ? 1.14 : 1;
+    ctx.save();
+    ctx.translate(player.footX, player.footY + 10 - strideBob);
+    ctx.rotate(rot + runLean);
+    ctx.scale(player.facing * player.scaleX * crouchScaleX, player.scaleY * breathY * crouchScaleY);
+    if (bSheet && bSheet.complete && bSheet.naturalWidth > 0) {
+      const cw = bSheet.naturalWidth / 4;
+      const ch = bSheet.naturalHeight / 4;
+      const drawH = 186;
+      const drawW = drawH * (cw / ch);
+      ctx.drawImage(bSheet, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
+      if (player.hurtTimer > 0.12 && assets.flashSheets && assets.flashSheets.bluebirdWalk) {
+        ctx.globalAlpha = 0.65;
+        ctx.drawImage(assets.flashSheets.bluebirdWalk, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
+      }
+    } else if (assets.npcs && assets.npcs.bluebird && assets.npcs.bluebird.complete) {
+      const still = assets.npcs.bluebird;
+      const drawH = 172;
+      const drawW = drawH * (still.naturalWidth / still.naturalHeight);
+      ctx.drawImage(still, -drawW * 0.5, -drawH, drawW, drawH);
+    }
+    ctx.restore();
   } else if (player.crouching && player.characterId === "cockatoo" && assets.heroCrouch && assets.heroCrouch.complete && assets.heroCrouch.naturalWidth > 0) {
     // Dedicated Captain Cockatoo low combat crouch-and-aim sprite scaled proportionally to standing height!
     usingCustomCrouchArt = true;
@@ -4591,6 +4773,17 @@ const HERO_HAND_ANCHORS = {
       { x: 14, y: -35, ang: 0.30 },
       { x: 11, y: -36, ang: 0.34 }
     ]
+  },
+  betto: {
+    shoulder: { x: 2, y: -82 },
+    raisedGrip: { x: 16, y: -62 },
+    gunScale: 0.86,
+    frames: [
+      { x: 8,  y: -50, ang: 0.34 },
+      { x: 14, y: -51, ang: 0.28 },
+      { x: 4,  y: -50, ang: 0.42 },
+      { x: 12, y: -51, ang: 0.30 }
+    ]
   }
 };
 
@@ -4746,6 +4939,20 @@ function drawGrippingHandOverlay(ctx, charId, isForegrip = false) {
       ctx.fillRect(-6, -8, 10, 4);
       ctx.strokeRect(-6, -8, 10, 4);
     }
+  } else if (charId === "betto") {
+    // Betto's cobalt-blue feathered hand gripping the blaster!
+    ctx.fillStyle = "#2b7de9";
+    ctx.strokeStyle = "#0e2954";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(-5, -3, 12, 11, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#4fa8ff";
+    ctx.beginPath();
+    ctx.roundRect(-3, -7, 8, 4.5, 2);
+    ctx.fill();
+    ctx.stroke();
   } else {
     ctx.fillStyle = "#4d7339";
     ctx.strokeStyle = "#182613";
@@ -4817,7 +5024,7 @@ function drawHeroBlaster(ctx, assets, player, time, activeWalkFrame = -1) {
   const recoilY = Math.sin(gunAngle) * recoil;
 
   // === REAL 3D NANO BANANA RENDERED WEAPON HELD CLEANLY IN HAND (ZERO PIXELATED VECTOR GUN OR FAKE FOREARM TUBE!) ===
-  const weaponImg = assets && assets.weapons && assets.weapons[charId];
+  const weaponImg = assets && assets.weapons && (assets.weapons[charId] || assets.weapons.cockatoo);
   if (player.bazookaAmmo <= 0 && weaponImg && weaponImg.complete && weaponImg.naturalWidth > 0) {
     ctx.translate(gripX + recoilX, gripY + recoilY);
     ctx.rotate(gunAngle);
@@ -4827,7 +5034,7 @@ function drawHeroBlaster(ctx, assets, player, time, activeWalkFrame = -1) {
       const sightGrad = ctx.createLinearGradient(58, -10, 320, -10);
       sightGrad.addColorStop(
         0,
-        isPetra ? "rgba(255, 110, 199, 0.55)" : isSocrates ? "rgba(255, 184, 77, 0.6)" : "rgba(92, 238, 255, 0.55)"
+        isPetra ? "rgba(255, 110, 199, 0.55)" : isSocrates ? "rgba(255, 184, 77, 0.6)" : charId === "betto" ? "rgba(72, 240, 208, 0.6)" : "rgba(92, 238, 255, 0.55)"
       );
       sightGrad.addColorStop(1, "rgba(92, 238, 255, 0)");
       ctx.strokeStyle = sightGrad;
@@ -4841,7 +5048,7 @@ function drawHeroBlaster(ctx, assets, player, time, activeWalkFrame = -1) {
     }
 
     // Crisp 3D rifle scaled cleanly to match the hero's body proportions, anchored right at the pistol grip!
-    const wDrawW = isSocrates ? 96 : isPetra ? 86 : 90;
+    const wDrawW = isSocrates ? 96 : isPetra ? 86 : charId === "betto" ? 84 : 90;
     const wDrawH = (weaponImg.naturalHeight / weaponImg.naturalWidth) * wDrawW;
     const gripOffsetX = isSocrates ? -34 : -26;
     const gripOffsetY = -wDrawH * 0.72;
@@ -4859,7 +5066,7 @@ function drawHeroBlaster(ctx, assets, player, time, activeWalkFrame = -1) {
       glow.addColorStop(0, "rgba(255, 255, 235, 0.98)");
       glow.addColorStop(
         0.45,
-        isPetra ? "rgba(255, 110, 199, 0.85)" : isSocrates ? "rgba(255, 184, 77, 0.9)" : "rgba(92, 238, 255, 0.85)"
+        isPetra ? "rgba(255, 110, 199, 0.85)" : isSocrates ? "rgba(255, 184, 77, 0.9)" : charId === "betto" ? "rgba(72, 240, 208, 0.88)" : "rgba(92, 238, 255, 0.85)"
       );
       glow.addColorStop(1, "rgba(255, 255, 255, 0)");
       ctx.fillStyle = glow;
@@ -5093,10 +5300,10 @@ function drawHeroBlaster(ctx, assets, player, time, activeWalkFrame = -1) {
   ctx.restore();
 }
 
-function drawProjectile(ctx, pr, time = 0) {
+function drawProjectile(ctx, assets, pr, time = 0) {
   ctx.save();
   if (pr.isDynamite) {
-    // Bundled red TNT Dynamite sticks with sizzling spark fuse & ground blast-radius warning ring!
+    // 3D Pixar-style bundled red TNT Dynamite with sizzling live spark fuse & ground blast-radius warning ring!
     if (pr.landed) {
       const urg = 1 - Math.max(0, Math.min(1, pr.fuseTimer / 0.68));
       const pulse = 0.55 + Math.sin(time * (22 + urg * 24)) * 0.45;
@@ -5114,15 +5321,37 @@ function drawProjectile(ctx, pr, time = 0) {
 
       // Urgent floating "! TNT !" warning tag
       ctx.fillStyle = pulse > 0.5 ? "#ffffff" : "#ffd166";
-      ctx.font = "900 11px monospace";
+      ctx.font = "900 12px 'JetBrains Mono', monospace";
       ctx.textAlign = "center";
-      ctx.fillText("⚠ TNT ⚠", pr.x, pr.y - 22);
+      ctx.fillText("⚠ TNT ⚠", pr.x, pr.y - 34);
     }
 
     ctx.translate(pr.x, pr.y);
-    ctx.rotate(pr.landed ? 0.25 : pr.spin || 0);
+    ctx.rotate(pr.landed ? 0.14 : pr.spin || 0);
 
-    // Bundle of 3 red TNT sticks wrapped with black electrical bands
+    const tntImg = assets && assets.props && assets.props.dynamite;
+    if (tntImg && tntImg.complete && tntImg.naturalWidth > 0) {
+      const drawH = 56;
+      const drawW = (tntImg.naturalWidth / tntImg.naturalHeight) * drawH;
+      ctx.drawImage(tntImg, -drawW * 0.5, -drawH * 0.58, drawW, drawH);
+      // Blazing animated golden spark starburst right at the lit fuse tip!
+      const spk = 7 + Math.sin(time * 48) * 3.5;
+      const fx = 2;
+      const fy = -drawH * 0.5;
+      const sg = ctx.createRadialGradient(fx, fy, 1, fx, fy, spk * 2.5);
+      sg.addColorStop(0, "#ffffff");
+      sg.addColorStop(0.42, "#ffe066");
+      sg.addColorStop(0.75, "rgba(255, 110, 24, 0.7)");
+      sg.addColorStop(1, "rgba(255, 60, 12, 0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(fx, fy, spk * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    // Fallback bundle if sprite still loading
     ctx.strokeStyle = "#180808";
     ctx.lineWidth = 1.8;
     for (let s = -1; s <= 1; s++) {
@@ -5132,31 +5361,6 @@ function drawProjectile(ctx, pr, time = 0) {
       ctx.fill();
       ctx.stroke();
     }
-    // Black binding straps + white TNT label band
-    ctx.fillStyle = "#1a1d24";
-    ctx.fillRect(-7, -9.5, 4, 19);
-    ctx.fillRect(4, -9.5, 4, 19);
-    ctx.fillStyle = "#fff4d6";
-    ctx.fillRect(-3, -5, 7, 10);
-
-    // Twisting fuse cord + bright sizzling spark starburst!
-    ctx.strokeStyle = "#d8c9a8";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(13, 0);
-    ctx.quadraticCurveTo(19, -7, 22, -3);
-    ctx.stroke();
-
-    const spk = 6 + Math.sin(time * 45) * 3;
-    const sg = ctx.createRadialGradient(22, -3, 1, 22, -3, spk * 2.2);
-    sg.addColorStop(0, "#ffffff");
-    sg.addColorStop(0.5, "#ffd166");
-    sg.addColorStop(1, "rgba(255, 90, 20, 0)");
-    ctx.fillStyle = sg;
-    ctx.beginPath();
-    ctx.arc(22, -3, spk * 2.2, 0, Math.PI * 2);
-    ctx.fill();
-
     ctx.restore();
     return;
   }
@@ -5931,16 +6135,16 @@ function drawSecretSafe(ctx, assets, sf, time, isNear = false) {
   ctx.restore();
 }
 
-function drawDestructibleProp(ctx, prop, time) {
+function drawDestructibleProp(ctx, assets, prop, time) {
   ctx.save();
   const cx = prop.x + prop.w * 0.5;
   const flash = prop.hitFlash > 0;
 
   if (prop.kind === "hydrant") {
     // Ground shadow
-    ctx.fillStyle = "rgba(0,0,0,0.42)";
+    ctx.fillStyle = "rgba(0,0,0,0.46)";
     ctx.beginPath();
-    ctx.ellipse(cx, GROUND_Y + 2, 18, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, GROUND_Y + 2, 22, 6, 0, 0, Math.PI * 2);
     ctx.fill();
 
     if (prop.broken) {
@@ -5985,34 +6189,32 @@ function drawDestructibleProp(ctx, prop, time) {
       return;
     }
 
-    // Intact vintage crimson fire hydrant
+    // 3D Pixar-style weathered cast-iron crimson fire hydrant!
+    const hImg = assets && assets.props && assets.props.hydrant;
+    if (hImg && hImg.complete && hImg.naturalWidth > 0) {
+      const drawH = Math.max(prop.h + 18, 66);
+      const drawW = (hImg.naturalWidth / hImg.naturalHeight) * drawH;
+      if (flash) ctx.filter = "brightness(2.2)";
+      ctx.drawImage(hImg, cx - drawW * 0.5, GROUND_Y - drawH + 4, drawW, drawH);
+      ctx.filter = "none";
+      ctx.restore();
+      return;
+    }
+
+    // Fallback vintage crimson fire hydrant
     ctx.fillStyle = flash ? "#ffffff" : "#d92b2b";
     ctx.strokeStyle = "#1c0b0b";
     ctx.lineWidth = 2;
     ctx.fillRect(cx - 10, prop.y + 10, 20, prop.h - 10);
     ctx.strokeRect(cx - 10, prop.y + 10, 20, prop.h - 10);
-    // Side nozzle caps
-    ctx.fillStyle = "#c9d4df";
-    ctx.fillRect(cx - 15, prop.y + 16, 6, 8);
-    ctx.strokeRect(cx - 15, prop.y + 16, 6, 8);
-    ctx.fillRect(cx + 9, prop.y + 16, 6, 8);
-    ctx.strokeRect(cx + 9, prop.y + 16, 6, 8);
-    // Dome top nut
-    ctx.fillStyle = flash ? "#ffffff" : "#b81d1d";
-    ctx.beginPath();
-    ctx.arc(cx, prop.y + 11, 11, Math.PI, 0);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#ffd166";
-    ctx.fillRect(cx - 3, prop.y - 2, 6, 5);
   } else if (prop.kind === "gaspump") {
     ctx.fillStyle = "rgba(0,0,0,0.48)";
     ctx.beginPath();
-    ctx.ellipse(cx, GROUND_Y + 2, 26, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, GROUND_Y + 2, 30, 7, 0, 0, Math.PI * 2);
     ctx.fill();
 
     if (prop.broken) {
-      // Charred blackened pump stump with rising smoke wisp
+      // Charred blackened pump stump
       ctx.fillStyle = "#1b1d22";
       ctx.strokeStyle = "#0b0d10";
       ctx.lineWidth = 2;
@@ -6023,6 +6225,26 @@ function drawDestructibleProp(ctx, prop, time) {
     }
 
     const warn = prop.igniting && Math.floor(time * 24) % 2 === 0;
+    const gImg = assets && assets.props && assets.props.gaspump;
+    if (gImg && gImg.complete && gImg.naturalWidth > 0) {
+      const drawH = Math.max(prop.h + 26, 118);
+      const drawW = (gImg.naturalWidth / gImg.naturalHeight) * drawH;
+      if (warn) {
+        const wg = ctx.createRadialGradient(cx, GROUND_Y - drawH * 0.5, 10, cx, GROUND_Y - drawH * 0.5, drawW * 0.9);
+        wg.addColorStop(0, "rgba(255, 160, 40, 0.7)");
+        wg.addColorStop(1, "rgba(255, 40, 0, 0)");
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.arc(cx, GROUND_Y - drawH * 0.5, drawW * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (flash || warn) ctx.filter = "brightness(1.85)";
+      ctx.drawImage(gImg, cx - drawW * 0.5, GROUND_Y - drawH + 4, drawW, drawH);
+      ctx.filter = "none";
+      ctx.restore();
+      return;
+    }
+
     ctx.fillStyle = flash || warn ? "#fff0b8" : "#c92a2a";
     ctx.strokeStyle = "#171212";
     ctx.lineWidth = 2.4;

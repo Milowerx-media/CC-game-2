@@ -546,8 +546,8 @@ html, body {
 
 .hero-select {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
   margin-bottom: 12px;
 }
 
@@ -587,6 +587,18 @@ html, body {
   background: rgba(201, 59, 43, 0.24);
   border-color: #ffb84d;
   box-shadow: 0 0 22px rgba(255, 174, 54, 0.45);
+}
+
+.hero-card.betto-card.selected {
+  background: rgba(45, 168, 224, 0.24);
+  border-color: #48f0d0;
+  box-shadow: 0 0 22px rgba(72, 240, 208, 0.45);
+}
+
+.pause-focused {
+  outline: 3px solid #ffd166 !important;
+  box-shadow: 0 0 22px rgba(255, 209, 102, 0.78) !important;
+  transform: translateY(-2px) scale(1.04);
 }
 
 .hero-thumb {
@@ -3309,7 +3321,7 @@ kbd {
 /* Portrait Phone Adjustments (Pixel 10 upright) */
 @media (max-width: 640px) and (orientation: portrait) {
   .hero-select {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .touch-stick-zone {

@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=76";
-import { sound } from "./audio.js?v=68";
-import { voices } from "./voices.js?v=68";
-import { LockpickMinigame } from "./lockpick.js?v=72";
+import { AssetStore } from "./sprites.js?v=77";
+import { sound } from "./audio.js?v=77";
+import { voices } from "./voices.js?v=77";
+import { LockpickMinigame } from "./lockpick.js?v=77";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,10 +15,10 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=74";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=74";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=76";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=76";
+} from "./level.js?v=77";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=77";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=77";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=77";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -42,9 +42,9 @@ import {
   saveWarpProgress,
   sellAllJunk
 } from "./economy.js?v=65";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=65";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=77";
 
-export const GAME_VERSION = "v1.0.76";
+export const GAME_VERSION = "v1.0.77";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -106,9 +106,11 @@ const ui = {
   selectCockatoo: document.getElementById("select-cockatoo"),
   selectPetra: document.getElementById("select-petra"),
   selectSocrates: document.getElementById("select-socrates"),
+  selectBetto: document.getElementById("select-betto"),
   thumbCockatoo: document.getElementById("thumb-cockatoo"),
   thumbPetra: document.getElementById("thumb-petra"),
   thumbSocrates: document.getElementById("thumb-socrates"),
+  thumbBetto: document.getElementById("thumb-betto"),
   btnResume: document.getElementById("btn-resume"),
   btnVoicePause: document.getElementById("btn-voice-pause"),
   btnSwitchPause: document.getElementById("btn-switch-pause"),
@@ -602,7 +604,7 @@ function pollGamepad() {
   input.gpShoot = curShoot;
 
   if (state.mode === "title") {
-    const heroOrder = ["cockatoo", "petra", "socrates"];
+    const heroOrder = ["cockatoo", "petra", "socrates", "betto"];
     const navDir = input.gpRight ? 1 : input.gpLeft ? -1 : 0;
     if (navDir !== 0 && navDir !== gamepadState.prevNavDir) {
       const idx = heroOrder.indexOf(state.selectedHero);
@@ -707,7 +709,17 @@ function pollGamepad() {
   } else if (state.mode === "lockpick") {
     lockpick.applyGamepad(axisX, rAxisX, rAxisY, curRT || curA, curB && !gamepadState.prevB, 1 / 60);
   } else if (state.mode === "paused") {
-    if ((curStart && !gamepadState.prevStart) || (curA && !gamepadState.prevA)) {
+    const btns = getPauseButtons();
+    const navDir = (input.gpRight || input.gpDown) ? 1 : (input.gpLeft || input.gpUp) ? -1 : 0;
+    if (navDir !== 0 && navDir !== gamepadState.prevNavDir && btns.length > 0) {
+      pauseFocusIdx = (pauseFocusIdx + navDir + btns.length) % btns.length;
+      syncPauseFocus();
+      sound.playUiSelect();
+    }
+    gamepadState.prevNavDir = navDir;
+    if (curA && !gamepadState.prevA && btns[pauseFocusIdx]) {
+      btns[pauseFocusIdx].click();
+    } else if ((curStart && !gamepadState.prevStart) || (curB && !gamepadState.prevB)) {
       setMode("playing");
     }
   } else if (state.mode === "interior") {
@@ -926,7 +938,7 @@ function selectLevel(idx) {
 
 function cycleTagTeamHero() {
   if (state.mode !== "playing") return;
-  const order = ["cockatoo", "petra", "socrates"];
+  const order = ["cockatoo", "petra", "socrates", "betto"];
   const nextHero = order[(order.indexOf(state.selectedHero) + 1) % order.length];
   if (state.player.tagSwapTo(nextHero, fx)) {
     state.selectedHero = nextHero;
@@ -943,11 +955,33 @@ function drawStoryPortrait(speakerId) {
   const W = ui.storyPortrait.width;
   const H = ui.storyPortrait.height;
   g.clearRect(0, 0, W, H);
+  if (speakerId === "betto") {
+    const bWalk = assets.npcWalk && assets.npcWalk.bluebird;
+    const bStill = assets.npcs && assets.npcs.bluebird;
+    if (bWalk && bWalk.complete && bWalk.naturalWidth > 0) {
+      const cw = bWalk.naturalWidth / 4;
+      const ch = bWalk.naturalHeight / 4;
+      const drawH = H * 1.04;
+      const drawW = drawH * (cw / ch);
+      g.drawImage(bWalk, 0, 1 * ch, cw, ch, W * 0.5 - drawW * 0.5, H - drawH + 8, drawW, drawH);
+      return;
+    }
+    if (bStill && bStill.complete && bStill.naturalWidth > 0) {
+      const drawH = H * 0.96;
+      const drawW = drawH * (bStill.naturalWidth / bStill.naturalHeight);
+      g.drawImage(bStill, W * 0.5 - drawW * 0.5, H - drawH, drawW, drawH);
+      return;
+    }
+  }
   const sheet =
     speakerId === "petra" ? "petra3q" :
     speakerId === "socrates" ? "socrates3q" : "hero3q";
   const sc = speakerId === "socrates" ? 0.68 : 0.56;
-  assets.drawSpriteFrame(g, sheet, "idle", W * 0.5, H - 6, { facing: 1, scale: sc });
+  const ok = assets.drawSpriteFrame(g, sheet, "idle", W * 0.5, H - 6, { facing: 1, scale: sc });
+  if (!ok) {
+    const fb = speakerId === "petra" ? "petra" : speakerId === "socrates" ? "socrates" : "hero";
+    assets.drawSpriteFrame(g, fb, "idle", W * 0.5, H - 6, { facing: 1, scale: sc * 0.9 });
+  }
 }
 
 function openStoryCutscene(beats, onDone, isOutro = false) {
@@ -1236,10 +1270,12 @@ function syncHeroIdentity() {
   if (ui.portraitRing) {
     ui.portraitRing.classList.toggle("petra", state.selectedHero === "petra");
     ui.portraitRing.classList.toggle("socrates", state.selectedHero === "socrates");
+    ui.portraitRing.classList.toggle("betto", state.selectedHero === "betto");
   }
   if (ui.selectCockatoo) ui.selectCockatoo.classList.toggle("selected", state.selectedHero === "cockatoo");
   if (ui.selectPetra) ui.selectPetra.classList.toggle("selected", state.selectedHero === "petra");
   if (ui.selectSocrates) ui.selectSocrates.classList.toggle("selected", state.selectedHero === "socrates");
+  if (ui.selectBetto) ui.selectBetto.classList.toggle("selected", state.selectedHero === "betto");
   if (ui.btnStart) {
     const lvl = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
     ui.btnStart.textContent = `DEPLOY ${lvl.code} AS ${prof.name.toUpperCase()}`;
@@ -1259,17 +1295,40 @@ function drawHeroThumbnails() {
   if (ui.thumbCockatoo) {
     const g = ui.thumbCockatoo.getContext("2d");
     g.clearRect(0, 0, ui.thumbCockatoo.width, ui.thumbCockatoo.height);
-    assets.drawSpriteFrame(g, "hero3q", "idle", 38, 84, { facing: 1, scale: 0.25 });
+    if (!assets.drawSpriteFrame(g, "hero3q", "idle", 38, 84, { facing: 1, scale: 0.25 })) {
+      assets.drawSpriteFrame(g, "heroSide", "idle", 38, 84, { facing: 1, scale: 0.25 });
+    }
   }
   if (ui.thumbPetra) {
     const g = ui.thumbPetra.getContext("2d");
     g.clearRect(0, 0, ui.thumbPetra.width, ui.thumbPetra.height);
-    assets.drawSpriteFrame(g, "petra3q", "idle", 38, 84, { facing: 1, scale: 0.25 });
+    if (!assets.drawSpriteFrame(g, "petra3q", "idle", 38, 84, { facing: 1, scale: 0.25 })) {
+      assets.drawSpriteFrame(g, "petraSide", "idle", 38, 84, { facing: 1, scale: 0.25 });
+    }
   }
   if (ui.thumbSocrates) {
     const g = ui.thumbSocrates.getContext("2d");
     g.clearRect(0, 0, ui.thumbSocrates.width, ui.thumbSocrates.height);
-    assets.drawSpriteFrame(g, "socrates3q", "idle", 38, 84, { facing: 1, scale: 0.3 });
+    if (!assets.drawSpriteFrame(g, "socrates3q", "idle", 38, 84, { facing: 1, scale: 0.3 })) {
+      assets.drawSpriteFrame(g, "socratesSide", "idle", 38, 84, { facing: 1, scale: 0.3 });
+    }
+  }
+  if (ui.thumbBetto) {
+    const g = ui.thumbBetto.getContext("2d");
+    g.clearRect(0, 0, ui.thumbBetto.width, ui.thumbBetto.height);
+    const bWalk = assets.npcWalk && assets.npcWalk.bluebird;
+    const bStill = assets.npcs && assets.npcs.bluebird;
+    if (bWalk && bWalk.complete && bWalk.naturalWidth > 0) {
+      const cw = bWalk.naturalWidth / 4;
+      const ch = bWalk.naturalHeight / 4;
+      const drawH = 90;
+      const drawW = drawH * (cw / ch);
+      g.drawImage(bWalk, 0, 1 * ch, cw, ch, 38 - drawW * 0.5, 88 - drawH, drawW, drawH);
+    } else if (bStill && bStill.complete && bStill.naturalWidth > 0) {
+      const drawH = 82;
+      const drawW = drawH * (bStill.naturalWidth / bStill.naturalHeight);
+      g.drawImage(bStill, 38 - drawW * 0.5, 84 - drawH, drawW, drawH);
+    }
   }
 }
 
@@ -1354,6 +1413,21 @@ function syncPowerupHud() {
   ui.powerupHud.classList.toggle("hidden", chips.length === 0 || state.mode !== "playing");
 }
 
+let pauseFocusIdx = 0;
+
+function getPauseButtons() {
+  return [ui.btnResume, ui.btnVoicePause, ui.btnSwitchPause, ui.btnRestartPause].filter(Boolean);
+}
+
+function syncPauseFocus() {
+  const btns = getPauseButtons();
+  if (btns.length === 0) return;
+  pauseFocusIdx = ((pauseFocusIdx % btns.length) + btns.length) % btns.length;
+  btns.forEach((btn, i) => {
+    btn.classList.toggle("pause-focused", state.mode === "paused" && i === pauseFocusIdx);
+  });
+}
+
 function setMode(newMode) {
   state.mode = newMode;
   ui.titleOverlay.classList.toggle("hidden", newMode !== "title");
@@ -1364,6 +1438,11 @@ function setMode(newMode) {
   if (ui.scoresOverlay) ui.scoresOverlay.classList.toggle("hidden", newMode !== "scores");
   if (ui.pipboyOverlay) ui.pipboyOverlay.classList.toggle("hidden", newMode !== "pipboy");
   if (ui.lockpickOverlay) ui.lockpickOverlay.classList.toggle("hidden", newMode !== "lockpick");
+
+  if (newMode === "paused") {
+    pauseFocusIdx = 0;
+  }
+  syncPauseFocus();
 
   const showHud = newMode === "playing" || newMode === "paused" || newMode === "interior" || newMode === "pipboy";
   ui.hud.classList.toggle("hidden", !showHud);
@@ -2626,13 +2705,15 @@ window.addEventListener("keydown", (e) => {
   }
 
   if (state.mode === "title") {
-    const heroOrder = ["cockatoo", "petra", "socrates"];
+    const heroOrder = ["cockatoo", "petra", "socrates", "betto"];
     if (e.code === "Digit1") {
       selectHero("cockatoo");
     } else if (e.code === "Digit2") {
       selectHero("petra");
     } else if (e.code === "Digit3") {
       selectHero("socrates");
+    } else if (e.code === "Digit4") {
+      selectHero("betto");
     } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
       const idx = heroOrder.indexOf(state.selectedHero);
       selectHero(heroOrder[(idx - 1 + heroOrder.length) % heroOrder.length]);
@@ -2641,6 +2722,28 @@ window.addEventListener("keydown", (e) => {
       selectHero(heroOrder[(idx + 1) % heroOrder.length]);
     } else if (e.code === "Enter" || e.code === "Space") {
       startGame(false);
+    }
+    return;
+  }
+
+  if (state.mode === "paused") {
+    const btns = getPauseButtons();
+    if (e.code === "KeyP" || e.code === "Escape") {
+      setMode("playing");
+      return;
+    }
+    if (btns.length > 0) {
+      if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "ArrowUp" || e.code === "KeyW") {
+        pauseFocusIdx = (pauseFocusIdx - 1 + btns.length) % btns.length;
+        syncPauseFocus();
+        sound.playUiSelect();
+      } else if (e.code === "ArrowRight" || e.code === "KeyD" || e.code === "ArrowDown" || e.code === "KeyS") {
+        pauseFocusIdx = (pauseFocusIdx + 1) % btns.length;
+        syncPauseFocus();
+        sound.playUiSelect();
+      } else if (!e.repeat && (e.code === "Enter" || e.code === "Space")) {
+        btns[pauseFocusIdx]?.click();
+      }
     }
     return;
   }
@@ -3331,6 +3434,7 @@ if (ui.btnNextLevel) {
 if (ui.selectCockatoo) ui.selectCockatoo.addEventListener("click", () => selectHero("cockatoo"));
 if (ui.selectPetra) ui.selectPetra.addEventListener("click", () => selectHero("petra"));
 if (ui.selectSocrates) ui.selectSocrates.addEventListener("click", () => selectHero("socrates"));
+if (ui.selectBetto) ui.selectBetto.addEventListener("click", () => selectHero("betto"));
 ui.btnResume.addEventListener("click", () => setMode("playing"));
 if (ui.btnSwitchPause) ui.btnSwitchPause.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
 ui.btnRestartPause.addEventListener("click", () => startGame(false));
@@ -4653,12 +4757,13 @@ function updatePlaying(dt) {
   // When player drops to critical health (<= 2 HP), another playable hero swoops in with a Health Pack!
   if (!state.rescueUsed && !state.rescueAlly && p.hp > 0 && p.hp <= 2) {
     state.rescueUsed = true;
-    const others = ["cockatoo", "petra", "socrates"].filter((id) => id !== state.selectedHero);
+    const others = ["cockatoo", "petra", "socrates", "betto"].filter((id) => id !== state.selectedHero);
     const allyId = others[Math.floor(Math.random() * others.length)];
     const rescueLines = {
       cockatoo: "Need a lift, partner? Catch this Health Pack!",
       petra: "Hang in there—catch this Med-Pack and get back in the fight!",
-      socrates: "On your feet, soldier! Patch yourself up with this Med-Pack!"
+      socrates: "On your feet, soldier! Patch yourself up with this Med-Pack!",
+      betto: "Pro tip: if you don't run out of health, you stay alive! Catch this Med-Pack!"
     };
     const allyName = HERO_ROSTER[allyId]?.name?.toUpperCase() || "ALLY";
     state.rescueAlly = {

@@ -39,6 +39,7 @@ class SoundEngine {
     this.activeTrackKey = null;
     this.desiredTrackKey = "action";
     this.desiredBaseVol = 0.34;
+    this.musicPaused = false;
     this.ducked = false;
     this.duckUntil = 0;
     this.fadeTimer = null;
@@ -287,7 +288,19 @@ class SoundEngine {
       vol = 0.4;
     }
 
-    if (mode === "paused" || mode === "pipboy") {
+    if (mode === "paused") {
+      this.musicPaused = true;
+      for (const el of Object.values(this.tracks)) {
+        if (el && !el.paused) {
+          try {
+            el.pause();
+          } catch {}
+        }
+      }
+      return;
+    }
+    this.musicPaused = false;
+    if (mode === "pipboy") {
       vol *= 0.62;
     }
 
@@ -374,7 +387,7 @@ class SoundEngine {
       const now = typeof performance !== "undefined" ? performance.now() : Date.now();
       const speechDucked = now < this.duckUntil;
       const duckFactor = this.ducked ? 0.52 : speechDucked ? 0.58 : 1.0;
-      const targetVol = this.muted || this.musicMuted || this._hiddenPaused
+      const targetVol = this.muted || this.musicMuted || this.musicPaused || this._hiddenPaused
         ? 0
         : Math.max(0, Math.min(1, this.desiredBaseVol * duckFactor));
 
@@ -384,7 +397,7 @@ class SoundEngine {
         const isTarget = key === this.desiredTrackKey && targetVol > 0;
         const goal = isTarget ? targetVol : 0;
 
-        if (isTarget && el.paused && this.unlocked && !this.muted && !this.musicMuted && !this._hiddenPaused) {
+        if (isTarget && el.paused && this.unlocked && !this.muted && !this.musicMuted && !this.musicPaused && !this._hiddenPaused) {
           this._ensureTrackPlaying(key, false);
         }
 

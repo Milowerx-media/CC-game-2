@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=68";
+import { sound } from "./audio.js?v=77";
 
 export const INTERIORS = {
   tavern: {
@@ -1793,12 +1793,46 @@ function drawInteriorHero(ctx, session, assets, player, time) {
   const lim = getPerspectiveLimits(session.def.walkBounds, session.py);
   const isPetra = player.characterId === "petra";
   const isSocrates = player.characterId === "socrates";
+  const isBetto = player.characterId === "betto";
 
   // Perspective ground contact shadow
   ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
   ctx.beginPath();
   ctx.ellipse(session.px, session.py + 5, (isSocrates ? 42 : 36) * lim.scale, 11 * lim.scale, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  if (isBetto) {
+    const walkImg = assets && assets.npcWalk && assets.npcWalk.bluebird;
+    if (walkImg && walkImg.complete && walkImg.naturalWidth > 0) {
+      const cw = walkImg.naturalWidth / 4;
+      const ch = walkImg.naturalHeight / 4;
+      const row =
+        session.dirMode === "front" ? 0 :
+        session.dirMode === "3q" ? 1 :
+        session.dirMode === "back" ? 3 : 2;
+      const col = session.moving ? Math.floor(session.runAnimTime * 1.1) % 4 : 0;
+      const drawFacing = (session.dirMode === "back" || session.dirMode === "front") ? 1 : session.facing;
+      const drawH = 216 * lim.scale;
+      const drawW = drawH * (cw / ch);
+      ctx.save();
+      ctx.translate(session.px, session.py + 12);
+      ctx.scale(drawFacing, 1);
+      ctx.drawImage(walkImg, col * cw, row * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+      return;
+    }
+    const stillImg = assets && assets.npcs && assets.npcs.bluebird;
+    if (stillImg && stillImg.complete && stillImg.naturalWidth > 0) {
+      const drawH = 198 * lim.scale;
+      const drawW = drawH * (stillImg.naturalWidth / stillImg.naturalHeight);
+      ctx.save();
+      ctx.translate(session.px, session.py + 6);
+      ctx.scale(session.facing, 1);
+      ctx.drawImage(stillImg, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+      return;
+    }
+  }
 
   const prefix = isPetra ? "petra" : isSocrates ? "socrates" : "hero";
   const dirSuffix =

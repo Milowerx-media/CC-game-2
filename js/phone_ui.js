@@ -1494,7 +1494,8 @@ export function drawStatHeroPortrait(canvas, assets, heroId = "cockatoo", time =
 
   const accent =
     heroId === "petra" ? "#ff6ec7" :
-    heroId === "socrates" ? "#ffd166" : "#5ceeff";
+    heroId === "socrates" ? "#ffd166" :
+    heroId === "betto" ? "#48f0d0" : "#5ceeff";
 
   // Dark tactical biometric grid backdrop
   const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 10, W * 0.5, H * 0.5, W * 0.72);
@@ -1545,7 +1546,21 @@ export function drawStatHeroPortrait(canvas, assets, heroId = "cockatoo", time =
   ctx.ellipse(W * 0.5, H - 14, 60, 10, 0, 0, Math.PI * 2);
   ctx.stroke();
 
-  if (assets && assets.drawSpriteFrame) {
+  if (heroId === "betto") {
+    const bWalk = assets && assets.npcWalk && assets.npcWalk.bluebird;
+    const bStill = assets && assets.npcs && assets.npcs.bluebird;
+    if (bWalk && bWalk.complete && bWalk.naturalWidth > 0) {
+      const cw = bWalk.naturalWidth / 4;
+      const ch = bWalk.naturalHeight / 4;
+      const drawH = 195;
+      const drawW = drawH * (cw / ch);
+      ctx.drawImage(bWalk, 0, 1 * ch, cw, ch, W * 0.5 - drawW * 0.5, H - 10 + breathY - drawH, drawW, drawH);
+    } else if (bStill && bStill.complete && bStill.naturalWidth > 0) {
+      const drawH = 186;
+      const drawW = drawH * (bStill.naturalWidth / bStill.naturalHeight);
+      ctx.drawImage(bStill, W * 0.5 - drawW * 0.5, H - 14 + breathY - drawH, drawW, drawH);
+    }
+  } else if (assets && assets.drawSpriteFrame) {
     const drawn = assets.drawSpriteFrame(ctx, sheet, "idle", W * 0.5, H - 14 + breathY, {
       facing: 1,
       scale: heroScale

@@ -1,6 +1,6 @@
 # Captain Cockatoo and the Feathered Freedom Fighters (`CC-game`)
 
-**Current Version:** `v1.0.76`
+**Current Version:** `v1.0.77`
 
 A 5-level cinematic side-scrolling action game with **1.5× people-sized stitched HD city streets**, **walkable 3/4 building interiors with real furniture occlusion**, **live tag-team hero swapping**, **signature Super Moves**, **4 throwable tactical bombs**, **wearable/breakable Kevlar & Titanium armor with repair shops in every level**, a **4-screen full-color Feather-Phone OS 4.0 trade & City of Ellay Warp-Beacon map system**, **15 unique character merchants**, a **4-track dynamic crossfading soundtrack with automatic dialogue ducking**, and **full Android/iOS Multi-Touch, Xbox Controller, Keyboard, and 3-Button Mouse support**—built as a zero-dependency HTML5 Canvas ES-module web app ready for **GitHub Pages**.
 
@@ -12,6 +12,7 @@ Swap heroes on the fly anytime during combat with **Xbox `LB`** or **`Tab`**:
 - **Captain Cockatoo** (`1`) — Balanced Tactical Brawler • `8 HP` • Cyan Plasma Rifle • **Super Move:** *Feather-Storm Barrage* (11 piercing bolts sweeping ground & sky)
 - **Petra** (`2`) — Agile Spy Striker • `8 HP` • Fast Sprint, High Jump & Rapid Pink Blaster • **Super Move:** *Phantom Blade Blitz* (invincible slicing rush)
 - **Sergeant Socrates** (`3`) — Crotchety Ex-Military Vet • `10 HP` • Heavy Brass Cannon • **Detachable Bionic Rocket Punch** (`X` / `J`) • **Brass Peg-Leg Rocket Flight** (hold Jump in midair to soar right over giant bosses!) • **Super Move:** *Orbital Brass Mortar* (5 explosive artillery shells)
+- **Betto** (`4`) — Street-Smart Cobalt Roadrunner • `8 HP` • Blazing Top Speed & Sky-High Jump • Hilarious "Words of Wisdom" Combat Quips • **Super Move:** *Turbo Roadrunner Stampede* (supersonic turquoise blitz + 8 piercing feather-bolts)
 
 ---
 
