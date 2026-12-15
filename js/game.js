@@ -1,4 +1,4 @@
-import { AssetStore } from "./sprites.js?v=75";
+import { AssetStore } from "./sprites.js?v=76";
 import { sound } from "./audio.js?v=68";
 import { voices } from "./voices.js?v=68";
 import { LockpickMinigame } from "./lockpick.js?v=72";
@@ -17,8 +17,8 @@ import {
   createLevelData
 } from "./level.js?v=74";
 import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=74";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=75";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=75";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=76";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=76";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -44,7 +44,7 @@ import {
 } from "./economy.js?v=65";
 import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=65";
 
-export const GAME_VERSION = "v1.0.75";
+export const GAME_VERSION = "v1.0.76";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -446,9 +446,16 @@ async function toggleFullscreenMode(lockLandscape = false) {
   }
 }
 
+function detectPlayStationController(id = "") {
+  return /playstation|dualshock|dualsense|sony|054c|wireless controller|ps4|ps5/i.test(id || "");
+}
+
 function syncControlsStrip() {
   if (!ui.controlsStrip) return;
-  if (gamepadState.connected) {
+  if (gamepadState.connected && gamepadState.isPlayStation) {
+    ui.controlsStrip.innerHTML =
+      "<span><b>L-STICK ↓</b> Crouch</span><span><b>R2 / R1</b> Shoot</span><span><b>L2</b> Bomb</span><span><b>✕</b> Jump / Talk</span><span><b>△</b> Door / Safe / SUPER</span><span><b>○ (Shop)</b> Trade</span>";
+  } else if (gamepadState.connected) {
     ui.controlsStrip.innerHTML =
       "<span><b>L-STICK ↓</b> Crouch / Low Shot</span><span><b>RT / RB</b> Shoot</span><span><b>LT</b> Bomb</span><span><b>D-PAD ↑↓</b> Swap Bomb</span><span><b>Y</b> Door / SUPER</span><span><b>B (Shop)</b> Trade</span>";
   } else {
@@ -460,6 +467,7 @@ function syncControlsStrip() {
 // === XBOX / STANDARD GAMEPAD SUPPORT ===
 const gamepadState = {
   connected: false,
+  isPlayStation: false,
   name: "",
   prevA: false,
   prevX: false,
@@ -482,14 +490,19 @@ const gamepadState = {
 };
 
 function updateGamepadUI(connected, name = "") {
-  if (gamepadState.connected === connected && gamepadState.name === name) return;
+  const isPS = connected && detectPlayStationController(name);
+  if (gamepadState.connected === connected && gamepadState.name === name && gamepadState.isPlayStation === isPS) return;
   gamepadState.connected = connected;
+  gamepadState.isPlayStation = isPS;
   gamepadState.name = name;
   if (ui.gamepadStatus) {
     ui.gamepadStatus.classList.toggle("connected", connected);
     ui.gamepadStatusText.textContent = connected
-      ? `XBOX CONTROLLER CONNECTED (${name.slice(0, 28).toUpperCase()})`
-      : "XBOX CONTROLLER SUPPORTED — PRESS ANY BUTTON TO CONNECT";
+      ? `${isPS ? "PLAYSTATION" : "XBOX"} CONTROLLER CONNECTED (${name.slice(0, 26).toUpperCase()})`
+      : "XBOX & PLAYSTATION (PS4 / PS5) CONTROLLERS SUPPORTED — PRESS ANY BUTTON";
+  }
+  if (ui.superReadyTag) {
+    ui.superReadyTag.textContent = isPS ? "READY [△ / R]" : "READY [Y / R]";
   }
   syncControlsStrip();
 }
@@ -555,11 +568,11 @@ function pollGamepad() {
   const rAxisX = gp.axes[2] ?? 0;
   const rAxisY = gp.axes[3] ?? 0;
 
-  // Xbox LT (Left Trigger): THROW ACTIVE TACTICAL BOMB! (Use Right Stick or Left Stick Up to aim!)
+  // Xbox LT / PS L2: THROW ACTIVE TACTICAL BOMB! | Xbox Back / PS Share, Create, or Touchpad (btn 17): Feather-Phone!
   const curLT = btn(6);
   const curDUp = btn(12);
   const curDDown = btn(13);
-  const curBack = btn(8);
+  const curBack = btn(8) || btn(17);
   input.gpLockAim = false;
 
   // Smart upward deadzone: when pushing straight UP to shoot flying drones, ignore tiny X wobble so you stay still!

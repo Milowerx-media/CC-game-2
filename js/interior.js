@@ -607,7 +607,7 @@ export const INTERIORS = {
         id: "vex",
         sprite: "bluebird",
         facing: -1,
-        name: "STRIDER",
+        name: "BETTO",
         role: "Resistance Tactician",
         x: 842,
         y: 552,
@@ -920,7 +920,7 @@ export const INTERIORS = {
       {
         id: "armory_strider",
         sprite: "bluebird",
-        name: "STRIDER",
+        name: "BETTO",
         role: "Armory Quartermaster",
         x: 640,
         y: 522,

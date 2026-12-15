@@ -306,9 +306,11 @@ export class AssetStore {
     // Lets mobile & desktop players jump straight into gameplay without waiting on 100+ interior/shop icons!
     const coreSpecs = [
       ["hero", "assets/hero_sheet.png"],
+      ["heroSide", "assets/hero_side_sheet.png?v=35"],
       ["heroCrouch", "assets/hero_crouch.png?v=55"],
       ["heroBack", "assets/hero_back_sheet.png?v=25"],
       ["petra", "assets/petra_sheet.png"],
+      ["petraSide", "assets/petra_side_sheet.png?v=35"],
       ["petraBack", "assets/petra_back_sheet.png?v=25"],
       ["socrates", "assets/socrates_portrait.png?v=28"],
       ["socratesBack", "assets/socrates_back_sheet.png?v=35"],
@@ -351,7 +353,7 @@ export class AssetStore {
     });
 
     const coreSheetKeys = [
-      "hero", "heroBack", "petra", "petraBack",
+      "hero", "heroSide", "heroBack", "petra", "petraSide", "petraBack",
       "socrates", "socratesBack", "socratesSide", "socratesStop",
       "socratesStance", "socratesPunch", "socratesRocket",
       "rat", "cat", "panther", "spider",
@@ -448,8 +450,8 @@ export class AssetStore {
       "water_vial", "medkit_pack", "super_battery", "scrap_crate",
       "bomb_frag", "bomb_cryo", "bomb_emp", "bomb_napalm"
     ];
-    const npcWalkKeys = ["cow", "bull", "lion", "tiger", "hawk", "badger", "mouse"];
-    const npcActKeys = ["bull", "lion", "tiger", "hawk", "badger"];
+    const npcWalkKeys = ["cow", "bull", "lion", "tiger", "hawk", "badger", "mouse", "bluebird"];
+    const npcActKeys = ["bull", "lion", "tiger", "hawk", "badger", "bluebird"];
 
     this.npcActing.bluebird = {};
     await Promise.all([
@@ -460,8 +462,8 @@ export class AssetStore {
       loadTo("assets/npc_bluebird_grumpy.png?v=41", (img) => { this.npcActing.bluebird.grumpy = img; }),
       loadTo("assets/npc_bluebird_talk.png?v=41", (img) => { this.npcActing.bluebird.talk = img; }),
       loadTo("assets/npc_bluebird_smug.png?v=41", (img) => { this.npcActing.bluebird.smug = img; }),
-      ...npcWalkKeys.map((k) => loadTo(`assets/npc_${k}_walk.png?v=63`, (img) => { this.npcWalk[k] = img; })),
-      ...npcActKeys.map((k) => loadTo(`assets/npc_${k}_act.png?v=63`, (img) => { this.npcAct[k] = img; })),
+      ...npcWalkKeys.map((k) => loadTo(`assets/npc_${k}_walk.png?v=76`, (img) => { this.npcWalk[k] = img; })),
+      ...npcActKeys.map((k) => loadTo(`assets/npc_${k}_act.png?v=76`, (img) => { this.npcAct[k] = img; })),
       ...itemArtKeys.map((k) => loadTo(`assets/items/${k}.png?v=52`, (img) => { this.items[k] = img; }))
     ]);
   }

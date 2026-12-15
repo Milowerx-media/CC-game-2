@@ -4181,20 +4181,17 @@ function drawPlayer(ctx, assets, player, time) {
   if (player.dashTimer > 0) rot = player.facing * 0.1;
   else if (!player.onGround) rot = player.facing * Math.max(-0.08, Math.min(0.08, player.vy * 0.0001));
 
-  // Use the new crisp Side-Profile sprites for street standing & walking, while keeping original RUNS, JUMPS & PUNCHES!
+  // Silky-smooth 6-frame HD Side-Profile walk & run cycle across ALL ground speeds (no choppy 4-frame sheet snapping!)
   const isPetra = player.characterId === "petra";
   const isSocrates = player.characterId === "socrates";
   const sideSheetKey = isPetra ? "petraSide" : "heroSide";
-  const useNewSideIdle = !isSocrates && frame === "idle" && assets.sheets && assets.sheets[sideSheetKey];
+  const hasSideSheet = Boolean(!isSocrates && assets.sheets && assets.sheets[sideSheetKey]);
+  const useNewSideIdle = hasSideSheet && frame === "idle";
   const useNewSideWalk =
-    !isSocrates &&
+    hasSideSheet &&
     player.onGround &&
     player.punchTimer <= 0 &&
-    player.dashTimer <= 0 &&
-    Math.abs(player.vx) > 45 &&
-    Math.abs(player.vx) < 260 &&
-    assets.sheets &&
-    assets.sheets[sideSheetKey];
+    Math.abs(player.vx) > 28;
 
   let activeWalkFrame = -1;
   let usingCustomCrouchArt = false;
@@ -4286,14 +4283,16 @@ function drawPlayer(ctx, assets, player, time) {
     } else if (!player.onGround) {
       sFrame = player.isJetFlying ? "f2" : (player.vy < 0 ? "f1" : "f3");
       socRot += player.facing * (player.isJetFlying ? 0.22 : 0.08);
-    } else if (Math.abs(player.vx) > 40) {
-      if (player.stopTimer > 0 && Math.abs(player.vx) < 175 && hasStop) {
+    } else if (Math.abs(player.vx) > 28) {
+      if (player.stopTimer > 0 && Math.abs(player.vx) < 165 && hasStop) {
         sheetKey = "socratesStop";
         const stProg = 1 - Math.max(0, Math.min(1, player.stopTimer / 0.26));
         sFrame = walk5[Math.min(4, Math.floor(stProg * 5))];
       } else {
-        activeWalkFrame = Math.floor(player.runAnimTime * 1.45) % walk5.length;
+        const sRatio = Math.min(1.4, Math.abs(player.vx) / 240);
+        activeWalkFrame = Math.floor(player.runAnimTime * (1.28 + sRatio * 0.26)) % walk5.length;
         sFrame = walk5[activeWalkFrame];
+        socRot += player.facing * Math.min(0.08, sRatio * 0.05);
       }
     } else if (player.stopTimer > 0 && hasStop) {
       sheetKey = "socratesStop";
@@ -4414,18 +4413,22 @@ function drawPlayer(ctx, assets, player, time) {
     }
   } else if (useNewSideIdle || useNewSideWalk) {
     const walkFrames = ["f0", "f1", "f2", "f3", "f4", "f5"];
+    const spdRatio = Math.min(1.6, Math.abs(player.vx) / 260);
     activeWalkFrame = useNewSideWalk
-      ? Math.floor(player.runAnimTime * 1.35) % walkFrames.length
+      ? Math.floor(player.runAnimTime * (1.28 + spdRatio * 0.28)) % walkFrames.length
       : 2;
     const wFrame = useNewSideWalk ? walkFrames[activeWalkFrame] : "idle";
+    // Smooth athletic forward lean & subtle stride cadence bounce as speed rises!
+    const runLean = useNewSideWalk ? player.facing * Math.min(0.11, spdRatio * 0.068) : 0;
+    const strideBob = useNewSideWalk ? Math.abs(Math.sin(player.runAnimTime * Math.PI * 0.65)) * (2.5 + spdRatio * 2.5) : 0;
     const crouchScaleY = player.crouching ? 0.74 : 1;
     const crouchScaleX = player.crouching ? 1.12 : 1;
-    assets.drawSpriteFrame(ctx, sideSheetKey, wFrame, player.footX, player.footY + 3, {
+    assets.drawSpriteFrame(ctx, sideSheetKey, wFrame, player.footX, player.footY + 3 - strideBob, {
       facing: player.facing,
       scale: isPetra ? 0.53 : 0.525,
       scaleX: player.scaleX * crouchScaleX,
       scaleY: player.scaleY * breathY * crouchScaleY,
-      rotation: rot,
+      rotation: rot + runLean,
       tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
     });
   } else {
