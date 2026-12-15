@@ -44,7 +44,7 @@ import {
 } from "./economy.js?v=80";
 import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=80";
 
-export const GAME_VERSION = "v1.0.80";
+export const GAME_VERSION = "v1.0.81";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
