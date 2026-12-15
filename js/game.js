@@ -15,9 +15,9 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=80";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=80";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=80";
+} from "./level.js?v=82";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=82";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=82";
 import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=80";
 import {
   BOMB_CATALOG,
@@ -44,7 +44,7 @@ import {
 } from "./economy.js?v=80";
 import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=80";
 
-export const GAME_VERSION = "v1.0.81";
+export const GAME_VERSION = "v1.0.82";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");

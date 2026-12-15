@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=80";
+} from "./level.js?v=82";
 
 const GRAVITY = 2150;
 

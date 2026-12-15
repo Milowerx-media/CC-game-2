@@ -503,15 +503,19 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
 // Every building facade along the 10,440px panorama cycle that isn't already a 3/4 merchant shop
 // becomes a multi-floor side-scrolling hallway overrun ONLY by Giant Insects!
 const INFESTED_BUILDING_TEMPLATES = [
-  { x: 406,  w: 112, doorTopY: 392, doorBotY: 552, name: "RADIO FREE WASTELAND",   sign: "RADIO HALLS",    accent: "#ffae36", floors: 3, wallTop: "#362b22", wallBot: "#241d17", trim: "#d49a42", floorCol: "#3c352d" },
-  { x: 975,  w: 112, doorTopY: 405, doorBotY: 558, name: "OCTANE GAS MART",        sign: "GAS MART",       accent: "#5ceeff", floors: 2, wallTop: "#223438", wallBot: "#172427", trim: "#48b8c9", floorCol: "#353c40" },
-  { x: 2290, w: 122, doorTopY: 405, doorBotY: 562, name: "GREASY SPOON BURGERS",   sign: "BURGER HALL",    accent: "#ff6b57", floors: 2, wallTop: "#3d2624", wallBot: "#261816", trim: "#e35a4b", floorCol: "#3d3632" },
-  { x: 2675, w: 112, doorTopY: 405, doorBotY: 562, name: "OLD ELLAY BAKERY",       sign: "BAKERY HALL",    accent: "#ffd166", floors: 2, wallTop: "#3b3024", wallBot: "#261f18", trim: "#d4a652", floorCol: "#40372e" },
-  { x: 3560, w: 118, doorTopY: 405, doorBotY: 562, name: "TECH & PAWN CORRIDORS",  sign: "TECH HALLS",     accent: "#7eefff", floors: 3, wallTop: "#1f2a38", wallBot: "#141b26", trim: "#4db8e8", floorCol: "#2b323d" },
-  { x: 4255, w: 134, doorTopY: 398, doorBotY: 565, name: "ROXY CINEMA BACKSTAGE",  sign: "ROXY CINEMA",    accent: "#ff5c8a", floors: 3, wallTop: "#3d1c28", wallBot: "#241017", trim: "#e04c7a", floorCol: "#38222a" },
-  { x: 5185, w: 122, doorTopY: 400, doorBotY: 560, name: "DEAD-LETTER POST HALL",  sign: "POST OFFICE",    accent: "#8ee67e", floors: 3, wallTop: "#29342a", wallBot: "#1b241c", trim: "#7ab86b", floorCol: "#343b34" },
-  { x: 6090, w: 118, doorTopY: 405, doorBotY: 560, name: "SUNRISE HALLWAYS",       sign: "SUNRISE HOME",   accent: "#6ee0c8", floors: 3, wallTop: "#253636", wallBot: "#182424", trim: "#58b8a6", floorCol: "#353d3d" },
-  { x: 7430, w: 132, doorTopY: 390, doorBotY: 560, name: "FIRE STATION #7 BAYS",   sign: "FIRE STATION",   accent: "#ff5c4d", floors: 3, wallTop: "#3d2220", wallBot: "#261413", trim: "#d94b3d", floorCol: "#383434" }
+  { x: 408,  w: 88,  doorTopY: 408, doorBotY: 536, name: "RADIO FREE WASTELAND",   sign: "RADIO HALLS",    accent: "#ffae36", floors: 3, wallTop: "#362b22", wallBot: "#241d17", trim: "#d49a42", floorCol: "#3c352d" },
+  { x: 965,  w: 90,  doorTopY: 406, doorBotY: 540, name: "OCTANE GAS MART",        sign: "GAS MART",       accent: "#5ceeff", floors: 2, wallTop: "#223438", wallBot: "#172427", trim: "#48b8c9", floorCol: "#353c40" },
+  { x: 2406, w: 92,  doorTopY: 406, doorBotY: 556, name: "GREASY SPOON BURGERS",   sign: "BURGER HALL",    accent: "#ff6b57", floors: 2, wallTop: "#3d2624", wallBot: "#261816", trim: "#e35a4b", floorCol: "#3d3632" },
+  { x: 2662, w: 74,  doorTopY: 408, doorBotY: 560, name: "OLD ELLAY BAKERY",       sign: "BAKERY HALL",    accent: "#ffd166", floors: 2, wallTop: "#3b3024", wallBot: "#261f18", trim: "#d4a652", floorCol: "#40372e" },
+  { x: 3592, w: 58,  doorTopY: 438, doorBotY: 568, name: "MOBILE TECH CORRIDORS",  sign: "TECH HALLS",     accent: "#7eefff", floors: 3, wallTop: "#1f2a38", wallBot: "#141b26", trim: "#4db8e8", floorCol: "#2b323d" },
+  { x: 3905, w: 85,  doorTopY: 420, doorBotY: 568, name: "OLD ELLAY BANK VAULT",   sign: "OLD BANK",       accent: "#ffd166", floors: 3, wallTop: "#332e26", wallBot: "#1f1c17", trim: "#d9b452", floorCol: "#38332c" },
+  { x: 4238, w: 154, doorTopY: 434, doorBotY: 582, name: "ROXY CINEMA BACKSTAGE",  sign: "ROXY CINEMA",    accent: "#ff5c8a", floors: 3, wallTop: "#3d1c28", wallBot: "#241017", trim: "#e04c7a", floorCol: "#38222a" },
+  { x: 4722, w: 90,  doorTopY: 370, doorBotY: 568, name: "PUBLIC LIBRARY STACKS",  sign: "LIBRARY HALLS",  accent: "#8ee67e", floors: 3, wallTop: "#2c3028", wallBot: "#1a1e18", trim: "#84b86b", floorCol: "#333830" },
+  { x: 5535, w: 90,  doorTopY: 368, doorBotY: 562, name: "HILLSIDE SCHOOL HALLS",  sign: "SCHOOL HALLS",   accent: "#f4b942", floors: 3, wallTop: "#362f24", wallBot: "#201c15", trim: "#d4a23b", floorCol: "#383228" },
+  { x: 6102, w: 82,  doorTopY: 382, doorBotY: 560, name: "SUNRISE RETIREMENT",     sign: "SUNRISE HOME",   accent: "#6ee0c8", floors: 3, wallTop: "#253636", wallBot: "#182424", trim: "#58b8a6", floorCol: "#353d3d" },
+  { x: 7082, w: 84,  doorTopY: 398, doorBotY: 552, name: "PRECINCT #7 CELLS",      sign: "POLICE HALLS",   accent: "#5fa8ff", floors: 3, wallTop: "#1f2b3a", wallBot: "#131a24", trim: "#5fa8ff", floorCol: "#28303b" },
+  { x: 7406, w: 114, doorTopY: 380, doorBotY: 558, name: "FIRE STATION #7 BAYS",   sign: "FIRE STATION",   accent: "#ff5c4d", floors: 3, wallTop: "#3d2220", wallBot: "#261413", trim: "#d94b3d", floorCol: "#383434" },
+  { x: 9828, w: 90,  doorTopY: 382, doorBotY: 546, name: "ELLAY IRONWORKS HALL",   sign: "FACTORY HALLS",  accent: "#ff9f2e", floors: 3, wallTop: "#33261e", wallBot: "#1c1511", trim: "#d9843b", floorCol: "#2e2824" }
 ];
 
 function buildInfestedBuildingDoors(worldWidth, existingDoors = [], mbArena = null, bossArena = null) {
@@ -896,12 +900,12 @@ function buildLevel1Data() {
   //   Strip 3 (7830):  Warehouse & Storage (9213)
   //   Cycle 1 Strip 1 (10440 + 3105 = 13545): Grand Bazaar!
   const doors = [
-    { id: "repair", x: 1252, y: GROUND_Y, w: 237, h: 350, doorTopY: 308, doorBotY: 552, name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36", integratedBackdrop: true },
-    { id: "supply", x: 1832, y: GROUND_Y, w: 108, h: 350, doorTopY: 405, doorBotY: 555, name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff", integratedBackdrop: true },
-    { id: "tavern", x: 3112, y: GROUND_Y, w: 148, h: 350, doorTopY: 398, doorBotY: 573, name: "THE RUSTY TAP // CAFE BAR", sign: "THE RUSTY TAP", accent: "#ff9f2e", integratedBackdrop: true },
-    { id: "clinic", x: 6620, y: GROUND_Y, w: 144, h: 355, doorTopY: 428, doorBotY: 552, name: "COUNTY HOSPITAL // CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878", integratedBackdrop: true },
-    { id: "armory", x: 9213, y: GROUND_Y, w: 156, h: 352, doorTopY: 342, doorBotY: 513, name: "WAREHOUSE ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a", integratedBackdrop: true },
-    { id: "bazaar", x: 13552, y: GROUND_Y, w: 148, h: 350, doorTopY: 398, doorBotY: 573, name: "ELLAY GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8", integratedBackdrop: true }
+    { id: "repair", x: 1232, y: GROUND_Y, w: 226, h: 350, doorTopY: 310, doorBotY: 552, name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36", integratedBackdrop: true },
+    { id: "supply", x: 1824, y: GROUND_Y, w: 92,  h: 350, doorTopY: 404, doorBotY: 554, name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff", integratedBackdrop: true },
+    { id: "tavern", x: 3108, y: GROUND_Y, w: 138, h: 350, doorTopY: 400, doorBotY: 572, name: "THE RUSTY TAP // CAFE BAR", sign: "THE RUSTY TAP", accent: "#ff9f2e", integratedBackdrop: true },
+    { id: "clinic", x: 6616, y: GROUND_Y, w: 140, h: 355, doorTopY: 424, doorBotY: 552, name: "COUNTY HOSPITAL // CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878", integratedBackdrop: true },
+    { id: "armory", x: 9218, y: GROUND_Y, w: 147, h: 352, doorTopY: 338, doorBotY: 516, name: "WAREHOUSE ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a", integratedBackdrop: true },
+    { id: "bazaar", x: 13548, y: GROUND_Y, w: 138, h: 350, doorTopY: 400, doorBotY: 572, name: "ELLAY GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8", integratedBackdrop: true }
   ];
 
   const ladders = [
