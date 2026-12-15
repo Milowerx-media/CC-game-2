@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=78";
+} from "./level.js?v=79";
 
 // Shared Mobile Close-Up Camera Zoom transform (also used by game.js to invert clicks/taps 1:1!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720) {
@@ -2670,7 +2670,7 @@ function drawEnemy(ctx, assets, en, time) {
   const flash = en.hitFlash > 0;
 
   if (en.type === "roach" || en.type === "beetle" || en.type === "wasp") {
-    drawGiantInsect(ctx, en, time, flash);
+    drawGiantInsect(ctx, assets, en, time, flash);
     ctx.restore();
     return;
   }
@@ -5696,7 +5696,7 @@ function drawEmbers(ctx, embers, time) {
   ctx.restore();
 }
 
-function drawGiantInsect(ctx, en, time, flash) {
+function drawGiantInsect(ctx, assets, en, time, flash) {
   const cx = en.cx;
   const footY = en.y + en.h;
   const f = en.facing || -1;
@@ -5706,6 +5706,100 @@ function drawGiantInsect(ctx, en, time, flash) {
   const frozen = en.freezeTimer > 0;
   const stunned = en.stunTimer > 0;
   const burning = en.burnTimer > 0;
+
+  // === REAL 3D PIXAR-STYLE GIANT MUTANT INSECTS (Rad-Roach, Radioactive Rhino-Beetle, Wasteland Buzz-Wasp!) ===
+  const spriteImg = assets && assets.insects && assets.insects[en.type];
+  if (spriteImg && spriteImg.complete && spriteImg.naturalWidth > 0) {
+    const flashImg = assets.flashSheets && assets.flashSheets[`insect_${en.type}`];
+    if (en.type === "wasp") {
+      // Hovering Giant 3D Pixar Buzz-Wasp with rapid wing-blur shimmer & aggressive swoop tilt!
+      const bob = Math.sin(time * 16 + cx * 0.02) * 7;
+      const drawW = 128;
+      const drawH = drawW * (spriteImg.naturalHeight / spriteImg.naturalWidth);
+      ctx.save();
+      ctx.translate(cx, en.cy + bob);
+      ctx.scale(f, 1);
+      ctx.rotate(Math.sin(time * 24 + cx) * 0.06);
+
+      // Subtle animated buzzing translucent wing shimmer behind the 3D wasp!
+      ctx.fillStyle = `rgba(255, 244, 195, ${(0.18 + Math.abs(Math.sin(time * 60)) * 0.22).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(-10, -drawH * 0.26, 36, 16, -0.35 + Math.sin(time * 68) * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (frozen) ctx.filter = "hue-rotate(155deg) saturate(1.4) brightness(1.15)";
+      ctx.drawImage(spriteImg, -drawW * 0.5, -drawH * 0.52, drawW, drawH);
+      ctx.filter = "none";
+      if (flash && flashImg) {
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(flashImg, -drawW * 0.5, -drawH * 0.52, drawW, drawH);
+      }
+      ctx.restore();
+    } else {
+      // Ground-crawling 3D Pixar Giant Rad-Roach or Radioactive Armored Rhino-Beetle!
+      const isBeetle = en.type === "beetle";
+      const drawW = isBeetle ? 148 : 138;
+      const drawH = drawW * (spriteImg.naturalHeight / spriteImg.naturalWidth);
+      const strideBob = Math.abs(walk) * (isBeetle ? 3.5 : 4.5);
+      const rockTilt = walk * (isBeetle ? 0.045 : 0.06);
+      const squashX = 1 + walk * 0.035;
+      const squashY = 1 - Math.abs(walk) * 0.035;
+
+      // Ground contact shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+      ctx.beginPath();
+      ctx.ellipse(cx, footY + 3, drawW * 0.36, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle eerie green radioactive glow around Rhino-Beetle!
+      if (isBeetle) {
+        const rg = ctx.createRadialGradient(cx, footY - drawH * 0.45, 8, cx, footY - drawH * 0.45, 64);
+        rg.addColorStop(0, "rgba(155, 255, 72, 0.28)");
+        rg.addColorStop(1, "rgba(120, 255, 50, 0)");
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(cx, footY - drawH * 0.45, 64, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(cx, footY + 4 - strideBob);
+      ctx.scale(f * squashX, squashY);
+      ctx.rotate(rockTilt);
+      if (frozen) ctx.filter = "hue-rotate(155deg) saturate(1.4) brightness(1.15)";
+      ctx.drawImage(spriteImg, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.filter = "none";
+      if (flash && flashImg) {
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(flashImg, -drawW * 0.5, -drawH, drawW, drawH);
+      }
+      ctx.restore();
+    }
+
+    // Status feedback ring / HP bar above 3D Pixar insects
+    if (burning) {
+      ctx.fillStyle = "rgba(255, 110, 28, 0.42)";
+      ctx.beginPath();
+      ctx.arc(cx, en.cy, 28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (stunned) {
+      ctx.strokeStyle = "#d580ff";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cx, en.y - 12, 14, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (en.hp < en.maxHp) {
+      const bw = 54;
+      const barY = en.type === "wasp" ? en.y - 24 : footY - (en.type === "beetle" ? 104 : 88);
+      ctx.fillStyle = "rgba(0,0,0,0.68)";
+      ctx.fillRect(cx - bw * 0.5, barY, bw, 5.5);
+      ctx.fillStyle = "#7eff4d";
+      ctx.fillRect(cx - bw * 0.5, barY, bw * Math.max(0, en.hp / en.maxHp), 5.5);
+    }
+    return;
+  }
 
   if (en.type === "roach") {
     // Ground shadow

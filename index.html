@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0c1016" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Captain Cockatoo and the Feathered Freedom Fighters</title>
-  <link rel="stylesheet" href="style.css?v=78" />
+  <link rel="stylesheet" href="style.css?v=79" />
 </head>
 <body>
   <div id="game-shell">
@@ -80,13 +80,8 @@
           <span class="combo-sub">COMBO</span>
         </div>
         <div class="hud-actions">
-          <button id="btn-zoom" class="icon-btn" title="Toggle Close-Up Camera Zoom (Auto-ON on Phones)">🔍</button>
-          <button id="btn-touch-toggle" class="icon-btn" title="Toggle On-Screen Touch Controls">🕹</button>
-          <button id="btn-fullscreen" class="icon-btn" title="Toggle Fullscreen">⛶</button>
-          <button id="btn-voice" class="icon-btn active" title="Toggle Spoken Voices (V) — Comic Bubbles Stay On">🗣</button>
-          <button id="btn-music" class="icon-btn active" title="Toggle Music Soundtrack (N)">🎵</button>
-          <button id="btn-mute" class="icon-btn" title="Toggle All Audio (U)">🔊</button>
-          <button id="btn-pause" class="icon-btn" title="Pause (P)">⏸</button>
+          <button id="btn-settings-hud" class="icon-btn gear-btn" type="button" title="Settings (Speech Bubbles, Voices, Music, SFX, Zoom, Touch, Fullscreen)">⚙</button>
+          <button id="btn-pause" class="icon-btn" type="button" title="Pause (P)">⏸</button>
         </div>
       </div>
     </div>
@@ -113,7 +108,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">SECTOR 07 // POST-NUCLEAR METRO</div>
-          <span id="title-version" class="version-pill">v1.0.78</span>
+          <span id="title-version" class="version-pill">v1.0.79</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -257,6 +252,14 @@
           <button id="set-zoom" class="settings-row" type="button">
             <span class="settings-label">🔍 CLOSE-UP CAMERA <small>Zoomed-in view for phones &amp; close action</small></span>
             <span id="set-zoom-val" class="settings-pill off">AUTO</span>
+          </button>
+          <button id="set-touch" class="settings-row" type="button">
+            <span class="settings-label">🕹 ON-SCREEN TOUCH PAD <small>Show virtual thumbstick &amp; action buttons</small></span>
+            <span id="set-touch-val" class="settings-pill off">AUTO</span>
+          </button>
+          <button id="set-fullscreen" class="settings-row" type="button">
+            <span class="settings-label">⛶ FULLSCREEN DISPLAY <small>Expand game to fill entire screen</small></span>
+            <span id="set-fullscreen-val" class="settings-pill off">OFF</span>
           </button>
         </div>
         <div class="btn-row">
@@ -613,9 +616,9 @@
       <span><b>M</b> Ellay Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v1.0.78</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v1.0.79</div>
   </div>
 
-  <script type="module" src="js/game.js?v=78"></script>
+  <script type="module" src="js/game.js?v=79"></script>
 </body>
 </html>

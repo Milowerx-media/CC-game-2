@@ -4,7 +4,7 @@
 //   - Mouse + Keyboard: Move Mouse (or ←/→) rotates Paperclip • Hold W / D / Space (or TURN LOCK btn) turns Screwdriver • Esc exits
 //   - Mobile / Touch: Drag directly across the lock to rotate Paperclip • Press & hold TURN LOCK button to turn Screwdriver
 
-import { sound } from "./audio.js?v=78";
+import { sound } from "./audio.js?v=79";
 
 const TIER_CONFIG = [
   { label: "NOVICE LOCK", sweetHalf: 28, nearBand: 54, wearRate: 0.58, bonusVials: 16, score: 450 },
@@ -379,194 +379,339 @@ export class LockpickMinigame {
 
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Dark blurred Syndicate rusted steel safe-door backdrop
-    const bg = ctx.createRadialGradient(cx, cy, 45, cx, cy, W * 0.65);
-    bg.addColorStop(0, "#3a2516");
-    bg.addColorStop(0.55, "#1f140d");
-    bg.addColorStop(1, "#090706");
+    // 1. Gritty Fallout-grade blurred rusted steel safe-door backdrop with patina & grime!
+    const bg = ctx.createRadialGradient(cx, cy, 40, cx, cy, W * 0.68);
+    bg.addColorStop(0, "#3d2614");
+    bg.addColorStop(0.45, "#23150b");
+    bg.addColorStop(0.8, "#120c08");
+    bg.addColorStop(1, "#060504");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle hazard-stripe trim along top & bottom edges of the safe face
+    // Subtle rusted metal plate texture + brushed grime streaks across safe door
     ctx.save();
-    ctx.globalAlpha = 0.22;
-    ctx.fillStyle = "#e3a92b";
-    for (let sx = -40; sx < W + 40; sx += 44) {
+    for (let i = 0; i < 42; i++) {
+      const rx = ((i * 173) % W);
+      const ry = ((i * 97) % H);
+      const rr = 18 + (i % 5) * 14;
+      const rg = ctx.createRadialGradient(rx, ry, 2, rx, ry, rr);
+      rg.addColorStop(0, i % 2 === 0 ? "rgba(128, 62, 22, 0.14)" : "rgba(18, 12, 8, 0.24)");
+      rg.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = rg;
       ctx.beginPath();
-      ctx.moveTo(sx, 0); ctx.lineTo(sx + 20, 0);
-      ctx.lineTo(sx + 6, 18); ctx.lineTo(sx - 14, 18);
-      ctx.closePath();
+      ctx.arc(rx, ry, rr, 0, Math.PI * 2);
       ctx.fill();
+    }
+    // Fine horizontal brushed vault-steel scratches
+    ctx.strokeStyle = "rgba(255, 220, 175, 0.035)";
+    ctx.lineWidth = 1;
+    for (let y = 14; y < H; y += 7) {
       ctx.beginPath();
-      ctx.moveTo(sx, H - 18); ctx.lineTo(sx + 20, H - 18);
-      ctx.lineTo(sx + 6, H); ctx.lineTo(sx - 14, H);
-      ctx.closePath();
+      ctx.moveTo((y * 19) % 140, y);
+      ctx.lineTo(W - ((y * 13) % 120), y + ((y % 3) - 1) * 1.5);
+      ctx.stroke();
+    }
+    // Corner heavy vault bolts
+    for (const [bx, by] of [[34, 34], [W - 34, 34], [34, H - 34], [W - 34, H - 34]]) {
+      const bgBolt = ctx.createRadialGradient(bx - 3, by - 3, 1, bx, by, 12);
+      bgBolt.addColorStop(0, "#7a7f86");
+      bgBolt.addColorStop(0.6, "#3a3d42");
+      bgBolt.addColorStop(1, "#141518");
+      ctx.fillStyle = bgBolt;
+      ctx.beginPath();
+      ctx.arc(bx, by, 11, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
 
-    // Riveted mounting collar around the lock cylinder
-    const outerR = 114;
+    // Recessed cast-iron mounting housing shadow around the lock cylinder
+    const outerR = 118;
     ctx.save();
     ctx.translate(cx, cy);
 
     // Ambient warm green glow on unlock OR subtle warm gold proximity shimmer on Novice lock!
     const dist = Math.abs(this.pinAngle - this.targetAngle);
     if (this.unlockedTimer > 0) {
-      const winGlow = ctx.createRadialGradient(0, 0, 50, 0, 0, 175);
+      const winGlow = ctx.createRadialGradient(0, 0, 50, 0, 0, 185);
       winGlow.addColorStop(0, "rgba(103, 232, 120, 0.55)");
       winGlow.addColorStop(1, "rgba(103, 232, 120, 0)");
       ctx.fillStyle = winGlow;
       ctx.beginPath();
-      ctx.arc(0, 0, 175, 0, Math.PI * 2);
+      ctx.arc(0, 0, 185, 0, Math.PI * 2);
       ctx.fill();
     } else if (this.picksSolvedCount < 2 && dist <= this.sweetHalf + 14) {
-      // Gentle beginner warmth halo so new players learn the feel immediately!
       const warm = 1 - Math.max(0, (dist - this.sweetHalf * 0.5) / (this.sweetHalf + 14));
-      const g = ctx.createRadialGradient(0, 0, 82, 0, 0, 138);
-      g.addColorStop(0, `rgba(255, 209, 102, ${(0.28 * warm).toFixed(3)})`);
+      const g = ctx.createRadialGradient(0, 0, 82, 0, 0, 146);
+      g.addColorStop(0, `rgba(255, 209, 102, ${(0.24 * warm).toFixed(3)})`);
       g.addColorStop(1, "rgba(255, 209, 102, 0)");
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(0, 0, 138, 0, Math.PI * 2);
+      ctx.arc(0, 0, 146, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Outer cast-steel bezel ring
+    // Deep drop shadow cast onto the safe door
+    ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+    ctx.beginPath();
+    ctx.arc(6, 10, outerR + 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Realistic 3D beveled pitted cast-steel outer lock escutcheon
     const bezelGrad = ctx.createLinearGradient(-outerR, -outerR, outerR, outerR);
-    bezelGrad.addColorStop(0, "#6d7682");
-    bezelGrad.addColorStop(0.45, "#3b424d");
-    bezelGrad.addColorStop(1, "#1e232b");
+    bezelGrad.addColorStop(0, "#9aa5b2");
+    bezelGrad.addColorStop(0.22, "#6a7480");
+    bezelGrad.addColorStop(0.55, "#3a404a");
+    bezelGrad.addColorStop(0.82, "#242830");
+    bezelGrad.addColorStop(1, "#12151a");
     ctx.fillStyle = bezelGrad;
-    ctx.strokeStyle = "#0e1116";
+    ctx.strokeStyle = "#0a0c10";
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(0, 0, outerR, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Bezel notches / weathered ring ticks
-    ctx.strokeStyle = "rgba(200, 212, 226, 0.25)";
-    ctx.lineWidth = 2;
-    for (let deg = -80; deg <= 80; deg += 20) {
-      const a = ((deg - 90) * Math.PI) / 180;
+    // Chamfered inner metallic highlight ring + recessed oil-stained groove
+    const bevelRing = ctx.createLinearGradient(-outerR * 0.8, -outerR * 0.8, outerR * 0.8, outerR * 0.8);
+    bevelRing.addColorStop(0, "rgba(235, 244, 255, 0.55)");
+    bevelRing.addColorStop(0.5, "rgba(60, 68, 78, 0.25)");
+    bevelRing.addColorStop(1, "rgba(0, 0, 0, 0.75)");
+    ctx.strokeStyle = bevelRing;
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, outerR - 8, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Pitted rust speckles & weathering scuffs on the outer collar
+    for (let i = 0; i < 48; i++) {
+      const pa = i * 1.91;
+      const pr = outerR - 26 + ((i * 11) % 21);
+      ctx.fillStyle = i % 3 === 0 ? "rgba(18, 20, 24, 0.55)" : i % 3 === 1 ? "rgba(115, 72, 42, 0.28)" : "rgba(210, 222, 236, 0.2)";
       ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * (outerR - 14), Math.sin(a) * (outerR - 14));
-      ctx.lineTo(Math.cos(a) * (outerR - 5), Math.sin(a) * (outerR - 5));
+      ctx.arc(Math.cos(pa) * pr, Math.sin(pa) * pr, 1.3 + (i % 3) * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Precision dial gauge notches
+    ctx.strokeStyle = "rgba(220, 232, 245, 0.28)";
+    ctx.lineWidth = 1.6;
+    for (let deg = -80; deg <= 80; deg += 10) {
+      const a = ((deg - 90) * Math.PI) / 180;
+      const major = deg % 20 === 0;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (outerR - (major ? 17 : 12)), Math.sin(a) * (outerR - (major ? 17 : 12)));
+      ctx.lineTo(Math.cos(a) * (outerR - 6), Math.sin(a) * (outerR - 6));
       ctx.stroke();
     }
 
-    // 2. Rotating Inner Lock Cylinder Core (turns 0° -> 90° with screwdriver!)
+    // Dark recessed gap between outer housing & rotating core
+    ctx.fillStyle = "#090b0e";
+    ctx.beginPath();
+    ctx.arc(0, 0, 89, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Rotating Inner Machined Steel Tumbler Core (turns 0° -> 90° with screwdriver!)
     const rattleJitter = this.rattling ? Math.sin(time * 95) * 2.4 : 0;
     const cylRad = ((this.cylinderAngle + rattleJitter) * Math.PI) / 180;
     ctx.save();
     ctx.rotate(cylRad);
 
     const coreR = 84;
-    const coreGrad = ctx.createRadialGradient(-18, -22, 10, 0, 0, coreR);
-    coreGrad.addColorStop(0, "#8f9aa8");
-    coreGrad.addColorStop(0.65, "#505966");
-    coreGrad.addColorStop(1, "#2a303a");
+    const coreGrad = ctx.createRadialGradient(-24, -26, 6, 0, 0, coreR);
+    coreGrad.addColorStop(0, "#aeb8c4");
+    coreGrad.addColorStop(0.32, "#76818f");
+    coreGrad.addColorStop(0.7, "#454d58");
+    coreGrad.addColorStop(1, "#22272f");
     ctx.fillStyle = coreGrad;
-    ctx.strokeStyle = "#12161c";
-    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "#0e1116";
+    ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(0, 0, coreR, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Weathered pits & scratches on metal cylinder face
-    ctx.fillStyle = "rgba(18, 22, 28, 0.35)";
-    for (let i = 0; i < 18; i++) {
-      const pa = i * 2.399;
-      const pr = 26 + ((i * 19) % 48);
+    // Fine concentric lathe machining rings on the steel cylinder face!
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.07)";
+    ctx.lineWidth = 1;
+    for (let lr = 24; lr < coreR - 4; lr += 6) {
       ctx.beginPath();
-      ctx.arc(Math.cos(pa) * pr, Math.sin(pa) * pr, 2 + (i % 3), 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(0, 0, lr, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
-    // Deep vertical Keyhole Slot (classic Fallout keyhole profile!)
-    ctx.fillStyle = "#08090c";
-    ctx.strokeStyle = "#222730";
+    // Photorealistic weathered corrosion pits & micro key-scratches around the keyhole!
+    for (let i = 0; i < 40; i++) {
+      const pa = i * 2.399;
+      const pr = 18 + ((i * 19) % 60);
+      ctx.fillStyle = i % 4 === 0 ? "rgba(110, 66, 36, 0.3)" : "rgba(14, 17, 22, 0.45)";
+      ctx.beginPath();
+      ctx.arc(Math.cos(pa) * pr, Math.sin(pa) * pr, 1.2 + (i % 3) * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(225, 236, 248, 0.24)";
+    ctx.lineWidth = 1;
+    for (let sc = 0; sc < 14; sc++) {
+      const ang = sc * 1.15;
+      const r1 = 16 + (sc % 3) * 8;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+      ctx.lineTo(Math.cos(ang + 0.2) * (r1 + 18), Math.sin(ang + 0.2) * (r1 + 18));
+      ctx.stroke();
+    }
+
+    // Chamfered steel Keyhole surround + Deep pitch-black machined Keyway Slot with brass tumbler pins glinting inside!
+    ctx.fillStyle = "#050608";
+    ctx.strokeStyle = "rgba(180, 194, 210, 0.35)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(-10, -48, 20, 96, 4);
+    ctx.roundRect(-10, -50, 20, 100, 3);
     ctx.fill();
     ctx.stroke();
-    // Side tumbler notch inside keyhole
-    ctx.fillRect(-10, 22, 26, 12);
+    // Asymmetric warding notch + glinting brass tumbler pin teeth inside the dark slot
+    ctx.fillStyle = "#050608";
+    ctx.fillRect(-10, 20, 24, 13);
+    ctx.fillRect(-15, -24, 9, 10);
+    const pinGlint = ctx.createLinearGradient(-4, -36, 6, -36);
+    pinGlint.addColorStop(0, "#755824");
+    pinGlint.addColorStop(0.5, "#dfb965");
+    pinGlint.addColorStop(1, "#4a3612");
+    ctx.fillStyle = pinGlint;
+    ctx.fillRect(-3, -44, 6, 10);
+    ctx.fillRect(-2, -28, 5, 7);
 
-    // 3. Bent Silver Paperclip (Bobby Pin) sticking out from top of keyhole!
+    // 3. Realistic 3D Crinkled Spring-Steel Bobby Pin / Paperclip sticking out of the top keyway!
     if (this.breakFreezeTimer <= 0) {
       ctx.save();
-      const pinJitter = this.rattling ? Math.sin(time * 120) * (3 + this.clipStress * 5) : 0;
+      const pinJitter = this.rattling ? Math.sin(time * 120) * (2.5 + this.clipStress * 4.5) : 0;
+      const pinBend = this.rattling ? (this.clipStress * 6) : 0;
       const pinRad = ((this.pinAngle + pinJitter) * Math.PI) / 180;
-      ctx.translate(0, -16);
+      ctx.translate(0, -18);
       ctx.rotate(pinRad);
 
-      // Paperclip stress glow if close to snapping
       if (this.clipStress > 0.35) {
         ctx.shadowColor = "#ff5c4d";
         ctx.shadowBlur = 12 * this.clipStress;
       }
 
-      // Metallic bent steel paperclip wire (crinkled grip ridges + tip inside keyhole!)
-      ctx.strokeStyle = this.clipStress > 0.72 ? "#ff9f88" : "#cfd8e3";
-      ctx.lineWidth = 5.5;
+      // Drop shadow of bobby pin on the cylinder face
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.6)";
+      ctx.lineWidth = 7;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.beginPath();
-      ctx.moveTo(0, 14);
-      ctx.lineTo(0, -24);
-      ctx.lineTo(-4, -38);
-      ctx.lineTo(4, -54);
-      ctx.lineTo(-4, -72);
-      ctx.lineTo(4, -92);
-      ctx.lineTo(0, -152);
+      ctx.moveTo(4, 16);
+      ctx.lineTo(4 + pinBend * 0.4, -32);
+      ctx.lineTo(1 + pinBend, -90);
+      ctx.lineTo(4 + pinBend, -162);
       ctx.stroke();
 
-      // Specular metallic highlight line
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.8;
+      // Gunmetal steel bobby-pin dark under-edge
+      ctx.strokeStyle = "#3a424d";
+      ctx.lineWidth = 7;
       ctx.beginPath();
-      ctx.moveTo(-1, 8);
-      ctx.lineTo(-1, -148);
+      ctx.moveTo(0, 14);
+      ctx.lineTo(0, -24);
+      ctx.lineTo(-4.5, -40);
+      ctx.lineTo(4, -56);
+      ctx.lineTo(-4.5, -74);
+      ctx.lineTo(4 + pinBend * 0.5, -94);
+      ctx.lineTo(pinBend, -160);
+      ctx.stroke();
+
+      // Brushed stainless-steel core wire
+      ctx.strokeStyle = this.clipStress > 0.72 ? "#ffa58c" : "#c8d3df";
+      ctx.lineWidth = 4.2;
+      ctx.stroke();
+
+      // Sharp white metallic specular gleam along the crinkled edge!
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-1, 10);
+      ctx.lineTo(-1, -24);
+      ctx.lineTo(-5, -40);
+      ctx.lineTo(3, -56);
+      ctx.lineTo(-5, -74);
+      ctx.lineTo(3 + pinBend * 0.5, -94);
+      ctx.lineTo(-1 + pinBend, -158);
       ctx.stroke();
       ctx.restore();
     }
 
-    // 4. Red-Handled Flathead Screwdriver slotted into the bottom of the keyhole!
+    // 4. Photorealistic Fallout-Style Translucent-Red Fluted Flathead Screwdriver seated in the keyway!
     ctx.save();
     ctx.translate(0, 26);
     ctx.rotate(0.28);
-    // Steel flathead shaft
-    const shaftGrad = ctx.createLinearGradient(0, -5, 0, 5);
-    shaftGrad.addColorStop(0, "#dfe6ef");
-    shaftGrad.addColorStop(0.5, "#838e9c");
-    shaftGrad.addColorStop(1, "#3b424d");
-    ctx.fillStyle = shaftGrad;
-    ctx.strokeStyle = "#14181e";
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(-6, -4.5, 138, 9);
-    ctx.strokeRect(-6, -4.5, 138, 9);
 
-    // Classic rugged red fluted screwdriver handle!
-    const handleGrad = ctx.createLinearGradient(128, -22, 128, 22);
-    handleGrad.addColorStop(0, "#d94e43");
-    handleGrad.addColorStop(0.45, "#9e2a22");
-    handleGrad.addColorStop(1, "#4d120e");
-    ctx.fillStyle = handleGrad;
+    // Drop shadow cast by screwdriver onto the lock face
+    ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
     ctx.beginPath();
-    ctx.roundRect(126, -18, 125, 36, 14);
+    ctx.roundRect(-2, 4, 248, 12, 6);
+    ctx.fill();
+
+    // Beveled hardened-steel flathead tip + chrome shaft with bright specular ridge
+    const shaftGrad = ctx.createLinearGradient(0, -6, 0, 6);
+    shaftGrad.addColorStop(0, "#f0f5fa");
+    shaftGrad.addColorStop(0.28, "#b2bcc8");
+    shaftGrad.addColorStop(0.58, "#586270");
+    shaftGrad.addColorStop(0.85, "#8792a0");
+    shaftGrad.addColorStop(1, "#232830");
+    ctx.fillStyle = shaftGrad;
+    ctx.strokeStyle = "#10141a";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-9, -3.5);
+    ctx.lineTo(14, -5.2);
+    ctx.lineTo(132, -5.2);
+    ctx.lineTo(132, 5.2);
+    ctx.lineTo(14, 5.2);
+    ctx.lineTo(-9, 3.5);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Molded grip ridge lines
-    ctx.strokeStyle = "rgba(255, 195, 180, 0.28)";
-    ctx.lineWidth = 3;
+
+    // Steel ferrule bolster collar joining shaft to handle
+    const ferrGrad = ctx.createLinearGradient(0, -11, 0, 11);
+    ferrGrad.addColorStop(0, "#cfd8e2");
+    ferrGrad.addColorStop(0.5, "#68727e");
+    ferrGrad.addColorStop(1, "#1e2228");
+    ctx.fillStyle = ferrGrad;
     ctx.beginPath();
-    ctx.moveTo(142, -7); ctx.lineTo(234, -7);
-    ctx.moveTo(142, 7); ctx.lineTo(234, 7);
+    ctx.roundRect(122, -11, 14, 22, 3);
+    ctx.fill();
     ctx.stroke();
+
+    // Rugged weathered translucent-red fluted acetate handle (just like Fallout!)
+    const handleGrad = ctx.createLinearGradient(132, -24, 132, 24);
+    handleGrad.addColorStop(0, "#e86b5e");
+    handleGrad.addColorStop(0.24, "#be3a2e");
+    handleGrad.addColorStop(0.55, "#84221b");
+    handleGrad.addColorStop(0.85, "#5a1510");
+    handleGrad.addColorStop(1, "#2e0907");
+    ctx.fillStyle = handleGrad;
+    ctx.strokeStyle = "#1c0605";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(134, -13);
+    ctx.quadraticCurveTo(156, -24, 198, -21);
+    ctx.lineTo(252, -19);
+    ctx.quadraticCurveTo(266, -18, 266, 0);
+    ctx.quadraticCurveTo(266, 18, 252, 19);
+    ctx.lineTo(198, 21);
+    ctx.quadraticCurveTo(156, 24, 134, 13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Deep sculpted translucent grip flutes with specular highlight & shadow troughs
+    for (const fy of [-12, 0, 12]) {
+      ctx.fillStyle = "rgba(38, 6, 4, 0.55)";
+      ctx.beginPath();
+      ctx.roundRect(156, fy - 2.6, 94, 5.2, 3);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255, 185, 165, 0.34)";
+      ctx.fillRect(158, fy - 4.2, 90, 1.8);
+    }
     ctx.restore();
 
     ctx.restore(); // End rotating core

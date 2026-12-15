@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=78";
-import { sound } from "./audio.js?v=78";
-import { voices } from "./voices.js?v=78";
-import { LockpickMinigame } from "./lockpick.js?v=78";
+import { AssetStore } from "./sprites.js?v=79";
+import { sound } from "./audio.js?v=79";
+import { voices } from "./voices.js?v=79";
+import { LockpickMinigame } from "./lockpick.js?v=79";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,10 +15,10 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=78";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=78";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=78";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=78";
+} from "./level.js?v=79";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=79";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=79";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=79";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -41,10 +41,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=78";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=78";
+} from "./economy.js?v=79";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=79";
 
-export const GAME_VERSION = "v1.0.78";
+export const GAME_VERSION = "v1.0.79";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -99,6 +99,11 @@ const ui = {
   setSfxVal: document.getElementById("set-sfx-val"),
   setZoom: document.getElementById("set-zoom"),
   setZoomVal: document.getElementById("set-zoom-val"),
+  setTouch: document.getElementById("set-touch"),
+  setTouchVal: document.getElementById("set-touch-val"),
+  setFullscreen: document.getElementById("set-fullscreen"),
+  setFullscreenVal: document.getElementById("set-fullscreen-val"),
+  btnSettingsHud: document.getElementById("btn-settings-hud"),
   btnSettingsClose: document.getElementById("btn-settings-close"),
   scoresList: document.getElementById("scores-list"),
   levelSelect: document.getElementById("level-select"),
@@ -1463,12 +1468,12 @@ function saveGameSettings() {
 
 function getActiveInputProfile() {
   if (gamepadState.connected) return gamepadState.isPlayStation ? "playstation" : "xbox";
-  if (touchState.enabled) return "touch";
+  if (touchUiEnabled) return "touch";
   return "keyboard";
 }
 
 function getSettingsButtons() {
-  return [ui.setBubbles, ui.setVoices, ui.setMusic, ui.setSfx, ui.setZoom, ui.btnSettingsClose].filter(Boolean);
+  return [ui.setBubbles, ui.setVoices, ui.setMusic, ui.setSfx, ui.setZoom, ui.setTouch, ui.setFullscreen, ui.btnSettingsClose].filter(Boolean);
 }
 
 function syncSettingsFocus() {
@@ -1491,9 +1496,11 @@ function syncSettingsUI() {
   };
   setPill(ui.setBubblesVal, gameSettings.speechBubbles);
   setPill(ui.setVoicesVal, voices.ttsEnabled);
-  setPill(ui.setMusicVal, sound.musicEnabled);
+  setPill(ui.setMusicVal, !sound.musicMuted);
   setPill(ui.setSfxVal, !sound.muted);
   setPill(ui.setZoomVal, getActiveCameraZoom() > 1.01, "ON (CLOSE)", "WIDE (1×)");
+  setPill(ui.setTouchVal, touchUiEnabled, "ON", "OFF");
+  setPill(ui.setFullscreenVal, Boolean(document.fullscreenElement), "ON", "OFF");
 }
 
 function openSettings(returnMode = "title") {
@@ -2789,7 +2796,7 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyU" && !e.metaKey) {
     const muted = sound.toggleMute();
     voices.setMuted(muted);
-    ui.btnMute.textContent = muted ? "🔇" : "🔊";
+    if (ui.btnMute) ui.btnMute.textContent = muted ? "🔇" : "🔊";
     syncMusicUI();
     return;
   }
@@ -3569,6 +3576,15 @@ if (ui.btnNextLevel) {
 }
 if (ui.btnSettingsTitle) ui.btnSettingsTitle.addEventListener("click", () => openSettings("title"));
 if (ui.btnSettingsPause) ui.btnSettingsPause.addEventListener("click", () => openSettings("paused"));
+if (ui.btnSettingsHud) {
+  ui.btnSettingsHud.addEventListener("click", () => {
+    if (state.mode === "settings") {
+      closeSettings();
+    } else if (state.mode === "playing" || state.mode === "interior" || state.mode === "paused") {
+      openSettings(state.mode);
+    }
+  });
+}
 if (ui.btnSettingsClose) ui.btnSettingsClose.addEventListener("click", () => closeSettings());
 if (ui.setBubbles) {
   ui.setBubbles.addEventListener("click", () => {
@@ -3588,7 +3604,8 @@ if (ui.setVoices) {
 }
 if (ui.setMusic) {
   ui.setMusic.addEventListener("click", () => {
-    sound.toggleMusic();
+    sound.unlock();
+    sound.toggleMusicMute();
     syncMusicUI();
     syncSettingsUI();
     sound.playUiSelect();
@@ -3604,8 +3621,25 @@ if (ui.setSfx) {
 }
 if (ui.setZoom) {
   ui.setZoom.addEventListener("click", () => {
-    if (ui.btnZoom) ui.btnZoom.click();
+    state.mobileZoom = !state.mobileZoom;
+    syncZoomUI();
     syncSettingsUI();
+    sound.playUiSelect();
+  });
+}
+if (ui.setTouch) {
+  ui.setTouch.addEventListener("click", () => {
+    touchUiEnabled = !touchUiEnabled;
+    resetTouchInputs();
+    syncTouchControlsVisibility();
+    syncSettingsUI();
+    sound.playUiSelect();
+  });
+}
+if (ui.setFullscreen) {
+  ui.setFullscreen.addEventListener("click", () => {
+    toggleFullscreenMode(touchUiEnabled);
+    setTimeout(() => syncSettingsUI(), 180);
   });
 }
 
@@ -3829,13 +3863,15 @@ if (ui.btnMusic) {
     syncMusicUI();
   });
 }
-ui.btnMute.addEventListener("click", () => {
-  sound.unlock();
-  const muted = sound.toggleMute();
-  voices.setMuted(muted);
-  ui.btnMute.textContent = muted ? "🔇" : "🔊";
-  syncMusicUI();
-});
+if (ui.btnMute) {
+  ui.btnMute.addEventListener("click", () => {
+    sound.unlock();
+    const muted = sound.toggleMute();
+    voices.setMuted(muted);
+    ui.btnMute.textContent = muted ? "🔇" : "🔊";
+    syncMusicUI();
+  });
+}
 
 // === UPDATE LOOP ===
 function updatePlaying(dt) {

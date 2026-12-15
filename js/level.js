@@ -275,7 +275,7 @@ export const CAMPAIGN_LEVELS = [
 export const PANO_CYCLE_W = 10440;
 
 const PANO_CYCLE_AWNINGS = [
-  { x: 112,  w: 518, y: 327, label: "Radio Roof" },
+  { x: 76,   w: 205, y: 312, label: "Radio Roof" },
   { x: 690,  w: 412, y: 297, label: "Gas Canopy" },
   { x: 1665, w: 442, y: 354, label: "Supply & Trade Awning" },
   { x: 2168, w: 412, y: 348, label: "Burgers Awning" },
@@ -503,8 +503,8 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
 // Every building facade along the 10,440px panorama cycle that isn't already a 3/4 merchant shop
 // becomes a multi-floor side-scrolling hallway overrun ONLY by Giant Insects!
 const INFESTED_BUILDING_TEMPLATES = [
-  { x: 325,  w: 118, doorTopY: 400, doorBotY: 560, name: "RADIO FREE WASTELAND",   sign: "RADIO HALLS",    accent: "#ffae36", floors: 3, wallTop: "#362b22", wallBot: "#241d17", trim: "#d49a42", floorCol: "#3c352d" },
-  { x: 830,  w: 118, doorTopY: 405, doorBotY: 560, name: "OCTANE GAS MART",        sign: "GAS MART",       accent: "#5ceeff", floors: 2, wallTop: "#223438", wallBot: "#172427", trim: "#48b8c9", floorCol: "#353c40" },
+  { x: 406,  w: 112, doorTopY: 392, doorBotY: 552, name: "RADIO FREE WASTELAND",   sign: "RADIO HALLS",    accent: "#ffae36", floors: 3, wallTop: "#362b22", wallBot: "#241d17", trim: "#d49a42", floorCol: "#3c352d" },
+  { x: 975,  w: 112, doorTopY: 405, doorBotY: 558, name: "OCTANE GAS MART",        sign: "GAS MART",       accent: "#5ceeff", floors: 2, wallTop: "#223438", wallBot: "#172427", trim: "#48b8c9", floorCol: "#353c40" },
   { x: 2290, w: 122, doorTopY: 405, doorBotY: 562, name: "GREASY SPOON BURGERS",   sign: "BURGER HALL",    accent: "#ff6b57", floors: 2, wallTop: "#3d2624", wallBot: "#261816", trim: "#e35a4b", floorCol: "#3d3632" },
   { x: 2675, w: 112, doorTopY: 405, doorBotY: 562, name: "OLD ELLAY BAKERY",       sign: "BAKERY HALL",    accent: "#ffd166", floors: 2, wallTop: "#3b3024", wallBot: "#261f18", trim: "#d4a652", floorCol: "#40372e" },
   { x: 3560, w: 118, doorTopY: 405, doorBotY: 562, name: "TECH & PAWN CORRIDORS",  sign: "TECH HALLS",     accent: "#7eefff", floors: 3, wallTop: "#1f2a38", wallBot: "#141b26", trim: "#4db8e8", floorCol: "#2b323d" },
@@ -759,7 +759,7 @@ function buildLevel1Data() {
   // 5 Hidden Golden Feathered Freedom Badges!
   const pickups = [
     { x: 215, y: 530, kind: "cell" },
-    { x: 465, y: 392, kind: "shield" },
+    { x: 245, y: 312, kind: "shield" },
     { x: 710, y: 400, kind: "cell" },
     { x: 825, y: 400, kind: "medkit" },
     { x: 1008, y: 475, kind: "cell" },
