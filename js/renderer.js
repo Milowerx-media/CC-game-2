@@ -3753,7 +3753,7 @@ function drawRescueAlly(ctx, assets, ally, time) {
   const sheetKey =
     ally.heroId === "petra" ? "petraSide" :
     ally.heroId === "socrates" ? "socratesSide" : "heroSide";
-  const scale = ally.heroId === "socrates" ? 0.5 : ally.heroId === "petra" ? 0.48 : 0.47;
+  const scale = ally.heroId === "socrates" ? 0.62 : ally.heroId === "petra" ? 0.53 : 0.525;
   const walkFrames = ally.heroId === "socrates" ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
   const frame = ally.phase === "deliver" ? "idle" : walkFrames[Math.floor(time * 12) % walkFrames.length];
 
@@ -3869,7 +3869,7 @@ function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
   const frameCount = isSoc ? 5 : 6;
   const frameIdx = Math.floor(time * 13) % frameCount;
   const frameName = `f${frameIdx}`;
-  const spriteScale = (isSoc ? 0.38 : 0.405) * depthScale;
+  const spriteScale = (isSoc ? 0.58 : isPetra ? 0.50 : 0.495) * depthScale;
 
   ctx.save();
   // Ground shadow shrinking as the hero walks up to the shop doorway threshold
@@ -3906,7 +3906,7 @@ function drawPlayer(ctx, assets, player, time) {
   // Dash afterimages
   for (const img of player.afterimages) {
     const afterSheet = player.characterId === "socrates" && assets.sheets.socratesSide ? "socratesSide" : prof.sheet;
-    const afterScale = player.characterId === "socrates" && assets.sheets.socratesSide ? 0.5 : prof.spriteScale;
+    const afterScale = player.characterId === "socrates" && assets.sheets.socratesSide ? 0.62 : prof.spriteScale;
     assets.drawSpriteFrame(ctx, afterSheet, player.characterId === "socrates" ? "f2" : img.frame, img.x, img.y, {
       facing: img.facing,
       scale: afterScale,
@@ -3948,15 +3948,35 @@ function drawPlayer(ctx, assets, player, time) {
 
   let activeWalkFrame = -1;
   let usingCustomCrouchArt = false;
-  if (player.crouching && player.characterId === "cockatoo" && assets.heroCrouch && assets.heroCrouch.complete && assets.heroCrouch.naturalWidth > 0) {
-    // Dedicated Captain Cockatoo low combat crouch-and-aim sprite!
+  let usingLadderBackView = false;
+  if (player.onLadder) {
+    // Use the exact same back-view shop walk sprite when climbing steel ladders!
+    const backKey = isSocrates ? "socratesBack" : isPetra ? "petraBack" : "heroBack";
+    const backFrames = isSocrates ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
+    const climbIdx = Math.floor(Math.abs(player.climbAnimTime || 0) * 1.45) % backFrames.length;
+    const backScale = isSocrates ? 0.62 : isPetra ? 0.53 : 0.525;
+    if (assets.sheets && assets.sheets[backKey]) {
+      usingLadderBackView = true;
+      assets.drawSpriteFrame(ctx, backKey, backFrames[climbIdx], player.footX, player.footY + 4, {
+        facing: 1,
+        scale: backScale,
+        scaleX: player.scaleX,
+        scaleY: player.scaleY,
+        tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
+      });
+    }
+  }
+  if (usingLadderBackView) {
+    // Already rendered back-view ladder climbing sprite above!
+  } else if (player.crouching && player.characterId === "cockatoo" && assets.heroCrouch && assets.heroCrouch.complete && assets.heroCrouch.naturalWidth > 0) {
+    // Dedicated Captain Cockatoo low combat crouch-and-aim sprite scaled proportionally to standing height!
     usingCustomCrouchArt = true;
     const img = assets.heroCrouch;
-    const drawH = 108;
+    const drawH = 138;
     const drawW = (img.naturalWidth / img.naturalHeight) * drawH;
-    const recoilX = player.muzzleFlashTimer > 0 ? -5 : (player.shootTimer > 0.42 ? -3 : 0);
+    const recoilX = player.muzzleFlashTimer > 0 ? -6 : (player.shootTimer > 0.42 ? -3.5 : 0);
     ctx.save();
-    ctx.translate(player.footX, player.footY + 5);
+    ctx.translate(player.footX, player.footY + 6);
     ctx.scale(player.facing * player.scaleX, player.scaleY * breathY);
     ctx.drawImage(img, -drawW * 0.44 + recoilX, -drawH, drawW, drawH);
     if (player.hurtTimer > 0.12 && assets.flashSheets && assets.flashSheets.heroCrouch) {
@@ -3966,7 +3986,7 @@ function drawPlayer(ctx, assets, player, time) {
     // Crisp low muzzle flash right at the crouched blaster rifle barrel tip!
     if (player.muzzleFlashTimer > 0) {
       const mX = drawW * 0.56 + recoilX + 2;
-      const mY = -47;
+      const mY = -60;
       const isRapid = player.rapidTimer > 0;
       const isMega = player.megaTimer > 0;
       const col = isMega ? "#ffd166" : isRapid ? "#5ceeff" : "#7eefff";
@@ -3992,7 +4012,7 @@ function drawPlayer(ctx, assets, player, time) {
     let sheetKey = hasSide ? "socratesSide" : "socrates";
     let sFrame = "idle";
     let socRot = rot;
-    let drawScale = hasSide ? 0.5 : prof.spriteScale;
+    let drawScale = hasSide ? 0.62 : prof.spriteScale;
     let extraScaleX = 1;
 
     if (player.punchTimer > 0 && hasPunch && hasRocket) {
@@ -4008,7 +4028,7 @@ function drawPlayer(ctx, assets, player, time) {
         const idx = Math.min(4, Math.floor(rProg * 5));
         sFrame = walk5[idx];
       }
-      drawScale = 0.5;
+      drawScale = 0.62;
     } else if (player.punchTimer > 0) {
       sFrame = "f4";
       socRot += player.facing * 0.14;
@@ -4152,7 +4172,7 @@ function drawPlayer(ctx, assets, player, time) {
     const crouchScaleX = player.crouching ? 1.12 : 1;
     assets.drawSpriteFrame(ctx, sideSheetKey, wFrame, player.footX, player.footY + 3, {
       facing: player.facing,
-      scale: isPetra ? 0.48 : 0.47,
+      scale: isPetra ? 0.53 : 0.525,
       scaleX: player.scaleX * crouchScaleX,
       scaleY: player.scaleY * breathY * crouchScaleY,
       rotation: rot,
@@ -4178,11 +4198,11 @@ function drawPlayer(ctx, assets, player, time) {
 
   // Visible Worn Tactical Chest Armor (Kevlar Plate / Titanium Guard / Welded Armor / Power-Armor!)
   // Shows straps, metallic plating, live battle cracks below 50% durability, and warning sparks when nearly broken!
-  if (player.wornArmor && player.wornArmor.durability > 0) {
+  if (!usingLadderBackView && player.wornArmor && player.wornArmor.durability > 0) {
     const arm = player.wornArmor;
     const durRatio = arm.durability / Math.max(1, arm.maxDurability);
     const chestX = player.footX + player.facing * 4;
-    const chestY = player.footY - (player.crouching ? 44 : 70);
+    const chestY = player.footY - (player.crouching ? 54 : 80);
     ctx.save();
     ctx.translate(chestX, chestY);
     ctx.scale(player.facing, 1);
@@ -4528,9 +4548,10 @@ function drawHeroBlaster(ctx, player, time, activeWalkFrame = -1) {
     hand = cfg.frames[2] || cfg.frames[0];
   }
 
-  const crouchDrop = player.crouching ? 22 : 0;
-  const gripX = hand.x + (cfg.raisedGrip.x - hand.x) * r;
-  const gripY = hand.y + (cfg.raisedGrip.y - hand.y) * r + crouchDrop;
+  const heroScaleBoost = isSocrates ? 1.22 : 1.12;
+  const crouchDrop = player.crouching ? 25 : 0;
+  const gripX = (hand.x + (cfg.raisedGrip.x - hand.x) * r) * heroScaleBoost;
+  const gripY = (hand.y + (cfg.raisedGrip.y - hand.y) * r) * heroScaleBoost + crouchDrop;
   const aimRot = player.crouching ? 0 : (player.visualAimAngle || 0);
   const gunAngle = player.crouching ? 0 : (hand.ang * (1 - r) + aimRot * r);
   const recoil = player.muzzleFlashTimer > 0 ? (isSocrates ? -11 : -8) : firing ? -2.5 : 0;
