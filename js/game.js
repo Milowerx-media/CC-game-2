@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=85";
-import { sound } from "./audio.js?v=85";
-import { voices } from "./voices.js?v=85";
-import { LockpickMinigame } from "./lockpick.js?v=85";
+import { AssetStore } from "./sprites.js?v=86";
+import { sound } from "./audio.js?v=86";
+import { voices } from "./voices.js?v=86";
+import { LockpickMinigame } from "./lockpick.js?v=86";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,10 +15,10 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=85";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=85";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=85";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=85";
+} from "./level.js?v=86";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=86";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=86";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=86";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -41,10 +41,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=85";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=85";
+} from "./economy.js?v=86";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=86";
 
-export const GAME_VERSION = "v1.0.85";
+export const GAME_VERSION = "v1.0.86";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo"];
 

@@ -824,53 +824,53 @@ function buildLevel1Data() {
   ];
 
   const enemySpawns = [
-    // Opening stretch: gentle start (Rat + Ferret Enforcer + Rat Scout!)
-    { type: "riot", x: 640, y: GROUND_Y, patrolMin: 560, patrolMax: 770 },
-    { type: "ferret", x: 895, y: GROUND_Y, patrolMin: 790, patrolMax: 1020 },
+    // Opening stretch: showcase Junkyard Mongrel, Vine-Whip Cricket & Buzzard Bomber right on Ground Zero Boulevard!
+    { type: "mongrel", x: 640, y: GROUND_Y, patrolMin: 540, patrolMax: 790 },
+    { type: "cricket", x: 920, y: GROUND_Y, patrolMin: 790, patrolMax: 1080 },
     { type: "scout", x: 1480, y: GROUND_Y, patrolMin: 1360, patrolMax: 1640 },
-    { type: "catTrooper", x: 1710, y: GROUND_Y, patrolMin: 1580, patrolMax: 1840 },
-    // Mid-Downtown: Ferrets, Scouts, Spiders & first Opossum Saboteur!
-    { type: "spider", x: 2135, y: GROUND_Y, patrolMin: 2025, patrolMax: 2340 },
-    { type: "drone", x: 2495, y: 295, patrolMin: 2330, patrolMax: 2650 },
-    { type: "ferret", x: 2960, y: GROUND_Y, patrolMin: 2820, patrolMax: 3100 },
-    { type: "scout", x: 3360, y: GROUND_Y, patrolMin: 3220, patrolMax: 3540 },
+    { type: "buzzard", x: 1730, y: GROUND_Y, patrolMin: 1580, patrolMax: 1890 },
+    // Mid-Downtown: Static-Jumper Spider, Jetpack Tomcat, Chain-Gang Wolf & Syndicate regulars!
+    { type: "staticSpider", x: 2135, y: GROUND_Y, patrolMin: 2010, patrolMax: 2350 },
+    { type: "tomcat", x: 2495, y: 270, patrolMin: 2310, patrolMax: 2680 },
+    { type: "mongrel", x: 2960, y: GROUND_Y, patrolMin: 2820, patrolMax: 3110 },
+    { type: "chainWolf", x: 3360, y: GROUND_Y, patrolMin: 3210, patrolMax: 3560 },
     { type: "drone", x: 3570, y: 255, patrolMin: 3420, patrolMax: 3740 },
-    { type: "saboteur", x: 4060, y: GROUND_Y, patrolMin: 3920, patrolMax: 4240 },
-    { type: "spider", x: 4330, y: GROUND_Y, patrolMin: 4220, patrolMax: 4460 },
+    { type: "toad", x: 4060, y: GROUND_Y, patrolMin: 3910, patrolMax: 4250 },
+    { type: "cricket", x: 4330, y: GROUND_Y, patrolMin: 4210, patrolMax: 4470 },
     { type: "panther", x: 4580, y: GROUND_Y, patrolMin: 4440, patrolMax: 4740 },
     { type: "turret", x: 4820, y: 515 },
-    { type: "ferret", x: 5080, y: GROUND_Y, patrolMin: 4920, patrolMax: 5260 },
-    { type: "scout", x: 5380, y: GROUND_Y, patrolMin: 5220, patrolMax: 5540 },
-    // Iron Railyard: Badger Brute makes his heavy sledgehammer debut!
-    { type: "brute", x: 5930, y: GROUND_Y, patrolMin: 5720, patrolMax: 6100 },
-    { type: "drone", x: 6080, y: 265, patrolMin: 5860, patrolMax: 6320 },
-    { type: "saboteur", x: 6350, y: GROUND_Y, patrolMin: 6180, patrolMax: 6560 },
-    { type: "scout", x: 6820, y: GROUND_Y, patrolMin: 6680, patrolMax: 7020 },
+    { type: "mole", x: 5080, y: GROUND_Y, patrolMin: 4920, patrolMax: 5260 },
+    { type: "buzzard", x: 5380, y: GROUND_Y, patrolMin: 5220, patrolMax: 5550 },
+    // Iron Railyard: Mortar-Back Tortoise & Sparks-Welder Wasp heavy platoon!
+    { type: "tortoise", x: 5930, y: GROUND_Y, patrolMin: 5720, patrolMax: 6120 },
+    { type: "tomcat", x: 6080, y: 250, patrolMin: 5860, patrolMax: 6320 },
+    { type: "welderWasp", x: 6350, y: GROUND_Y, patrolMin: 6180, patrolMax: 6560 },
+    { type: "mongrel", x: 6820, y: GROUND_Y, patrolMin: 6680, patrolMax: 7020 },
     { type: "drone", x: 6810, y: 260, patrolMin: 6660, patrolMax: 7020 },
-    { type: "ferret", x: 7140, y: GROUND_Y, patrolMin: 6980, patrolMax: 7320 },
+    { type: "chainWolf", x: 7140, y: GROUND_Y, patrolMin: 6980, patrolMax: 7340 },
     { type: "drone", x: 7360, y: 255, patrolMin: 7220, patrolMax: 7520 },
     // Scrapyard Freight Line: Mixed Syndicate platoons
     { type: "saboteur", x: 9690, y: GROUND_Y, patrolMin: 9520, patrolMax: 9920 },
-    { type: "drone", x: 9840, y: 235, patrolMin: 9620, patrolMax: 10060 },
+    { type: "tomcat", x: 9840, y: 235, patrolMin: 9620, patrolMax: 10060 },
     { type: "brute", x: 10040, y: GROUND_Y, patrolMin: 9860, patrolMax: 10280 },
     { type: "turret", x: 10170, y: 510 },
-    { type: "scout", x: 10520, y: GROUND_Y, patrolMin: 10380, patrolMax: 10700 },
+    { type: "staticSpider", x: 10520, y: GROUND_Y, patrolMin: 10380, patrolMax: 10700 },
     { type: "drone", x: 10810, y: 245, patrolMin: 10640, patrolMax: 11020 },
-    { type: "ferret", x: 11075, y: GROUND_Y, patrolMin: 10940, patrolMax: 11240 },
-    { type: "catTrooper", x: 11380, y: GROUND_Y, patrolMin: 11220, patrolMax: 11560 },
+    { type: "toad", x: 11075, y: GROUND_Y, patrolMin: 10920, patrolMax: 11260 },
+    { type: "cricket", x: 11380, y: GROUND_Y, patrolMin: 11220, patrolMax: 11560 },
     { type: "drone", x: 11650, y: 250, patrolMin: 11480, patrolMax: 11880 },
-    { type: "spider", x: 11970, y: GROUND_Y, patrolMin: 11820, patrolMax: 12180 },
-    // Reactor Core & Crater Citadel Approach: Elite Syndicate Guard!
-    { type: "brute", x: 12560, y: GROUND_Y, patrolMin: 12340, patrolMax: 12740 },
-    { type: "drone", x: 12640, y: 245, patrolMin: 12420, patrolMax: 12880 },
-    { type: "scout", x: 12880, y: GROUND_Y, patrolMin: 12720, patrolMax: 13040 },
-    { type: "saboteur", x: 13120, y: GROUND_Y, patrolMin: 12960, patrolMax: 13280 },
+    { type: "welderWasp", x: 11970, y: GROUND_Y, patrolMin: 11820, patrolMax: 12180 },
+    // Reactor Core & Crater Citadel Approach: All-Star Elite Syndicate Guard!
+    { type: "tortoise", x: 12560, y: GROUND_Y, patrolMin: 12340, patrolMax: 12740 },
+    { type: "tomcat", x: 12640, y: 245, patrolMin: 12420, patrolMax: 12880 },
+    { type: "mole", x: 12880, y: GROUND_Y, patrolMin: 12720, patrolMax: 13040 },
+    { type: "buzzard", x: 13120, y: GROUND_Y, patrolMin: 12960, patrolMax: 13280 },
     { type: "drone", x: 13340, y: 245, patrolMin: 13180, patrolMax: 13560 },
-    { type: "ferret", x: 13640, y: GROUND_Y, patrolMin: 13480, patrolMax: 13820 },
-    { type: "drone", x: 13880, y: 195, patrolMin: 13720, patrolMax: 14060 },
-    { type: "panther", x: 14160, y: GROUND_Y, patrolMin: 14000, patrolMax: 14320 },
-    { type: "brute", x: 14540, y: GROUND_Y, patrolMin: 14340, patrolMax: 14740 },
-    { type: "scout", x: 14820, y: GROUND_Y, patrolMin: 14660, patrolMax: 14960 },
+    { type: "chainWolf", x: 13640, y: GROUND_Y, patrolMin: 13480, patrolMax: 13820 },
+    { type: "tomcat", x: 13880, y: 205, patrolMin: 13720, patrolMax: 14060 },
+    { type: "staticSpider", x: 14160, y: GROUND_Y, patrolMin: 14000, patrolMax: 14320 },
+    { type: "toad", x: 14540, y: GROUND_Y, patrolMin: 14340, patrolMax: 14740 },
+    { type: "welderWasp", x: 14820, y: GROUND_Y, patrolMin: 14660, patrolMax: 14960 },
     { type: "drone", x: 14750, y: 255, patrolMin: 14520, patrolMax: 14960 }
   ];
 
@@ -998,7 +998,7 @@ function buildLevel1Data() {
   // Ground all crates, non-flying enemies, and pickups solidly onto the street OR walkable awnings (ZERO floating!)
   for (const c of crates) c.y = GROUND_Y - c.h;
   for (const en of enemySpawns) {
-    if (en.type !== "drone") en.y = GROUND_Y;
+    if (en.type !== "drone" && en.type !== "tomcat") en.y = GROUND_Y;
   }
   groundPickupsToSurfaces(pickups, awnings);
   // Keep EVERY outdoor townsfolk's feet planted solidly on GROUND_Y (zero floating above the street!)
@@ -1161,42 +1161,50 @@ function buildChapterLevelData(levelIdx) {
     { id: 4, x: 11690, y: GROUND_Y, label: zoneNamesByLevel[levelIdx][4].title, activated: false }
   ];
 
-  // Level-flavored enemy rosters (paced mix of Ferret Enforcers, Rat Scouts, Opossum Saboteurs & Badger Brutes!)
+  // Level-flavored Syndicate faction squads featuring all 10 new 3D henchmen across Chapters 2-5!
+  const rosterByLevel = {
+    1: ["toad", "staticSpider", "mongrel", "cricket", "mole", "saboteur", "buzzard"],          // L2 Flooded Subways
+    2: ["chainWolf", "tortoise", "toad", "buzzard", "mongrel", "ferret", "cricket"],           // L3 Midnight Docks
+    3: ["welderWasp", "mole", "staticSpider", "tortoise", "chainWolf", "brute", "saboteur"],   // L4 Clockwork Foundry
+    4: ["welderWasp", "tortoise", "buzzard", "chainWolf", "toad", "staticSpider", "mole"]      // L5 Sky-Fortress
+  };
+  const rPool = rosterByLevel[levelIdx] || rosterByLevel[1];
+  const pickF = (i) => rPool[i % rPool.length];
   const enemySpawns = [
-    { type: levelIdx === 2 ? "ferret" : "scout", x: 640, y: GROUND_Y, patrolMin: 500, patrolMax: 840 },
-    { type: levelIdx === 1 ? "saboteur" : "spider", x: 980, y: GROUND_Y, patrolMin: 820, patrolMax: 1150 },
-    { type: "drone", x: 1060, y: 245, patrolMin: 820, patrolMax: 1280 },
-    { type: levelIdx >= 3 ? "brute" : "ferret", x: 1560, y: GROUND_Y, patrolMin: 1420, patrolMax: 1740 },
+    { type: pickF(0), x: 640, y: GROUND_Y, patrolMin: 500, patrolMax: 840 },
+    { type: pickF(1), x: 980, y: GROUND_Y, patrolMin: 820, patrolMax: 1150 },
+    { type: levelIdx >= 2 ? "tomcat" : "drone", x: 1060, y: 245, patrolMin: 820, patrolMax: 1280 },
+    { type: pickF(2), x: 1560, y: GROUND_Y, patrolMin: 1420, patrolMax: 1740 },
     { type: "drone", x: 2150, y: 245, patrolMin: 1940, patrolMax: 2420 },
-    { type: "panther", x: 2960, y: GROUND_Y, patrolMin: 2740, patrolMax: 3180 },
-    { type: "scout", x: 3320, y: GROUND_Y, patrolMin: 3170, patrolMax: 3480 },
-    { type: "saboteur", x: 3560, y: GROUND_Y, patrolMin: 3380, patrolMax: 3760 },
+    { type: pickF(3), x: 2960, y: GROUND_Y, patrolMin: 2740, patrolMax: 3180 },
+    { type: pickF(4), x: 3320, y: GROUND_Y, patrolMin: 3170, patrolMax: 3480 },
+    { type: pickF(5), x: 3560, y: GROUND_Y, patrolMin: 3380, patrolMax: 3760 },
     { type: "turret", x: 3810, y: 510 },
-    { type: "drone", x: 3620, y: 225, patrolMin: 3400, patrolMax: 3920 },
-    { type: "brute", x: 4460, y: GROUND_Y, patrolMin: 4300, patrolMax: 4640 },
+    { type: "tomcat", x: 3620, y: 235, patrolMin: 3400, patrolMax: 3920 },
+    { type: pickF(6), x: 4460, y: GROUND_Y, patrolMin: 4300, patrolMax: 4640 },
     { type: "drone", x: 4780, y: 205, patrolMin: 4580, patrolMax: 5040 },
-    { type: "ferret", x: 5060, y: GROUND_Y, patrolMin: 4920, patrolMax: 5220 },
+    { type: pickF(0), x: 5060, y: GROUND_Y, patrolMin: 4920, patrolMax: 5220 },
     // Post Mini-Boss Gauntlet
-    { type: "brute", x: 7980, y: GROUND_Y, patrolMin: 7780, patrolMax: 8240 },
-    { type: "drone", x: 8140, y: 220, patrolMin: 7920, patrolMax: 8420 },
-    { type: "saboteur", x: 8340, y: GROUND_Y, patrolMin: 8140, patrolMax: 8560 },
+    { type: pickF(1), x: 7980, y: GROUND_Y, patrolMin: 7780, patrolMax: 8240 },
+    { type: "tomcat", x: 8140, y: 230, patrolMin: 7920, patrolMax: 8420 },
+    { type: pickF(2), x: 8340, y: GROUND_Y, patrolMin: 8140, patrolMax: 8560 },
     { type: "turret", x: 8560, y: 510 },
     { type: "drone", x: 9240, y: 225, patrolMin: 9020, patrolMax: 9520 },
-    { type: "scout", x: 9550, y: GROUND_Y, patrolMin: 9420, patrolMax: 9700 },
-    { type: "ferret", x: 9860, y: GROUND_Y, patrolMin: 9720, patrolMax: 10020 },
-    { type: "catTrooper", x: 10240, y: GROUND_Y, patrolMin: 10080, patrolMax: 10460 },
-    { type: "drone", x: 10520, y: 220, patrolMin: 10280, patrolMax: 10780 },
-    { type: "brute", x: 10780, y: GROUND_Y, patrolMin: 10540, patrolMax: 11020 },
-    { type: "saboteur", x: 10500, y: GROUND_Y, patrolMin: 10360, patrolMax: 10680 },
+    { type: pickF(3), x: 9550, y: GROUND_Y, patrolMin: 9420, patrolMax: 9700 },
+    { type: pickF(4), x: 9860, y: GROUND_Y, patrolMin: 9720, patrolMax: 10020 },
+    { type: pickF(5), x: 10240, y: GROUND_Y, patrolMin: 10080, patrolMax: 10460 },
+    { type: "tomcat", x: 10520, y: 230, patrolMin: 10280, patrolMax: 10780 },
+    { type: pickF(6), x: 10780, y: GROUND_Y, patrolMin: 10540, patrolMax: 11020 },
+    { type: pickF(0), x: 10500, y: GROUND_Y, patrolMin: 10360, patrolMax: 10680 },
     { type: "turret", x: 11130, y: 510 },
     { type: "drone", x: 11180, y: 235, patrolMin: 10960, patrolMax: 11420 }
   ];
 
-  // Add extra elite drones & Shadow Cats in Chapters 4 & 5!
+  // Add extra elite aerial & heavy Syndicate units in Chapters 4 & 5!
   if (levelIdx >= 3) {
     enemySpawns.push(
-      { type: "drone", x: 1540, y: 235, patrolMin: 1320, patrolMax: 1750 },
-      { type: "panther", x: 7860, y: 440, patrolMin: 7870, patrolMax: 8090 },
+      { type: "tomcat", x: 1540, y: 235, patrolMin: 1320, patrolMax: 1750 },
+      { type: "welderWasp", x: 7860, y: GROUND_Y, patrolMin: 7740, patrolMax: 8090 },
       { type: "drone", x: 9920, y: 205, patrolMin: 9720, patrolMax: 10180 }
     );
   }
@@ -1268,7 +1276,7 @@ function buildChapterLevelData(levelIdx) {
   // Ground all crates, non-flying enemies, pickups, and sidewalk townsfolk solidly onto the street or walkable awnings!
   for (const c of crates) c.y = GROUND_Y - c.h;
   for (const en of enemySpawns) {
-    if (en.type !== "drone") en.y = GROUND_Y;
+    if (en.type !== "drone" && en.type !== "tomcat") en.y = GROUND_Y;
   }
   groundPickupsToSurfaces(pickups, awnings);
   for (const f of townsfolk) f.y = GROUND_Y;

@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=85";
+} from "./level.js?v=86";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2645,7 +2645,11 @@ function drawEnemy(ctx, assets, en, time) {
   if (
     en.type === "riot" || en.type === "panther" || en.type === "spider" ||
     en.type === "catTrooper" || en.type === "brute" || en.type === "ferret" ||
-    en.type === "saboteur" || en.type === "scout"
+    en.type === "saboteur" || en.type === "scout" ||
+    en.type === "mongrel" || en.type === "cricket" || en.type === "tomcat" ||
+    en.type === "welderWasp" || en.type === "toad" || en.type === "mole" ||
+    en.type === "buzzard" || en.type === "tortoise" || en.type === "staticSpider" ||
+    en.type === "chainWolf"
   ) {
     const footX = en.cx;
     const footY = en.y + en.h;
@@ -2655,21 +2659,46 @@ function drawEnemy(ctx, assets, en, time) {
       en.type === "brute" ? "henchBrute" :
       en.type === "ferret" ? "henchFerret" :
       en.type === "saboteur" ? "henchSaboteur" :
-      en.type === "scout" ? "henchScout" : en.type;
+      en.type === "scout" ? "henchScout" :
+      en.type === "mongrel" ? "henchMongrel" :
+      en.type === "cricket" ? "henchCricket" :
+      en.type === "tomcat" ? "henchTomcat" :
+      en.type === "welderWasp" ? "henchWelder" :
+      en.type === "toad" ? "henchToad" :
+      en.type === "mole" ? "henchMole" :
+      en.type === "buzzard" ? "henchBuzzard" :
+      en.type === "tortoise" ? "henchTortoise" :
+      en.type === "staticSpider" ? "henchStatic" :
+      en.type === "chainWolf" ? "henchWolf" : en.type;
     const spriteScale =
-      en.type === "brute" ? 0.64 :
-      en.type === "ferret" ? 0.56 :
+      en.type === "brute" || en.type === "toad" || en.type === "tortoise" ? 0.65 :
+      en.type === "welderWasp" || en.type === "chainWolf" || en.type === "buzzard" ? 0.60 :
+      en.type === "cricket" || en.type === "mole" || en.type === "tomcat" ? 0.58 :
+      en.type === "ferret" || en.type === "staticSpider" ? 0.56 :
       en.type === "saboteur" ? 0.55 :
-      en.type === "scout" ? 0.54 :
+      en.type === "scout" || en.type === "mongrel" ? 0.54 :
       en.type === "catTrooper" ? 0.5 :
       en.type === "spider" ? 0.49 :
       en.type === "panther" ? 0.44 : 0.45;
     const shadowRx =
-      en.type === "brute" ? 48 :
-      en.type === "catTrooper" ? 44 :
+      en.type === "brute" || en.type === "toad" || en.type === "tortoise" ? 48 :
+      en.type === "catTrooper" || en.type === "welderWasp" ? 44 :
       en.type === "spider" ? 44 : 32;
 
-    if (en.onGround) {
+    // Grounded contact shadow or hovering rocket-jet flame aura for Jetpack Tomcat!
+    if (en.type === "tomcat") {
+      const flk = 0.8 + Math.sin(time * 40 + en.id) * 0.22;
+      const jetX = footX - en.facing * 24;
+      const jetY = footY - 22;
+      const jg = ctx.createRadialGradient(jetX, jetY, 3, jetX, jetY + 12, 34 * flk);
+      jg.addColorStop(0, "rgba(255, 240, 175, 0.92)");
+      jg.addColorStop(0.5, "rgba(255, 130, 32, 0.55)");
+      jg.addColorStop(1, "rgba(255, 60, 16, 0)");
+      ctx.fillStyle = jg;
+      ctx.beginPath();
+      ctx.arc(jetX, jetY + 10, 34 * flk, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (en.onGround) {
       ctx.fillStyle = "rgba(0,0,0,0.4)";
       ctx.beginPath();
       ctx.ellipse(footX, footY + 2, shadowRx, 7, 0, 0, Math.PI * 2);
@@ -2692,8 +2721,16 @@ function drawEnemy(ctx, assets, en, time) {
     let drawn = assets.drawSpriteFrame(ctx, sheetKey, en.getSpriteFrame(), footX, drawY, drawOpts);
     // Zero black-box fallback: if a henchman sheet is ever still decoding, fall back cleanly to an already-loaded villain sheet!
     if (!drawn) {
-      const fbKey = en.type === "brute" ? "cat" : en.type === "ferret" ? "panther" : "rat";
+      const fbKey = en.type === "brute" || en.type === "toad" || en.type === "tortoise" ? "cat" : en.type === "ferret" || en.type === "chainWolf" ? "panther" : "rat";
       drawn = assets.drawSpriteFrame(ctx, fbKey, "idle", footX, drawY, { ...drawOpts, scale: 0.46 });
+    }
+    // Subtle cyan shield-guard shimmer in front of Junkyard Mongrel when his hubcap shield is raised!
+    if (en.type === "mongrel" && en.shieldUp) {
+      ctx.strokeStyle = "rgba(125, 249, 255, 0.72)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(footX + en.facing * 26, en.cy - 4, 24, en.facing > 0 ? -1.1 : Math.PI - 1.1, en.facing > 0 ? 1.1 : Math.PI + 1.1);
+      ctx.stroke();
     }
   } else if (en.type === "drone") {
     // 3D Pixar-Style Syndicate Hover Attack Drone!
@@ -5361,6 +5398,41 @@ function drawProjectile(ctx, assets, pr, time = 0) {
     ctx.translate(pr.x, pr.y);
     ctx.rotate(pr.landed ? 0.14 : pr.spin || 0);
 
+    if (pr.isBlackBomb) {
+      // Classic glossy black iron fuse-bomb hurled by Buzzard Bomber & Jetpack Tomcat!
+      const bg = ctx.createRadialGradient(-5, -5, 2, 0, 0, 17);
+      bg.addColorStop(0, "#687280");
+      bg.addColorStop(0.35, "#232830");
+      bg.addColorStop(1, "#090b0f");
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(0, 2, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#12151a";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // Fuse cap & curved burning wick
+      ctx.fillStyle = "#5c6674";
+      ctx.fillRect(-5, -16, 10, 6);
+      ctx.strokeStyle = "#d9c29c";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -16);
+      ctx.quadraticCurveTo(6, -24, 12, -22);
+      ctx.stroke();
+      const spk = 6 + Math.sin(time * 52) * 3;
+      const sg = ctx.createRadialGradient(12, -22, 1, 12, -22, spk * 2.2);
+      sg.addColorStop(0, "#ffffff");
+      sg.addColorStop(0.45, "#ffe066");
+      sg.addColorStop(1, "rgba(255, 90, 20, 0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(12, -22, spk * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
     const tntImg = assets && assets.props && assets.props.dynamite;
     if (tntImg && tntImg.complete && tntImg.naturalWidth > 0) {
       const drawH = 56;
@@ -5393,6 +5465,99 @@ function drawProjectile(ctx, assets, pr, time = 0) {
       ctx.fill();
       ctx.stroke();
     }
+    ctx.restore();
+    return;
+  }
+  if (pr.isSludgeBarrel) {
+    // Barrel-Chucker Toad's spinning glowing neon-green radioactive hazard drum!
+    ctx.translate(pr.x, pr.y);
+    ctx.rotate((time * 9) * (Math.sign(pr.vx || 1)));
+    const glow = ctx.createRadialGradient(0, 0, 6, 0, 0, 30);
+    glow.addColorStop(0, "rgba(130, 255, 72, 0.55)");
+    glow.addColorStop(1, "rgba(130, 255, 72, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#5b6456";
+    ctx.strokeStyle = "#1b211a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-14, -18, 28, 36, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#7eff4d";
+    ctx.fillRect(-13, -18, 26, 7);
+    ctx.fillStyle = "#ffd166";
+    ctx.beginPath();
+    ctx.moveTo(0, -6);
+    ctx.lineTo(7, 6);
+    ctx.lineTo(-7, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+  if (pr.isShellMortar) {
+    // Mortar-Back Tortoise's pointed brass artillery shell!
+    const ang = Math.atan2(pr.vy || 0, pr.vx || 1);
+    ctx.translate(pr.x, pr.y);
+    ctx.rotate(ang);
+    const tg = ctx.createRadialGradient(-14, 0, 2, -14, 0, 18);
+    tg.addColorStop(0, "#fff5cc");
+    tg.addColorStop(0.5, "rgba(255, 140, 32, 0.7)");
+    tg.addColorStop(1, "rgba(255, 60, 12, 0)");
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.arc(-14, 0, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#c8963e";
+    ctx.strokeStyle = "#2b1d0d";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(16, 0);
+    ctx.quadraticCurveTo(8, -9, -10, -8);
+    ctx.lineTo(-10, 8);
+    ctx.quadraticCurveTo(8, 9, 16, 0);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  if (pr.isElectric) {
+    // Static-Jumper Spider's crackling cyan-blue static shock orb!
+    ctx.translate(pr.x, pr.y);
+    const eg = ctx.createRadialGradient(0, 0, 2, 0, 0, 20);
+    eg.addColorStop(0, "#ffffff");
+    eg.addColorStop(0.42, "#5ceeff");
+    eg.addColorStop(1, "rgba(56, 180, 255, 0)");
+    ctx.fillStyle = eg;
+    ctx.beginPath();
+    ctx.arc(0, 0, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#e0fcff";
+    ctx.lineWidth = 2.2;
+    for (let i = 0; i < 4; i++) {
+      const a = time * 20 + i * 1.57;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 14);
+      ctx.stroke();
+    }
+    ctx.restore();
+    return;
+  }
+  if (pr.isHotCoal) {
+    // Furnace-Stoker Mole's molten coal & Sparks-Welder Wasp's blowtorch flame!
+    ctx.translate(pr.x, pr.y);
+    const cg = ctx.createRadialGradient(0, 0, 2, 0, 0, 18);
+    cg.addColorStop(0, "#ffffff");
+    cg.addColorStop(0.4, pr.color || "#ff8c2e");
+    cg.addColorStop(1, "rgba(255, 60, 12, 0)");
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
     return;
   }

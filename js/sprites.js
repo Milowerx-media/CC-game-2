@@ -202,6 +202,16 @@ const SHEET_MAPS = {
   henchFerret: HENCH_FRAMES,
   henchSaboteur: HENCH_FRAMES,
   henchScout: HENCH_FRAMES,
+  henchMongrel: HENCH_FRAMES,
+  henchCricket: HENCH_FRAMES,
+  henchTomcat: HENCH_FRAMES,
+  henchWelder: HENCH_FRAMES,
+  henchToad: HENCH_FRAMES,
+  henchMole: HENCH_FRAMES,
+  henchBuzzard: HENCH_FRAMES,
+  henchTortoise: HENCH_FRAMES,
+  henchStatic: HENCH_FRAMES,
+  henchWolf: HENCH_FRAMES,
   ratiniMech: RATINI_MECH_FRAMES
 };
 
@@ -217,6 +227,9 @@ export class AssetStore {
       mouseFront: null, mouse3q: null, mouseSide: null, mouseBack: null,
       rat: null, cat: null, panther: null, spider: null,
       henchBrute: null, henchFerret: null, henchSaboteur: null, henchScout: null,
+      henchMongrel: null, henchCricket: null, henchTomcat: null, henchWelder: null,
+      henchToad: null, henchMole: null, henchBuzzard: null, henchTortoise: null,
+      henchStatic: null, henchWolf: null,
       ratiniMech: null
     };
     this.flashSheets = {
@@ -227,6 +240,9 @@ export class AssetStore {
       mouseFront: null, mouse3q: null, mouseSide: null, mouseBack: null,
       rat: null, cat: null, panther: null, spider: null,
       henchBrute: null, henchFerret: null, henchSaboteur: null, henchScout: null,
+      henchMongrel: null, henchCricket: null, henchTomcat: null, henchWelder: null,
+      henchToad: null, henchMole: null, henchBuzzard: null, henchTortoise: null,
+      henchStatic: null, henchWolf: null,
       ratiniMech: null
     };
     this.heroSheet = null;
@@ -359,6 +375,16 @@ export class AssetStore {
       ["henchFerret", "assets/hench_ferret_sheet.png?v=60"],
       ["henchSaboteur", "assets/hench_saboteur_sheet.png?v=60"],
       ["henchScout", "assets/hench_scout_sheet.png?v=60"],
+      ["henchMongrel", "assets/hench_mongrel_sheet.png?v=86"],
+      ["henchCricket", "assets/hench_cricket_sheet.png?v=86"],
+      ["henchTomcat", "assets/hench_tomcat_sheet.png?v=86"],
+      ["henchWelder", "assets/hench_welder_sheet.png?v=86"],
+      ["henchToad", "assets/hench_toad_sheet.png?v=86"],
+      ["henchMole", "assets/hench_mole_sheet.png?v=86"],
+      ["henchBuzzard", "assets/hench_buzzard_sheet.png?v=86"],
+      ["henchTortoise", "assets/hench_tortoise_sheet.png?v=86"],
+      ["henchStatic", "assets/hench_static_sheet.png?v=86"],
+      ["henchWolf", "assets/hench_wolf_sheet.png?v=86"],
       ["ratiniMech", "assets/ratini_mech_sheet.png?v=70"],
       ["safeSyndicate", "assets/safe_syndicate.png?v=72"],
       ["calibanHoverChair", "assets/caliban_hover_chair.png?v=74"],
@@ -377,12 +403,12 @@ export class AssetStore {
       ["insectRoach", "assets/insect_roach.png?v=79"],
       ["insectBeetle", "assets/insect_beetle.png?v=79"],
       ["insectWasp", "assets/insect_wasp.png?v=79"],
-      ["enemyDrone", "assets/enemy_drone.png?v=85"],
-      ["hallBank", "assets/hall_bank.jpg?v=85"],
-      ["hallLobby", "assets/hall_lobby.jpg?v=85"],
-      ["hallFloor1", "assets/hall_floor1.jpg?v=85"],
-      ["hallFloor2", "assets/hall_floor2.jpg?v=85"],
-      ["hallPenthouse", "assets/hall_penthouse.jpg?v=85"],
+      ["enemyDrone", "assets/enemy_drone.png?v=86"],
+      ["hallBank", "assets/hall_bank.jpg?v=86"],
+      ["hallLobby", "assets/hall_lobby.jpg?v=86"],
+      ["hallFloor1", "assets/hall_floor1.jpg?v=86"],
+      ["hallFloor2", "assets/hall_floor2.jpg?v=86"],
+      ["hallPenthouse", "assets/hall_penthouse.jpg?v=86"],
       ["hallTenement", "assets/hall_tenement.jpg?v=83"],
       ["hallHospital", "assets/hall_hospital.jpg?v=83"],
       ["hallIndustrial", "assets/hall_industrial.jpg?v=83"],
@@ -411,6 +437,9 @@ export class AssetStore {
       "socratesStance", "socratesPunch", "socratesRocket",
       "rat", "cat", "panther", "spider",
       "henchBrute", "henchFerret", "henchSaboteur", "henchScout",
+      "henchMongrel", "henchCricket", "henchTomcat", "henchWelder",
+      "henchToad", "henchMole", "henchBuzzard", "henchTortoise",
+      "henchStatic", "henchWolf",
       "ratiniMech"
     ];
     for (const k of coreSheetKeys) {

@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=85";
-import { sound } from "./audio.js?v=85";
+import { RUN_CYCLE } from "./sprites.js?v=86";
+import { sound } from "./audio.js?v=86";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=85";
+} from "./level.js?v=86";
 
 const GRAVITY = 2150;
 
@@ -1107,6 +1107,171 @@ export class Enemy {
       this.punchCooldown = 0.6;
       this.jumpCooldown = 1.5;
       this.fireTimer = 1.2 + Math.random() * 0.9;
+    } else if (this.type === "mongrel") {
+      // Squad 01: Junkyard Mongrel — fast hubcap-shield blocker & screwdriver lunger!
+      this.w = 60;
+      this.h = 98;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 3;
+      this.maxHp = 3;
+      this.scoreValue = 285;
+      this.speed = 188;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.34;
+      this.punchCooldown = 0.5;
+      this.jumpCooldown = 1.2;
+      this.shieldUp = false;
+      this.shieldCycle = Math.random() * 3;
+    } else if (this.type === "cricket") {
+      // Squad 02: Vine-Whip Cricket — tall agile thorny vine-whip lasher!
+      this.w = 62;
+      this.h = 118;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 3;
+      this.maxHp = 3;
+      this.scoreValue = 320;
+      this.speed = 166;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.40;
+      this.punchCooldown = 0.6;
+      this.jumpCooldown = 1.1;
+    } else if (this.type === "tomcat") {
+      // Squad 03: Jetpack Tomcat — hovering soda-rocket bomber patrolling overhead!
+      this.w = 68;
+      this.h = 98;
+      this.baseY = spawn.y;
+      this.hp = 3;
+      this.maxHp = 3;
+      this.scoreValue = 370;
+      this.speed = 148;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.42;
+      this.fireTimer = 1.5 + Math.random() * 0.9;
+    } else if (this.type === "welderWasp") {
+      // Squad 04: Sparks-Welder Wasp — armored blowtorch flame-stream bruiser!
+      this.w = 76;
+      this.h = 112;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 4;
+      this.maxHp = 4;
+      this.scoreValue = 395;
+      this.speed = 122;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.46;
+      this.punchCooldown = 0.7;
+      this.jumpCooldown = 2.0;
+      this.fireTimer = 1.4 + Math.random() * 0.9;
+    } else if (this.type === "toad") {
+      // Squad 05: Barrel-Chucker Toad — hulking radioactive sludge barrel heaver!
+      this.w = 84;
+      this.h = 122;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 5;
+      this.maxHp = 5;
+      this.scoreValue = 435;
+      this.speed = 104;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.46;
+      this.punchCooldown = 0.8;
+      this.jumpCooldown = 2.8;
+      this.fireTimer = 1.6 + Math.random() * 1.0;
+    } else if (this.type === "mole") {
+      // Squad 06: Furnace-Stoker Mole — glowing hot-coal slinger & shovel slammer!
+      this.w = 72;
+      this.h = 106;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 4;
+      this.maxHp = 4;
+      this.scoreValue = 375;
+      this.speed = 128;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.42;
+      this.punchCooldown = 0.65;
+      this.jumpCooldown = 2.2;
+      this.fireTimer = 1.5 + Math.random() * 0.9;
+    } else if (this.type === "buzzard") {
+      // Squad 07: Buzzard Bomber — classic sparking black fuse-bomb demolitions vulture!
+      this.w = 72;
+      this.h = 114;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 3;
+      this.maxHp = 3;
+      this.scoreValue = 360;
+      this.speed = 138;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.42;
+      this.punchCooldown = 0.65;
+      this.jumpCooldown = 1.9;
+      this.fireTimer = 1.6 + Math.random() * 1.0;
+    } else if (this.type === "tortoise") {
+      // Squad 08: Mortar-Back Tortoise — heavily armored brass shell-mortar artillery tank!
+      this.w = 84;
+      this.h = 118;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 6;
+      this.maxHp = 6;
+      this.scoreValue = 475;
+      this.speed = 88;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.50;
+      this.punchCooldown = 0.9;
+      this.jumpCooldown = 3.2;
+      this.fireTimer = 1.8 + Math.random() * 1.0;
+    } else if (this.type === "staticSpider") {
+      // Squad 09: Static-Jumper Spider — spring-sneaker electric ambusher firing blue shock bolts!
+      this.w = 68;
+      this.h = 104;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 3;
+      this.maxHp = 3;
+      this.scoreValue = 350;
+      this.speed = 182;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.36;
+      this.punchCooldown = 0.55;
+      this.jumpCooldown = 0.85;
+      this.fireTimer = 1.4 + Math.random() * 0.9;
+    } else if (this.type === "chainWolf") {
+      // Squad 10: Chain-Gang Wolf — fierce prowling hunter with long-reach rusted iron chain whip!
+      this.w = 72;
+      this.h = 116;
+      this.groundY = spawn.y;
+      this.y = spawn.y - this.h;
+      this.onGround = true;
+      this.hp = 4;
+      this.maxHp = 4;
+      this.scoreValue = 410;
+      this.speed = 186;
+      this.runAnimTime = Math.random() * 4;
+      this.punchTimer = 0;
+      this.punchDuration = 0.38;
+      this.punchCooldown = 0.55;
+      this.jumpCooldown = 1.15;
     } else if (this.type === "roach") {
       // Giant Rad-Roach: fast scuttling armored indoor pest!
       this.w = 88;
@@ -1221,6 +1386,17 @@ export class Enemy {
 
   damage(amount, knockDir, fx) {
     if (this.flankWaiting) return false;
+    // Junkyard Mongrel blocks frontal chip shots while holding up his metal hubcap shield!
+    if (this.type === "mongrel" && this.shieldUp && this.freezeTimer <= 0 && this.stunTimer <= 0 && amount <= 2 && Math.sign(knockDir) === -this.facing) {
+      this.hitFlash = 0.08;
+      this.vx = knockDir * 110;
+      if (fx) {
+        fx.burstSparks(this.cx + this.facing * 24, this.cy - 4, 8, "#7df9ff");
+        fx.addPopup(this.cx, this.y - 10, "🛡 HUBCAP BLOCK!", "#7df9ff", 12);
+      }
+      sound.playDeflect();
+      return false;
+    }
     // Knocking a ceiling-clinging or wall-crawling insect forces it straight onto the corridor floor!
     if (this.ambushState === "ceiling" || this.ambushState === "wallcrawl") {
       this.ambushState = "floor";
@@ -1250,7 +1426,11 @@ export class Enemy {
   }
 
   getSpriteFrame() {
-    const isHench = this.type === "brute" || this.type === "ferret" || this.type === "saboteur" || this.type === "scout";
+    const isHench =
+      this.type === "brute" || this.type === "ferret" || this.type === "saboteur" || this.type === "scout" ||
+      this.type === "mongrel" || this.type === "cricket" || this.type === "tomcat" || this.type === "welderWasp" ||
+      this.type === "toad" || this.type === "mole" || this.type === "buzzard" || this.type === "tortoise" ||
+      this.type === "staticSpider" || this.type === "chainWolf";
     if (this.punchTimer > 0) {
       if (isHench) {
         const dur = this.punchDuration || 0.38;
@@ -1259,6 +1439,9 @@ export class Enemy {
         return `atk${idx}`;
       }
       return "punch";
+    }
+    if (this.type === "tomcat") {
+      return RUN_CYCLE[Math.floor(this.runAnimTime) % RUN_CYCLE.length];
     }
     if (this.onLadder) {
       return Math.floor(this.climbAnimTime) % 2 === 0 ? "jumpRise" : "jumpTuck";
@@ -1276,15 +1459,20 @@ export class Enemy {
     const isMelee =
       this.type === "riot" || this.type === "panther" || this.type === "spider" ||
       this.type === "catTrooper" || this.type === "brute" || this.type === "ferret" ||
-      this.type === "saboteur" || this.type === "roach" || this.type === "beetle";
+      this.type === "saboteur" || this.type === "roach" || this.type === "beetle" ||
+      this.type === "mongrel" || this.type === "cricket" || this.type === "welderWasp" ||
+      this.type === "toad" || this.type === "mole" || this.type === "chainWolf" ||
+      this.type === "staticSpider";
     if (!isMelee || this.punchTimer <= 0.04 || this.punchTimer > 0.24) {
       return null;
     }
     const reach =
-      this.type === "brute" ? 86 :
+      this.type === "cricket" || this.type === "chainWolf" ? 124 :
+      this.type === "brute" || this.type === "toad" ? 86 :
+      this.type === "welderWasp" || this.type === "mole" ? 78 :
       this.type === "catTrooper" ? 68 :
-      this.type === "ferret" ? 72 :
-      this.type === "panther" ? 64 :
+      this.type === "ferret" || this.type === "mongrel" ? 72 :
+      this.type === "panther" || this.type === "staticSpider" ? 64 :
       this.type === "saboteur" ? 60 :
       this.type === "spider" ? 54 : 56;
     return {
@@ -1320,7 +1508,7 @@ export class Enemy {
       if (this.stunTimer > 0) this.stunTimer = Math.max(0, this.stunTimer - dt);
       this.punchTimer = 0;
       this.vx *= Math.pow(0.01, dt);
-      if (this.type !== "drone" && this.type !== "wasp" && this.type !== "turret") {
+      if (this.type !== "drone" && this.type !== "wasp" && this.type !== "tomcat" && this.type !== "turret") {
         this.vy = Math.min(900, this.vy + 1850 * dt);
         this.y += this.vy * dt;
         if (this.y + this.h >= GROUND_Y) {
@@ -1400,21 +1588,35 @@ export class Enemy {
       this.type === "riot" || this.type === "panther" || this.type === "spider" ||
       this.type === "catTrooper" || this.type === "brute" || this.type === "ferret" ||
       this.type === "saboteur" || this.type === "scout" || this.type === "roach" ||
-      this.type === "beetle"
+      this.type === "beetle" || this.type === "mongrel" || this.type === "cricket" ||
+      this.type === "welderWasp" || this.type === "toad" || this.type === "mole" ||
+      this.type === "buzzard" || this.type === "tortoise" || this.type === "staticSpider" ||
+      this.type === "chainWolf"
     ) {
       this.punchTimer = Math.max(0, this.punchTimer - dt);
       this.punchCooldown = Math.max(0, this.punchCooldown - dt);
       this.jumpCooldown = Math.max(0, this.jumpCooldown - dt);
 
-      const aggroRange = this.type === "scout" ? 580 : this.type === "saboteur" ? 540 : this.type === "panther" || this.type === "ferret" ? 520 : 460;
-      const inAggro = dist < aggroRange && Math.abs(dy) < 200;
+      // Junkyard Mongrel periodically raises his metal hubcap shield while advancing!
+      if (this.type === "mongrel") {
+        this.shieldCycle = (this.shieldCycle || 0) + dt;
+        this.shieldUp = this.punchTimer <= 0 && (this.shieldCycle % 3.2) < 1.25;
+      }
+
+      const aggroRange =
+        this.type === "tortoise" || this.type === "toad" || this.type === "buzzard" ? 620 :
+        this.type === "scout" || this.type === "welderWasp" || this.type === "staticSpider" ? 580 :
+        this.type === "saboteur" || this.type === "mole" ? 540 :
+        this.type === "panther" || this.type === "ferret" || this.type === "cricket" || this.type === "chainWolf" || this.type === "mongrel" ? 520 : 460;
+      const inAggro = dist < aggroRange && Math.abs(dy) < 220;
       const meleeDist =
-        this.type === "brute" ? 114 :
-        this.type === "catTrooper" ? 102 :
-        this.type === "ferret" ? 104 :
-        this.type === "panther" ? 96 :
+        this.type === "cricket" || this.type === "chainWolf" ? 138 :
+        this.type === "brute" || this.type === "toad" ? 114 :
+        this.type === "catTrooper" || this.type === "welderWasp" || this.type === "mole" ? 104 :
+        this.type === "ferret" || this.type === "mongrel" ? 102 :
+        this.type === "panther" || this.type === "staticSpider" ? 96 :
         this.type === "spider" ? 90 :
-        this.type === "saboteur" ? 86 : 88;
+        this.type === "saboteur" || this.type === "buzzard" || this.type === "tortoise" ? 86 : 88;
 
       // Friction on knockback
       if (Math.abs(this.vx) > this.speed * 1.9) {
@@ -1450,64 +1652,210 @@ export class Enemy {
             });
             sound.playPunchSwing();
           }
-        // Close range melee strike (Badger Brute sledgehammer smash, Ferret crowbar lunge, Saboteur wrench, etc.)
-        } else if (Math.abs(dx) < meleeDist && Math.abs(dy) < 84 && this.punchCooldown <= 0) {
+          // Close range melee strike (Badger Brute sledgehammer, Cricket vine whip, Chain Wolf chain lash, Mongrel lunge, etc.)
+        } else if (this.type !== "tortoise" && Math.abs(dx) < meleeDist && Math.abs(dy) < 88 && this.punchCooldown <= 0) {
           this.punchTimer = this.punchDuration || 0.28;
-          this.punchCooldown = this.type === "brute" ? 1.35 : this.type === "ferret" || this.type === "panther" ? 0.85 : 1.05;
-          this.vx = this.facing * (this.type === "ferret" || this.type === "panther" ? 265 : this.type === "brute" ? 145 : 195);
+          this.punchCooldown =
+            this.type === "brute" || this.type === "toad" ? 1.35 :
+            this.type === "ferret" || this.type === "panther" || this.type === "mongrel" || this.type === "chainWolf" ? 0.85 : 1.05;
+          this.vx = this.facing * (this.type === "ferret" || this.type === "panther" || this.type === "mongrel" || this.type === "chainWolf" ? 265 : this.type === "brute" || this.type === "toad" ? 145 : 195);
           if (fx) {
             fx.addPunchArc(
-              this.cx + this.facing * (this.type === "brute" ? 52 : this.type === "ferret" ? 44 : 36),
+              this.cx + this.facing * (this.type === "cricket" || this.type === "chainWolf" ? 72 : this.type === "brute" ? 52 : this.type === "ferret" ? 44 : 36),
               this.y + (this.type === "spider" ? 30 : 46),
               this.facing
             );
-            if (this.type === "brute") {
-              fx.addShockwave(this.cx + this.facing * 54, this.groundY - 4, 68, "#ffae36");
+            if (this.type === "brute" || this.type === "toad" || this.type === "mole") {
+              fx.addShockwave(this.cx + this.facing * 54, this.groundY - 4, 68, this.type === "toad" ? "#7eff4d" : "#ffae36");
               fx.burstDust(this.cx + this.facing * 54, this.groundY, 10, "#cbbba4");
               fx.shake(6, 0.16);
-            } else if (this.type === "panther" || this.type === "ferret") {
+            } else if (this.type === "cricket") {
+              fx.burstSparks(this.cx + this.facing * 72, this.y + 48, 10, "#67e878");
+            } else if (this.type === "chainWolf") {
+              fx.burstSparks(this.cx + this.facing * 74, this.y + 48, 12, "#ffae36");
+            } else if (this.type === "panther" || this.type === "ferret" || this.type === "mongrel") {
               fx.burstSparks(this.cx + this.facing * 42, this.y + 44, 7, "#ffd166");
             }
           }
           sound.playPunchSwing();
         } else {
           const chaseMult =
-            this.type === "panther" ? 1.65 :
-            this.type === "ferret" ? 1.55 :
-            this.type === "brute" ? 1.22 :
-            this.type === "saboteur" ? 1.15 :
+            this.type === "panther" || this.type === "chainWolf" ? 1.65 :
+            this.type === "ferret" || this.type === "mongrel" || this.type === "staticSpider" ? 1.55 :
+            this.type === "cricket" ? 1.48 :
+            this.type === "brute" || this.type === "toad" || this.type === "welderWasp" ? 1.18 :
+            this.type === "tortoise" ? 0.85 :
+            this.type === "saboteur" || this.type === "buzzard" || this.type === "mole" ? 1.15 :
             this.type === "spider" ? 1.5 : 1.55;
           this.vx = this.facing * (this.speed * chaseMult);
-
-          // Acrobatic leaps for Panther, Ferret, Rat & Spider (Brute stays heavy & grounded!)
-          if (this.type !== "brute" && this.type !== "saboteur" && this.onGround && this.jumpCooldown <= 0 && Math.abs(dx) > 125 && Math.abs(dx) < 330) {
-            this.vy = this.type === "panther" ? -680 : this.type === "ferret" ? -620 : this.type === "spider" ? -610 : -560;
-            this.onGround = false;
-            this.jumpCooldown = (this.type === "panther" ? 1.55 : 2.15) + Math.random() * 1.0;
+          // Mortar-Back Tortoise holds artillery range instead of charging face-first!
+          if (this.type === "tortoise" && Math.abs(dx) < 280) {
+            this.vx *= 0.2;
           }
 
-          // Opossum Saboteur tosses arcing lit red TNT dynamite sticks from mid-range!
-          if (this.type === "saboteur" && dist > 155 && dist < 520) {
+          // Acrobatic leaps for Panther, Ferret, Cricket, Chain Wolf, Mongrel & Spring-Sneaker Static Spider!
+          if (
+            this.type !== "brute" && this.type !== "saboteur" && this.type !== "toad" &&
+            this.type !== "tortoise" && this.type !== "welderWasp" && this.type !== "mole" && this.type !== "buzzard" &&
+            this.onGround && this.jumpCooldown <= 0 && Math.abs(dx) > 120 && Math.abs(dx) < 380
+          ) {
+            this.vy =
+              this.type === "staticSpider" ? -760 :
+              this.type === "panther" || this.type === "cricket" ? -680 :
+              this.type === "ferret" || this.type === "chainWolf" ? -630 :
+              this.type === "spider" || this.type === "mongrel" ? -600 : -560;
+            this.onGround = false;
+            this.jumpCooldown = (this.type === "staticSpider" ? 1.15 : this.type === "panther" || this.type === "cricket" ? 1.5 : 2.1) + Math.random() * 0.9;
+            if (this.type === "staticSpider" && fx) fx.burstSparks(this.cx, this.groundY - 4, 9, "#5ceeff");
+          }
+
+          // Opossum Saboteur & Buzzard Bomber hurl arcing explosives (TNT / Classic Sparking Black Fuse-Bombs)!
+          if ((this.type === "saboteur" || this.type === "buzzard") && dist > 155 && dist < 560) {
             this.fireTimer -= dt;
             if (this.fireTimer <= 0) {
-              this.fireTimer = 2.65 + Math.random() * 0.65;
-              this.punchTimer = this.punchDuration || 0.38;
-              const flightT = Math.max(0.55, Math.min(1.05, Math.abs(dx) / 340));
+              this.fireTimer = (this.type === "buzzard" ? 2.4 : 2.65) + Math.random() * 0.65;
+              this.punchTimer = this.punchDuration || 0.40;
+              const flightT = Math.max(0.55, Math.min(1.08, Math.abs(dx) / 340));
               projectiles.push({
                 x: this.cx + this.facing * 24,
                 y: this.y + 38,
                 vx: dx / flightT,
-                vy: -430 - Math.random() * 60,
-                r: 13,
+                vy: -440 - Math.random() * 65,
+                r: 14,
                 friendly: false,
                 isDynamite: true,
+                isBlackBomb: this.type === "buzzard",
                 fuse: 1.45,
-                blastRadius: 96,
+                blastRadius: this.type === "buzzard" ? 105 : 96,
                 spin: 0,
                 life: 3.0,
                 color: "#ff3b30"
               });
               sound.playPunchSwing();
+            }
+          }
+
+          // Barrel-Chucker Toad heaves spinning glowing radioactive sludge barrels!
+          if (this.type === "toad" && dist > 140 && dist < 590) {
+            this.fireTimer -= dt;
+            if (this.fireTimer <= 0) {
+              this.fireTimer = 2.45 + Math.random() * 0.6;
+              this.punchTimer = this.punchDuration || 0.46;
+              const flightT = Math.max(0.65, Math.min(1.15, Math.abs(dx) / 310));
+              projectiles.push({
+                x: this.cx + this.facing * 28,
+                y: this.y + 22,
+                vx: dx / flightT,
+                vy: -480,
+                gravity: 880,
+                r: 18,
+                friendly: false,
+                isSludgeBarrel: true,
+                spin: 0,
+                life: 2.8,
+                color: "#7eff4d"
+              });
+              sound.playPunchSwing();
+            }
+          }
+
+          // Mortar-Back Tortoise launches towering high-arcing brass artillery shells from his shell cannon!
+          if (this.type === "tortoise" && dist > 140 && dist < 640) {
+            this.fireTimer -= dt;
+            if (this.fireTimer <= 0) {
+              this.fireTimer = 2.6 + Math.random() * 0.6;
+              this.punchTimer = this.punchDuration || 0.50;
+              const flightT = Math.max(0.8, Math.min(1.3, Math.abs(dx) / 280));
+              projectiles.push({
+                x: this.cx + this.facing * 12,
+                y: this.y + 10,
+                vx: dx / flightT,
+                vy: -620,
+                gravity: 960,
+                r: 14,
+                friendly: false,
+                isShellMortar: true,
+                life: 3.0,
+                color: "#ff9f2e"
+              });
+              if (fx) {
+                fx.burstSparks(this.cx + this.facing * 12, this.y + 8, 12, "#ffd166");
+                fx.shake(5, 0.14);
+              }
+              sound.playExplosion(false);
+            }
+          }
+
+          // Sparks-Welder Wasp blasts a 3-burst sizzling blue-orange blowtorch fire stream!
+          if (this.type === "welderWasp" && dist > 110 && dist < 490) {
+            this.fireTimer -= dt;
+            if (this.fireTimer <= 0) {
+              this.fireTimer = 2.15 + Math.random() * 0.5;
+              this.punchTimer = this.punchDuration || 0.46;
+              for (let k = -1; k <= 1; k++) {
+                projectiles.push({
+                  x: this.cx + this.facing * 38,
+                  y: this.y + 48 + k * 8,
+                  vx: this.facing * (380 + k * 45),
+                  vy: k * 42,
+                  r: 10,
+                  friendly: false,
+                  isHotCoal: true,
+                  life: 1.45,
+                  color: k === 0 ? "#5ceeff" : "#ff8c2e"
+                });
+              }
+              if (fx) fx.burstSparks(this.cx + this.facing * 42, this.y + 48, 10, "#5ceeff");
+              sound.playLaser();
+            }
+          }
+
+          // Furnace-Stoker Mole scoops and slings a fan of 3 molten glowing furnace coals!
+          if (this.type === "mole" && dist > 130 && dist < 520) {
+            this.fireTimer -= dt;
+            if (this.fireTimer <= 0) {
+              this.fireTimer = 2.35 + Math.random() * 0.55;
+              this.punchTimer = this.punchDuration || 0.42;
+              for (let k = 0; k < 3; k++) {
+                projectiles.push({
+                  x: this.cx + this.facing * 34,
+                  y: this.y + 52,
+                  vx: this.facing * (270 + k * 65),
+                  vy: -260 - k * 55,
+                  gravity: 760,
+                  r: 9,
+                  friendly: false,
+                  isHotCoal: true,
+                  life: 2.2,
+                  color: "#ff6b2b"
+                });
+              }
+              if (fx) fx.burstSparks(this.cx + this.facing * 36, this.y + 52, 10, "#ffae36");
+              sound.playPunchSwing();
+            }
+          }
+
+          // Static-Jumper Spider zaps twin crackling cyan-blue static lightning bolts!
+          if (this.type === "staticSpider" && dist > 130 && dist < 540) {
+            this.fireTimer -= dt;
+            if (this.fireTimer <= 0) {
+              this.fireTimer = 2.1 + Math.random() * 0.5;
+              this.punchTimer = this.punchDuration || 0.36;
+              for (const vyOff of [-45, 35]) {
+                projectiles.push({
+                  x: this.cx + this.facing * 30,
+                  y: this.y + 44,
+                  vx: this.facing * 450,
+                  vy: vyOff,
+                  r: 9,
+                  friendly: false,
+                  isElectric: true,
+                  life: 2.1,
+                  color: "#5ceeff"
+                });
+              }
+              if (fx) fx.burstSparks(this.cx + this.facing * 30, this.y + 44, 10, "#7eefff");
+              sound.playLaser();
             }
           }
 
@@ -1577,7 +1925,9 @@ export class Enemy {
         const animRate = this.type === "spider" || this.type === "roach" ? 11.5 : this.type === "panther" ? 10.5 : 8.5;
         this.runAnimTime += dt * animRate * Math.min(1.4, Math.abs(this.vx) / 170);
       }
-    } else if (this.type === "drone" || this.type === "wasp") {
+    } else if (this.type === "drone" || this.type === "wasp" || this.type === "tomcat") {
+      this.punchTimer = Math.max(0, (this.punchTimer || 0) - dt);
+      this.runAnimTime = (this.runAnimTime || 0) + dt * 7.5;
       if (Math.abs(this.vx) > this.speed + 20) {
         this.vx *= Math.pow(0.03, dt);
       } else {
@@ -1586,27 +1936,50 @@ export class Enemy {
         this.vx = this.facing * this.speed;
       }
       this.x += this.vx * dt;
-      const bobAmp = this.type === "wasp" ? 26 : 16;
+      const bobAmp = this.type === "wasp" ? 26 : this.type === "tomcat" ? 20 : 16;
       const bobFreq = this.type === "wasp" ? 4.8 : 3.1;
       this.y = this.baseY + Math.sin(this.animTime * bobFreq) * bobAmp;
 
-      if (dist < 560) {
+      if (dist < 580) {
         this.facing = Math.sign(dx) || this.facing;
         this.fireTimer -= dt;
         if (this.fireTimer <= 0) {
-          this.fireTimer = this.type === "wasp" ? 1.85 : 2.15;
-          const speed = this.type === "wasp" ? 410 : 370;
-          projectiles.push({
-            x: this.cx + this.facing * 20,
-            y: this.cy + 6,
-            vx: (dx / dist) * speed,
-            vy: (dy / dist) * speed,
-            r: this.type === "wasp" ? 7 : 8,
-            friendly: false,
-            life: 2.8,
-            color: this.type === "wasp" ? "#ffd166" : "#ff4f4f"
-          });
-          sound.playLaser();
+          if (this.type === "tomcat") {
+            // Jetpack Tomcat lobs arcing incendiary canisters down from the sky!
+            this.fireTimer = 2.3 + Math.random() * 0.5;
+            this.punchTimer = this.punchDuration || 0.42;
+            const flightT = Math.max(0.55, Math.min(1.0, Math.abs(dx) / 360));
+            projectiles.push({
+              x: this.cx + this.facing * 24,
+              y: this.cy + 8,
+              vx: dx / flightT,
+              vy: -160,
+              r: 13,
+              friendly: false,
+              isDynamite: true,
+              isBlackBomb: true,
+              fuse: 1.35,
+              blastRadius: 96,
+              spin: 0,
+              life: 2.8,
+              color: "#ff6b2b"
+            });
+            sound.playPunchSwing();
+          } else {
+            this.fireTimer = this.type === "wasp" ? 1.85 : 2.15;
+            const speed = this.type === "wasp" ? 410 : 370;
+            projectiles.push({
+              x: this.cx + this.facing * 20,
+              y: this.cy + 6,
+              vx: (dx / dist) * speed,
+              vy: (dy / dist) * speed,
+              r: this.type === "wasp" ? 7 : 8,
+              friendly: false,
+              life: 2.8,
+              color: this.type === "wasp" ? "#ffd166" : "#ff4f4f"
+            });
+            sound.playLaser();
+          }
         }
       }
     } else if (this.type === "turret") {
