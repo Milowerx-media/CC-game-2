@@ -131,6 +131,7 @@ class VoiceManager {
     this.activeQuip = null; // { text, heroId, timer, maxTimer }
     this.currentAudio = null;
     this.voices = [];
+    this.onSpeak = null;
 
     if (typeof window !== "undefined" && window.speechSynthesis) {
       const refresh = () => {
@@ -232,6 +233,7 @@ class VoiceManager {
       const audio = new Audio(`assets/voices/${lineId}.mp3`);
       audio.volume = 0.92;
       this.currentAudio = audio;
+      if (this.onSpeak) this.onSpeak(3.4);
       audio.play().catch(() => {});
       return;
     }
@@ -249,6 +251,10 @@ class VoiceManager {
       utter.volume = 0.78;
       const chosen = this._pickVoice(profile.female);
       if (chosen) utter.voice = chosen;
+      if (this.onSpeak) {
+        const estSec = Math.max(1.8, Math.min(5.0, 0.9 + (text ? text.length : 20) * 0.055));
+        this.onSpeak(estSec);
+      }
       window.speechSynthesis.speak(utter);
     } catch {}
   }

@@ -1,6 +1,6 @@
 import { AssetStore } from "./sprites.js?v=67";
-import { sound } from "./audio.js?v=65";
-import { voices } from "./voices.js?v=65";
+import { sound } from "./audio.js?v=68";
+import { voices } from "./voices.js?v=68";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -14,9 +14,9 @@ import {
   ZONES,
   createLevelData
 } from "./level.js?v=65";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=65";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=68";
 import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=65";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=67";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=68";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -42,7 +42,7 @@ import {
 } from "./economy.js?v=65";
 import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=65";
 
-export const GAME_VERSION = "v1.0.67";
+export const GAME_VERSION = "v1.0.68";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -135,6 +135,7 @@ const ui = {
   touchBtnJump: document.getElementById("touch-btn-jump"),
   touchBtnShoot: document.getElementById("touch-btn-shoot"),
   btnVoice: document.getElementById("btn-voice"),
+  btnMusic: document.getElementById("btn-music"),
   btnMute: document.getElementById("btn-mute"),
   btnPause: document.getElementById("btn-pause"),
 
@@ -917,6 +918,31 @@ function syncVoiceUI() {
   }
 }
 
+function syncMusicUI() {
+  if (!ui.btnMusic) return;
+  const on = !sound.musicMuted && !sound.muted;
+  ui.btnMusic.classList.toggle("active", on);
+  ui.btnMusic.textContent = sound.musicMuted ? "🔇" : "🎵";
+  ui.btnMusic.title = sound.musicMuted
+    ? "Music Soundtrack: OFF — Click or press N to re-enable"
+    : "Music Soundtrack: ON — Click or press N to mute music only";
+}
+
+function syncMusicState() {
+  const bossActive = !!(state.arenaLocked || state.miniBossLocked);
+  const interiorActive = state.mode === "interior" || (state.mode === "pipboy" && pipState.returnMode === "interior");
+  const dialogueOpen = !!(state.interior && state.interior.activeNpc);
+  sound.syncMusicContext({
+    mode: state.mode,
+    levelIndex: state.levelIndex,
+    bossMode: bossActive,
+    interiorMode: interiorActive,
+    dialogueOpen
+  });
+}
+
+voices.onSpeak = (sec) => sound.duckForSpeech(sec);
+
 function triggerSuperMove() {
   const res = state.player.trySuper(state.projectiles, fx);
   if (!res) return;
@@ -1207,6 +1233,7 @@ function setMode(newMode) {
   }
   resetTouchInputs();
   syncTouchControlsVisibility();
+  syncMusicState();
 
   if (newMode === "scores") {
     renderHighScoresList();
@@ -2174,6 +2201,7 @@ function openDialogue(npc) {
   resetTouchInputs();
   renderDialogueUI();
   syncTouchControlsVisibility();
+  syncMusicState();
 }
 
 function closeDialogue() {
@@ -2185,6 +2213,7 @@ function closeDialogue() {
   }
   if (ui.dialogueBox) ui.dialogueBox.classList.add("hidden");
   syncTouchControlsVisibility();
+  syncMusicState();
 }
 
 function renderDialogueUI() {
@@ -2309,6 +2338,13 @@ window.addEventListener("keydown", (e) => {
     const muted = sound.toggleMute();
     voices.setMuted(muted);
     ui.btnMute.textContent = muted ? "🔇" : "🔊";
+    syncMusicUI();
+    return;
+  }
+  if (e.code === "KeyN" && !e.metaKey) {
+    sound.unlock();
+    sound.toggleMusicMute();
+    syncMusicUI();
     return;
   }
   if (e.code === "KeyM" && !e.metaKey) {
@@ -3151,11 +3187,19 @@ if (ui.btnVoicePause) {
     syncVoiceUI();
   });
 }
+if (ui.btnMusic) {
+  ui.btnMusic.addEventListener("click", () => {
+    sound.unlock();
+    sound.toggleMusicMute();
+    syncMusicUI();
+  });
+}
 ui.btnMute.addEventListener("click", () => {
   sound.unlock();
   const muted = sound.toggleMute();
   voices.setMuted(muted);
   ui.btnMute.textContent = muted ? "🔇" : "🔊";
+  syncMusicUI();
 });
 
 // === UPDATE LOOP ===
@@ -3375,6 +3419,7 @@ function updatePlaying(dt) {
     state.kills++;
     state.arenaLocked = false;
     sound.setBossMode(false);
+    syncMusicState();
     ui.bossHud.classList.add("hidden");
     sound.playVictory();
     voices.sayCombatQuip(state.selectedHero, "victory", true);
@@ -3454,6 +3499,7 @@ function updatePlaying(dt) {
     state.kills++;
     state.miniBossLocked = false;
     sound.setBossMode(false);
+    syncMusicState();
     ui.bossHud.classList.add("hidden");
     p.addSuper(50);
     // Reward the player with a grounded Medkit + Super Power drop on the street!
@@ -4486,6 +4532,7 @@ assets
     if (ui.btnStart) ui.btnStart.textContent = "DEPLOY INTO RUINS";
     drawHeroThumbnails();
     syncVoiceUI();
+    syncMusicUI();
     syncLevelPreview();
     buildFreshRun(false);
     syncCapsHud();

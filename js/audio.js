@@ -1,5 +1,15 @@
-// Studio-grade procedural Web Audio SFX & dynamic soundtrack engine
+// Studio-grade procedural Web Audio SFX & dynamic 4-track soundtrack engine
 // Master bus compression + subtle ruined-city room reverb + layered foley synthesis
+// + Smoothly crossfading MP3 soundtrack (Action, Wasteland, Boss, Cyber) with dialogue ducking
+
+const MUSIC_TRACKS = {
+  action: "assets/music/theme_action.mp3?v=68",
+  wasteland: "assets/music/theme_wasteland.mp3?v=68",
+  boss: "assets/music/theme_boss.mp3?v=68",
+  cyber: "assets/music/theme_cyber.mp3?v=68"
+};
+
+const MUSIC_MUTE_STORAGE_KEY = "cc_game_music_muted_v1";
 
 class SoundEngine {
   constructor() {
@@ -13,23 +23,59 @@ class SoundEngine {
     this.noisePink = null;
 
     this.muted = false;
+    this.musicMuted = false;
+    try {
+      this.musicMuted = window.localStorage.getItem(MUSIC_MUTE_STORAGE_KEY) === "1";
+    } catch {}
+
+    this.unlocked = false;
     this.musicTimer = null;
     this.beatStep = 0;
     this.bossMode = false;
     this.interiorMode = false;
+
+    // Real MP3 soundtrack state
+    this.tracks = {};
+    this.activeTrackKey = null;
+    this.desiredTrackKey = "action";
+    this.desiredBaseVol = 0.34;
+    this.ducked = false;
+    this.duckUntil = 0;
+    this.fadeTimer = null;
+    this.useProceduralFallback = false;
+    this._hiddenPaused = false;
+
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          this._hiddenPaused = true;
+          this._pauseAllTracks();
+        } else if (this._hiddenPaused) {
+          this._hiddenPaused = false;
+          if (this.unlocked && !this.muted && !this.musicMuted) {
+            this._ensureTrackPlaying(this.desiredTrackKey, false);
+          }
+        }
+      });
+    }
   }
 
   unlock() {
+    this.unlocked = true;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      this.ctx = new AudioCtx();
-      this._initBus();
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+        this._initBus();
+      }
     }
-    if (this.ctx.state === "suspended") {
-      this.ctx.resume();
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
     }
-    if (!this.musicTimer) {
+    this._startFadeLoop();
+    if (!this.muted && !this.musicMuted && !this.useProceduralFallback) {
+      this._ensureTrackPlaying(this.desiredTrackKey, false);
+    } else if (this.useProceduralFallback && !this.musicTimer) {
       this.startMusicLoop();
     }
   }
@@ -157,15 +203,206 @@ class SoundEngine {
     if (this.master && this.ctx) {
       this.master.gain.setTargetAtTime(this.muted ? 0 : 0.92, this.ctx.currentTime, 0.02);
     }
+    if (this.muted) {
+      this._pauseAllTracks();
+    } else if (this.unlocked && !this.musicMuted && !this.useProceduralFallback) {
+      this._ensureTrackPlaying(this.desiredTrackKey, false);
+    }
     return this.muted;
   }
 
+  toggleMusicMute() {
+    this.musicMuted = !this.musicMuted;
+    try {
+      window.localStorage.setItem(MUSIC_MUTE_STORAGE_KEY, this.musicMuted ? "1" : "0");
+    } catch {}
+    if (this.musicMuted) {
+      this._pauseAllTracks();
+    } else if (this.unlocked && !this.muted && !this.useProceduralFallback) {
+      this._ensureTrackPlaying(this.desiredTrackKey, false);
+    }
+    return this.musicMuted;
+  }
+
+  setMusicDuck(active) {
+    this.ducked = !!active;
+  }
+
+  duckForSpeech(seconds = 2.6) {
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    this.duckUntil = Math.max(this.duckUntil, now + seconds * 1000);
+  }
+
   setBossMode(active) {
-    this.bossMode = active;
+    const wasBoss = this.bossMode;
+    this.bossMode = !!active;
+    if (this.bossMode && !wasBoss) {
+      // Restart boss anthem from 0:00 so the epic orchestral build-up hits every showdown!
+      this.playTrack("boss", 0.44, true);
+    }
   }
 
   setInteriorMode(active) {
-    this.interiorMode = active;
+    this.interiorMode = !!active;
+  }
+
+  syncMusicContext({ mode = "playing", levelIndex = 0, bossMode = false, interiorMode = false, dialogueOpen = false } = {}) {
+    this.bossMode = !!bossMode;
+    this.interiorMode = !!interiorMode;
+    this.ducked = !!dialogueOpen;
+
+    let key = "action";
+    let vol = 0.4;
+    let restart = false;
+
+    if (mode === "title" || mode === "scores") {
+      key = "action";
+      vol = 0.3;
+    } else if (mode === "story") {
+      key = "wasteland";
+      vol = 0.24;
+    } else if (mode === "victory") {
+      key = "action";
+      vol = 0.36;
+    } else if (mode === "gameover") {
+      key = "wasteland";
+      vol = 0.18;
+    } else if (interiorMode || mode === "interior") {
+      key = "wasteland";
+      vol = 0.26;
+    } else if (bossMode) {
+      key = "boss";
+      vol = 0.44;
+    } else if (levelIndex >= 3) {
+      // Levels 4 & 5: Clockwork Foundry & Sky-Fortress Citadel
+      key = "cyber";
+      vol = 0.4;
+    } else if (levelIndex === 1 || levelIndex === 2) {
+      // Levels 2 & 3: Subway Depths & Rustwater Docks
+      key = "wasteland";
+      vol = 0.38;
+    } else {
+      // Level 1: Ground Zero Boulevard
+      key = "action";
+      vol = 0.4;
+    }
+
+    if (mode === "paused" || mode === "pipboy") {
+      vol *= 0.62;
+    }
+
+    this.playTrack(key, vol, restart);
+  }
+
+  playTrack(trackKey, baseVol = 0.4, restartFromZero = false) {
+    if (!MUSIC_TRACKS[trackKey]) return;
+    const changing = this.desiredTrackKey !== trackKey;
+    this.desiredTrackKey = trackKey;
+    this.desiredBaseVol = baseVol;
+
+    if (restartFromZero && this.tracks[trackKey]) {
+      try {
+        this.tracks[trackKey].currentTime = 0;
+      } catch {}
+    }
+
+    if (this.unlocked && !this.muted && !this.musicMuted && !this.useProceduralFallback) {
+      if (changing || restartFromZero || !this.activeTrackKey) {
+        this._ensureTrackPlaying(trackKey, restartFromZero);
+      }
+    }
+  }
+
+  _getOrCreateTrack(trackKey) {
+    if (this.tracks[trackKey]) return this.tracks[trackKey];
+    const url = MUSIC_TRACKS[trackKey];
+    if (!url || typeof Audio === "undefined") return null;
+
+    const el = new Audio(url);
+    el.loop = true;
+    el.preload = "none";
+    el.volume = 0;
+    try {
+      el.playsInline = true;
+    } catch {}
+    el.addEventListener("error", () => {
+      // Gracefully fall back to procedural Web Audio synth if MP3 fails to load
+      if (this.desiredTrackKey === trackKey && !this.useProceduralFallback) {
+        this.useProceduralFallback = true;
+        if (this.unlocked && !this.musicTimer) this.startMusicLoop();
+      }
+    });
+    this.tracks[trackKey] = el;
+    return el;
+  }
+
+  _ensureTrackPlaying(trackKey, restartFromZero = false) {
+    if (!trackKey || this.muted || this.musicMuted || this._hiddenPaused) return;
+    const el = this._getOrCreateTrack(trackKey);
+    if (!el) return;
+
+    this.activeTrackKey = trackKey;
+    if (restartFromZero) {
+      try {
+        el.currentTime = 0;
+      } catch {}
+    }
+    if (el.paused) {
+      const p = el.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          // Autoplay may wait until next direct pointer/key gesture — unlock() will retry
+        });
+      }
+    }
+  }
+
+  _pauseAllTracks() {
+    for (const el of Object.values(this.tracks)) {
+      if (!el) continue;
+      try {
+        el.volume = 0;
+        if (!el.paused) el.pause();
+      } catch {}
+    }
+  }
+
+  _startFadeLoop() {
+    if (this.fadeTimer) return;
+    this.fadeTimer = window.setInterval(() => {
+      if (this.useProceduralFallback) return;
+      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const speechDucked = now < this.duckUntil;
+      const duckFactor = this.ducked ? 0.52 : speechDucked ? 0.58 : 1.0;
+      const targetVol = this.muted || this.musicMuted || this._hiddenPaused
+        ? 0
+        : Math.max(0, Math.min(1, this.desiredBaseVol * duckFactor));
+
+      const fadeStep = 0.028; // Smooth ~0.9s crossfade at 60ms interval
+      for (const [key, el] of Object.entries(this.tracks)) {
+        if (!el) continue;
+        const isTarget = key === this.desiredTrackKey && targetVol > 0;
+        const goal = isTarget ? targetVol : 0;
+
+        if (isTarget && el.paused && this.unlocked && !this.muted && !this.musicMuted && !this._hiddenPaused) {
+          this._ensureTrackPlaying(key, false);
+        }
+
+        const cur = el.volume;
+        if (Math.abs(cur - goal) <= fadeStep) {
+          el.volume = goal;
+          if (goal === 0 && !el.paused) {
+            try {
+              el.pause();
+            } catch {}
+          }
+        } else if (cur < goal) {
+          el.volume = Math.min(1, cur + fadeStep);
+        } else {
+          el.volume = Math.max(0, cur - fadeStep);
+        }
+      }
+    }, 60);
   }
 
   // === MOVEMENT FOLEY ===
@@ -851,7 +1088,8 @@ class SoundEngine {
     ];
 
     this.musicTimer = window.setInterval(() => {
-      if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+      if (!this.useProceduralFallback) return;
+      if (this.muted || this.musicMuted || !this.ctx || this.ctx.state !== "running") return;
       const t = this.ctx.currentTime;
       const step = this.beatStep % 16;
 

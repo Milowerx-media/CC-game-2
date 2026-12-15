@@ -1,5 +1,5 @@
 import { RUN_CYCLE } from "./sprites.js?v=65";
-import { sound } from "./audio.js?v=65";
+import { sound } from "./audio.js?v=68";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
