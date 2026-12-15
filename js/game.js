@@ -1,4 +1,4 @@
-import { AssetStore } from "./sprites.js?v=72";
+import { AssetStore } from "./sprites.js?v=74";
 import { sound } from "./audio.js?v=68";
 import { voices } from "./voices.js?v=68";
 import { LockpickMinigame } from "./lockpick.js?v=72";
@@ -15,10 +15,10 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=73";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=73";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=73";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=73";
+} from "./level.js?v=74";
+import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=74";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=74";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=74";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -44,7 +44,7 @@ import {
 } from "./economy.js?v=65";
 import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=65";
 
-export const GAME_VERSION = "v1.0.73";
+export const GAME_VERSION = "v1.0.74";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -129,6 +129,8 @@ const ui = {
   touchControls: document.getElementById("touch-controls"),
   touchStickZone: document.getElementById("touch-stick-zone"),
   touchStickKnob: document.getElementById("touch-stick-knob"),
+  touchBtnPause: document.getElementById("touch-btn-pause"),
+  touchBtnTrade: document.getElementById("touch-btn-trade"),
   touchBtnInteract: document.getElementById("touch-btn-interact"),
   touchBtnSuper: document.getElementById("touch-btn-super"),
   touchBtnSwap: document.getElementById("touch-btn-swap"),
@@ -382,7 +384,9 @@ function syncTouchControlsVisibility() {
 function syncTouchContextButtons() {
   if (!touchUiEnabled || !ui.touchControls) return;
   if (state.mode === "playing") {
+    if (ui.touchBtnTrade) ui.touchBtnTrade.classList.add("hidden");
     if (ui.touchBtnInteract) {
+      ui.touchBtnInteract.classList.toggle("safe-mode", Boolean(state.nearSafe));
       if (state.nearSafe) {
         ui.touchBtnInteract.classList.remove("hidden");
         ui.touchBtnInteract.textContent = "🔓 PICK SAFE";
@@ -404,7 +408,11 @@ function syncTouchContextButtons() {
     }
   } else if (state.mode === "interior" && state.interior) {
     const ses = state.interior;
+    if (ui.touchBtnTrade) {
+      ui.touchBtnTrade.classList.toggle("hidden", Boolean(ses.activeNpc));
+    }
     if (ui.touchBtnInteract) {
+      ui.touchBtnInteract.classList.remove("safe-mode");
       if (ses.activeNpc) {
         ui.touchBtnInteract.classList.add("hidden");
       } else if (ses.nearNpc) {
@@ -1010,14 +1018,14 @@ function isPhoneViewport() {
 state.mobileZoom = isPhoneViewport();
 
 function getActiveCameraZoom() {
-  return state.mobileZoom ? 1.42 : 1.0;
+  return state.mobileZoom ? 1.92 : 1.0;
 }
 
 function syncZoomUI() {
   if (!ui.btnZoom) return;
   ui.btnZoom.classList.toggle("active", state.mobileZoom);
   ui.btnZoom.title = state.mobileZoom
-    ? "Close-Up Phone Zoom: ON (1.42×) — Click to switch to Wide View"
+    ? "Close-Up Phone Zoom: ON (1.92×) — Click to switch to Wide View"
     : "Close-Up Phone Zoom: OFF (1.0×) — Click to zoom in closer";
 }
 
@@ -2846,7 +2854,7 @@ function getCanvasPoint(e) {
       return { x: (sx - zt.tx) / zt.zoom, y: (sy - zt.ty) / zt.zoom };
     }
     if (state.mode === "interior" && state.interior) {
-      const iz = Math.min(1.24, 1 + (zoom - 1) * 0.52);
+      const iz = Math.min(1.42, 1 + (zoom - 1) * 0.46);
       const fx = state.interior.px ?? 640;
       const fy = state.interior.py ?? 468;
       const tx = Math.min(0, Math.max(1280 - 1280 * iz, 640 - fx * iz));
@@ -3227,13 +3235,27 @@ bindTouchAction(ui.touchBtnSwap, () => {
   if (state.mode === "playing") cycleTagTeamHero();
 });
 
+bindTouchAction(ui.touchBtnPause, () => {
+  if (state.mode === "playing" || state.mode === "interior") {
+    setMode("paused");
+  } else if (state.mode === "paused") {
+    setMode("playing");
+  }
+});
+
+bindTouchAction(ui.touchBtnTrade, () => {
+  if (state.mode === "interior" && state.interior) {
+    openPipboy(true, null, "trade");
+  }
+});
+
 bindTouchAction(ui.touchBtnInteract, () => {
   if (state.mode === "playing" && state.nearSafe) {
     openSafeLockpick(state.nearSafe);
   } else if (state.mode === "playing" && state.nearDoor) {
     enterBuilding(state.nearDoor);
   } else if (state.mode === "interior" && state.interior) {
-    handleInteriorInteract();
+    interactInterior();
   }
 });
 
@@ -3495,7 +3517,7 @@ if (ui.btnZoom) {
     state.mobileZoom = !state.mobileZoom;
     syncZoomUI();
     showBanner(
-      state.mobileZoom ? "🔍 CLOSE-UP CAMERA (1.42×)" : "🔭 WIDE CAMERA (1.0×)",
+      state.mobileZoom ? "🔍 CLOSE-UP CAMERA (1.92×)" : "🔭 WIDE CAMERA (1.0×)",
       state.mobileZoom ? "ZOOMED IN FOR CRISP CLOSE-UP ACTION!" : "FULL WIDESCREEN BOULEVARD VIEW",
       1.6
     );
@@ -3676,14 +3698,14 @@ function updatePlaying(dt) {
     }
   }
 
-  // Detect nearby locked Syndicate Safe (click/tap it OR press Y / E to pick its lock!)
+  // Detect nearby locked Syndicate Safe (generous 195px reach so the 🔓 PICK SAFE button pops up clearly!)
   state.nearSafe = null;
   if (state.level.safes) {
     for (const sf of state.level.safes) {
       if (sf.cracked) continue;
       const scx = sf.x + sf.w * 0.5;
       const sFootY = sf.y + sf.h;
-      if (Math.abs(p.footX - scx) < 105 && Math.abs(p.footY - sFootY) < 65) {
+      if (Math.abs(p.footX - scx) < 195 && Math.abs(p.footY - sFootY) < 110) {
         state.nearSafe = sf;
         break;
       }

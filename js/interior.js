@@ -1390,7 +1390,7 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
   ctx.save();
   // Mobile close-up zoom inside shops so heroes & shopkeepers look big & vibrant on phones!
   if (cameraZoom > 1.01) {
-    const iz = Math.min(1.24, 1 + (cameraZoom - 1) * 0.52);
+    const iz = Math.min(1.42, 1 + (cameraZoom - 1) * 0.46);
     const fx = session.px ?? W * 0.5;
     const fy = session.py ?? H * 0.65;
     const tx = Math.min(0, Math.max(W - W * iz, W * 0.5 - fx * iz));

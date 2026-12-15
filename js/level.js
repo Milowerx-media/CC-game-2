@@ -39,48 +39,48 @@ export const CAMPAIGN_LEVELS = [
     miniBossBannerSub: "LEVEL 1 TITAN BOSS",
     miniBossBannerMain: "COLOSSAL RATINI MECH — FLY OVER WITH SOCRATES'S PEG-JET!",
     miniBossHp: 150,
-    bossName: "⚠ MECHA-CALIBAN MK-IV — CYBERNETIC WARLORD",
-    bossBannerSub: "LEVEL 1 FINAL BOSS // UNDERGROUND BREACH",
-    bossBannerMain: "MECHA-CALIBAN MK-IV",
-    bossHp: 28,
+    bossName: "⚠ EMPEROR CALIBAN — FLYING HOVER-THRONE",
+    bossBannerSub: "LEVEL 1 FINAL BOSS // AIRBORNE WARLORD",
+    bossBannerMain: "EMPEROR CALIBAN — HOVER-THRONE!",
+    bossHp: 38,
     introStory: [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
         eyebrow: "LEVEL 1 OF 5 // THE CRISIS",
-        text: "Caliban's Syndicate stole a solar-fission bomb and turned Sector 07 into smoking rubble. Civilians are trapped inside the shelters while Ratini's thugs, Shadow Cats, and Clockwork Spiders patrol every block!"
+        text: "Caliban's Syndicate bombed Sector 07 into rubble. Hostile gangs own the streets — time to clean house!"
       },
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "SAFE HOUSES & SUPPLY ROUTES",
-        text: "Good news: The Rusty Tap, Metro Supply & Trade, Clinic & Chems, and the Scrap & Repair Garage are all still standing along the main boulevard. Press Y at any open door to step inside, talk to survivors, and grab free shields & upgrades!"
+        eyebrow: "SHOPS & SAFES",
+        text: "Step inside shops for gear and trade, or raid infested buildings and crack Syndicate Safes for big loot!"
       },
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "LEVEL 1 MISSION ORDERS",
-        text: "Smash Ratini's giant TNT-chucking Scrap-Mech in the Iron Railyard, then tear down Mecha-Caliban MK-IV in Crater Citadel! Swap between us live with LB or TAB—and let's take back Sector 07!"
+        eyebrow: "MISSION ORDERS",
+        text: "Scrap Ratini's giant Mech, then shoot Emperor Caliban's flying Hover-Throne out of the sky! Move out!"
       }
     ],
     outroStory: [
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "LEVEL 1 COMPLETE // SIGNAL INTERCEPTED",
-        text: "Hold everything—Mecha-Caliban MK-IV was a remote-piloted decoy! Its cracked black box is broadcasting coordinates straight down into the Flooded Subways beneath Ellay!"
+        eyebrow: "LEVEL 1 COMPLETE",
+        text: "Caliban escaped down into the Flooded Subways beneath Ellay — we've got his coordinates locked!"
       },
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "⚡ NEW DEVICE UNLOCKED // POCKET WARP-BEACON",
-        text: "Before we drop underground, take this—my Feather-Corps Pocket Warp-Beacon! I just synced it straight to your phone's colorful ELLAY CITY MAP! Whenever you finish a district, press [M] or open the MAP tab on your phone to teleport right back anytime to trade Water Vials or scavenge!"
+        eyebrow: "⚡ POCKET WARP-BEACON UNLOCKED",
+        text: "Take my Pocket Warp-Beacon! Open the ELLAY MAP on your phone anytime to teleport back and trade."
       },
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "NEXT UP: LEVEL 2 — THE FLOODED SUBWAYS",
-        text: "Instant teleportation across Ellay right from my phone?! You really are the best, Sarge! Let's head down to Level 2 and scrap Ratini's Drill-Titan!"
+        eyebrow: "NEXT: LEVEL 2 — SUBWAYS",
+        text: "Phone teleportation?! You're the best, Sarge! Let's drop into the Subways!"
       }
     ]
   },
@@ -993,7 +993,7 @@ function buildLevel1Data() {
     zones: ZONES,
     miniBossArena: mbArena1,
     bossArena: bArena1,
-    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk, safes, destructibles
+    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
   };
 }
 
@@ -1260,7 +1260,7 @@ function buildChapterLevelData(levelIdx) {
     zones: zoneNamesByLevel[levelIdx],
     miniBossArena: mbArena,
     bossArena,
-    platforms: [platforms[0], ...awnings], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk, safes, destructibles
+    platforms: [platforms[0], ...awnings], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
   };
 }
 

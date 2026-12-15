@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=73";
+} from "./level.js?v=74";
 
 // Shared Mobile Close-Up Camera Zoom transform (also used by game.js to invert clicks/taps 1:1!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720) {
@@ -3211,6 +3211,110 @@ function drawBossStreetCrater(ctx, cx, isRumbling, isOpen, time) {
 }
 
 function drawBoss(ctx, assets, boss, time) {
+  if (!boss || boss.state === "hidden" || boss.dead) return;
+  if (!Number.isFinite(boss.cx) || !Number.isFinite(boss.cy)) return;
+
+  // === REAL HD FLYING HOVER-THRONE EMPEROR CALIBAN! ===
+  if (assets && assets.calibanHoverChair && assets.calibanHoverChair.complete && assets.calibanHoverChair.naturalWidth > 0) {
+    ctx.save();
+    const flash = boss.hitFlash > 0;
+    const enraged = boss.hp <= boss.maxHp * 0.5;
+    const cx = boss.cx;
+    const cy = boss.cy;
+    const hoverBob = Math.sin(time * 5.2) * 7;
+    const tilt = Math.max(-0.14, Math.min(0.14, (boss.vx || 0) * 0.00028));
+
+    // Distance-scaled ground shadow right on the street beneath Hover-Throne Caliban
+    const altFrac = Math.max(0.35, 1 - (GROUND_Y - (boss.y + boss.h)) / 520);
+    ctx.fillStyle = `rgba(0, 0, 0, ${(0.45 * altFrac).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(cx, GROUND_Y + 4, 88 * altFrac, 14 * altFrac, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Enraged golden-crimson overload aura around Hover-Throne
+    if (enraged) {
+      const pulse = 0.85 + Math.sin(time * 14) * 0.15;
+      const aura = ctx.createRadialGradient(cx, cy + hoverBob, 24, cx, cy + hoverBob, 155 * pulse);
+      aura.addColorStop(0, "rgba(255, 184, 54, 0.36)");
+      aura.addColorStop(0.55, "rgba(255, 65, 36, 0.22)");
+      aura.addColorStop(1, "rgba(255, 40, 10, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(cx, cy + hoverBob, 155 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Twin Rear Jet-Thruster Exhaust Plumes (blue upper plasma jet + fiery orange lower booster!)
+    ctx.save();
+    ctx.translate(cx, cy + hoverBob);
+    ctx.rotate(tilt);
+    ctx.scale(boss.facing, 1);
+
+    const flk = 0.82 + Math.sin(time * 48) * 0.22;
+    // Upper blue ion jet
+    const blueJet = ctx.createLinearGradient(-72, 22, -72 - 96 * flk, 22);
+    blueJet.addColorStop(0, "rgba(230, 252, 255, 0.95)");
+    blueJet.addColorStop(0.4, "rgba(72, 210, 255, 0.72)");
+    blueJet.addColorStop(1, "rgba(40, 140, 255, 0)");
+    ctx.fillStyle = blueJet;
+    ctx.beginPath();
+    ctx.moveTo(-66, 12);
+    ctx.lineTo(-72 - 96 * flk, 22);
+    ctx.lineTo(-66, 32);
+    ctx.closePath();
+    ctx.fill();
+
+    // Lower orange-gold booster flame
+    const fireJet = ctx.createLinearGradient(-64, 58, -64 - 115 * flk, 68);
+    fireJet.addColorStop(0, "rgba(255, 250, 210, 0.95)");
+    fireJet.addColorStop(0.42, "rgba(255, 148, 36, 0.78)");
+    fireJet.addColorStop(1, "rgba(255, 50, 16, 0)");
+    ctx.fillStyle = fireJet;
+    ctx.beginPath();
+    ctx.moveTo(-58, 46);
+    ctx.lineTo(-64 - 115 * flk, 64);
+    ctx.lineTo(-58, 72);
+    ctx.closePath();
+    ctx.fill();
+
+    // Draw the crisp 3D Hover-Throne Caliban sprite!
+    const drawW = 216;
+    const drawH = 198;
+    ctx.drawImage(assets.calibanHoverChair, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+    if (flash && assets.flashSheets && assets.flashSheets.calibanHoverChair) {
+      ctx.globalAlpha = 0.65;
+      ctx.drawImage(assets.flashSheets.calibanHoverChair, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+
+    // Glowing Golden Energy Flare right inside the Circular Medallion above Caliban's head!
+    const crX = boss.crestX;
+    const crY = boss.crestY + hoverBob;
+    const charge = Math.max(0.25, boss.crestCharge || 0.3);
+    const crRad = (22 + charge * 26) * (0.9 + Math.sin(time * 26) * 0.12);
+    const crGrad = ctx.createRadialGradient(crX, crY, 2, crX, crY, crRad);
+    crGrad.addColorStop(0, "#ffffff");
+    crGrad.addColorStop(0.35, "rgba(255, 224, 96, 0.92)");
+    crGrad.addColorStop(0.7, "rgba(255, 148, 32, 0.45)");
+    crGrad.addColorStop(1, "rgba(255, 120, 20, 0)");
+    ctx.fillStyle = crGrad;
+    ctx.beginPath();
+    ctx.arc(crX, crY, crRad, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (charge > 0.7) {
+      ctx.strokeStyle = "rgba(255, 236, 150, 0.85)";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(crX, crY, 15 + ((time * 42) % 18), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+    return;
+  }
+
   const craterCenter = (boss.spawnX ?? boss.x) + boss.w * 0.5;
 
   // Always draw underground rumble fissures OR the shattered street crater!

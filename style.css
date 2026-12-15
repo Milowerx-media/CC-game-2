@@ -592,6 +592,8 @@ html, body {
 .hero-thumb {
   width: 54px;
   height: 62px;
+  aspect-ratio: 54 / 62;
+  object-fit: contain;
   flex-shrink: 0;
   border-radius: 8px;
   background: radial-gradient(circle at center, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.28));
@@ -1144,6 +1146,7 @@ kbd {
 .story-portrait-frame canvas {
   width: 100%;
   height: 100%;
+  object-fit: contain;
   display: block;
 }
 
@@ -3032,8 +3035,9 @@ kbd {
   }
 
   .hero-thumb {
-    width: 40px;
-    height: 46px;
+    width: 42px;
+    height: 48px;
+    aspect-ratio: 54 / 62;
   }
 
   .hero-name {
@@ -3143,43 +3147,56 @@ kbd {
 
   #boss-hud {
     top: 52px;
+    bottom: auto;
+    height: auto;
+    padding: 6px 12px 8px;
     width: min(86vw, 440px);
   }
 
-  /* Compact Story Briefing Cutscreen */
+  /* Compact Story Briefing Cutscreen — Word-doc text wrap around un-squished portrait! */
   .story-card {
-    padding: 12px 14px;
+    padding: 10px 14px;
   }
 
   .story-level-title {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   .story-dossier {
-    grid-template-columns: 1fr;
-    gap: 6px;
-    margin-bottom: 8px;
+    display: none;
   }
 
   .story-layout {
-    gap: 10px;
+    display: block;
+    overflow: hidden;
   }
 
   .story-portrait-frame {
-    width: 84px;
-    height: 94px;
-    flex-shrink: 0;
+    flex: none;
+    float: left;
+    width: 88px;
+    height: 98px;
+    margin: 0 12px 6px 0;
   }
 
   .story-portrait-frame canvas {
     width: 100%;
     height: 100%;
+    object-fit: contain;
+  }
+
+  .story-content {
+    display: block;
   }
 
   .story-text {
-    font-size: 12.5px;
-    line-height: 1.35;
+    font-size: 13px;
+    line-height: 1.38;
     margin-bottom: 8px;
+  }
+
+  .story-actions {
+    clear: both;
   }
 
   /* Compact Dialogue Box */
@@ -3361,8 +3378,9 @@ kbd {
   }
 
   .hero-thumb {
-    width: 34px;
-    height: 40px;
+    width: 36px;
+    height: 41px;
+    aspect-ratio: 54 / 62;
   }
 
   .hero-role {
@@ -3372,6 +3390,25 @@ kbd {
   .level-brief-preview {
     display: none;
   }
+}
+
+.touch-pause-btn {
+  background: rgba(255, 184, 77, 0.24) !important;
+  border-color: #ffb84d !important;
+  color: #fff2cc !important;
+}
+
+.touch-trade-btn {
+  background: rgba(56, 232, 255, 0.26) !important;
+  border-color: #38e8ff !important;
+  color: #e6fcff !important;
+}
+
+.touch-interact-btn.safe-mode {
+  background: rgba(255, 209, 102, 0.36) !important;
+  border-color: #ffd166 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.65);
 }
 
 /* === FALLOUT-STYLE SYNDICATE SAFE LOCKPICKING MINI-GAME (WITH SERGEANT SOCRATES!) === */

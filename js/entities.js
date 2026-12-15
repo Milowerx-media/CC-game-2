@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=73";
+} from "./level.js?v=74";
 
 const GRAVITY = 2150;
 
@@ -1493,17 +1493,20 @@ export class Enemy {
   }
 }
 
-// === MECHA-CALIBAN MK-IV ROBOT WARLORD BOSS ===
+// === EMPEROR CALIBAN — FLYING HOVER-THRONE FINAL BOSS ===
+// Hovers & swoops dynamically across the sky with twin rear thrusters and fires golden plasma blasts
+// directly out of the glowing circular crest emblem above his head!
 export class IronVultureBoss {
-  constructor(arena = null, maxHp = 28) {
+  constructor(arena = null, maxHp = 36) {
     this.id = nextEntityId++;
     this.arenaLeft = arena ? arena.left : ARENA_LEFT;
     this.arenaRight = arena ? arena.right : ARENA_RIGHT;
-    this.w = 128;
-    this.h = 164;
-    this.spawnX = this.arenaRight - 260;
+    this.w = 196;
+    this.h = 180;
+    this.spawnX = this.arenaRight - 300;
     this.x = this.spawnX;
-    this.y = GROUND_Y + 40; // Starts hidden underground beneath the street!
+    this.y = -240; // Swoops down dramatically from the sky!
+    this.hoverBaseY = 235;
     this.maxHp = maxHp;
     this.hp = maxHp;
     this.facing = -1;
@@ -1514,51 +1517,36 @@ export class IronVultureBoss {
     this.runAnimTime = 0;
     this.punchTimer = 0;
     this.aimAngle = Math.PI;
-    this.jetActive = false;
+    this.jetActive = true;
     this.craterOpen = false;
     this.stompCrouch = 0;
-    this.rumbleSoundTimer = 0;
+    this.crestCharge = 0; // 0..1 golden charge flare inside the circle above his head!
 
-    this.state = "hidden"; // 'hidden' | 'introRumble' | 'introErupt' | 'introStomp' | 'idle' | 'charge' | 'slamJump' | 'volley' | 'missileBarrage' | 'stunned'
-    this.stateTimer = 1.25;
+    this.state = "hidden"; // 'hidden' | 'introFlyIn' | 'hoverIdle' | 'crestVolley' | 'skyStrafe' | 'crestBeam' | 'hoverDive'
+    this.stateTimer = 1.1;
     this.vx = 0;
     this.vy = 0;
     this.volleyShots = 0;
+    this.strafeDir = -1;
   }
 
   get isInIntro() {
-    return (
-      this.state === "hidden" ||
-      this.state === "introRumble" ||
-      this.state === "introErupt" ||
-      this.state === "introStomp"
-    );
+    return this.state === "hidden" || this.state === "introFlyIn";
   }
 
   startIntro(fx) {
     this.active = true;
-    this.x = this.spawnX;
-    this.y = GROUND_Y + 45;
-    this.vx = 0;
-    this.vy = 0;
+    this.x = this.arenaRight - 270;
+    this.y = -230;
+    this.vx = -65;
+    this.vy = 280;
     this.facing = -1;
-    this.craterOpen = false;
-    this.stompCrouch = 0;
-    this.state = "introRumble";
-    this.stateTimer = 1.2;
-    this.rumbleSoundTimer = 0;
-    fx.shake(7, 1.15);
-  }
-
-  getSpriteFrame() {
-    if (this.punchTimer > 0) return "punch";
-    if (this.y + this.h < GROUND_Y - 6) {
-      return this.vy < -120 ? "jumpRise" : "jumpTuck";
-    }
-    if (this.state === "charge" && Math.abs(this.vx) > 60) {
-      return RUN_CYCLE[Math.floor(this.runAnimTime) % RUN_CYCLE.length];
-    }
-    return "idle";
+    this.jetActive = true;
+    this.crestCharge = 0.6;
+    this.state = "introFlyIn";
+    this.stateTimer = 1.5;
+    sound.playBossRoar();
+    fx.shake(10, 0.5);
   }
 
   get cx() {
@@ -1569,22 +1557,31 @@ export class IronVultureBoss {
     return this.y + this.h * 0.5;
   }
 
+  // Exact world coordinates of the glowing golden circular emblem above Caliban's head!
+  get crestX() {
+    return this.cx - this.facing * (this.w * 0.16);
+  }
+
+  get crestY() {
+    return this.y + this.h * 0.14;
+  }
+
   damage(amount, fx) {
     if (!this.active || this.dead || this.isInIntro) return false;
     this.hp = Math.max(0, this.hp - amount);
     this.hitFlash = 0.14;
     sound.playHit(true);
-    fx.burstSparks(this.cx, this.cy - 12, 16, "#5ceeff");
-    fx.burstSparks(this.cx, this.cy - 6, 10, "#ffd166");
+    fx.burstSparks(this.cx, this.cy - 12, 16, "#ffd166");
+    fx.burstSparks(this.cx, this.cy - 6, 10, "#5ceeff");
     fx.shake(7, 0.14);
 
     if (this.hp <= 0) {
       this.dead = true;
       sound.playExplosion(true);
-      fx.burstDebris(this.cx, this.cy, 56, ["#5c6670", "#b8362a", "#ffd166", "#5ceeff"]);
-      fx.addShockwave(this.cx, this.cy, 210, "#ffae36");
-      fx.addShockwave(this.cx, this.cy, 130, "#5ceeff");
-      fx.shake(24, 0.7);
+      fx.burstDebris(this.cx, this.cy, 64, ["#d99b26", "#234a8c", "#c9352b", "#5ceeff", "#ffd166"]);
+      fx.addShockwave(this.cx, this.cy, 240, "#ffd166");
+      fx.addShockwave(this.cx, this.cy, 150, "#5ceeff");
+      fx.shake(26, 0.75);
       return true;
     }
     return false;
@@ -1594,244 +1591,200 @@ export class IronVultureBoss {
     if (!this.active || this.dead) return;
     this.animTime += dt;
     this.hitFlash = Math.max(0, this.hitFlash - dt);
-    this.punchTimer = Math.max(0, this.punchTimer - dt);
     this.stateTimer -= dt;
-    if (Math.abs(this.vx) > 60) {
-      this.runAnimTime += dt * 9.5;
-    }
+    this.jetActive = true;
 
     const enraged = this.hp <= this.maxHp * 0.5;
     const dx = player.footX - this.cx;
-    this.aimAngle = Math.atan2((player.y + 42) - (this.y + 52), dx);
-    this.jetActive =
-      this.state === "slamJump" ||
-      (this.state === "introErupt" && this.vy < 40) ||
-      (this.state === "charge" && this.stateTimer < (enraged ? 0.75 : 0.9));
+    const targetYBase = enraged ? 205 : 235;
+    this.aimAngle = Math.atan2((player.y + 42) - this.crestY, player.footX - this.crestX);
 
-    // === CINEMATIC STREET-BREAK INTRO SEQUENCE ===
-    if (this.state === "introRumble") {
-      // Underground seismic tremor cracking the asphalt open before he bursts through!
-      this.rumbleSoundTimer -= dt;
-      if (this.rumbleSoundTimer <= 0) {
-        this.rumbleSoundTimer = 0.28;
-        sound.playLand();
-      }
-      if (Math.random() < 0.75) {
-        fx.burstDust(this.cx + (Math.random() - 0.5) * 145, GROUND_Y, 2, "#8f8579");
-      }
-      if (Math.random() < 0.45) {
-        fx.burstSparks(this.cx + (Math.random() - 0.5) * 120, GROUND_Y - 2, 2, "#ff9f2e");
-      }
-      if (this.stateTimer <= 0) {
-        // BREAK STRAIGHT UP THROUGH THE STREET!
-        this.state = "introErupt";
-        this.stateTimer = 1.4;
-        this.craterOpen = true;
-        this.y = GROUND_Y + 12;
-        this.vy = -790;
-        sound.playExplosion(true);
-        fx.shake(20, 0.5);
-        fx.burstDebris(this.cx, GROUND_Y - 6, 46, ["#4a5058", "#2d323a", "#78808a", "#ff9f2e", "#ffd166"]);
-        fx.burstDust(this.cx, GROUND_Y, 28, "#c2b6a6");
-        fx.addShockwave(this.cx, GROUND_Y, 165, "#ff9f2e");
-      }
-      return;
+    // Thruster trail sparks while flying!
+    if (Math.random() < 0.5) {
+      fx.burstSparks(this.cx - this.facing * 88, this.y + this.h * 0.78, 1, Math.random() < 0.5 ? "#5ceeff" : "#ff9f2e");
     }
 
-    if (this.state === "introErupt") {
-      this.vy += 1550 * dt;
+    if (this.state === "introFlyIn") {
+      this.x += this.vx * dt;
       this.y += this.vy * dt;
-      if (Math.random() < 0.6) {
-        fx.burstDust(this.cx + (Math.random() - 0.5) * 70, Math.min(GROUND_Y, this.y + this.h), 2, "#a89d90");
-        fx.burstSparks(this.cx + (Math.random() - 0.5) * 60, Math.min(GROUND_Y, this.y + this.h - 20), 2, "#ffae36");
-      }
-      if (this.y + this.h >= GROUND_Y && this.vy > 0) {
-        // MASSIVE LANDING STOMP!
-        this.y = GROUND_Y - this.h;
+      this.vy *= Math.pow(0.18, dt);
+      if (this.y >= 210 || this.stateTimer <= 0) {
+        this.y = Math.min(220, this.y);
+        this.vx = 0;
         this.vy = 0;
-        this.stompCrouch = 1.0;
-        this.state = "introStomp";
-        this.stateTimer = 1.05;
-        sound.playExplosion(false);
         sound.playBossRoar();
-        fx.shake(22, 0.48);
-        fx.burstDebris(this.cx, GROUND_Y - 4, 24, ["#5a6068", "#353a42", "#ff9f2e"]);
-        fx.burstDust(this.cx, GROUND_Y, 26, "#d4c5b2");
-        fx.addShockwave(this.cx, GROUND_Y, 200, "#ff4d4d");
+        fx.addShockwave(this.crestX, this.crestY, 150, "#ffd166");
+        this.state = "hoverIdle";
+        this.stateTimer = 0.7;
       }
       return;
     }
 
-    if (this.state === "introStomp") {
-      this.facing = Math.sign(dx) || -1;
-      this.stompCrouch = Math.max(0, this.stompCrouch - dt * 1.55);
-      // Heavy warlord stomp & claw flex before lunging into attack!
-      if (this.stateTimer < 0.52 && this.stateTimer > 0.35 && this.punchTimer <= 0) {
-        this.punchTimer = 0.28;
-        sound.playLand();
-        fx.shake(11, 0.2);
-        fx.burstSparks(this.cx + this.facing * 45, this.cy - 8, 12, "#ffae36");
-      }
-      if (this.stateTimer <= 0) {
-        this.stompCrouch = 0;
-        this.state = "idle";
-        this.stateTimer = 0.28; // Immediately launches into his first attack!
-      }
-      return;
-    }
-
-    // Phase 2 damaged robot sparks & exhaust smoke
     if (enraged && Math.random() < 0.25) {
-      fx.burstSparks(this.cx + (Math.random() - 0.5) * 60, this.y + 42 + Math.random() * 45, 2, "#5ceeff");
+      fx.burstSparks(this.cx + (Math.random() - 0.5) * 80, this.cy + (Math.random() - 0.5) * 40, 2, "#ffd166");
     }
 
-    if (this.state === "idle") {
+    if (this.state === "hoverIdle") {
       this.facing = Math.sign(dx) || -1;
-      this.vx *= 0.85;
+      const desiredY = targetYBase + Math.sin(this.animTime * 2.6) * 32;
+      this.vy = (desiredY - this.y) * 4.5;
+      // Gently orbit at comfortable mid-range above the player
+      const idealX = player.footX + (dx > 0 ? -310 : 310);
+      const clampedIdeal = Math.max(this.arenaLeft + 80, Math.min(this.arenaRight - this.w - 80, idealX));
+      this.vx = (clampedIdeal - this.x) * 1.9;
+      this.crestCharge = Math.max(0.2, this.crestCharge - dt * 1.2);
+
       if (this.stateTimer <= 0) {
         const roll = Math.random();
-        if (roll < 0.30) {
-          this.state = "charge";
-          this.stateTimer = enraged ? 1.05 : 1.25;
-          this.facing = Math.sign(dx) || -1;
-          fx.addShockwave(this.cx, this.cy, 78, "#ff4d4d");
-          sound.playBossRoar();
-        } else if (roll < 0.58) {
-          this.state = "volley";
-          this.stateTimer = 1.65;
-          this.volleyShots = enraged ? 5 : 3;
-        } else if (roll < 0.80) {
-          this.state = "missileBarrage";
-          this.stateTimer = 1.45;
-          this.volleyShots = enraged ? 4 : 3;
-        } else {
-          this.state = "slamJump";
-          this.vy = -820;
-          this.vx = Math.max(-390, Math.min(390, dx * 0.98));
-          this.stateTimer = 2.0;
+        if (roll < 0.42) {
+          this.state = "crestVolley";
+          this.stateTimer = enraged ? 1.85 : 1.65;
+          this.volleyShots = enraged ? 5 : 4;
+          this.crestCharge = 1.0;
+          fx.addShockwave(this.crestX, this.crestY, 72, "#ffd166");
+        } else if (roll < 0.75) {
+          this.state = "skyStrafe";
+          this.stateTimer = enraged ? 1.8 : 2.1;
+          this.strafeDir = this.cx > (this.arenaLeft + this.arenaRight) * 0.5 ? -1 : 1;
+          this.facing = this.strafeDir;
+          this.volleyShots = enraged ? 6 : 4;
           sound.playDash();
+        } else {
+          this.state = "hoverDive";
+          this.stateTimer = 1.9;
+          this.volleyShots = 1;
+          this.crestCharge = 1.0;
+          sound.playBossRoar();
         }
       }
-    } else if (this.state === "charge") {
-      // Brief rocket-thruster windup, then jet-boosted hydraulic charge!
-      if (this.stateTimer < (enraged ? 0.75 : 0.9)) {
-        this.vx = this.facing * (enraged ? 610 : 490);
-        if (Math.random() < 0.55) {
-          fx.burstDust(this.cx - this.facing * 56, GROUND_Y, 2, "#ff9f2e");
-          fx.burstSparks(this.cx - this.facing * 52, this.cy + 18, 2, "#5ceeff");
-        }
-      } else {
-        this.vx = -this.facing * 45;
-      }
-
-      if (this.x <= this.arenaLeft + 26 || this.x + this.w >= this.arenaRight - 26) {
-        this.vx = 0;
-        sound.playExplosion(false);
-        fx.shake(12, 0.25);
-        this.state = "stunned";
-        this.stateTimer = 0.85;
-      } else if (this.stateTimer <= 0) {
-        this.state = "idle";
-        this.stateTimer = enraged ? 0.6 : 0.9;
-      }
-    } else if (this.state === "volley") {
+    } else if (this.state === "crestVolley") {
+      // Hovers high while charging & firing golden energy orbs straight out of the circle above his head!
       this.facing = Math.sign(dx) || -1;
-      this.vx *= 0.85;
-      const fireInterval = enraged ? 0.30 : 0.44;
-      const elapsed = 1.65 - this.stateTimer;
-      const expectedFired = Math.floor(elapsed / fireInterval);
-      const total = enraged ? 5 : 3;
-      const alreadyFired = total - this.volleyShots;
+      this.vx *= 0.88;
+      const desiredY = 175 + Math.sin(this.animTime * 4) * 18;
+      this.vy = (desiredY - this.y) * 5;
+      this.crestCharge = 1.0;
 
-      if (this.volleyShots > 0 && expectedFired > alreadyFired) {
-        this.volleyShots--;
-        this.punchTimer = 0.24;
-        const angle = Math.atan2((player.y + 42) - (this.y + 52), player.footX - this.cx);
-        const spd = enraged ? 470 : 395;
-        projectiles.push({
-          x: this.cx + this.facing * 62,
-          y: this.y + 50,
-          vx: Math.cos(angle) * spd,
-          vy: Math.sin(angle) * spd,
-          r: 12,
-          friendly: false,
-          life: 3.1,
-          color: "#ff3b30"
-        });
-        fx.burstSparks(this.cx + this.facing * 62, this.y + 50, 7, "#ffae36");
-        sound.playLaser();
-      }
-
-      if (this.stateTimer <= 0) {
-        this.state = "idle";
-        this.stateTimer = enraged ? 0.65 : 0.95;
-      }
-    } else if (this.state === "missileBarrage") {
-      // Shoulder-pod fanned plasma rockets arcing across the arena!
-      this.facing = Math.sign(dx) || -1;
-      this.vx *= 0.85;
-      const total = enraged ? 4 : 3;
-      const interval = 0.32;
-      const elapsed = 1.45 - this.stateTimer;
+      const total = enraged ? 5 : 4;
+      const dur = enraged ? 1.85 : 1.65;
+      const interval = enraged ? 0.30 : 0.36;
+      const elapsed = dur - this.stateTimer;
       const expected = Math.floor(elapsed / interval);
       const fired = total - this.volleyShots;
 
       if (this.volleyShots > 0 && expected > fired) {
         this.volleyShots--;
-        const spreadIdx = fired - (total - 1) * 0.5;
-        const baseAng = Math.atan2((player.y + 30) - (this.y + 32), dx);
-        const ang = baseAng + spreadIdx * 0.22;
-        const spd = enraged ? 420 : 350;
-        projectiles.push({
-          x: this.cx - this.facing * 18,
-          y: this.y + 22,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 45,
-          r: 11,
-          friendly: false,
-          life: 3.2,
-          color: "#ff9f2e"
-        });
-        fx.burstSparks(this.cx - this.facing * 18, this.y + 22, 8, "#ffd166");
-        sound.playBlaster(false);
+        const cx0 = this.crestX;
+        const cy0 = this.crestY;
+        const baseAng = Math.atan2((player.y + 42) - cy0, player.footX - cx0);
+        const spreads = enraged ? [-0.22, 0, 0.22] : [-0.14, 0.14];
+        for (const off of spreads) {
+          const ang = baseAng + off;
+          const spd = enraged ? 450 : 385;
+          projectiles.push({
+            x: cx0,
+            y: cy0,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 12,
+            friendly: false,
+            life: 3.4,
+            color: "#ffd166"
+          });
+        }
+        fx.burstSparks(cx0, cy0, 14, "#ffd166");
+        fx.addShockwave(cx0, cy0, 48, "#fff4b8");
+        sound.playLaser();
       }
 
       if (this.stateTimer <= 0) {
-        this.state = "idle";
-        this.stateTimer = enraged ? 0.7 : 1.0;
+        this.state = "hoverIdle";
+        this.stateTimer = enraged ? 0.75 : 1.05;
       }
-    } else if (this.state === "slamJump") {
-      this.vy += 1750 * dt;
-      if (this.y + this.h >= GROUND_Y && this.vy > 0) {
-        this.y = GROUND_Y - this.h;
-        this.vy = 0;
-        this.vx = 0;
-        sound.playExplosion(false);
-        fx.shake(15, 0.35);
-        fx.burstDust(this.cx, GROUND_Y, 18, "#ff9f2e");
-        // Spawn twin ground shockwave bolts!
-        shockwaves.push(
-          { x: this.cx - 30, y: GROUND_Y - 26, vx: -430, w: 38, h: 26, life: 2.2 },
-          { x: this.cx + 30, y: GROUND_Y - 26, vx: 430, w: 38, h: 26, life: 2.2 }
-        );
-        this.state = "stunned";
-        this.stateTimer = 0.9;
+    } else if (this.state === "skyStrafe") {
+      // Sweeps across the sky firing golden blasts downward from his overhead crest circle!
+      this.vx = this.strafeDir * (enraged ? 470 : 375);
+      const desiredY = 160 + Math.sin(this.animTime * 5.2) * 34;
+      this.vy = (desiredY - this.y) * 5;
+      this.crestCharge = 0.85;
+
+      const total = enraged ? 6 : 4;
+      const dur = enraged ? 1.8 : 2.1;
+      const interval = dur / (total + 0.5);
+      const elapsed = dur - this.stateTimer;
+      const expected = Math.floor(elapsed / interval);
+      const fired = total - this.volleyShots;
+
+      if (this.volleyShots > 0 && expected > fired) {
+        this.volleyShots--;
+        const cx0 = this.crestX;
+        const cy0 = this.crestY;
+        const ang = Math.atan2((player.y + 40) - cy0, player.footX - cx0);
+        const spd = enraged ? 430 : 365;
+        projectiles.push({
+          x: cx0,
+          y: cy0,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 11,
+          friendly: false,
+          life: 3.2,
+          color: "#ffae36"
+        });
+        fx.burstSparks(cx0, cy0, 9, "#ffd166");
+        sound.playBlaster(false);
       }
-    } else if (this.state === "stunned") {
-      this.vx *= 0.8;
+
+      if (this.x <= this.arenaLeft + 34 && this.strafeDir < 0) this.strafeDir = 1;
+      if (this.x + this.w >= this.arenaRight - 34 && this.strafeDir > 0) this.strafeDir = -1;
+      this.facing = this.strafeDir;
+
       if (this.stateTimer <= 0) {
-        this.state = "idle";
-        this.stateTimer = enraged ? 0.55 : 0.85;
+        this.state = "hoverIdle";
+        this.stateTimer = enraged ? 0.65 : 0.95;
+      }
+    } else if (this.state === "hoverDive") {
+      // Swoops lower across the arena & pulses a radial golden ring from the circle above his head!
+      this.facing = Math.sign(dx) || -1;
+      const lowPhase = this.stateTimer > 0.75;
+      const desiredY = lowPhase ? 355 : 190;
+      this.vy = (desiredY - this.y) * 4.2;
+      this.vx = Math.sign(dx) * (enraged ? 240 : 185);
+      this.crestCharge = 1.0;
+
+      if (this.volleyShots > 0 && this.stateTimer <= 1.05) {
+        this.volleyShots = 0;
+        const cx0 = this.crestX;
+        const cy0 = this.crestY;
+        const count = enraged ? 7 : 5;
+        for (let k = 0; k < count; k++) {
+          const ang = (Math.PI * 0.15) + (k / (count - 1)) * (Math.PI * 0.7);
+          projectiles.push({
+            x: cx0,
+            y: cy0,
+            vx: Math.cos(ang) * 340,
+            vy: Math.sin(ang) * 340,
+            r: 11,
+            friendly: false,
+            life: 3.2,
+            color: "#ffd166"
+          });
+        }
+        fx.addShockwave(cx0, cy0, 145, "#ffd166");
+        fx.burstSparks(cx0, cy0, 24, "#fff2a6");
+        sound.playExplosion(false);
+      }
+
+      if (this.stateTimer <= 0) {
+        this.state = "hoverIdle";
+        this.stateTimer = enraged ? 0.7 : 1.05;
       }
     }
 
     this.x += this.vx * dt;
     this.y += this.vy * dt;
-    if (this.y + this.h > GROUND_Y) {
-      this.y = GROUND_Y - this.h;
-      this.vy = 0;
-    }
-    this.x = Math.max(this.arenaLeft + 22, Math.min(this.arenaRight - this.w - 22, this.x));
+    this.y = Math.max(95, Math.min(GROUND_Y - this.h - 24, this.y));
+    this.x = Math.max(this.arenaLeft + 24, Math.min(this.arenaRight - this.w - 24, this.x));
   }
 }
 
