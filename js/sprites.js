@@ -237,6 +237,7 @@ export class AssetStore {
     this.weapons = {};
     this.props = {};
     this.insects = {};
+    this.hallways = {};
     this.bgCity = null;
     this.bgStrips = [];
     this.cinematicFields = [];
@@ -347,6 +348,10 @@ export class AssetStore {
       ["insectRoach", "assets/insect_roach.png?v=79"],
       ["insectBeetle", "assets/insect_beetle.png?v=79"],
       ["insectWasp", "assets/insect_wasp.png?v=79"],
+      ["hallTenement", "assets/hall_tenement.jpg?v=83"],
+      ["hallHospital", "assets/hall_hospital.jpg?v=83"],
+      ["hallIndustrial", "assets/hall_industrial.jpg?v=83"],
+      ["hallCommercial", "assets/hall_commercial.jpg?v=83"],
       ["pano0", "assets/pano_0.jpg?v=58"],
       ["pano1", "assets/pano_1.jpg?v=58"],
       ["pano2", "assets/pano_2.jpg?v=58"],
@@ -411,6 +416,10 @@ export class AssetStore {
       this.insects.wasp = coreMap.insectWasp;
       this.flashSheets.insect_wasp = this._makeFlashCanvas(coreMap.insectWasp);
     }
+    if (coreMap.hallTenement) this.hallways.tenement = coreMap.hallTenement;
+    if (coreMap.hallHospital) this.hallways.hospital = coreMap.hallHospital;
+    if (coreMap.hallIndustrial) this.hallways.industrial = coreMap.hallIndustrial;
+    if (coreMap.hallCommercial) this.hallways.commercial = coreMap.hallCommercial;
     this.panoStrips = [coreMap.pano0, coreMap.pano1, coreMap.pano2, coreMap.pano3].filter(Boolean);
     if (coreMap.fgCafeCar) this.fgVehicles.fg_cafe_car = coreMap.fgCafeCar;
     if (coreMap.fgClinicCar) this.fgVehicles.fg_clinic_car = coreMap.fgClinicCar;

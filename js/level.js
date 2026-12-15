@@ -502,10 +502,9 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
 // === ENTERABLE SIDE-SCROLLING INFESTED BUILDINGS (EVERY BUILDING ON THE STREET!) ===
 // Every building facade along the 10,440px panorama cycle that isn't already a 3/4 merchant shop
 // becomes a multi-floor side-scrolling hallway overrun ONLY by Giant Insects!
+// ONLY placed strictly in front of 100% unobstructed, real painted building doorways measured from pano_0..3!
 const INFESTED_BUILDING_TEMPLATES = [
-  { x: 408,  w: 88,  doorTopY: 408, doorBotY: 536, name: "RADIO FREE WASTELAND",   sign: "RADIO HALLS",    accent: "#ffae36", floors: 3, wallTop: "#362b22", wallBot: "#241d17", trim: "#d49a42", floorCol: "#3c352d" },
   { x: 965,  w: 90,  doorTopY: 406, doorBotY: 540, name: "OCTANE GAS MART",        sign: "GAS MART",       accent: "#5ceeff", floors: 2, wallTop: "#223438", wallBot: "#172427", trim: "#48b8c9", floorCol: "#353c40" },
-  { x: 2406, w: 92,  doorTopY: 406, doorBotY: 556, name: "GREASY SPOON BURGERS",   sign: "BURGER HALL",    accent: "#ff6b57", floors: 2, wallTop: "#3d2624", wallBot: "#261816", trim: "#e35a4b", floorCol: "#3d3632" },
   { x: 2662, w: 74,  doorTopY: 408, doorBotY: 560, name: "OLD ELLAY BAKERY",       sign: "BAKERY HALL",    accent: "#ffd166", floors: 2, wallTop: "#3b3024", wallBot: "#261f18", trim: "#d4a652", floorCol: "#40372e" },
   { x: 3592, w: 58,  doorTopY: 438, doorBotY: 568, name: "MOBILE TECH CORRIDORS",  sign: "TECH HALLS",     accent: "#7eefff", floors: 3, wallTop: "#1f2a38", wallBot: "#141b26", trim: "#4db8e8", floorCol: "#2b323d" },
   { x: 3905, w: 85,  doorTopY: 420, doorBotY: 568, name: "OLD ELLAY BANK VAULT",   sign: "OLD BANK",       accent: "#ffd166", floors: 3, wallTop: "#332e26", wallBot: "#1f1c17", trim: "#d9b452", floorCol: "#38332c" },
@@ -514,8 +513,7 @@ const INFESTED_BUILDING_TEMPLATES = [
   { x: 5535, w: 90,  doorTopY: 368, doorBotY: 562, name: "HILLSIDE SCHOOL HALLS",  sign: "SCHOOL HALLS",   accent: "#f4b942", floors: 3, wallTop: "#362f24", wallBot: "#201c15", trim: "#d4a23b", floorCol: "#383228" },
   { x: 6102, w: 82,  doorTopY: 382, doorBotY: 560, name: "SUNRISE RETIREMENT",     sign: "SUNRISE HOME",   accent: "#6ee0c8", floors: 3, wallTop: "#253636", wallBot: "#182424", trim: "#58b8a6", floorCol: "#353d3d" },
   { x: 7082, w: 84,  doorTopY: 398, doorBotY: 552, name: "PRECINCT #7 CELLS",      sign: "POLICE HALLS",   accent: "#5fa8ff", floors: 3, wallTop: "#1f2b3a", wallBot: "#131a24", trim: "#5fa8ff", floorCol: "#28303b" },
-  { x: 7406, w: 114, doorTopY: 380, doorBotY: 558, name: "FIRE STATION #7 BAYS",   sign: "FIRE STATION",   accent: "#ff5c4d", floors: 3, wallTop: "#3d2220", wallBot: "#261413", trim: "#d94b3d", floorCol: "#383434" },
-  { x: 9828, w: 90,  doorTopY: 382, doorBotY: 546, name: "ELLAY IRONWORKS HALL",   sign: "FACTORY HALLS",  accent: "#ff9f2e", floors: 3, wallTop: "#33261e", wallBot: "#1c1511", trim: "#d9843b", floorCol: "#2e2824" }
+  { x: 7406, w: 114, doorTopY: 380, doorBotY: 558, name: "FIRE STATION #7 BAYS",   sign: "FIRE STATION",   accent: "#ff5c4d", floors: 3, wallTop: "#3d2220", wallBot: "#261413", trim: "#d94b3d", floorCol: "#383434" }
 ];
 
 function buildInfestedBuildingDoors(worldWidth, existingDoors = [], mbArena = null, bossArena = null) {

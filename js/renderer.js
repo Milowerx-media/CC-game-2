@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=82";
+} from "./level.js?v=83";
 
 // Shared Mobile Close-Up Camera Zoom transform (also used by game.js to invert clicks/taps 1:1!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720) {
@@ -6027,463 +6027,119 @@ function drawGiantInsect(ctx, assets, en, time, flash) {
   }
 }
 
+const _featheredHallCache = new WeakMap();
+function getFeatheredHallStrip(img) {
+  if (!img || !img.complete || img.naturalWidth === 0) return null;
+  if (_featheredHallCache.has(img)) return _featheredHallCache.get(img);
+  const c = document.createElement("canvas");
+  c.width = 1280;
+  c.height = 720;
+  const g = c.getContext("2d");
+  // Mirror-flip horizontally so stitching right next to the left half creates a seamless continuous 3D corridor!
+  g.save();
+  g.translate(1280, 0);
+  g.scale(-1, 1);
+  g.drawImage(img, 0, 0, 1280, 720);
+  g.restore();
+  // Smooth 140px left-edge alpha feather so the seam between segments melts away invisibly
+  g.globalCompositeOperation = "destination-in";
+  const mg = g.createLinearGradient(0, 0, 1280, 0);
+  mg.addColorStop(0, "rgba(0,0,0,0)");
+  mg.addColorStop(0.11, "rgba(0,0,0,1)");
+  mg.addColorStop(1, "rgba(0,0,0,1)");
+  g.fillStyle = mg;
+  g.fillRect(0, 0, 1280, 720);
+  _featheredHallCache.set(img, c);
+  return c;
+}
+
 function drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor) {
   const hallW = level.worldWidth || 1960;
   const style = level.hallStyle || "tenement";
   const floor = level.floor || 1;
-  const seed = (level.hallSeed || 421) + floor * 197;
 
-  // 6 Distinct Grimy Post-Nuclear Architectural Themes matching the Exterior Photorealistic Pixar Style!
-  const THEMES = {
-    hospital: {
-      artKeys: ["interiorClinic", "interiorHideout"],
-      tint: "rgba(18, 34, 32, 0.56)",
-      wallTop: "#273835", wallBot: "#141d1b", trim: "#59a896", floorCol: "#2b3230",
-      graffiti: ["QUARANTINE", "BIO-NEST", "WARD 07", "STAY OUT"]
-    },
-    school: {
-      artKeys: ["interiorTrader", "interiorHideout"],
-      tint: "rgba(32, 27, 20, 0.58)",
-      wallTop: "#383124", wallBot: "#1c1813", trim: "#c9963a", floorCol: "#2f2a23",
-      graffiti: ["CLASS OF 2099", "NO EXIT", "BUGS INSIDE", "RUN!!"]
-    },
-    industrial: {
-      artKeys: ["interiorRepair", "interiorArmory"],
-      tint: "rgba(26, 22, 18, 0.54)",
-      wallTop: "#2f2620", wallBot: "#171412", trim: "#d47d2a", floorCol: "#242220",
-      graffiti: ["HIGH VOLTAGE", "DANGER", "SYNDICATE", "SECTOR 07"]
-    },
-    market: {
-      artKeys: ["interiorSupply", "interiorBazaar"],
-      tint: "rgba(34, 24, 18, 0.55)",
-      wallTop: "#3a2a20", wallBot: "#1a1410", trim: "#d98c45", floorCol: "#302822",
-      graffiti: ["LOOTED", "NO WATER", "ALL GONE", "KEEP OUT"]
-    },
-    cinema: {
-      artKeys: ["interiorBar", "interiorBazaar"],
-      tint: "rgba(34, 16, 22, 0.56)",
-      wallTop: "#351c22", wallBot: "#160d10", trim: "#d44b5a", floorCol: "#261a1d",
-      graffiti: ["LAST SHOW", "NO SIGNAL", "NEST AHEAD", "ELLAY LIVE"]
-    },
-    tenement: {
-      artKeys: ["interiorHideout", "interiorTrader"],
-      tint: "rgba(28, 22, 18, 0.54)",
-      wallTop: "#332922", wallBot: "#181410", trim: "#b88a4a", floorCol: "#2d2722",
-      graffiti: ["KEEP OUT", "EVACUATED", "BUG NEST", "HELP US"]
-    }
+  // Map every enterable building to its matching full-bleed photorealistic 3D Nano Banana hallway backdrop!
+  // Varying across floors as you climb up so upper floors feel fresh & distinct.
+  const floorMap = {
+    hospital:   ["hospital", "tenement", "hospital"],
+    school:     ["tenement", "commercial", "hospital"],
+    industrial: ["industrial", "tenement", "industrial"],
+    market:     ["commercial", "industrial", "tenement"],
+    cinema:     ["commercial", "tenement", "industrial"],
+    tenement:   ["tenement", "hospital", "commercial"]
   };
-  const tm = THEMES[style] || THEMES.tenement;
-  const photoBg =
-    (assets && assets[tm.artKeys[(floor - 1) % tm.artKeys.length]]) ||
-    (assets && assets[tm.artKeys[0]]) ||
+  const seq = floorMap[style] || floorMap.tenement;
+  const hallKey = seq[(floor - 1) % seq.length];
+  const hallImg =
+    (assets && assets.hallways && (assets.hallways[hallKey] || assets.hallways.tenement)) ||
     (assets && assets.interiorHideout);
 
   ctx.save();
-  // 1. Base Gritty Wall Backdrop + Blended Real Photorealistic Building Interior Texture (Zero flat vector sterility!)
-  const wallGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-  wallGrad.addColorStop(0, "#0e0c0a");
-  wallGrad.addColorStop(0.16, tm.wallTop);
-  wallGrad.addColorStop(0.75, tm.wallBot);
-  wallGrad.addColorStop(1, "#120f0c");
-  ctx.fillStyle = wallGrad;
-  ctx.fillRect(0, 0, hallW, GROUND_Y);
+  ctx.fillStyle = "#0e0c0a";
+  ctx.fillRect(0, 0, hallW, H);
 
-  if (photoBg && photoBg.complete && photoBg.naturalWidth > 0) {
-    // Tile & mirror the photographic interior backdrop seamlessly across the corridor wall so it matches the exterior's gritty 3D detail!
-    const segW = 980;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 74, hallW, GROUND_Y - 74);
-    ctx.clip();
-    ctx.globalAlpha = 0.46;
-    for (let sx = 0; sx < hallW; sx += segW) {
-      const flip = Math.floor(sx / segW + floor) % 2 === 1;
-      ctx.save();
-      if (flip) {
-        ctx.translate(sx + segW, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(photoBg, 0, 42, segW, GROUND_Y + 30);
-      } else {
-        ctx.drawImage(photoBg, sx, 42, segW, GROUND_Y + 30);
-      }
-      ctx.restore();
-    }
-    ctx.globalAlpha = 1;
-    // Gritty dusty atmospheric color grade over the photo texture
-    ctx.fillStyle = tm.tint;
-    ctx.fillRect(0, 74, hallW, GROUND_Y - 74);
-    ctx.restore();
-  }
-
-  // 2. Broken Concrete Ceiling Slab, Exposed Rusted Pipes & Fallen Tiles
-  ctx.fillStyle = "#121316";
-  ctx.fillRect(0, 0, hallW, 84);
-  ctx.fillStyle = "#292624";
-  ctx.fillRect(0, 78, hallW, 12);
-  // Twin rusted overhead conduit pipes with joints
-  ctx.strokeStyle = "#4d423a";
-  ctx.lineWidth = 7;
-  ctx.beginPath();
-  ctx.moveTo(0, 56); ctx.lineTo(hallW, 56);
-  ctx.stroke();
-  ctx.strokeStyle = "#363b42";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(0, 70); ctx.lineTo(hallW, 70);
-  ctx.stroke();
-
-  // Peeling wainscoting rail + deep grime baseboard
-  ctx.fillStyle = tm.trim;
-  ctx.globalAlpha = 0.28;
-  ctx.fillRect(0, 418, hallW, 10);
-  ctx.globalAlpha = 1;
-  const grimeBase = ctx.createLinearGradient(0, GROUND_Y - 115, 0, GROUND_Y);
-  grimeBase.addColorStop(0, "rgba(10, 8, 6, 0)");
-  grimeBase.addColorStop(1, "rgba(8, 6, 4, 0.72)");
-  ctx.fillStyle = grimeBase;
-  ctx.fillRect(0, GROUND_Y - 115, hallW, 115);
-
-  // 3. Crumbling Plaster Holes Exposing Red Brick & Rebar + Dripping Water-Stain Grime Streaks!
-  for (let i = 0; i < 9; i++) {
-    const hHash = (seed + i * 313) % 997;
-    const bx = 180 + i * 195 + (hHash % 55);
-    const by = 175 + ((hHash * 7) % 195);
-    const bw = 54 + (hHash % 52);
-    const bh = 34 + ((hHash * 3) % 40);
-
-    // Jagged plaster crater exposing dark weathered red bricks underneath
-    ctx.fillStyle = "#2b1712";
-    ctx.beginPath();
-    ctx.ellipse(bx, by, bw * 0.52, bh * 0.52, (i % 3 - 1) * 0.14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(210, 195, 168, 0.28)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Brick mortar courses inside the broken wall hole
-    ctx.fillStyle = "#5c2b20";
-    for (let r = -1; r <= 1; r++) {
-      for (let c = -1; c <= 1; c++) {
-        ctx.fillRect(bx + c * 16 - 7 + (r % 2) * 5, by + r * 9 - 4, 13, 6);
-      }
+  if (hallImg && hallImg.complete && hallImg.naturalWidth > 0) {
+    // Draw the TRUE full-bleed 3D photorealistic Nano Banana hallway directly as the world background!
+    // Left segment covers x=0..1280, feathered mirrored right segment blends seamlessly across x=820..2100!
+    ctx.drawImage(hallImg, 0, 0, 1280, 720);
+    const rightSeg = getFeatheredHallStrip(hallImg);
+    if (rightSeg) {
+      ctx.drawImage(rightSeg, 820, 0, 1280, 720);
     }
 
-    // Long vertical water-leak grime streak running down the wall!
-    const leakH = 140 + (hHash % 180);
-    const lg = ctx.createLinearGradient(0, 88, 0, 88 + leakH);
-    lg.addColorStop(0, "rgba(12, 10, 8, 0.52)");
-    lg.addColorStop(1, "rgba(12, 10, 8, 0)");
-    ctx.fillStyle = lg;
-    ctx.fillRect(bx + 36, 88, 12 + (hHash % 14), leakH);
-  }
+    // Subtle atmospheric flickering warm light pulse & drifting corridor dust motes matching the 3D scene
+    const flick = 0.03 + Math.max(0, Math.sin(time * 13 + floor * 2.1)) * 0.035;
+    const warmWash = ctx.createLinearGradient(0, 100, 0, GROUND_Y);
+    warmWash.addColorStop(0, `rgba(255, 208, 130, ${flick.toFixed(3)})`);
+    warmWash.addColorStop(1, "rgba(255, 180, 90, 0)");
+    ctx.fillStyle = warmWash;
+    ctx.fillRect(0, 100, hallW, GROUND_Y - 100);
 
-  // 4. Varied Building-Specific Architectural Details, Flickering Lights, Hanging Sparking Wires & Grimy Junk!
-  for (let idx = 0; idx < 6; idx++) {
-    const bx = 260 + idx * 290;
-    const bayHash = (seed + idx * 179) % 101;
-    const flick = Math.sin(time * (14 + (idx % 3) * 7) + bx * 0.03) > -0.78 ? 1 : 0.2;
-
-    // Crooked flickering overhead lamp + dusty volumetric light cone
-    const tiltLamp = (idx % 2 === 0 ? 1 : -1) * (bayHash % 5 === 0 ? 0.18 : 0.04);
-    ctx.save();
-    ctx.translate(bx, 90);
-    ctx.rotate(tiltLamp);
-    ctx.fillStyle = "#252930";
-    ctx.fillRect(-48, -4, 96, 8);
-    ctx.fillStyle = style === "hospital"
-      ? `rgba(185, 255, 232, ${(0.88 * flick).toFixed(2)})`
-      : style === "cinema"
-        ? `rgba(255, 196, 155, ${(0.85 * flick).toFixed(2)})`
-        : `rgba(255, 234, 178, ${(0.86 * flick).toFixed(2)})`;
-    ctx.fillRect(-42, 2, 84, 6);
-    const cone = ctx.createLinearGradient(0, 8, 0, GROUND_Y - 90);
-    cone.addColorStop(0, style === "hospital"
-      ? `rgba(145, 245, 215, ${(0.14 * flick).toFixed(3)})`
-      : `rgba(255, 206, 130, ${(0.15 * flick).toFixed(3)})`);
-    cone.addColorStop(1, "rgba(255, 206, 130, 0)");
-    ctx.fillStyle = cone;
-    ctx.beginPath();
-    ctx.moveTo(-46, 8); ctx.lineTo(46, 8);
-    ctx.lineTo(155, GROUND_Y - 90); ctx.lineTo(-155, GROUND_Y - 90);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-
-    // Dangling broken live electrical wire sparking occasionally!
-    if (bayHash % 3 === 0) {
-      const sway = Math.sin(time * 2.4 + idx) * 8;
-      ctx.strokeStyle = "#16181c";
-      ctx.lineWidth = 2.6;
+    ctx.fillStyle = "rgba(255, 238, 198, 0.32)";
+    for (let i = 0; i < 22; i++) {
+      const mx = (i * 117 + time * (10 + (i % 4) * 3)) % hallW;
+      const my = 150 + ((i * 67 + Math.sin(time * 1.4 + i) * 24) % 400);
       ctx.beginPath();
-      ctx.moveTo(bx + 108, 86);
-      ctx.quadraticCurveTo(bx + 114 + sway, 148, bx + 102 + sway * 1.4, 208);
-      ctx.stroke();
-      if (Math.sin(time * 21 + idx * 4) > 0.84) {
-        const spX = bx + 102 + sway * 1.4;
-        const sg = ctx.createRadialGradient(spX, 208, 1, spX, 208, 18);
-        sg.addColorStop(0, "#ffffff");
-        sg.addColorStop(0.5, "#ffe066");
-        sg.addColorStop(1, "rgba(92, 220, 255, 0)");
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.arc(spX, 208, 18, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Building-Unique Background Fixtures (Varies completely between Hospital, School, Industrial, Market, Cinema & Tenement!)
-    if (style === "school") {
-      // Rows of dented rusted olive-teal school lockers (some doors bent open!)
-      for (let lk = 0; lk < 4; lk++) {
-        const lx = bx - 78 + lk * 38;
-        ctx.fillStyle = lk % 2 === 0 ? "#2e4642" : "#273c39";
-        ctx.strokeStyle = "#121a18";
-        ctx.lineWidth = 2;
-        ctx.fillRect(lx, 368, 34, GROUND_Y - 368);
-        ctx.strokeRect(lx, 368, 34, GROUND_Y - 368);
-        // Locker louver vents
-        ctx.fillStyle = "#162422";
-        ctx.fillRect(lx + 6, 384, 22, 4);
-        ctx.fillRect(lx + 6, 392, 22, 4);
-        if ((lk + idx) % 3 === 1) {
-          // Bent dark open locker interior!
-          ctx.fillStyle = "#0e1214";
-          ctx.fillRect(lx + 3, 372, 28, GROUND_Y - 376);
-        }
-      }
-    } else if (style === "hospital") {
-      // Cracked hospital tile grid + rusted crooked metal clinic door with frosted glass + overturned metal gurney!
-      ctx.strokeStyle = "rgba(180, 220, 210, 0.12)";
-      ctx.lineWidth = 1;
-      for (let ty = 340; ty < GROUND_Y; ty += 28) {
-        ctx.beginPath(); ctx.moveTo(bx - 120, ty); ctx.lineTo(bx + 120, ty); ctx.stroke();
-      }
-      ctx.fillStyle = "#223432";
-      ctx.strokeStyle = "#101a18";
-      ctx.lineWidth = 3;
-      ctx.fillRect(bx - 48, 365, 96, GROUND_Y - 365);
-      ctx.strokeRect(bx - 48, 365, 96, GROUND_Y - 365);
-      ctx.fillStyle = "rgba(160, 210, 200, 0.22)";
-      ctx.fillRect(bx - 34, 384, 68, 72);
-      // Red cross badge
-      ctx.fillStyle = "rgba(210, 56, 56, 0.62)";
-      ctx.fillRect(bx - 4, 405, 8, 26);
-      ctx.fillRect(bx - 13, 414, 26, 8);
-      if (idx % 2 === 1) {
-        // Tipped rusty hospital gurney & broken wheel against wall!
-        ctx.save();
-        ctx.translate(bx + 85, GROUND_Y - 12);
-        ctx.rotate(-0.18);
-        ctx.fillStyle = "#6c7678";
-        ctx.fillRect(-46, -24, 92, 10);
-        ctx.fillStyle = "#98a49e";
-        ctx.fillRect(-42, -32, 84, 8);
-        ctx.strokeStyle = "#3a4244";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(-34, -14); ctx.lineTo(-38, 12);
-        ctx.moveTo(34, -14); ctx.lineTo(38, 12);
-        ctx.stroke();
-        ctx.restore();
-      }
-    } else if (style === "industrial") {
-      // Steel I-beam pillar with peeling yellow/black hazard stripes + rusted drums & leaking valve!
-      ctx.fillStyle = "#2a2d32";
-      ctx.fillRect(bx - 22, 90, 44, GROUND_Y - 90);
-      ctx.fillStyle = "#c99a24";
-      ctx.fillRect(bx - 22, GROUND_Y - 72, 44, 26);
-      ctx.fillStyle = "#18181a";
-      for (let st = -20; st < 20; st += 14) {
-        ctx.beginPath();
-        ctx.moveTo(bx + st, GROUND_Y - 72);
-        ctx.lineTo(bx + st + 7, GROUND_Y - 72);
-        ctx.lineTo(bx + st - 3, GROUND_Y - 46);
-        ctx.lineTo(bx + st - 10, GROUND_Y - 46);
-        ctx.closePath();
-        ctx.fill();
-      }
-      // Tilted dented oil drum junk against wall
-      ctx.save();
-      ctx.translate(bx + 76, GROUND_Y - 22);
-      ctx.rotate(idx % 2 === 0 ? 0.16 : -1.42);
-      ctx.fillStyle = "#5c3022";
-      ctx.strokeStyle = "#1a0e0a";
-      ctx.lineWidth = 2;
-      ctx.fillRect(-18, -28, 36, 52);
-      ctx.strokeRect(-18, -28, 36, 52);
-      ctx.restore();
-    } else if (style === "market") {
-      // Collapsed grocery shelving & spilled rusted cans!
-      ctx.save();
-      ctx.translate(bx, GROUND_Y - 58);
-      ctx.rotate((idx % 2 === 0 ? 1 : -1) * 0.08);
-      ctx.fillStyle = "#332a24";
-      ctx.strokeStyle = "#14100d";
-      ctx.lineWidth = 2.5;
-      ctx.fillRect(-62, -62, 124, 120);
-      ctx.strokeRect(-62, -62, 124, 120);
-      ctx.fillStyle = "#52443a";
-      for (let sh = -40; sh <= 32; sh += 36) ctx.fillRect(-58, sh, 116, 6);
-      ctx.restore();
-    } else if (style === "cinema") {
-      // Torn crimson velvet theater drapes + cracked movie poster frame!
-      ctx.fillStyle = "#4d171f";
-      ctx.beginPath();
-      ctx.moveTo(bx - 74, 120); ctx.lineTo(bx - 36, 120);
-      ctx.lineTo(bx - 48, GROUND_Y - 35); ctx.lineTo(bx - 78, GROUND_Y - 10);
-      ctx.closePath();
+      ctx.arc(mx, my, 1.4 + (i % 2) * 0.8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#1c1619";
-      ctx.strokeStyle = "#8a6832";
-      ctx.lineWidth = 3;
-      ctx.fillRect(bx - 24, 240, 88, 132);
-      ctx.strokeRect(bx - 24, 240, 88, 132);
-    } else {
-      // Crooked boarded-up tenement apartment doors with wooden planks!
-      const roomNum = floor * 100 + idx + 1;
-      ctx.fillStyle = "#221b17";
-      ctx.strokeStyle = "#42362d";
-      ctx.lineWidth = 3;
-      ctx.fillRect(bx - 48, 365, 96, GROUND_Y - 365);
-      ctx.strokeRect(bx - 48, 365, 96, GROUND_Y - 365);
-      ctx.fillStyle = "#d9c8a4";
-      ctx.font = "800 12px 'JetBrains Mono', monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(`APT ${roomNum}`, bx, 404);
-      // Nailed wooden barricade boards across crooked door
-      ctx.save();
-      ctx.translate(bx, 470);
-      ctx.rotate(-0.14);
-      ctx.fillStyle = "#6e4e2e";
-      ctx.strokeStyle = "#21150a";
-      ctx.lineWidth = 2;
-      ctx.fillRect(-58, -10, 116, 16);
-      ctx.strokeRect(-58, -10, 116, 16);
-      ctx.rotate(0.28);
-      ctx.fillRect(-56, 22, 112, 15);
-      ctx.strokeRect(-56, 22, 112, 15);
-      ctx.restore();
     }
-
-    // Gritty floor rubble, cinderblocks, trash bags, broken planks & puddles along the corridor baseboard!
-    const junkX = bx - 115 + (bayHash % 50);
-    ctx.fillStyle = "rgba(12, 16, 20, 0.55)";
-    ctx.beginPath();
-    ctx.ellipse(junkX + 38, GROUND_Y - 2, 42, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Pile of concrete rubble & broken wooden slats
-    ctx.fillStyle = "#48423c";
-    ctx.strokeStyle = "#181512";
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(junkX - 24, GROUND_Y);
-    ctx.lineTo(junkX - 10, GROUND_Y - 20);
-    ctx.lineTo(junkX + 12, GROUND_Y - 14);
-    ctx.lineTo(junkX + 26, GROUND_Y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#63462c";
-    ctx.save();
-    ctx.translate(junkX + 8, GROUND_Y - 12);
-    ctx.rotate(-0.28);
-    ctx.fillRect(-20, -4, 42, 7);
-    ctx.restore();
-
-    // Faded spray-paint wasteland graffiti on select bays
-    if (idx % 2 === 1) {
-      ctx.save();
-      ctx.translate(bx + 125, 312 + (bayHash % 24));
-      ctx.rotate((idx % 4 === 1 ? -1 : 1) * 0.07);
-      ctx.fillStyle = "rgba(218, 68, 52, 0.34)";
-      ctx.font = "900 20px 'JetBrains Mono', monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(tm.graffiti[(idx + floor) % tm.graffiti.length], 0, 0);
-      ctx.restore();
-    }
-
-    // Giant insect cobwebs draped across ceiling corners
-    ctx.strokeStyle = "rgba(225, 232, 226, 0.25)";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(bx + 115, 88); ctx.lineTo(bx + 185, 162);
-    ctx.moveTo(bx + 145, 88); ctx.lineTo(bx + 185, 132);
-    ctx.moveTo(bx + 115, 88); ctx.quadraticCurveTo(bx + 150, 128, bx + 185, 128);
-    ctx.moveTo(bx + 130, 88); ctx.quadraticCurveTo(bx + 158, 114, bx + 185, 112);
-    ctx.stroke();
+  } else {
+    const wallGrad = ctx.createLinearGradient(0, 0, 0, H);
+    wallGrad.addColorStop(0, "#1c1814");
+    wallGrad.addColorStop(1, "#0d0b09");
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(0, 0, hallW, H);
   }
 
-  // 5. Cracked Grimy Tiled / Concrete Corridor Floor below GROUND_Y with scattered shards & grime!
-  const floorGrad = ctx.createLinearGradient(0, GROUND_Y, 0, H);
-  floorGrad.addColorStop(0, tm.floorCol);
-  floorGrad.addColorStop(0.6, "#1b1815");
-  floorGrad.addColorStop(1, "#0d0b09");
-  ctx.fillStyle = floorGrad;
-  ctx.fillRect(0, GROUND_Y, hallW, H - GROUND_Y);
-  ctx.strokeStyle = "rgba(255, 224, 175, 0.15)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, GROUND_Y);
-  ctx.lineTo(hallW, GROUND_Y);
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(0, 0, 0, 0.38)";
-  ctx.lineWidth = 2;
-  for (let tx = 0; tx <= hallW; tx += 96) {
-    ctx.beginPath();
-    ctx.moveTo(tx, GROUND_Y);
-    ctx.lineTo(tx - 38, H);
-    ctx.stroke();
-    // Floor cracks & debris flecks
-    if ((tx / 96 + floor) % 3 === 0) {
-      ctx.beginPath();
-      ctx.moveTo(tx + 18, GROUND_Y + 12);
-      ctx.lineTo(tx + 34, GROUND_Y + 26);
-      ctx.lineTo(tx + 24, GROUND_Y + 46);
-      ctx.stroke();
-    }
-  }
-
-  // 6. Draw Left Exit / Stairs Down & Right Ascending Stairwell!
+  // Sleek translucent doorway / stairwell glow portals integrated cleanly over the 3D left exit & right stairwell!
+  // (ZERO big opaque cartoon rectangles blocking the 3D architecture!)
   for (const d of level.doors || []) {
     const isNear = nearDoor === d;
     const pulse = 0.65 + Math.sin(time * 5.2) * 0.35;
-    if (d.isStairsUp) {
-      ctx.fillStyle = "#161a20";
-      ctx.strokeStyle = isNear ? "#ffd166" : "#4a5564";
-      ctx.lineWidth = isNear ? 3.5 : 2.5;
-      ctx.fillRect(d.x, d.doorTopY, d.w, d.h);
-      ctx.strokeRect(d.x, d.doorTopY, d.w, d.h);
-      const steps = 8;
-      for (let s = 0; s < steps; s++) {
-        const sx = d.x + 12 + s * 16;
-        const sy = GROUND_Y - 14 - s * 22;
-        ctx.fillStyle = s % 2 === 0 ? "#5a6675" : "#45505e";
-        ctx.fillRect(sx, sy, 34, 12);
-        ctx.strokeStyle = "#181d24";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(sx, sy, 34, 12);
-      }
-      ctx.strokeStyle = "#ffd166";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(d.x + 14, GROUND_Y - 56);
-      ctx.lineTo(d.x + d.w - 10, d.doorTopY + 18);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = "#18211d";
-      ctx.strokeStyle = isNear ? d.accent : "#485852";
-      ctx.lineWidth = isNear ? 3.5 : 2.5;
-      ctx.fillRect(d.x, d.doorTopY, d.w, d.h);
-      ctx.strokeRect(d.x, d.doorTopY, d.w, d.h);
-      ctx.fillStyle = "#c9d4df";
-      ctx.fillRect(d.x + 16, d.doorTopY + d.h * 0.52, d.w - 32, 10);
-    }
-
     const cx = d.x + d.w * 0.5;
+
+    // Soft glowing floor threshold ring + subtle doorway rim light
+    const glowGrad = ctx.createLinearGradient(0, d.doorTopY, 0, GROUND_Y);
+    glowGrad.addColorStop(0, "rgba(0,0,0,0)");
+    glowGrad.addColorStop(1, isNear ? `${d.accent}44` : `${d.accent}20`);
+    ctx.fillStyle = glowGrad;
+    ctx.fillRect(d.x, d.doorTopY, d.w, GROUND_Y - d.doorTopY);
+
+    ctx.strokeStyle = isNear ? d.accent : `${d.accent}88`;
+    ctx.lineWidth = isNear ? 3 : 1.8;
+    ctx.strokeRect(d.x, d.doorTopY, d.w, GROUND_Y - d.doorTopY);
+
+    // Subtle floor glow mat
+    ctx.fillStyle = isNear ? `${d.accent}55` : `${d.accent}28`;
+    ctx.beginPath();
+    ctx.ellipse(cx, GROUND_Y + 2, d.w * 0.48, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp overhead illuminated sign (`EXIT STREET` / `▼ FLOOR 1` / `▲ FLOOR 2`)
     const signY = d.doorTopY - 38;
-    ctx.fillStyle = "rgba(10, 14, 18, 0.94)";
+    ctx.fillStyle = "rgba(8, 12, 18, 0.88)";
     ctx.strokeStyle = d.accent;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.roundRect(cx - 72, signY, 144, 28, 6);
     ctx.fill();
@@ -6501,11 +6157,6 @@ function drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor) 
     }
   }
 
-  // Weathered stencil floor badge painted right on the crumbling wall
-  ctx.fillStyle = "rgba(255, 240, 210, 0.16)";
-  ctx.font = "900 46px 'JetBrains Mono', monospace";
-  ctx.textAlign = "center";
-  ctx.fillText(`${style.toUpperCase()} • FLOOR ${floor}/${level.maxFloors || 3}`, hallW * 0.5, 218);
   ctx.restore();
 }
 
