@@ -1771,10 +1771,23 @@ function drawInteriorHero(ctx, session, assets, player, time) {
     session.facing;
   const heroScale = isSocrates ? 0.58 : isPetra ? 0.6 : 0.58;
 
-  assets.drawSpriteFrame(ctx, sheetKey, frame, session.px, session.py + 6, {
+  const drawn = assets.drawSpriteFrame(ctx, sheetKey, frame, session.px, session.py + 6, {
     facing: drawFacing,
     scale: heroScale * lim.scale
   });
+  if (!drawn) {
+    // Graceful fallback if secondary 360° walk sheet is still streaming on mobile!
+    const fallbackDrawn = assets.drawSpriteFrame(ctx, `${prefix}Back`, "idle", session.px, session.py + 6, {
+      facing: 1,
+      scale: heroScale * lim.scale
+    });
+    if (!fallbackDrawn && player.profile) {
+      assets.drawSpriteFrame(ctx, player.profile.sheet, "idle", session.px, session.py + 6, {
+        facing: session.facing,
+        scale: player.profile.spriteScale * 1.25 * lim.scale
+      });
+    }
+  }
 }
 
 // Per-NPC portrait framing & exact eye coordinates (normalized 0..1 on tight PNG) for live blinking & head-tilting!

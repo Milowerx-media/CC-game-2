@@ -350,6 +350,56 @@ export class AssetStore {
   }
 
   async _loadSecondary(loadImg) {
+    // Load EVERY interior room, hero 360° sheet, NPC, and item individually so each appears
+    // the instant it arrives (never blocked behind one giant 50 MB Promise.all!)
+    // Skips 20+ unused legacy ext_* / bg_strip_* PNGs to save ~25 MB on mobile connections.
+    const loadTo = (src, assign) =>
+      loadImg(src).then((img) => {
+        if (img) assign(img);
+        return img;
+      });
+
+    // Priority A: All 8 interior room backdrops + Armory foreground desk + hero 360° interior walk sheets
+    const priorityA = [
+      loadTo("assets/interior_repair.png?v=42", (img) => { this.interiorRepair = img; }),
+      loadTo("assets/interior_supply.png?v=42", (img) => { this.interiorSupply = img; }),
+      loadTo("assets/interior_bar.png?v=42", (img) => { this.interiorBar = img; }),
+      loadTo("assets/interior_clinic.png?v=42", (img) => { this.interiorClinic = img; }),
+      loadTo("assets/interior_armory.png?v=42", (img) => { this.interiorArmory = img; }),
+      loadTo("assets/fg_armory_desk.png?v=65", (img) => { this.fgArmoryDesk = img; }),
+      loadTo("assets/interior_bazaar.png?v=42", (img) => { this.interiorBazaar = img; }),
+      loadTo("assets/interior_hideout.png", (img) => { this.interiorHideout = img; }),
+      loadTo("assets/interior_trader.png?v=42", (img) => { this.interiorTrader = img; }),
+      loadTo("assets/hero_front_sheet.png?v=25", (img) => { this.sheets.heroFront = img; this.flashSheets.heroFront = this._makeFlashCanvas(img); }),
+      loadTo("assets/hero_side_sheet.png?v=25", (img) => { this.sheets.heroSide = img; this.flashSheets.heroSide = this._makeFlashCanvas(img); }),
+      loadTo("assets/hero_3q_sheet.png?v=25", (img) => { this.sheets.hero3q = img; this.flashSheets.hero3q = this._makeFlashCanvas(img); }),
+      loadTo("assets/petra_front_sheet.png?v=25", (img) => { this.sheets.petraFront = img; this.flashSheets.petraFront = this._makeFlashCanvas(img); }),
+      loadTo("assets/petra_side_sheet.png?v=25", (img) => { this.sheets.petraSide = img; this.flashSheets.petraSide = this._makeFlashCanvas(img); }),
+      loadTo("assets/petra_3q_sheet.png?v=25", (img) => { this.sheets.petra3q = img; this.flashSheets.petra3q = this._makeFlashCanvas(img); }),
+      loadTo("assets/socrates_front_sheet.png?v=35", (img) => { this.sheets.socratesFront = img; this.flashSheets.socratesFront = this._makeFlashCanvas(img); }),
+      loadTo("assets/socrates_3q_sheet.png?v=35", (img) => { this.sheets.socrates3q = img; this.flashSheets.socrates3q = this._makeFlashCanvas(img); }),
+      // Core NPC portraits needed inside shops & bars
+      loadTo("assets/npc_badger.png?v=41", (img) => { this.npcs.badger = img; }),
+      loadTo("assets/npc_bull.png?v=41", (img) => { this.npcs.bull = img; }),
+      loadTo("assets/npc_robot.png?v=36", (img) => { this.npcs.robot = img; }),
+      loadTo("assets/npc_hawk.png?v=41", (img) => { this.npcs.hawk = img; }),
+      loadTo("assets/npc_cow.png?v=41", (img) => { this.npcs.cow = img; }),
+      loadTo("assets/npc_mouse.png?v=41", (img) => { this.npcs.mouse = img; }),
+      loadTo("assets/npc_dog.png?v=22", (img) => { this.npcs.dog = img; }),
+      loadTo("assets/npc_lion.png?v=41", (img) => { this.npcs.lion = img; }),
+      loadTo("assets/npc_tiger.png?v=41", (img) => { this.npcs.tiger = img; }),
+      loadTo("assets/npc_bluebird.png?v=41", (img) => { this.npcs.bluebird = img; }),
+      loadTo("assets/npc_turtle.png?v=22", (img) => { this.npcs.turtle = img; }),
+      loadTo("assets/npc_fox.png?v=22", (img) => { this.npcs.fox = img; }),
+      loadTo("assets/npc_crow.png?v=22", (img) => { this.npcs.crow = img; }),
+      loadTo("assets/npc_raccoon.png?v=22", (img) => { this.npcs.raccoon = img; }),
+      loadTo("assets/npc_sheep.png?v=22", (img) => { this.npcs.sheep = img; }),
+      loadTo("assets/ext_factory.png?v=43", (img) => { this.exteriors.factory = img; })
+    ];
+
+    await Promise.all(priorityA);
+
+    // Priority B: 360° NPC walk/act sheets, Mouse walk sheets, Bluebird acting poses, and 52 item icons
     const itemArtKeys = [
       "desk_fan", "duct_tape", "toaster", "typewriter",
       "coffee_pot", "wrench", "oil_can", "alarm_clock",
@@ -367,143 +417,20 @@ export class AssetStore {
     ];
     const npcWalkKeys = ["cow", "bull", "lion", "tiger", "hawk", "badger", "mouse"];
     const npcActKeys = ["bull", "lion", "tiger", "hawk", "badger"];
-    const extraFgKeys = [
-      "fg_radio_car", "fg_supply_truck", "fg_post_van",
-      "fg_police_car", "fg_fire_truck", "fg_warehouse_van"
-    ];
 
-    const [
-      heroFront, heroSide, hero3q,
-      petraFront, petraSide, petra3q,
-      socratesFront, socrates3q,
-      mouseFront, mouse3q, mouseSide, mouseBack,
-      bg, s1, s2, s3, s4,
-      hideout, trader, supply, bar, clinic, repair, armory, bazaar, fgArmoryDesk,
-      npcDog, npcTurtle, npcFox, npcCrow, npcRaccoon, npcSheep, npcRobot,
-      npcHawk, npcCow, npcBadger, npcTiger, npcMouse, npcLion, npcBull, npcBluebird,
-      bbGrumpy, bbTalk, bbSmug,
-      extRadio, extRepair, extSupply, extSupermarket, extBurgers, extHospital,
-      extStadium, extSchool, extCemetery, extTech, extCinema, extFactory,
-      extWarehouse, extCoffee, extRetirement,
-      itemImgs, walkImgs, actImgs, extraFgImgs
-    ] = await Promise.all([
-      loadImg("assets/hero_front_sheet.png?v=25"),
-      loadImg("assets/hero_side_sheet.png?v=25"),
-      loadImg("assets/hero_3q_sheet.png?v=25"),
-      loadImg("assets/petra_front_sheet.png?v=25"),
-      loadImg("assets/petra_side_sheet.png?v=25"),
-      loadImg("assets/petra_3q_sheet.png?v=25"),
-      loadImg("assets/socrates_front_sheet.png?v=35"),
-      loadImg("assets/socrates_3q_sheet.png?v=35"),
-      loadImg("assets/mouse_front_sheet.png?v=41"),
-      loadImg("assets/mouse_3q_sheet.png?v=41"),
-      loadImg("assets/mouse_side_sheet.png?v=41"),
-      loadImg("assets/mouse_back_sheet.png?v=41"),
-      loadImg("assets/bg_city_ruins.png"),
-      loadImg("assets/bg_strip_1.png"),
-      loadImg("assets/bg_strip_2.png"),
-      loadImg("assets/bg_strip_3.png"),
-      loadImg("assets/bg_strip_4.png"),
-      loadImg("assets/interior_hideout.png"),
-      loadImg("assets/interior_trader.png?v=42"),
-      loadImg("assets/interior_supply.png?v=42"),
-      loadImg("assets/interior_bar.png?v=42"),
-      loadImg("assets/interior_clinic.png?v=42"),
-      loadImg("assets/interior_repair.png?v=42"),
-      loadImg("assets/interior_armory.png?v=42"),
-      loadImg("assets/interior_bazaar.png?v=42"),
-      loadImg("assets/fg_armory_desk.png?v=65"),
-      loadImg("assets/npc_dog.png?v=22"),
-      loadImg("assets/npc_turtle.png?v=22"),
-      loadImg("assets/npc_fox.png?v=22"),
-      loadImg("assets/npc_crow.png?v=22"),
-      loadImg("assets/npc_raccoon.png?v=22"),
-      loadImg("assets/npc_sheep.png?v=22"),
-      loadImg("assets/npc_robot.png?v=36"),
-      loadImg("assets/npc_hawk.png?v=41"),
-      loadImg("assets/npc_cow.png?v=41"),
-      loadImg("assets/npc_badger.png?v=41"),
-      loadImg("assets/npc_tiger.png?v=41"),
-      loadImg("assets/npc_mouse.png?v=41"),
-      loadImg("assets/npc_lion.png?v=41"),
-      loadImg("assets/npc_bull.png?v=41"),
-      loadImg("assets/npc_bluebird.png?v=41"),
-      loadImg("assets/npc_bluebird_grumpy.png?v=41"),
-      loadImg("assets/npc_bluebird_talk.png?v=41"),
-      loadImg("assets/npc_bluebird_smug.png?v=41"),
-      loadImg("assets/ext_radio.png?v=43"),
-      loadImg("assets/ext_repair.png?v=49"),
-      loadImg("assets/ext_supply.png?v=49"),
-      loadImg("assets/ext_supermarket.png?v=43"),
-      loadImg("assets/ext_burgers.png?v=43"),
-      loadImg("assets/ext_hospital.png?v=43"),
-      loadImg("assets/ext_stadium.png?v=43"),
-      loadImg("assets/ext_school.png?v=43"),
-      loadImg("assets/ext_cemetery.png?v=43"),
-      loadImg("assets/ext_tech.png?v=43"),
-      loadImg("assets/ext_cinema.png?v=43"),
-      loadImg("assets/ext_factory.png?v=43"),
-      loadImg("assets/ext_warehouse.png?v=49"),
-      loadImg("assets/ext_coffee.png?v=49"),
-      loadImg("assets/ext_retirement.png?v=44"),
-      Promise.all(itemArtKeys.map((k) => loadImg(`assets/items/${k}.png?v=52`))),
-      Promise.all(npcWalkKeys.map((k) => loadImg(`assets/npc_${k}_walk.png?v=63`))),
-      Promise.all(npcActKeys.map((k) => loadImg(`assets/npc_${k}_act.png?v=63`))),
-      Promise.all(extraFgKeys.map((k) => loadImg(`assets/fg/${k}.png?v=58`)))
+    this.npcActing.bluebird = {};
+    await Promise.all([
+      loadTo("assets/mouse_front_sheet.png?v=41", (img) => { this.sheets.mouseFront = img; }),
+      loadTo("assets/mouse_3q_sheet.png?v=41", (img) => { this.sheets.mouse3q = img; }),
+      loadTo("assets/mouse_side_sheet.png?v=41", (img) => { this.sheets.mouseSide = img; }),
+      loadTo("assets/mouse_back_sheet.png?v=41", (img) => { this.sheets.mouseBack = img; }),
+      loadTo("assets/npc_bluebird_grumpy.png?v=41", (img) => { this.npcActing.bluebird.grumpy = img; }),
+      loadTo("assets/npc_bluebird_talk.png?v=41", (img) => { this.npcActing.bluebird.talk = img; }),
+      loadTo("assets/npc_bluebird_smug.png?v=41", (img) => { this.npcActing.bluebird.smug = img; }),
+      ...npcWalkKeys.map((k) => loadTo(`assets/npc_${k}_walk.png?v=63`, (img) => { this.npcWalk[k] = img; })),
+      ...npcActKeys.map((k) => loadTo(`assets/npc_${k}_act.png?v=63`, (img) => { this.npcAct[k] = img; })),
+      ...itemArtKeys.map((k) => loadTo(`assets/items/${k}.png?v=52`, (img) => { this.items[k] = img; }))
     ]);
-
-    const extraSheets = {
-      heroFront, heroSide, hero3q,
-      petraFront, petraSide, petra3q,
-      socratesFront, socrates3q,
-      mouseFront, mouse3q, mouseSide, mouseBack
-    };
-    for (const [k, img] of Object.entries(extraSheets)) {
-      this.sheets[k] = img;
-      this.flashSheets[k] = this._makeFlashCanvas(img);
-    }
-
-    this.bgCity = bg;
-    this.bgStrips = [s1, s2, s3, s4].filter(Boolean);
-    this.interiorHideout = hideout;
-    this.interiorTrader = trader;
-    this.interiorSupply = supply;
-    this.interiorBar = bar;
-    this.interiorClinic = clinic;
-    this.interiorRepair = repair;
-    this.interiorArmory = armory;
-    this.interiorBazaar = bazaar;
-    this.fgArmoryDesk = fgArmoryDesk;
-    this.exteriors = {
-      radio: extRadio, repair: extRepair, supply: extSupply,
-      supermarket: extSupermarket, burgers: extBurgers, hospital: extHospital,
-      stadium: extStadium, school: extSchool, cemetery: extCemetery,
-      tech: extTech, cinema: extCinema, factory: extFactory,
-      warehouse: extWarehouse, coffee: extCoffee, retirement: extRetirement
-    };
-    this.npcs = {
-      dog: npcDog, turtle: npcTurtle, fox: npcFox, crow: npcCrow,
-      raccoon: npcRaccoon, sheep: npcSheep, robot: npcRobot,
-      hawk: npcHawk, cow: npcCow, badger: npcBadger, tiger: npcTiger,
-      mouse: npcMouse, lion: npcLion, bull: npcBull, bluebird: npcBluebird
-    };
-    this.npcActing = {
-      bluebird: { grumpy: bbGrumpy, talk: bbTalk, smug: bbSmug }
-    };
-    this.cinematicFields = createCinematicFields(hideout);
-
-    itemArtKeys.forEach((k, i) => {
-      if (itemImgs[i]) this.items[k] = itemImgs[i];
-    });
-    npcWalkKeys.forEach((k, i) => {
-      if (walkImgs[i]) this.npcWalk[k] = walkImgs[i];
-    });
-    npcActKeys.forEach((k, i) => {
-      if (actImgs[i]) this.npcAct[k] = actImgs[i];
-    });
-    extraFgKeys.forEach((k, i) => {
-      if (extraFgImgs[i]) this.fgVehicles[k] = extraFgImgs[i];
-    });
   }
 
   drawSpriteFrame(ctx, sheetName, frameName, footX, footY, opts = {}) {

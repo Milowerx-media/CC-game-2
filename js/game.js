@@ -1,4 +1,4 @@
-import { AssetStore } from "./sprites.js?v=66";
+import { AssetStore } from "./sprites.js?v=67";
 import { sound } from "./audio.js?v=65";
 import { voices } from "./voices.js?v=65";
 import {
@@ -16,7 +16,7 @@ import {
 } from "./level.js?v=65";
 import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=65";
 import { FXManager, isHazardActive, renderGame } from "./renderer.js?v=65";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=65";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=67";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -42,7 +42,7 @@ import {
 } from "./economy.js?v=65";
 import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=65";
 
-export const GAME_VERSION = "v1.0.66";
+export const GAME_VERSION = "v1.0.67";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -258,8 +258,10 @@ let touchUiEnabled = Boolean(
 );
 let lastTouchEventTime = 0;
 let pendingStartOnReady = false;
+let activeStickTouchId = null;
 
 function resetTouchInputs() {
+  activeStickTouchId = null;
   input.touchLeft = false;
   input.touchRight = false;
   input.touchUp = false;
@@ -1199,6 +1201,9 @@ function setMode(newMode) {
   ui.controlsStrip.classList.toggle("hidden", newMode !== "playing");
   if (ui.dialogueBox && newMode !== "interior") {
     ui.dialogueBox.classList.add("hidden");
+  }
+  if (newMode !== "playing") {
+    state.doorWalk = null;
   }
   resetTouchInputs();
   syncTouchControlsVisibility();
@@ -2609,13 +2614,13 @@ window.addEventListener("mousedown", (e) => {
   if (state.mode !== "playing") return;
   sound.unlock();
 
-  // Clicking directly on a nearby glowing building doorway enters the 3/4 interior!
+  // Clicking directly on a nearby glowing building doorway OR its floating prompt badge enters the 3/4 interior!
   if (e.button === 0 && state.nearDoor) {
     const pt = getCanvasPoint(e);
     const d = state.nearDoor;
     const screenX = d.x - state.cameraX;
-    const topY = (d.doorTopY || (d.y - d.h)) - 42;
-    if (pt.x >= screenX - 28 && pt.x <= screenX + d.w + 28 && pt.y >= topY && pt.y <= d.y + 12) {
+    const topY = (d.doorTopY || (d.y - d.h)) - 72;
+    if (pt.x >= screenX - 72 && pt.x <= screenX + d.w + 72 && pt.y >= topY && pt.y <= d.y + 18) {
       enterBuilding(d);
       return;
     }
@@ -2662,7 +2667,16 @@ window.addEventListener(
 window.addEventListener("resize", () => syncTouchControlsVisibility());
 window.addEventListener("orientationchange", () => setTimeout(syncTouchControlsVisibility, 120));
 
-// Direct canvas tap on mobile (enter glowing door on street, or tap NPC/floor/exit inside buildings!)
+// Global failsafe: whenever all fingers leave the screen, guarantee thumbstick & buttons can never stay stuck!
+const clearIfNoTouches = (e) => {
+  if (!e.touches || e.touches.length === 0) {
+    resetTouchInputs();
+  }
+};
+window.addEventListener("touchend", clearIfNoTouches, { passive: true });
+window.addEventListener("touchcancel", clearIfNoTouches, { passive: true });
+
+// Direct canvas tap on mobile (enter glowing door/badge on street, or tap NPC/floor/exit inside buildings!)
 canvas.addEventListener(
   "touchstart",
   (e) => {
@@ -2677,8 +2691,8 @@ canvas.addEventListener(
     } else if (state.mode === "playing" && state.nearDoor) {
       const d = state.nearDoor;
       const screenX = d.x - state.cameraX;
-      const topY = (d.doorTopY || (d.y - d.h)) - 48;
-      if (pt.x >= screenX - 36 && pt.x <= screenX + d.w + 36 && pt.y >= topY && pt.y <= d.y + 20) {
+      const topY = (d.doorTopY || (d.y - d.h)) - 76;
+      if (pt.x >= screenX - 76 && pt.x <= screenX + d.w + 76 && pt.y >= topY && pt.y <= d.y + 24) {
         e.preventDefault();
         enterBuilding(d);
       }
@@ -2687,9 +2701,8 @@ canvas.addEventListener(
   { passive: false }
 );
 
-// Virtual Left Thumbstick (multi-touch safe via touch.identifier!)
+// Virtual Left Thumbstick (multi-touch safe via activeStickTouchId!)
 if (ui.touchStickZone && ui.touchStickKnob) {
-  let stickTouchId = null;
   const maxR = 40;
 
   const updateStickFromClient = (clientX, clientY) => {
@@ -2717,7 +2730,7 @@ if (ui.touchStickZone && ui.touchStickKnob) {
   };
 
   const releaseStick = () => {
-    stickTouchId = null;
+    activeStickTouchId = null;
     input.touchStickX = 0;
     input.touchStickY = 0;
     input.touchLeft = false;
@@ -2735,9 +2748,9 @@ if (ui.touchStickZone && ui.touchStickKnob) {
       e.stopPropagation();
       lastTouchEventTime = performance.now();
       sound.unlock();
-      if (stickTouchId === null && e.changedTouches.length > 0) {
+      if (e.changedTouches.length > 0) {
         const t = e.changedTouches[0];
-        stickTouchId = t.identifier;
+        activeStickTouchId = t.identifier;
         updateStickFromClient(t.clientX, t.clientY);
       }
     },
@@ -2750,7 +2763,8 @@ if (ui.touchStickZone && ui.touchStickKnob) {
       e.preventDefault();
       e.stopPropagation();
       for (const t of e.changedTouches) {
-        if (t.identifier === stickTouchId) {
+        if (t.identifier === activeStickTouchId || activeStickTouchId === null) {
+          activeStickTouchId = t.identifier;
           updateStickFromClient(t.clientX, t.clientY);
           break;
         }
@@ -2761,7 +2775,7 @@ if (ui.touchStickZone && ui.touchStickKnob) {
 
   const onStickEnd = (e) => {
     for (const t of e.changedTouches) {
-      if (t.identifier === stickTouchId) {
+      if (t.identifier === activeStickTouchId) {
         releaseStick();
         break;
       }
@@ -4359,93 +4373,97 @@ function updatePlaying(dt) {
 let lastTs = performance.now();
 
 function frameLoop(ts) {
-  const dt = Math.min(0.05, (ts - lastTs) / 1000);
-  lastTs = ts;
-  state.time += dt;
+  try {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    state.time += dt;
 
-  pollGamepad();
+    pollGamepad();
 
-  if (state.mode === "playing") {
-    updatePlaying(dt);
-  } else if (state.mode === "interior" && state.interior) {
-    if (state.bannerTimer > 0) {
-      state.bannerTimer -= dt;
-      if (state.bannerTimer <= 0) ui.banner.classList.add("hidden");
+    if (state.mode === "playing") {
+      updatePlaying(dt);
+    } else if (state.mode === "interior" && state.interior) {
+      if (state.bannerTimer > 0) {
+        state.bannerTimer -= dt;
+        if (state.bannerTimer <= 0) ui.banner.classList.add("hidden");
+      }
+      const moveVec = {
+        x: Math.max(-1, Math.min(1, ((input.right || input.gpRight ? 1 : 0) - (input.left || input.gpLeft ? 1 : 0)) + input.touchStickX)),
+        y: Math.max(-1, Math.min(1, ((input.down || input.gpDown ? 1 : 0) - (input.up || input.gpUp ? 1 : 0)) + input.touchStickY))
+      };
+      updateInterior(dt, state.interior, moveVec, state.player);
+      // Auto-exit smoothly if player walks onto the glowing exit mat while pressing Down!
+      if (state.interior.nearExit && (input.down || input.gpDown || input.touchDown)) {
+        exitBuilding();
+      }
+    } else if (state.mode === "title") {
+      // Live atmospheric title preview with hero idling on the ruined boulevard
+      if (state.player) state.player.idleTime += dt;
+      state.cameraX = 40 + Math.sin(state.time * 0.25) * 40;
+      fx.update(dt);
+    } else {
+      fx.update(dt * 0.35);
     }
-    const moveVec = {
-      x: Math.max(-1, Math.min(1, ((input.right || input.gpRight ? 1 : 0) - (input.left || input.gpLeft ? 1 : 0)) + input.touchStickX)),
-      y: Math.max(-1, Math.min(1, ((input.down || input.gpDown ? 1 : 0) - (input.up || input.gpUp ? 1 : 0)) + input.touchStickY))
-    };
-    updateInterior(dt, state.interior, moveVec, state.player);
-    // Auto-exit smoothly if player walks onto the glowing exit mat while pressing Down!
-    if (state.interior.nearExit && (input.down || input.gpDown || input.touchDown)) {
-      exitBuilding();
-    }
-  } else if (state.mode === "title") {
-    // Live atmospheric title preview with hero idling on the ruined boulevard
-    state.player.idleTime += dt;
-    state.cameraX = 40 + Math.sin(state.time * 0.25) * 40;
-    fx.update(dt);
-  } else {
-    fx.update(dt * 0.35);
-  }
-  syncTouchContextButtons();
+    syncTouchContextButtons();
 
-  if ((state.mode === "interior" || (state.mode === "pipboy" && pipState.returnMode === "interior")) && state.interior) {
-    renderInterior(ctx, state.interior, assets, state.player, state.time);
-    if (state.interior.activeNpc && ui.dlgPortrait) {
-      renderDialoguePortrait(ui.dlgPortrait, state.interior.activeNpc, assets, state.time);
+    if ((state.mode === "interior" || (state.mode === "pipboy" && pipState.returnMode === "interior")) && state.interior) {
+      renderInterior(ctx, state.interior, assets, state.player, state.time);
+      if (state.interior.activeNpc && ui.dlgPortrait) {
+        renderDialoguePortrait(ui.dlgPortrait, state.interior.activeNpc, assets, state.time);
+      }
+    } else if (state.level) {
+      renderGame(ctx, {
+        assets,
+        cameraX: state.cameraX,
+        time: state.time,
+        level: state.level,
+        player: state.player,
+        enemies: state.enemies,
+        miniBoss: state.miniBoss,
+        boss: state.boss,
+        projectiles: state.projectiles,
+        shockwaves: state.shockwaves,
+        bombs: state.bombs,
+        firePools: state.firePools,
+        fx,
+        arenaLocked: state.arenaLocked,
+        miniBossLocked: state.miniBossLocked,
+        mouseGuide: null,
+        nearDoor: state.nearDoor,
+        doorWalk: state.doorWalk,
+        activeQuip: voices.activeQuip,
+        rescueAlly: state.rescueAlly
+      });
     }
-  } else if (state.level) {
-    renderGame(ctx, {
-      assets,
-      cameraX: state.cameraX,
-      time: state.time,
-      level: state.level,
-      player: state.player,
-      enemies: state.enemies,
-      miniBoss: state.miniBoss,
-      boss: state.boss,
-      projectiles: state.projectiles,
-      shockwaves: state.shockwaves,
-      bombs: state.bombs,
-      firePools: state.firePools,
-      fx,
-      arenaLocked: state.arenaLocked,
-      miniBossLocked: state.miniBossLocked,
-      mouseGuide: null,
-      nearDoor: state.nearDoor,
-      doorWalk: state.doorWalk,
-      activeQuip: voices.activeQuip,
-      rescueAlly: state.rescueAlly
-    });
-  }
 
-  if (state.mode === "pipboy") {
-    // Keep Feather-Phone full-color item showcase, Ellay City Map & H2O bezel gauge smoothly animated at 60fps!
-    if (pipState.tab === "map" && ui.ellayMapCanvas) {
-      const econ = state.econ || createEconomyState();
-      drawEllayCityMap(
-        ui.ellayMapCanvas,
-        {
-          currentLevelIndex: state.levelIndex,
-          selectedLevelIndex: pipState.selectedDistrictIdx,
-          completedLevels: econ.completedLevels || [],
-          teleporterUnlocked: Boolean(econ.teleporterUnlocked)
-        },
-        state.time
-      );
-    } else if ((pipState.tab === "trade" || pipState.tab === "inv") && ui.phoneItemCanvas) {
-      drawColorItemArt(ui.phoneItemCanvas, pipState.selectedItemObj, state.time, assets.items, pipState.tab === "inv" || !pipState.canTrade);
-    } else if (pipState.tab === "stat") {
-      const statPortraitCanvas = document.getElementById("stat-hero-portrait");
-      if (statPortraitCanvas) {
-        drawStatHeroPortrait(statPortraitCanvas, assets, state.selectedHero || "cockatoo", state.time);
+    if (state.mode === "pipboy") {
+      // Keep Feather-Phone full-color item showcase, Ellay City Map & H2O bezel gauge smoothly animated at 60fps!
+      if (pipState.tab === "map" && ui.ellayMapCanvas) {
+        const econ = state.econ || createEconomyState();
+        drawEllayCityMap(
+          ui.ellayMapCanvas,
+          {
+            currentLevelIndex: state.levelIndex,
+            selectedLevelIndex: pipState.selectedDistrictIdx,
+            completedLevels: econ.completedLevels || [],
+            teleporterUnlocked: Boolean(econ.teleporterUnlocked)
+          },
+          state.time
+        );
+      } else if ((pipState.tab === "trade" || pipState.tab === "inv") && ui.phoneItemCanvas) {
+        drawColorItemArt(ui.phoneItemCanvas, pipState.selectedItemObj, state.time, assets.items, pipState.tab === "inv" || !pipState.canTrade);
+      } else if (pipState.tab === "stat") {
+        const statPortraitCanvas = document.getElementById("stat-hero-portrait");
+        if (statPortraitCanvas) {
+          drawStatHeroPortrait(statPortraitCanvas, assets, state.selectedHero || "cockatoo", state.time);
+        }
+      }
+      if (ui.phoneRadsGauge && state.econ) {
+        drawPhoneRadsGauge(ui.phoneRadsGauge, state.time, state.econ.vials);
       }
     }
-    if (ui.phoneRadsGauge && state.econ) {
-      drawPhoneRadsGauge(ui.phoneRadsGauge, state.time, state.econ.vials);
-    }
+  } catch (err) {
+    console.error("FrameLoop recovery:", err);
   }
 
   requestAnimationFrame(frameLoop);
