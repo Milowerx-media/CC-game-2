@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=96";
-import { sound } from "./audio.js?v=96";
-import { voices } from "./voices.js?v=96";
-import { LockpickMinigame } from "./lockpick.js?v=96";
+import { AssetStore } from "./sprites.js?v=97";
+import { sound } from "./audio.js?v=97";
+import { voices } from "./voices.js?v=97";
+import { LockpickMinigame } from "./lockpick.js?v=97";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -14,8 +14,9 @@ import {
   WORLD_WIDTH,
   ZONES,
   createHallwayFloorData,
-  createLevelData
-} from "./level.js?v=96";
+  createLevelData,
+  createOppositeSideLevelData
+} from "./level.js?v=97";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -33,9 +34,9 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=96";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=96";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=96";
+} from "./entities.js?v=97";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=97";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=97";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -59,11 +60,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=96";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=96";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=96";
+} from "./economy.js?v=97";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=97";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=97";
 
-export const GAME_VERSION = "v1.0.96";
+export const GAME_VERSION = "v1.0.97";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -460,6 +461,9 @@ function syncTouchContextButtons() {
       if (state.nearSafe) {
         ui.touchBtnInteract.classList.remove("idle-dim");
         ui.touchBtnInteract.textContent = "🔓 PICK SAFE";
+      } else if (state.nearBridge) {
+        ui.touchBtnInteract.classList.remove("idle-dim");
+        ui.touchBtnInteract.textContent = state.nearBridge.isReturnBridge ? "🌉 RETURN" : "🌉 CROSS BRIDGE";
       } else if (state.nearDoor) {
         ui.touchBtnInteract.classList.remove("idle-dim");
         ui.touchBtnInteract.textContent = state.nearDoor.isStairsUp
@@ -1077,6 +1081,9 @@ function pollGamepad(dt = 1 / 60) {
         if (state.nearSafe) {
           rumbleGamepad(0.14, 0.2, 65);
           openSafeLockpick(state.nearSafe);
+        } else if (state.nearBridge) {
+          rumbleGamepad(0.14, 0.2, 60);
+          enterCrossBridge(state.nearBridge);
         } else if (state.nearDoor) {
           rumbleGamepad(0.12, 0.18, 55);
           enterBuilding(state.nearDoor);
@@ -1357,7 +1364,9 @@ const state = {
   storyOnDone: null,
   nearDoor: null,
   nearSafe: null,
+  nearBridge: null,
   doorWalk: null,
+  bridgeWalk: null,
   interior: null,
   streetSnapshot: null,
   hallFloorsCache: {},
@@ -2322,6 +2331,7 @@ function setMode(newMode) {
   }
   if (newMode !== "playing") {
     state.doorWalk = null;
+    state.bridgeWalk = null;
   }
   resetTouchInputs();
   syncTouchControlsVisibility();
@@ -3502,6 +3512,118 @@ function finishEnterBuilding(door) {
   showBanner("ENTERING BUILDING", door.name, 1.8);
 }
 
+function enterCrossBridge(bridge) {
+  if (!bridge || state.doorWalk || state.bridgeWalk || state.hallTransition) return;
+  if (state.horde && state.horde.active) return;
+  if (state.miniBossLocked || state.arenaLocked) return;
+  input.left = false;
+  input.right = false;
+  input.up = false;
+  input.down = false;
+  input.shoot = false;
+  input.mouseLeft = false;
+  input.mouseRight = false;
+  resetTouchInputs();
+  sound.playDoorEnter();
+  state.bridgeWalk = { bridge, t: 0, dur: 0.42 };
+}
+
+function finishCrossBridge(bridge) {
+  state.bridgeWalk = null;
+  if (!bridge) return;
+  if (bridge.isReturnBridge) {
+    if (!state.streetSnapshot) return;
+    sound.playDoorExit();
+    const extraOffset = bridge.returnOffset || 0;
+    startHallFadeTransition(() => {
+      const snap = state.streetSnapshot;
+      state.streetSnapshot = null;
+      state.level = snap.level;
+      state.enemies = snap.enemies;
+      state.miniBoss = snap.miniBoss;
+      state.boss = snap.boss;
+      state.arenaLocked = snap.arenaLocked;
+      state.miniBossLocked = snap.miniBossLocked;
+      state.projectiles = [];
+      state.shockwaves = [];
+      state.bombs = [];
+      state.firePools = [];
+      const maxStreetX = (state.level.worldWidth || WORLD_WIDTH) - 1800;
+      const destX = Math.max(160, Math.min(maxStreetX, snap.returnX + extraOffset));
+      state.player.x = destX - state.player.w * 0.5;
+      state.player.y = GROUND_Y - state.player.h;
+      state.player.vx = 0;
+      state.player.vy = 0;
+      state.player.facing = 1;
+      state.cameraX = Math.max(0, Math.min((state.level.worldWidth || WORLD_WIDTH) - 1280, destX - 460));
+      if (ui.zoneName && snap.zoneText) ui.zoneName.textContent = snap.zoneText;
+      sound.setBossMode(false);
+      syncMusicState();
+      showBanner(
+        extraOffset > 0 ? "🌉 FLANKED BACK TO MAIN STREET!" : "🌉 BACK ON MAIN BOULEVARD",
+        extraOffset > 0 ? "YOU CROSSED THE OPPOSITE SIDE & ADVANCED PAST THE LINE!" : "PUSH EAST TOWARD THE NEXT OBJECTIVE!",
+        2.5
+      );
+      triggerCampaignAutoSave("BRIDGE CROSSED");
+    });
+    return;
+  }
+
+  if (!state.streetSnapshot) {
+    state.streetSnapshot = {
+      level: state.level,
+      enemies: state.enemies,
+      miniBoss: state.miniBoss,
+      boss: state.boss,
+      arenaLocked: state.arenaLocked,
+      miniBossLocked: state.miniBossLocked,
+      returnX: bridge.x + bridge.w * 0.5,
+      zoneText: ui.zoneName ? ui.zoneName.textContent : ""
+    };
+  }
+  const cacheKey = `opp_L${state.levelIndex}_${bridge.id}`;
+  startHallFadeTransition(() => {
+    let entry = state.hallFloorsCache[cacheKey];
+    if (!entry) {
+      const oppLevel = createOppositeSideLevelData(state.levelIndex, bridge);
+      const oppEnemies = oppLevel.enemySpawns.map((s) => new Enemy(s));
+      entry = { level: oppLevel, enemies: oppEnemies };
+      state.hallFloorsCache[cacheKey] = entry;
+    }
+    state.level = entry.level;
+    state.enemies = entry.enemies;
+    state.miniBoss = null;
+    state.boss = { active: false, dead: true, x: 99999, y: 0, w: 1, h: 1, cx: 99999, cy: 0 };
+    state.projectiles = [];
+    state.shockwaves = [];
+    state.bombs = [];
+    state.firePools = [];
+    state.arenaLocked = false;
+    state.miniBossLocked = false;
+    if (ui.hordePill) ui.hordePill.classList.add("hidden");
+    const oppW = state.level.worldWidth || 3600;
+    state.player.x = oppW - 310;
+    state.player.y = GROUND_Y - state.player.h;
+    state.player.vx = 0;
+    state.player.vy = 0;
+    state.player.onLadder = false;
+    state.player.activeLadder = null;
+    state.player.crouching = false;
+    state.player.facing = -1;
+    state.player.visualFacing = -1;
+    state.cameraX = Math.max(0, oppW - 1280);
+    if (ui.zoneName) ui.zoneName.textContent = `LEVEL ${state.levelIndex + 1} // OPPOSITE SIDE (WALK LEFT ←)`;
+    sound.setBossMode(false);
+    sound.setInteriorMode(false);
+    syncMusicState();
+    showBanner(
+      "🌉 OPPOSITE SIDE OF THE STREET!",
+      "FIGHT RIGHT → LEFT FOR SECRET SAFE & FLANK BRIDGE SHORTCUT!",
+      2.8
+    );
+  });
+}
+
 function enterBuilding(door) {
   if (state.doorWalk || state.hallTransition) return;
   if (state.horde && state.horde.active) return;
@@ -3949,6 +4071,10 @@ window.addEventListener("keydown", (e) => {
     openSafeLockpick(state.nearSafe);
     return;
   }
+  if (!e.repeat && (e.code === "KeyY" || e.code === "KeyE") && state.nearBridge) {
+    enterCrossBridge(state.nearBridge);
+    return;
+  }
   if (!e.repeat && (e.code === "KeyY" || e.code === "KeyE") && state.nearDoor) {
     enterBuilding(state.nearDoor);
     return;
@@ -4174,6 +4300,17 @@ window.addEventListener("mousedown", (e) => {
         openSafeLockpick(sf);
         return;
       }
+    }
+  }
+
+  // Clicking directly on the curved 3D perspective footbridge crosses to the Opposite Side!
+  if (e.button === 0 && state.nearBridge) {
+    const pt = getCanvasPoint(e);
+    const br = state.nearBridge;
+    const screenX = br.x - state.cameraX;
+    if (pt.x >= screenX - 110 && pt.x <= screenX + br.w + 110 && pt.y >= GROUND_Y - 170 && pt.y <= 720) {
+      enterCrossBridge(br);
+      return;
     }
   }
 
@@ -4503,6 +4640,8 @@ bindTouchAction(ui.touchBtnTrade, () => {
 bindTouchAction(ui.touchBtnInteract, () => {
   if (state.mode === "playing" && state.nearSafe) {
     openSafeLockpick(state.nearSafe);
+  } else if (state.mode === "playing" && state.nearBridge) {
+    enterCrossBridge(state.nearBridge);
   } else if (state.mode === "playing" && state.nearDoor) {
     enterBuilding(state.nearDoor);
   } else if (state.mode === "interior" && state.interior) {
@@ -4945,6 +5084,16 @@ if (ui.btnMute) {
 function updatePlaying(dt) {
   state.runTime += dt;
 
+  // Animated walk down the 3D perspective footbridge toward the camera!
+  if (state.bridgeWalk) {
+    state.bridgeWalk.t += dt;
+    fx.update(dt * 0.5);
+    if (state.bridgeWalk.t >= state.bridgeWalk.dur) {
+      finishCrossBridge(state.bridgeWalk.bridge);
+    }
+    return;
+  }
+
   // Hitstop freeze frames for juicy melee impacts
   if (state.doorWalk) {
     state.doorWalk.t += dt;
@@ -5115,6 +5264,19 @@ function updatePlaying(dt) {
         state.nearSafe = sf;
         break;
       }
+    }
+  }
+
+  // Detect nearby 3D perspective street-crossing bridge (1 per level + return bridges on opposite side!)
+  state.nearBridge = null;
+  const candidateBridges = [];
+  if (state.level.crossBridge) candidateBridges.push(state.level.crossBridge);
+  if (Array.isArray(state.level.returnBridges)) candidateBridges.push(...state.level.returnBridges);
+  for (const br of candidateBridges) {
+    const bcx = br.x + br.w * 0.5;
+    if (Math.abs(p.footX - bcx) <= br.w * 0.65 && Math.abs(p.footY - GROUND_Y) < 64) {
+      state.nearBridge = br;
+      break;
     }
   }
 
@@ -6904,7 +7066,9 @@ function frameLoop(ts) {
         mouseGuide: null,
         nearDoor: state.nearDoor,
         nearSafe: state.nearSafe,
+        nearBridge: state.nearBridge,
         doorWalk: state.doorWalk,
+        bridgeWalk: state.bridgeWalk,
         activeQuip: voices.activeQuip,
         rescueAlly: state.rescueAlly,
         showSpeechBubbles: gameSettings.speechBubbles
