@@ -2,7 +2,7 @@
 // 1. Live animated full-color vector art showcase for all 40 scavenge items + merchant gear!
 // 2. Full-color interactive City of ELLAY Map with Socrates's Pocket Warp-Beacon Teleport!
 // 3. Hardware bezel analog H2O / Signal gauge!
-import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS } from "./economy.js?v=87";
+import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS } from "./economy.js?v=88";
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -1185,7 +1185,7 @@ function drawSpecificItem(ctx, art, c0, c1, c2, time) {
   }
 }
 
-// === 2. FULL-COLOR TACTICAL MAP OF THE CITY OF ELLAY! ===
+// === 2. FULL-COLOR 3D RAISED-RELIEF WORLD MAP OF THE CITY OF ELLAY! ===
 export function drawEllayCityMap(canvas, mapState, time = 0) {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
@@ -1193,210 +1193,104 @@ export function drawEllayCityMap(canvas, mapState, time = 0) {
   const H = canvas.height;
   ctx.clearRect(0, 0, W, H);
 
-  const { currentLevelIndex = 0, selectedLevelIndex = 0, completedLevels = [], teleporterUnlocked = false } = mapState;
+  const { currentLevelIndex = 0, selectedLevelIndex = 0, completedLevels = [], teleporterUnlocked = false, mapImg = null } = mapState;
+  const has3DMap = Boolean(mapImg && mapImg.complete && mapImg.naturalWidth > 0);
 
-  // 1. Tactical Dark-Slate Coastal Cartography of Ellay
-  const landGrad = ctx.createLinearGradient(0, 0, W, H);
-  landGrad.addColorStop(0, "#1d323e");
-  landGrad.addColorStop(0.5, "#152836");
-  landGrad.addColorStop(1, "#12212f");
-  ctx.fillStyle = landGrad;
-  ctx.fillRect(0, 0, W, H);
-
-  // Fine aerial city street block network (rotated suburban + downtown grids!)
-  ctx.save();
-  ctx.strokeStyle = "rgba(128, 198, 224, 0.09)";
-  ctx.lineWidth = 1;
-  for (let gx = 24; gx < W; gx += 32) {
-    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
-  }
-  for (let gy = 24; gy < H; gy += 32) {
-    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
-  }
-  // Subtle diagonal downtown city blocks around Sector 07 & Eastside
-  ctx.strokeStyle = "rgba(175, 225, 245, 0.08)";
-  for (let k = -6; k < 16; k++) {
-    ctx.beginPath();
-    ctx.moveTo(W * 0.14 + k * 28, H * 0.25);
-    ctx.lineTo(W * 0.34 + k * 28, H * 0.88);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  // 2. Pacific Ocean / Ellay Bay (West & Southwest)
-  const seaGrad = ctx.createLinearGradient(0, H * 0.32, W * 0.35, H);
-  seaGrad.addColorStop(0, "#0b4668");
-  seaGrad.addColorStop(0.55, "#0d5b80");
-  seaGrad.addColorStop(1, "#08304d");
-  ctx.fillStyle = seaGrad;
-  ctx.beginPath();
-  ctx.moveTo(0, H * 0.34);
-  ctx.bezierCurveTo(W * 0.10, H * 0.44, W * 0.14, H * 0.68, W * 0.22, H * 0.82);
-  ctx.bezierCurveTo(W * 0.27, H * 0.90, W * 0.32, H * 0.96, W * 0.38, H);
-  ctx.lineTo(0, H);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.strokeStyle = "rgba(92, 238, 255, 0.55)";
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.moveTo(0, H * 0.34);
-  ctx.bezierCurveTo(W * 0.10, H * 0.44, W * 0.14, H * 0.68, W * 0.22, H * 0.82);
-  ctx.bezierCurveTo(W * 0.27, H * 0.90, W * 0.32, H * 0.96, W * 0.38, H);
-  ctx.stroke();
-
-  // 3. Colored Dashed Tactical District Territory Polygons!
-  const districtZones = [
-    {
-      idx: 0, fill: "rgba(56, 224, 245, 0.13)", stroke: "rgba(92, 238, 255, 0.68)",
-      pts: [[0.24, 0.28], [0.58, 0.24], [0.60, 0.54], [0.46, 0.60], [0.16, 0.54]]
-    },
-    {
-      idx: 1, fill: "rgba(69, 230, 168, 0.13)", stroke: "rgba(69, 230, 168, 0.65)",
-      pts: [[0.22, 0.55], [0.48, 0.56], [0.52, 0.78], [0.28, 0.78]]
-    },
-    {
-      idx: 2, fill: "rgba(62, 168, 255, 0.13)", stroke: "rgba(92, 200, 255, 0.65)",
-      pts: [[0.10, 0.64], [0.30, 0.68], [0.34, 0.92], [0.10, 0.92]]
-    },
-    {
-      idx: 3, fill: "rgba(255, 174, 54, 0.14)", stroke: "rgba(255, 190, 72, 0.70)",
-      pts: [[0.59, 0.42], [0.89, 0.40], [0.91, 0.74], [0.57, 0.72]]
-    },
-    {
-      idx: 4, fill: "rgba(255, 92, 122, 0.15)", stroke: "rgba(255, 110, 134, 0.72)",
-      pts: [[0.60, 0.10], [0.92, 0.10], [0.91, 0.41], [0.58, 0.39]]
+  if (has3DMap) {
+    // 1. Full-bleed 3D Sculpted Raised-Relief Terrain Map of Ellay (Skyrim / Fallout Overworld style!)
+    const imgAR = mapImg.naturalWidth / mapImg.naturalHeight;
+    const canAR = W / H;
+    let sx = 0, sy = 0, sw = mapImg.naturalWidth, sh = mapImg.naturalHeight;
+    if (imgAR > canAR) {
+      sw = mapImg.naturalHeight * canAR;
+      sx = (mapImg.naturalWidth - sw) * 0.5;
+    } else {
+      sh = mapImg.naturalWidth / canAR;
+      sy = (mapImg.naturalHeight - sh) * 0.5;
     }
-  ];
-  for (const z of districtZones) {
-    const isSel = z.idx === selectedLevelIndex;
+    ctx.drawImage(mapImg, sx, sy, sw, sh, 0, 0, W, H);
+
+    // Subtle cinematic edge vignette so the raised 3D terrain & glowing Skyrim/Fallout pins pop!
+    const vig = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.30, W * 0.5, H * 0.5, W * 0.64);
+    vig.addColorStop(0, "rgba(0, 0, 0, 0)");
+    vig.addColorStop(1, "rgba(6, 10, 16, 0.44)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle drifting high-altitude cloud shadow sheen across the 3D peaks
     ctx.save();
-    ctx.fillStyle = z.fill;
-    ctx.strokeStyle = isSel ? "#ffffff" : z.stroke;
-    ctx.lineWidth = isSel ? 2.2 : 1.4;
-    ctx.setLineDash([6, 5]);
-    ctx.beginPath();
-    z.pts.forEach(([px, py], i) => {
-      if (i === 0) ctx.moveTo(px * W, py * H);
-      else ctx.lineTo(px * W, py * H);
-    });
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    const drift = ((time * 16) % (W + 260)) - 130;
+    const cloudGrad = ctx.createLinearGradient(drift - 90, 0, drift + 90, H * 0.5);
+    cloudGrad.addColorStop(0, "rgba(255, 240, 210, 0)");
+    cloudGrad.addColorStop(0.5, "rgba(255, 238, 200, 0.055)");
+    cloudGrad.addColorStop(1, "rgba(255, 240, 210, 0)");
+    ctx.fillStyle = cloudGrad;
+    ctx.fillRect(0, 0, W, H);
     ctx.restore();
+  } else {
+    // Clean dark fallback while the 3D terrain map decodes
+    const landGrad = ctx.createLinearGradient(0, 0, W, H);
+    landGrad.addColorStop(0, "#1d323e");
+    landGrad.addColorStop(1, "#12212f");
+    ctx.fillStyle = landGrad;
+    ctx.fillRect(0, 0, W, H);
   }
 
-  // 4. Winding Ellay River & Glowing Golden Highway Arteries
-  ctx.strokeStyle = "rgba(44, 152, 196, 0.42)";
-  ctx.lineWidth = 8;
-  ctx.beginPath();
-  ctx.moveTo(W * 0.56, 0);
-  ctx.bezierCurveTo(W * 0.61, H * 0.28, W * 0.57, H * 0.58, W * 0.62, H);
-  ctx.stroke();
-
-  // Golden Freeways (I-10 East-West, I-110 Harbor, Coastal Blvd)
-  ctx.strokeStyle = "rgba(255, 198, 92, 0.58)";
-  ctx.lineWidth = 3.2;
-  ctx.beginPath();
-  ctx.moveTo(W * 0.08, H * 0.49);
-  ctx.quadraticCurveTo(W * 0.48, H * 0.44, W * 0.96, H * 0.53);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(W * 0.47, H * 0.10);
-  ctx.quadraticCurveTo(W * 0.49, H * 0.54, W * 0.34, H * 0.94);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(W * 0.16, H * 0.30);
-  ctx.quadraticCurveTo(W * 0.42, H * 0.66, W * 0.80, H * 0.82);
-  ctx.stroke();
-
-  // Dashed Campaign Route connecting L1 -> L2 -> L3 -> L4 -> L5
+  // 2. Glowing Dashed Golden Campaign Route connecting all 5 3D landmarks (L1 -> L2 -> L3 -> L4 -> L5)
   ctx.save();
-  ctx.strokeStyle = "rgba(125, 240, 255, 0.46)";
-  ctx.lineWidth = 2;
-  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = "rgba(0, 0, 0, 0.65)";
+  ctx.lineWidth = 4.2;
+  ctx.setLineDash([7, 7]);
+  ctx.lineDashOffset = -time * 18;
   ctx.beginPath();
   ELLAY_DISTRICTS.forEach((d, idx) => {
     if (idx === 0) ctx.moveTo(d.nx * W, d.ny * H);
     else ctx.lineTo(d.nx * W, d.ny * H);
   });
   ctx.stroke();
+
+  ctx.strokeStyle = "rgba(255, 218, 118, 0.85)";
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
   ctx.restore();
 
-  // 5. Miniature Tactical Shop Landmarks right on the Ellay map!
-  const landmarks = [
-    { x: 0.34, y: 0.31, label: "RUSTY TAP", icon: "🍺", col: "#ffae36" },
-    { x: 0.21, y: 0.50, label: "METRO SUPPLY", icon: "🔧", col: "#5ceeff" },
-    { x: 0.50, y: 0.77, label: "SCRAP GARAGE", icon: "⚙", col: "#ffd166" },
-    { x: 0.74, y: 0.77, label: "ARMORY VAULT", icon: "⚡", col: "#ff5c7a" }
-  ];
-  for (const lm of landmarks) {
-    const lx = lm.x * W;
-    const ly = lm.y * H;
-    ctx.save();
-    ctx.fillStyle = "rgba(9, 20, 32, 0.88)";
-    ctx.strokeStyle = `${lm.col}aa`;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(lx, ly - 10, 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.font = "12px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(lm.icon, lx, ly - 9);
-    ctx.textBaseline = "alphabetic";
-    ctx.font = "900 8.5px 'JetBrains Mono', monospace";
-    const lw = ctx.measureText(lm.label).width + 10;
-    ctx.fillStyle = "rgba(7, 15, 24, 0.88)";
-    roundRect(ctx, lx - lw * 0.5, ly + 4, lw, 14, 4);
-    ctx.fill();
-    ctx.strokeStyle = `${lm.col}66`;
-    ctx.stroke();
-    ctx.fillStyle = "#e6f5ff";
-    ctx.fillText(lm.label, lx, ly + 14);
-    ctx.restore();
-  }
-
-  // 6. Active Radar Sweep Ring from current district
+  // 3. Active Sonar Ping Ring pulsing over the Hero's current 3D district!
   const curDist = ELLAY_DISTRICTS[currentLevelIndex] || ELLAY_DISTRICTS[0];
-  const pingR = (time * 54) % 135;
-  ctx.strokeStyle = `rgba(92, 238, 255, ${Math.max(0, 0.44 - pingR / 310)})`;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(curDist.nx * W, curDist.ny * H, pingR, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Top Header Badges (matching tactical map mockup!)
+  const pingR = (time * 50) % 118;
   ctx.save();
-  ctx.fillStyle = "rgba(7, 17, 27, 0.90)";
-  ctx.strokeStyle = "#48d8ee";
+  ctx.strokeStyle = `rgba(92, 238, 255, ${Math.max(0, 0.62 - pingR / 210)})`;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.ellipse(curDist.nx * W, curDist.ny * H + 8, pingR, pingR * 0.56, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // 4. Compact Skyrim / Fallout Top Compass-Bar Header & Warp-Beacon Status
+  ctx.save();
+  ctx.fillStyle = "rgba(8, 14, 22, 0.82)";
+  ctx.strokeStyle = "rgba(255, 209, 102, 0.72)";
   ctx.lineWidth = 1.4;
-  roundRect(ctx, 14, 12, 242, 28, 7);
+  roundRect(ctx, 12, 10, 232, 26, 7);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = "#62f0ff";
-  ctx.font = "900 11px 'JetBrains Mono', monospace";
+  ctx.fillStyle = "#ffd166";
+  ctx.font = "900 10.5px 'JetBrains Mono', monospace";
   ctx.textAlign = "left";
-  ctx.fillText("CITY OF ELLAY // TACTICAL MAP", 24, 30);
-
-  ctx.fillStyle = "#e8f6ff";
-  ctx.font = "900 13px 'JetBrains Mono', monospace";
-  ctx.fillText(`ELLAY DISTRICTS // ${curDist.code}`, 16, 60);
+  ctx.fillText("ELLAY WASTELAND // 3D RELIEF MAP", 22, 27);
 
   const warpTxt = teleporterUnlocked ? "⚡ WARP-BEACON: ONLINE" : "🔒 WARP-BEACON: LOCKED";
   ctx.font = "900 10.5px 'JetBrains Mono', monospace";
-  const ww = ctx.measureText(warpTxt).width + 22;
-  ctx.fillStyle = teleporterUnlocked ? "rgba(10, 44, 54, 0.92)" : "rgba(48, 20, 22, 0.90)";
+  const ww = ctx.measureText(warpTxt).width + 20;
+  ctx.fillStyle = teleporterUnlocked ? "rgba(10, 44, 54, 0.88)" : "rgba(48, 18, 20, 0.86)";
   ctx.strokeStyle = teleporterUnlocked ? "#38e8ff" : "#e06666";
-  roundRect(ctx, W - ww - 14, 12, ww, 28, 7);
+  roundRect(ctx, W - ww - 12, 10, ww, 26, 7);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = teleporterUnlocked ? "#7eefff" : "#ffb09c";
-  ctx.fillText(warpTxt, W - ww - 3, 30);
+  ctx.fillText(warpTxt, W - ww - 2, 27);
   ctx.restore();
 
-  // 7. Interactive Teardrop Glowing District Pin Markers (L1 – L5)!
+  // 5. Elevated Skyrim / Fallout 3D Fast-Travel District Beacon Pins (L1 – L5)!
   for (const dist of ELLAY_DISTRICTS) {
     const x = dist.nx * W;
     const y = dist.ny * H;
@@ -1404,82 +1298,90 @@ export function drawEllayCityMap(canvas, mapState, time = 0) {
     const isSelected = dist.levelIndex === selectedLevelIndex;
     const isCleared = completedLevels.includes(dist.levelIndex);
     const pulse = 0.85 + Math.sin(time * 5 + dist.levelIndex) * 0.15;
+    const floatY = isSelected ? Math.sin(time * 6) * 3.5 : 0;
+
+    // Grounded elliptical terrain contact shadow beneath elevated pin
+    ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
+    ctx.beginPath();
+    ctx.ellipse(x, y + 21, isSelected ? 18 : 13, isSelected ? 7 : 5, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     if (isSelected || isCurrent) {
-      const halo = ctx.createRadialGradient(x, y, 6, x, y, isSelected ? 46 : 34);
-      halo.addColorStop(0, `${dist.color}88`);
+      const halo = ctx.createRadialGradient(x, y - 4, 5, x, y - 4, isSelected ? 46 : 34);
+      halo.addColorStop(0, `${dist.color}99`);
       halo.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(x, y, isSelected ? 46 : 34, 0, Math.PI * 2);
+      ctx.arc(x, y - 4, isSelected ? 46 : 34, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Teardrop Map Pin Shape
+    // Elevated Teardrop / Diamond Fast-Travel Marker
     ctx.save();
-    ctx.fillStyle = "#0b1a28";
+    ctx.translate(0, floatY);
+    ctx.fillStyle = "rgba(9, 18, 28, 0.94)";
     ctx.strokeStyle = isSelected ? "#ffffff" : dist.color;
-    ctx.lineWidth = isSelected ? 3.2 : 2.4;
+    ctx.lineWidth = isSelected ? 3.2 : 2.2;
     ctx.beginPath();
-    ctx.arc(x, y - 4, 19, Math.PI * 0.82, Math.PI * 0.18, false);
-    ctx.lineTo(x, y + 23);
+    ctx.arc(x, y - 6, 17, Math.PI * 0.82, Math.PI * 0.18, false);
+    ctx.lineTo(x, y + 19);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Inner bright ring
     ctx.strokeStyle = dist.color;
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.arc(x, y - 4, 13.5, 0, Math.PI * 2);
+    ctx.arc(x, y - 6, 12, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.fillStyle = isSelected ? "#ffffff" : dist.color;
-    ctx.font = "900 12.5px 'JetBrains Mono', monospace";
+    ctx.font = "900 11.5px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(`L${dist.levelIndex + 1}`, x, y - 3);
+    ctx.fillText(`L${dist.levelIndex + 1}`, x, y - 5.5);
     ctx.textBaseline = "alphabetic";
-    ctx.restore();
 
     if (isCleared) {
       ctx.fillStyle = "#ffd166";
       ctx.strokeStyle = "#1b1408";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(x + 15, y - 18, 8.5, 0, Math.PI * 2);
+      ctx.arc(x + 14, y - 19, 8, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "#1b1408";
-      ctx.font = "900 10.5px monospace";
+      ctx.font = "900 10px monospace";
       ctx.textAlign = "center";
-      ctx.fillText("★", x + 15, y - 14);
+      ctx.fillText("★", x + 14, y - 15.5);
     }
 
     if (isCurrent) {
       ctx.fillStyle = "#5ceeff";
       ctx.beginPath();
       ctx.moveTo(x, y - 26 - pulse * 4);
-      ctx.lineTo(x - 6.5, y - 36 - pulse * 4);
-      ctx.lineTo(x + 6.5, y - 36 - pulse * 4);
+      ctx.lineTo(x - 6, y - 35 - pulse * 4);
+      ctx.lineTo(x + 6, y - 35 - pulse * 4);
       ctx.closePath();
       ctx.fill();
     }
+    ctx.restore();
 
-    // Crisp District Pill Label
+    // Crisp Dark-Glass District Pill Label (placed cleanly below pin, or above if near bottom)
     ctx.save();
-    ctx.font = "900 10px 'JetBrains Mono', monospace";
+    ctx.font = "900 9.5px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     const lbl = dist.code;
     const lw = ctx.measureText(lbl).width + 14;
-    ctx.fillStyle = isSelected ? "rgba(18, 42, 62, 0.96)" : "rgba(7, 16, 26, 0.88)";
-    ctx.strokeStyle = isSelected ? "#ffffff" : `${dist.color}bb`;
-    ctx.lineWidth = 1.3;
-    roundRect(ctx, x - lw * 0.5, y + 26, lw, 18, 5);
+    const pillY = y + 25 > H - 22 ? y - 46 : y + 23;
+    ctx.fillStyle = isSelected ? "rgba(14, 28, 44, 0.96)" : "rgba(6, 12, 20, 0.86)";
+    ctx.strokeStyle = isSelected ? "#ffffff" : `${dist.color}cc`;
+    ctx.lineWidth = isSelected ? 1.8 : 1.2;
+    roundRect(ctx, x - lw * 0.5, pillY, lw, 17, 5);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = isSelected ? "#ffffff" : dist.color;
-    ctx.fillText(lbl, x, y + 38.5);
+    ctx.fillText(lbl, x, pillY + 12);
     ctx.restore();
   }
 }

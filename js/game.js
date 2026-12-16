@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=87";
-import { sound } from "./audio.js?v=87";
-import { voices } from "./voices.js?v=87";
-import { LockpickMinigame } from "./lockpick.js?v=87";
+import { AssetStore } from "./sprites.js?v=88";
+import { sound } from "./audio.js?v=88";
+import { voices } from "./voices.js?v=88";
+import { LockpickMinigame } from "./lockpick.js?v=88";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,7 +15,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=87";
+} from "./level.js?v=88";
 import {
   Enemy,
   GeneralFangBoss,
@@ -27,9 +27,9 @@ import {
   RatiniMiniBoss,
   SludgeGatorBoss,
   aabbOverlap
-} from "./entities.js?v=87";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=87";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=87";
+} from "./entities.js?v=88";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=88";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=88";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -52,10 +52,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=87";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=87";
+} from "./economy.js?v=88";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=88";
 
-export const GAME_VERSION = "v1.0.87";
+export const GAME_VERSION = "v1.0.88";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo"];
 
@@ -2292,7 +2292,8 @@ function renderEllayMapPanel() {
         currentLevelIndex: state.levelIndex,
         selectedLevelIndex: pipState.selectedDistrictIdx,
         completedLevels: econ.completedLevels || [],
-        teleporterUnlocked: Boolean(econ.teleporterUnlocked)
+        teleporterUnlocked: Boolean(econ.teleporterUnlocked),
+        mapImg: assets.ellayMap
       },
       state.time
     );
@@ -5725,7 +5726,8 @@ function frameLoop(ts) {
             currentLevelIndex: state.levelIndex,
             selectedLevelIndex: pipState.selectedDistrictIdx,
             completedLevels: econ.completedLevels || [],
-            teleporterUnlocked: Boolean(econ.teleporterUnlocked)
+            teleporterUnlocked: Boolean(econ.teleporterUnlocked),
+            mapImg: assets.ellayMap
           },
           state.time
         );

@@ -1550,55 +1550,55 @@ export const ELLAY_DISTRICTS = [
     code: "SECTOR 07",
     name: "DOWNTOWN ELLAY",
     subtitle: "Ashes of Sector 07",
-    nx: 0.49, ny: 0.45,
+    nx: 0.50, ny: 0.48,
     color: "#ff9f2e",
     icon: "city",
     shops: "Rusty Tap • Metro Supply • County Clinic • Scrap Garage",
-    threat: "Ratini Titan Mech & Mecha-Caliban MK-IV"
+    threat: "Ratini Titan Mech & Hover-Throne Caliban"
   },
   {
     levelIndex: 1,
     code: "ELLAY METRO",
     name: "THE FLOODED SUBWAYS",
     subtitle: "Neon Metro & Toxic Tunnels",
-    nx: 0.37, ny: 0.61,
+    nx: 0.34, ny: 0.65,
     color: "#45e6a8",
     icon: "subway",
     shops: "Underground Grand Bazaar • Subway Armory",
-    threat: "Tunnel Crusher & Subway Drill-Titan"
+    threat: "Tunnel Crusher & SLUDGE GATOR"
   },
   {
     levelIndex: 2,
     code: "SCRAP HARBOR",
     name: "SHADOW-CAT DOCKS",
     subtitle: "Midnight Storm Shipyard",
-    nx: 0.22, ny: 0.77,
+    nx: 0.16, ny: 0.72,
     color: "#5ceeff",
     icon: "docks",
     shops: "Dockside Rusty Tap • Harbor Scrap & Repair",
-    threat: "Harbor Crane Wrecker & Ironclad Gunboat"
+    threat: "Crane Wrecker & GENERAL FANG"
   },
   {
     levelIndex: 3,
     code: "EASTSIDE FOUNDRY",
     name: "THE CLOCKWORK FACTORY",
     subtitle: "Socrates's Stolen Foundry",
-    nx: 0.73, ny: 0.56,
+    nx: 0.81, ny: 0.64,
     color: "#ffb84d",
     icon: "factory",
     shops: "Foundry Brick Safehouse • Foundry Clinic",
-    threat: "The Iron Mantis & Clockwork Titan Golem"
+    threat: "Iron Mantis Walker & LORD RATCHET"
   },
   {
     levelIndex: 4,
     code: "ELLAY SKIES",
     name: "CALIBAN'S SKY-FORTRESS",
     subtitle: "Ironclad Airship Dreadnought",
-    nx: 0.77, ny: 0.23,
+    nx: 0.76, ny: 0.16,
     color: "#ff5c7a",
     icon: "sky",
     shops: "Airship Armory • Stowaway Crew Bazaar",
-    threat: "Emperor Caliban — Final Exo-Titan"
+    threat: "OVERLORD GRIZZ & EMPEROR CALIBAN"
   }
 ];
 
