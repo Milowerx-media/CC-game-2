@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=93";
-import { sound } from "./audio.js?v=93";
-import { voices } from "./voices.js?v=93";
-import { LockpickMinigame } from "./lockpick.js?v=93";
+import { AssetStore } from "./sprites.js?v=94";
+import { sound } from "./audio.js?v=94";
+import { voices } from "./voices.js?v=94";
+import { LockpickMinigame } from "./lockpick.js?v=94";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,8 +15,9 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=93";
+} from "./level.js?v=94";
 import {
+  CableTarantulaMiniBoss,
   Enemy,
   GeneralFangBoss,
   HERO_ROSTER,
@@ -26,10 +27,12 @@ import {
   Player,
   RatiniMiniBoss,
   SludgeGatorBoss,
+  SparksWaspMiniBoss,
+  TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=93";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=93";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=93";
+} from "./entities.js?v=94";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=94";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=94";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -53,11 +56,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=93";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=93";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=93";
+} from "./economy.js?v=94";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=94";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=94";
 
-export const GAME_VERSION = "v1.0.93";
+export const GAME_VERSION = "v1.0.94";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo"];
 
@@ -1780,15 +1783,18 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
     });
   }
   state.enemies = state.level.enemySpawns.map((s) => new Enemy(s));
-  // Unique Chapter Boss & Mid-Boss Rosters across all 5 Campaign Levels!
-  state.miniBoss = state.levelIndex === 4
-    ? new OverlordGrizzMiniBoss(state.level.miniBossArena, meta.miniBossHp || 195)
-    : new RatiniMiniBoss(state.level.miniBossArena, meta.miniBossHp || 165);
+  // 100% Unique Chapter Mid-Boss & End-Boss Rosters across all 5 Campaign Levels!
+  state.miniBoss =
+    state.levelIndex === 1 ? new CableTarantulaMiniBoss(state.level.miniBossArena, meta.miniBossHp || 118) :
+    state.levelIndex === 2 ? new SparksWaspMiniBoss(state.level.miniBossArena, meta.miniBossHp || 124) :
+    state.levelIndex === 3 ? new TireBruiserMiniBoss(state.level.miniBossArena, meta.miniBossHp || 136) :
+    state.levelIndex === 4 ? new OverlordGrizzMiniBoss(state.level.miniBossArena, meta.miniBossHp || 195) :
+    new RatiniMiniBoss(state.level.miniBossArena, meta.miniBossHp || 165);
   state.boss =
     state.levelIndex === 1 ? new SludgeGatorBoss(state.level.bossArena, meta.bossHp || 62) :
     state.levelIndex === 2 ? new GeneralFangBoss(state.level.bossArena, meta.bossHp || 68) :
     state.levelIndex === 3 ? new LordRatchetBoss(state.level.bossArena, meta.bossHp || 76) :
-    new IronVultureBoss(state.level.bossArena, meta.bossHp || 38);
+    new IronVultureBoss(state.level.bossArena, meta.bossHp || 38, { canEscape: state.levelIndex < 4 });
   state.projectiles = [];
   state.shockwaves = [];
   state.bombs = [];
@@ -6196,10 +6202,24 @@ function updatePlaying(dt) {
     }
   }
 
-  // Update Final Boss (Mecha-Caliban MK-IV)
+  // Update Final Boss (Mecha-Caliban MK-IV or Chapter Warlord)
   if (state.boss.active && !state.boss.dead) {
     state.boss.update(dt, p, state.projectiles, state.shockwaves, fx);
     ui.bossBarFill.style.width = `${(state.boss.hp / state.boss.maxHp) * 100}%`;
+    if (state.boss.state === "escaping" && ui.bossTitle) {
+      ui.bossTitle.textContent = "🚀 EMPEROR CALIBAN — INITIATING ESCAPE THRUSTERS!";
+    }
+
+    // Kingpin Escape Arc completion: Caliban rockets off-screen & drops a Syndicate Escape Cache!
+    if (state.boss.justFinishedEscape) {
+      state.boss.justFinishedEscape = false;
+      if (!state.econ) state.econ = createEconomyState();
+      state.econ.vials += 35;
+      syncCapsHud();
+      addScore(1000, p.cx, p.y - 36, "🚀 CALIBAN ESCAPED! +35💧");
+      showBanner("🚀 CALIBAN ROCKETS AWAY!", "HE ESCAPED TO THE SUBWAYS — +35💧 SYNDICATE CACHE CLAIMED!", 3.0);
+      handleBossDefeated();
+    }
 
     if (!state.boss.isInIntro && !state.boss.submerged) {
       const closeToBoss = Math.abs(p.footX - state.boss.cx) < 130;

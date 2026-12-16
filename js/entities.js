@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=93";
-import { sound } from "./audio.js?v=93";
+import { RUN_CYCLE } from "./sprites.js?v=94";
+import { sound } from "./audio.js?v=94";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=93";
+} from "./level.js?v=94";
 
 const GRAVITY = 2150;
 
@@ -2177,7 +2177,7 @@ export class Enemy {
 // Hovers & swoops dynamically across the sky with twin rear thrusters and fires golden plasma blasts
 // directly out of the glowing circular crest emblem above his head!
 export class IronVultureBoss {
-  constructor(arena = null, maxHp = 36) {
+  constructor(arena = null, maxHp = 36, opts = {}) {
     this.id = nextEntityId++;
     this.arenaLeft = arena ? arena.left : ARENA_LEFT;
     this.arenaRight = arena ? arena.right : ARENA_RIGHT;
@@ -2192,6 +2192,11 @@ export class IronVultureBoss {
     this.facing = -1;
     this.active = false;
     this.dead = false;
+    this.canEscape = Boolean(opts && opts.canEscape);
+    this.escaped = false;
+    this.justFinishedEscape = false;
+    this.escapeTaunt = "";
+    this.escapeTimer = 0;
     this.hitFlash = 0;
     this.animTime = 0;
     this.runAnimTime = 0;
@@ -2202,7 +2207,7 @@ export class IronVultureBoss {
     this.stompCrouch = 0;
     this.crestCharge = 0; // 0..1 golden charge flare inside the circle above his head!
 
-    this.state = "hidden"; // 'hidden' | 'introFlyIn' | 'hoverIdle' | 'crestVolley' | 'skyStrafe' | 'crestBeam' | 'hoverDive'
+    this.state = "hidden"; // 'hidden' | 'introFlyIn' | 'hoverIdle' | 'crestVolley' | 'skyStrafe' | 'crestBeam' | 'hoverDive' | 'escaping'
     this.stateTimer = 1.1;
     this.vx = 0;
     this.vy = 0;
@@ -2211,7 +2216,7 @@ export class IronVultureBoss {
   }
 
   get isInIntro() {
-    return this.state === "hidden" || this.state === "introFlyIn";
+    return this.state === "hidden" || this.state === "introFlyIn" || this.state === "escaping";
   }
 
   startIntro(fx) {
@@ -2255,6 +2260,23 @@ export class IronVultureBoss {
     fx.burstSparks(this.cx, this.cy - 6, 10, "#5ceeff");
     fx.shake(7, 0.14);
 
+    // Kingpin Escape Arc: on early campaign levels, Caliban escapes at <=20% HP before you can finish him!
+    const escapeThreshold = Math.max(3, Math.ceil(this.maxHp * 0.2));
+    if (this.canEscape && this.hp <= escapeThreshold) {
+      this.hp = Math.max(1, this.hp);
+      this.state = "escaping";
+      this.escapeTimer = 2.45;
+      this.escapeTaunt = "Enough! My Syndicate owns every block of Ellay — we'll meet again, birds!";
+      this.vx = 0;
+      this.vy = -35;
+      this.crestCharge = 1.0;
+      sound.playBossRoar();
+      fx.burstDebris(this.cx, this.cy, 34, ["#ffd166", "#5ceeff", "#ff6b57", "#d8e4f0"]);
+      fx.addShockwave(this.cx, this.cy, 210, "#ffd166");
+      fx.shake(16, 0.42);
+      return false;
+    }
+
     if (this.hp <= 0) {
       this.dead = true;
       sound.playExplosion(true);
@@ -2282,6 +2304,38 @@ export class IronVultureBoss {
     // Thruster trail sparks while flying!
     if (Math.random() < 0.5) {
       fx.burstSparks(this.cx - this.facing * 88, this.y + this.h * 0.78, 1, Math.random() < 0.5 ? "#5ceeff" : "#ff9f2e");
+    }
+
+    if (this.state === "escaping") {
+      this.escapeTimer -= dt;
+      this.facing = Math.sign(dx) || -1;
+      if (this.escapeTimer > 1.25) {
+        // Phase 1: Hovering high with smoke flares while taunting the squad!
+        this.vy = (165 - this.y) * 3.5;
+        this.vx = 0;
+        if (Math.random() < 0.75) {
+          fx.burstSparks(this.cx + (Math.random() - 0.5) * 90, this.y + this.h * 0.85, 2, Math.random() < 0.5 ? "#ff6b57" : "#ffd166");
+        }
+      } else {
+        // Phase 2: Full twin-rocket afterburner blast straight up into the sky!
+        if (this.vy > -180) {
+          sound.playExplosion(false);
+          fx.addShockwave(this.cx, this.y + this.h, 190, "#5ceeff");
+          fx.shake(14, 0.35);
+        }
+        this.vy -= 1450 * dt;
+        this.vx = 110;
+        fx.burstSparks(this.cx - 32, this.y + this.h, 3, "#5ceeff");
+        fx.burstSparks(this.cx + 32, this.y + this.h, 3, "#ff9f2e");
+      }
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      if (this.y < -280 || this.escapeTimer <= 0) {
+        this.dead = true;
+        this.escaped = true;
+        this.justFinishedEscape = true;
+      }
+      return;
     }
 
     if (this.state === "introFlyIn") {
@@ -2755,6 +2809,7 @@ export class RatiniMiniBoss {
     this.x = Math.max(this.arenaLeft + 16, Math.min(this.arenaRight - this.w - 16, this.x));
   }
 }
+
 
 // === LEVEL 2 FINAL BOSS: SLUDGE GATOR — TOXIC SEWER WARLORD ===
 // Unique Mechanics: Bouncing Radioactive Sludge Surge, Tail-Whip Toxic Shockwaves,
@@ -3656,6 +3711,550 @@ export class OverlordGrizzMiniBoss {
       this.y = GROUND_Y - this.h;
       this.vy = 0;
     }
+    this.x = Math.max(this.arenaLeft + 16, Math.min(this.arenaRight - this.w - 16, this.x));
+  }
+}
+
+// === LEVEL 2 UNIQUE MID-BOSS: CABLE-WHIP TARANTULA ===
+// Four-armed subway brute wielding sparking live high-voltage transit cables:
+// Whip-Arc Lightning Bolts, Electrified Leaping Slam + Dual Volt Shockwaves, and Rapid Cable Barrage!
+export class CableTarantulaMiniBoss {
+  constructor(arena = null, maxHp = 118) {
+    this.id = nextEntityId++;
+    this.bossKind = "tarantula";
+    this.arenaLeft = arena ? arena.left : MINIBOSS_ARENA_LEFT;
+    this.arenaRight = arena ? arena.right : MINIBOSS_ARENA_RIGHT;
+    this.w = 246;
+    this.h = 282;
+    this.x = this.arenaRight - 310;
+    this.y = -340;
+    this.maxHp = maxHp;
+    this.hp = maxHp;
+    this.facing = -1;
+    this.active = false;
+    this.dead = false;
+    this.hitFlash = 0;
+    this.animTime = 0;
+    this.runAnimTime = 0;
+    this.state = "hidden"; // 'hidden' | 'introDrop' | 'idle' | 'voltWhip' | 'shockLeap' | 'cableBarrage'
+    this.stateTimer = 0.8;
+    this.vx = 0;
+    this.vy = 0;
+    this.shotCount = 0;
+  }
+
+  get isInIntro() { return this.state === "hidden" || this.state === "introDrop"; }
+  get cx() { return this.x + this.w * 0.5; }
+  get cy() { return this.y + this.h * 0.5; }
+
+  startIntro(fx) {
+    this.active = true;
+    this.x = this.arenaRight - 310;
+    this.y = -340;
+    this.vy = 260;
+    this.facing = -1;
+    this.state = "introDrop";
+    this.stateTimer = 1.4;
+    sound.playBossRoar();
+    fx.shake(12, 0.45);
+  }
+
+  damage(amount, fx) {
+    if (!this.active || this.dead || this.isInIntro) return false;
+    this.hp = Math.max(0, this.hp - amount);
+    this.hitFlash = 0.14;
+    sound.playHit(true);
+    fx.burstSparks(this.cx, this.cy - 18, 16, "#5ceeff");
+    fx.shake(6, 0.12);
+    if (this.hp <= 0) {
+      this.dead = true;
+      sound.playExplosion(true);
+      fx.burstDebris(this.cx, this.cy, 72, ["#5ceeff", "#ffd166", "#5c3b28", "#2d3848"]);
+      fx.addShockwave(this.cx, this.cy, 290, "#5ceeff");
+      fx.shake(22, 0.65);
+      return true;
+    }
+    return false;
+  }
+
+  update(dt, player, projectiles, shockwaves, fx) {
+    if (!this.active || this.dead) return;
+    this.animTime += dt;
+    this.hitFlash = Math.max(0, this.hitFlash - dt);
+    this.stateTimer -= dt;
+    if (Math.abs(this.vx) > 25) this.runAnimTime += dt * 7;
+    const dx = player.footX - this.cx;
+    const enraged = this.hp <= this.maxHp * 0.5;
+
+    if (this.state === "introDrop") {
+      this.vy += 1900 * dt;
+      this.y += this.vy * dt;
+      if (this.y + this.h >= GROUND_Y) {
+        this.y = GROUND_Y - this.h;
+        this.vy = 0;
+        sound.playExplosion(true);
+        fx.shake(20, 0.45);
+        fx.burstSparks(this.cx, GROUND_Y, 34, "#5ceeff");
+        fx.addShockwave(this.cx, GROUND_Y, 240, "#5ceeff");
+        this.state = "idle";
+        this.stateTimer = 0.65;
+      }
+      return;
+    }
+
+    if (this.state === "idle") {
+      this.facing = Math.sign(dx) || -1;
+      this.vx = Math.abs(dx) > 260 ? this.facing * (enraged ? 185 : 140) : this.vx * 0.85;
+      if (this.stateTimer <= 0) {
+        const roll = Math.random();
+        if (roll < 0.40) {
+          this.state = "voltWhip";
+          this.stateTimer = enraged ? 1.55 : 1.35;
+          this.shotCount = enraged ? 4 : 3;
+          sound.playBossRoar();
+        } else if (roll < 0.72) {
+          this.state = "shockLeap";
+          this.vy = -880;
+          this.vx = Math.max(-410, Math.min(410, dx * 0.85));
+          this.stateTimer = 2.0;
+          sound.playJump(false);
+        } else {
+          this.state = "cableBarrage";
+          this.stateTimer = 1.65;
+          this.shotCount = enraged ? 6 : 4;
+          sound.playBossRoar();
+        }
+      }
+    } else if (this.state === "voltWhip") {
+      this.vx *= 0.82;
+      this.facing = Math.sign(dx) || -1;
+      const total = enraged ? 4 : 3;
+      const interval = (enraged ? 1.55 : 1.35) / total;
+      const fired = total - this.shotCount;
+      if (this.shotCount > 0 && this.stateTimer <= (total - fired - 0.35) * interval) {
+        this.shotCount--;
+        const mx = this.cx + this.facing * 88;
+        const my = this.cy - 22;
+        const ang = Math.atan2((player.y + 42) - my, player.footX - mx) + (fired - 1) * 0.14;
+        const spd = enraged ? 520 : 440;
+        projectiles.push({
+          x: mx, y: my,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          r: 13, friendly: false, life: 2.8, color: "#5ceeff"
+        });
+        fx.burstSparks(mx, my, 12, "#5ceeff");
+        sound.playBlaster(true);
+      }
+      if (this.stateTimer <= 0) { this.state = "idle"; this.stateTimer = enraged ? 0.55 : 0.82; }
+    } else if (this.state === "shockLeap") {
+      this.vy += 1850 * dt;
+      if (this.y + this.h >= GROUND_Y && this.vy > 0) {
+        this.y = GROUND_Y - this.h;
+        this.vy = 0; this.vx = 0;
+        sound.playExplosion(true);
+        fx.shake(20, 0.4);
+        fx.burstSparks(this.cx, GROUND_Y, 32, "#5ceeff");
+        if (shockwaves) {
+          const spd = enraged ? 480 : 400;
+          shockwaves.push(
+            { x: this.cx - 65, y: GROUND_Y - 32, vx: -spd, w: 46, h: 32, life: 2.2, color: "#5ceeff" },
+            { x: this.cx + 65, y: GROUND_Y - 32, vx: spd, w: 46, h: 32, life: 2.2, color: "#5ceeff" }
+          );
+        }
+        this.state = "idle";
+        this.stateTimer = enraged ? 0.62 : 0.9;
+      }
+    } else if (this.state === "cableBarrage") {
+      this.vx *= 0.8;
+      this.facing = Math.sign(dx) || -1;
+      const total = enraged ? 6 : 4;
+      const interval = 1.65 / total;
+      const fired = total - this.shotCount;
+      if (this.shotCount > 0 && this.stateTimer <= (total - fired - 0.3) * interval) {
+        this.shotCount--;
+        const mx = this.cx + this.facing * 72;
+        const my = this.y + 42;
+        projectiles.push({
+          x: mx, y: my,
+          vx: this.facing * (240 + fired * 55),
+          vy: -360 - (fired % 2) * 80,
+          gravity: 820,
+          r: 12, friendly: false, life: 2.8, color: "#ffd166"
+        });
+        fx.burstSparks(mx, my, 10, "#ffd166");
+        sound.playBlaster(true);
+      }
+      if (this.stateTimer <= 0) { this.state = "idle"; this.stateTimer = enraged ? 0.58 : 0.85; }
+    }
+
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    if (this.y + this.h > GROUND_Y) { this.y = GROUND_Y - this.h; this.vy = 0; }
+    this.x = Math.max(this.arenaLeft + 16, Math.min(this.arenaRight - this.w - 16, this.x));
+  }
+}
+
+// === LEVEL 3 UNIQUE MID-BOSS: SPARKS-WELDER WASP ===
+// Armored aerial shipyard wasp hovering over Scrap Harbor with a plasma blowtorch!
+// Swooping Torch Strafes, Fan of Plasma Fireballs, and Falling Welding-Spark Bombs!
+export class SparksWaspMiniBoss {
+  constructor(arena = null, maxHp = 124) {
+    this.id = nextEntityId++;
+    this.bossKind = "wasp";
+    this.arenaLeft = arena ? arena.left : MINIBOSS_ARENA_LEFT;
+    this.arenaRight = arena ? arena.right : MINIBOSS_ARENA_RIGHT;
+    this.w = 228;
+    this.h = 258;
+    this.x = this.arenaRight - 300;
+    this.y = -300;
+    this.maxHp = maxHp;
+    this.hp = maxHp;
+    this.facing = -1;
+    this.active = false;
+    this.dead = false;
+    this.hitFlash = 0;
+    this.animTime = 0;
+    this.state = "hidden"; // 'hidden' | 'introFlyIn' | 'hoverIdle' | 'torchFan' | 'swoopStrafe' | 'sparkDrop'
+    this.stateTimer = 0.8;
+    this.vx = 0;
+    this.vy = 0;
+    this.shotCount = 0;
+    this.strafeDir = -1;
+  }
+
+  get isInIntro() { return this.state === "hidden" || this.state === "introFlyIn"; }
+  get cx() { return this.x + this.w * 0.5; }
+  get cy() { return this.y + this.h * 0.5; }
+
+  startIntro(fx) {
+    this.active = true;
+    this.x = this.arenaRight - 300;
+    this.y = -280;
+    this.vy = 260;
+    this.facing = -1;
+    this.state = "introFlyIn";
+    this.stateTimer = 1.4;
+    sound.playBossRoar();
+    fx.shake(10, 0.4);
+  }
+
+  damage(amount, fx) {
+    if (!this.active || this.dead || this.isInIntro) return false;
+    this.hp = Math.max(0, this.hp - amount);
+    this.hitFlash = 0.14;
+    sound.playHit(true);
+    fx.burstSparks(this.cx, this.cy - 10, 16, "#ffae36");
+    fx.shake(6, 0.12);
+    if (this.hp <= 0) {
+      this.dead = true;
+      sound.playExplosion(true);
+      fx.burstDebris(this.cx, this.cy, 76, ["#ffae36", "#ff5c4d", "#ffd166", "#5ceeff"]);
+      fx.addShockwave(this.cx, this.cy, 300, "#ffae36");
+      fx.shake(22, 0.68);
+      return true;
+    }
+    return false;
+  }
+
+  update(dt, player, projectiles, shockwaves, fx) {
+    if (!this.active || this.dead) return;
+    this.animTime += dt;
+    this.hitFlash = Math.max(0, this.hitFlash - dt);
+    this.stateTimer -= dt;
+    const dx = player.footX - this.cx;
+    const enraged = this.hp <= this.maxHp * 0.5;
+
+    if (this.state === "introFlyIn") {
+      this.y += this.vy * dt;
+      this.vy *= Math.pow(0.22, dt);
+      if (this.y >= 220 || this.stateTimer <= 0) {
+        this.y = Math.min(230, this.y);
+        this.vy = 0;
+        fx.addShockwave(this.cx, this.cy, 170, "#ffae36");
+        this.state = "hoverIdle";
+        this.stateTimer = 0.65;
+      }
+      return;
+    }
+
+    if (this.state === "hoverIdle") {
+      this.facing = Math.sign(dx) || -1;
+      const desiredY = (enraged ? 210 : 250) + Math.sin(this.animTime * 3.2) * 28;
+      this.vy = (desiredY - this.y) * 4.5;
+      const idealX = player.footX + (dx > 0 ? -290 : 290);
+      const clampedX = Math.max(this.arenaLeft + 60, Math.min(this.arenaRight - this.w - 60, idealX));
+      this.vx = (clampedX - this.x) * 2.1;
+      if (this.stateTimer <= 0) {
+        const roll = Math.random();
+        if (roll < 0.42) {
+          this.state = "torchFan";
+          this.stateTimer = 1.45;
+          this.shotCount = enraged ? 5 : 3;
+          sound.playBossRoar();
+        } else if (roll < 0.74) {
+          this.state = "swoopStrafe";
+          this.stateTimer = 1.65;
+          this.strafeDir = dx >= 0 ? 1 : -1;
+          this.facing = this.strafeDir;
+          this.shotCount = enraged ? 4 : 3;
+          sound.playJump(false);
+        } else {
+          this.state = "sparkDrop";
+          this.stateTimer = 1.5;
+          this.shotCount = enraged ? 5 : 4;
+          sound.playBossRoar();
+        }
+      }
+    } else if (this.state === "torchFan") {
+      this.vx *= 0.84;
+      this.vy = (275 - this.y) * 3.5;
+      this.facing = Math.sign(dx) || -1;
+      const total = enraged ? 5 : 3;
+      const interval = 1.45 / total;
+      const fired = total - this.shotCount;
+      if (this.shotCount > 0 && this.stateTimer <= (total - fired - 0.35) * interval) {
+        this.shotCount--;
+        const mx = this.cx + this.facing * 82;
+        const my = this.cy + 18;
+        const baseAng = Math.atan2((player.y + 42) - my, player.footX - mx);
+        for (const spread of [-0.18, 0, 0.18]) {
+          projectiles.push({
+            x: mx, y: my,
+            vx: Math.cos(baseAng + spread) * (enraged ? 490 : 410),
+            vy: Math.sin(baseAng + spread) * (enraged ? 490 : 410),
+            r: 12, friendly: false, isHotCoal: true, life: 2.6, color: "#ff9f2e"
+          });
+        }
+        fx.burstSparks(mx, my, 12, "#ffae36");
+        sound.playBlaster(true);
+      }
+      if (this.stateTimer <= 0) { this.state = "hoverIdle"; this.stateTimer = enraged ? 0.55 : 0.8; }
+    } else if (this.state === "swoopStrafe") {
+      this.vx = this.strafeDir * (enraged ? 520 : 430);
+      const swoopY = 170 + Math.sin((1.65 - this.stateTimer) * Math.PI * 0.9) * 165;
+      this.vy = (swoopY - this.y) * 5.0;
+      const total = enraged ? 4 : 3;
+      const interval = 1.65 / total;
+      const fired = total - this.shotCount;
+      if (this.shotCount > 0 && this.stateTimer <= (total - fired - 0.3) * interval) {
+        this.shotCount--;
+        projectiles.push({
+          x: this.cx, y: this.y + this.h - 24,
+          vx: this.strafeDir * 90, vy: 280,
+          gravity: 540, r: 12, friendly: false, isHotCoal: true, life: 2.5, color: "#ff5c4d"
+        });
+        sound.playBlaster(true);
+      }
+      if (this.stateTimer <= 0 || (this.strafeDir < 0 && this.x <= this.arenaLeft + 36) || (this.strafeDir > 0 && this.x + this.w >= this.arenaRight - 36)) {
+        this.state = "hoverIdle";
+        this.stateTimer = enraged ? 0.55 : 0.8;
+      }
+    } else if (this.state === "sparkDrop") {
+      this.facing = Math.sign(dx) || -1;
+      this.vx = Math.max(-340, Math.min(340, dx * 2.2));
+      this.vy = (145 - this.y) * 4.0;
+      const total = enraged ? 5 : 4;
+      const interval = 1.5 / total;
+      const fired = total - this.shotCount;
+      if (this.shotCount > 0 && this.stateTimer <= (total - fired - 0.3) * interval) {
+        this.shotCount--;
+        projectiles.push({
+          x: this.cx + (Math.random() - 0.5) * 60, y: this.y + this.h - 16,
+          vx: (Math.random() - 0.5) * 140, vy: 240,
+          gravity: 650, r: 13, friendly: false, isHotCoal: true, life: 2.6, color: "#ffd166"
+        });
+        fx.burstSparks(this.cx, this.y + this.h, 8, "#ffd166");
+        sound.playBlaster(true);
+      }
+      if (this.stateTimer <= 0) { this.state = "hoverIdle"; this.stateTimer = enraged ? 0.55 : 0.82; }
+    }
+
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.y = Math.max(80, Math.min(GROUND_Y - this.h - 28, this.y));
+    this.x = Math.max(this.arenaLeft + 20, Math.min(this.arenaRight - this.w - 20, this.x));
+  }
+}
+
+// === LEVEL 4 UNIQUE MID-BOSS: TIRE-ROLLER BRUISER ===
+// Massive foundry bulldog wearing a spiked monster-truck tire collar:
+// Blistering Steamroller Wall-Crash Charge (1.5x stun counter!), Seismic Stomp, and Spinning Lug-Nut Volleys!
+export class TireBruiserMiniBoss {
+  constructor(arena = null, maxHp = 136) {
+    this.id = nextEntityId++;
+    this.bossKind = "bruiser";
+    this.arenaLeft = arena ? arena.left : MINIBOSS_ARENA_LEFT;
+    this.arenaRight = arena ? arena.right : MINIBOSS_ARENA_RIGHT;
+    this.w = 248;
+    this.h = 286;
+    this.x = this.arenaRight - 320;
+    this.y = -350;
+    this.maxHp = maxHp;
+    this.hp = maxHp;
+    this.facing = -1;
+    this.active = false;
+    this.dead = false;
+    this.hitFlash = 0;
+    this.animTime = 0;
+    this.runAnimTime = 0;
+    this.state = "hidden"; // 'hidden' | 'introDrop' | 'idle' | 'tireCharge' | 'quakeStomp' | 'lugVolley' | 'stunned'
+    this.stateTimer = 0.8;
+    this.vx = 0;
+    this.vy = 0;
+    this.shotCount = 0;
+  }
+
+  get isInIntro() { return this.state === "hidden" || this.state === "introDrop"; }
+  get cx() { return this.x + this.w * 0.5; }
+  get cy() { return this.y + this.h * 0.5; }
+
+  startIntro(fx) {
+    this.active = true;
+    this.x = this.arenaRight - 320;
+    this.y = -350;
+    this.vy = 280;
+    this.facing = -1;
+    this.state = "introDrop";
+    this.stateTimer = 1.4;
+    sound.playBossRoar();
+    fx.shake(14, 0.5);
+  }
+
+  damage(amount, fx) {
+    if (!this.active || this.dead || this.isInIntro) return false;
+    const effDmg = this.state === "stunned" ? Math.ceil(amount * 1.5) : amount;
+    this.hp = Math.max(0, this.hp - effDmg);
+    this.hitFlash = 0.14;
+    sound.playHit(true);
+    fx.burstSparks(this.cx, this.cy - 18, 16, "#ffb84d");
+    fx.shake(7, 0.14);
+    if (this.hp <= 0) {
+      this.dead = true;
+      sound.playExplosion(true);
+      fx.burstDebris(this.cx, this.cy, 80, ["#ffb84d", "#ff6b57", "#4d5560", "#22262c"]);
+      fx.addShockwave(this.cx, this.cy, 310, "#ffb84d");
+      fx.shake(24, 0.72);
+      return true;
+    }
+    return false;
+  }
+
+  update(dt, player, projectiles, shockwaves, fx) {
+    if (!this.active || this.dead) return;
+    this.animTime += dt;
+    this.hitFlash = Math.max(0, this.hitFlash - dt);
+    this.stateTimer -= dt;
+    if (Math.abs(this.vx) > 25) this.runAnimTime += dt * 7;
+    const dx = player.footX - this.cx;
+    const enraged = this.hp <= this.maxHp * 0.5;
+
+    if (this.state === "introDrop") {
+      this.vy += 1950 * dt;
+      this.y += this.vy * dt;
+      if (this.y + this.h >= GROUND_Y) {
+        this.y = GROUND_Y - this.h;
+        this.vy = 0;
+        sound.playExplosion(true);
+        fx.shake(24, 0.5);
+        fx.burstDust(this.cx, GROUND_Y, 38, "#cfc2b0");
+        fx.addShockwave(this.cx, GROUND_Y, 260, "#ffb84d");
+        this.state = "idle";
+        this.stateTimer = 0.68;
+      }
+      return;
+    }
+
+    if (this.state === "idle") {
+      this.facing = Math.sign(dx) || -1;
+      this.vx = Math.abs(dx) > 220 ? this.facing * (enraged ? 175 : 135) : this.vx * 0.84;
+      if (this.stateTimer <= 0) {
+        const roll = Math.random();
+        if (roll < 0.44) {
+          this.state = "tireCharge";
+          this.stateTimer = enraged ? 1.45 : 1.62;
+          this.facing = Math.sign(dx) || -1;
+          fx.addShockwave(this.cx, this.cy, 150, "#ffb84d");
+          sound.playBossRoar();
+        } else if (roll < 0.74) {
+          this.state = "quakeStomp";
+          this.vy = -840;
+          this.vx = Math.max(-340, Math.min(340, dx * 0.78));
+          this.stateTimer = 2.0;
+          sound.playJump(false);
+        } else {
+          this.state = "lugVolley";
+          this.stateTimer = 1.5;
+          this.shotCount = enraged ? 5 : 3;
+          sound.playBossRoar();
+        }
+      }
+    } else if (this.state === "tireCharge") {
+      const charging = this.stateTimer < (enraged ? 1.1 : 1.24);
+      if (charging) {
+        this.vx = this.facing * (enraged ? 610 : 520);
+        if (Math.random() < 0.8) fx.burstDust(this.cx - this.facing * 50, GROUND_Y, 2, "#8f8578");
+      } else {
+        this.vx = -this.facing * 45;
+      }
+      const hitWall = charging && ((this.facing < 0 && this.x <= this.arenaLeft + 18) || (this.facing > 0 && this.x + this.w >= this.arenaRight - 18));
+      if (hitWall) {
+        this.vx = 0;
+        fx.shake(20, 0.38);
+        sound.playExplosion(true);
+        fx.addShockwave(this.cx, this.cy, 170, "#ffd166");
+        fx.addPopup(this.cx, this.y - 16, "💫 STUNNED! 1.5× DMG!", "#ffd166", 16);
+        this.state = "stunned";
+        this.stateTimer = enraged ? 1.15 : 1.45;
+      } else if (this.stateTimer <= 0) {
+        this.state = "idle";
+        this.stateTimer = enraged ? 0.55 : 0.8;
+      }
+    } else if (this.state === "quakeStomp") {
+      this.vy += 1820 * dt;
+      if (this.y + this.h >= GROUND_Y && this.vy > 0) {
+        this.y = GROUND_Y - this.h;
+        this.vy = 0; this.vx = 0;
+        sound.playExplosion(true);
+        fx.shake(24, 0.45);
+        fx.burstDust(this.cx, GROUND_Y, 40, "#cfc2b0");
+        if (shockwaves) {
+          const swSpd = enraged ? 490 : 410;
+          shockwaves.push(
+            { x: this.cx - 72, y: GROUND_Y - 34, vx: -swSpd, w: 48, h: 34, life: 2.3, color: "#ffb84d" },
+            { x: this.cx + 72, y: GROUND_Y - 34, vx: swSpd, w: 48, h: 34, life: 2.3, color: "#ffb84d" }
+          );
+        }
+        this.state = "idle";
+        this.stateTimer = enraged ? 0.62 : 0.92;
+      }
+    } else if (this.state === "lugVolley") {
+      this.vx *= 0.82;
+      this.facing = Math.sign(dx) || -1;
+      const total = enraged ? 5 : 3;
+      const interval = 1.5 / total;
+      const fired = total - this.shotCount;
+      if (this.shotCount > 0 && this.stateTimer <= (total - fired - 0.35) * interval) {
+        this.shotCount--;
+        const mx = this.cx + this.facing * 85;
+        const my = this.cy - 20;
+        projectiles.push({
+          x: mx, y: my,
+          vx: this.facing * (enraged ? 510 : 430),
+          vy: (fired % 2 === 0 ? -45 : 20),
+          r: 14, friendly: false, isHotCoal: true, life: 2.7, color: "#ffb84d"
+        });
+        fx.burstSparks(mx, my, 10, "#ffb84d");
+        sound.playBlaster(true);
+      }
+      if (this.stateTimer <= 0) { this.state = "idle"; this.stateTimer = enraged ? 0.56 : 0.84; }
+    } else if (this.state === "stunned") {
+      this.vx *= 0.82;
+      if (this.stateTimer <= 0) { this.state = "idle"; this.stateTimer = enraged ? 0.5 : 0.72; }
+    }
+
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    if (this.y + this.h > GROUND_Y) { this.y = GROUND_Y - this.h; this.vy = 0; }
     this.x = Math.max(this.arenaLeft + 16, Math.min(this.arenaRight - this.w - 16, this.x));
   }
 }

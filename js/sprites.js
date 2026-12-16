@@ -269,6 +269,12 @@ export class AssetStore {
     this.bossFang = null;
     this.bossRatchet = null;
     this.bossGrizz = null;
+    this.bossTarantula = null;
+    this.bossTarantulaAttack = null;
+    this.bossWasp = null;
+    this.bossWaspAttack = null;
+    this.bossBruiser = null;
+    this.bossBruiserAttack = null;
     this.ellayMap = null;
     this.portraits = {};
     this.weapons = {};
@@ -404,36 +410,42 @@ export class AssetStore {
       ["henchFerret", "assets/hench_ferret_sheet.png?v=60"],
       ["henchSaboteur", "assets/hench_saboteur_sheet.png?v=60"],
       ["henchScout", "assets/hench_scout_sheet.png?v=60"],
-      ["henchMongrel", "assets/hench_mongrel_sheet.png?v=93"],
-      ["henchCricket", "assets/hench_cricket_sheet.png?v=93"],
-      ["henchTomcat", "assets/hench_tomcat_sheet.png?v=93"],
-      ["henchWelder", "assets/hench_welder_sheet.png?v=93"],
-      ["henchToad", "assets/hench_toad_sheet.png?v=93"],
-      ["henchMole", "assets/hench_mole_sheet.png?v=93"],
-      ["henchBuzzard", "assets/hench_buzzard_sheet.png?v=93"],
-      ["henchTortoise", "assets/hench_tortoise_sheet.png?v=93"],
-      ["henchStatic", "assets/hench_static_sheet.png?v=93"],
-      ["henchWolf", "assets/hench_wolf_sheet.png?v=93"],
-      ["henchTire", "assets/hench_tire_sheet.png?v=93"],
-      ["henchPollen", "assets/hench_pollen_sheet.png?v=93"],
-      ["henchLynx", "assets/hench_lynx_sheet.png?v=93"],
-      ["henchDrill", "assets/hench_drill_sheet.png?v=93"],
-      ["henchNewt", "assets/hench_newt_sheet.png?v=93"],
-      ["henchGrease", "assets/hench_grease_sheet.png?v=93"],
-      ["henchPigeon", "assets/hench_pigeon_sheet.png?v=93"],
-      ["henchArmadillo", "assets/hench_armadillo_sheet.png?v=93"],
-      ["henchTarantula", "assets/hench_tarantula_sheet.png?v=93"],
-      ["henchBadger2", "assets/hench_badger2_sheet.png?v=93"],
+      ["henchMongrel", "assets/hench_mongrel_sheet.png?v=94"],
+      ["henchCricket", "assets/hench_cricket_sheet.png?v=94"],
+      ["henchTomcat", "assets/hench_tomcat_sheet.png?v=94"],
+      ["henchWelder", "assets/hench_welder_sheet.png?v=94"],
+      ["henchToad", "assets/hench_toad_sheet.png?v=94"],
+      ["henchMole", "assets/hench_mole_sheet.png?v=94"],
+      ["henchBuzzard", "assets/hench_buzzard_sheet.png?v=94"],
+      ["henchTortoise", "assets/hench_tortoise_sheet.png?v=94"],
+      ["henchStatic", "assets/hench_static_sheet.png?v=94"],
+      ["henchWolf", "assets/hench_wolf_sheet.png?v=94"],
+      ["henchTire", "assets/hench_tire_sheet.png?v=94"],
+      ["henchPollen", "assets/hench_pollen_sheet.png?v=94"],
+      ["henchLynx", "assets/hench_lynx_sheet.png?v=94"],
+      ["henchDrill", "assets/hench_drill_sheet.png?v=94"],
+      ["henchNewt", "assets/hench_newt_sheet.png?v=94"],
+      ["henchGrease", "assets/hench_grease_sheet.png?v=94"],
+      ["henchPigeon", "assets/hench_pigeon_sheet.png?v=94"],
+      ["henchArmadillo", "assets/hench_armadillo_sheet.png?v=94"],
+      ["henchTarantula", "assets/hench_tarantula_sheet.png?v=94"],
+      ["henchBadger2", "assets/hench_badger2_sheet.png?v=94"],
       ["ratiniMech", "assets/ratini_mech_sheet.png?v=70"],
       ["safeSyndicate", "assets/safe_syndicate.png?v=72"],
       ["calibanHoverChair", "assets/caliban_hover_chair.png?v=74"],
       ["calibanHoverFire", "assets/caliban_hover_fire.png?v=75"],
-      ["bossGator", "assets/boss_gator_idle.png?v=93"],
-      ["bossGatorAttack", "assets/boss_gator_attack.png?v=93"],
-      ["bossFang", "assets/boss_fang_idle.png?v=93"],
-      ["bossRatchet", "assets/boss_ratchet_idle.png?v=93"],
-      ["bossGrizz", "assets/boss_grizz_idle.png?v=93"],
-      ["ellayMap", "assets/ellay_3d_map.jpg?v=93"],
+      ["bossGator", "assets/boss_gator_idle.png?v=94"],
+      ["bossGatorAttack", "assets/boss_gator_attack.png?v=94"],
+      ["bossFang", "assets/boss_fang_idle.png?v=94"],
+      ["bossRatchet", "assets/boss_ratchet_idle.png?v=94"],
+      ["bossGrizz", "assets/boss_grizz_idle.png?v=94"],
+      ["bossTarantula", "assets/boss_tarantula_idle.png?v=94"],
+      ["bossTarantulaAttack", "assets/boss_tarantula_attack.png?v=94"],
+      ["bossWasp", "assets/boss_wasp_idle.png?v=94"],
+      ["bossWaspAttack", "assets/boss_wasp_attack.png?v=94"],
+      ["bossBruiser", "assets/boss_bruiser_idle.png?v=94"],
+      ["bossBruiserAttack", "assets/boss_bruiser_attack.png?v=94"],
+      ["ellayMap", "assets/ellay_3d_map.jpg?v=94"],
       ["weaponCockatoo", "assets/weapon_cockatoo.png?v=75"],
       ["weaponPetra", "assets/weapon_petra.png?v=75"],
       ["weaponSocrates", "assets/weapon_socrates.png?v=75"],
@@ -448,26 +460,26 @@ export class AssetStore {
       ["insectRoach", "assets/insect_roach.png?v=79"],
       ["insectBeetle", "assets/insect_beetle.png?v=79"],
       ["insectWasp", "assets/insect_wasp.png?v=79"],
-      ["enemyDrone", "assets/enemy_drone.png?v=93"],
-      ["hallBank", "assets/hall_bank.jpg?v=93"],
-      ["hallLobby", "assets/hall_lobby.jpg?v=93"],
-      ["hallFloor1", "assets/hall_floor1.jpg?v=93"],
-      ["hallFloor2", "assets/hall_floor2.jpg?v=93"],
-      ["hallPenthouse", "assets/hall_penthouse.jpg?v=93"],
+      ["enemyDrone", "assets/enemy_drone.png?v=94"],
+      ["hallBank", "assets/hall_bank.jpg?v=94"],
+      ["hallLobby", "assets/hall_lobby.jpg?v=94"],
+      ["hallFloor1", "assets/hall_floor1.jpg?v=94"],
+      ["hallFloor2", "assets/hall_floor2.jpg?v=94"],
+      ["hallPenthouse", "assets/hall_penthouse.jpg?v=94"],
       ["hallTenement", "assets/hall_tenement.jpg?v=83"],
       ["hallHospital", "assets/hall_hospital.jpg?v=83"],
       ["hallIndustrial", "assets/hall_industrial.jpg?v=83"],
       ["hallCommercial", "assets/hall_commercial.jpg?v=83"],
-      ["pano0", "assets/pano_0.jpg?v=93"],
-      ["pano1", "assets/pano_1.jpg?v=93"],
-      ["pano2", "assets/pano_2.jpg?v=93"],
-      ["pano3", "assets/pano_3.jpg?v=93"],
+      ["pano0", "assets/pano_0.jpg?v=94"],
+      ["pano1", "assets/pano_1.jpg?v=94"],
+      ["pano2", "assets/pano_2.jpg?v=94"],
+      ["pano3", "assets/pano_3.jpg?v=94"],
       ["fgCafeCar", "assets/fg/fg_cafe_car.png?v=58"],
       ["fgClinicCar", "assets/fg/fg_clinic_car.png?v=58"],
-      ["portraitCockatoo", "assets/portrait_cockatoo.jpg?v=93"],
-      ["portraitPetra", "assets/portrait_petra.jpg?v=93"],
-      ["portraitSocrates", "assets/portrait_socrates.jpg?v=93"],
-      ["portraitBetto", "assets/portrait_betto.jpg?v=93"]
+      ["portraitCockatoo", "assets/portrait_cockatoo.jpg?v=94"],
+      ["portraitPetra", "assets/portrait_petra.jpg?v=94"],
+      ["portraitSocrates", "assets/portrait_socrates.jpg?v=94"],
+      ["portraitBetto", "assets/portrait_betto.jpg?v=94"]
     ];
 
     let coreLoaded = 0;
@@ -524,6 +536,12 @@ export class AssetStore {
     if (coreMap.bossGrizz) {
       this.bossGrizz = coreMap.bossGrizz;
       this.flashSheets.bossGrizz = this._makeFlashCanvas(coreMap.bossGrizz);
+    }
+    for (const bk of ["bossTarantula", "bossTarantulaAttack", "bossWasp", "bossWaspAttack", "bossBruiser", "bossBruiserAttack"]) {
+      if (coreMap[bk]) {
+        this[bk] = coreMap[bk];
+        this.flashSheets[bk] = this._makeFlashCanvas(coreMap[bk]);
+      }
     }
     if (coreMap.ellayMap) this.ellayMap = coreMap.ellayMap;
     if (coreMap.weaponCockatoo) this.weapons.cockatoo = coreMap.weaponCockatoo;
@@ -594,7 +612,7 @@ export class AssetStore {
     const slots = this.themePanos[theme];
     const p = Promise.all(
       [0, 1, 2, 3, 4].map((idx) =>
-        loader(`assets/pano_${pref}_${idx}.jpg?v=93`, false).then((img) => {
+        loader(`assets/pano_${pref}_${idx}.jpg?v=94`, false).then((img) => {
           if (img) slots[idx] = img;
           return img;
         })
@@ -616,21 +634,21 @@ export class AssetStore {
 
     // Priority A: All 8 interior room backdrops + Armory foreground desk + hero 360° interior walk sheets
     const priorityA = [
-      loadTo("assets/interior_repair.png?v=93", (img) => { this.interiorRepair = img; }),
-      loadTo("assets/interior_supply.png?v=93", (img) => { this.interiorSupply = img; }),
-      loadTo("assets/interior_bar.png?v=93", (img) => { this.interiorBar = img; }),
-      loadTo("assets/interior_clinic.png?v=93", (img) => { this.interiorClinic = img; }),
-      loadTo("assets/interior_armory.png?v=93", (img) => { this.interiorArmory = img; }),
-      loadTo("assets/fg_armory_desk.png?v=93", (img) => { this.fgArmoryDesk = img; }),
-      loadTo("assets/fg_bar_counter.png?v=93", (img) => { this.fgBarCounter = img; }),
-      loadTo("assets/fg_repair_desk.png?v=93", (img) => { this.fgRepairDesk = img; }),
-      loadTo("assets/fg_supply_desk.png?v=93", (img) => { this.fgSupplyDesk = img; }),
-      loadTo("assets/fg_clinic_desk.png?v=93", (img) => { this.fgClinicDesk = img; }),
-      loadTo("assets/fg_bazaar_desk.png?v=93", (img) => { this.fgBazaarDesk = img; }),
-      loadTo("assets/fg_trader_desk.png?v=93", (img) => { this.fgTraderDesk = img; }),
-      loadTo("assets/interior_bazaar.png?v=93", (img) => { this.interiorBazaar = img; }),
-      loadTo("assets/interior_hideout.png?v=93", (img) => { this.interiorHideout = img; }),
-      loadTo("assets/interior_trader.png?v=93", (img) => { this.interiorTrader = img; }),
+      loadTo("assets/interior_repair.png?v=94", (img) => { this.interiorRepair = img; }),
+      loadTo("assets/interior_supply.png?v=94", (img) => { this.interiorSupply = img; }),
+      loadTo("assets/interior_bar.png?v=94", (img) => { this.interiorBar = img; }),
+      loadTo("assets/interior_clinic.png?v=94", (img) => { this.interiorClinic = img; }),
+      loadTo("assets/interior_armory.png?v=94", (img) => { this.interiorArmory = img; }),
+      loadTo("assets/fg_armory_desk.png?v=94", (img) => { this.fgArmoryDesk = img; }),
+      loadTo("assets/fg_bar_counter.png?v=94", (img) => { this.fgBarCounter = img; }),
+      loadTo("assets/fg_repair_desk.png?v=94", (img) => { this.fgRepairDesk = img; }),
+      loadTo("assets/fg_supply_desk.png?v=94", (img) => { this.fgSupplyDesk = img; }),
+      loadTo("assets/fg_clinic_desk.png?v=94", (img) => { this.fgClinicDesk = img; }),
+      loadTo("assets/fg_bazaar_desk.png?v=94", (img) => { this.fgBazaarDesk = img; }),
+      loadTo("assets/fg_trader_desk.png?v=94", (img) => { this.fgTraderDesk = img; }),
+      loadTo("assets/interior_bazaar.png?v=94", (img) => { this.interiorBazaar = img; }),
+      loadTo("assets/interior_hideout.png?v=94", (img) => { this.interiorHideout = img; }),
+      loadTo("assets/interior_trader.png?v=94", (img) => { this.interiorTrader = img; }),
       loadTo("assets/hero_front_sheet.png?v=25", (img) => { this.sheets.heroFront = img; this.flashSheets.heroFront = this._makeFlashCanvas(img); }),
       loadTo("assets/hero_3q_sheet.png?v=25", (img) => { this.sheets.hero3q = img; this.flashSheets.hero3q = this._makeFlashCanvas(img); }),
       loadTo("assets/petra_front_sheet.png?v=25", (img) => { this.sheets.petraFront = img; this.flashSheets.petraFront = this._makeFlashCanvas(img); }),
@@ -655,10 +673,10 @@ export class AssetStore {
       loadTo("assets/npc_sheep.png?v=22", (img) => { this.npcs.sheep = img; }),
       loadTo("assets/ext_factory.png?v=43", (img) => { this.exteriors.factory = img; }),
       // Bonus photorealistic 3D building interior rooms for Infested Buildings
-      loadTo("assets/hall_diner.jpg?v=93", (img) => { this.hallways.diner = img; }),
-      loadTo("assets/hall_toystore.jpg?v=93", (img) => { this.hallways.toystore = img; }),
-      loadTo("assets/hall_lounge.jpg?v=93", (img) => { this.hallways.lounge = img; }),
-      loadTo("assets/hall_candystore.jpg?v=93", (img) => { this.hallways.candystore = img; })
+      loadTo("assets/hall_diner.jpg?v=94", (img) => { this.hallways.diner = img; }),
+      loadTo("assets/hall_toystore.jpg?v=94", (img) => { this.hallways.toystore = img; }),
+      loadTo("assets/hall_lounge.jpg?v=94", (img) => { this.hallways.lounge = img; }),
+      loadTo("assets/hall_candystore.jpg?v=94", (img) => { this.hallways.candystore = img; })
     ];
 
     await Promise.all(priorityA);

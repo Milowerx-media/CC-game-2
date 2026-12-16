@@ -1,0 +1,59 @@
+{
+  "name": "captain-cockatoo-steam",
+  "productName": "Captain Cockatoo and the Feathered Freedom Fighters",
+  "version": "1.0.94",
+  "description": "Desktop & Steam Wrapper (Windows, macOS, Linux / Steam Deck) for Captain Cockatoo and the Feathered Freedom Fighters",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux",
+    "build:all": "electron-builder -mwl"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.milowerx.captaincockatoo",
+    "productName": "Captain Cockatoo",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../index.html",
+        "to": "game/index.html"
+      },
+      {
+        "from": "../style.css",
+        "to": "game/style.css"
+      },
+      {
+        "from": "../js",
+        "to": "game/js"
+      },
+      {
+        "from": "../assets",
+        "to": "game/assets"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.action-games",
+      "target": ["dmg", "zip"]
+    },
+    "win": {
+      "target": ["nsis", "portable"]
+    },
+    "linux": {
+      "category": "Game",
+      "target": ["AppImage"]
+    }
+  }
+}

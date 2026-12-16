@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=93";
+} from "./level.js?v=94";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -3176,6 +3176,10 @@ function drawMiniBoss(ctx, assets, mb, time) {
     drawOverlordGrizzBoss(ctx, assets, mb, time);
     return;
   }
+  if (mb.bossKind === "tarantula" || mb.bossKind === "wasp" || mb.bossKind === "bruiser") {
+    drawUniqueChapterMiniBoss(ctx, assets, mb, time);
+    return;
+  }
   const footX = mb.cx;
   const footY = mb.y + mb.h;
   if (!Number.isFinite(footX) || !Number.isFinite(footY) || !Number.isFinite(mb.cy)) return;
@@ -3678,6 +3682,47 @@ function drawBoss(ctx, assets, boss, time) {
       ctx.globalAlpha = 1;
     }
     ctx.restore();
+
+    // Kingpin Escape Arc: twin roaring vertical afterburners + comic villain taunt bubble!
+    if (boss.state === "escaping") {
+      ctx.save();
+      const blast = boss.escapeTimer <= 1.25;
+      const jetLen = (blast ? 185 : 72) * (0.85 + Math.sin(time * 48) * 0.2);
+      for (const jx of [-42, 42]) {
+        const jg = ctx.createLinearGradient(0, boss.cy + 58, 0, boss.cy + 58 + jetLen);
+        jg.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+        jg.addColorStop(0.32, "rgba(92, 238, 255, 0.9)");
+        jg.addColorStop(0.7, "rgba(255, 148, 32, 0.72)");
+        jg.addColorStop(1, "rgba(255, 50, 20, 0)");
+        ctx.fillStyle = jg;
+        ctx.beginPath();
+        ctx.moveTo(boss.cx + jx - 16, boss.cy + 56);
+        ctx.lineTo(boss.cx + jx, boss.cy + 58 + jetLen);
+        ctx.lineTo(boss.cx + jx + 16, boss.cy + 56);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (boss.escapeTaunt && boss.y > -90) {
+        const bx = boss.cx;
+        const by = Math.max(82, boss.y - 46);
+        ctx.font = "900 13px 'JetBrains Mono', monospace";
+        const msg = boss.escapeTaunt;
+        const bw = Math.min(440, Math.max(240, ctx.measureText(msg).width + 28));
+        const bh = 38;
+        ctx.fillStyle = "rgba(18, 12, 24, 0.94)";
+        ctx.strokeStyle = "#ffd166";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(bx - bw * 0.5, by - bh, bw, bh, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ffe6a3";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(msg, bx, by - bh * 0.5, bw - 18);
+      }
+      ctx.restore();
+    }
 
     // Glowing Golden Energy Flare + Rotating Aperture Ring & Crackling Lightning right inside the Circle above Caliban's head!
     const crX = boss.crestX;
@@ -4390,6 +4435,107 @@ function drawLordRatchetBoss(ctx, assets, boss, time) {
       ctx.drawImage(flashImg, -drawW * 0.5, -drawH, drawW, drawH);
     }
     ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
+  ctx.save();
+  const flash = mb.hitFlash > 0;
+  const enraged = mb.hp <= mb.maxHp * 0.5;
+  const isWasp = mb.bossKind === "wasp";
+  const isTarantula = mb.bossKind === "tarantula";
+  const isBruiser = mb.bossKind === "bruiser";
+  const stunned = mb.state === "stunned";
+  const charging = mb.state === "tireCharge" || mb.state === "swoopStrafe";
+  const attacking = mb.state === "voltWhip" || mb.state === "cableBarrage" || mb.state === "torchFan" || mb.state === "sparkDrop" || mb.state === "lugVolley" || charging;
+  const footX = mb.cx;
+  const footY = mb.y + mb.h;
+
+  // Ground shadow (softens naturally when Wasp flies high!)
+  const alt = Math.max(0, GROUND_Y - footY);
+  const shScale = Math.max(0.42, 1 - alt / 460);
+  ctx.fillStyle = `rgba(0,0,0,${(0.52 * shScale).toFixed(2)})`;
+  ctx.beginPath();
+  ctx.ellipse(footX, GROUND_Y + 6, 125 * shScale, 18 * shScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const idleKey = isTarantula ? "bossTarantula" : isWasp ? "bossWasp" : "bossBruiser";
+  const atkKey = isTarantula ? "bossTarantulaAttack" : isWasp ? "bossWaspAttack" : "bossBruiserAttack";
+  const useAtk = attacking && assets && assets[atkKey] && assets[atkKey].complete && assets[atkKey].naturalWidth > 0;
+  const img = useAtk ? assets[atkKey] : (assets && assets[idleKey]);
+  const flashImg = useAtk ? (assets && assets.flashSheets && assets.flashSheets[atkKey]) : (assets && assets.flashSheets && assets.flashSheets[idleKey]);
+
+  if (img && img.complete && img.naturalWidth > 0) {
+    const drawH = isWasp ? 276 : 302;
+    const drawW = drawH * (img.naturalWidth / img.naturalHeight);
+    const moving = Math.abs(mb.vx || 0) > 25;
+    const bob = isWasp
+      ? Math.sin(time * 9.5) * 9
+      : moving
+        ? Math.abs(Math.sin(time * (charging ? 16 : 8.5))) * 7
+        : Math.sin(time * 4.2) * 3;
+    const tilt = charging ? mb.facing * 0.14 : stunned ? -mb.facing * 0.08 : isWasp ? (mb.vx || 0) * 0.00028 : moving ? mb.facing * Math.sin(time * 8.5) * 0.04 : 0;
+
+    ctx.save();
+    ctx.translate(footX, footY + 6 - bob);
+    ctx.rotate(tilt);
+    // All 3 extracted sprites naturally face LEFT (facing = -1); mirror cleanly when facing RIGHT!
+    ctx.scale(mb.facing > 0 ? -1 : 1, 1);
+
+    // Signature live elemental aura per mid-boss!
+    if (isTarantula && (attacking || enraged)) {
+      const eg = ctx.createRadialGradient(-45, -145, 8, -45, -145, 96);
+      eg.addColorStop(0, "rgba(180, 248, 255, 0.55)");
+      eg.addColorStop(0.55, "rgba(92, 238, 255, 0.28)");
+      eg.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = eg;
+      ctx.beginPath();
+      ctx.arc(-45, -145, 96, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (isWasp) {
+      // Buzzing speed-blur wing sheen + plasma torch glow!
+      const wg = ctx.createRadialGradient(48, -172, 6, 48, -172, 68);
+      wg.addColorStop(0, "rgba(255, 250, 210, 0.35)");
+      wg.addColorStop(1, "rgba(255, 180, 50, 0)");
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.ellipse(48, -172 + Math.sin(time * 55) * 8, 62, 28, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (isBruiser && (charging || enraged)) {
+      const bg = ctx.createRadialGradient(-40, -138, 12, -40, -138, charging ? 105 : 68);
+      bg.addColorStop(0, "rgba(255, 215, 115, 0.52)");
+      bg.addColorStop(0.55, "rgba(255, 115, 36, 0.28)");
+      bg.addColorStop(1, "rgba(255, 55, 20, 0)");
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(-40, -138, charging ? 105 : 68, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+    if (flash && flashImg) {
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(flashImg, -drawW * 0.5, -drawH, drawW, drawH);
+    }
+    ctx.restore();
+  }
+
+  // Spinning golden stun stars when Tire-Roller Bruiser smashes into the foundry bulkhead!
+  if (stunned) {
+    for (let s = 0; s < 3; s++) {
+      const a = time * 6.5 + (s * Math.PI * 2) / 3;
+      const sx = footX + Math.cos(a) * 56;
+      const sy = mb.y + 18 + Math.sin(a) * 14;
+      ctx.fillStyle = "#ffd166";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   ctx.restore();
 }
