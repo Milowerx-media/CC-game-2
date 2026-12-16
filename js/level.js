@@ -1278,6 +1278,16 @@ function buildLevel1Data() {
   const roofLadders = buildRooftopLadders(awnings, allDoors);
   const { safes, destructibles } = buildSecretSafesAndProps(WORLD_WIDTH, awnings, allDoors, mbArena1, bArena1);
 
+  // Exactly ONE 3D Perspective Street-Crossing Footbridge per level — lets you cross to the Opposite Side of the Street!
+  const crossBridge1 = {
+    id: "bridge_L1",
+    x: 2420,
+    w: 220,
+    y: GROUND_Y,
+    label: "CROSS TO SOUTH SIDE (REVERSE LANE)",
+    accent: "#ffd166"
+  };
+
   return {
     meta: CAMPAIGN_LEVELS[0],
     worldWidth: WORLD_WIDTH,
@@ -1285,6 +1295,7 @@ function buildLevel1Data() {
     hordeArena: hordeArena1,
     miniBossArena: mbArena1,
     bossArena: bArena1,
+    crossBridge: crossBridge1,
     platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
   };
 }
@@ -1573,6 +1584,16 @@ function buildChapterLevelData(levelIdx) {
   const roofLadders = buildRooftopLadders(awnings, allDoors);
   const { safes, destructibles } = buildSecretSafesAndProps(worldWidth, awnings, allDoors, mbArena, bossArena);
 
+  // Exactly ONE 3D Perspective Street-Crossing Footbridge per chapter!
+  const chapterBridge = {
+    id: `bridge_L${levelIdx + 1}`,
+    x: 2940,
+    w: 220,
+    y: GROUND_Y,
+    label: `CROSS ${meta.shortTitle.toUpperCase()} BRIDGE (OPPOSITE SIDE)`,
+    accent: meta.accent || "#ffd166"
+  };
+
   return {
     meta,
     worldWidth,
@@ -1580,7 +1601,123 @@ function buildChapterLevelData(levelIdx) {
     hordeArena,
     miniBossArena: mbArena,
     bossArena,
+    crossBridge: chapterBridge,
     platforms: [platforms[0], ...awnings], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
+  };
+}
+
+// === OPPOSITE-SIDE REVERSE STREET LANE (Played Right -> Left after crossing the 3D Footbridge!) ===
+export function createOppositeSideLevelData(levelIndex = 0, sourceBridge = null) {
+  const meta = CAMPAIGN_LEVELS[Math.max(0, Math.min(CAMPAIGN_LEVELS.length - 1, levelIndex))] || CAMPAIGN_LEVELS[0];
+  const oppW = 3600;
+  const streetPlatform = { x: -120, y: GROUND_Y, w: oppW + 240, h: 160, type: "street", oneWay: false };
+  const oppAwnings = [
+    { x: 640,  y: 356, w: 320, h: 18, type: "awning", oneWay: true, label: "South Side Canopy" },
+    { x: 1680, y: 340, w: 340, h: 18, type: "awning", oneWay: true, label: "Opposite Balcony" },
+    { x: 2620, y: 356, w: 320, h: 18, type: "awning", oneWay: true, label: "Far Side Awning" }
+  ];
+  const oppLadders = [
+    { x: 690, topY: 356, bottomY: GROUND_Y, w: 38 },
+    { x: 1730, topY: 340, bottomY: GROUND_Y, w: 38 },
+    { x: 2870, topY: 356, bottomY: GROUND_Y, w: 38 }
+  ];
+
+  const poolByLevel = [
+    ["mongrel", "riotLynx", "cricket", "buzzard", "welderWasp", "tomcat", "chainWolf"],
+    ["hazmatNewt", "toad", "pollenBeetle", "staticSpider", "tarantula", "drone", "greaseRat"],
+    ["riotLynx", "armadillo", "chainWolf", "buzzard", "tireBruiser", "tomcat", "cricket"],
+    ["welderWasp", "mole", "pipeBadger", "tarantula", "tortoise", "drone", "tireBruiser"],
+    ["pipeBadger", "riotLynx", "welderWasp", "tortoise", "tarantula", "tomcat", "armadillo"],
+    ["toad", "pollenBeetle", "hazmatNewt", "cricket", "staticSpider", "buzzard", "tortoise"],
+    ["riotLynx", "chainWolf", "pipeBadger", "welderWasp", "tireBruiser", "tomcat", "tarantula"]
+  ];
+  const pool = poolByLevel[levelIndex] || poolByLevel[0];
+  const enemySpawns = [
+    { type: pool[0], x: 2780, y: GROUND_Y, patrolMin: 2560, patrolMax: 3020 },
+    { type: pool[1], x: 2340, y: GROUND_Y, patrolMin: 2120, patrolMax: 2540 },
+    { type: pool[5] === "tomcat" ? "tomcat" : "drone", x: 2140, y: 245, patrolMin: 1860, patrolMax: 2460 },
+    { type: pool[2], x: 1820, y: GROUND_Y, patrolMin: 1600, patrolMax: 2040 },
+    { type: pool[3], x: 1360, y: GROUND_Y, patrolMin: 1140, patrolMax: 1580 },
+    { type: pool[4], x: 960,  y: GROUND_Y, patrolMin: 740,  patrolMax: 1180 },
+    { type: pool[6], x: 580,  y: GROUND_Y, patrolMin: 400,  patrolMax: 780 }
+  ];
+
+  const crates = [
+    { x: 2480, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" },
+    { x: 1160, y: GROUND_Y - 46, w: 46, h: 46, loot: "mega" }
+  ];
+  const explosiveBarrels = [
+    { x: 2220, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 1240, y: GROUND_Y - 52, w: 36, h: 52 }
+  ];
+  const pickups = [
+    { x: 2780, y: 356, kind: "rapid" },
+    { x: 1850, y: 340, kind: "medkit" },
+    { x: 800,  y: 356, kind: "cell" },
+    { x: 460,  y: GROUND_Y, kind: "medkit" }
+  ];
+  const safes = [
+    {
+      id: `opp_safe_L${levelIndex}`,
+      x: 780,
+      y: GROUND_Y - 82,
+      w: 76,
+      h: 82,
+      cracked: false,
+      label: "OPPOSITE-SIDE SYNDICATE SAFE",
+      tierIdx: Math.min(3, 1 + Math.floor(levelIndex / 2))
+    }
+  ];
+
+  // Return bridges on BOTH ends of the opposite-side boulevard (entry on right + flank exit on far left!)
+  const returnBridges = [
+    {
+      id: `ret_bridge_entry_L${levelIndex}`,
+      x: oppW - 380,
+      w: 220,
+      y: GROUND_Y,
+      isReturnBridge: true,
+      returnOffset: 0,
+      label: "CROSS BACK TO MAIN STREET",
+      accent: "#5ceeff"
+    },
+    {
+      id: `ret_bridge_flank_L${levelIndex}`,
+      x: 160,
+      w: 220,
+      y: GROUND_Y,
+      isReturnBridge: true,
+      returnOffset: 780, // Crossing from the far-left exit bridge drops you cleanly further ahead on the main street!
+      label: "CROSS BACK (FLANK SHORTCUT!)",
+      accent: "#67e878"
+    }
+  ];
+
+  return {
+    meta,
+    isOppositeSide: true,
+    reverseDirection: true,
+    sourceBridge,
+    worldWidth: oppW,
+    zones: [{ startX: 0, name: `LEVEL ${meta.num} // OPPOSITE SIDE (WALK LEFT ←)`, title: "OPPOSITE SIDE" }],
+    hordeArena: null,
+    miniBossArena: { triggerX: 999999, left: 999999, right: 999999 },
+    bossArena: { triggerX: 999999, left: 999999, right: 999999 },
+    crossBridge: null,
+    returnBridges,
+    platforms: [streetPlatform, ...oppAwnings],
+    crates,
+    explosiveBarrels,
+    pickups,
+    hazards: [],
+    checkpoints: [],
+    enemySpawns,
+    props: [],
+    doors: [],
+    ladders: oppLadders,
+    townsfolk: [],
+    safes,
+    destructibles: []
   };
 }
 

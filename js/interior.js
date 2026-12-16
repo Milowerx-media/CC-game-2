@@ -10,19 +10,23 @@ export const INTERIORS = {
     subtitle: "SAFE ZONE // SECTOR 07 TAVERN",
     streetX: 1680,
     accentColor: "#ff9f2e",
-    // Open concrete barroom floor right in front of the curved bar, vintage jukebox & candlelit booths!
+    // Open concrete barroom floor strictly IN FRONT of the curved bar & stools (Captain CANNOT walk behind Grizzly!)
     walkBounds: {
-      minY: 505,
+      minY: 522,
       maxY: 670,
-      leftAtTop: 575,
+      leftAtTop: 718,
       rightAtTop: 945,
-      leftAtBottom: 475,
+      leftAtBottom: 565,
       rightAtBottom: 970,
       scaleAtTop: 0.90,
       scaleAtBottom: 1.44
     },
-    spawn: { x: 715, y: 638 },
-    exitZone: { x: 615, y: 636, w: 195, h: 48 },
+    obstacles: [
+      { x1: 0, x2: 712, y1: 420, y2: 562 },
+      { x1: 0, x2: 618, y1: 552, y2: 626 }
+    ],
+    spawn: { x: 745, y: 638 },
+    exitZone: { x: 645, y: 636, w: 195, h: 48 },
     fgOverlays: [
       { artKey: "fgBarCounter", sortY: 574 }
     ],
@@ -42,9 +46,9 @@ export const INTERIORS = {
         scale: 1.15,
         behindCounter: false,
         stationaryBehindCounter: true,
-        interactX: 575,
-        interactY: 522,
-        interactRadius: 195,
+        interactX: 720,
+        interactY: 548,
+        interactRadius: 225,
         shirt: "#7c3f2c",
         apron: "#dfd3c3",
         head: "#8c6d53",
