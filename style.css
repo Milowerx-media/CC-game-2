@@ -607,6 +607,27 @@ html, body {
   transform: scale(1.03);
 }
 
+.horde-pill {
+  margin-top: 4px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #fff6e0;
+  background: linear-gradient(90deg, #b81d18, #ff453a, #ff7b1a);
+  border: 1.5px solid #ffd166;
+  box-shadow: 0 0 18px rgba(255, 69, 58, 0.72);
+  text-align: center;
+  animation: hordePulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes hordePulse {
+  from { transform: scale(1); box-shadow: 0 0 12px rgba(255, 69, 58, 0.6); }
+  to { transform: scale(1.05); box-shadow: 0 0 24px rgba(255, 209, 102, 0.9); }
+}
+
 .hero-thumb {
   width: 54px;
   height: 62px;

@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=88";
+} from "./level.js?v=89";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2649,7 +2649,10 @@ function drawEnemy(ctx, assets, en, time) {
     en.type === "mongrel" || en.type === "cricket" || en.type === "tomcat" ||
     en.type === "welderWasp" || en.type === "toad" || en.type === "mole" ||
     en.type === "buzzard" || en.type === "tortoise" || en.type === "staticSpider" ||
-    en.type === "chainWolf"
+    en.type === "chainWolf" ||
+    en.type === "tireBruiser" || en.type === "pollenBeetle" || en.type === "riotLynx" ||
+    en.type === "drillDrone" || en.type === "hazmatNewt" || en.type === "greaseRat" ||
+    en.type === "tinPigeon" || en.type === "armadillo" || en.type === "tarantula" || en.type === "pipeBadger"
   ) {
     const footX = en.cx;
     const footY = en.y + en.h;
@@ -2669,35 +2672,47 @@ function drawEnemy(ctx, assets, en, time) {
       en.type === "buzzard" ? "henchBuzzard" :
       en.type === "tortoise" ? "henchTortoise" :
       en.type === "staticSpider" ? "henchStatic" :
-      en.type === "chainWolf" ? "henchWolf" : en.type;
+      en.type === "chainWolf" ? "henchWolf" :
+      en.type === "tireBruiser" ? "henchTire" :
+      en.type === "pollenBeetle" ? "henchPollen" :
+      en.type === "riotLynx" ? "henchLynx" :
+      en.type === "drillDrone" ? "henchDrill" :
+      en.type === "hazmatNewt" ? "henchNewt" :
+      en.type === "greaseRat" ? "henchGrease" :
+      en.type === "tinPigeon" ? "henchPigeon" :
+      en.type === "armadillo" ? "henchArmadillo" :
+      en.type === "tarantula" ? "henchTarantula" :
+      en.type === "pipeBadger" ? "henchBadger2" : en.type;
     const spriteScale =
-      en.type === "brute" || en.type === "toad" || en.type === "tortoise" ? 0.65 :
-      en.type === "welderWasp" || en.type === "chainWolf" || en.type === "buzzard" ? 0.60 :
-      en.type === "cricket" || en.type === "mole" || en.type === "tomcat" ? 0.58 :
-      en.type === "ferret" || en.type === "staticSpider" ? 0.56 :
+      en.type === "brute" || en.type === "toad" || en.type === "tortoise" || en.type === "tireBruiser" || en.type === "pipeBadger" ? 0.65 :
+      en.type === "welderWasp" || en.type === "chainWolf" || en.type === "buzzard" || en.type === "riotLynx" || en.type === "armadillo" ? 0.60 :
+      en.type === "cricket" || en.type === "mole" || en.type === "tomcat" || en.type === "tarantula" || en.type === "pollenBeetle" ? 0.58 :
+      en.type === "ferret" || en.type === "staticSpider" || en.type === "hazmatNewt" || en.type === "drillDrone" || en.type === "tinPigeon" ? 0.56 :
       en.type === "saboteur" ? 0.55 :
-      en.type === "scout" || en.type === "mongrel" ? 0.54 :
+      en.type === "scout" || en.type === "mongrel" || en.type === "greaseRat" ? 0.54 :
       en.type === "catTrooper" ? 0.5 :
       en.type === "spider" ? 0.49 :
       en.type === "panther" ? 0.44 : 0.45;
     const shadowRx =
-      en.type === "brute" || en.type === "toad" || en.type === "tortoise" ? 48 :
-      en.type === "catTrooper" || en.type === "welderWasp" ? 44 :
+      en.type === "brute" || en.type === "toad" || en.type === "tortoise" || en.type === "tireBruiser" || en.type === "pipeBadger" ? 48 :
+      en.type === "catTrooper" || en.type === "welderWasp" || en.type === "riotLynx" ? 44 :
       en.type === "spider" ? 44 : 32;
 
-    // Grounded contact shadow or hovering rocket-jet flame aura for Jetpack Tomcat!
-    if (en.type === "tomcat") {
-      const flk = 0.8 + Math.sin(time * 40 + en.id) * 0.22;
-      const jetX = footX - en.facing * 24;
-      const jetY = footY - 22;
-      const jg = ctx.createRadialGradient(jetX, jetY, 3, jetX, jetY + 12, 34 * flk);
-      jg.addColorStop(0, "rgba(255, 240, 175, 0.92)");
-      jg.addColorStop(0.5, "rgba(255, 130, 32, 0.55)");
-      jg.addColorStop(1, "rgba(255, 60, 16, 0)");
-      ctx.fillStyle = jg;
-      ctx.beginPath();
-      ctx.arc(jetX, jetY + 10, 34 * flk, 0, Math.PI * 2);
-      ctx.fill();
+    // Grounded contact shadow or hovering thruster/wing shimmer for flying henchmen!
+    if (en.type === "tomcat" || en.type === "drillDrone" || en.type === "tinPigeon") {
+      if (en.type === "tomcat") {
+        const flk = 0.8 + Math.sin(time * 40 + en.id) * 0.22;
+        const jetX = footX - en.facing * 24;
+        const jetY = footY - 22;
+        const jg = ctx.createRadialGradient(jetX, jetY, 3, jetX, jetY + 12, 34 * flk);
+        jg.addColorStop(0, "rgba(255, 240, 175, 0.92)");
+        jg.addColorStop(0.5, "rgba(255, 130, 32, 0.55)");
+        jg.addColorStop(1, "rgba(255, 60, 16, 0)");
+        ctx.fillStyle = jg;
+        ctx.beginPath();
+        ctx.arc(jetX, jetY + 10, 34 * flk, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else if (en.onGround) {
       ctx.fillStyle = "rgba(0,0,0,0.4)";
       ctx.beginPath();
@@ -2724,8 +2739,8 @@ function drawEnemy(ctx, assets, en, time) {
       const fbKey = en.type === "brute" || en.type === "toad" || en.type === "tortoise" ? "cat" : en.type === "ferret" || en.type === "chainWolf" ? "panther" : "rat";
       drawn = assets.drawSpriteFrame(ctx, fbKey, "idle", footX, drawY, { ...drawOpts, scale: 0.46 });
     }
-    // Subtle cyan shield-guard shimmer in front of Junkyard Mongrel when his hubcap shield is raised!
-    if (en.type === "mongrel" && en.shieldUp) {
+    // Subtle cyan shield-guard shimmer in front of Junkyard Mongrel & Riot-Shield Lynx!
+    if ((en.type === "mongrel" || en.type === "riotLynx") && en.shieldUp) {
       ctx.strokeStyle = "rgba(125, 249, 255, 0.72)";
       ctx.lineWidth = 3;
       ctx.beginPath();

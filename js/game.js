@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=88";
-import { sound } from "./audio.js?v=88";
-import { voices } from "./voices.js?v=88";
-import { LockpickMinigame } from "./lockpick.js?v=88";
+import { AssetStore } from "./sprites.js?v=89";
+import { sound } from "./audio.js?v=89";
+import { voices } from "./voices.js?v=89";
+import { LockpickMinigame } from "./lockpick.js?v=89";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,7 +15,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=88";
+} from "./level.js?v=89";
 import {
   Enemy,
   GeneralFangBoss,
@@ -27,9 +27,9 @@ import {
   RatiniMiniBoss,
   SludgeGatorBoss,
   aabbOverlap
-} from "./entities.js?v=88";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=88";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=88";
+} from "./entities.js?v=89";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=89";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=89";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -52,10 +52,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=88";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=88";
+} from "./economy.js?v=89";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=89";
 
-export const GAME_VERSION = "v1.0.88";
+export const GAME_VERSION = "v1.0.89";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo"];
 
@@ -86,6 +86,7 @@ const ui = {
   banner: document.getElementById("banner"),
   bannerSub: document.getElementById("banner-sub"),
   bannerMain: document.getElementById("banner-main"),
+  hordePill: document.getElementById("horde-pill"),
   controlsStrip: document.getElementById("controls-strip"),
   gamepadStatus: document.getElementById("gamepad-status"),
   gamepadStatusText: document.getElementById("gamepad-status-text"),
@@ -970,6 +971,7 @@ const state = {
   checkpointY: GROUND_Y,
   arenaLocked: false,
   miniBossLocked: false,
+  horde: { active: false, cleared: false, total: 25, spawned: 0, spawnTimer: 0, nextSupplyKill: 6 },
   rescueUsed: false,
   ratiniAssistUsed: false,
   rescueAlly: null,
@@ -1348,6 +1350,15 @@ function buildFreshRun(fromCheckpoint = false) {
   state.firePools = [];
   state.arenaLocked = false;
   state.miniBossLocked = false;
+  state.horde = {
+    active: false,
+    cleared: Boolean(fromCheckpoint && state.level && state.level.hordeArena && prevCheckpointX > state.level.hordeArena.right),
+    total: (state.level && state.level.hordeArena && state.level.hordeArena.count) || 25,
+    spawned: 0,
+    spawnTimer: 0,
+    nextSupplyKill: 6
+  };
+  if (ui.hordePill) ui.hordePill.classList.add("hidden");
   state.rescueAlly = null;
   state.streetSnapshot = null;
   state.hallFloorsCache = {};
@@ -2731,6 +2742,7 @@ function loadHallwayFloor(hallDoor, floorNum, spawnSide = "left") {
   state.firePools = [];
   state.arenaLocked = false;
   state.miniBossLocked = false;
+  if (ui.hordePill) ui.hordePill.classList.add("hidden");
   state.rescueAlly = null;
 
   const hallW = state.level.worldWidth || 1960;
@@ -4168,12 +4180,15 @@ function updatePlaying(dt) {
   const lvlWorldW = lvl.worldWidth || WORLD_WIDTH;
   const mbArena = lvl.miniBossArena || { triggerX: MINIBOSS_TRIGGER_X, left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT };
   const bArena = lvl.bossArena || { triggerX: BOSS_TRIGGER_X, left: ARENA_LEFT, right: ARENA_RIGHT };
+  const hArena = !lvl.isHallway ? lvl.hordeArena : null;
 
   const activeArenaBounds = state.arenaLocked
     ? { left: bArena.left, right: bArena.right }
     : state.miniBossLocked
       ? { left: mbArena.left, right: mbArena.right }
-      : null;
+      : (state.horde && state.horde.active && hArena)
+        ? { left: hArena.left, right: hArena.right }
+        : null;
 
   p.update(dt, moveInput, lvl.platforms, activeArenaBounds, fx, lvl.ladders, lvlWorldW);
 
@@ -4312,6 +4327,103 @@ function updatePlaying(dt) {
       sound.playCheckpoint();
       fx.addShockwave(cp.x, cp.y - 80, 90, "#5ce06b");
       showBanner("CHECKPOINT SAVED", cp.label, 2.2);
+    }
+  }
+
+  // === EPIC 25-HENCHMAN SYNDICATE HORDE RUSH AMBUSH! ===
+  if (hArena && state.horde && !state.horde.active && !state.horde.cleared && p.x >= hArena.triggerX) {
+    state.horde.active = true;
+    state.horde.total = hArena.count || 25;
+    state.horde.spawned = 0;
+    state.horde.spawnTimer = 0.05;
+    state.horde.nextSupplyKill = 6;
+    sound.setBossMode(true);
+    sound.playBossRoar();
+    fx.shake(14, 0.45);
+    showBanner("⚠ SYNDICATE HORDE AMBUSH! ⚠", `${state.horde.total} HENCHMEN RUSHING BOTH SIDES!`, 3.1);
+    voices.sayCombatQuip(state.selectedHero, "miniboss", true);
+    rumbleGamepad(0.55, 0.55, 280);
+    if (ui.hordePill) {
+      ui.hordePill.textContent = `🔥 HORDE RUSH: ${state.horde.total} / ${state.horde.total} LEFT`;
+      ui.hordePill.classList.remove("hidden");
+    }
+  }
+
+  if (hArena && state.horde && state.horde.active) {
+    const HORDE_POOL = [
+      "mongrel", "tireBruiser", "riotLynx", "greaseRat", "hazmatNewt",
+      "pollenBeetle", "armadillo", "tarantula", "pipeBadger", "cricket",
+      "staticSpider", "chainWolf", "buzzard", "toad", "mole",
+      "welderWasp", "tortoise", "drillDrone", "tinPigeon", "tomcat"
+    ];
+    const aliveHorde = state.enemies.filter((e) => e.hordeMember && !e.dead).length;
+    const killedHorde = state.horde.spawned - aliveHorde;
+    const remainingHorde = (state.horde.total - state.horde.spawned) + aliveHorde;
+
+    if (ui.hordePill) {
+      ui.hordePill.textContent = `🔥 HORDE RUSH: ${remainingHorde} / ${state.horde.total} LEFT`;
+    }
+
+    // Mid-brawl supply drops every 6 horde kills so you can unleash nonstop bombs & super moves!
+    if (killedHorde >= state.horde.nextSupplyKill && remainingHorde > 0) {
+      state.horde.nextSupplyKill += 6;
+      const midX = hArena.left + 320 + Math.random() * 640;
+      const bType = BOMB_ORDER[Math.floor(Math.random() * BOMB_ORDER.length)];
+      const bDef = BOMB_CATALOG[bType];
+      lvl.pickups.push(
+        { x: midX - 28, y: GROUND_Y, kind: killedHorde % 12 === 0 ? "mega" : "medkit" },
+        { x: midX + 28, y: GROUND_Y, kind: "bomb", bombType: bType, qty: 2, art: bDef.art, shortName: bDef.shortName, lootColor: bDef.color }
+      );
+      fx.addShockwave(midX, GROUND_Y - 24, 90, "#67e878");
+      fx.addPopup(midX, GROUND_Y - 58, "📦 HORDE SUPPLY DROP!", "#67e878", 16);
+      sound.playPowerup();
+    }
+
+    // Continuously rush henchmen from BOTH left & right street edges + aerial swoopers (up to 8 active at once!)
+    state.horde.spawnTimer -= dt;
+    if (state.horde.spawned < state.horde.total && aliveHorde < 8 && state.horde.spawnTimer <= 0) {
+      const burst = state.horde.spawned === 0 ? 6 : 2;
+      for (let b = 0; b < burst && state.horde.spawned < state.horde.total; b++) {
+        const idx = state.horde.spawned++;
+        const type = HORDE_POOL[(idx * 3 + state.levelIndex * 5) % HORDE_POOL.length];
+        const fromLeft = idx % 2 === 0;
+        const isAir = type === "drillDrone" || type === "tinPigeon" || type === "tomcat";
+        const sx = fromLeft ? hArena.left + 26 + (b % 3) * 32 : hArena.right - 96 - (b % 3) * 32;
+        const sy = isAir ? (210 + (idx % 3) * 48) : GROUND_Y;
+        const hench = new Enemy({
+          type,
+          x: sx,
+          y: sy,
+          patrolMin: hArena.left + 12,
+          patrolMax: hArena.right - 12,
+          hordeMember: true,
+          hordeHp: idx % 5 === 4 ? 3 : 2
+        });
+        hench.facing = fromLeft ? 1 : -1;
+        state.enemies.push(hench);
+        fx.burstDust(sx + 30, isAir ? sy + 40 : GROUND_Y, 6, "#cbbba4");
+      }
+      state.horde.spawnTimer = 0.72;
+    }
+
+    // HORDE CLEARED!!
+    if (state.horde.spawned >= state.horde.total && aliveHorde === 0) {
+      state.horde.active = false;
+      state.horde.cleared = true;
+      sound.setBossMode(false);
+      sound.playVictory();
+      if (ui.hordePill) ui.hordePill.classList.add("hidden");
+      fx.addShockwave(p.footX, p.footY - 40, 260, "#ffd166");
+      fx.shake(14, 0.35);
+      p.addSuper(50);
+      addScore(2500, p.footX, p.y - 26, "🏆 25-HORDE WIPED! +2500");
+      showBanner("🏆 SYNDICATE HORDE WIPED OUT!", "+2,500 BONUS • RARE LOOT & FULL RELOAD!", 3.2);
+      const rareItem = rollRandomScavengeItem(true);
+      lvl.pickups.push(
+        { x: Math.min(hArena.right - 120, p.footX + 70), y: GROUND_Y, kind: "medkit" },
+        { x: Math.max(hArena.left + 120, p.footX - 70), y: GROUND_Y, kind: "loot", itemDef: rareItem, bonusVials: 25, lootColor: CATEGORY_COLORS[rareItem.category] || "#ffd166" }
+      );
+      rumbleGamepad(0.45, 0.45, 220);
     }
   }
 
@@ -5596,6 +5708,8 @@ function updatePlaying(dt) {
     targetCamX = bArena.left;
   } else if (state.miniBossLocked) {
     targetCamX = mbArena.left;
+  } else if (state.horde && state.horde.active && hArena) {
+    targetCamX = hArena.left;
   } else {
     targetCamX = p.x - 420 + p.facing * 95;
   }

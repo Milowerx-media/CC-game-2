@@ -824,20 +824,20 @@ function buildLevel1Data() {
   ];
 
   const enemySpawns = [
-    // Opening stretch: showcase Junkyard Mongrel, Vine-Whip Cricket & Buzzard Bomber right on Ground Zero Boulevard!
+    // Opening stretch: Wave 1 + Wave 2 3D Henchmen right on Ground Zero Boulevard!
     { type: "mongrel", x: 640, y: GROUND_Y, patrolMin: 540, patrolMax: 790 },
-    { type: "cricket", x: 920, y: GROUND_Y, patrolMin: 790, patrolMax: 1080 },
-    { type: "scout", x: 1480, y: GROUND_Y, patrolMin: 1360, patrolMax: 1640 },
-    { type: "buzzard", x: 1730, y: GROUND_Y, patrolMin: 1580, patrolMax: 1890 },
-    // Mid-Downtown: Static-Jumper Spider, Jetpack Tomcat, Chain-Gang Wolf & Syndicate regulars!
-    { type: "staticSpider", x: 2135, y: GROUND_Y, patrolMin: 2010, patrolMax: 2350 },
-    { type: "tomcat", x: 2495, y: 270, patrolMin: 2310, patrolMax: 2680 },
-    { type: "mongrel", x: 2960, y: GROUND_Y, patrolMin: 2820, patrolMax: 3110 },
-    { type: "chainWolf", x: 3360, y: GROUND_Y, patrolMin: 3210, patrolMax: 3560 },
-    { type: "drone", x: 3570, y: 255, patrolMin: 3420, patrolMax: 3740 },
-    { type: "toad", x: 4060, y: GROUND_Y, patrolMin: 3910, patrolMax: 4250 },
+    { type: "riotLynx", x: 920, y: GROUND_Y, patrolMin: 790, patrolMax: 1080 },
+    { type: "greaseRat", x: 1480, y: GROUND_Y, patrolMin: 1360, patrolMax: 1640 },
+    { type: "tireBruiser", x: 1730, y: GROUND_Y, patrolMin: 1580, patrolMax: 1890 },
+    // Mid-Downtown: Armadillo, Drill-Stinger Drone, Hazmat Newt, Tin-Wing Pigeon & Syndicate regulars!
+    { type: "armadillo", x: 2135, y: GROUND_Y, patrolMin: 2010, patrolMax: 2350 },
+    { type: "drillDrone", x: 2495, y: 265, patrolMin: 2310, patrolMax: 2680 },
+    { type: "hazmatNewt", x: 2960, y: GROUND_Y, patrolMin: 2820, patrolMax: 3110 },
+    { type: "tarantula", x: 3360, y: GROUND_Y, patrolMin: 3210, patrolMax: 3560 },
+    { type: "tinPigeon", x: 3570, y: 245, patrolMin: 3420, patrolMax: 3740 },
+    { type: "pollenBeetle", x: 4060, y: GROUND_Y, patrolMin: 3910, patrolMax: 4250 },
     { type: "cricket", x: 4330, y: GROUND_Y, patrolMin: 4210, patrolMax: 4470 },
-    { type: "panther", x: 4580, y: GROUND_Y, patrolMin: 4440, patrolMax: 4740 },
+    { type: "pipeBadger", x: 4580, y: GROUND_Y, patrolMin: 4440, patrolMax: 4740 },
     { type: "turret", x: 4820, y: 515 },
     { type: "mole", x: 5080, y: GROUND_Y, patrolMin: 4920, patrolMax: 5260 },
     { type: "buzzard", x: 5380, y: GROUND_Y, patrolMin: 5220, patrolMax: 5550 },
@@ -998,7 +998,7 @@ function buildLevel1Data() {
   // Ground all crates, non-flying enemies, and pickups solidly onto the street OR walkable awnings (ZERO floating!)
   for (const c of crates) c.y = GROUND_Y - c.h;
   for (const en of enemySpawns) {
-    if (en.type !== "drone" && en.type !== "tomcat") en.y = GROUND_Y;
+    if (en.type !== "drone" && en.type !== "tomcat" && en.type !== "drillDrone" && en.type !== "tinPigeon") en.y = GROUND_Y;
   }
   groundPickupsToSurfaces(pickups, awnings);
   // Keep EVERY outdoor townsfolk's feet planted solidly on GROUND_Y (zero floating above the street!)
@@ -1006,6 +1006,7 @@ function buildLevel1Data() {
 
   const mbArena1 = { triggerX: MINIBOSS_TRIGGER_X, left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT };
   const bArena1 = { triggerX: BOSS_TRIGGER_X, left: ARENA_LEFT, right: ARENA_RIGHT };
+  const hordeArena1 = { triggerX: 4320, left: 3820, right: 5100, count: 25 };
   const allDoors = [...doors, ...buildInfestedBuildingDoors(WORLD_WIDTH, doors, mbArena1, bArena1)];
   const roofLadders = buildRooftopLadders(awnings, allDoors);
   const { safes, destructibles } = buildSecretSafesAndProps(WORLD_WIDTH, awnings, allDoors, mbArena1, bArena1);
@@ -1014,6 +1015,7 @@ function buildLevel1Data() {
     meta: CAMPAIGN_LEVELS[0],
     worldWidth: WORLD_WIDTH,
     zones: ZONES,
+    hordeArena: hordeArena1,
     miniBossArena: mbArena1,
     bossArena: bArena1,
     platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
@@ -1161,12 +1163,12 @@ function buildChapterLevelData(levelIdx) {
     { id: 4, x: 11690, y: GROUND_Y, label: zoneNamesByLevel[levelIdx][4].title, activated: false }
   ];
 
-  // Level-flavored Syndicate faction squads featuring all 10 new 3D henchmen across Chapters 2-5!
+  // Level-flavored Syndicate faction squads featuring all 20 Wave 1 + Wave 2 3D henchmen across Chapters 2-5!
   const rosterByLevel = {
-    1: ["toad", "staticSpider", "mongrel", "cricket", "mole", "saboteur", "buzzard"],          // L2 Flooded Subways
-    2: ["chainWolf", "tortoise", "toad", "buzzard", "mongrel", "ferret", "cricket"],           // L3 Midnight Docks
-    3: ["welderWasp", "mole", "staticSpider", "tortoise", "chainWolf", "brute", "saboteur"],   // L4 Clockwork Foundry
-    4: ["welderWasp", "tortoise", "buzzard", "chainWolf", "toad", "staticSpider", "mole"]      // L5 Sky-Fortress
+    1: ["hazmatNewt", "toad", "pollenBeetle", "staticSpider", "mongrel", "greaseRat", "tarantula"],      // L2 Flooded Subways
+    2: ["riotLynx", "armadillo", "chainWolf", "tortoise", "tireBruiser", "buzzard", "cricket"],          // L3 Midnight Docks
+    3: ["welderWasp", "mole", "greaseRat", "pipeBadger", "tarantula", "tortoise", "tireBruiser"],        // L4 Clockwork Foundry
+    4: ["pipeBadger", "riotLynx", "armadillo", "welderWasp", "tortoise", "tarantula", "tireBruiser"]     // L5 Sky-Fortress
   };
   const rPool = rosterByLevel[levelIdx] || rosterByLevel[1];
   const pickF = (i) => rPool[i % rPool.length];
@@ -1276,7 +1278,7 @@ function buildChapterLevelData(levelIdx) {
   // Ground all crates, non-flying enemies, pickups, and sidewalk townsfolk solidly onto the street or walkable awnings!
   for (const c of crates) c.y = GROUND_Y - c.h;
   for (const en of enemySpawns) {
-    if (en.type !== "drone" && en.type !== "tomcat") en.y = GROUND_Y;
+    if (en.type !== "drone" && en.type !== "tomcat" && en.type !== "drillDrone" && en.type !== "tinPigeon") en.y = GROUND_Y;
   }
   groundPickupsToSurfaces(pickups, awnings);
   for (const f of townsfolk) f.y = GROUND_Y;
@@ -1289,6 +1291,7 @@ function buildChapterLevelData(levelIdx) {
     meta,
     worldWidth,
     zones: zoneNamesByLevel[levelIdx],
+    hordeArena: { triggerX: 3920, left: 3420, right: 4700, count: 25 },
     miniBossArena: mbArena,
     bossArena,
     platforms: [platforms[0], ...awnings], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
