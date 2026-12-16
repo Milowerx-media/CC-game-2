@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=95";
+} from "./level.js?v=96";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2940,14 +2940,56 @@ function drawEnemy(ctx, assets, en, time) {
     }
 
     const drawY = en.ambushState === "ceiling" ? en.y + 4 : footY + 3;
+    const visFace = (typeof en.visualFacing === "number" && Math.abs(en.visualFacing) >= 0.14) ? en.visualFacing : en.facing;
+    const isMoving = Math.abs(en.vx || 0) > 28 && en.onGround;
+    const isFlyingHench = en.type === "tomcat" || en.type === "drillDrone" || en.type === "tinPigeon";
+    // Wave-2 expression-sliced sheets have a random laughing front pose in run3; lock their walk to run0 with smooth procedural stride!
+    const isWave2Sheet =
+      en.type === "tireBruiser" || en.type === "pollenBeetle" || en.type === "riotLynx" ||
+      en.type === "drillDrone" || en.type === "hazmatNewt" || en.type === "greaseRat" ||
+      en.type === "tinPigeon" || en.type === "armadillo" || en.type === "tarantula" || en.type === "pipeBadger";
+
+    // Continuous 60fps in-between stride cadence: bounce, athletic forward lean, and rhythmic foot-plant squash & stretch!
+    const phase = (en.runAnimTime || 0) * Math.PI * 0.52;
+    const strideBob = isFlyingHench
+      ? Math.sin(time * 6.5 + en.id) * 5.5
+      : isMoving
+        ? Math.abs(Math.sin(phase)) * (isWave2Sheet ? 7.5 : 4.2)
+        : Math.sin(time * 3.4 + en.id) * 1.4;
+    const strideSquashY = isMoving ? 1 - Math.cos(phase * 2) * (isWave2Sheet ? 0.045 : 0.025) : 1 + Math.sin(time * 3.4 + en.id) * 0.015;
+    const strideSquashX = isMoving ? 1 + Math.cos(phase * 2) * (isWave2Sheet ? 0.04 : 0.02) : 1;
+    const strideTilt = isMoving
+      ? en.facing * (0.045 + Math.sin(phase) * (isWave2Sheet ? 0.055 : 0.028))
+      : isFlyingHench
+        ? Math.max(-0.14, Math.min(0.14, (en.vx || 0) * 0.0005))
+        : 0;
+
     const drawOpts = {
-      facing: en.facing,
+      facing: visFace,
       scale: spriteScale,
-      scaleY: en.ambushState === "ceiling" ? -1 : 1,
-      rotation: en.ambushState === "wallcrawl" ? (en.wallTilt || 0.22) * en.facing : 0,
+      scaleX: strideSquashX,
+      scaleY: (en.ambushState === "ceiling" ? -1 : 1) * strideSquashY,
+      rotation: en.ambushState === "wallcrawl" ? (en.wallTilt || 0.22) * en.facing : strideTilt,
       tintAlpha: flash ? 0.78 : 0
     };
-    let drawn = assets.drawSpriteFrame(ctx, sheetKey, en.getSpriteFrame(), footX, drawY, drawOpts);
+
+    let drawn = false;
+    if (isWave2Sheet && en.punchTimer <= 0) {
+      // Smooth procedural walk/hover on clean combat-ready pose (zero jarring jump to laughing pose!)
+      drawn = assets.drawSpriteFrame(ctx, sheetKey, "run0", footX, drawY - strideBob, drawOpts);
+    } else if (en.punchTimer <= 0 && (isMoving || isFlyingHench)) {
+      // Silky 60fps sub-frame optical in-betweening across the 4-frame run cycle!
+      const cycle = ["run0", "run1", "run2", "run3"];
+      const tPos = Math.max(0, en.runAnimTime || 0);
+      const idxA = Math.floor(tPos) % cycle.length;
+      const idxB = (idxA + 1) % cycle.length;
+      const frac = tPos - Math.floor(tPos);
+      // Cross-blend smoothly over the last 45% of each step for fluid in-betweening!
+      const blendT = frac > 0.55 ? (frac - 0.55) / 0.45 : 0;
+      drawn = assets.drawSpriteFrameBlended(ctx, sheetKey, cycle[idxA], cycle[idxB], blendT, footX, drawY - strideBob, drawOpts);
+    } else {
+      drawn = assets.drawSpriteFrame(ctx, sheetKey, en.getSpriteFrame(), footX, drawY - strideBob, drawOpts);
+    }
     // Zero black-box fallback: if a henchman sheet is ever still decoding, fall back cleanly to an already-loaded villain sheet!
     if (!drawn) {
       const fbKey = en.type === "brute" || en.type === "toad" || en.type === "tortoise" ? "cat" : en.type === "ferret" || en.type === "chainWolf" ? "panther" : "rat";
@@ -5065,11 +5107,14 @@ function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
 
 function drawPlayer(ctx, assets, player, time) {
   const prof = player.profile;
+  // Heroic presence boost (+18%) so Captain Cockatoo & his Freedom Fighters stand tall & commanding!
+  const HERO_SIZE_BOOST = 1.18;
+  const heroVisFacing = (typeof player.visualFacing === "number" && Math.abs(player.visualFacing) >= 0.14) ? player.visualFacing : player.facing;
   // Ground contact shadow
   if (player.onGround) {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.44)";
     ctx.beginPath();
-    ctx.ellipse(player.footX, player.footY + 2, 34, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(player.footX, player.footY + 2, 40, 9.5, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -5079,7 +5124,7 @@ function drawPlayer(ctx, assets, player, time) {
       const fSheet = assets.flashSheets.bluebirdWalk;
       const cw = fSheet.width / 4;
       const ch = fSheet.height / 4;
-      const drawH = 186;
+      const drawH = Math.round(186 * HERO_SIZE_BOOST);
       const drawW = drawH * (cw / ch);
       ctx.save();
       ctx.globalAlpha = img.alpha * 0.55;
@@ -5090,7 +5135,7 @@ function drawPlayer(ctx, assets, player, time) {
       continue;
     }
     const afterSheet = player.characterId === "socrates" && assets.sheets.socratesSide ? "socratesSide" : prof.sheet;
-    const afterScale = player.characterId === "socrates" && assets.sheets.socratesSide ? 0.62 : prof.spriteScale;
+    const afterScale = (player.characterId === "socrates" && assets.sheets.socratesSide ? 0.62 : prof.spriteScale) * HERO_SIZE_BOOST;
     assets.drawSpriteFrame(ctx, afterSheet, player.characterId === "socrates" ? "f2" : img.frame, img.x, img.y, {
       facing: img.facing,
       scale: afterScale,
@@ -5138,7 +5183,7 @@ function drawPlayer(ctx, assets, player, time) {
       const cw = bSheet.naturalWidth / 4;
       const ch = bSheet.naturalHeight / 4;
       const col = Math.floor(Math.abs(player.climbAnimTime || 0) * 1.3) % 4;
-      const drawH = 186;
+      const drawH = Math.round(186 * HERO_SIZE_BOOST);
       const drawW = drawH * (cw / ch);
       ctx.save();
       ctx.translate(player.footX, player.footY + 10);
@@ -5150,7 +5195,7 @@ function drawPlayer(ctx, assets, player, time) {
       const backKey = isSocrates ? "socratesBack" : isPetra ? "petraBack" : "heroBack";
       const backFrames = isSocrates ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
       const climbIdx = Math.floor(Math.abs(player.climbAnimTime || 0) * 1.45) % backFrames.length;
-      const backScale = isSocrates ? 0.62 : isPetra ? 0.53 : 0.525;
+      const backScale = (isSocrates ? 0.62 : isPetra ? 0.53 : 0.525) * HERO_SIZE_BOOST;
       if (assets.sheets && assets.sheets[backKey]) {
         usingLadderBackView = true;
         assets.drawSpriteFrame(ctx, backKey, backFrames[climbIdx], player.footX, player.footY + 4, {
@@ -5170,7 +5215,11 @@ function drawPlayer(ctx, assets, player, time) {
     const bSheet = assets.npcWalk && assets.npcWalk.bluebird;
     const isMoving = player.onGround && Math.abs(player.vx) > 26;
     const spdRatio = Math.min(1.6, Math.abs(player.vx) / 280);
-    const col = !player.onGround ? 1 : isMoving ? Math.floor(player.runAnimTime * (1.25 + spdRatio * 0.25)) % 4 : 0;
+    const colPos = isMoving ? player.runAnimTime * (1.25 + spdRatio * 0.25) : 0;
+    const col = !player.onGround ? 1 : isMoving ? Math.floor(colPos) % 4 : 0;
+    const colNext = (col + 1) % 4;
+    const colFrac = isMoving ? (colPos - Math.floor(colPos)) : 0;
+    const colBlend = colFrac > 0.55 ? (colFrac - 0.55) / 0.45 : 0;
     activeWalkFrame = col;
     const runLean = isMoving ? player.facing * Math.min(0.13, spdRatio * 0.08) : 0;
     const strideBob = isMoving ? Math.abs(Math.sin(player.runAnimTime * Math.PI * 0.65)) * (3 + spdRatio * 3) : 0;
@@ -5179,34 +5228,43 @@ function drawPlayer(ctx, assets, player, time) {
     ctx.save();
     ctx.translate(player.footX, player.footY + 10 - strideBob);
     ctx.rotate(rot + runLean);
-    ctx.scale(player.facing * player.scaleX * crouchScaleX, player.scaleY * breathY * crouchScaleY);
+    ctx.scale(heroVisFacing * player.scaleX * crouchScaleX, player.scaleY * breathY * crouchScaleY);
     if (bSheet && bSheet.complete && bSheet.naturalWidth > 0) {
       const cw = bSheet.naturalWidth / 4;
       const ch = bSheet.naturalHeight / 4;
-      const drawH = 186;
+      const drawH = Math.round(186 * HERO_SIZE_BOOST);
       const drawW = drawH * (cw / ch);
-      ctx.drawImage(bSheet, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
+      if (isMoving && colBlend > 0.04) {
+        const sm = colBlend * colBlend * (3 - 2 * colBlend);
+        ctx.globalAlpha = 1 - sm * 0.6;
+        ctx.drawImage(bSheet, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
+        ctx.globalAlpha = sm;
+        ctx.drawImage(bSheet, colNext * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.drawImage(bSheet, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
+      }
       if (player.hurtTimer > 0.12 && assets.flashSheets && assets.flashSheets.bluebirdWalk) {
         ctx.globalAlpha = 0.65;
         ctx.drawImage(assets.flashSheets.bluebirdWalk, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
       }
     } else if (assets.npcs && assets.npcs.bluebird && assets.npcs.bluebird.complete) {
       const still = assets.npcs.bluebird;
-      const drawH = 172;
+      const drawH = Math.round(172 * HERO_SIZE_BOOST);
       const drawW = drawH * (still.naturalWidth / still.naturalHeight);
       ctx.drawImage(still, -drawW * 0.5, -drawH, drawW, drawH);
     }
     ctx.restore();
   } else if (player.crouching && player.characterId === "cockatoo" && assets.heroCrouch && assets.heroCrouch.complete && assets.heroCrouch.naturalWidth > 0) {
-    // Dedicated Captain Cockatoo low combat crouch-and-aim sprite scaled proportionally to standing height!
+    // Dedicated Captain Cockatoo low combat crouch-and-aim sprite scaled proportionally to heroic standing height!
     usingCustomCrouchArt = true;
     const img = assets.heroCrouch;
-    const drawH = 138;
+    const drawH = Math.round(138 * HERO_SIZE_BOOST);
     const drawW = (img.naturalWidth / img.naturalHeight) * drawH;
     const recoilX = player.muzzleFlashTimer > 0 ? -6 : (player.shootTimer > 0.42 ? -3.5 : 0);
     ctx.save();
     ctx.translate(player.footX, player.footY + 6);
-    ctx.scale(player.facing * player.scaleX, player.scaleY * breathY);
+    ctx.scale(heroVisFacing * player.scaleX, player.scaleY * breathY);
     ctx.drawImage(img, -drawW * 0.44 + recoilX, -drawH, drawW, drawH);
     if (player.hurtTimer > 0.12 && assets.flashSheets && assets.flashSheets.heroCrouch) {
       ctx.globalAlpha = 0.65;
@@ -5355,14 +5413,30 @@ function drawPlayer(ctx, assets, player, time) {
 
     const crouchScaleY = player.crouching ? 0.76 : 1;
     const crouchScaleX = player.crouching ? 1.12 : 1;
-    assets.drawSpriteFrame(ctx, sheetKey, sFrame, player.footX, player.footY + 4, {
-      facing: player.facing,
-      scale: drawScale,
-      scaleX: player.scaleX * extraScaleX * crouchScaleX,
-      scaleY: player.scaleY * breathY * crouchScaleY,
-      rotation: socRot,
-      tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
-    });
+    const socWalkPos = Math.abs(player.vx) > 28 && player.onGround && player.punchTimer <= 0 ? player.runAnimTime * (1.28 + Math.min(1.4, Math.abs(player.vx) / 240) * 0.26) : -1;
+    if (socWalkPos >= 0 && sheetKey === "socratesSide") {
+      const iA = Math.floor(socWalkPos) % walk5.length;
+      const iB = (iA + 1) % walk5.length;
+      const frac = socWalkPos - Math.floor(socWalkPos);
+      const blendT = frac > 0.52 ? (frac - 0.52) / 0.48 : 0;
+      assets.drawSpriteFrameBlended(ctx, sheetKey, walk5[iA], walk5[iB], blendT, player.footX, player.footY + 4, {
+        facing: heroVisFacing,
+        scale: drawScale * HERO_SIZE_BOOST,
+        scaleX: player.scaleX * extraScaleX * crouchScaleX,
+        scaleY: player.scaleY * breathY * crouchScaleY,
+        rotation: socRot,
+        tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
+      });
+    } else {
+      assets.drawSpriteFrame(ctx, sheetKey, sFrame, player.footX, player.footY + 4, {
+        facing: heroVisFacing,
+        scale: drawScale * HERO_SIZE_BOOST,
+        scaleX: player.scaleX * extraScaleX * crouchScaleX,
+        scaleY: player.scaleY * breathY * crouchScaleY,
+        rotation: socRot,
+        tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
+      });
+    }
 
     // Heavy Steampunk Bionic Fist Ignition Burst during Socrates's Rocket-Punch!
     if (player.punchTimer > 0.14) {
@@ -5382,29 +5456,35 @@ function drawPlayer(ctx, assets, player, time) {
   } else if (useNewSideIdle || useNewSideWalk) {
     const walkFrames = ["f0", "f1", "f2", "f3", "f4", "f5"];
     const spdRatio = Math.min(1.6, Math.abs(player.vx) / 260);
-    activeWalkFrame = useNewSideWalk
-      ? Math.floor(player.runAnimTime * (1.28 + spdRatio * 0.28)) % walkFrames.length
-      : 2;
-    const wFrame = useNewSideWalk ? walkFrames[activeWalkFrame] : "idle";
+    const wPos = useNewSideWalk ? player.runAnimTime * (1.28 + spdRatio * 0.28) : 2;
+    activeWalkFrame = useNewSideWalk ? Math.floor(wPos) % walkFrames.length : 2;
+    const nextWalkIdx = (activeWalkFrame + 1) % walkFrames.length;
+    const wFrac = useNewSideWalk ? (wPos - Math.floor(wPos)) : 0;
+    const wBlend = wFrac > 0.52 ? (wFrac - 0.52) / 0.48 : 0;
     // Smooth athletic forward lean & subtle stride cadence bounce as speed rises!
     const runLean = useNewSideWalk ? player.facing * Math.min(0.11, spdRatio * 0.068) : 0;
     const strideBob = useNewSideWalk ? Math.abs(Math.sin(player.runAnimTime * Math.PI * 0.65)) * (2.5 + spdRatio * 2.5) : 0;
     const crouchScaleY = player.crouching ? 0.74 : 1;
     const crouchScaleX = player.crouching ? 1.12 : 1;
-    assets.drawSpriteFrame(ctx, sideSheetKey, wFrame, player.footX, player.footY + 3 - strideBob, {
-      facing: player.facing,
-      scale: isPetra ? 0.53 : 0.525,
+    const sideOpts = {
+      facing: heroVisFacing,
+      scale: (isPetra ? 0.53 : 0.525) * HERO_SIZE_BOOST,
       scaleX: player.scaleX * crouchScaleX,
       scaleY: player.scaleY * breathY * crouchScaleY,
       rotation: rot + runLean,
       tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
-    });
+    };
+    if (useNewSideWalk) {
+      assets.drawSpriteFrameBlended(ctx, sideSheetKey, walkFrames[activeWalkFrame], walkFrames[nextWalkIdx], wBlend, player.footX, player.footY + 3 - strideBob, sideOpts);
+    } else {
+      assets.drawSpriteFrame(ctx, sideSheetKey, "idle", player.footX, player.footY + 3, sideOpts);
+    }
   } else {
     const crouchScaleY = player.crouching ? 0.74 : 1;
     const crouchScaleX = player.crouching ? 1.12 : 1;
     assets.drawSpriteFrame(ctx, prof.sheet, frame, player.footX, player.footY + 3, {
-      facing: player.facing,
-      scale: prof.spriteScale,
+      facing: heroVisFacing,
+      scale: prof.spriteScale * HERO_SIZE_BOOST,
       scaleX: player.scaleX * crouchScaleX,
       scaleY: player.scaleY * breathY * crouchScaleY,
       rotation: rot,
@@ -5427,15 +5507,15 @@ function drawPlayer(ctx, assets, player, time) {
     const isSoc = player.characterId === "socrates";
     const isBet = player.characterId === "betto";
     const isPet = player.characterId === "petra";
-    const chestX = player.footX + player.facing * (isSoc ? 4 : isBet ? 2 : 3);
-    const chestY = player.footY - (player.crouching ? (isSoc ? 62 : 58) : (isSoc ? 92 : isBet ? 102 : isPet ? 95 : 94));
+    const chestX = player.footX + player.facing * (isSoc ? 5 : isBet ? 3 : 4);
+    const chestY = player.footY - Math.round((player.crouching ? (isSoc ? 62 : 58) : (isSoc ? 92 : isBet ? 102 : isPet ? 95 : 94)) * HERO_SIZE_BOOST);
     const armImg = assets && assets.items && (assets.items[arm.art || "armor_vest"] || assets.items.armor_vest || assets.items.kevlar_plate);
 
     ctx.save();
     ctx.translate(chestX, chestY);
     if (player.dashTimer > 0) ctx.rotate(player.facing * 0.1);
     else if (Math.abs(player.vx) > 40 && player.onGround) ctx.rotate(player.facing * 0.055);
-    ctx.scale(player.facing * player.scaleX, player.scaleY * (player.crouching ? 0.78 : 1));
+    ctx.scale(heroVisFacing * player.scaleX * HERO_SIZE_BOOST, player.scaleY * HERO_SIZE_BOOST * (player.crouching ? 0.78 : 1));
 
     // Subtle powered energy sheen around Titanium / Brutus Power-Armor!
     if (isPower || isTitanium) {
@@ -5835,17 +5915,18 @@ function drawHeroBlaster(ctx, assets, player, time, activeWalkFrame = -1) {
     hand = cfg.frames[2] || cfg.frames[0];
   }
 
-  const heroScaleBoost = isSocrates ? 1.22 : 1.12;
-  const crouchDrop = player.crouching ? 25 : 0;
+  const heroScaleBoost = isSocrates ? 1.44 : 1.32;
+  const crouchDrop = player.crouching ? 30 : 0;
   const gripX = (hand.x + (cfg.raisedGrip.x - hand.x) * r) * heroScaleBoost;
   const gripY = (hand.y + (cfg.raisedGrip.y - hand.y) * r) * heroScaleBoost + crouchDrop;
   const aimRot = player.crouching ? 0 : (player.visualAimAngle || 0);
   const gunAngle = player.crouching ? 0 : (hand.ang * (1 - r) + aimRot * r);
   const recoil = player.muzzleFlashTimer > 0 ? (isSocrates ? -11 : -8) : firing ? -2.5 : 0;
 
+  const visF = (typeof player.visualFacing === "number" && Math.abs(player.visualFacing) >= 0.14) ? player.visualFacing : player.facing;
   ctx.save();
   ctx.translate(player.footX, player.footY);
-  ctx.scale(player.facing, 1);
+  ctx.scale(visF, 1);
 
   const recoilX = Math.cos(gunAngle) * recoil;
   const recoilY = Math.sin(gunAngle) * recoil;

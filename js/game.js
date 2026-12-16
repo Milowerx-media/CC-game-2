@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=95";
-import { sound } from "./audio.js?v=95";
-import { voices } from "./voices.js?v=95";
-import { LockpickMinigame } from "./lockpick.js?v=95";
+import { AssetStore } from "./sprites.js?v=96";
+import { sound } from "./audio.js?v=96";
+import { voices } from "./voices.js?v=96";
+import { LockpickMinigame } from "./lockpick.js?v=96";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,7 +15,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=95";
+} from "./level.js?v=96";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -33,9 +33,9 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=95";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=95";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=95";
+} from "./entities.js?v=96";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=96";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=96";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -59,11 +59,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=95";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=95";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=95";
+} from "./economy.js?v=96";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=96";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=96";
 
-export const GAME_VERSION = "v1.0.95";
+export const GAME_VERSION = "v1.0.96";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 

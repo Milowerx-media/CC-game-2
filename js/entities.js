@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=95";
-import { sound } from "./audio.js?v=95";
+import { RUN_CYCLE } from "./sprites.js?v=96";
+import { sound } from "./audio.js?v=96";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=95";
+} from "./level.js?v=96";
 
 const GRAVITY = 2150;
 
@@ -591,9 +591,15 @@ export class Player {
     this.megaTimer = Math.max(0, this.megaTimer - dt);
     this.superFlashTimer = Math.max(0, this.superFlashTimer - dt);
 
-    // Recover squash & stretch smoothly
+    // Recover squash & stretch smoothly + silky 3D turn-pivot easing (no jarring 1-frame mirror snap!)
     this.scaleX += (1 - this.scaleX) * Math.min(1, dt * 14);
     this.scaleY += (1 - this.scaleY) * Math.min(1, dt * 14);
+    if (typeof this.visualFacing !== "number") this.visualFacing = this.facing || 1;
+    const vfStep = Math.min(1, dt * 18);
+    this.visualFacing += (this.facing - this.visualFacing) * vfStep;
+    if (Math.abs(this.visualFacing) < 0.14) {
+      this.visualFacing = (this.facing || 1) * 0.14;
+    }
 
     const prof = this.profile;
     const rawMoveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
@@ -979,6 +985,7 @@ export class Enemy {
     this.patrolMin = spawn.patrolMin ?? spawn.x - 120;
     this.patrolMax = spawn.patrolMax ?? spawn.x + 120;
     this.facing = -1;
+    this.visualFacing = -1;
     this.vx = 0;
     this.vy = 0;
     this.hitFlash = 0;
@@ -1673,6 +1680,9 @@ export class Enemy {
       this.punchTimer = Math.max(0, this.punchTimer - dt);
       this.punchCooldown = Math.max(0, this.punchCooldown - dt);
       this.jumpCooldown = Math.max(0, this.jumpCooldown - dt);
+      if (typeof this.visualFacing !== "number") this.visualFacing = this.facing || -1;
+      this.visualFacing += ((this.facing || -1) - this.visualFacing) * Math.min(1, dt * 14);
+      if (Math.abs(this.visualFacing) < 0.15) this.visualFacing = (this.facing || -1) * 0.15;
 
       // Junkyard Mongrel & Riot-Shield Lynx periodically raise their metal shields!
       if (this.type === "mongrel" || this.type === "riotLynx") {
