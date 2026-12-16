@@ -4238,3 +4238,118 @@ kbd {
   width: 132px;
   height: 5px;
 }
+
+/* === v1.0.93 STEAM AUDIO MIXER, CONTINUE SAVE & SAVE TOAST === */
+.continue-save-btn {
+  background: linear-gradient(135deg, #27c46b, #15803d) !important;
+  border-color: #6ef5a7 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(39, 196, 107, 0.45);
+}
+
+.continue-save-btn:hover {
+  box-shadow: 0 0 24px rgba(110, 245, 167, 0.7);
+}
+
+.volume-mixer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin: 10px 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(10, 17, 28, 0.85);
+  border: 1.5px solid rgba(92, 238, 255, 0.25);
+}
+
+.vol-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.vol-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #e4f1ff;
+}
+
+.vol-label strong {
+  font-family: "JetBrains Mono", monospace;
+  color: #5ceeff;
+  font-size: 11px;
+}
+
+.vol-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(92, 238, 255, 0.55), rgba(255, 209, 102, 0.65));
+  outline: none;
+  cursor: pointer;
+}
+
+.vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffd166;
+  border: 2px solid #0b1220;
+  box-shadow: 0 0 8px rgba(255, 209, 102, 0.65);
+  cursor: pointer;
+}
+
+.vol-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffd166;
+  border: 2px solid #0b1220;
+  box-shadow: 0 0 8px rgba(255, 209, 102, 0.65);
+  cursor: pointer;
+}
+
+.save-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 35;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: rgba(14, 46, 30, 0.92);
+  border: 1.5px solid #53eb8e;
+  color: #e6fff0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 12px rgba(83, 235, 142, 0.4);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .volume-mixer-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px 10px;
+    padding: 6px 10px;
+    margin: 4px 0 6px;
+  }
+
+  .vol-label {
+    font-size: 9.5px;
+  }
+
+  .vol-label strong {
+    font-size: 9.5px;
+  }
+}

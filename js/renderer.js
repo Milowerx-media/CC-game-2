@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=92";
+} from "./level.js?v=93";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -284,13 +284,18 @@ function getFeatheredThemePanoStrip(img) {
   let cached = _featheredExteriorCache.get(img);
   if (cached) return cached;
 
+  // Preserve full crisp HD resolution (up to 4096px safe mobile GPU limit) so 50" 4K TVs stay razor-sharp!
+  const natW = Math.min(4096, Math.max(THEME_PANO_W, img.naturalWidth || img.width || THEME_PANO_W));
+  const natH = Math.min(2048, Math.max(720, img.naturalHeight || img.height || 720));
   const c = document.createElement("canvas");
-  c.width = THEME_PANO_W;
-  c.height = 720;
+  c.width = natW;
+  c.height = natH;
   const g = c.getContext("2d");
-  g.drawImage(img, 0, 0, THEME_PANO_W, 720);
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, 0, 0, natW, natH);
 
-  const maskGrad = g.createLinearGradient(0, 0, THEME_PANO_W, 0);
+  const maskGrad = g.createLinearGradient(0, 0, natW, 0);
   const blendFrac = THEME_PANO_OVERLAP / THEME_PANO_W;
   const steps = 16;
   for (let i = 0; i <= steps; i++) {
@@ -301,7 +306,7 @@ function getFeatheredThemePanoStrip(img) {
   maskGrad.addColorStop(1, "rgba(0,0,0,1)");
   g.globalCompositeOperation = "destination-in";
   g.fillStyle = maskGrad;
-  g.fillRect(0, 0, THEME_PANO_W, 720);
+  g.fillRect(0, 0, natW, natH);
 
   _featheredExteriorCache.set(img, c);
   return c;
@@ -312,13 +317,18 @@ function getFeatheredPanoStrip(img) {
   let cached = _featheredExteriorCache.get(img);
   if (cached) return cached;
 
+  // Preserve native 4K-sliced strip detail (4096x1024) instead of downsampling back to 720p!
+  const natW = Math.min(4096, Math.max(PANO_STRIP_W, img.naturalWidth || img.width || PANO_STRIP_W));
+  const natH = Math.min(2048, Math.max(720, img.naturalHeight || img.height || 720));
   const c = document.createElement("canvas");
-  c.width = PANO_STRIP_W;
-  c.height = 720;
+  c.width = natW;
+  c.height = natH;
   const g = c.getContext("2d");
-  g.drawImage(img, 0, 0, PANO_STRIP_W, 720);
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, 0, 0, natW, natH);
 
-  const maskGrad = g.createLinearGradient(0, 0, PANO_STRIP_W, 0);
+  const maskGrad = g.createLinearGradient(0, 0, natW, 0);
   const blendFrac = PANO_OVERLAP / PANO_STRIP_W;
   const steps = 16;
   for (let i = 0; i <= steps; i++) {
@@ -329,7 +339,7 @@ function getFeatheredPanoStrip(img) {
   maskGrad.addColorStop(1, "rgba(0,0,0,1)");
   g.globalCompositeOperation = "destination-in";
   g.fillStyle = maskGrad;
-  g.fillRect(0, 0, PANO_STRIP_W, 720);
+  g.fillRect(0, 0, natW, natH);
 
   _featheredExteriorCache.set(img, c);
   return c;
@@ -418,8 +428,11 @@ export function renderGame(ctx, state) {
   const W = 1280;
   const H = 720;
 
-  // Always reset transform at frame start so no error can ever accumulate or corrupt the canvas
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // Always reset transform at frame start using HiDPI backing scale (e.g. 2.0x = 2560x1440 QHD for 50" 4K TVs!)
+  const cs = (ctx.canvas && ctx.canvas.width > 0) ? (ctx.canvas.width / W) : 1;
+  ctx.setTransform(cs, 0, 0, cs, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.save();
 
   // Mobile Close-Up Camera Zoom (tracks hero BOTH horizontally & vertically on streets, ladders, and rooftops!)
@@ -927,7 +940,7 @@ export function renderGame(ctx, state) {
 
   // 19. Crisp black fade-cut overlay when climbing stairwell floors or entering/exiting infested hallways!
   if (hallFade > 0.01) {
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(cs, 0, 0, cs, 0, 0);
     ctx.fillStyle = `rgba(6, 8, 12, ${Math.min(1, hallFade).toFixed(3)})`;
     ctx.fillRect(0, 0, W, H);
   }
@@ -2984,10 +2997,6 @@ function drawEnemy(ctx, assets, en, time) {
     ctx.fill();
   }
 
-  // Mini HP bar for damaged multi-HP enemies
-  if (en.hp < en.maxHp && en.hp > 0) {
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-  }
   ctx.restore();
 
   if (en.hp < en.maxHp && en.hp > 0) {

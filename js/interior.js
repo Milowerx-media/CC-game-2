@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=92";
+import { sound } from "./audio.js?v=93";
 
 export const INTERIORS = {
   tavern: {
@@ -207,7 +207,7 @@ export const INTERIORS = {
     accentColor: "#5ceeff",
     // Checkered cracked tile aisle tapering smoothly back to the SUPPLY & TRADE counter!
     walkBounds: {
-      minY: 486,
+      minY: 476,
       maxY: 670,
       leftAtTop: 395,
       rightAtTop: 865,
@@ -219,7 +219,7 @@ export const INTERIORS = {
     spawn: { x: 640, y: 638 },
     exitZone: { x: 545, y: 636, w: 190, h: 48 },
     fgOverlays: [
-      { artKey: "fgSupplyDesk", sortY: 514 }
+      { artKey: "fgSupplyDesk", sortY: 470 }
     ],
     sunbeams: [
       { x1: 560, x2: 720, yTop: 25, yBot: 630 }
@@ -231,9 +231,9 @@ export const INTERIORS = {
         name: "ROXIE",
         role: "Vault Quartermaster",
         x: 618,
-        y: 506,
+        y: 462,
         interactX: 618,
-        interactY: 522,
+        interactY: 486,
         scale: 0.78,
         behindCounter: false,
         stationaryBehindCounter: true,
@@ -562,7 +562,7 @@ export const INTERIORS = {
     streetX: 9220,
     accentColor: "#ffd166",
     walkBounds: {
-      minY: 458,
+      minY: 448,
       maxY: 668,
       leftAtTop: 380,
       rightAtTop: 895,
@@ -574,7 +574,7 @@ export const INTERIORS = {
     spawn: { x: 640, y: 635 },
     exitZone: { x: 545, y: 636, w: 190, h: 48 },
     fgOverlays: [
-      { artKey: "fgTraderDesk", sortY: 508 }
+      { artKey: "fgTraderDesk", sortY: 440 }
     ],
     sunbeams: [
       { x1: 350, x2: 520, yTop: 45, yBot: 640 },
@@ -586,14 +586,14 @@ export const INTERIORS = {
         sprite: "bull",
         name: "BRUTUS",
         role: "Heavy Railyard Engineer",
-        x: 640,
-        y: 500,
-        scale: 1.02,
+        x: 662,
+        y: 434,
+        scale: 0.90,
         behindCounter: false,
         stationaryBehindCounter: true,
-        interactX: 640,
-        interactY: 518,
-        interactRadius: 165,
+        interactX: 662,
+        interactY: 462,
+        interactRadius: 175,
         accent: "#ffd166",
         talked: false,
         giftGiven: false,
@@ -692,7 +692,7 @@ export const INTERIORS = {
     streetX: 4200,
     accentColor: "#67e878",
     walkBounds: {
-      minY: 472,
+      minY: 476,
       maxY: 668,
       leftAtTop: 380,
       rightAtTop: 845,
@@ -704,7 +704,7 @@ export const INTERIORS = {
     spawn: { x: 560, y: 638 },
     exitZone: { x: 465, y: 636, w: 190, h: 48 },
     fgOverlays: [
-      { artKey: "fgClinicDesk", sortY: 502 }
+      { artKey: "fgClinicDesk", sortY: 470 }
     ],
     sunbeams: [{ x1: 520, x2: 760, yTop: 22, yBot: 635 }],
     npcs: [
@@ -713,10 +713,10 @@ export const INTERIORS = {
         sprite: "sheep",
         name: "DOC FEATHERSTONE",
         role: "Chief Field Medic",
-        x: 640,
-        y: 494,
-        interactX: 640,
-        interactY: 512,
+        x: 618,
+        y: 462,
+        interactX: 618,
+        interactY: 486,
         scale: 0.78,
         behindCounter: false,
         stationaryBehindCounter: true,
@@ -801,7 +801,7 @@ export const INTERIORS = {
     streetX: 9520,
     accentColor: "#ffae36",
     walkBounds: {
-      minY: 472,
+      minY: 478,
       maxY: 670,
       leftAtTop: 345,
       rightAtTop: 840,
@@ -813,7 +813,7 @@ export const INTERIORS = {
     spawn: { x: 590, y: 638 },
     exitZone: { x: 495, y: 636, w: 190, h: 48 },
     fgOverlays: [
-      { artKey: "fgRepairDesk", sortY: 528 }
+      { artKey: "fgRepairDesk", sortY: 476 }
     ],
     sunbeams: [
       { x1: 310, x2: 495, yTop: 35, yBot: 635 },
@@ -825,14 +825,14 @@ export const INTERIORS = {
         sprite: "bull",
         name: "BRUTUS",
         role: "Master Mech Mechanic",
-        x: 605,
-        y: 520,
-        scale: 1.08,
+        x: 532,
+        y: 470,
+        scale: 1.00,
         behindCounter: false,
         stationaryBehindCounter: true,
-        interactX: 605,
-        interactY: 538,
-        interactRadius: 165,
+        interactX: 532,
+        interactY: 492,
+        interactRadius: 175,
         accent: "#ffae36",
         talked: false,
         giftGiven: false,
@@ -1059,7 +1059,7 @@ export const INTERIORS = {
     spawn: { x: 640, y: 638 },
     exitZone: { x: 545, y: 636, w: 190, h: 48 },
     fgOverlays: [
-      { artKey: "fgBazaarDesk", sortY: 492 }
+      { artKey: "fgBazaarDesk", sortY: 468 }
     ],
     sunbeams: [
       { x1: 430, x2: 615, yTop: 20, yBot: 645 },
@@ -1072,10 +1072,10 @@ export const INTERIORS = {
         name: "MAJOR MANE",
         role: "Bazaar Market Warden",
         x: 640,
-        y: 486,
+        y: 462,
         interactX: 640,
-        interactY: 504,
-        scale: 0.78,
+        interactY: 486,
+        scale: 0.72,
         behindCounter: false,
         stationaryBehindCounter: true,
         interactRadius: 140,
@@ -1458,7 +1458,10 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
   const def = session.def;
   const bgImg = assets[def.artKey] || assets.interiorTrader || assets.interiorHideout;
 
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const cs = (ctx.canvas && ctx.canvas.width > 0) ? (ctx.canvas.width / W) : 1;
+  ctx.setTransform(cs, 0, 0, cs, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.save();
   // Mobile close-up zoom inside shops so heroes & shopkeepers look big & vibrant on phones!
   if (cameraZoom > 1.01) {

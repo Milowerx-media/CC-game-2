@@ -172,6 +172,14 @@ class VoiceManager {
     this.voices = [];
     this.onSpeak = null;
 
+    this.muted = false;
+    this.voiceVol = 1.0;
+    this.masterVol = 1.0;
+    try {
+      const vols = JSON.parse(localStorage.getItem("cc_game_audio_vols_v1") || "{}");
+      if (typeof vols.voices === "number") this.voiceVol = Math.max(0, Math.min(1, vols.voices));
+      if (typeof vols.master === "number") this.masterVol = Math.max(0, Math.min(1, vols.master));
+    } catch {}
     if (typeof window !== "undefined" && window.speechSynthesis) {
       const refresh = () => {
         this.voices = window.speechSynthesis.getVoices() || [];
@@ -211,6 +219,29 @@ class VoiceManager {
     if (m) this.stopSpeech();
   }
 
+  setVolume(v) {
+    this.voiceVol = Math.max(0, Math.min(1, Number(v) || 0));
+    try {
+      const prev = JSON.parse(localStorage.getItem("cc_game_audio_vols_v1") || "{}");
+      localStorage.setItem("cc_game_audio_vols_v1", JSON.stringify({ ...prev, voices: this.voiceVol }));
+    } catch {}
+    if (this.currentAudio) {
+      try {
+        this.currentAudio.volume = Math.max(0, Math.min(1, 0.92 * this.voiceVol * this.masterVol));
+      } catch {}
+    }
+    return this.voiceVol;
+  }
+
+  setMasterVolume(v) {
+    this.masterVol = Math.max(0, Math.min(1, Number(v) || 0));
+    if (this.currentAudio) {
+      try {
+        this.currentAudio.volume = Math.max(0, Math.min(1, 0.92 * this.voiceVol * this.masterVol));
+      } catch {}
+    }
+  }
+
   stopSpeech() {
     if (this.currentAudio) {
       try {
@@ -218,6 +249,14 @@ class VoiceManager {
       } catch {}
       this.currentAudio = null;
     }
+    this.muted = false;
+    this.voiceVol = 1.0;
+    this.masterVol = 1.0;
+    try {
+      const vols = JSON.parse(localStorage.getItem("cc_game_audio_vols_v1") || "{}");
+      if (typeof vols.voices === "number") this.voiceVol = Math.max(0, Math.min(1, vols.voices));
+      if (typeof vols.master === "number") this.masterVol = Math.max(0, Math.min(1, vols.master));
+    } catch {}
     if (typeof window !== "undefined" && window.speechSynthesis) {
       try {
         window.speechSynthesis.cancel();
@@ -269,13 +308,13 @@ class VoiceManager {
   }
 
   speakLine(lineId, text, speaker = "cockatoo") {
-    if (this.muted) return;
+    if (this.muted || this.voiceVol <= 0.001 || this.masterVol <= 0.001) return;
 
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
       const audio = new Audio(`assets/voices/${lineId}.mp3`);
-      audio.volume = 0.92;
+      audio.volume = Math.max(0, Math.min(1, 0.92 * this.voiceVol * this.masterVol));
       this.currentAudio = audio;
       if (this.onSpeak) this.onSpeak(3.4);
       audio.play().catch(() => {});
@@ -292,7 +331,7 @@ class VoiceManager {
       const profile = this._voiceProfile(speaker);
       utter.pitch = profile.pitch;
       utter.rate = profile.rate;
-      utter.volume = 0.78;
+      utter.volume = Math.max(0, Math.min(1, 0.78 * this.voiceVol * this.masterVol));
       const chosen = this._pickVoice(profile.female);
       if (chosen) utter.voice = chosen;
       if (this.onSpeak) {

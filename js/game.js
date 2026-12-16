@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=92";
-import { sound } from "./audio.js?v=92";
-import { voices } from "./voices.js?v=92";
-import { LockpickMinigame } from "./lockpick.js?v=92";
+import { AssetStore } from "./sprites.js?v=93";
+import { sound } from "./audio.js?v=93";
+import { voices } from "./voices.js?v=93";
+import { LockpickMinigame } from "./lockpick.js?v=93";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,7 +15,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=92";
+} from "./level.js?v=93";
 import {
   Enemy,
   GeneralFangBoss,
@@ -27,9 +27,9 @@ import {
   RatiniMiniBoss,
   SludgeGatorBoss,
   aabbOverlap
-} from "./entities.js?v=92";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=92";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=92";
+} from "./entities.js?v=93";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=93";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=93";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -53,10 +53,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=92";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=92";
+} from "./economy.js?v=93";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=93";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=93";
 
-export const GAME_VERSION = "v1.0.92";
+export const GAME_VERSION = "v1.0.93";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo"];
 
@@ -87,6 +88,7 @@ const ui = {
   banner: document.getElementById("banner"),
   bannerSub: document.getElementById("banner-sub"),
   bannerMain: document.getElementById("banner-main"),
+  saveToast: document.getElementById("save-toast"),
   hordePill: document.getElementById("horde-pill"),
   controlsStrip: document.getElementById("controls-strip"),
   gamepadStatus: document.getElementById("gamepad-status"),
@@ -100,10 +102,24 @@ const ui = {
   scoresOverlay: document.getElementById("scores-overlay"),
   settingsOverlay: document.getElementById("settings-overlay"),
 
+  btnContinueSave: document.getElementById("btn-continue-save"),
   btnStart: document.getElementById("btn-start"),
   btnSettingsTitle: document.getElementById("btn-settings-title"),
   btnHighscores: document.getElementById("btn-highscores"),
+  btnQuitTitle: document.getElementById("btn-quit-title"),
+  btnQuitPause: document.getElementById("btn-quit-pause"),
+  btnClearSave: document.getElementById("btn-clear-save"),
   btnScoresClose: document.getElementById("btn-scores-close"),
+  volMaster: document.getElementById("vol-master"),
+  volMasterPct: document.getElementById("vol-master-pct"),
+  volMusic: document.getElementById("vol-music"),
+  volMusicPct: document.getElementById("vol-music-pct"),
+  volSfx: document.getElementById("vol-sfx"),
+  volSfxPct: document.getElementById("vol-sfx-pct"),
+  volVoices: document.getElementById("vol-voices"),
+  volVoicesPct: document.getElementById("vol-voices-pct"),
+  setCrisp: document.getElementById("set-crisp"),
+  setCrispVal: document.getElementById("set-crisp-val"),
   setBubbles: document.getElementById("set-bubbles"),
   setBubblesVal: document.getElementById("set-bubbles-val"),
   setVoices: document.getElementById("set-voices"),
@@ -335,6 +351,7 @@ function openSafeLockpick(sf) {
           shortName: bDef.shortName,
           lootColor: bDef.color
         });
+        triggerCampaignAutoSave("VAULT CRACKED");
       }
       setMode("playing");
     }
@@ -568,7 +585,14 @@ const gamepadState = {
 };
 
 function getTitleActionButtons() {
-  return [ui.btnStart, ui.btnCoopToggle, ui.btnSettingsTitle, ui.btnHighscores].filter(Boolean);
+  return [
+    ui.btnContinueSave && !ui.btnContinueSave.classList.contains("hidden") ? ui.btnContinueSave : null,
+    ui.btnStart,
+    ui.btnCoopToggle,
+    ui.btnSettingsTitle,
+    ui.btnHighscores,
+    ui.btnQuitTitle && !ui.btnQuitTitle.classList.contains("hidden") ? ui.btnQuitTitle : null
+  ].filter(Boolean);
 }
 
 function syncTitleGamepadFocus() {
@@ -2021,9 +2045,12 @@ const SETTINGS_KEY = "cc_game_settings_v1";
 const gameSettings = (() => {
   try {
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-    return { speechBubbles: saved.speechBubbles !== false };
+    return {
+      speechBubbles: saved.speechBubbles !== false,
+      crisp4k: saved.crisp4k !== false
+    };
   } catch {
-    return { speechBubbles: true };
+    return { speechBubbles: true, crisp4k: true };
   }
 })();
 
@@ -2033,6 +2060,127 @@ function saveGameSettings() {
   } catch { /* ignore */ }
 }
 
+// True HiDPI / 4K TV Crisp Backing Buffer (scales up to 2.0x = 2560x1440 QHD while keeping 1280x720 logical space!)
+function syncCanvasResolution() {
+  if (!canvas) return;
+  const isTouchPhone = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  const dpr = typeof window !== "undefined" ? (window.devicePixelRatio || 1) : 1;
+  // On 4K TVs / Retina Macs / Desktops in Ultra Crisp mode, use 2.0x (2560x1440) when dpr >= 1.5, or 1.5x (1920x1080) on 1x monitors!
+  // On coarse-touch mobile devices, cap at 1.5x (1920x1080) to keep 60fps silky smooth & battery cool.
+  const targetScale = gameSettings.crisp4k
+    ? (isTouchPhone ? Math.min(1.5, Math.max(1.25, dpr)) : Math.min(2.0, Math.max(1.5, dpr)))
+    : 1.0;
+  const nextW = Math.round(1280 * targetScale);
+  const nextH = Math.round(720 * targetScale);
+  if (canvas.width !== nextW || canvas.height !== nextH) {
+    canvas.width = nextW;
+    canvas.height = nextH;
+  }
+}
+
+let saveToastTimer = null;
+function showSaveToast(text = "💾 PROGRESS SAVED") {
+  if (!ui.saveToast) return;
+  ui.saveToast.textContent = text;
+  ui.saveToast.classList.remove("hidden");
+  if (saveToastTimer) window.clearTimeout(saveToastTimer);
+  saveToastTimer = window.setTimeout(() => {
+    if (ui.saveToast) ui.saveToast.classList.add("hidden");
+  }, 2200);
+}
+
+function syncContinueSaveUI() {
+  const saved = loadCampaignSave();
+  if (ui.btnContinueSave) {
+    if (saved) {
+      const lvlNum = (saved.levelIndex || 0) + 1;
+      const vials = saved.econ ? (saved.econ.vials || 0) : 0;
+      ui.btnContinueSave.textContent = `▶ CONTINUE LVL ${lvlNum} (${vials}💧)`;
+      ui.btnContinueSave.classList.remove("hidden");
+    } else {
+      ui.btnContinueSave.classList.add("hidden");
+    }
+  }
+  if (ui.btnClearSave) {
+    ui.btnClearSave.classList.toggle("hidden", !saved);
+  }
+  const desktop = isDesktopApp();
+  if (ui.btnQuitTitle) ui.btnQuitTitle.classList.toggle("hidden", !desktop);
+  if (ui.btnQuitPause) ui.btnQuitPause.classList.toggle("hidden", !desktop);
+}
+
+function triggerCampaignAutoSave(label = "") {
+  if (!state || !state.player) return;
+  if (saveCampaignProgress(state)) {
+    syncContinueSaveUI();
+    showSaveToast(label ? `💾 SAVED • ${label}` : "💾 PROGRESS SAVED");
+  }
+}
+
+function continueSavedCampaign() {
+  const saved = loadCampaignSave();
+  if (!saved) {
+    startGame(false);
+    return;
+  }
+  sound.unlock();
+  if (!assets.ready) {
+    pendingStartOnReady = true;
+    return;
+  }
+  selectLevel(saved.levelIndex || 0, false);
+  if (saved.selectedHero) {
+    selectHero(saved.selectedHero);
+  }
+  // Hydrate persistent economy & lockpick progress BEFORE spawning into the checkpoint!
+  const freshEcon = createEconomyState();
+  if (saved.econ) {
+    state.econ = {
+      ...freshEcon,
+      ...saved.econ,
+      items: Array.isArray(saved.econ.items) ? saved.econ.items.map((it) => ({ ...it })) : freshEcon.items,
+      bombs: saved.econ.bombs ? { ...freshEcon.bombs, ...saved.econ.bombs } : freshEcon.bombs,
+      purchases: saved.econ.purchases ? { ...saved.econ.purchases } : {},
+      merchantVials: { ...freshEcon.merchantVials, ...(saved.econ.merchantVials || {}) },
+      merchantBuyback: saved.econ.merchantBuyback || freshEcon.merchantBuyback,
+      completedLevels: Array.isArray(saved.econ.completedLevels) ? [...saved.econ.completedLevels] : freshEcon.completedLevels
+    };
+  } else {
+    state.econ = freshEcon;
+  }
+  if (saved.lockpick && state.lockpick) {
+    state.lockpick.picksSolvedCount = saved.lockpick.picksSolvedCount || 0;
+    state.lockpick.paperclips = saved.lockpick.paperclips || 8;
+  }
+  state.checkpointX = saved.checkpointX || 120;
+  state.checkpointY = saved.checkpointY || GROUND_Y;
+  state.score = saved.score || 0;
+  state.kills = saved.kills || 0;
+  state.maxCombo = saved.maxCombo || 1;
+  state.badges = saved.badges || 0;
+  state.runTime = saved.runTime || 0;
+
+  buildFreshRun(true, { preserveRunStats: true });
+  // Restore badges, kills, maxCombo & runTime cleanly on resumed checkpoint
+  state.kills = saved.kills || 0;
+  state.maxCombo = saved.maxCombo || 1;
+  state.badges = saved.badges || 0;
+  state.runTime = saved.runTime || 0;
+  if (state.player && state.econ) {
+    state.player.maxHp = Math.max(state.player.maxHp, state.player.profile.maxHp + (state.econ.bonusMaxHp || 0));
+    state.player.hp = state.player.maxHp;
+    state.player.bonusDamage = state.econ.bonusDamage || 0;
+    state.player.wornArmor = state.econ.equippedArmor || null;
+  }
+  syncHpHud();
+  syncScoreHud();
+  syncCapsHud();
+  const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
+  setMode("playing");
+  showBanner(`💾 CAMPAIGN RESUMED // LEVEL ${meta.num}`, `${meta.title} — ${state.econ.vials}💧 VIALS RESTORED`, 2.8);
+  voices.sayCombatQuip(state.selectedHero, "start", true);
+}
+
 function getActiveInputProfile() {
   if (gamepadState.connected) return gamepadState.isPlayStation ? "playstation" : "xbox";
   if (touchUiEnabled) return "touch";
@@ -2040,7 +2188,18 @@ function getActiveInputProfile() {
 }
 
 function getSettingsButtons() {
-  return [ui.setBubbles, ui.setVoices, ui.setMusic, ui.setSfx, ui.setZoom, ui.setTouch, ui.setFullscreen, ui.btnSettingsClose].filter(Boolean);
+  return [
+    ui.setCrisp,
+    ui.setBubbles,
+    ui.setVoices,
+    ui.setMusic,
+    ui.setSfx,
+    ui.setZoom,
+    ui.setTouch,
+    ui.setFullscreen,
+    ui.btnSettingsClose,
+    ui.btnClearSave && !ui.btnClearSave.classList.contains("hidden") ? ui.btnClearSave : null
+  ].filter(Boolean);
 }
 
 function syncSettingsFocus() {
@@ -2061,6 +2220,17 @@ function syncSettingsUI() {
     el.classList.toggle("on", Boolean(on));
     el.classList.toggle("off", !on);
   };
+  const syncVolSlider = (inputEl, pctEl, val01) => {
+    const pct = Math.round(Math.max(0, Math.min(1, val01)) * 100);
+    if (inputEl && Number(inputEl.value) !== pct) inputEl.value = String(pct);
+    if (pctEl) pctEl.textContent = `${pct}%`;
+  };
+  syncVolSlider(ui.volMaster, ui.volMasterPct, sound.masterVol);
+  syncVolSlider(ui.volMusic, ui.volMusicPct, sound.musicVol);
+  syncVolSlider(ui.volSfx, ui.volSfxPct, sound.sfxVol);
+  syncVolSlider(ui.volVoices, ui.volVoicesPct, voices.voiceVol);
+
+  setPill(ui.setCrispVal, gameSettings.crisp4k, "ULTRA 2×", "STANDARD 1×");
   setPill(ui.setBubblesVal, gameSettings.speechBubbles);
   setPill(ui.setVoicesVal, voices.ttsEnabled);
   setPill(ui.setMusicVal, !sound.musicMuted);
@@ -2071,6 +2241,7 @@ function syncSettingsUI() {
   if (ui.setFullscreen) ui.setFullscreen.classList.toggle("hidden", !fsSupported);
   if (ui.btnMobileFs) ui.btnMobileFs.classList.toggle("hidden", !fsSupported);
   setPill(ui.setFullscreenVal, Boolean(document.fullscreenElement || document.webkitFullscreenElement), "ON", "OFF");
+  syncContinueSaveUI();
 }
 
 function openSettings(returnMode = "title") {
@@ -2089,7 +2260,14 @@ function closeSettings() {
 }
 
 function getPauseButtons() {
-  return [ui.btnResume, ui.btnSettingsPause, ui.btnVoicePause, ui.btnSwitchPause, ui.btnRestartPause].filter(Boolean);
+  return [
+    ui.btnResume,
+    ui.btnSettingsPause,
+    ui.btnVoicePause,
+    ui.btnSwitchPause,
+    ui.btnRestartPause,
+    ui.btnQuitPause && !ui.btnQuitPause.classList.contains("hidden") ? ui.btnQuitPause : null
+  ].filter(Boolean);
 }
 
 function syncPauseFocus() {
@@ -2554,6 +2732,7 @@ function openPipboy(canTrade = false, title = null, startTab = null, merchantNpc
 function closePipboy() {
   if (state.mode !== "pipboy") return;
   sound.playUiSelect();
+  triggerCampaignAutoSave("GEAR SYNCED");
   setMode(pipState.returnMode || "playing");
 }
 
@@ -3357,6 +3536,7 @@ function exitBuilding() {
   input.down = false;
   sound.setInteriorMode(false);
   sound.playDoorExit();
+  triggerCampaignAutoSave("SHOP EXIT");
   setMode("playing");
 }
 
@@ -4399,6 +4579,64 @@ if (ui.btnSettingsHud) {
     }
   });
 }
+if (ui.btnContinueSave) {
+  ui.btnContinueSave.addEventListener("click", () => {
+    continueSavedCampaign();
+  });
+}
+if (ui.btnQuitTitle) ui.btnQuitTitle.addEventListener("click", () => quitDesktopApp());
+if (ui.btnQuitPause) ui.btnQuitPause.addEventListener("click", () => quitDesktopApp());
+if (ui.btnClearSave) {
+  ui.btnClearSave.addEventListener("click", () => {
+    clearCampaignSave();
+    syncContinueSaveUI();
+    syncSettingsUI();
+    sound.playUiSelect();
+    showSaveToast("🗑 SAVED CAMPAIGN CLEARED");
+  });
+}
+if (ui.volMaster) {
+  ui.volMaster.addEventListener("input", () => {
+    const v = Number(ui.volMaster.value) / 100;
+    sound.unlock();
+    sound.setMasterVolume(v);
+    voices.setMasterVolume(v);
+    if (ui.volMasterPct) ui.volMasterPct.textContent = `${Math.round(v * 100)}%`;
+  });
+}
+if (ui.volMusic) {
+  ui.volMusic.addEventListener("input", () => {
+    const v = Number(ui.volMusic.value) / 100;
+    sound.unlock();
+    sound.setMusicVolume(v);
+    if (ui.volMusicPct) ui.volMusicPct.textContent = `${Math.round(v * 100)}%`;
+  });
+}
+if (ui.volSfx) {
+  ui.volSfx.addEventListener("input", () => {
+    const v = Number(ui.volSfx.value) / 100;
+    sound.unlock();
+    sound.setSfxVolume(v);
+    if (ui.volSfxPct) ui.volSfxPct.textContent = `${Math.round(v * 100)}%`;
+    sound.playUiSelect();
+  });
+}
+if (ui.volVoices) {
+  ui.volVoices.addEventListener("input", () => {
+    const v = Number(ui.volVoices.value) / 100;
+    voices.setVolume(v);
+    if (ui.volVoicesPct) ui.volVoicesPct.textContent = `${Math.round(v * 100)}%`;
+  });
+}
+if (ui.setCrisp) {
+  ui.setCrisp.addEventListener("click", () => {
+    gameSettings.crisp4k = !gameSettings.crisp4k;
+    saveGameSettings();
+    syncCanvasResolution();
+    syncSettingsUI();
+    sound.playUiSelect();
+  });
+}
 if (ui.btnSettingsClose) ui.btnSettingsClose.addEventListener("click", () => closeSettings());
 if (ui.setBubbles) {
   ui.setBubbles.addEventListener("click", () => {
@@ -4894,6 +5132,7 @@ function updatePlaying(dt) {
       sound.playCheckpoint();
       fx.addShockwave(cp.x, cp.y - 80, 90, "#5ce06b");
       showBanner("CHECKPOINT SAVED", cp.label, 2.2);
+      triggerCampaignAutoSave("CHECKPOINT");
     }
   }
 
@@ -5040,6 +5279,16 @@ function updatePlaying(dt) {
     const justUnlockedWarp = !state.econ.teleporterUnlocked;
     state.econ.teleporterUnlocked = true;
     saveWarpProgress(state.econ);
+    // Auto-save campaign ready for the NEXT level (at start of next chapter, keeping all Vials, inventory, armor & upgrades!)
+    const nextIdx = Math.min(CAMPAIGN_LEVELS.length - 1, state.levelIndex + 1);
+    saveCampaignProgress({
+      ...state,
+      levelIndex: nextIdx,
+      checkpointX: 140,
+      checkpointY: GROUND_Y
+    });
+    syncContinueSaveUI();
+    showSaveToast(`💾 CAMPAIGN SAVED • LVL ${nextIdx + 1} READY`);
 
     window.setTimeout(() => {
       if (state.mode !== "playing") return;
@@ -6594,6 +6843,10 @@ const titleVerEl = document.getElementById("title-version");
 const cornerVerEl = document.getElementById("version-badge");
 if (titleVerEl) titleVerEl.textContent = GAME_VERSION;
 if (cornerVerEl) cornerVerEl.textContent = `CC-GAME • ${GAME_VERSION}`;
+syncCanvasResolution();
+window.addEventListener("resize", () => syncCanvasResolution());
+document.addEventListener("fullscreenchange", () => syncCanvasResolution());
+syncContinueSaveUI();
 
 assets
   .load((loaded, total) => {

@@ -10,6 +10,7 @@ const MUSIC_TRACKS = {
 };
 
 const MUSIC_MUTE_STORAGE_KEY = "cc_game_music_muted_v1";
+const AUDIO_VOLS_STORAGE_KEY = "cc_game_audio_vols_v1";
 
 class SoundEngine {
   constructor() {
@@ -25,9 +26,16 @@ class SoundEngine {
     this.muted = false;
     this.sfxMuted = false;
     this.musicMuted = false;
+    this.masterVol = 1.0;
+    this.musicVol = 0.85;
+    this.sfxVol = 1.0;
     try {
       this.musicMuted = window.localStorage.getItem(MUSIC_MUTE_STORAGE_KEY) === "1";
       this.sfxMuted = window.localStorage.getItem("cc_game_sfx_muted_v1") === "1";
+      const vols = JSON.parse(window.localStorage.getItem(AUDIO_VOLS_STORAGE_KEY) || "{}");
+      if (typeof vols.master === "number") this.masterVol = Math.max(0, Math.min(1, vols.master));
+      if (typeof vols.music === "number") this.musicVol = Math.max(0, Math.min(1, vols.music));
+      if (typeof vols.sfx === "number") this.sfxVol = Math.max(0, Math.min(1, vols.sfx));
     } catch {}
 
     this.unlocked = false;
@@ -81,8 +89,14 @@ class SoundEngine {
     if (this.ctx && this.ctx.state !== "running") {
       this.ctx.resume().catch(() => {});
     }
+    if (this.master && this.ctx) {
+      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.92 * this.masterVol, this.ctx.currentTime, 0.01);
+    }
     if (this.sfxBus && this.ctx) {
-      this.sfxBus.gain.setTargetAtTime(this.sfxMuted ? 0 : 1.0, this.ctx.currentTime, 0.01);
+      this.sfxBus.gain.setTargetAtTime(this.sfxMuted ? 0 : this.sfxVol, this.ctx.currentTime, 0.01);
+    }
+    if (this.musicBus && this.ctx) {
+      this.musicBus.gain.setTargetAtTime(this.musicMuted ? 0 : 0.72 * this.musicVol, this.ctx.currentTime, 0.01);
     }
     this._startFadeLoop();
     if (!this.muted && !this.musicMuted && !this.musicPaused && !this.useProceduralFallback) {
@@ -104,15 +118,15 @@ class SoundEngine {
     comp.release.setValueAtTime(0.14, ctx.currentTime);
 
     this.master = ctx.createGain();
-    this.master.gain.value = 0.92;
+    this.master.gain.value = this.muted ? 0 : 0.92 * this.masterVol;
     this.master.connect(comp).connect(ctx.destination);
 
     this.sfxBus = ctx.createGain();
-    this.sfxBus.gain.value = 1.0;
+    this.sfxBus.gain.value = this.sfxMuted ? 0 : this.sfxVol;
     this.sfxBus.connect(this.master);
 
     this.musicBus = ctx.createGain();
-    this.musicBus.gain.value = 0.72;
+    this.musicBus.gain.value = this.musicMuted ? 0 : 0.72 * this.musicVol;
     this.musicBus.connect(this.master);
 
     // Subtle synthesized short-room / street-canyon reverb for cinematic depth
@@ -210,13 +224,57 @@ class SoundEngine {
     src.start(t, offset, dur + 0.01);
   }
 
+  _saveVolumes() {
+    try {
+      const prev = JSON.parse(window.localStorage.getItem(AUDIO_VOLS_STORAGE_KEY) || "{}");
+      window.localStorage.setItem(AUDIO_VOLS_STORAGE_KEY, JSON.stringify({
+        ...prev,
+        master: this.masterVol,
+        music: this.musicVol,
+        sfx: this.sfxVol
+      }));
+    } catch {}
+  }
+
+  setMasterVolume(v) {
+    this.masterVol = Math.max(0, Math.min(1, Number(v) || 0));
+    this._saveVolumes();
+    if (this.master && this.ctx) {
+      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.92 * this.masterVol, this.ctx.currentTime, 0.02);
+    }
+    return this.masterVol;
+  }
+
+  setMusicVolume(v) {
+    this.musicVol = Math.max(0, Math.min(1, Number(v) || 0));
+    this._saveVolumes();
+    if (this.musicBus && this.ctx) {
+      this.musicBus.gain.setTargetAtTime(this.musicMuted ? 0 : 0.72 * this.musicVol, this.ctx.currentTime, 0.02);
+    }
+    if (this.musicVol <= 0.001) {
+      this._pauseAllTracks();
+    } else if (this.unlocked && !this.muted && !this.musicMuted && !this.musicPaused && !this.useProceduralFallback) {
+      this._ensureTrackPlaying(this.desiredTrackKey, false);
+    }
+    return this.musicVol;
+  }
+
+  setSfxVolume(v) {
+    this.sfxVol = Math.max(0, Math.min(1, Number(v) || 0));
+    this._saveVolumes();
+    if (this.sfxBus && this.ctx) {
+      this.sfxBus.gain.setTargetAtTime(this.sfxMuted ? 0 : this.sfxVol, this.ctx.currentTime, 0.02);
+    }
+    return this.sfxVol;
+  }
+
   toggleSfxMute() {
     this.sfxMuted = !this.sfxMuted;
     try {
       window.localStorage.setItem("cc_game_sfx_muted_v1", this.sfxMuted ? "1" : "0");
     } catch {}
     if (this.sfxBus && this.ctx) {
-      this.sfxBus.gain.setTargetAtTime(this.sfxMuted ? 0 : 1.0, this.ctx.currentTime, 0.02);
+      this.sfxBus.gain.setTargetAtTime(this.sfxMuted ? 0 : this.sfxVol, this.ctx.currentTime, 0.02);
     }
     return this.sfxMuted;
   }
@@ -224,7 +282,7 @@ class SoundEngine {
   toggleMute() {
     this.muted = !this.muted;
     if (this.master && this.ctx) {
-      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.92, this.ctx.currentTime, 0.02);
+      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.92 * this.masterVol, this.ctx.currentTime, 0.02);
     }
     if (this.muted) {
       this._pauseAllTracks();
@@ -412,9 +470,9 @@ class SoundEngine {
       const now = typeof performance !== "undefined" ? performance.now() : Date.now();
       const speechDucked = now < this.duckUntil;
       const duckFactor = this.ducked ? 0.52 : speechDucked ? 0.58 : 1.0;
-      const targetVol = this.muted || this.musicMuted || this.musicPaused || this._hiddenPaused
+      const targetVol = this.muted || this.musicMuted || this.musicPaused || this._hiddenPaused || this.masterVol <= 0.001 || this.musicVol <= 0.001
         ? 0
-        : Math.max(0, Math.min(1, this.desiredBaseVol * duckFactor));
+        : Math.max(0, Math.min(1, this.desiredBaseVol * duckFactor * this.masterVol * this.musicVol));
 
       const fadeStep = 0.028; // Smooth ~0.9s crossfade at 60ms interval
       for (const [key, el] of Object.entries(this.tracks)) {
