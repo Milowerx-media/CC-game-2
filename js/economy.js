@@ -1599,6 +1599,28 @@ export const ELLAY_DISTRICTS = [
     icon: "sky",
     shops: "Airship Armory • Stowaway Crew Bazaar",
     threat: "OVERLORD GRIZZ & EMPEROR CALIBAN"
+  },
+  {
+    levelIndex: 5,
+    code: "TIME-WARP ZONE",
+    name: "THE OVERGROWN TIME-WARP",
+    subtitle: "Mutant Park & Ruined Mall",
+    nx: 0.25, ny: 0.30,
+    color: "#7eff4d",
+    icon: "park",
+    shops: "Park Scrap Garage • Mall Supply & Clinic",
+    threat: "BARREL-CHUCKER TOAD & MORTAR-BACK TORTOISE"
+  },
+  {
+    levelIndex: 6,
+    code: "CITADEL CORE",
+    name: "CITY HALL CITADEL SIEGE",
+    subtitle: "Caliban's Supreme Stronghold",
+    nx: 0.56, ny: 0.24,
+    color: "#ffd166",
+    icon: "citadel",
+    shops: "Citadel Repair • Frontline Armory & Bazaar",
+    threat: "RIOT-SHIELD LYNX & EMPEROR CALIBAN (FINALE)"
   }
 ];
 

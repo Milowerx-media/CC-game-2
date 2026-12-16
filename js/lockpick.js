@@ -4,7 +4,7 @@
 //   - Mouse + Keyboard: Move Mouse (or ←/→) rotates Paperclip • Hold W / D / Space (or TURN LOCK btn) turns Screwdriver • Esc exits
 //   - Mobile / Touch: Drag directly across the lock to rotate Paperclip • Press & hold TURN LOCK button to turn Screwdriver
 
-import { sound } from "./audio.js?v=94";
+import { sound } from "./audio.js?v=95";
 
 const TIER_CONFIG = [
   { label: "NOVICE LOCK", sweetHalf: 28, nearBand: 54, wearRate: 0.58, bonusVials: 16, score: 450 },

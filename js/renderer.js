@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=94";
+} from "./level.js?v=95";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -867,31 +867,79 @@ export function renderGame(ctx, state) {
     ctx.restore();
   };
 
+  const drawCoopReviveCircle = (hero, tag, color) => {
+    if (!hero || !(hero.coopReviveTimer > 0)) return;
+    const prog = Math.max(0, Math.min(1, hero.coopReviveProgress || 0));
+    const pulse = 0.72 + Math.sin(time * 9) * 0.22;
+    const rx = hero.footX;
+    const ry = hero.footY || (hero.y + hero.h);
+    ctx.save();
+    // Pulsing ground rescue zone ring (radius 96px)
+    ctx.strokeStyle = prog > 0.02 ? "#53eb8e" : color;
+    ctx.lineWidth = prog > 0.02 ? 4 : 2.5;
+    ctx.globalAlpha = 0.85 * pulse;
+    ctx.beginPath();
+    ctx.ellipse(rx, ry - 4, 92, 22, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = prog > 0.02 ? "rgba(83, 235, 142, 0.16)" : "rgba(255, 107, 107, 0.12)";
+    ctx.fill();
+
+    // Circular progress ring right above the downed partner!
+    const cy = hero.y - 38;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(10, 14, 22, 0.88)";
+    ctx.beginPath();
+    ctx.arc(rx, cy, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(rx, cy, 18, 0, Math.PI * 2);
+    ctx.stroke();
+    if (prog > 0.01) {
+      ctx.strokeStyle = "#53eb8e";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.arc(rx, cy, 18, -Math.PI * 0.5, -Math.PI * 0.5 + prog * Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = prog > 0.02 ? "#6ef5a7" : "#ffd166";
+    ctx.font = "900 11px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(prog > 0.02 ? `${Math.round(prog * 100)}%` : `${Math.ceil(hero.coopReviveTimer)}s`, rx, cy + 0.5);
+    ctx.font = "900 10px 'JetBrains Mono', monospace";
+    ctx.fillText(prog > 0.02 ? `✚ REVIVING ${tag}!` : `✚ STAND NEAR ${tag} TO REVIVE`, rx, cy - 30);
+    ctx.restore();
+  };
+
   if (player2) {
     if (player2.coopReviveTimer > 0) {
+      drawCoopReviveCircle(player2, "P2", "#ffd166");
       ctx.save();
-      ctx.globalAlpha = 0.36 + Math.sin(time * 9) * 0.14;
+      ctx.globalAlpha = 0.42 + Math.sin(time * 9) * 0.14;
       drawPlayer(ctx, assets, player2, time);
       ctx.restore();
     } else {
       drawPlayer(ctx, assets, player2, time);
+      drawCoopTag(player2, "P2", "#ffd166", 0);
     }
-    drawCoopTag(player2, "P2", "#ffd166", player2.coopReviveTimer || 0);
   }
 
   if (doorWalk) {
     drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time);
   } else {
     if (player.coopReviveTimer > 0) {
+      drawCoopReviveCircle(player, "P1", "#5ceeff");
       ctx.save();
-      ctx.globalAlpha = 0.36 + Math.sin(time * 9) * 0.14;
+      ctx.globalAlpha = 0.42 + Math.sin(time * 9) * 0.14;
       drawPlayer(ctx, assets, player, time);
       ctx.restore();
     } else {
       drawPlayer(ctx, assets, player, time);
-    }
-    if (player2) {
-      drawCoopTag(player, "P1", "#5ceeff", player.coopReviveTimer || 0);
+      if (player2) {
+        drawCoopTag(player, "P1", "#5ceeff", 0);
+      }
     }
   }
 
@@ -3176,7 +3224,7 @@ function drawMiniBoss(ctx, assets, mb, time) {
     drawOverlordGrizzBoss(ctx, assets, mb, time);
     return;
   }
-  if (mb.bossKind === "tarantula" || mb.bossKind === "wasp" || mb.bossKind === "bruiser") {
+  if (mb.bossKind === "tarantula" || mb.bossKind === "wasp" || mb.bossKind === "bruiser" || mb.bossKind === "toad" || mb.bossKind === "lynx") {
     drawUniqueChapterMiniBoss(ctx, assets, mb, time);
     return;
   }
@@ -3597,6 +3645,10 @@ function drawBoss(ctx, assets, boss, time) {
   }
   if (boss.bossKind === "ratchet") {
     drawLordRatchetBoss(ctx, assets, boss, time);
+    return;
+  }
+  if (boss.bossKind === "tortoise") {
+    drawUniqueChapterMiniBoss(ctx, assets, boss, time);
     return;
   }
 
@@ -4446,9 +4498,12 @@ function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
   const isWasp = mb.bossKind === "wasp";
   const isTarantula = mb.bossKind === "tarantula";
   const isBruiser = mb.bossKind === "bruiser";
+  const isToad = mb.bossKind === "toad";
+  const isTortoise = mb.bossKind === "tortoise";
+  const isLynx = mb.bossKind === "lynx";
   const stunned = mb.state === "stunned";
-  const charging = mb.state === "tireCharge" || mb.state === "swoopStrafe";
-  const attacking = mb.state === "voltWhip" || mb.state === "cableBarrage" || mb.state === "torchFan" || mb.state === "sparkDrop" || mb.state === "lugVolley" || charging;
+  const charging = mb.state === "tireCharge" || mb.state === "swoopStrafe" || mb.state === "shellRam" || mb.state === "clubLunge";
+  const attacking = mb.state === "voltWhip" || mb.state === "cableBarrage" || mb.state === "torchFan" || mb.state === "sparkDrop" || mb.state === "lugVolley" || mb.state === "barrelToss" || mb.state === "acidSpit" || mb.state === "mortarBarrage" || mb.state === "shovelSlam" || mb.state === "flashVolley" || charging;
   const footX = mb.cx;
   const footY = mb.y + mb.h;
 
@@ -4460,14 +4515,14 @@ function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
   ctx.ellipse(footX, GROUND_Y + 6, 125 * shScale, 18 * shScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const idleKey = isTarantula ? "bossTarantula" : isWasp ? "bossWasp" : "bossBruiser";
-  const atkKey = isTarantula ? "bossTarantulaAttack" : isWasp ? "bossWaspAttack" : "bossBruiserAttack";
+  const idleKey = isTarantula ? "bossTarantula" : isWasp ? "bossWasp" : isToad ? "bossToad" : isTortoise ? "bossTortoise" : isLynx ? "bossLynx" : "bossBruiser";
+  const atkKey = isTarantula ? "bossTarantulaAttack" : isWasp ? "bossWaspAttack" : isToad ? "bossToadAttack" : isTortoise ? "bossTortoiseAttack" : isLynx ? "bossLynxAttack" : "bossBruiserAttack";
   const useAtk = attacking && assets && assets[atkKey] && assets[atkKey].complete && assets[atkKey].naturalWidth > 0;
   const img = useAtk ? assets[atkKey] : (assets && assets[idleKey]);
   const flashImg = useAtk ? (assets && assets.flashSheets && assets.flashSheets[atkKey]) : (assets && assets.flashSheets && assets.flashSheets[idleKey]);
 
   if (img && img.complete && img.naturalWidth > 0) {
-    const drawH = isWasp ? 276 : 302;
+    const drawH = isWasp ? 276 : isTortoise ? 316 : 302;
     const drawW = drawH * (img.naturalWidth / img.naturalHeight);
     const moving = Math.abs(mb.vx || 0) > 25;
     const bob = isWasp
@@ -4480,10 +4535,10 @@ function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
     ctx.save();
     ctx.translate(footX, footY + 6 - bob);
     ctx.rotate(tilt);
-    // All 3 extracted sprites naturally face LEFT (facing = -1); mirror cleanly when facing RIGHT!
+    // All extracted sprites naturally face LEFT (facing = -1); mirror cleanly when facing RIGHT!
     ctx.scale(mb.facing > 0 ? -1 : 1, 1);
 
-    // Signature live elemental aura per mid-boss!
+    // Signature live elemental aura per boss!
     if (isTarantula && (attacking || enraged)) {
       const eg = ctx.createRadialGradient(-45, -145, 8, -45, -145, 96);
       eg.addColorStop(0, "rgba(180, 248, 255, 0.55)");
@@ -4494,7 +4549,6 @@ function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
       ctx.arc(-45, -145, 96, 0, Math.PI * 2);
       ctx.fill();
     } else if (isWasp) {
-      // Buzzing speed-blur wing sheen + plasma torch glow!
       const wg = ctx.createRadialGradient(48, -172, 6, 48, -172, 68);
       wg.addColorStop(0, "rgba(255, 250, 210, 0.35)");
       wg.addColorStop(1, "rgba(255, 180, 50, 0)");
@@ -4502,6 +4556,31 @@ function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
       ctx.beginPath();
       ctx.ellipse(48, -172 + Math.sin(time * 55) * 8, 62, 28, -0.25, 0, Math.PI * 2);
       ctx.fill();
+    } else if (isToad && (attacking || enraged)) {
+      const tg = ctx.createRadialGradient(-20, -200, 10, -20, -200, 92);
+      tg.addColorStop(0, "rgba(180, 255, 120, 0.55)");
+      tg.addColorStop(0.55, "rgba(126, 255, 77, 0.26)");
+      tg.addColorStop(1, "rgba(32, 160, 48, 0)");
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.arc(-20, -200, 92, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (isTortoise && (attacking || enraged)) {
+      const mg = ctx.createRadialGradient(-10, -275, 8, -10, -275, 84);
+      mg.addColorStop(0, "rgba(255, 245, 180, 0.72)");
+      mg.addColorStop(0.5, "rgba(255, 148, 32, 0.35)");
+      mg.addColorStop(1, "rgba(255, 60, 18, 0)");
+      ctx.fillStyle = mg;
+      ctx.beginPath();
+      ctx.arc(-10, -275, 84, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (isLynx && mb.shieldUp) {
+      // Glowing cyan ballistic energy rim on Riot-Shield Lynx's steel car-door shield!
+      ctx.strokeStyle = "rgba(92, 238, 255, 0.75)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(-105, -210, 72, 158, 12);
+      ctx.stroke();
     } else if (isBruiser && (charging || enraged)) {
       const bg = ctx.createRadialGradient(-40, -138, 12, -40, -138, charging ? 105 : 68);
       bg.addColorStop(0, "rgba(255, 215, 115, 0.52)");

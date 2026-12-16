@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=94";
-import { sound } from "./audio.js?v=94";
-import { voices } from "./voices.js?v=94";
-import { LockpickMinigame } from "./lockpick.js?v=94";
+import { AssetStore } from "./sprites.js?v=95";
+import { sound } from "./audio.js?v=95";
+import { voices } from "./voices.js?v=95";
+import { LockpickMinigame } from "./lockpick.js?v=95";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,24 +15,27 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=94";
+} from "./level.js?v=95";
 import {
+  BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
   Enemy,
   GeneralFangBoss,
   HERO_ROSTER,
   IronVultureBoss,
   LordRatchetBoss,
+  MortarTortoiseBoss,
   OverlordGrizzMiniBoss,
   Player,
   RatiniMiniBoss,
+  RiotLynxMiniBoss,
   SludgeGatorBoss,
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=94";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=94";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=94";
+} from "./entities.js?v=95";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=95";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=95";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -56,13 +59,13 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=94";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=94";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=94";
+} from "./economy.js?v=95";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=95";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=95";
 
-export const GAME_VERSION = "v1.0.94";
+export const GAME_VERSION = "v1.0.95";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
-const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo"];
+const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -1783,18 +1786,21 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
     });
   }
   state.enemies = state.level.enemySpawns.map((s) => new Enemy(s));
-  // 100% Unique Chapter Mid-Boss & End-Boss Rosters across all 5 Campaign Levels!
+  // 100% Unique Chapter Mid-Boss & End-Boss Rosters across all 7 Campaign Levels!
   state.miniBoss =
     state.levelIndex === 1 ? new CableTarantulaMiniBoss(state.level.miniBossArena, meta.miniBossHp || 118) :
     state.levelIndex === 2 ? new SparksWaspMiniBoss(state.level.miniBossArena, meta.miniBossHp || 124) :
     state.levelIndex === 3 ? new TireBruiserMiniBoss(state.level.miniBossArena, meta.miniBossHp || 136) :
     state.levelIndex === 4 ? new OverlordGrizzMiniBoss(state.level.miniBossArena, meta.miniBossHp || 195) :
+    state.levelIndex === 5 ? new BarrelToadMiniBoss(state.level.miniBossArena, meta.miniBossHp || 148) :
+    state.levelIndex === 6 ? new RiotLynxMiniBoss(state.level.miniBossArena, meta.miniBossHp || 158) :
     new RatiniMiniBoss(state.level.miniBossArena, meta.miniBossHp || 165);
   state.boss =
     state.levelIndex === 1 ? new SludgeGatorBoss(state.level.bossArena, meta.bossHp || 62) :
     state.levelIndex === 2 ? new GeneralFangBoss(state.level.bossArena, meta.bossHp || 68) :
     state.levelIndex === 3 ? new LordRatchetBoss(state.level.bossArena, meta.bossHp || 76) :
-    new IronVultureBoss(state.level.bossArena, meta.bossHp || 38, { canEscape: state.levelIndex < 4 });
+    state.levelIndex === 5 ? new MortarTortoiseBoss(state.level.bossArena, meta.bossHp || 165) :
+    new IronVultureBoss(state.level.bossArena, meta.bossHp || 38, { canEscape: state.levelIndex < 6 });
   state.projectiles = [];
   state.shockwaves = [];
   state.bombs = [];
@@ -3070,7 +3076,7 @@ function renderPhoneStatsTab() {
         <div class="stat-card-eyebrow">ELLAY CAMPAIGN PROGRESS</div>
         <div class="stat-campaign-row">
           <div>
-            <div class="stat-card-big" style="color:#d580ff;font-size:18px">${clearedCount} / 5 DISTRICTS COMPLETED</div>
+            <div class="stat-card-big" style="color:#d580ff;font-size:18px">${clearedCount} / ${CAMPAIGN_LEVELS.length} DISTRICTS COMPLETED</div>
             <div class="stat-card-note">Current Zone: <b style="color:#ffffff">LEVEL ${state.levelIndex + 1} (${curDist.name})</b></div>
           </div>
           <div class="stat-timeline">${timelineHtml}</div>
@@ -6544,19 +6550,31 @@ function updatePlaying(dt) {
     }
   }
 
-  // === 2-PLAYER LOCAL CO-OP UPDATE (P2 Movement, Combat, Pickups, Rubber-Band Leash & Friendly Auto-Revive!) ===
+  // === 2-PLAYER LOCAL CO-OP UPDATE (P2 Movement, Combat, Pickups, Interactive Revive Circle & Shared Loot!) ===
   const p2 = state.player2;
   if (p2) {
     if (p2.coopReviveTimer > 0) {
+      // Interactive Co-Op Revive Circle: P1 standing within 98px fast-revives P2 in 1.8s for 80% HP + +250 Team Bonus!
+      const p1Near = p.hp > 0 && !(p.coopReviveTimer > 0) && Math.hypot(p.footX - p2.footX, p.footY - p2.footY) <= 98;
+      if (p1Near) {
+        p2.coopReviveProgress = Math.min(1, (p2.coopReviveProgress || 0) + dt / 1.8);
+      } else {
+        p2.coopReviveProgress = Math.max(0, (p2.coopReviveProgress || 0) - dt * 0.4);
+      }
       p2.coopReviveTimer = Math.max(0, p2.coopReviveTimer - dt);
-      p2.x = p.x - p.facing * 56;
-      p2.y = p.y;
-      if (p2.coopReviveTimer <= 0) {
-        p2.hp = Math.max(3, Math.ceil(p2.maxHp * 0.6));
-        p2.invulnTimer = 2.0;
+      if (p2.coopReviveProgress >= 1 || p2.coopReviveTimer <= 0) {
+        const fastRevived = p2.coopReviveProgress >= 1;
+        p2.coopReviveTimer = 0;
+        p2.coopReviveProgress = 0;
+        p2.hp = Math.max(4, Math.ceil(p2.maxHp * (fastRevived ? 0.85 : 0.6)));
+        p2.invulnTimer = 2.4;
         sound.playPowerup();
-        fx.addShockwave(p2.footX, p2.y + 52, 95, "#ffd166");
-        fx.addPopup(p2.footX, p2.y - 28, "P2 REVIVED!", "#ffd166", 16);
+        fx.addShockwave(p2.footX, p2.y + 52, 115, fastRevived ? "#53eb8e" : "#ffd166");
+        if (fastRevived) {
+          addScore(250, p2.footX, p2.y - 32, "✚ TEAM REVIVE! +250");
+        } else {
+          fx.addPopup(p2.footX, p2.y - 28, "P2 REVIVED!", "#ffd166", 16);
+        }
       }
     } else {
       const p2ArenaBounds = activeArenaBounds || { left: Math.max(0, state.cameraX - 18), right: Math.min(lvlWorldW, state.cameraX + 1296) };
@@ -6586,10 +6604,66 @@ function updatePlaying(dt) {
         fx.burstFeathers(p2.footX, p2.y + 44, 10, p2.profile.featherPalette);
       }
 
+      // P2 Shared Ground Pickups (Medkits heal P2 + +1 Team-Share HP for P1; Vials/Loot/Badges shared!)
+      for (const pk of lvl.pickups) {
+        if (pk.collected) continue;
+        const pkBox = { x: pk.x - 22, y: pk.y - 34, w: 44, h: 38 };
+        if (aabbOverlap(p2.hitbox, pkBox)) {
+          pk.collected = true;
+          sound.playPowerup();
+          if (pk.kind === "medkit") {
+            p2.hp = Math.min(p2.maxHp, p2.hp + 3);
+            if (p.hp > 0 && p.hp < p.maxHp) { p.hp = Math.min(p.maxHp, p.hp + 1); syncHpHud(); }
+            fx.addPopup(p2.footX, p2.y - 24, "P2 +3 HP (TEAM +1)", "#53eb8e", 14);
+          } else if (pk.kind === "shield") {
+            p2.shield = Math.min(2, (p2.shield || 0) + 1);
+            fx.addPopup(p2.footX, p2.y - 24, "P2 SHIELD!", "#5ceeff", 14);
+          } else if (pk.kind === "rapid") {
+            p2.rapidTimer = 12;
+            fx.addPopup(p2.footX, p2.y - 24, "P2 TRIPLE BLASTER!", "#ffd166", 14);
+          } else if (pk.kind === "mega") {
+            p2.megaTimer = 12;
+            fx.addPopup(p2.footX, p2.y - 24, "P2 2× POWER!", "#ff6b57", 14);
+          } else if (pk.kind === "badge") {
+            state.badges = Math.min(5, state.badges + 1);
+            addScore(500, pk.x, pk.y - 20, "P2 BADGE! +500");
+            syncScoreHud();
+          } else if (pk.kind === "loot" && pk.itemDef) {
+            if (!state.econ) state.econ = createEconomyState();
+            addLootItem(state.econ, pk.itemDef, 1);
+            if (pk.bonusVials) state.econ.vials += pk.bonusVials;
+            syncCapsHud();
+            fx.addPopup(p2.footX, p2.y - 24, `P2 LOOT: ${pk.itemDef.name}`, "#5ceeff", 13);
+          } else if (pk.kind === "bomb" && pk.bombType) {
+            if (!state.econ) state.econ = createEconomyState();
+            state.econ.bombs[pk.bombType] = (state.econ.bombs[pk.bombType] || 0) + (pk.qty || 2);
+            syncCapsHud();
+            fx.addPopup(p2.footX, p2.y - 24, `P2 +${pk.qty || 2} BOMBS!`, "#ffae36", 13);
+          } else {
+            p2.addSuper(18);
+            addScore(100, pk.x, pk.y - 16, "P2 +100");
+          }
+        }
+      }
+
       // P2 Talon Punch melee hits against enemies, crates, barrels & bosses!
       const p2Punch = p2.punchHitbox;
       if (p2Punch) {
         const p2Dmg = (p2.profile.punchDamage || 1) + (p2.bonusDamage || 0);
+        for (const cr of lvl.crates) {
+          if (cr.broken) continue;
+          if (aabbOverlap(p2Punch, cr)) {
+            cr.broken = true;
+            sound.playCrateBreak();
+            fx.burstDebris(cr.x + cr.w * 0.5, cr.y + cr.h * 0.5, 16, ["#8c6239", "#d4a373", "#ffd166"]);
+            if (cr.loot) lvl.pickups.push({ x: cr.x + cr.w * 0.5, y: GROUND_Y, kind: cr.loot });
+            addScore(100, cr.x + cr.w * 0.5, cr.y - 10, "P2 SMASH!");
+          }
+        }
+        for (const eb of lvl.explosiveBarrels || []) {
+          if (eb.exploded) continue;
+          if (aabbOverlap(p2Punch, eb)) detonateBarrel(eb);
+        }
         for (const en of state.enemies) {
           if (en.dead || en.flankWaiting || p2.punchHitSet.has(en.id)) continue;
           if (aabbOverlap(p2Punch, en)) {
@@ -6643,38 +6717,51 @@ function updatePlaying(dt) {
         }
       }
 
-      // P2 downed -> 5s auto-revive if P1 still stands!
+      // P2 downed -> drops interactive Revive Circle (stand near 1.8s for instant 85% HP + +250, or 9s auto-revive)!
       if (p2.hp <= 0) {
         p2.hp = 0;
-        p2.coopReviveTimer = 5.0;
+        p2.vx = 0; p2.vy = 0;
+        p2.coopReviveTimer = 9.0;
+        p2.coopReviveProgress = 0;
         sound.playExplosion(false);
-        fx.addPopup(p2.footX, p2.y - 26, "P2 DOWN — REVIVING IN 5s!", "#ff6b6b", 15);
+        fx.addPopup(p2.footX, p2.y - 26, "P2 DOWN! STAND NEAR TO REVIVE!", "#ff6b6b", 15);
       }
     }
     syncP2Hud();
   }
 
-  // Check player defeat (in 2P Co-Op, P1 auto-revives in 5s as long as P2 is still standing!)
+  // Check player defeat (in 2P Co-Op, P2 can stand in P1's Revive Circle for 1.8s to revive P1!)
   if (p.coopReviveTimer > 0) {
-    p.coopReviveTimer = Math.max(0, p.coopReviveTimer - dt);
-    if (p2 && p2.coopReviveTimer <= 0) {
-      p.x = p2.x - p2.facing * 56;
-      p.y = p2.y;
+    const p2Near = p2 && p2.hp > 0 && !(p2.coopReviveTimer > 0) && Math.hypot(p2.footX - p.footX, p2.footY - p.footY) <= 98;
+    if (p2Near) {
+      p.coopReviveProgress = Math.min(1, (p.coopReviveProgress || 0) + dt / 1.8);
+    } else {
+      p.coopReviveProgress = Math.max(0, (p.coopReviveProgress || 0) - dt * 0.4);
     }
-    if (p.coopReviveTimer <= 0) {
-      p.hp = Math.max(3, Math.ceil(p.maxHp * 0.6));
-      p.invulnTimer = 2.0;
+    p.coopReviveTimer = Math.max(0, p.coopReviveTimer - dt);
+    if (p.coopReviveProgress >= 1 || p.coopReviveTimer <= 0) {
+      const fastRevived = p.coopReviveProgress >= 1;
+      p.coopReviveTimer = 0;
+      p.coopReviveProgress = 0;
+      p.hp = Math.max(4, Math.ceil(p.maxHp * (fastRevived ? 0.85 : 0.6)));
+      p.invulnTimer = 2.4;
       sound.playPowerup();
-      fx.addShockwave(p.footX, p.y + 52, 95, "#5ceeff");
-      fx.addPopup(p.footX, p.y - 28, "P1 REVIVED!", "#5ceeff", 16);
+      fx.addShockwave(p.footX, p.y + 52, 115, fastRevived ? "#53eb8e" : "#5ceeff");
+      if (fastRevived) {
+        addScore(250, p.footX, p.y - 32, "✚ P2 REVIVED P1! +250");
+      } else {
+        fx.addPopup(p.footX, p.y - 28, "P1 REVIVED!", "#5ceeff", 16);
+      }
       syncHpHud();
     }
   } else if (p.hp <= 0) {
     if (p2 && p2.coopReviveTimer <= 0 && p2.hp > 0) {
       p.hp = 0;
-      p.coopReviveTimer = 5.0;
+      p.vx = 0; p.vy = 0;
+      p.coopReviveTimer = 9.0;
+      p.coopReviveProgress = 0;
       sound.playExplosion(false);
-      fx.addPopup(p.footX, p.y - 26, "P1 DOWN — REVIVING IN 5s!", "#ff6b6b", 15);
+      fx.addPopup(p.footX, p.y - 26, "P1 DOWN! P2 STAND NEAR TO REVIVE!", "#ff6b6b", 15);
       syncHpHud();
     } else {
       sound.playExplosion(false);

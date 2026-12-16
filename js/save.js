@@ -32,7 +32,7 @@ export function serializeCampaignState(state) {
   return {
     schema: SAVE_SCHEMA_VERSION,
     savedAt: Date.now(),
-    levelIndex: Math.max(0, Math.min(4, Number(state.levelIndex) || 0)),
+    levelIndex: Math.max(0, Math.min(6, Number(state.levelIndex) || 0)),
     selectedHero: state.selectedHero || "cockatoo",
     checkpointX: Math.max(120, Math.round(Number(state.checkpointX) || 160)),
     checkpointY: Math.round(Number(state.checkpointY) || 560),

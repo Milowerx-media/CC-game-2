@@ -47,7 +47,7 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 1 OF 5 // THE CRISIS",
+        eyebrow: "LEVEL 1 OF 7 // THE CRISIS",
         text: "Caliban's Syndicate bombed Sector 07 into rubble. Hostile gangs own the streets — time to clean house!"
       },
       {
@@ -114,7 +114,7 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "LEVEL 2 OF 5 // THE CRISIS",
+        eyebrow: "LEVEL 2 OF 7 // THE CRISIS",
         text: "Disaster down in the Under-City Metro! Caliban's mutant warlord SLUDGE GATOR burst the cooling mains to flood the tunnels with glowing radioactive ooze!"
       },
       {
@@ -157,7 +157,7 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "betto",
         speakerName: "BETTO",
-        eyebrow: "LEVEL 3 OF 5 // THE CRISIS",
+        eyebrow: "LEVEL 3 OF 7 // THE CRISIS",
         text: "Midnight hurricane at Scrap Harbor! Caliban's ruthless cyber-tiger GENERAL FANG has locked down the piers with jetpack squads and naval flare airstrikes!"
       },
       {
@@ -200,7 +200,7 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "LEVEL 4 OF 5 // THE CRISIS",
+        eyebrow: "LEVEL 4 OF 7 // THE CRISIS",
         text: "That scheming grease-rat LORD RATCHET stole my old Feather-Corps Foundry and bolted himself into a giant brass Steam & Tesla Exo-Suit! Time to pull his plug!"
       },
       {
@@ -243,7 +243,7 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 5 OF 5 // FINAL CRISIS",
+        eyebrow: "LEVEL 5 OF 7 // SKY-FORTRESS ASSAULT",
         text: "Ten thousand feet above Avian City! Emperor Caliban is charging a second fission cannon aboard his Ironclad Dreadnought—and every drone, turret, and Shadow Cat left in the Syndicate is standing on this flight deck!"
       },
       {
@@ -257,20 +257,130 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "CAMPAIGN VICTORY // AVIAN CITY FREE!",
-        text: "BOOM! Emperor Caliban's Sky-Fortress is going down in flames—and the skies over Sector 07 are finally clear!"
+        eyebrow: "LEVEL 5 CLEARED // SKY-FORTRESS DOWN!",
+        text: "BOOM! Emperor Caliban's Sky-Fortress is going down in flames — wait, he just ejected in his escape pod toward the Overgrown Time-Warp!"
       },
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "HEROES OF AVIAN CITY",
-        text: "Survivors are already pouring out of The Rusty Tap, Metro Supply, Clinic & Chems, and the Grand Bazaar cheering our names. We did it, team!"
+        eyebrow: "TRACKING CALIBAN'S ESCAPE POD",
+        text: "His thrusters crashed right past the old Ruined Mall into the mutant Jurassic Park quarantine zone! Mortar-Back Tortoise is guarding the perimeter!"
+      },
+      {
+        speaker: "betto",
+        speakerName: "BETTO",
+        eyebrow: "NEXT: LEVEL 6 — OVERGROWN TIME-WARP",
+        text: "Dinosaurs AND giant mutant turtles?! Remember, team: never race a turtle uphill — unless you have legs! Let's roll!"
+      }
+    ]
+  },
+  {
+    id: 5,
+    num: 6,
+    code: "LEVEL 6",
+    title: "THE OVERGROWN TIME-WARP",
+    shortTitle: "Time-Warp Park",
+    subtitle: "MUTANT JUNGLE & RUINED MALL",
+    theme: "park",
+    accent: "#7eff4d",
+    problem: "After bailing out of his burning Sky-Fortress, Caliban triggered an experimental Chronos Rift inside Ellay's Overgrown Park — unleashing BARREL-CHUCKER TOAD and artillery warlord MORTAR-BACK TORTOISE!",
+    objective: "Fight through the mutant park, Jurassic rift, and ruined shopping mall, smash BARREL-CHUCKER TOAD, and silence MORTAR-BACK TORTOISE's heavy artillery!",
+    threatTag: "THREAT: BARREL-CHUCKER TOAD & MORTAR-BACK TORTOISE",
+    miniBossName: "⚠ BARREL-CHUCKER TOAD — TOXIC DRUM JUGGERNAUT",
+    miniBossBannerSub: "LEVEL 6 MID-BOSS // RADIOACTIVE BARREL BARRAGE",
+    miniBossBannerMain: "BARREL-CHUCKER TOAD — DODGE THE TOXIC DRUMS!",
+    miniBossHp: 148,
+    bossName: "⚠ MORTAR-BACK TORTOISE — SHELL ARTILLERY TANK",
+    bossBannerSub: "LEVEL 6 FINAL BOSS // HEAVY SHELL MORTARS",
+    bossBannerMain: "MORTAR-BACK TORTOISE — WATCH THE SKY SHELLS!",
+    bossHp: 165,
+    introStory: [
+      {
+        speaker: "petra",
+        speakerName: "AGENT PETRA",
+        eyebrow: "LEVEL 6 OF 7 // THE TIME-WARP RIFT",
+        text: "Caliban activated a pre-war Chronos Rift to buy himself time! The whole botanical park and abandoned mall are swarming with Syndicate mutants!"
+      },
+      {
+        speaker: "socrates",
+        speakerName: "SERGEANT SOCRATES",
+        eyebrow: "LEVEL 6 MISSION ORDERS",
+        text: "Watch out for BARREL-CHUCKER TOAD's glowing waste drums and MORTAR-BACK TORTOISE's heavy shell-cannon! Break through the park and corner Caliban at City Hall!"
+      }
+    ],
+    outroStory: [
+      {
+        speaker: "cockatoo",
+        speakerName: "CAPTAIN COCKATOO",
+        eyebrow: "LEVEL 6 COMPLETE // ARTILLERY SILENCED!",
+        text: "Mortar-Back Tortoise is flipped on his back — and the road straight to CITY HALL CITADEL is wide open!"
+      },
+      {
+        speaker: "socrates",
+        speakerName: "SERGEANT SOCRATES",
+        eyebrow: "FINAL APPROACH: LEVEL 7",
+        text: "Caliban's out of airships, out of rifts, and out of places to run. One last siege on City Hall and Ellay is free forever!"
+      }
+    ]
+  },
+  {
+    id: 6,
+    num: 7,
+    code: "LEVEL 7",
+    title: "CITY HALL CITADEL SIEGE",
+    shortTitle: "City Hall Citadel",
+    subtitle: "CALIBAN'S SUPREME STRONGHOLD",
+    theme: "citadel",
+    accent: "#ffd166",
+    problem: "Cornered at Ellay's fortified City Hall & Courthouse, Emperor Caliban deployed his elite RIOT-SHIELD LYNX guard and locked down the steps for one final winner-take-all battle!",
+    objective: "Breach the suburban barricades, fight through the ruined Courthouse, flank RIOT-SHIELD LYNX, and defeat EMPEROR CALIBAN once and for all!",
+    threatTag: "GRAND FINALE: RIOT-SHIELD LYNX & EMPEROR CALIBAN",
+    miniBossName: "⚠ RIOT-SHIELD LYNX — SYNDICATE ELITE GUARD",
+    miniBossBannerSub: "LEVEL 7 MID-BOSS // ARMORED CAR-DOOR SHIELD",
+    miniBossBannerMain: "RIOT-SHIELD LYNX — FLANK OR BOMB HIS SHIELD!",
+    miniBossHp: 158,
+    bossName: "⚠ EMPEROR CALIBAN — SUPREME CITADEL FINALE",
+    bossBannerSub: "GRAND FINALE // NO ESCAPE LEFT!",
+    bossBannerMain: "EMPEROR CALIBAN — END HIS REIGN FOREVER!",
+    bossHp: 195,
+    introStory: [
+      {
+        speaker: "cockatoo",
+        speakerName: "CAPTAIN COCKATOO",
+        eyebrow: "LEVEL 7 OF 7 // THE GRAND FINALE",
+        text: "This is it, Feathered Freedom Fighters! Caliban's Hover-Throne thrusters are smoking — he's barricaded himself on the steps of Ellay City Hall with nowhere left to fly!"
+      },
+      {
+        speaker: "socrates",
+        speakerName: "SERGEANT SOCRATES",
+        eyebrow: "FINAL ORDERS — LIBERATE ELLAY!",
+        text: "Watch out for RIOT-SHIELD LYNX's steel car-door shield — jump behind him or blast him with Cryo & EMP bombs! Then bring down Emperor Caliban for good!"
+      },
+      {
+        speaker: "betto",
+        speakerName: "BETTO",
+        eyebrow: "BETTO'S FINAL WISDOM",
+        text: "If you defeat the final boss, the game can't defeat you! Let's save Ellay!"
+      }
+    ],
+    outroStory: [
+      {
+        speaker: "cockatoo",
+        speakerName: "CAPTAIN COCKATOO",
+        eyebrow: "CAMPAIGN VICTORY // ELLAY LIBERATED!",
+        text: "EMPEROR CALIBAN IS FINISHED! His Hover-Throne is scrap metal on the steps of City Hall — Ellay belongs to the people again!"
+      },
+      {
+        speaker: "petra",
+        speakerName: "AGENT PETRA",
+        eyebrow: "HEROES OF ELLAY",
+        text: "Survivors are pouring out of The Rusty Tap, Metro Supply, Clinic & Chems, and the Grand Bazaar cheering our names. Seven districts liberated — we did it, team!"
       },
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "MISSION ACCOMPLISHED",
-        text: "Hmph... not half bad, kids. Now somebody pour me a Rad-Tonic at The Rusty Tap—this old bird earned a vacation!"
+        text: "Hmph... finest squad I ever marched with. Now somebody pour me a Rad-Tonic at The Rusty Tap — this old bird earned a vacation!"
       }
     ]
   }
@@ -305,6 +415,18 @@ const THEME_CYCLE_AWNINGS = {
     { x: 1710, w: 340, y: 336, label: "Hangar Steel Catwalk" },      // Strip 1 (01_warehouse left rack)
     { x: 3250, w: 380, y: 338, label: "Sky-Dome Mezzanine" },        // Strip 2 (07_mall 2nd-floor balcony)
     { x: 4160, w: 380, y: 338, label: "Atrium East Balcony" }        // Strip 2 (07_mall right balcony)
+  ],
+  park: [
+    { x: 420,  w: 340, y: 338, label: "Overgrown Gazebo Roof" },     // Strip 0 (16_park)
+    { x: 1890, w: 360, y: 330, label: "Time-Warp Gate Arch" },       // Strip 1 (14_time_warp_jurassic_park)
+    { x: 3320, w: 380, y: 338, label: "Ruined Mall Balcony" },       // Strip 2 (07_mall)
+    { x: 6420, w: 360, y: 332, label: "Courtyard Stone Arcade" }     // Strip 4 (11_courtyard)
+  ],
+  citadel: [
+    { x: 380,  w: 340, y: 336, label: "Suburban Roof Porch" },       // Strip 0 (15_suburban_street)
+    { x: 1840, w: 340, y: 332, label: "Hardware Supply Loft" },      // Strip 1 (04_hardware_store)
+    { x: 4920, w: 360, y: 336, label: "Courthouse Gallery" },        // Strip 3 (12_courtroom)
+    { x: 6460, w: 380, y: 324, label: "City Hall Column Ledge" }     // Strip 4 (13_city_hall_steps)
   ]
 };
 
@@ -610,6 +732,14 @@ const THEME_INFESTED_TEMPLATES = {
   skyfortress: [
     { x: 775,  w: 150, doorTopY: 315, doorBotY: 540, name: "AIRSHIP CREW DECK",      sign: "CREW QUARTERS", accent: "#ff5c7a", floors: 2, wallTop: "#301c2a", wallBot: "#1b0f18", trim: "#ff5c7a", floorCol: "#33222e" },
     { x: 3820, w: 165, doorTopY: 325, doorBotY: 530, name: "SKY-DOME SERVICE BAY",   sign: "ATRIUM BAY",    accent: "#ffd166", floors: 3, wallTop: "#2f1f2b", wallBot: "#1a1018", trim: "#ffd166", floorCol: "#332430" }
+  ],
+  park: [
+    { x: 3820, w: 160, doorTopY: 325, doorBotY: 535, name: "RUINED MALL CONCOURSE",  sign: "MALL ARCADE",   accent: "#7eff4d", floors: 3, wallTop: "#1f3024", wallBot: "#121f16", trim: "#7eff4d", floorCol: "#28362c" },
+    { x: 5260, w: 140, doorTopY: 300, doorBotY: 540, name: "QUARANTINE MED WING",    sign: "MED WING",      accent: "#67e878", floors: 2, wallTop: "#22332a", wallBot: "#14211a", trim: "#67e878", floorCol: "#2b3830" }
+  ],
+  citadel: [
+    { x: 3420, w: 140, doorTopY: 310, doorBotY: 545, name: "CITADEL MANOR ARCHIVE",  sign: "MANOR HALL",    accent: "#ffd166", floors: 2, wallTop: "#33291f", wallBot: "#1f1812", trim: "#ffd166", floorCol: "#382f26" },
+    { x: 5140, w: 160, doorTopY: 310, doorBotY: 545, name: "HIGH COURT CHAMBERS",    sign: "COURTHOUSE",    accent: "#ffae36", floors: 3, wallTop: "#33231d", wallBot: "#1f1410", trim: "#ffae36", floorCol: "#382924" }
   ]
 };
 
@@ -1194,6 +1324,20 @@ function buildChapterLevelData(levelIdx) {
       { startX: 5600, name: "LEVEL 5 // ROYAL GUARD HANGAR", title: "ROYAL HANGAR" },
       { startX: 7200, name: "LEVEL 5 // UPPER STORM SUPERSTRUCTURE", title: "STORM BRIDGE" },
       { startX: 11650, name: "LEVEL 5 // EMPEROR'S COMMAND BRIDGE", title: "COMMAND BRIDGE" }
+    ],
+    5: [
+      { startX: 0, name: "LEVEL 6 // OVERGROWN BOTANICAL PARK", title: "OVERGROWN PARK" },
+      { startX: 2800, name: "LEVEL 6 // JURASSIC TIME-WARP RIFT", title: "TIME-WARP RIFT" },
+      { startX: 5600, name: "LEVEL 6 // TOAD'S TOXIC PLAZA", title: "TOXIC PLAZA" },
+      { startX: 7200, name: "LEVEL 6 // ABANDONED SHOPPING MALL", title: "RUINED MALL" },
+      { startX: 11650, name: "LEVEL 6 // SHELL ARTILLERY COURTYARD", title: "ARTILLERY COURT" }
+    ],
+    6: [
+      { startX: 0, name: "LEVEL 7 // SUBURBAN SIEGE BARRICADE", title: "SIEGE BARRICADE" },
+      { startX: 2800, name: "LEVEL 7 // HARDWARE FORTIFICATIONS", title: "FORTIFICATIONS" },
+      { startX: 5600, name: "LEVEL 7 // RIOT-SHIELD CHECKPOINT", title: "SHIELD GATE" },
+      { startX: 7200, name: "LEVEL 7 // SHATTERED HALL OF JUSTICE", title: "HALL OF JUSTICE" },
+      { startX: 11650, name: "LEVEL 7 // CITY HALL CITADEL STEPS", title: "CITADEL STEPS" }
     ]
   };
 
@@ -1219,6 +1363,16 @@ function buildChapterLevelData(levelIdx) {
       { id: "repair", x: 2280,  w: 200, doorTopY: 268, doorBotY: 506, name: "AIRSHIP SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffae36" },
       { id: "armory", x: 9980,  w: 200, doorTopY: 268, doorBotY: 506, name: "AIRSHIP ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" },
       { id: "bazaar", x: 11530, w: 190, doorTopY: 320, doorBotY: 520, name: "STOWAWAY CREW BAZAAR", sign: "CREW BAZAAR", accent: "#ffd166" }
+    ],
+    5: [
+      { id: "repair", x: 1080,  w: 185, doorTopY: 290, doorBotY: 520, name: "PARK RANGER SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#7eff4d" },
+      { id: "supply", x: 3560,  w: 175, doorTopY: 315, doorBotY: 535, name: "RUINED MALL SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff" },
+      { id: "clinic", x: 10140, w: 155, doorTopY: 300, doorBotY: 540, name: "PARK QUARANTINE CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878" }
+    ],
+    6: [
+      { id: "repair", x: 2280,  w: 185, doorTopY: 270, doorBotY: 520, name: "CITADEL FRONTLINE REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" },
+      { id: "armory", x: 8420,  w: 185, doorTopY: 290, doorBotY: 525, name: "CITY HALL ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" },
+      { id: "bazaar", x: 11380, w: 185, doorTopY: 310, doorBotY: 530, name: "RESISTANCE FINAL BAZAAR", sign: "FINAL BAZAAR", accent: "#45e6a8" }
     ]
   };
 
@@ -1297,7 +1451,9 @@ function buildChapterLevelData(levelIdx) {
     1: ["hazmatNewt", "toad", "pollenBeetle", "staticSpider", "mongrel", "greaseRat", "tarantula"],      // L2 Flooded Subways
     2: ["riotLynx", "armadillo", "chainWolf", "tortoise", "tireBruiser", "buzzard", "cricket"],          // L3 Midnight Docks
     3: ["welderWasp", "mole", "greaseRat", "pipeBadger", "tarantula", "tortoise", "tireBruiser"],        // L4 Clockwork Foundry
-    4: ["pipeBadger", "riotLynx", "armadillo", "welderWasp", "tortoise", "tarantula", "tireBruiser"]     // L5 Sky-Fortress
+    4: ["pipeBadger", "riotLynx", "armadillo", "welderWasp", "tortoise", "tarantula", "tireBruiser"],    // L5 Sky-Fortress
+    5: ["toad", "pollenBeetle", "hazmatNewt", "cricket", "staticSpider", "tortoise", "buzzard"],         // L6 Overgrown Time-Warp
+    6: ["riotLynx", "chainWolf", "pipeBadger", "welderWasp", "tireBruiser", "armadillo", "tarantula"]    // L7 City Hall Citadel Siege
   };
   const rPool = rosterByLevel[levelIdx] || rosterByLevel[1];
   const pickF = (i) => rPool[i % rPool.length];
