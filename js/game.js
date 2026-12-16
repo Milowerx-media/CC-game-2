@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=86";
-import { sound } from "./audio.js?v=86";
-import { voices } from "./voices.js?v=86";
-import { LockpickMinigame } from "./lockpick.js?v=86";
+import { AssetStore } from "./sprites.js?v=87";
+import { sound } from "./audio.js?v=87";
+import { voices } from "./voices.js?v=87";
+import { LockpickMinigame } from "./lockpick.js?v=87";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,10 +15,21 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=86";
-import { Enemy, HERO_ROSTER, IronVultureBoss, Player, RatiniMiniBoss, aabbOverlap } from "./entities.js?v=86";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=86";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=86";
+} from "./level.js?v=87";
+import {
+  Enemy,
+  GeneralFangBoss,
+  HERO_ROSTER,
+  IronVultureBoss,
+  LordRatchetBoss,
+  OverlordGrizzMiniBoss,
+  Player,
+  RatiniMiniBoss,
+  SludgeGatorBoss,
+  aabbOverlap
+} from "./entities.js?v=87";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=87";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=87";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -41,10 +52,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=86";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=86";
+} from "./economy.js?v=87";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=87";
 
-export const GAME_VERSION = "v1.0.86";
+export const GAME_VERSION = "v1.0.87";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo"];
 
@@ -1322,8 +1333,15 @@ function buildFreshRun(fromCheckpoint = false) {
     });
   }
   state.enemies = state.level.enemySpawns.map((s) => new Enemy(s));
-  state.miniBoss = new RatiniMiniBoss(state.level.miniBossArena, meta.miniBossHp || 42);
-  state.boss = new IronVultureBoss(state.level.bossArena, meta.bossHp || 28);
+  // Unique Chapter Boss & Mid-Boss Rosters across all 5 Campaign Levels!
+  state.miniBoss = state.levelIndex === 4
+    ? new OverlordGrizzMiniBoss(state.level.miniBossArena, meta.miniBossHp || 195)
+    : new RatiniMiniBoss(state.level.miniBossArena, meta.miniBossHp || 165);
+  state.boss =
+    state.levelIndex === 1 ? new SludgeGatorBoss(state.level.bossArena, meta.bossHp || 62) :
+    state.levelIndex === 2 ? new GeneralFangBoss(state.level.bossArena, meta.bossHp || 68) :
+    state.levelIndex === 3 ? new LordRatchetBoss(state.level.bossArena, meta.bossHp || 76) :
+    new IronVultureBoss(state.level.bossArena, meta.bossHp || 38);
   state.projectiles = [];
   state.shockwaves = [];
   state.bombs = [];
@@ -5246,7 +5264,7 @@ function updatePlaying(dt) {
     state.boss.update(dt, p, state.projectiles, state.shockwaves, fx);
     ui.bossBarFill.style.width = `${(state.boss.hp / state.boss.maxHp) * 100}%`;
 
-    if (!state.boss.isInIntro) {
+    if (!state.boss.isInIntro && !state.boss.submerged) {
       const closeToBoss = Math.abs(p.footX - state.boss.cx) < 130;
       const pushingPastBoss = Math.abs(p.vx) > 95 && Math.sign(p.vx) === Math.sign(state.boss.cx - p.footX);
       if (closeToBoss && (p.dashTimer > 0 || p.crouching || !p.onGround || pushingPastBoss)) {
@@ -5370,9 +5388,16 @@ function updatePlaying(dt) {
     pr.y += pr.vy * dt;
     pr.life -= dt;
 
-    // Gravity bombs/mortars detonate on hitting the street!
+    // Gravity bombs/mortars/bouncing saw-gears & sludge barrels hit or bounce off the street!
     if (pr.gravity && pr.y >= GROUND_Y - 6) {
       pr.y = GROUND_Y - 6;
+      if (pr.bounces && pr.bounces > 0) {
+        pr.bounces--;
+        pr.vy = -Math.max(260, Math.abs(pr.vy) * 0.72);
+        fx.burstSparks(pr.x, GROUND_Y - 4, 8, pr.color || "#7eff4d");
+        sound.playDeflect();
+        continue;
+      }
       if (pr.isMortar) {
         detonateMortar(pr);
       } else {

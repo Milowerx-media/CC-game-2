@@ -250,6 +250,11 @@ export class AssetStore {
     this.safeSyndicate = null;
     this.calibanHoverChair = null;
     this.calibanHoverFire = null;
+    this.bossGator = null;
+    this.bossGatorAttack = null;
+    this.bossFang = null;
+    this.bossRatchet = null;
+    this.bossGrizz = null;
     this.weapons = {};
     this.props = {};
     this.insects = {};
@@ -375,20 +380,25 @@ export class AssetStore {
       ["henchFerret", "assets/hench_ferret_sheet.png?v=60"],
       ["henchSaboteur", "assets/hench_saboteur_sheet.png?v=60"],
       ["henchScout", "assets/hench_scout_sheet.png?v=60"],
-      ["henchMongrel", "assets/hench_mongrel_sheet.png?v=86"],
-      ["henchCricket", "assets/hench_cricket_sheet.png?v=86"],
-      ["henchTomcat", "assets/hench_tomcat_sheet.png?v=86"],
-      ["henchWelder", "assets/hench_welder_sheet.png?v=86"],
-      ["henchToad", "assets/hench_toad_sheet.png?v=86"],
-      ["henchMole", "assets/hench_mole_sheet.png?v=86"],
-      ["henchBuzzard", "assets/hench_buzzard_sheet.png?v=86"],
-      ["henchTortoise", "assets/hench_tortoise_sheet.png?v=86"],
-      ["henchStatic", "assets/hench_static_sheet.png?v=86"],
-      ["henchWolf", "assets/hench_wolf_sheet.png?v=86"],
+      ["henchMongrel", "assets/hench_mongrel_sheet.png?v=87"],
+      ["henchCricket", "assets/hench_cricket_sheet.png?v=87"],
+      ["henchTomcat", "assets/hench_tomcat_sheet.png?v=87"],
+      ["henchWelder", "assets/hench_welder_sheet.png?v=87"],
+      ["henchToad", "assets/hench_toad_sheet.png?v=87"],
+      ["henchMole", "assets/hench_mole_sheet.png?v=87"],
+      ["henchBuzzard", "assets/hench_buzzard_sheet.png?v=87"],
+      ["henchTortoise", "assets/hench_tortoise_sheet.png?v=87"],
+      ["henchStatic", "assets/hench_static_sheet.png?v=87"],
+      ["henchWolf", "assets/hench_wolf_sheet.png?v=87"],
       ["ratiniMech", "assets/ratini_mech_sheet.png?v=70"],
       ["safeSyndicate", "assets/safe_syndicate.png?v=72"],
       ["calibanHoverChair", "assets/caliban_hover_chair.png?v=74"],
       ["calibanHoverFire", "assets/caliban_hover_fire.png?v=75"],
+      ["bossGator", "assets/boss_gator_idle.png?v=87"],
+      ["bossGatorAttack", "assets/boss_gator_attack.png?v=87"],
+      ["bossFang", "assets/boss_fang_idle.png?v=87"],
+      ["bossRatchet", "assets/boss_ratchet_idle.png?v=87"],
+      ["bossGrizz", "assets/boss_grizz_idle.png?v=87"],
       ["weaponCockatoo", "assets/weapon_cockatoo.png?v=75"],
       ["weaponPetra", "assets/weapon_petra.png?v=75"],
       ["weaponSocrates", "assets/weapon_socrates.png?v=75"],
@@ -403,12 +413,12 @@ export class AssetStore {
       ["insectRoach", "assets/insect_roach.png?v=79"],
       ["insectBeetle", "assets/insect_beetle.png?v=79"],
       ["insectWasp", "assets/insect_wasp.png?v=79"],
-      ["enemyDrone", "assets/enemy_drone.png?v=86"],
-      ["hallBank", "assets/hall_bank.jpg?v=86"],
-      ["hallLobby", "assets/hall_lobby.jpg?v=86"],
-      ["hallFloor1", "assets/hall_floor1.jpg?v=86"],
-      ["hallFloor2", "assets/hall_floor2.jpg?v=86"],
-      ["hallPenthouse", "assets/hall_penthouse.jpg?v=86"],
+      ["enemyDrone", "assets/enemy_drone.png?v=87"],
+      ["hallBank", "assets/hall_bank.jpg?v=87"],
+      ["hallLobby", "assets/hall_lobby.jpg?v=87"],
+      ["hallFloor1", "assets/hall_floor1.jpg?v=87"],
+      ["hallFloor2", "assets/hall_floor2.jpg?v=87"],
+      ["hallPenthouse", "assets/hall_penthouse.jpg?v=87"],
       ["hallTenement", "assets/hall_tenement.jpg?v=83"],
       ["hallHospital", "assets/hall_hospital.jpg?v=83"],
       ["hallIndustrial", "assets/hall_industrial.jpg?v=83"],
@@ -454,6 +464,26 @@ export class AssetStore {
     this.flashSheets.calibanHoverChair = this._makeFlashCanvas(coreMap.calibanHoverChair);
     this.calibanHoverFire = coreMap.calibanHoverFire;
     this.flashSheets.calibanHoverFire = this._makeFlashCanvas(coreMap.calibanHoverFire);
+    if (coreMap.bossGator) {
+      this.bossGator = coreMap.bossGator;
+      this.flashSheets.bossGator = this._makeFlashCanvas(coreMap.bossGator);
+    }
+    if (coreMap.bossGatorAttack) {
+      this.bossGatorAttack = coreMap.bossGatorAttack;
+      this.flashSheets.bossGatorAttack = this._makeFlashCanvas(coreMap.bossGatorAttack);
+    }
+    if (coreMap.bossFang) {
+      this.bossFang = coreMap.bossFang;
+      this.flashSheets.bossFang = this._makeFlashCanvas(coreMap.bossFang);
+    }
+    if (coreMap.bossRatchet) {
+      this.bossRatchet = coreMap.bossRatchet;
+      this.flashSheets.bossRatchet = this._makeFlashCanvas(coreMap.bossRatchet);
+    }
+    if (coreMap.bossGrizz) {
+      this.bossGrizz = coreMap.bossGrizz;
+      this.flashSheets.bossGrizz = this._makeFlashCanvas(coreMap.bossGrizz);
+    }
     if (coreMap.weaponCockatoo) this.weapons.cockatoo = coreMap.weaponCockatoo;
     if (coreMap.weaponPetra) this.weapons.petra = coreMap.weaponPetra;
     if (coreMap.weaponSocrates) this.weapons.socrates = coreMap.weaponSocrates;

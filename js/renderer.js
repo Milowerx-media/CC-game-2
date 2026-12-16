@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=86";
+} from "./level.js?v=87";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2995,6 +2995,10 @@ function drawFirePool(ctx, fp, time) {
 
 function drawMiniBoss(ctx, assets, mb, time) {
   if (!mb || mb.state === "hidden") return;
+  if (mb.bossKind === "grizz") {
+    drawOverlordGrizzBoss(ctx, assets, mb, time);
+    return;
+  }
   const footX = mb.cx;
   const footY = mb.y + mb.h;
   if (!Number.isFinite(footX) || !Number.isFinite(footY) || !Number.isFinite(mb.cy)) return;
@@ -3402,6 +3406,18 @@ function drawBossStreetCrater(ctx, cx, isRumbling, isOpen, time) {
 function drawBoss(ctx, assets, boss, time) {
   if (!boss || boss.state === "hidden" || boss.dead) return;
   if (!Number.isFinite(boss.cx) || !Number.isFinite(boss.cy)) return;
+  if (boss.bossKind === "gator") {
+    drawSludgeGatorBoss(ctx, assets, boss, time);
+    return;
+  }
+  if (boss.bossKind === "fang") {
+    drawGeneralFangBoss(ctx, assets, boss, time);
+    return;
+  }
+  if (boss.bossKind === "ratchet") {
+    drawLordRatchetBoss(ctx, assets, boss, time);
+    return;
+  }
 
   // === REAL HD FLYING HOVER-THRONE EMPEROR CALIBAN! ===
   if (assets && assets.calibanHoverChair && assets.calibanHoverChair.complete && assets.calibanHoverChair.naturalWidth > 0) {
@@ -3947,12 +3963,352 @@ function drawArenaBarrier(ctx, x, time) {
   ctx.restore();
 }
 
+function drawSludgeGatorBoss(ctx, assets, boss, time) {
+  ctx.save();
+  const flash = boss.hitFlash > 0;
+  const enraged = boss.hp <= boss.maxHp * 0.5;
+  const footX = boss.cx;
+  const footY = boss.y + boss.h;
+  const firing = boss.state === "sludgeSurge" || boss.didErupt && boss.state === "submergeAmbush";
+
+  // Glowing neon-green toxic sludge pool beneath him during submerged ambush or intro eruption!
+  if (boss.submerged || (boss.submergeDepth || 0) > 0.04) {
+    const pulse = 0.8 + Math.sin(time * 16) * 0.2;
+    const poolW = 148 * pulse;
+    const pg = ctx.createRadialGradient(footX, GROUND_Y, 12, footX, GROUND_Y, poolW);
+    pg.addColorStop(0, "rgba(145, 255, 72, 0.92)");
+    pg.addColorStop(0.65, "rgba(69, 230, 128, 0.52)");
+    pg.addColorStop(1, "rgba(40, 180, 80, 0)");
+    ctx.fillStyle = pg;
+    ctx.beginPath();
+    ctx.ellipse(footX, GROUND_Y + 4, poolW, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    for (let b = 0; b < 5; b++) {
+      const bx = footX + Math.sin(time * 7 + b * 2.1) * 78;
+      const by = GROUND_Y - 6 - ((time * 42 + b * 17) % 28);
+      ctx.fillStyle = "#c8ff8c";
+      ctx.beginPath();
+      ctx.arc(bx, by, 4 + (b % 3) * 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (boss.submerged) {
+      ctx.fillStyle = "#c8ff8c";
+      ctx.font = "900 13px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("⚠ TOXIC AMBUSH! ⚠", footX, GROUND_Y - 34);
+      ctx.restore();
+      return;
+    }
+  }
+
+  // Ground shadow & enraged radioactive aura
+  ctx.fillStyle = "rgba(0,0,0,0.52)";
+  ctx.beginPath();
+  ctx.ellipse(footX, GROUND_Y + 5, 132, 16, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (enraged || firing) {
+    const aura = ctx.createRadialGradient(footX, boss.cy, 25, footX, boss.cy, 195);
+    aura.addColorStop(0, "rgba(130, 255, 72, 0.36)");
+    aura.addColorStop(1, "rgba(130, 255, 72, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(footX, boss.cy, 195, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const useAtk = firing && assets && assets.bossGatorAttack && assets.bossGatorAttack.complete && assets.bossGatorAttack.naturalWidth > 0;
+  const img = useAtk ? assets.bossGatorAttack : (assets && assets.bossGator);
+  const flashImg = useAtk ? (assets && assets.flashSheets && assets.flashSheets.bossGatorAttack) : (assets && assets.flashSheets && assets.flashSheets.bossGator);
+  if (img && img.complete && img.naturalWidth > 0) {
+    const drawH = 286;
+    const drawW = drawH * (img.naturalWidth / img.naturalHeight);
+    const moving = Math.abs(boss.vx || 0) > 20;
+    const stompBob = moving ? Math.abs(Math.sin(time * 9)) * 7 : Math.sin(time * 3.8) * 3;
+    const tilt = moving ? boss.facing * Math.sin(time * 9) * 0.05 : firing ? boss.facing * -0.04 : 0;
+    const sinkY = (boss.submergeDepth || 0) * 190;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(boss.arenaLeft - 100, 0, (boss.arenaRight - boss.arenaLeft) + 200, GROUND_Y + 14);
+    ctx.clip();
+    ctx.translate(footX, footY + 6 + sinkY - stompBob);
+    ctx.rotate(tilt);
+    ctx.scale(boss.facing, 1);
+    const offX = useAtk ? -drawW * 0.40 : -drawW * 0.5;
+    ctx.drawImage(img, offX, -drawH, drawW, drawH);
+    if (flash && flashImg) {
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(flashImg, offX, -drawH, drawW, drawH);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawGeneralFangBoss(ctx, assets, boss, time) {
+  ctx.save();
+  const flash = boss.hitFlash > 0;
+  const enraged = boss.hp <= boss.maxHp * 0.5;
+  const footX = boss.cx;
+  const footY = boss.y + boss.h;
+  const dashing = boss.state === "plasmaClawDash";
+
+  // Draw active vertical crimson Naval Airstrike target beams across the pier!
+  if (boss.airstrikes && boss.airstrikes.length > 0) {
+    for (const as of boss.airstrikes) {
+      const urg = 1 - Math.max(0, Math.min(1, as.timer / Math.max(0.1, as.maxTimer)));
+      const pulse = 0.55 + Math.sin(time * (20 + urg * 25)) * 0.45;
+      const beam = ctx.createLinearGradient(0, 40, 0, GROUND_Y);
+      beam.addColorStop(0, "rgba(255, 60, 48, 0)");
+      beam.addColorStop(0.5, `rgba(255, 69, 58, ${(0.16 + urg * 0.28).toFixed(3)})`);
+      beam.addColorStop(1, `rgba(255, 90, 48, ${(0.34 + pulse * 0.36).toFixed(3)})`);
+      ctx.fillStyle = beam;
+      ctx.fillRect(as.x - 36, 40, 72, GROUND_Y - 40);
+      ctx.strokeStyle = `rgba(255, 220, 120, ${(0.55 + pulse * 0.45).toFixed(3)})`;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.ellipse(as.x, GROUND_Y + 2, 46, 12, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#ffe066";
+      ctx.font = "900 12px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("⚠ AIRSTRIKE ⚠", as.x, GROUND_Y - 26);
+    }
+  }
+
+  // Distance-scaled ground shadow
+  const altFrac = Math.max(0.35, 1 - (GROUND_Y - footY) / 480);
+  ctx.fillStyle = `rgba(0,0,0,${(0.48 * altFrac).toFixed(3)})`;
+  ctx.beginPath();
+  ctx.ellipse(footX, GROUND_Y + 4, 96 * altFrac, 13 * altFrac, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const img = assets && assets.bossFang;
+  const flashImg = assets && assets.flashSheets && assets.flashSheets.bossFang;
+  if (img && img.complete && img.naturalWidth > 0) {
+    const drawH = 278;
+    const drawW = drawH * (img.naturalWidth / img.naturalHeight);
+    const hoverBob = boss.jetOn ? Math.sin(time * 8) * 6 : Math.sin(time * 4) * 2.5;
+    const tilt = dashing ? boss.facing * 0.18 : boss.jetOn ? (boss.vx || 0) * 0.0003 : 0;
+
+    ctx.save();
+    ctx.translate(footX, footY + 6 + hoverBob);
+    ctx.rotate(tilt);
+    ctx.scale(boss.facing, 1);
+
+    // Twin roaring brass jetpack flames when hovering or plasma-dashing!
+    if (boss.jetOn) {
+      const flk = 0.8 + Math.sin(time * 50) * 0.25;
+      for (const jx of [-34, -8]) {
+        const len = 82 * flk;
+        const jg = ctx.createLinearGradient(jx, -135, jx, -135 + len);
+        jg.addColorStop(0, "#ffffff");
+        jg.addColorStop(0.35, "#ffd166");
+        jg.addColorStop(0.7, "rgba(255, 110, 24, 0.72)");
+        jg.addColorStop(1, "rgba(255, 50, 12, 0)");
+        ctx.fillStyle = jg;
+        ctx.beginPath();
+        ctx.moveTo(jx - 11, -135);
+        ctx.lineTo(jx, -135 + len);
+        ctx.lineTo(jx + 11, -135);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // Blazing Molten Plasma Claw slash aura when dashing!
+    if (dashing || enraged) {
+      const pg = ctx.createRadialGradient(42, -130, 8, 42, -130, dashing ? 95 : 58);
+      pg.addColorStop(0, "rgba(255, 224, 130, 0.75)");
+      pg.addColorStop(0.5, "rgba(255, 110, 28, 0.45)");
+      pg.addColorStop(1, "rgba(255, 50, 12, 0)");
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.arc(42, -130, dashing ? 95 : 58, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+    if (flash && flashImg) {
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(flashImg, -drawW * 0.5, -drawH, drawW, drawH);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawLordRatchetBoss(ctx, assets, boss, time) {
+  ctx.save();
+  const flash = boss.hitFlash > 0;
+  const enraged = boss.hp <= boss.maxHp * 0.5;
+  const footX = boss.cx;
+  const footY = boss.y + boss.h;
+  const teslaOn = boss.state === "teslaSweep";
+  const furnaceOn = boss.state === "furnaceMeltdown" || enraged;
+
+  // Ground shadow
+  ctx.fillStyle = "rgba(0,0,0,0.54)";
+  ctx.beginPath();
+  ctx.ellipse(footX, GROUND_Y + 6, 140, 18, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Live billowing dark smokestack plumes rising above Lord Ratchet's twin chimneys!
+  for (let si = 0; si < 6; si++) {
+    const prog = (time * 0.75 + si / 6) % 1;
+    const stackX = footX + (si % 2 === 0 ? -24 : 22);
+    const sx = stackX + Math.sin(time * 3 + si * 1.9) * (10 + prog * 18);
+    const sy = footY - 295 - prog * 98;
+    ctx.fillStyle = `rgba(42, 46, 52, ${((1 - prog) * 0.55).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 10 + prog * 26, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const img = assets && assets.bossRatchet;
+  const flashImg = assets && assets.flashSheets && assets.flashSheets.bossRatchet;
+  if (img && img.complete && img.naturalWidth > 0) {
+    const drawH = 312;
+    const drawW = drawH * (img.naturalWidth / img.naturalHeight);
+    const moving = Math.abs(boss.vx || 0) > 20;
+    const bob = moving ? Math.abs(Math.sin(time * 8.5)) * 7 : Math.sin(time * 4.2) * 2.5;
+    const tilt = moving ? boss.facing * Math.sin(time * 8.5) * 0.045 : 0;
+
+    ctx.save();
+    ctx.translate(footX, footY + 6 - bob);
+    ctx.rotate(tilt);
+    ctx.scale(boss.facing, 1);
+
+    // Molten furnace core aura
+    if (furnaceOn) {
+      const fg = ctx.createRadialGradient(8, -162, 10, 8, -162, 115);
+      fg.addColorStop(0, "rgba(255, 190, 72, 0.52)");
+      fg.addColorStop(1, "rgba(255, 80, 20, 0)");
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(8, -162, 115, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+
+    // Crackling blue Tesla-Coil lightning glow at cannon tip!
+    if (teslaOn || enraged) {
+      const tx = 112;
+      const ty = -148;
+      const tg = ctx.createRadialGradient(tx, ty, 4, tx, ty, teslaOn ? 58 : 34);
+      tg.addColorStop(0, "rgba(220, 252, 255, 0.92)");
+      tg.addColorStop(0.5, "rgba(92, 238, 255, 0.52)");
+      tg.addColorStop(1, "rgba(92, 238, 255, 0)");
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.arc(tx, ty, teslaOn ? 58 : 34, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (flash && flashImg) {
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(flashImg, -drawW * 0.5, -drawH, drawW, drawH);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawOverlordGrizzBoss(ctx, assets, mb, time) {
+  ctx.save();
+  const flash = mb.hitFlash > 0;
+  const enraged = mb.hp <= mb.maxHp * 0.5;
+  const charging = mb.state === "batteringCharge";
+  const stunned = mb.state === "stunned";
+  const footX = mb.cx;
+  const footY = mb.y + mb.h;
+
+  // Massive ground shadow
+  ctx.fillStyle = "rgba(0,0,0,0.56)";
+  ctx.beginPath();
+  ctx.ellipse(footX, GROUND_Y + 6, 152, 20, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const img = assets && assets.bossGrizz;
+  const flashImg = assets && assets.flashSheets && assets.flashSheets.bossGrizz;
+  if (img && img.complete && img.naturalWidth > 0) {
+    const drawH = 342;
+    const drawW = drawH * (img.naturalWidth / img.naturalHeight);
+    const moving = Math.abs(mb.vx || 0) > 25;
+    const bob = moving ? Math.abs(Math.sin(time * (charging ? 15 : 8))) * 8 : Math.sin(time * 4) * 3;
+    const tilt = charging ? mb.facing * 0.12 : stunned ? -mb.facing * 0.08 : moving ? mb.facing * Math.sin(time * 8) * 0.04 : 0;
+
+    ctx.save();
+    ctx.translate(footX, footY + 6 - bob);
+    ctx.rotate(tilt);
+    ctx.scale(mb.facing, 1);
+
+    // Twin roaring orange diesel exhaust flames shooting out of Overlord Grizz's chrome pipes!
+    const flk = 0.8 + Math.sin(time * 46) * 0.25;
+    const pipeLen = (charging || enraged ? 92 : 52) * flk;
+    for (const px of [-34, 18]) {
+      const eg = ctx.createLinearGradient(px, -310, px - 22, -310 - pipeLen);
+      eg.addColorStop(0, "rgba(255, 250, 210, 0.95)");
+      eg.addColorStop(0.45, "rgba(255, 130, 30, 0.78)");
+      eg.addColorStop(1, "rgba(255, 45, 12, 0)");
+      ctx.fillStyle = eg;
+      ctx.beginPath();
+      ctx.moveTo(px - 10, -306);
+      ctx.lineTo(px - 22, -310 - pipeLen);
+      ctx.lineTo(px + 10, -306);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Glowing orange battering-ram knuckle heat aura during charge!
+    if (charging || enraged) {
+      const kg = ctx.createRadialGradient(78, -145, 10, 78, -145, charging ? 105 : 64);
+      kg.addColorStop(0, "rgba(255, 224, 120, 0.65)");
+      kg.addColorStop(0.5, "rgba(255, 90, 28, 0.38)");
+      kg.addColorStop(1, "rgba(255, 40, 12, 0)");
+      ctx.fillStyle = kg;
+      ctx.beginPath();
+      ctx.arc(78, -145, charging ? 105 : 64, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+    if (flash && flashImg) {
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(flashImg, -drawW * 0.5, -drawH, drawW, drawH);
+    }
+    ctx.restore();
+  }
+
+  // Spinning golden dizzy stars above Overlord Grizz's head when stunned against the bulkhead!
+  if (stunned) {
+    for (let s = 0; s < 3; s++) {
+      const a = time * 6.5 + (s * Math.PI * 2) / 3;
+      const sx = footX + Math.cos(a) * 58;
+      const sy = mb.y + 18 + Math.sin(a) * 14;
+      ctx.fillStyle = "#ffd166";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 function drawGroundShockwave(ctx, sw, time) {
   ctx.save();
+  const isGreen = sw.color === "#7eff4d";
   const g = ctx.createLinearGradient(0, sw.y, 0, sw.y + sw.h);
-  g.addColorStop(0, "#fff2a6");
-  g.addColorStop(0.5, "#ff7b1a");
-  g.addColorStop(1, "#c92a2a");
+  g.addColorStop(0, isGreen ? "#e6ffc4" : "#fff2a6");
+  g.addColorStop(0.5, isGreen ? "#7eff4d" : (sw.color || "#ff7b1a"));
+  g.addColorStop(1, isGreen ? "#1f7a38" : "#c92a2a");
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.moveTo(sw.x, sw.y + sw.h);
@@ -5465,6 +5821,37 @@ function drawProjectile(ctx, assets, pr, time = 0) {
       ctx.fill();
       ctx.stroke();
     }
+    ctx.restore();
+    return;
+  }
+  if (pr.isSawGear) {
+    // Lord Ratchet's giant rebounding spinning brass clockwork saw-gear!
+    ctx.translate(pr.x, pr.y);
+    ctx.rotate(time * 18 * (Math.sign(pr.vx || 1)));
+    const r = pr.r || 22;
+    const teeth = 10;
+    ctx.fillStyle = "#d9a234";
+    ctx.strokeStyle = "#2b1d0c";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let t = 0; t < teeth * 2; t++) {
+      const rad = t % 2 === 0 ? r + 4 : r - 5;
+      const a = (t * Math.PI) / teeth;
+      if (t === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#48525e";
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffae36";
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
     return;
   }

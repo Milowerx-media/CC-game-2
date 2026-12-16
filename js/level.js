@@ -93,37 +93,37 @@ export const CAMPAIGN_LEVELS = [
     subtitle: "NEON METRO & TOXIC TUNNELS",
     theme: "subway",
     accent: "#45e6a8",
-    problem: "Ratini flooded the Under-City Metro with toxic green fallout sludge and fired up a colossal Subway Drill-Titan to bore straight through the civilian bunker walls!",
-    objective: "Navigate the flooded tracks, gear up at the Underground Grand Bazaar and Subway Armory & Ammo, smash the Tunnel Crusher, and stop the Subway Drill-Titan!",
-    threatTag: "THREAT: TUNNEL CRUSHER MK-II & SUBWAY DRILL-TITAN",
+    problem: "Sludge Gator flooded the Under-City Metro with glowing radioactive runoff and is pumping toxic ooze straight toward the underground civilian shelters!",
+    objective: "Fight through the flooded tunnels, gear up at the Underground Grand Bazaar and Subway Armory, crush the Tunnel Crusher, and topple SLUDGE GATOR!",
+    threatTag: "THREAT: TUNNEL CRUSHER MK-II & SLUDGE GATOR",
     miniBossName: "⚠ RATINI'S TUNNEL CRUSHER MK-II",
     miniBossBannerSub: "LEVEL 2 MID-BOSS",
     miniBossBannerMain: "TUNNEL CRUSHER — DODGE THE TNT!",
     miniBossHp: 165,
-    bossName: "⚠ RATINI'S SUBWAY DRILL-TITAN",
-    bossBannerSub: "LEVEL 2 FINAL BOSS // TRACKS COLLAPSING",
-    bossBannerMain: "SUBWAY DRILL-TITAN!",
-    bossHp: 34,
+    bossName: "⚠ SLUDGE GATOR — TOXIC SEWER WARLORD",
+    bossBannerSub: "LEVEL 2 FINAL BOSS // RADIOACTIVE SURGE",
+    bossBannerMain: "SLUDGE GATOR — WATCH THE TOXIC WAVES!",
+    bossHp: 62,
     introStory: [
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
         eyebrow: "LEVEL 2 OF 5 // THE CRISIS",
-        text: "Disaster down in the Under-City Metro! Ratini burst the cooling mains to flood the lower tracks with toxic green sludge—and now he's driving a massive Subway Drill-Titan right toward our underground shelters!"
+        text: "Disaster down in the Under-City Metro! Caliban's mutant warlord SLUDGE GATOR burst the cooling mains to flood the tunnels with glowing radioactive ooze!"
       },
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "LEVEL 2 MISSION ORDERS",
-        text: "Don't fall into that glowing green runoff! Stop by the Underground Grand Bazaar and the Subway Armory & Ammo Vault along the concourse to load up on Triple-Blasters and Shields—then scrap Ratini's Drill-Titan!"
+        text: "Stock up at the Underground Grand Bazaar and Subway Armory, scrap Ratini's Tunnel Crusher, and blast Sludge Gator's pressurized toxic tanks!"
       }
     ],
     outroStory: [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 2 COMPLETE // SUBWAY SAVED!",
-        text: "One pulverized Drill-Titan, coming right up—the underground shelters are safe! Wait... look at these shipping manifests Ratini dropped: Caliban's loading warheads at Shadow-Cat Docks tonight!"
+        eyebrow: "LEVEL 2 COMPLETE // SLUDGE GATOR SUNK!",
+        text: "Sludge Gator's tanks are busted and the underground shelters are safe! Wait — intercepted radar shows GENERAL FANG fortifying Midnight Harbor Docks!"
       }
     ]
   },
@@ -136,37 +136,37 @@ export const CAMPAIGN_LEVELS = [
     subtitle: "MIDNIGHT STORM SHIPYARD",
     theme: "docks",
     accent: "#5ceeff",
-    problem: "Under cover of a midnight hurricane at Scrap Harbor, Caliban's Shadow-Cat Assassins are arming a Syndicate Ironclad Gunboat Mech to shell the entire coastline!",
-    objective: "Storm the rain-soaked piers, regroup inside the Dockside Rusty Tap and Harbor Scrap & Repair Garage, wreck the Crane Mech, and sink the Ironclad Gunboat!",
-    threatTag: "THREAT: HARBOR CRANE WRECKER & IRONCLAD GUNBOAT",
+    problem: "Under cover of a midnight hurricane at Scrap Harbor, cybernetic warlord GENERAL FANG is directing naval airstrikes and arming Caliban's Syndicate fleet!",
+    objective: "Storm the rain-soaked piers, regroup at the Dockside Rusty Tap and Harbor Armory, wreck the Crane Mech, and defeat GENERAL FANG!",
+    threatTag: "THREAT: HARBOR CRANE WRECKER & GENERAL FANG",
     miniBossName: "⚠ HARBOR CRANE WRECKER MECH",
     miniBossBannerSub: "LEVEL 3 MID-BOSS",
     miniBossBannerMain: "CRANE WRECKER — INCOMING TNT!",
     miniBossHp: 180,
-    bossName: "⚠ SYNDICATE IRONCLAD GUNBOAT MECH",
-    bossBannerSub: "LEVEL 3 FINAL BOSS // DRYDOCK LAUNCH",
-    bossBannerMain: "IRONCLAD GUNBOAT MECH!",
-    bossHp: 38,
+    bossName: "⚠ GENERAL FANG — CYBERNETIC WARLORD",
+    bossBannerSub: "LEVEL 3 FINAL BOSS // NAVAL AIRSTRIKE COMMANDER",
+    bossBannerMain: "GENERAL FANG — DODGE THE AIRSTRIKE FLARES!",
+    bossHp: 68,
     introStory: [
       {
-        speaker: "petra",
-        speakerName: "AGENT PETRA",
+        speaker: "betto",
+        speakerName: "BETTO",
         eyebrow: "LEVEL 3 OF 5 // THE CRISIS",
-        text: "Midnight hurricane at Scrap Harbor! Under cover of the storm, Caliban's Shadow-Cat Assassins are loading crates of clockwork warheads onto a giant Ironclad Gunboat Mech to bombard the coast!"
+        text: "Midnight hurricane at Scrap Harbor! Caliban's ruthless cyber-tiger GENERAL FANG has locked down the piers with jetpack squads and naval flare airstrikes!"
       },
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
         eyebrow: "LEVEL 3 MISSION ORDERS",
-        text: "Hit the Dockside Rusty Tap and the Harbor Scrap & Repair Garage for armor patches—then climb the storm cranes, shatter the Crane Wrecker, and sink that Gunboat Mech before it leaves port!"
+        text: "Hit the Dockside Rusty Tap and Harbor Armory for gear — then watch the skies when General Fang fires those red airstrike flares and stay clear of his Plasma Claw!"
       }
     ],
     outroStory: [
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "LEVEL 3 COMPLETE // BLUEPRINTS FOUND!",
-        text: "Blast it all... I recognize these clockwork schematics! Caliban hijacked my old Feather-Corps Armor Foundry and turned it into a non-stop robot army factory! We're shutting it down in Level 4!"
+        eyebrow: "LEVEL 3 COMPLETE // GENERAL FANG ROUTED!",
+        text: "General Fang's grounded! And look at his dispatch codes — LORD RATCHET hijacked my old Feather-Corps Foundry to crank out a clockwork robot army! Level 4 is personal!"
       }
     ]
   },
@@ -179,37 +179,37 @@ export const CAMPAIGN_LEVELS = [
     subtitle: "SOCRATES'S STOLEN FOUNDRY",
     theme: "factory",
     accent: "#ffb84d",
-    problem: "Caliban seized Sergeant Socrates's old Feather-Corps Foundry and fired up its molten brass assembly lines to mass-produce an unstoppable army of Spider-Bots and Drones!",
-    objective: "Cross the molten gearworks, restock at the Foundry Brick Safehouse and Clinic & Chems, dismantle the Iron Mantis and Clockwork Titan Golem, and hijack the Sky-Elevator!",
-    threatTag: "THREAT: THE IRON MANTIS & CLOCKWORK TITAN GOLEM",
+    problem: "Mad clockwork engineer LORD RATCHET seized Sergeant Socrates's Feather-Corps Foundry and built a towering Steam & Tesla Exo-Suit over the molten assembly lines!",
+    objective: "Cross the gearworks, restock at the Foundry Safehouse and Clinic & Chems, wreck the Iron Mantis Walker, and dismantle LORD RATCHET'S Clockwork Exo-Suit!",
+    threatTag: "THREAT: IRON MANTIS WALKER & LORD RATCHET",
     miniBossName: "⚠ THE IRON MANTIS — FOUNDRY WALKER",
     miniBossBannerSub: "LEVEL 4 MID-BOSS",
     miniBossBannerMain: "THE IRON MANTIS — WATCH THE TNT!",
     miniBossHp: 195,
-    bossName: "⚠ CLOCKWORK TITAN GOLEM",
-    bossBannerSub: "LEVEL 4 FINAL BOSS // MOLTEN FLOOR BREACH",
-    bossBannerMain: "CLOCKWORK TITAN GOLEM!",
-    bossHp: 42,
+    bossName: "⚠ LORD RATCHET — CLOCKWORK STEAM EXO-SUIT",
+    bossBannerSub: "LEVEL 4 FINAL BOSS // BUZZSAW & TESLA OVERDRIVE",
+    bossBannerMain: "LORD RATCHET — JUMP THE SPINNING SAW-GEARS!",
+    bossHp: 76,
     introStory: [
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "LEVEL 4 OF 5 // THE CRISIS",
-        text: "This used to be our Feather-Corps armor works! Now Caliban's cranking out endless waves of Clockwork Spiders and Security Drones right over open vats of molten brass—if we don't pull the plug tonight, Avian City won't survive sunrise!"
+        text: "That scheming grease-rat LORD RATCHET stole my old Feather-Corps Foundry and bolted himself into a giant brass Steam & Tesla Exo-Suit! Time to pull his plug!"
       },
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
         eyebrow: "LEVEL 4 MISSION ORDERS",
-        text: "Use the Foundry Brick Safehouse and Clinic & Chems to stay topped off, smash the Iron Mantis and the giant Clockwork Titan Golem, and ride the Sky-Elevator straight up to Caliban's flying fortress!"
+        text: "Patch up at the Foundry Safehouse and Clinic, watch out for Lord Ratchet's bouncing brass saw-gears and Tesla lightning sweeps, then ride the Sky-Elevator up to Caliban!"
       }
     ],
     outroStory: [
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "LEVEL 4 COMPLETE // SKY-ELEVATOR LAUNCH!",
-        text: "The assembly lines are scrap and the Sky-Elevator is locking onto Emperor Caliban's Dreadnought 10,000 feet above the storm clouds! One final showdown left—Level 5!"
+        eyebrow: "LEVEL 4 COMPLETE // LORD RATCHET SCRAPPED!",
+        text: "Lord Ratchet's clockwork suit is toast and the Sky-Elevator is locking onto Caliban's Sky-Fortress! Watch out — OVERLORD GRIZZ is guarding the flight deck!"
       }
     ]
   },
@@ -222,17 +222,17 @@ export const CAMPAIGN_LEVELS = [
     subtitle: "IRONCLAD AIRSHIP DREADNOUGHT",
     theme: "skyfortress",
     accent: "#ff5c7a",
-    problem: "Emperor Caliban launched his flying Ironclad Dreadnought above the storm clouds and is charging a second orbital fission cannon aimed straight at Avian City!",
-    objective: "Storm the lightning-swept flight deck, gear up at the Airship Armory & Ammo and Stowaway Bazaar, crush the Royal Guard, and destroy Emperor Caliban's Final Exo-Titan!",
-    threatTag: "FINAL BOSS: EMPEROR CALIBAN — FINAL EXO-TITAN",
-    miniBossName: "⚠ MECHA-CALIBAN MK-V ROYAL GUARD",
-    miniBossBannerSub: "LEVEL 5 MID-BOSS",
-    miniBossBannerMain: "ROYAL GUARD MECH — DODGE THE TNT!",
-    miniBossHp: 215,
-    bossName: "⚠ EMPEROR CALIBAN — FINAL EXO-TITAN",
-    bossBannerSub: "FINAL BATTLE // COMMAND BRIDGE BREACH",
-    bossBannerMain: "EMPEROR CALIBAN — FINAL EXO-TITAN!",
-    bossHp: 48,
+    problem: "Emperor Caliban launched his Sky-Fortress above the storm clouds with cyber-bear juggernaut OVERLORD GRIZZ guarding the flight deck ahead of Caliban's Command Bridge!",
+    objective: "Storm the flight deck, gear up at the Airship Armory & Bazaar, survive OVERLORD GRIZZ's twin-piston bull charges, and topple EMPEROR CALIBAN!",
+    threatTag: "FINAL BOSSES: OVERLORD GRIZZ & EMPEROR CALIBAN",
+    miniBossName: "⚠ OVERLORD GRIZZ — CYBER-BEAR JUGGERNAUT",
+    miniBossBannerSub: "LEVEL 5 MID-BOSS // DIESEL BULL-CHARGE",
+    miniBossBannerMain: "OVERLORD GRIZZ — DODGE THE BATTERING CHARGE!",
+    miniBossHp: 195,
+    bossName: "⚠ EMPEROR CALIBAN — SKY-FORTRESS OVERDRIVE",
+    bossBannerSub: "FINAL BATTLE // COMMAND BRIDGE SHOWDOWN",
+    bossBannerMain: "EMPEROR CALIBAN — FINAL SHOWDOWN!",
+    bossHp: 56,
     introStory: [
       {
         speaker: "cockatoo",
