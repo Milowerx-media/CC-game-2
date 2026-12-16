@@ -424,7 +424,7 @@ const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 export function renderGame(ctx, state) {
-  const { assets, cameraX, cameraZoom = 1, hallFade = 0, time, level, player, player2 = null, enemies, miniBoss, boss, projectiles, shockwaves, bombs, firePools, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, nearSafe, doorWalk, activeQuip, rescueAlly, showSpeechBubbles = true } = state;
+  const { assets, cameraX, cameraZoom = 1, hallFade = 0, time, level, player, player2 = null, enemies, miniBoss, boss, projectiles, shockwaves, bombs, firePools, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, nearSafe, nearBridge = null, doorWalk, bridgeWalk = null, activeQuip, rescueAlly, showSpeechBubbles = true } = state;
   const W = 1280;
   const H = 720;
 
@@ -503,14 +503,23 @@ export function renderGame(ctx, state) {
   ctx.translate(-cameraX, 0);
 
   // 2. SEAMLESS 1.0x STITCHED HD CITY PANORAMA BOULEVARD (or Multi-Floor Infested Hallway Corridor!)
+  const isOppositeSide = Boolean(level && level.isOppositeSide);
   if (isHallway) {
     drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor);
   } else if (usePhotoGround) {
+    ctx.save();
+    if (isOppositeSide) {
+      // Horizontally mirror the district street so players genuinely experience the OPPOSITE sidewalk looking back!
+      const oppW = level.worldWidth || 3600;
+      ctx.translate(oppW, 0);
+      ctx.scale(-1, 1);
+    }
+    const panoCamX = isOppositeSide ? Math.max(0, (level.worldWidth || 3600) - (cameraX + W)) : cameraX;
     if (hasThemePano) {
-      // Dedicated 5-Strip 3D Chapter Panoramas (Levels 2-5: Flooded Subways, Midnight Docks, Clockwork Foundry, Sky-Fortress!)
+      // Dedicated 5-Strip 3D Chapter Panoramas (Levels 2-7!)
       const stripCount = 5;
-      const startIdx = Math.max(0, Math.floor((cameraX - THEME_PANO_OVERLAP - 48) / THEME_PANO_STEP));
-      const endIdx = Math.ceil((cameraX + W + 48) / THEME_PANO_STEP);
+      const startIdx = Math.max(0, Math.floor((panoCamX - THEME_PANO_OVERLAP - 48) / THEME_PANO_STEP));
+      const endIdx = Math.ceil((panoCamX + W + 48) / THEME_PANO_STEP);
       const fallbackImg = themePanos.find((img) => img && img.complete && img.naturalWidth > 0);
       for (let idx = startIdx; idx <= endIdx; idx++) {
         const raw = themePanos[idx % stripCount] || fallbackImg;
@@ -525,8 +534,8 @@ export function renderGame(ctx, state) {
       }
     } else if (hasPanoStrips) {
       const panos = assets.panoStrips;
-      const startIdx = Math.max(0, Math.floor((cameraX - PANO_OVERLAP - 48) / PANO_STRIP_STEP));
-      const endIdx = Math.ceil((cameraX + W + 48) / PANO_STRIP_STEP);
+      const startIdx = Math.max(0, Math.floor((panoCamX - PANO_OVERLAP - 48) / PANO_STRIP_STEP));
+      const endIdx = Math.ceil((panoCamX + W + 48) / PANO_STRIP_STEP);
       for (let idx = startIdx; idx <= endIdx; idx++) {
         const img = panos[idx % panos.length];
         if (!img) continue;
@@ -540,8 +549,8 @@ export function renderGame(ctx, state) {
       }
     } else {
       const seq = THEME_LANDMARK_SEQUENCES[theme] || THEME_LANDMARK_SEQUENCES.city;
-      const startIdx = Math.max(0, Math.floor((cameraX - STREET_OVERLAP - 48) / STREET_TILE_STEP));
-      const endIdx = Math.ceil((cameraX + W + 48) / STREET_TILE_STEP);
+      const startIdx = Math.max(0, Math.floor((panoCamX - STREET_OVERLAP - 48) / STREET_TILE_STEP));
+      const endIdx = Math.ceil((panoCamX + W + 48) / STREET_TILE_STEP);
 
       for (let idx = startIdx; idx <= endIdx; idx++) {
         const key = seq[idx % seq.length];
@@ -555,6 +564,21 @@ export function renderGame(ctx, state) {
           ctx.drawImage(feathered, dx, 0, STREET_TILE_W, 720);
         }
       }
+    }
+    ctx.restore();
+
+    if (isOppositeSide) {
+      // Warm amber cross-street sunset glaze + stenciled reverse street arrows!
+      ctx.save();
+      ctx.fillStyle = "rgba(32, 18, 8, 0.14)";
+      ctx.fillRect(cameraX - 40, 0, W + 80, H);
+      ctx.fillStyle = "rgba(255, 209, 102, 0.34)";
+      ctx.font = "900 13px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      for (let ax = 600; ax < (level.worldWidth || 3600) - 400; ax += 640) {
+        ctx.fillText("◀  OPPOSITE SIDE • PUSH LEFT  ◀", ax, GROUND_Y + 34);
+      }
+      ctx.restore();
     }
 
     // Continuous overhead drooping street powerlines on outdoor city / docks streets (skip inside underground caves & airship decks!)
@@ -967,6 +991,17 @@ export function renderGame(ctx, state) {
 
   // 15. Punch Arc Slashes, Shockwave Rings, World Particles & Popups
   drawWorldFX(ctx, fx);
+
+  // 15b. True 3D Perspective Curved Street-Crossing Bridge (1 per level + Return Bridges on Opposite Side!)
+  // Drawn right at the bottom foreground coming toward the viewer (matching the user's sketch!)
+  const bridgesToDraw = [];
+  if (level && level.crossBridge) bridgesToDraw.push(level.crossBridge);
+  if (level && Array.isArray(level.returnBridges)) bridgesToDraw.push(...level.returnBridges);
+  for (const br of bridgesToDraw) {
+    if (br.x + br.w < cameraX - 280 || br.x > cameraX + W + 280) continue;
+    const isNearBr = Boolean(nearBridge && nearBridge.id === br.id);
+    drawStreetCrossingBridge(ctx, br, time, isNearBr, isOppositeSide, bridgeWalk, assets, player);
+  }
 
   ctx.restore(); // End world space
 
@@ -7557,6 +7592,187 @@ function drawDestructibleProp(ctx, assets, prop, time) {
   ctx.restore();
 }
 
+// === TRUE 3D PERSPECTIVE CURVED FOOTBRIDGE COMING TOWARD THE VIEWER (1 PER LEVEL!) ===
+// Matches the user's sketch: curved arched left & right iron handrails fanning toward the camera
+// over a weathered timber-and-steel plank span leading across to the Opposite Side of the Street!
+function drawStreetCrossingBridge(ctx, br, time, isNear, isOppositeSide, bridgeWalk, assets, player) {
+  const cx = br.x + br.w * 0.5;
+  const topY = GROUND_Y - 2;      // Meets the street curb seamlessly
+  const botY = 724;               // Fans right off the bottom foreground edge toward the viewer!
+  const halfTop = br.w * 0.46;    // ~101px half-width at curb
+  const halfBot = br.w * 1.18;    // ~260px half-width at bottom foreground edge (strong 3D perspective!)
+  const accent = br.accent || "#ffd166";
+
+  ctx.save();
+
+  // 1. Perspective weathered timber-and-steel walkway deck coming toward the camera
+  const deckGrad = ctx.createLinearGradient(0, topY, 0, botY);
+  deckGrad.addColorStop(0, "#3b352e");
+  deckGrad.addColorStop(0.45, "#2d2823");
+  deckGrad.addColorStop(1, "#1a1714");
+  ctx.fillStyle = deckGrad;
+  ctx.beginPath();
+  ctx.moveTo(cx - halfTop, topY);
+  ctx.lineTo(cx + halfTop, topY);
+  ctx.lineTo(cx + halfBot, botY);
+  ctx.lineTo(cx - halfBot, botY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Perspective timber plank joints & glowing center guide stripe
+  const planks = 7;
+  for (let i = 0; i <= planks; i++) {
+    const t = Math.pow(i / planks, 1.35);
+    const py = topY + (botY - topY) * t;
+    const hw = halfTop + (halfBot - halfTop) * t;
+    ctx.strokeStyle = i === 0 ? "rgba(255, 209, 102, 0.55)" : "rgba(12, 10, 8, 0.65)";
+    ctx.lineWidth = 1.6 + t * 2.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - hw, py);
+    ctx.lineTo(cx + hw, py);
+    ctx.stroke();
+  }
+
+  // Subtle glowing amber directional chevron arrows pointing across the bridge!
+  const pulse = 0.55 + Math.sin(time * 5) * 0.35;
+  ctx.strokeStyle = isNear ? accent : `rgba(255, 209, 102, ${(0.35 * pulse).toFixed(2)})`;
+  ctx.lineWidth = isNear ? 3.2 : 2.2;
+  for (let a = 0; a < 3; a++) {
+    const t = 0.22 + a * 0.25;
+    const ay = topY + (botY - topY) * t;
+    const aw = 22 + t * 26;
+    ctx.beginPath();
+    ctx.moveTo(cx - aw, ay - 7);
+    ctx.lineTo(cx, ay + 9);
+    ctx.lineTo(cx + aw, ay - 7);
+    ctx.stroke();
+  }
+
+  // 2. Curved Arched Iron Bridge Railings on BOTH Left & Right Sides (just like the user's drawing!)
+  const drawCurvedArchRail = (side) => {
+    const s = side; // -1 = left rail, +1 = right rail
+    const xStart = cx + s * halfTop;
+    const yStart = topY;
+    const xEnd = cx + s * (halfBot + 62);
+    const yEnd = botY + 12;
+    const xCtrl = cx + s * (halfTop + 128);
+    const yCtrl = topY - 46; // Graceful upward arch peaking slightly above the curb before sweeping toward the camera!
+
+    const railHStart = 42;
+    const railHEnd = 78;
+
+    // Vertical iron picket balusters along the curved arch
+    const posts = 8;
+    for (let i = 0; i <= posts; i++) {
+      const t = i / posts;
+      const omt = 1 - t;
+      const bx = omt * omt * xStart + 2 * omt * t * xCtrl + t * t * xEnd;
+      const by = omt * omt * yStart + 2 * omt * t * (yCtrl + 42) + t * t * yEnd;
+      const rh = railHStart + (railHEnd - railHStart) * t;
+      ctx.strokeStyle = "#181a20";
+      ctx.lineWidth = 4 + t * 4;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx, by - rh);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(138, 92, 58, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(bx - s * 1.5, by);
+      ctx.lineTo(bx - s * 1.5, by - rh);
+      ctx.stroke();
+    }
+
+    // Lower deck curb beam
+    ctx.strokeStyle = "#121418";
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(xStart, yStart);
+    ctx.quadraticCurveTo(xCtrl, yCtrl + 42, xEnd, yEnd);
+    ctx.stroke();
+
+    // Sweeping double curved iron arch handrails!
+    ctx.strokeStyle = "#14161c";
+    ctx.lineWidth = 11;
+    ctx.beginPath();
+    ctx.moveTo(xStart, yStart - railHStart);
+    ctx.quadraticCurveTo(xCtrl, yCtrl - 10, xEnd, yEnd - railHEnd);
+    ctx.stroke();
+    ctx.strokeStyle = "#8a5a3a";
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(xStart, yStart - railHStart - 2);
+    ctx.quadraticCurveTo(xCtrl, yCtrl - 12, xEnd, yEnd - railHEnd - 2);
+    ctx.stroke();
+
+    // Secondary parallel mid-bar following the exact arch curve
+    ctx.strokeStyle = "rgba(32, 36, 44, 0.9)";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(xStart, yStart - railHStart * 0.54);
+    ctx.quadraticCurveTo(xCtrl, yCtrl + 15, xEnd, yEnd - railHEnd * 0.54);
+    ctx.stroke();
+
+    // Riveted entry stone/iron bollard post right at the curb opening
+    ctx.fillStyle = "#2b2f36";
+    ctx.strokeStyle = "#0e1014";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(xStart - 10, yStart - railHStart - 8, 20, railHStart + 10, 4);
+    ctx.fill();
+    ctx.stroke();
+    // Warm beacon lantern cap on top of both entry posts!
+    ctx.fillStyle = isNear ? accent : "#ff9f2e";
+    ctx.beginPath();
+    ctx.arc(xStart, yStart - railHStart - 11, isNear ? 6.5 : 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  drawCurvedArchRail(-1);
+  drawCurvedArchRail(1);
+
+  // 3. If hero is actively walking across this bridge toward the camera, draw them growing larger down the deck!
+  if (bridgeWalk && bridgeWalk.bridge && bridgeWalk.bridge.id === br.id && player) {
+    const p = Math.max(0, Math.min(1, bridgeWalk.t / Math.max(0.05, bridgeWalk.dur)));
+    const walkY = topY + p * 82;
+    const grow = 1.0 + p * 0.44;
+    ctx.save();
+    ctx.translate(cx, walkY);
+    ctx.scale(grow, grow);
+    ctx.translate(-player.footX, -player.footY);
+    drawPlayer(ctx, assets, player, time);
+    ctx.restore();
+  }
+
+  // 4. Crisp Floating Crossing Signpost when hero approaches the bridge!
+  if (isNear && !bridgeWalk) {
+    const bob = Math.sin(time * 6) * 4;
+    const py = topY - 122 + bob;
+    const title = isOppositeSide ? (br.label || "CROSS BACK TO MAIN STREET") : (br.label || "CROSS BRIDGE TO OPPOSITE SIDE");
+    const sub = "[Y / E / CLICK]  WALK ACROSS FOOTBRIDGE";
+    ctx.font = "900 12.5px 'JetBrains Mono', monospace";
+    const tw = Math.max(255, ctx.measureText(title).width + 36);
+    const th = 50;
+    ctx.fillStyle = "rgba(10, 14, 22, 0.94)";
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(cx - tw * 0.5, py - th * 0.5, tw, th, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = accent;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`🌉 ${title}`, cx, py - 9);
+    ctx.fillStyle = "#e8f4ff";
+    ctx.font = "800 10.5px 'JetBrains Mono', monospace";
+    ctx.fillText(sub, cx, py + 11);
+  }
+
+  ctx.restore();
+}
+
 function drawForegroundPass(ctx, cameraX, time, W, H, hideHeavyForeground = false) {
   ctx.save();
 
@@ -7583,131 +7799,8 @@ function drawForegroundPass(ctx, cameraX, time, W, H, hideHeavyForeground = fals
     }
   }
 
-  // 1b. DRAMATIC FULL-HEIGHT 3D FOREGROUND PARALLAX STRUCTURES (1.46x):
-  // Massive bridges, steel truss girders & highway overpass pillars coming toward the viewer so characters walk BEHIND them!
-  // Suppressed during boss arenas so Giant Ratini & Mecha-Caliban always have a 100% unobstructed view!
-  const bridgeSpace = 2100;
-  const bridgeScroll = cameraX * 1.46;
-  const bStart = Math.floor((bridgeScroll - 420) / bridgeSpace);
-  const bEnd = Math.ceil((bridgeScroll + W + 420) / bridgeSpace);
-  for (let bi = bStart; bi <= bEnd; bi++) {
-    if (hideHeavyForeground) break;
-    if (bi <= 0) continue; // Keep starting spawn clear!
-    const bx = bi * bridgeSpace - bridgeScroll;
-    const bType = ((bi % 3) + 3) % 3;
-    ctx.save();
-    if (bType === 0) {
-      // MASSIVE PERSPECTIVE STEEL TRUSS HIGHWAY BRIDGE COMING TOWARD THE VIEWER!
-      // Sweeping diagonal foreshortened bridge deck coming down from upper-left into the foreground
-      const deckGrad = ctx.createLinearGradient(bx - 260, 0, bx + 180, 260);
-      deckGrad.addColorStop(0, "rgba(18, 22, 28, 0.94)");
-      deckGrad.addColorStop(0.6, "rgba(28, 26, 24, 0.92)");
-      deckGrad.addColorStop(1, "rgba(12, 14, 18, 0.96)");
-      ctx.fillStyle = deckGrad;
-      ctx.beginPath();
-      ctx.moveTo(bx - 320, 0);
-      ctx.lineTo(bx + 210, 0);
-      ctx.lineTo(bx + 120, 175);
-      ctx.lineTo(bx - 180, 120);
-      ctx.closePath();
-      ctx.fill();
-
-      // Massive riveted vertical steel bridge pier spanning full screen height (characters pass cleanly behind!)
-      const pierGrad = ctx.createLinearGradient(bx - 64, 0, bx + 64, 0);
-      pierGrad.addColorStop(0, "rgba(10, 12, 16, 0.96)");
-      pierGrad.addColorStop(0.32, "rgba(38, 30, 26, 0.94)");
-      pierGrad.addColorStop(0.75, "rgba(16, 18, 22, 0.96)");
-      pierGrad.addColorStop(1, "rgba(8, 10, 14, 0.98)");
-      ctx.fillStyle = pierGrad;
-      ctx.fillRect(bx - 56, 0, 112, H);
-
-      // Steel X-truss cross-bracing & rusted girder highlights along the vertical bridge pier
-      ctx.strokeStyle = "rgba(135, 86, 52, 0.48)";
-      ctx.lineWidth = 6;
-      for (let ty = 40; ty < H; ty += 120) {
-        ctx.beginPath();
-        ctx.moveTo(bx - 46, ty);
-        ctx.lineTo(bx + 46, ty + 110);
-        ctx.moveTo(bx + 46, ty);
-        ctx.lineTo(bx - 46, ty + 110);
-        ctx.stroke();
-      }
-      // Steel flange edges & rivets
-      ctx.fillStyle = "rgba(82, 58, 42, 0.55)";
-      ctx.fillRect(bx - 56, 0, 10, H);
-      ctx.fillRect(bx + 46, 0, 10, H);
-      // Sweeping diagonal support struts fanning out toward the lens
-      ctx.strokeStyle = "rgba(14, 16, 20, 0.92)";
-      ctx.lineWidth = 22;
-      ctx.beginPath();
-      ctx.moveTo(bx - 46, 250);
-      ctx.lineTo(bx - 240, 0);
-      ctx.moveTo(bx + 46, 230);
-      ctx.lineTo(bx + 210, 0);
-      ctx.stroke();
-    } else if (bType === 1) {
-      // TOWERING CONCRETE HIGHWAY OVERPASS COLUMN + HANGING "ELLAY I-10" SIGN!
-      const colGrad = ctx.createLinearGradient(bx - 44, 0, bx + 44, 0);
-      colGrad.addColorStop(0, "rgba(12, 14, 18, 0.95)");
-      colGrad.addColorStop(0.4, "rgba(44, 42, 38, 0.92)");
-      colGrad.addColorStop(1, "rgba(10, 12, 16, 0.96)");
-      ctx.fillStyle = colGrad;
-      ctx.fillRect(bx - 42, 0, 84, H);
-      // Overpass T-cap header at top of frame
-      ctx.fillStyle = "rgba(16, 18, 22, 0.95)";
-      ctx.beginPath();
-      ctx.moveTo(bx - 190, 0);
-      ctx.lineTo(bx + 190, 0);
-      ctx.lineTo(bx + 120, 118);
-      ctx.lineTo(bx - 120, 118);
-      ctx.closePath();
-      ctx.fill();
-
-      // Tilted weathered highway sign hanging off the concrete overpass!
-      ctx.save();
-      ctx.translate(bx + 92, 132);
-      ctx.rotate(0.11 + Math.sin(time * 1.6 + bi) * 0.025);
-      ctx.fillStyle = "#163d2d";
-      ctx.strokeStyle = "rgba(220, 230, 224, 0.72)";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(-84, -30, 168, 60, 6);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "rgba(236, 244, 238, 0.85)";
-      ctx.font = "900 15px 'JetBrains Mono', monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("ELLAY  I-10", 0, -4);
-      ctx.font = "800 11px 'JetBrains Mono', monospace";
-      ctx.fillStyle = "#ffd166";
-      ctx.fillText("SECTOR 07 EXIT ↘", 0, 17);
-      ctx.restore();
-    } else {
-      // SWEEPING FOREGROUND SUSPENSION BRIDGE ARCH & STREETLAMP SILHOUETTE!
-      ctx.strokeStyle = "rgba(14, 16, 22, 0.94)";
-      ctx.lineWidth = 34;
-      ctx.beginPath();
-      ctx.moveTo(bx - 280, H + 40);
-      ctx.quadraticCurveTo(bx, -60, bx + 280, H + 40);
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(128, 78, 46, 0.42)";
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(bx - 270, H + 40);
-      ctx.quadraticCurveTo(bx, -48, bx + 270, H + 40);
-      ctx.stroke();
-      // Vertical steel suspension cables descending from the arch
-      ctx.strokeStyle = "rgba(18, 22, 28, 0.65)";
-      ctx.lineWidth = 4;
-      for (let sx = -150; sx <= 150; sx += 75) {
-        ctx.beginPath();
-        ctx.moveTo(bx + sx, 0);
-        ctx.lineTo(bx + sx, H);
-        ctx.stroke();
-      }
-    }
-    ctx.restore();
-  }
+  // 1b. Old giant vertical-cable foreground arch bridge REMOVED — replaced by the real interactive
+  // 3D perspective curved footbridge (drawStreetCrossingBridge) once per level!
 
   // 2. LOWER FOREGROUND PARALLAX (1.38x): Cinematic dark silhouetted roadside props gliding along y=645..720!
   const propSpace = 520;
