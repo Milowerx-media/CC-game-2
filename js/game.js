@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=89";
-import { sound } from "./audio.js?v=89";
-import { voices } from "./voices.js?v=89";
-import { LockpickMinigame } from "./lockpick.js?v=89";
+import { AssetStore } from "./sprites.js?v=90";
+import { sound } from "./audio.js?v=90";
+import { voices } from "./voices.js?v=90";
+import { LockpickMinigame } from "./lockpick.js?v=90";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,7 +15,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=89";
+} from "./level.js?v=90";
 import {
   Enemy,
   GeneralFangBoss,
@@ -27,9 +27,9 @@ import {
   RatiniMiniBoss,
   SludgeGatorBoss,
   aabbOverlap
-} from "./entities.js?v=89";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=89";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=89";
+} from "./entities.js?v=90";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=90";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, updateInterior } from "./interior.js?v=90";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -52,10 +52,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=89";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=89";
+} from "./economy.js?v=90";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=90";
 
-export const GAME_VERSION = "v1.0.89";
+export const GAME_VERSION = "v1.0.90";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo"];
 
@@ -1273,6 +1273,9 @@ function buildFreshRun(fromCheckpoint = false) {
 
   state.level = createLevelData(state.levelIndex);
   const meta = state.level.meta || CAMPAIGN_LEVELS[0];
+  if (state.assets && state.assets.ensureThemePanorama && meta.theme && meta.theme !== "city") {
+    state.assets.ensureThemePanorama(meta.theme);
+  }
   // Scatter 16 random scavengeable items from our 40-item Ellay loot pool SOLIDLY ON THE GROUND (zero floating!)
   const streetSpan = (state.level.worldWidth || WORLD_WIDTH) - 1400;
   for (let s = 0; s < 16; s++) {

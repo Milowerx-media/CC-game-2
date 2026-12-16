@@ -273,6 +273,57 @@ export const CAMPAIGN_LEVELS = [
 // Walkable upper building awnings, marquees & canopies aligned to the EXACT pixel of our people-sized 2880x720 HD panorama!
 // Panorama cycle width = 4 strips * 2610px stride = 10440px. Every cycle repeats these real architectural ledges!
 export const PANO_CYCLE_W = 10440;
+export const THEME_PANO_CYCLE_W = 7700; // 5 strips * 1540px stride for Levels 2-5 custom 3D panoramas!
+
+const THEME_CYCLE_AWNINGS = {
+  subway: [
+    { x: 520,  w: 360, y: 356, label: "Cavern Rope Scaffold" },      // Strip 0 (19_cave)
+    { x: 1710, w: 340, y: 336, label: "Subway Steel Rack" },         // Strip 1 (01_warehouse left rack)
+    { x: 2630, w: 340, y: 336, label: "Subway Armory Loft" },        // Strip 1 (01_warehouse right rack)
+    { x: 6420, w: 420, y: 346, label: "Bazaar Mezzanine" }           // Strip 4 (03_supermarket upper aisle)
+  ],
+  docks: [
+    { x: 960,  w: 360, y: 306, label: "Salvage Garage Roof" },       // Strip 0 (02_junkyard garage roof)
+    { x: 1720, w: 340, y: 332, label: "Harbor Stone Balcony" },      // Strip 1 (11_courtyard left colonnade)
+    { x: 4780, w: 340, y: 336, label: "Drydock Steel Rack" },        // Strip 3 (01_warehouse left rack)
+    { x: 5720, w: 340, y: 336, label: "Drydock Crane Catwalk" }      // Strip 3 (01_warehouse right rack)
+  ],
+  factory: [
+    { x: 240,  w: 340, y: 332, label: "Gearworks Tool Loft" },       // Strip 0 (04_hardware_store left rack)
+    { x: 1710, w: 340, y: 336, label: "Foundry Steel Catwalk" },     // Strip 1 (01_warehouse left rack)
+    { x: 4040, w: 360, y: 306, label: "Smelter Bay Roof" },          // Strip 2 (02_junkyard garage roof)
+    { x: 6360, w: 340, y: 336, label: "Med-Bay Overlook" }           // Strip 4 (10_hospital upper beam)
+  ],
+  skyfortress: [
+    { x: 260,  w: 380, y: 312, label: "Airship Hull Catwalk" },      // Strip 0 (08_dirigible upper girder)
+    { x: 1710, w: 340, y: 336, label: "Hangar Steel Catwalk" },      // Strip 1 (01_warehouse left rack)
+    { x: 3250, w: 380, y: 338, label: "Sky-Dome Mezzanine" },        // Strip 2 (07_mall 2nd-floor balcony)
+    { x: 4160, w: 380, y: 338, label: "Atrium East Balcony" }        // Strip 2 (07_mall right balcony)
+  ]
+};
+
+function buildThemeAwnings(theme, worldWidth) {
+  const tpl = THEME_CYCLE_AWNINGS[theme];
+  if (!tpl) return buildPanoramaAwnings(worldWidth);
+  const ledges = [];
+  const numCycles = Math.ceil((worldWidth + 600) / THEME_PANO_CYCLE_W);
+  for (let c = 0; c < numCycles; c++) {
+    const base = c * THEME_PANO_CYCLE_W;
+    for (const a of tpl) {
+      if (base + a.x > worldWidth + 200) continue;
+      ledges.push({
+        x: base + a.x,
+        y: a.y,
+        w: a.w,
+        h: 18,
+        type: "awning",
+        oneWay: true,
+        label: a.label
+      });
+    }
+  }
+  return ledges;
+}
 
 const PANO_CYCLE_AWNINGS = [
   { x: 118,  w: 215, y: 318, label: "Radio Roof" },
@@ -318,7 +369,20 @@ const ROOFTOP_LADDER_LABELS = new Set([
   "Cinema Marquee",
   "Hospital Emergency Canopy",
   "Fire Station Roof",
-  "Warehouse Roof"
+  "Warehouse Roof",
+  // Levels 2-5 real catwalk & mezzanine ladders
+  "Cavern Rope Scaffold",
+  "Subway Steel Rack",
+  "Bazaar Mezzanine",
+  "Salvage Garage Roof",
+  "Harbor Stone Balcony",
+  "Drydock Steel Rack",
+  "Gearworks Tool Loft",
+  "Foundry Steel Catwalk",
+  "Smelter Bay Roof",
+  "Airship Hull Catwalk",
+  "Hangar Steel Catwalk",
+  "Sky-Dome Mezzanine"
 ]);
 
 function buildRooftopLadders(awnings, doors = []) {
@@ -361,7 +425,16 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
     "Cafe / Rusty Tap Awning",
     "Cinema Marquee",
     "Fire Station Roof",
-    "Warehouse Roof"
+    "Warehouse Roof",
+    // Levels 2-5 real catwalk & mezzanine safes
+    "Cavern Rope Scaffold",
+    "Subway Steel Rack",
+    "Salvage Garage Roof",
+    "Drydock Steel Rack",
+    "Gearworks Tool Loft",
+    "Foundry Steel Catwalk",
+    "Airship Hull Catwalk",
+    "Sky-Dome Mezzanine"
   ]);
   let safeIdx = 0;
   // Place 1 prominent street-level Saw-Wheel Syndicate Safe right near spawn (x=560) so you see the awesome safe art right away!
@@ -512,6 +585,63 @@ const INFESTED_BUILDING_TEMPLATES = [
   { x: 7082, w: 84,  doorTopY: 398, doorBotY: 552, name: "PRECINCT #7 CELLS",      sign: "POLICE HALLS",   accent: "#5fa8ff", floors: 3, wallTop: "#1f2b3a", wallBot: "#131a24", trim: "#5fa8ff", floorCol: "#28303b" },
   { x: 7406, w: 114, doorTopY: 380, doorBotY: 558, name: "FIRE STATION #7 BAYS",   sign: "FIRE STATION",   accent: "#ff5c4d", floors: 3, wallTop: "#3d2220", wallBot: "#261413", trim: "#d94b3d", floorCol: "#383434" }
 ];
+
+// Real doorway templates for Levels 2-5 custom 5-strip 1680x720 panoramas (THEME_PANO_CYCLE_W = 7700px)!
+// Every entrance sits strictly over a real visible doorway, archway, tunnel camp, or steel hatch in the 3D strip.
+const THEME_INFESTED_TEMPLATES = {
+  subway: [
+    { x: 1050, w: 155, doorTopY: 295, doorBotY: 500, name: "DEEP MINE TUNNEL CAMP",   sign: "MINE TUNNEL",   accent: "#45e6a8", floors: 2, wallTop: "#1a2f2c", wallBot: "#101f1d", trim: "#45e6a8", floorCol: "#253330" },
+    { x: 6420, w: 130, doorTopY: 340, doorBotY: 560, name: "SUBWAY MARKET STORAGE",  sign: "MARKET VAULT",  accent: "#5ceeff", floors: 3, wallTop: "#1c2c33", wallBot: "#101a1f", trim: "#5ceeff", floorCol: "#263338" }
+  ],
+  docks: [
+    { x: 1785, w: 130, doorTopY: 310, doorBotY: 525, name: "HARBOR COLONNADE VAULT", sign: "HARBOR ARCH",   accent: "#5ceeff", floors: 2, wallTop: "#1c2838", wallBot: "#111924", trim: "#5ceeff", floorCol: "#26303d" },
+    { x: 7450, w: 140, doorTopY: 250, doorBotY: 580, name: "PIER CAFE BACKROOMS",    sign: "PIER BACKROOM", accent: "#ffd166", floors: 3, wallTop: "#282a33", wallBot: "#171920", trim: "#ffd166", floorCol: "#2f313b" }
+  ],
+  factory: [
+    { x: 5425, w: 115, doorTopY: 265, doorBotY: 430, name: "CITADEL FOUNDRY VAULT",  sign: "CITADEL VAULT", accent: "#ffb84d", floors: 3, wallTop: "#36261a", wallBot: "#21160e", trim: "#ffb84d", floorCol: "#382c24" },
+    { x: 6405, w: 120, doorTopY: 300, doorBotY: 540, name: "FOUNDRY RECOVERY WARD",  sign: "MED WARD",      accent: "#67e878", floors: 2, wallTop: "#2b3026", wallBot: "#1a1f17", trim: "#67e878", floorCol: "#30362b" }
+  ],
+  skyfortress: [
+    { x: 775,  w: 150, doorTopY: 315, doorBotY: 540, name: "AIRSHIP CREW DECK",      sign: "CREW QUARTERS", accent: "#ff5c7a", floors: 2, wallTop: "#301c2a", wallBot: "#1b0f18", trim: "#ff5c7a", floorCol: "#33222e" },
+    { x: 3820, w: 165, doorTopY: 325, doorBotY: 530, name: "SKY-DOME SERVICE BAY",   sign: "ATRIUM BAY",    accent: "#ffd166", floors: 3, wallTop: "#2f1f2b", wallBot: "#1a1018", trim: "#ffd166", floorCol: "#332430" }
+  ]
+};
+
+function buildThemeInfestedDoors(theme, worldWidth, existingDoors = [], mbArena = null, bossArena = null, hordeArena = null) {
+  const list = THEME_INFESTED_TEMPLATES[theme];
+  if (!list) return buildInfestedBuildingDoors(worldWidth, existingDoors, mbArena, bossArena);
+  const extra = [];
+  const numCycles = Math.ceil((worldWidth - 1100) / THEME_PANO_CYCLE_W);
+  let idx = 0;
+  for (let c = 0; c < numCycles; c++) {
+    const base = c * THEME_PANO_CYCLE_W;
+    for (const tpl of list) {
+      const dx = base + tpl.x;
+      if (dx < 240 || dx > worldWidth - 1350) continue;
+      if (existingDoors.some((d) => Math.abs((d.x + d.w * 0.5) - (dx + tpl.w * 0.5)) < 260)) continue;
+      if (hordeArena && dx > hordeArena.left - 120 && dx < hordeArena.right + 120) continue;
+      if (mbArena && dx > mbArena.left - 140 && dx < mbArena.right + 140) continue;
+      if (bossArena && dx > bossArena.left - 240) continue;
+      extra.push({
+        id: `hall_${theme}_${idx++}`,
+        isDungeon: true,
+        x: dx,
+        y: GROUND_Y,
+        w: tpl.w,
+        h: 345,
+        doorTopY: tpl.doorTopY,
+        doorBotY: tpl.doorBotY,
+        name: tpl.name,
+        sign: tpl.sign,
+        accent: tpl.accent,
+        floors: tpl.floors,
+        palette: { wallTop: tpl.wallTop, wallBot: tpl.wallBot, trim: tpl.trim, floorCol: tpl.floorCol },
+        integratedBackdrop: true
+      });
+    }
+  }
+  return extra;
+}
 
 function buildInfestedBuildingDoors(worldWidth, existingDoors = [], mbArena = null, bossArena = null) {
   const extra = [];
@@ -1060,45 +1190,37 @@ function buildChapterLevelData(levelIdx) {
     ]
   };
 
-  // Every chapter has ONE Scrap & Repair Garage (aligned directly onto the real Scrap & Repair garage photo!)
-  // plus district shops aligned pixel-for-pixel onto the 2880x720 HD panorama doorways!
+  // Every chapter has ONE Scrap & Repair Garage + district shops aligned pixel-for-pixel onto REAL open doorways
+  // in each level's custom 5-strip 1680x720 3D panorama (THEME_PANO_STEP = 1540px, 5-strip cycle = 7700px)!
   const doorThemes = {
     1: [
-      { id: "repair", x: 1252, w: 237, doorTopY: 308, doorBotY: 552, name: "SUBWAY SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffae36" },
-      { id: "bazaar", x: 3112, w: 148, doorTopY: 398, doorBotY: 573, name: "UNDERGROUND GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8" },
-      { id: "armory", x: 9213, w: 156, doorTopY: 342, doorBotY: 513, name: "SUBWAY ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
+      { id: "repair", x: 2280, w: 200, doorTopY: 268, doorBotY: 506, name: "SUBWAY SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffae36" },
+      { id: "bazaar", x: 7380, w: 165, doorTopY: 310, doorBotY: 550, name: "UNDERGROUND GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8" },
+      { id: "armory", x: 9980, w: 200, doorTopY: 268, doorBotY: 506, name: "SUBWAY ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
     ],
     2: [
-      { id: "repair", x: 1252, w: 237, doorTopY: 308, doorBotY: 552, name: "HARBOR SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" },
-      { id: "tavern", x: 3112, w: 148, doorTopY: 398, doorBotY: 573, name: "DOCKSIDE RUSTY TAP BAR", sign: "THE RUSTY TAP", accent: "#5ceeff" },
-      { id: "armory", x: 9213, w: 156, doorTopY: 342, doorBotY: 513, name: "HARBOR ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
+      { id: "repair", x: 1005, w: 175, doorTopY: 280, doorBotY: 485, name: "HARBOR SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" },
+      { id: "tavern", x: 2305, w: 150, doorTopY: 315, doorBotY: 505, name: "DOCKSIDE RUSTY TAP BAR", sign: "THE RUSTY TAP", accent: "#5ceeff" },
+      { id: "armory", x: 5360, w: 200, doorTopY: 268, doorBotY: 506, name: "HARBOR ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
     ],
     3: [
-      { id: "repair", x: 1252, w: 237, doorTopY: 308, doorBotY: 552, name: "FOUNDRY SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffae36" },
-      { id: "bunker", x: 1832, w: 108, doorTopY: 405, doorBotY: 555, name: "FOUNDRY BRICK SAFEHOUSE", sign: "BRICK SAFEHOUSE", accent: "#ffb84d" },
-      { id: "clinic", x: 6620, w: 144, doorTopY: 428, doorBotY: 552, name: "FOUNDRY CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" }
+      { id: "repair", x: 745,  w: 185, doorTopY: 270, doorBotY: 520, name: "FOUNDRY SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffae36" },
+      { id: "bunker", x: 2280, w: 200, doorTopY: 268, doorBotY: 506, name: "FOUNDRY BRICK SAFEHOUSE", sign: "BRICK SAFEHOUSE", accent: "#ffb84d" },
+      { id: "clinic", x: 7510, w: 130, doorTopY: 300, doorBotY: 540, name: "FOUNDRY CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" }
     ],
     4: [
-      { id: "repair", x: 1252, w: 237, doorTopY: 308, doorBotY: 552, name: "AIRSHIP SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffae36" },
-      { id: "bazaar", x: 3112, w: 148, doorTopY: 398, doorBotY: 573, name: "STOWAWAY CREW BAZAAR", sign: "CREW BAZAAR", accent: "#ffd166" },
-      { id: "armory", x: 9213, w: 156, doorTopY: 342, doorBotY: 513, name: "AIRSHIP ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
+      { id: "repair", x: 2280,  w: 200, doorTopY: 268, doorBotY: 506, name: "AIRSHIP SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffae36" },
+      { id: "armory", x: 9980,  w: 200, doorTopY: 268, doorBotY: 506, name: "AIRSHIP ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" },
+      { id: "bazaar", x: 11530, w: 190, doorTopY: 320, doorBotY: 520, name: "STOWAWAY CREW BAZAAR", sign: "CREW BAZAAR", accent: "#ffd166" }
     ]
   };
 
-  const awnings = buildPanoramaAwnings(worldWidth);
+  const awnings = buildThemeAwnings(meta.theme, worldWidth);
   const platforms = [
-    // Pure invisible walkable street plane + real walkable upper building awnings/marquees (zero fake boxes drawn!)
+    // Pure invisible walkable street plane + real walkable upper catwalks/balconies (zero fake boxes drawn!)
     { x: -120, y: GROUND_Y, w: worldWidth + 240, h: 160, type: "street", oneWay: false },
     ...awnings
   ];
-
-  // Add level-themed wreckage props on streets
-  if (levelIdx === 1 || levelIdx === 2) {
-    platforms.push(
-      { x: 3050, y: GROUND_Y - 140, w: 300, h: 140, type: "car", color: "#3d5952", variant: "hoodUpBlocks", oneWay: true },
-      { x: 10340, y: GROUND_Y - 140, w: 300, h: 140, type: "car", color: "#495768", variant: "bothUpBlocks", oneWay: true }
-    );
-  }
 
   const crates = [
     { x: 260, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" },
@@ -1283,7 +1405,8 @@ function buildChapterLevelData(levelIdx) {
   groundPickupsToSurfaces(pickups, awnings);
   for (const f of townsfolk) f.y = GROUND_Y;
 
-  const allDoors = [...doors, ...buildInfestedBuildingDoors(worldWidth, doors, mbArena, bossArena)];
+  const hordeArena = { triggerX: 3920, left: 3420, right: 4700, count: 25 };
+  const allDoors = [...doors, ...buildThemeInfestedDoors(meta.theme, worldWidth, doors, mbArena, bossArena, hordeArena)];
   const roofLadders = buildRooftopLadders(awnings, allDoors);
   const { safes, destructibles } = buildSecretSafesAndProps(worldWidth, awnings, allDoors, mbArena, bossArena);
 
@@ -1291,7 +1414,7 @@ function buildChapterLevelData(levelIdx) {
     meta,
     worldWidth,
     zones: zoneNamesByLevel[levelIdx],
-    hordeArena: { triggerX: 3920, left: 3420, right: 4700, count: 25 },
+    hordeArena,
     miniBossArena: mbArena,
     bossArena,
     platforms: [platforms[0], ...awnings], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles

@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=89";
+} from "./level.js?v=90";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -274,6 +274,39 @@ export const PANO_STRIP_W = 2880;
 export const PANO_OVERLAP = 270;
 export const PANO_STRIP_STEP = PANO_STRIP_W - PANO_OVERLAP; // 2610px (full 4-strip Ellay cycle = 10440px!)
 
+// Seamless 5-Strip Widescreen 3D Chapter Panoramas for Levels 2-5 (1680x720 per strip, 140px S-curve cross-dissolve -> 1540px stride!)
+export const THEME_PANO_W = 1680;
+export const THEME_PANO_OVERLAP = 140;
+export const THEME_PANO_STEP = THEME_PANO_W - THEME_PANO_OVERLAP; // 1540px (full 5-strip cycle = 7700px!)
+
+function getFeatheredThemePanoStrip(img) {
+  if (!img || !img.width) return img;
+  let cached = _featheredExteriorCache.get(img);
+  if (cached) return cached;
+
+  const c = document.createElement("canvas");
+  c.width = THEME_PANO_W;
+  c.height = 720;
+  const g = c.getContext("2d");
+  g.drawImage(img, 0, 0, THEME_PANO_W, 720);
+
+  const maskGrad = g.createLinearGradient(0, 0, THEME_PANO_W, 0);
+  const blendFrac = THEME_PANO_OVERLAP / THEME_PANO_W;
+  const steps = 16;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const ease = 0.5 - 0.5 * Math.cos(Math.PI * t);
+    maskGrad.addColorStop(t * blendFrac, `rgba(0,0,0,${ease.toFixed(4)})`);
+  }
+  maskGrad.addColorStop(1, "rgba(0,0,0,1)");
+  g.globalCompositeOperation = "destination-in";
+  g.fillStyle = maskGrad;
+  g.fillRect(0, 0, THEME_PANO_W, 720);
+
+  _featheredExteriorCache.set(img, c);
+  return c;
+}
+
 function getFeatheredPanoStrip(img) {
   if (!img || !img.width) return img;
   let cached = _featheredExteriorCache.get(img);
@@ -314,6 +347,7 @@ const PANO_FG_VEHICLES = [
 ];
 
 function drawPanoramaForegroundVehicles(ctx, assets, cameraX, W, theme) {
+  if (theme !== "city") return;
   if (!assets.fgVehicles || !assets.panoStrips || assets.panoStrips.length !== 4) return;
   const cycleW = PANO_STRIP_STEP * 4; // 6960px
   const startCycle = Math.max(0, Math.floor((cameraX - 400) / cycleW));
@@ -406,7 +440,9 @@ export function renderGame(ctx, state) {
   const theme = (level && level.meta && level.meta.theme) || "city";
 
   const isHallway = Boolean(level && level.isHallway);
-  const hasPanoStrips = !isHallway && Boolean(assets.panoStrips && assets.panoStrips.length === 4);
+  const themePanos = (!isHallway && theme !== "city" && assets.themePanos && assets.themePanos[theme]) || null;
+  const hasThemePano = Boolean(themePanos && themePanos.some((img) => img && img.complete && img.naturalWidth > 0));
+  const hasPanoStrips = !isHallway && (hasThemePano || Boolean(assets.panoStrips && assets.panoStrips.length === 4));
   const usePhotoGround = !isHallway && (hasPanoStrips || Boolean(assets.exteriors && assets.exteriors.cinema));
 
   // 1. Base Sky / Fallback Backdrop (or Multi-Floor Side-Scrolling Infested Hallway!)
@@ -457,7 +493,24 @@ export function renderGame(ctx, state) {
   if (isHallway) {
     drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor);
   } else if (usePhotoGround) {
-    if (hasPanoStrips) {
+    if (hasThemePano) {
+      // Dedicated 5-Strip 3D Chapter Panoramas (Levels 2-5: Flooded Subways, Midnight Docks, Clockwork Foundry, Sky-Fortress!)
+      const stripCount = 5;
+      const startIdx = Math.max(0, Math.floor((cameraX - THEME_PANO_OVERLAP - 48) / THEME_PANO_STEP));
+      const endIdx = Math.ceil((cameraX + W + 48) / THEME_PANO_STEP);
+      const fallbackImg = themePanos.find((img) => img && img.complete && img.naturalWidth > 0);
+      for (let idx = startIdx; idx <= endIdx; idx++) {
+        const raw = themePanos[idx % stripCount] || fallbackImg;
+        if (!raw || !raw.complete || raw.naturalWidth === 0) continue;
+        const dx = idx * THEME_PANO_STEP;
+        if (idx === 0) {
+          ctx.drawImage(raw, -32, 0, THEME_PANO_W + 32, 720);
+        } else {
+          const feathered = getFeatheredThemePanoStrip(raw);
+          ctx.drawImage(feathered, dx, 0, THEME_PANO_W, 720);
+        }
+      }
+    } else if (hasPanoStrips) {
       const panos = assets.panoStrips;
       const startIdx = Math.max(0, Math.floor((cameraX - PANO_OVERLAP - 48) / PANO_STRIP_STEP));
       const endIdx = Math.ceil((cameraX + W + 48) / PANO_STRIP_STEP);
@@ -491,72 +544,118 @@ export function renderGame(ctx, state) {
       }
     }
 
-    // Continuous overhead drooping street powerlines tying all neighboring buildings into one unbroken city block!
-    const wireSpan = 520;
-    const firstWire = Math.floor((cameraX - wireSpan) / wireSpan) * wireSpan;
-    ctx.save();
-    ctx.lineCap = "round";
-    for (let wx = firstWire; wx < cameraX + W + wireSpan; wx += wireSpan) {
-      ctx.strokeStyle = "rgba(28, 26, 24, 0.44)";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(wx, 34);
-      ctx.quadraticCurveTo(wx + wireSpan * 0.5, 92, wx + wireSpan, 34);
-      ctx.stroke();
+    // Continuous overhead drooping street powerlines on outdoor city / docks streets (skip inside underground caves & airship decks!)
+    if (theme === "city" || theme === "docks") {
+      const wireSpan = 520;
+      const firstWire = Math.floor((cameraX - wireSpan) / wireSpan) * wireSpan;
+      ctx.save();
+      ctx.lineCap = "round";
+      for (let wx = firstWire; wx < cameraX + W + wireSpan; wx += wireSpan) {
+        ctx.strokeStyle = theme === "docks" ? "rgba(18, 28, 42, 0.36)" : "rgba(28, 26, 24, 0.44)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(wx, 34);
+        ctx.quadraticCurveTo(wx + wireSpan * 0.5, 92, wx + wireSpan, 34);
+        ctx.stroke();
 
-      ctx.strokeStyle = "rgba(38, 35, 32, 0.30)";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(wx, 48);
-      ctx.quadraticCurveTo(wx + wireSpan * 0.5, 114, wx + wireSpan, 48);
-      ctx.stroke();
+        ctx.strokeStyle = theme === "docks" ? "rgba(24, 38, 56, 0.24)" : "rgba(38, 35, 32, 0.30)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(wx, 48);
+        ctx.quadraticCurveTo(wx + wireSpan * 0.5, 114, wx + wireSpan, 48);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
-    ctx.restore();
 
-    // Subtle unified atmospheric haze at top sky & lower street curb so adjacent photos share one cohesive grade
-    const skyUnify = ctx.createLinearGradient(0, 0, 0, 145);
-    skyUnify.addColorStop(0, "rgba(205, 198, 186, 0.14)");
-    skyUnify.addColorStop(1, "rgba(205, 198, 186, 0)");
-    ctx.fillStyle = skyUnify;
-    ctx.fillRect(cameraX - 40, 0, W + 80, 145);
+    // Subtle unified atmospheric haze at top sky & lower street curb (only for bright sunlit Level 1 city!)
+    if (theme === "city") {
+      const skyUnify = ctx.createLinearGradient(0, 0, 0, 145);
+      skyUnify.addColorStop(0, "rgba(205, 198, 186, 0.14)");
+      skyUnify.addColorStop(1, "rgba(205, 198, 186, 0)");
+      ctx.fillStyle = skyUnify;
+      ctx.fillRect(cameraX - 40, 0, W + 80, 145);
 
-    const streetUnify = ctx.createLinearGradient(0, GROUND_Y - 12, 0, 720);
-    streetUnify.addColorStop(0, "rgba(74, 68, 60, 0)");
-    streetUnify.addColorStop(1, "rgba(56, 52, 46, 0.16)");
-    ctx.fillStyle = streetUnify;
-    ctx.fillRect(cameraX - 40, GROUND_Y - 12, W + 80, 720 - GROUND_Y + 12);
+      const streetUnify = ctx.createLinearGradient(0, GROUND_Y - 12, 0, 720);
+      streetUnify.addColorStop(0, "rgba(74, 68, 60, 0)");
+      streetUnify.addColorStop(1, "rgba(56, 52, 46, 0.16)");
+      ctx.fillStyle = streetUnify;
+      ctx.fillRect(cameraX - 40, GROUND_Y - 12, W + 80, 720 - GROUND_Y + 12);
+    }
 
-    // Per-level atmospheric color grading & weather right over the real photographic streets!
+    // Per-level live weather & environmental atmosphere right over the custom 3D panoramas!
     if (theme === "subway") {
-      ctx.fillStyle = "rgba(8, 38, 34, 0.34)";
-      ctx.fillRect(cameraX - 40, 0, W + 80, 720);
+      // Glowing subterranean emerald/cyan water mist along lower tunnels + drifting glowing spores
+      const subMist = ctx.createLinearGradient(0, GROUND_Y - 56, 0, 720);
+      subMist.addColorStop(0, "rgba(35, 235, 170, 0)");
+      subMist.addColorStop(0.55, "rgba(28, 200, 148, 0.12)");
+      subMist.addColorStop(1, "rgba(8, 32, 26, 0.24)");
+      ctx.fillStyle = subMist;
+      ctx.fillRect(cameraX - 40, GROUND_Y - 56, W + 80, 720 - (GROUND_Y - 56));
+      ctx.fillStyle = "rgba(110, 255, 205, 0.42)";
+      for (let s = 0; s < 24; s++) {
+        const sx = cameraX + (((s * 97 + time * (16 + (s % 4) * 5)) % W + W) % W);
+        const sy = 140 + ((s * 67 + Math.sin(time * 1.8 + s) * 28) % 480);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.5 + (s % 3) * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else if (theme === "docks") {
-      ctx.fillStyle = "rgba(8, 22, 46, 0.40)";
-      ctx.fillRect(cameraX - 40, 0, W + 80, 720);
-      // Live midnight storm rain streaks
-      ctx.strokeStyle = "rgba(175, 220, 255, 0.30)";
+      // Crisp live midnight storm rain streaks + cool harbor mist along pier edge
+      const pierMist = ctx.createLinearGradient(0, GROUND_Y - 40, 0, 720);
+      pierMist.addColorStop(0, "rgba(60, 120, 195, 0)");
+      pierMist.addColorStop(1, "rgba(18, 42, 76, 0.22)");
+      ctx.fillStyle = pierMist;
+      ctx.fillRect(cameraX - 40, GROUND_Y - 40, W + 80, 720 - (GROUND_Y - 40));
+
+      ctx.strokeStyle = "rgba(185, 225, 255, 0.34)";
       ctx.lineWidth = 1.4;
-      for (let r = 0; r < 55; r++) {
-        const rx = cameraX + (((r * 89 - time * 260) % W + W) % W);
-        const ry = ((r * 53 + time * 640) % 720 + 720) % 720;
+      for (let r = 0; r < 68; r++) {
+        const rx = cameraX + (((r * 89 - time * 290) % W + W) % W);
+        const ry = ((r * 53 + time * 680) % 720 + 720) % 720;
         ctx.beginPath();
         ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - 9, ry + 26);
+        ctx.lineTo(rx - 10, ry + 28);
         ctx.stroke();
       }
     } else if (theme === "factory") {
-      ctx.fillStyle = "rgba(56, 24, 6, 0.30)";
-      ctx.fillRect(cameraX - 40, 0, W + 80, 720);
+      // Pulsing molten orange forge underglow + drifting hot sparks & furnace steam
+      const forgePulse = 0.08 + Math.sin(time * 4.5) * 0.03;
+      const forgeGlow = ctx.createLinearGradient(0, GROUND_Y - 70, 0, 720);
+      forgeGlow.addColorStop(0, "rgba(255, 130, 30, 0)");
+      forgeGlow.addColorStop(0.65, `rgba(255, 118, 24, ${forgePulse.toFixed(3)})`);
+      forgeGlow.addColorStop(1, "rgba(85, 24, 6, 0.22)");
+      ctx.fillStyle = forgeGlow;
+      ctx.fillRect(cameraX - 40, GROUND_Y - 70, W + 80, 720 - (GROUND_Y - 70));
+      ctx.fillStyle = "rgba(255, 196, 82, 0.55)";
+      for (let sp = 0; sp < 26; sp++) {
+        const sx = cameraX + (((sp * 113 + Math.sin(time * 2.2 + sp) * 24) % W + W) % W);
+        const sy = 650 - (((sp * 59 + time * (42 + (sp % 4) * 14)) % 560 + 560) % 560);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.3 + (sp % 3) * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else if (theme === "skyfortress") {
-      const flash = Math.sin(time * 2.1) > 0.985;
-      ctx.fillStyle = flash ? "rgba(145, 110, 180, 0.25)" : "rgba(32, 12, 38, 0.38)";
-      ctx.fillRect(cameraX - 40, 0, W + 80, 720);
+      // High-altitude rushing storm clouds + dramatic lightning flashes above Caliban's Dreadnought!
+      const flash = Math.sin(time * 2.15) > 0.985;
+      if (flash) {
+        ctx.fillStyle = "rgba(215, 175, 255, 0.20)";
+        ctx.fillRect(cameraX - 40, 0, W + 80, 720);
+      }
+      ctx.fillStyle = "rgba(220, 170, 235, 0.08)";
+      for (let cl = 0; cl < 7; cl++) {
+        const cx = cameraX + (((cl * 260 - time * (95 + (cl % 3) * 28)) % (W + 420) + (W + 420)) % (W + 420)) - 210;
+        const cy = 62 + (cl % 3) * 46;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 175, 28, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // Subtle contrast tint on upper walls so sprites, bullets & HUD pop cleanly while keeping the real street crystal-clear!
     const contrastWash = ctx.createLinearGradient(0, 60, 0, GROUND_Y);
-    contrastWash.addColorStop(0, "rgba(10, 14, 20, 0.06)");
-    contrastWash.addColorStop(1, "rgba(10, 12, 16, 0.14)");
+    contrastWash.addColorStop(0, "rgba(10, 14, 20, 0.04)");
+    contrastWash.addColorStop(1, "rgba(10, 12, 16, 0.12)");
     ctx.fillStyle = contrastWash;
     ctx.fillRect(cameraX - 40, 0, W + 80, GROUND_Y);
   } else if (theme === "city" && assets.cinematicFields && assets.cinematicFields.length > 0) {
@@ -6626,11 +6725,11 @@ function drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor) 
   // from Ground Floor Lobby -> Ruined Hallway Floor 1/2 -> Blown-Out Penthouse Top Floor!
   const floorMap = {
     bank:       ["bank", "floor1", "penthouse"],
-    hospital:   ["hospital", "floor2", "penthouse"],
+    hospital:   ["lounge", "hospital", "penthouse"],
     school:     ["lobby", "floor2", "penthouse"],
-    industrial: ["lobby", "floor1", "penthouse"],
-    market:     ["lobby", "floor2", "penthouse"],
-    cinema:     ["lobby", "floor1", "penthouse"],
+    industrial: ["industrial", "floor1", "penthouse"],
+    market:     ["candystore", "diner", "penthouse"],
+    cinema:     ["toystore", "floor1", "penthouse"],
     tenement:   ["lobby", "floor1", "penthouse"]
   };
   const seq = floorMap[style] || floorMap.tenement;
