@@ -4,7 +4,7 @@
 //   - Mouse + Keyboard: Move Mouse (or ←/→) rotates Paperclip • Hold W / D / Space (or TURN LOCK btn) turns Screwdriver • Esc exits
 //   - Mobile / Touch: Drag directly across the lock to rotate Paperclip • Press & hold TURN LOCK button to turn Screwdriver
 
-import { sound } from "./audio.js?v=90";
+import { sound } from "./audio.js?v=91";
 
 const TIER_CONFIG = [
   { label: "NOVICE LOCK", sweetHalf: 28, nearBand: 54, wearRate: 0.58, bonusVials: 16, score: 450 },
@@ -46,6 +46,7 @@ export class LockpickMinigame {
     this.unlockedTimer = 0;
     this.sparks = [];
     this.tipText = "";
+    this.pickTouchId = null;
 
     this._bindEvents();
   }
@@ -66,27 +67,39 @@ export class LockpickMinigame {
         setAngleFromClientX(e.clientX);
       });
       canvas.addEventListener("mousedown", (e) => {
-        if (!this.active) return;
+        if (!this.active || this.isTurning()) return;
         setAngleFromClientX(e.clientX);
       });
       canvas.addEventListener(
         "touchstart",
         (e) => {
-          if (!this.active || !e.touches.length) return;
+          if (!this.active || !e.changedTouches.length) return;
           e.preventDefault();
-          setAngleFromClientX(e.touches[0].clientX);
+          if (this.isTurning()) return;
+          const t = e.changedTouches[0];
+          this.pickTouchId = t.identifier;
+          setAngleFromClientX(t.clientX);
         },
         { passive: false }
       );
       canvas.addEventListener(
         "touchmove",
         (e) => {
-          if (!this.active || !e.touches.length || this.isTurning()) return;
+          if (!this.active || this.isTurning()) return;
+          const t = Array.from(e.changedTouches).find((ct) => ct.identifier === this.pickTouchId) || e.targetTouches[0];
+          if (!t) return;
           e.preventDefault();
-          setAngleFromClientX(e.touches[0].clientX);
+          setAngleFromClientX(t.clientX);
         },
         { passive: false }
       );
+      const clearPickTouch = (e) => {
+        for (const ct of e.changedTouches) {
+          if (ct.identifier === this.pickTouchId) this.pickTouchId = null;
+        }
+      };
+      canvas.addEventListener("touchend", clearPickTouch, { passive: true });
+      canvas.addEventListener("touchcancel", clearPickTouch, { passive: true });
     }
 
     const turnBtn = this.dom.btnTurn;
@@ -152,24 +165,46 @@ export class LockpickMinigame {
     this.active = true;
 
     this._setTip(
-      "Rotate Left Stick or Mouse to angle the paperclip, then push Right Stick or hold D / TURN LOCK to twist the screwdriver. Easy does it, rookie!"
+      "Drag lock, Left Stick, or A/D to angle the paperclip — then hold TURN LOCK, Space/W, or Right Stick to twist! Easy does it, rookie!"
     );
     this._syncHud();
     if (this.dom.overlay) this.dom.overlay.classList.remove("hidden");
     sound.playUiSelect();
   }
 
-  close() {
-    if (!this.active) return;
-    this.active = false;
+  resetInputs() {
     this.turningKey = false;
     this.turningBtn = false;
     this.turningGp = false;
     this.keyLeft = false;
     this.keyRight = false;
+    this.pickTouchId = null;
     if (this.dom.btnTurn) this.dom.btnTurn.classList.remove("active");
+  }
+
+  resetForNewRun() {
+    this.picksSolvedCount = 0;
+    this.paperclips = 5;
+    this.resetInputs();
+  }
+
+  close() {
+    if (!this.active) return;
+    // Never void an already-cracked safe if the player taps EXIT during the 0.72s unlock victory flourish!
+    const wasUnlocked = this.unlockedTimer > 0;
+    this.active = false;
+    this.unlockedTimer = 0;
+    this.resetInputs();
     if (this.dom.overlay) this.dom.overlay.classList.add("hidden");
     sound.playUiSelect();
+    if (wasUnlocked && this.onUnlocked) {
+      this.picksSolvedCount++;
+      this.paperclips = Math.min(12, this.paperclips + 1);
+      const cb = this.onUnlocked;
+      this.onUnlocked = null;
+      cb(this.safe);
+      return;
+    }
     if (this.onClose) this.onClose();
   }
 
@@ -183,11 +218,11 @@ export class LockpickMinigame {
       this.keyLeft = true;
       return true;
     }
-    if (code === "ArrowRight") {
+    if (code === "ArrowRight" || code === "KeyD") {
       this.keyRight = true;
       return true;
     }
-    if (code === "KeyD" || code === "KeyW" || code === "ArrowUp" || code === "Space" || code === "Enter") {
+    if (code === "KeyW" || code === "ArrowUp" || code === "Space" || code === "Enter") {
       this.turningKey = true;
       return true;
     }
@@ -197,8 +232,8 @@ export class LockpickMinigame {
   handleKeyUp(code) {
     if (!this.active) return false;
     if (code === "ArrowLeft" || code === "KeyA") this.keyLeft = false;
-    if (code === "ArrowRight") this.keyRight = false;
-    if (code === "KeyD" || code === "KeyW" || code === "ArrowUp" || code === "Space" || code === "Enter") {
+    if (code === "ArrowRight" || code === "KeyD") this.keyRight = false;
+    if (code === "KeyW" || code === "ArrowUp" || code === "Space" || code === "Enter") {
       this.turningKey = false;
     }
     return true;

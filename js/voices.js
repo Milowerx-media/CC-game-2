@@ -179,6 +179,11 @@ class VoiceManager {
       refresh();
       window.speechSynthesis.onvoiceschanged = refresh;
     }
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) this.stopSpeech();
+      });
+    }
   }
 
   _loadPref() {

@@ -23,9 +23,11 @@ class SoundEngine {
     this.noisePink = null;
 
     this.muted = false;
+    this.sfxMuted = false;
     this.musicMuted = false;
     try {
       this.musicMuted = window.localStorage.getItem(MUSIC_MUTE_STORAGE_KEY) === "1";
+      this.sfxMuted = window.localStorage.getItem("cc_game_sfx_muted_v1") === "1";
     } catch {}
 
     this.unlocked = false;
@@ -51,9 +53,15 @@ class SoundEngine {
         if (document.hidden) {
           this._hiddenPaused = true;
           this._pauseAllTracks();
+          if (this.ctx && this.ctx.state === "running") {
+            this.ctx.suspend().catch(() => {});
+          }
         } else if (this._hiddenPaused) {
           this._hiddenPaused = false;
-          if (this.unlocked && !this.muted && !this.musicMuted) {
+          if (this.ctx && this.ctx.state !== "running" && !this.musicPaused) {
+            this.ctx.resume().catch(() => {});
+          }
+          if (this.unlocked && !this.muted && !this.musicMuted && !this.musicPaused) {
             this._ensureTrackPlaying(this.desiredTrackKey, false);
           }
         }
@@ -70,11 +78,14 @@ class SoundEngine {
         this._initBus();
       }
     }
-    if (this.ctx && this.ctx.state === "suspended") {
+    if (this.ctx && this.ctx.state !== "running") {
       this.ctx.resume().catch(() => {});
     }
+    if (this.sfxBus && this.ctx) {
+      this.sfxBus.gain.setTargetAtTime(this.sfxMuted ? 0 : 1.0, this.ctx.currentTime, 0.01);
+    }
     this._startFadeLoop();
-    if (!this.muted && !this.musicMuted && !this.useProceduralFallback) {
+    if (!this.muted && !this.musicMuted && !this.musicPaused && !this.useProceduralFallback) {
       this._ensureTrackPlaying(this.desiredTrackKey, false);
     } else if (this.useProceduralFallback && !this.musicTimer) {
       this.startMusicLoop();
@@ -199,6 +210,17 @@ class SoundEngine {
     src.start(t, offset, dur + 0.01);
   }
 
+  toggleSfxMute() {
+    this.sfxMuted = !this.sfxMuted;
+    try {
+      window.localStorage.setItem("cc_game_sfx_muted_v1", this.sfxMuted ? "1" : "0");
+    } catch {}
+    if (this.sfxBus && this.ctx) {
+      this.sfxBus.gain.setTargetAtTime(this.sfxMuted ? 0 : 1.0, this.ctx.currentTime, 0.02);
+    }
+    return this.sfxMuted;
+  }
+
   toggleMute() {
     this.muted = !this.muted;
     if (this.master && this.ctx) {
@@ -206,7 +228,7 @@ class SoundEngine {
     }
     if (this.muted) {
       this._pauseAllTracks();
-    } else if (this.unlocked && !this.musicMuted && !this.useProceduralFallback) {
+    } else if (this.unlocked && !this.musicMuted && !this.musicPaused && !this.useProceduralFallback) {
       this._ensureTrackPlaying(this.desiredTrackKey, false);
     }
     return this.muted;
@@ -247,7 +269,7 @@ class SoundEngine {
     this.interiorMode = !!active;
   }
 
-  syncMusicContext({ mode = "playing", levelIndex = 0, bossMode = false, interiorMode = false, dialogueOpen = false } = {}) {
+  syncMusicContext({ mode = "playing", levelIndex = 0, bossMode = false, interiorMode = false, dialogueOpen = false, keepPaused = false } = {}) {
     this.bossMode = !!bossMode;
     this.interiorMode = !!interiorMode;
     this.ducked = !!dialogueOpen;
@@ -288,7 +310,7 @@ class SoundEngine {
       vol = 0.4;
     }
 
-    if (mode === "paused") {
+    if (mode === "paused" || keepPaused) {
       this.musicPaused = true;
       for (const el of Object.values(this.tracks)) {
         if (el && !el.paused) {
@@ -300,6 +322,9 @@ class SoundEngine {
       return;
     }
     this.musicPaused = false;
+    if (this.ctx && this.ctx.state !== "running" && this.unlocked) {
+      this.ctx.resume().catch(() => {});
+    }
     if (mode === "pipboy") {
       vol *= 0.62;
     }
@@ -403,16 +428,24 @@ class SoundEngine {
 
         const cur = el.volume;
         if (Math.abs(cur - goal) <= fadeStep) {
-          el.volume = goal;
+          try { el.volume = goal; } catch {}
           if (goal === 0 && !el.paused) {
             try {
               el.pause();
             } catch {}
           }
         } else if (cur < goal) {
-          el.volume = Math.min(1, cur + fadeStep);
+          try { el.volume = Math.min(1, cur + fadeStep); } catch {}
         } else {
-          el.volume = Math.max(0, cur - fadeStep);
+          const nextVol = Math.max(0, cur - fadeStep);
+          try { el.volume = nextVol; } catch {}
+          // iOS Safari keeps HTMLAudioElement.volume read-only at 1.0!
+          // If volume refused to drop while fading out to 0, pause immediately so tracks NEVER stack!
+          if (goal === 0 && Math.abs(el.volume - cur) < 0.001 && !el.paused) {
+            try {
+              el.pause();
+            } catch {}
+          }
         }
       }
     }, 60);
@@ -1102,7 +1135,7 @@ class SoundEngine {
 
     this.musicTimer = window.setInterval(() => {
       if (!this.useProceduralFallback) return;
-      if (this.muted || this.musicMuted || !this.ctx || this.ctx.state !== "running") return;
+      if (this.muted || this.musicMuted || this.musicPaused || this._hiddenPaused || !this.ctx || this.ctx.state !== "running") return;
       const t = this.ctx.currentTime;
       const step = this.beatStep % 16;
 

@@ -975,7 +975,7 @@ export const MERCHANT_PROFILES = {
         rarity: "rare",
         art: "stimpak",
         colors: ["#ff5252", "#38e8ff", "#eef5fc"],
-        price: 34,
+        price: 54,
         weight: 0.4,
         stat: "STASH 2 STIMPAKS (+5 HP EA)",
         desc: "Tucks 2 Field Stimpak Injectors into your Phone Pack so you can heal mid-battle anytime!",
@@ -1170,7 +1170,7 @@ export const MERCHANT_PROFILES = {
         name: "TITANIUM FEATHER GUARD",
         category: "armor",
         rarity: "rare",
-        art: "kevlar_plate",
+        art: "armor_vest",
         colors: ["#4ce88a", "#5fa8ff", "#243447"],
         price: 30,
         weight: 2.8,
@@ -1458,7 +1458,7 @@ export const MERCHANT_PROFILES = {
         rarity: "rare",
         art: "stimpak",
         colors: ["#ff5252", "#38e8ff", "#eef5fc"],
-        price: 35,
+        price: 55,
         weight: 0.4,
         stat: "STASH 2 STIMPAKS (+5 HP EA)",
         desc: "Adds 2 Field Stimpak Injectors into your Phone Pack for emergency boss-fight healing!",
@@ -1655,6 +1655,14 @@ export function rollCrateScavengeLoot(hasPurifier = false) {
   const baseVials = 4 + Math.floor(Math.random() * 8);
   const bonusVials = hasPurifier ? Math.ceil(baseVials * 1.5) : baseVials;
   return { item, bonusVials };
+}
+
+export function restockMerchantsForNewLevel(econ) {
+  if (!econ || !econ.merchantVials) return;
+  for (const [k, prof] of Object.entries(MERCHANT_PROFILES)) {
+    const cur = econ.merchantVials[k] ?? 0;
+    if (cur < prof.startVials) econ.merchantVials[k] = prof.startVials;
+  }
 }
 
 export function createEconomyState() {

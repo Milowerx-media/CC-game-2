@@ -38,11 +38,11 @@ export const CAMPAIGN_LEVELS = [
     miniBossName: "⚠ RATINI — COLOSSAL TITAN SCRAP-MECH",
     miniBossBannerSub: "LEVEL 1 TITAN BOSS",
     miniBossBannerMain: "COLOSSAL RATINI MECH — FLY OVER WITH SOCRATES'S PEG-JET!",
-    miniBossHp: 150,
+    miniBossHp: 105,
     bossName: "⚠ EMPEROR CALIBAN — FLYING HOVER-THRONE",
     bossBannerSub: "LEVEL 1 FINAL BOSS // AIRBORNE WARLORD",
     bossBannerMain: "EMPEROR CALIBAN — HOVER-THRONE!",
-    bossHp: 38,
+    bossHp: 110,
     introStory: [
       {
         speaker: "cockatoo",
@@ -99,11 +99,11 @@ export const CAMPAIGN_LEVELS = [
     miniBossName: "⚠ RATINI'S TUNNEL CRUSHER MK-II",
     miniBossBannerSub: "LEVEL 2 MID-BOSS",
     miniBossBannerMain: "TUNNEL CRUSHER — DODGE THE TNT!",
-    miniBossHp: 165,
+    miniBossHp: 110,
     bossName: "⚠ SLUDGE GATOR — TOXIC SEWER WARLORD",
     bossBannerSub: "LEVEL 2 FINAL BOSS // RADIOACTIVE SURGE",
     bossBannerMain: "SLUDGE GATOR — WATCH THE TOXIC WAVES!",
-    bossHp: 62,
+    bossHp: 130,
     introStory: [
       {
         speaker: "petra",
@@ -142,11 +142,11 @@ export const CAMPAIGN_LEVELS = [
     miniBossName: "⚠ HARBOR CRANE WRECKER MECH",
     miniBossBannerSub: "LEVEL 3 MID-BOSS",
     miniBossBannerMain: "CRANE WRECKER — INCOMING TNT!",
-    miniBossHp: 180,
+    miniBossHp: 115,
     bossName: "⚠ GENERAL FANG — CYBERNETIC WARLORD",
     bossBannerSub: "LEVEL 3 FINAL BOSS // NAVAL AIRSTRIKE COMMANDER",
     bossBannerMain: "GENERAL FANG — DODGE THE AIRSTRIKE FLARES!",
-    bossHp: 68,
+    bossHp: 140,
     introStory: [
       {
         speaker: "betto",
@@ -185,11 +185,11 @@ export const CAMPAIGN_LEVELS = [
     miniBossName: "⚠ THE IRON MANTIS — FOUNDRY WALKER",
     miniBossBannerSub: "LEVEL 4 MID-BOSS",
     miniBossBannerMain: "THE IRON MANTIS — WATCH THE TNT!",
-    miniBossHp: 195,
+    miniBossHp: 125,
     bossName: "⚠ LORD RATCHET — CLOCKWORK STEAM EXO-SUIT",
     bossBannerSub: "LEVEL 4 FINAL BOSS // BUZZSAW & TESLA OVERDRIVE",
     bossBannerMain: "LORD RATCHET — JUMP THE SPINNING SAW-GEARS!",
-    bossHp: 76,
+    bossHp: 155,
     introStory: [
       {
         speaker: "socrates",
@@ -228,11 +228,11 @@ export const CAMPAIGN_LEVELS = [
     miniBossName: "⚠ OVERLORD GRIZZ — CYBER-BEAR JUGGERNAUT",
     miniBossBannerSub: "LEVEL 5 MID-BOSS // DIESEL BULL-CHARGE",
     miniBossBannerMain: "OVERLORD GRIZZ — DODGE THE BATTERING CHARGE!",
-    miniBossHp: 195,
+    miniBossHp: 135,
     bossName: "⚠ EMPEROR CALIBAN — SKY-FORTRESS OVERDRIVE",
     bossBannerSub: "FINAL BATTLE // COMMAND BRIDGE SHOWDOWN",
     bossBannerMain: "EMPEROR CALIBAN — FINAL SHOWDOWN!",
-    bossHp: 56,
+    bossHp: 175,
     introStory: [
       {
         speaker: "cockatoo",
@@ -643,7 +643,7 @@ function buildThemeInfestedDoors(theme, worldWidth, existingDoors = [], mbArena 
   return extra;
 }
 
-function buildInfestedBuildingDoors(worldWidth, existingDoors = [], mbArena = null, bossArena = null) {
+function buildInfestedBuildingDoors(worldWidth, existingDoors = [], mbArena = null, bossArena = null, hordeArena = null) {
   const extra = [];
   const numCycles = Math.ceil((worldWidth - 1100) / PANO_CYCLE_W);
   let idx = 0;
@@ -652,8 +652,9 @@ function buildInfestedBuildingDoors(worldWidth, existingDoors = [], mbArena = nu
     for (const tpl of INFESTED_BUILDING_TEMPLATES) {
       const dx = base + tpl.x;
       if (dx < 240 || dx > worldWidth - 1350) continue;
-      // Don't overlap an existing 3/4 merchant shop door or boss lock arenas!
+      // Don't overlap an existing 3/4 merchant shop door or locked Horde/Mini-Boss/Boss arenas!
       if (existingDoors.some((d) => Math.abs((d.x + d.w * 0.5) - (dx + tpl.w * 0.5)) < 220)) continue;
+      if (hordeArena && dx > hordeArena.left - 120 && dx < hordeArena.right + 120) continue;
       if (mbArena && dx > mbArena.left - 140 && dx < mbArena.right + 140) continue;
       if (bossArena && dx > bossArena.left - 240) continue;
       extra.push({
@@ -1137,7 +1138,7 @@ function buildLevel1Data() {
   const mbArena1 = { triggerX: MINIBOSS_TRIGGER_X, left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT };
   const bArena1 = { triggerX: BOSS_TRIGGER_X, left: ARENA_LEFT, right: ARENA_RIGHT };
   const hordeArena1 = { triggerX: 4320, left: 3820, right: 5100, count: 25 };
-  const allDoors = [...doors, ...buildInfestedBuildingDoors(WORLD_WIDTH, doors, mbArena1, bArena1)];
+  const allDoors = [...doors, ...buildInfestedBuildingDoors(WORLD_WIDTH, doors, mbArena1, bArena1, hordeArena1)];
   const roofLadders = buildRooftopLadders(awnings, allDoors);
   const { safes, destructibles } = buildSecretSafesAndProps(WORLD_WIDTH, awnings, allDoors, mbArena1, bArena1);
 

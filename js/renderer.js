@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=90";
+} from "./level.js?v=91";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -794,9 +794,14 @@ export function renderGame(ctx, state) {
     drawBoss(ctx, assets, boss, time);
   }
 
-  // 11. Arena Laser Barriers (Dynamic per-chapter Mini-Boss & Final Boss arenas!)
+  // 11. Arena Laser Barriers (Dynamic per-chapter Horde Rush, Mini-Boss & Final Boss arenas!)
+  const hA = level.hordeArena;
   const mbA = level.miniBossArena || { left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT };
   const bA = level.bossArena || { left: ARENA_LEFT, right: ARENA_RIGHT };
+  if (state.horde && state.horde.active && hA) {
+    drawArenaBarrier(ctx, hA.left + 6, time);
+    drawArenaBarrier(ctx, hA.right - 6, time);
+  }
   if (miniBossLocked) {
     drawArenaBarrier(ctx, mbA.left + 6, time);
     drawArenaBarrier(ctx, mbA.right - 6, time);

@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=90";
+import { sound } from "./audio.js?v=91";
 
 export const INTERIORS = {
   tavern: {
@@ -229,6 +229,7 @@ export const INTERIORS = {
         role: "Vault Quartermaster",
         x: 618,
         y: 472,
+        interactY: 492,
         scale: 0.74,
         behindCounter: true,
         interactRadius: 120,
@@ -704,6 +705,7 @@ export const INTERIORS = {
         role: "Chief Field Medic",
         x: 640,
         y: 458,
+        interactY: 478,
         scale: 0.76,
         behindCounter: true,
         interactRadius: 125,
@@ -1054,6 +1056,7 @@ export const INTERIORS = {
         role: "Bazaar Market Warden",
         x: 640,
         y: 462,
+        interactY: 482,
         scale: 0.76,
         behindCounter: true,
         interactRadius: 128,
@@ -1170,6 +1173,15 @@ function getPerspectiveLimits(wb, y) {
   };
 }
 
+export function resetInteriorGifts() {
+  for (const tpl of Object.values(INTERIORS)) {
+    for (const npc of tpl.npcs || []) {
+      npc.giftGiven = false;
+      npc.talked = false;
+    }
+  }
+}
+
 export function createInteriorSession(interiorId) {
   const tpl = INTERIORS[interiorId];
   if (!tpl) return null;
@@ -1187,11 +1199,14 @@ export function createInteriorSession(interiorId) {
     npc.talkPhase = 0;
     npc.talkGestureTimer = 0;
     npc.talkGestureDir = 1;
+    npc._talkRect = null;
+    npc._tradeRect = null;
   });
+  const spawnY = Math.max(tpl.walkBounds.minY + 12, Math.min(tpl.walkBounds.maxY - 22, tpl.spawn.y - 18));
   return {
     def: tpl,
     px: tpl.spawn.x,
-    py: tpl.spawn.y,
+    py: spawnY,
     facing: 1,
     // Full 360° directional state: 'back' | 'front' | 'side' | '3q'
     dirMode: tpl.id !== "bunker" ? "back" : "side",
@@ -1200,6 +1215,7 @@ export function createInteriorSession(interiorId) {
     stepSoundFlag: 0,
     targetX: null,
     targetY: null,
+    entryExitGrace: 0.48,
     nearNpc: null,
     nearExit: false,
     activeNpc: null,
@@ -1301,27 +1317,37 @@ function updateInteriorNPCs(dt, session) {
 export function updateInterior(dt, session, moveVec, player) {
   const wb = session.def.walkBounds;
   const speed = player.characterId === "petra" ? 295 : 265;
+  if (session.entryExitGrace > 0) session.entryExitGrace = Math.max(0, session.entryExitGrace - dt);
 
   updateInteriorNPCs(dt, session);
 
   if (session.activeNpc) {
     session.moving = false;
+    session.nearExit = false;
     return;
   }
 
   let vx = moveVec.x;
   let vy = moveVec.y;
+  let usingClickTarget = false;
 
   if (vx !== 0 || vy !== 0) {
     session.targetX = null;
     session.targetY = null;
   } else if (session.targetX !== null && session.targetY !== null) {
+    // Clamp click-walk destination strictly inside walkable bounds so counter clicks never walk-in-place forever!
+    const clampedY = Math.max(wb.minY, Math.min(wb.maxY, session.targetY));
+    const clampedLim = getPerspectiveLimits(wb, clampedY);
+    const clampedX = Math.max(clampedLim.minX, Math.min(clampedLim.maxX, session.targetX));
+    session.targetX = clampedX;
+    session.targetY = clampedY;
     const dx = session.targetX - session.px;
     const dy = session.targetY - session.py;
     const d = Math.hypot(dx, dy);
     if (d > 10) {
       vx = dx / d;
       vy = dy / d;
+      usingClickTarget = true;
     } else {
       session.targetX = null;
       session.targetY = null;
@@ -1364,6 +1390,8 @@ export function updateInterior(dt, session, moveVec, player) {
     const hitsObstacle = (cx, cy) =>
       obsList.some((o) => cx > o.x1 && cx < o.x2 && cy > o.y1 && cy < o.y2);
 
+    const prevX = session.px;
+    const prevY = session.py;
     const depth = getPerspectiveLimits(wb, session.py);
     const tryY = Math.max(wb.minY, Math.min(wb.maxY, session.py + vy * speed * 0.65 * dt));
     const ny = hitsObstacle(session.px, tryY) ? session.py : tryY;
@@ -1372,6 +1400,11 @@ export function updateInterior(dt, session, moveVec, player) {
     const nx = hitsObstacle(tryX, ny) ? session.px : tryX;
     session.px = nx;
     session.py = ny;
+    if (usingClickTarget && Math.hypot(nx - prevX, ny - prevY) < 0.45) {
+      session.targetX = null;
+      session.targetY = null;
+      session.moving = false;
+    }
   } else {
     session.moving = false;
   }
@@ -1516,7 +1549,11 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
     ctx.fill();
   }
 
-  // 6. Clean Location Title Pill & Bottom Exploration Controls
+  // Restore world camera zoom BEFORE drawing screen-space Location Pill & Bottom Controls!
+  ctx.restore();
+  ctx.save();
+
+  // 6. Clean Location Title Pill & Bottom Exploration Controls (un-zoomed screen space!)
   ctx.fillStyle = "rgba(10, 14, 20, 0.82)";
   ctx.beginPath();
   ctx.roundRect(W * 0.5 - 245, 16, 490, 52, 10);
@@ -1532,6 +1569,12 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
   ctx.fillStyle = "#ffffff";
   ctx.font = "900 18px Inter, system-ui, sans-serif";
   ctx.fillText(def.name, W * 0.5, 57);
+
+  // Skip redundant desktop bottom text bar on touch devices so it never collides with touch thumbstick/buttons
+  if (inputProfile === "touch") {
+    ctx.restore();
+    return;
+  }
 
   // Visual device-aware bottom shop control guide with actual button icons!
   const barW = 730;
@@ -1817,10 +1860,10 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
       const lidH = Math.max(2.5, drawH * 0.036 * roomBlink);
       const lidW = Math.max(4, drawW * 0.072);
       ctx.fillStyle = spec.lidColor || "#5c4632";
-      for (const eye of [spec.leftEye, spec.rightEye]) {
+      for (const eye of spec.eyes || []) {
         if (!eye) continue;
-        const ex = -drawW * 0.5 + eye.x * drawW;
-        const ey = topY + eye.y * drawH;
+        const ex = -drawW * 0.5 + (eye.u ?? 0.5) * drawW;
+        const ey = topY + (eye.v ?? 0.2) * drawH;
         ctx.beginPath();
         ctx.ellipse(ex, ey, lidW, lidH, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -1938,7 +1981,12 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
       drawIconPill(leftX + 28, "#2a3b4e", "E", "TALK", "#e2f0ff", false);
       drawIconPill(leftX + 116, "#b82d24", "B", "or I • TRADE", "#ffd166", false);
     }
+    // Store exact world-space hit-rects so tapping "TAP TALK" or "TAP TRADE" works 100% reliably on phones & desktop!
+    npc._talkRect = { x: leftX - 6, y: boxY - 6, w: cardW * 0.48 + 6, h: cardH + 12 };
+    npc._tradeRect = { x: leftX + cardW * 0.48, y: boxY - 6, w: cardW * 0.52 + 6, h: cardH + 12 };
   } else {
+    npc._talkRect = null;
+    npc._tradeRect = null;
     const label = isSpeaking ? `💬 ${npc.name} SPEAKING${dots}` : npc.name;
     const tw = ctx.measureText(label).width + 18;
     const clampTagY = Math.max(78, tagY);

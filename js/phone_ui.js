@@ -2,7 +2,7 @@
 // 1. Live animated full-color vector art showcase for all 40 scavenge items + merchant gear!
 // 2. Full-color interactive City of ELLAY Map with Socrates's Pocket Warp-Beacon Teleport!
 // 3. Hardware bezel analog H2O / Signal gauge!
-import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS } from "./economy.js?v=90";
+import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS } from "./economy.js?v=91";
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -1532,12 +1532,19 @@ export function drawStatHeroPortrait(canvas, assets, heroId = "cockatoo", time =
 export function hitTestEllayMap(canvas, clientX, clientY) {
   if (!canvas) return -1;
   const rect = canvas.getBoundingClientRect();
-  const px = ((clientX - rect.left) / rect.width) * canvas.width;
-  const py = ((clientY - rect.top) / rect.height) * canvas.height;
+  if (rect.width <= 0 || rect.height <= 0) return -1;
+  // Account for object-fit: contain letterboxing on mobile viewports!
+  const scale = Math.min(rect.width / canvas.width, rect.height / canvas.height);
+  const drawW = canvas.width * scale;
+  const drawH = canvas.height * scale;
+  const offX = (rect.width - drawW) * 0.5;
+  const offY = (rect.height - drawH) * 0.5;
+  const px = (clientX - rect.left - offX) / scale;
+  const py = (clientY - rect.top - offY) / scale;
   for (const dist of ELLAY_DISTRICTS) {
     const dx = px - dist.nx * canvas.width;
     const dy = py - dist.ny * canvas.height;
-    if (dx * dx + dy * dy <= 34 * 34) {
+    if (dx * dx + dy * dy <= 38 * 38) {
       return dist.levelIndex;
     }
   }

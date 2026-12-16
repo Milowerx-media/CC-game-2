@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=90";
-import { sound } from "./audio.js?v=90";
+import { RUN_CYCLE } from "./sprites.js?v=91";
+import { sound } from "./audio.js?v=91";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=90";
+} from "./level.js?v=91";
 
 const GRAVITY = 2150;
 
@@ -32,6 +32,7 @@ export const HERO_ROSTER = {
     doubleJumpVel: -695,
     shootCooldown: 0.21,
     bulletColor: "#5ceeff",
+    accent: "#5ceeff",
     featherPalette: ["#f5f7fa", "#ffd166"]
   },
   petra: {
@@ -48,6 +49,7 @@ export const HERO_ROSTER = {
     bulletDamage: 1,
     punchDamage: 1,
     bulletColor: "#ff6ec7",
+    accent: "#ff6ec7",
     featherPalette: ["#ff6fa5", "#ffd166"]
   },
   socrates: {
@@ -64,6 +66,7 @@ export const HERO_ROSTER = {
     bulletDamage: 2,
     punchDamage: 2,
     bulletColor: "#ffb84d",
+    accent: "#ffb84d",
     featherPalette: ["#c93b2b", "#4e7037", "#d4a84f"]
   },
   betto: {
@@ -80,6 +83,7 @@ export const HERO_ROSTER = {
     bulletDamage: 1,
     punchDamage: 1,
     bulletColor: "#48f0d0",
+    accent: "#48f0d0",
     featherPalette: ["#56a8f5", "#ffd166", "#64b860"]
   }
 };
@@ -105,8 +109,10 @@ export class Player {
     const hpRatio = this.maxHp > 0 ? this.hp / this.maxHp : 1;
     this.characterId = newHeroId;
     const prof = this.profile;
-    this.maxHp = prof.maxHp || 8;
+    this.maxHp = (prof.maxHp || 8) + (this.bonusMaxHp || 0);
     this.hp = Math.max(1, Math.min(this.maxHp, Math.round(hpRatio * this.maxHp)));
+    this.isJetFlying = false;
+    this.superBlitzTimer = 0;
     this.invulnTimer = Math.max(this.invulnTimer, 0.45);
     this.scaleX = 0.82;
     this.scaleY = 1.22;
@@ -1797,7 +1803,7 @@ export class Enemy {
                 friendly: false,
                 isDynamite: true,
                 isBlackBomb: this.type === "buzzard",
-                fuse: 1.45,
+                fuseTimer: 1.45,
                 blastRadius: this.type === "buzzard" ? 105 : 96,
                 spin: 0,
                 life: 3.0,
@@ -2094,6 +2100,8 @@ export class Enemy {
         this.vx = this.facing * this.speed;
       }
       this.x += this.vx * dt;
+      // Clamp flying units (especially Horde Rush flyers!) inside arena bounds so knockback can never soft-lock 24/25!
+      this.x = Math.max(this.patrolMin - 24, Math.min(this.patrolMax - this.w + 24, this.x));
       const bobAmp = this.type === "wasp" || this.type === "drillDrone" ? 26 : this.type === "tomcat" || this.type === "tinPigeon" ? 20 : 16;
       const bobFreq = this.type === "wasp" || this.type === "drillDrone" ? 4.8 : 3.1;
       this.y = this.baseY + Math.sin(this.animTime * bobFreq) * bobAmp;
@@ -2116,7 +2124,7 @@ export class Enemy {
               friendly: false,
               isDynamite: true,
               isBlackBomb: true,
-              fuse: 1.35,
+              fuseTimer: 1.35,
               blastRadius: 92,
               spin: 0,
               life: 2.8,
@@ -2127,11 +2135,12 @@ export class Enemy {
             this.fireTimer = this.type === "wasp" || this.type === "drillDrone" ? 1.85 : 2.15;
             this.punchTimer = this.punchDuration || 0.34;
             const speed = this.type === "wasp" || this.type === "drillDrone" ? 410 : 370;
+            const safeDist = Math.max(1, dist);
             projectiles.push({
               x: this.cx + this.facing * 20,
               y: this.cy + 6,
-              vx: (dx / dist) * speed,
-              vy: (dy / dist) * speed,
+              vx: (dx / safeDist) * speed,
+              vy: (dy / safeDist) * speed,
               r: this.type === "wasp" || this.type === "drillDrone" ? 7 : 8,
               friendly: false,
               life: 2.8,
@@ -2606,7 +2615,8 @@ export class RatiniMiniBoss {
         }
       }
     } else if (this.state === "sawRush") {
-      if (this.stateTimer < (enraged ? 0.96 : 1.08)) {
+      const charging = this.stateTimer < (enraged ? 0.96 : 1.08);
+      if (charging) {
         this.vx = this.facing * (enraged ? 540 : phase2 ? 465 : 405);
         if (Math.random() < 0.72) {
           fx.burstSparks(this.cx + this.facing * 155, this.y + 220, 3, "#ffd166");
@@ -2614,7 +2624,8 @@ export class RatiniMiniBoss {
       } else {
         this.vx = -this.facing * 38;
       }
-      if (this.x <= this.arenaLeft + 16 || this.x + this.w >= this.arenaRight - 16) {
+      const hitFrontWall = charging && ((this.facing < 0 && this.x <= this.arenaLeft + 18) || (this.facing > 0 && this.x + this.w >= this.arenaRight - 18));
+      if (hitFrontWall) {
         this.vx = 0;
         fx.shake(18, 0.34);
         sound.playExplosion(false);
@@ -3187,7 +3198,8 @@ export class GeneralFangBoss {
     } else if (this.state === "plasmaClawDash") {
       this.jetOn = true;
       if (this.y + this.h < GROUND_Y) this.vy += 1700 * dt;
-      if (this.stateTimer < (enraged ? 0.96 : 1.08)) {
+      const charging = this.stateTimer < (enraged ? 0.96 : 1.08);
+      if (charging) {
         this.vx = this.facing * (enraged ? 620 : 520);
         if (Math.random() < 0.8) {
           fx.burstSparks(this.cx + this.facing * 82, this.cy + 14, 3, "#ff7b1a");
@@ -3195,7 +3207,8 @@ export class GeneralFangBoss {
       } else {
         this.vx = -this.facing * 45;
       }
-      if (this.stateTimer <= 0 || this.x <= this.arenaLeft + 24 || this.x + this.w >= this.arenaRight - 24) {
+      const hitFrontWall = charging && ((this.facing < 0 && this.x <= this.arenaLeft + 24) || (this.facing > 0 && this.x + this.w >= this.arenaRight - 24));
+      if (this.stateTimer <= 0 || hitFrontWall) {
         this.vx = 0;
         this.jetOn = false;
         this.state = "idle";
@@ -3542,7 +3555,8 @@ export class OverlordGrizzMiniBoss {
         }
       }
     } else if (this.state === "batteringCharge") {
-      if (this.stateTimer < (enraged ? 1.1 : 1.22)) {
+      const charging = this.stateTimer < (enraged ? 1.1 : 1.22);
+      if (charging) {
         this.vx = this.facing * (enraged ? 630 : 535);
         if (Math.random() < 0.85) {
           fx.burstSparks(this.cx - this.facing * 60, this.y + 38, 3, "#ff7b1a");
@@ -3550,7 +3564,8 @@ export class OverlordGrizzMiniBoss {
       } else {
         this.vx = -this.facing * 45;
       }
-      if (this.x <= this.arenaLeft + 18 || this.x + this.w >= this.arenaRight - 18) {
+      const hitFrontWall = charging && ((this.facing < 0 && this.x <= this.arenaLeft + 18) || (this.facing > 0 && this.x + this.w >= this.arenaRight - 18));
+      if (hitFrontWall) {
         this.vx = 0;
         fx.shake(22, 0.4);
         sound.playExplosion(true);

@@ -26,6 +26,7 @@ html, body {
   font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
   overflow: hidden;
   overscroll-behavior: none;
+  touch-action: manipulation;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
   display: flex;
@@ -33,10 +34,31 @@ html, body {
   justify-content: center;
 }
 
+button {
+  touch-action: manipulation;
+}
+
+/* Dark sleek custom scrollbars across all overlays & Feather-Phone (no glaring white native tracks!) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(8, 16, 24, 0.55);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(74, 212, 238, 0.36);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(74, 212, 238, 0.62);
+}
+
 #game-shell {
   position: relative;
-  width: min(100vw, calc(100vh * 16 / 9));
-  height: min(100vh, calc(100vw * 9 / 16));
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
   max-width: 1600px;
   max-height: 900px;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 180, 90, 0.16);
@@ -44,6 +66,19 @@ html, body {
   overflow: hidden;
   background: #10151d;
   touch-action: none;
+}
+
+/* True edge-to-edge Steam / 4K / Ultrawide / Desktop Fullscreen (removes 1600x900 rounded box cap!) */
+:fullscreen #game-shell,
+:-webkit-full-screen #game-shell,
+#game-shell:fullscreen,
+#game-shell:-webkit-full-screen {
+  max-width: none;
+  max-height: none;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  border-radius: 0;
+  box-shadow: none;
 }
 
 #game-canvas {
@@ -79,11 +114,11 @@ html, body {
 .hud-left, .hud-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   background: var(--panel-bg);
   border: 1px solid var(--panel-border);
   backdrop-filter: blur(8px);
-  padding: 9px 14px;
+  padding: 7px 11px;
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
@@ -3230,11 +3265,29 @@ kbd {
   }
 
   #boss-hud {
-    top: 52px;
+    top: calc(max(6px, env(safe-area-inset-top, 6px)) + 44px);
     bottom: auto;
     height: auto;
     padding: 6px 12px 8px;
     width: min(86vw, 440px);
+  }
+
+  .mobile-rotate-tip {
+    top: calc(max(6px, env(safe-area-inset-top, 6px)) + 44px) !important;
+  }
+
+  .overlay {
+    padding-left: max(10px, env(safe-area-inset-left, 10px));
+    padding-right: max(10px, env(safe-area-inset-right, 10px));
+    overscroll-behavior: contain;
+  }
+
+  .story-actions {
+    clear: both;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
   }
 
   /* Compact Story Briefing Cutscreen — Word-doc text wrap around un-squished portrait! */
@@ -3285,9 +3338,9 @@ kbd {
 
   /* Compact Dialogue Box */
   .dialogue-box {
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
+    left: max(8px, env(safe-area-inset-left, 8px));
+    right: max(8px, env(safe-area-inset-right, 8px));
+    bottom: max(8px, env(safe-area-inset-bottom, 8px));
     padding: 10px;
     gap: 10px;
     max-width: none;
@@ -3295,6 +3348,7 @@ kbd {
   }
 
   .dlg-portrait-wrap {
+    flex: 0 0 82px;
     width: 82px;
     height: 90px;
     flex-shrink: 0;
@@ -3303,6 +3357,7 @@ kbd {
   .dlg-portrait {
     width: 100%;
     height: 100%;
+    object-fit: contain;
   }
 
   .dlg-text {
@@ -3315,14 +3370,16 @@ kbd {
     gap: 6px;
   }
 
-  /* Compact Feather-Phone on Mobile */
+  /* Compact Feather-Phone on Mobile — single full-width column (removes dead 94px desktop rail!) */
   .phone-fullscreen {
-    padding: 4px !important;
+    padding: max(4px, env(safe-area-inset-top, 4px)) max(4px, env(safe-area-inset-right, 4px)) max(4px, env(safe-area-inset-bottom, 4px)) max(4px, env(safe-area-inset-left, 4px)) !important;
   }
 
   .phone-bezel {
+    grid-template-columns: 1fr;
+    gap: 0;
     width: 100%;
-    height: calc(100dvh - 4px);
+    height: 100%;
     max-width: none;
     max-height: none;
     padding: 4px;
@@ -3334,9 +3391,19 @@ kbd {
   }
 
   .phone-topbar {
-    flex-wrap: nowrap;
-    gap: 5px;
-    padding: 4px 8px;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 6px;
+  }
+
+  .phone-stat-cards {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .stat-right-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
 
   .phone-nav-btn {
@@ -3436,11 +3503,11 @@ kbd {
     line-height: 1.15;
   }
 
-  .phone-item-cat {
+  .phone-item-sub {
     font-size: 8.5px;
   }
 
-  .phone-stats-grid {
+  .phone-stat-grid {
     gap: 2px;
     padding: 3px 5px;
   }
@@ -3509,18 +3576,66 @@ kbd {
   }
 }
 
-/* Portrait Phone Adjustments (Pixel 10 upright) */
+/* Portrait Phone Adjustments (iPhone & Pixel upright: 390x844 / 412x915) */
 @media (max-width: 640px) and (orientation: portrait) {
+  /* Keep top HUD strictly inside 390px viewport so Settings (⚙), Pause (⏸), and Score NEVER clip off-screen! */
+  #hud {
+    gap: 4px;
+  }
+
+  .hud-left,
+  .hud-right {
+    padding: 4px 6px;
+    gap: 4px;
+  }
+
+  .hp-bar {
+    gap: 2px;
+  }
+
+  .hp-pip {
+    width: 7px;
+    height: 7px;
+  }
+
+  .bar-track {
+    width: 56px;
+    height: 5px;
+  }
+
+  .super-ready-tag,
+  .map-hud-btn span:last-child,
+  .score-box {
+    display: none;
+  }
+
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .story-text {
+    font-size: 12.5px;
+    line-height: 1.35;
+    margin-bottom: 12px;
+  }
+
   .phone-items-layout {
     grid-template-columns: 1fr 1fr;
     grid-template-rows: minmax(0, 1fr) auto;
     overflow: hidden;
   }
 
+  .phone-items-layout.solo-inv {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
   .phone-col-inspector {
     grid-column: 1 / -1;
     order: 2;
-    max-height: 36dvh;
+    max-height: 38dvh;
   }
 
   .phone-map-layout {
@@ -3554,8 +3669,62 @@ kbd {
   .touch-btn-dash { width: 48px; height: 48px; right: 142px; bottom: 20px; }
 }
 
-/* Compact Landscape Phones (Pixel 10 sideways: ~915x412) */
+/* Compact Landscape Phones (iPhone 844x390 & Pixel 915x412 sideways) */
 @media (max-height: 480px) and (orientation: landscape) {
+  .hud-center {
+    display: none !important;
+  }
+
+  /* Compact 2-column Settings grid in landscape so ALL 7 toggles + DONE & BACK fit without scrolling! */
+  .settings-card {
+    max-width: 740px;
+    width: min(94vw, 740px);
+    padding: 10px 14px;
+    max-height: calc(100dvh - 12px);
+    overflow-y: auto;
+  }
+
+  .settings-title {
+    font-size: 17px;
+    margin: 2px 0 8px;
+  }
+
+  .settings-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .settings-row {
+    padding: 6px 10px;
+  }
+
+  .settings-row-sub {
+    display: none;
+  }
+
+  .settings-row-title {
+    font-size: 11px;
+  }
+
+  /* Compact 2-column Lockpick layout in landscape so TURN LOCK is always visible! */
+  .lockpick-shell {
+    max-height: calc(100dvh - 12px);
+    overflow-y: auto;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+
+  .lockpick-stage {
+    max-height: 42dvh;
+  }
+
+  .touch-side-stack {
+    top: max(42px, calc(env(safe-area-inset-top, 4px) + 38px));
+    gap: 5px;
+  }
+
   .touch-controls {
     padding: 6px max(12px, env(safe-area-inset-right, 12px)) max(8px, env(safe-area-inset-bottom, 8px)) max(12px, env(safe-area-inset-left, 12px));
   }
@@ -3895,4 +4064,114 @@ kbd {
   border-color: #ffd166;
   box-shadow: 0 0 12px rgba(255, 209, 102, 0.45);
   transform: rotate(22deg);
+}
+
+/* === FINAL CASCADE MOBILE OVERRIDES (390px Portrait HUD + Landscape 2-Col Settings) === */
+@media (max-width: 640px) and (orientation: portrait) {
+  #hud {
+    left: max(4px, env(safe-area-inset-left, 4px));
+    right: max(4px, env(safe-area-inset-right, 4px));
+    gap: 4px;
+  }
+
+  .hud-left,
+  .hud-right {
+    padding: 3px 5px;
+    gap: 3px;
+  }
+
+  .portrait-ring {
+    width: 20px;
+    height: 20px;
+  }
+
+  .hp-pip {
+    width: 6px;
+    height: 7px;
+  }
+
+  .bar-track {
+    width: 48px;
+    height: 5px;
+  }
+
+  .bomb-hud-btn,
+  .caps-counter,
+  .map-hud-btn {
+    padding: 3px 5px;
+    font-size: 9.5px;
+    gap: 3px;
+  }
+
+  .icon-btn {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+  }
+
+  .stat-hero-card,
+  .stat-card {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .stat-kv-row {
+    font-size: 10.5px;
+    gap: 6px;
+  }
+
+  .stat-kv-row strong {
+    text-align: right;
+    word-break: break-word;
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .settings-card {
+    width: min(760px, 95vw);
+    max-height: calc(100dvh - 10px);
+    padding: 8px 14px 10px;
+    overflow-y: auto;
+  }
+
+  .settings-card .overlay-eyebrow {
+    font-size: 9px;
+    margin-bottom: 0;
+  }
+
+  .settings-card h2 {
+    font-size: 18px;
+    margin: 2px 0 6px;
+  }
+
+  .settings-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 6px 0 8px;
+  }
+
+  .settings-row {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .settings-label {
+    font-size: 11px;
+  }
+
+  .settings-label small {
+    display: none;
+  }
+
+  .settings-pill {
+    min-width: 48px;
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+
+  .settings-card .btn-row {
+    margin-top: 4px;
+  }
 }
