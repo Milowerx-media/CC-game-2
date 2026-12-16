@@ -22,10 +22,10 @@
   <meta name="twitter:image" content="https://milowerx-media.github.io/CC-game-2/assets/og_team_share.jpg?v=81" />
   <link rel="icon" type="image/png" href="assets/app_icon.png?v=81" />
   <link rel="apple-touch-icon" href="assets/app_icon.png?v=81" />
-  <link rel="manifest" href="manifest.json?v=91" />
+  <link rel="manifest" href="manifest.json?v=92" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="style.css?v=91" />
+  <link rel="stylesheet" href="style.css?v=92" />
 </head>
 <body>
   <div id="game-shell">
@@ -53,6 +53,17 @@
             <span id="super-ready-tag" class="super-ready-tag hidden">READY [Y / R]</span>
           </div>
         </div>
+      </div>
+
+      <!-- Compact Player 2 Local Co-Op HUD Pill (Xbox / PlayStation Dual-Controller Mode!) -->
+      <div id="p2-hud" class="p2-hud hidden">
+        <div class="p2-badge-row">
+          <span class="p2-tag">P2</span>
+          <span id="p2-callsign" class="p2-callsign">PETRA</span>
+          <span id="p2-pad-tag" class="p2-pad-tag">CO-OP</span>
+        </div>
+        <div id="p2-hp-pips" class="hp-pips p2-pips"></div>
+        <div class="bar-track p2-super-track"><div id="p2-super-fill" class="bar-fill super-fill"></div></div>
       </div>
 
       <div class="hud-center">
@@ -128,7 +139,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">SECTOR 07 // POST-NUCLEAR METRO</div>
-          <span id="title-version" class="version-pill">v1.0.91</span>
+          <span id="title-version" class="version-pill">v1.0.92</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -223,6 +234,7 @@
 
         <div class="btn-row">
           <button id="btn-start" class="primary-btn">LOADING ASSETS...</button>
+          <button id="btn-coop-toggle" class="secondary-btn coop-btn" type="button">👥 2P CO-OP: OFF</button>
           <button id="btn-mobile-fs" class="secondary-btn mobile-only-btn" type="button">⛶ FULLSCREEN</button>
           <button id="btn-settings-title" class="secondary-btn" type="button">⚙ SETTINGS</button>
           <button id="btn-highscores" class="secondary-btn" type="button">🏆 HIGH SCORES</button>
@@ -641,9 +653,9 @@
       <span><b>M</b> Ellay Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v1.0.91</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v1.0.92</div>
   </div>
 
-  <script type="module" src="js/game.js?v=91"></script>
+  <script type="module" src="js/game.js?v=92"></script>
 </body>
 </html>

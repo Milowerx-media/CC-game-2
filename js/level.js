@@ -61,6 +61,12 @@ export const CAMPAIGN_LEVELS = [
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "MISSION ORDERS",
         text: "Scrap Ratini's giant Mech, then shoot Emperor Caliban's flying Hover-Throne out of the sky! Move out!"
+      },
+      {
+        speaker: "betto",
+        speakerName: "BETTO",
+        eyebrow: "BETTO'S FIELD WISDOM",
+        text: "Remember, team: if you stand behind a wall, the bad guys can't see you — and neither can you! Let's go!"
       }
     ],
     outroStory: [

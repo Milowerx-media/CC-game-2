@@ -4175,3 +4175,66 @@ kbd {
     margin-top: 4px;
   }
 }
+
+/* === 2-PLAYER LOCAL CO-OP HUD & TITLE TOGGLE === */
+.coop-btn.active {
+  border-color: #ffd166 !important;
+  background: linear-gradient(135deg, rgba(255, 184, 77, 0.28), rgba(255, 107, 87, 0.24)) !important;
+  color: #ffe399 !important;
+  box-shadow: 0 0 14px rgba(255, 209, 102, 0.35);
+}
+
+.p2-hud {
+  position: fixed;
+  top: 96px;
+  left: 16px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(12, 16, 24, 0.88);
+  border: 1.5px solid rgba(255, 209, 102, 0.65);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.p2-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.p2-tag {
+  background: linear-gradient(135deg, #ffd166, #ff8a3d);
+  color: #10141c;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.p2-callsign {
+  color: #ffe6a3;
+  letter-spacing: 0.05em;
+}
+
+.p2-pad-tag {
+  margin-left: auto;
+  color: #7eefff;
+  font-size: 9px;
+  opacity: 0.9;
+}
+
+.p2-pips .hp-pip {
+  width: 12px;
+  height: 7px;
+}
+
+.p2-super-track {
+  width: 132px;
+  height: 5px;
+}

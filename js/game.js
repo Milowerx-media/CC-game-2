@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=91";
-import { sound } from "./audio.js?v=91";
-import { voices } from "./voices.js?v=91";
-import { LockpickMinigame } from "./lockpick.js?v=91";
+import { AssetStore } from "./sprites.js?v=92";
+import { sound } from "./audio.js?v=92";
+import { voices } from "./voices.js?v=92";
+import { LockpickMinigame } from "./lockpick.js?v=92";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,7 +15,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=91";
+} from "./level.js?v=92";
 import {
   Enemy,
   GeneralFangBoss,
@@ -27,9 +27,9 @@ import {
   RatiniMiniBoss,
   SludgeGatorBoss,
   aabbOverlap
-} from "./entities.js?v=91";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=91";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=91";
+} from "./entities.js?v=92";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=92";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=92";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -53,10 +53,10 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=91";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=91";
+} from "./economy.js?v=92";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=92";
 
-export const GAME_VERSION = "v1.0.91";
+export const GAME_VERSION = "v1.0.92";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo"];
 
@@ -144,6 +144,12 @@ const ui = {
   thumbPetra: document.getElementById("thumb-petra"),
   thumbSocrates: document.getElementById("thumb-socrates"),
   thumbBetto: document.getElementById("thumb-betto"),
+  btnCoopToggle: document.getElementById("btn-coop-toggle"),
+  p2Hud: document.getElementById("p2-hud"),
+  p2Callsign: document.getElementById("p2-callsign"),
+  p2PadTag: document.getElementById("p2-pad-tag"),
+  p2HpPips: document.getElementById("p2-hp-pips"),
+  p2SuperFill: document.getElementById("p2-super-fill"),
   btnResume: document.getElementById("btn-resume"),
   btnSettingsPause: document.getElementById("btn-settings-pause"),
   btnVoicePause: document.getElementById("btn-voice-pause"),
@@ -562,7 +568,7 @@ const gamepadState = {
 };
 
 function getTitleActionButtons() {
-  return [ui.btnStart, ui.btnSettingsTitle, ui.btnHighscores].filter(Boolean);
+  return [ui.btnStart, ui.btnCoopToggle, ui.btnSettingsTitle, ui.btnHighscores].filter(Boolean);
 }
 
 function syncTitleGamepadFocus() {
@@ -723,6 +729,15 @@ function pollGamepad(dt = 1 / 60) {
 
   if (!gamepadState.connected || gamepadState.name !== (gp.id || "")) {
     updateGamepadUI(true, gp.id || "Xbox Controller");
+  }
+
+  // If 2P Co-Op is ON with only 1 hardware controller during gameplay, assign that controller to P2 so P1 uses Keyboard+Mouse!
+  const connectedPads = Array.from(pads).filter((p) => p && p.connected && (!p.buttons || p.buttons.length >= 10));
+  if (state.coopEnabled && state.mode === "playing" && connectedPads.length === 1) {
+    input.gpLeft = false; input.gpRight = false; input.gpUp = false; input.gpDown = false;
+    input.gpAimActive = false; input.gpShoot = false; input.gpJumpHeld = false; input.gpDashHeld = false;
+    pollPlayer2Gamepad(dt, connectedPads[0]);
+    return;
   }
 
   // Non-standard Sony DualShock 4 / DualSense HID fallback (Firefox/macOS/Linux where gp.mapping !== "standard")
@@ -1074,6 +1089,232 @@ function pollGamepad(dt = 1 / 60) {
   gamepadState.prevLT = curLT;
   gamepadState.prevDUp = curDUp;
   gamepadState.prevDDown = curDDown;
+
+  // Poll Player 2 Controller (Xbox or PlayStation simultaneously — supports drop-in anytime!)
+  pollPlayer2Gamepad(dt);
+}
+
+// === 2-PLAYER LOCAL CO-OP ENGINE (XBOX + PLAYSTATION SIMULTANEOUS CONTROLLERS!) ===
+const p2Input = {
+  left: false, right: false, up: false, down: false, aimUp: false, lockAim: false, shoot: false,
+  mouseLeft: false, mouseRight: false, dashHeld: false,
+  gpLeft: false, gpRight: false, gpUp: false, gpDown: false, gpLockAim: false,
+  gpAimActive: false, gpAimX: 0, gpAimY: 0, gpShoot: false, gpJumpHeld: false, gpDashHeld: false,
+  touchLeft: false, touchRight: false, touchUp: false, touchDown: false, touchAimUp: false,
+  touchJumpHeld: false, touchShoot: false, touchDashHeld: false, touchStickX: 0, touchStickY: 0
+};
+
+const p2Gamepad = {
+  connected: false,
+  index: -1,
+  isPlayStation: false,
+  name: "",
+  prevA: false, prevB: false, prevX: false, prevY: false, prevSwap: false,
+  prevLT: false, prevShoot: false, prevStart: false
+};
+
+function pickDistinctP2Hero(p1Hero = state.selectedHero) {
+  const order = ["petra", "socrates", "betto", "cockatoo"];
+  return order.find((h) => h !== p1Hero) || "petra";
+}
+
+function syncCoopToggleUI() {
+  if (!ui.btnCoopToggle) return;
+  ui.btnCoopToggle.classList.toggle("active", Boolean(state.coopEnabled));
+  ui.btnCoopToggle.textContent = state.coopEnabled ? "👥 2P CO-OP: ON" : "👥 2P CO-OP: OFF";
+}
+
+function syncP2Hud() {
+  if (!ui.p2Hud) return;
+  const showP2 = Boolean(state.player2 && (state.mode === "playing" || state.mode === "paused" || state.mode === "interior"));
+  ui.p2Hud.classList.toggle("hidden", !showP2);
+  if (!showP2) return;
+  const p2 = state.player2;
+  const prof = p2.profile;
+  if (ui.p2Callsign) ui.p2Callsign.textContent = prof.callsign;
+  if (ui.p2PadTag) {
+    ui.p2PadTag.textContent = p2Gamepad.connected
+      ? (p2Gamepad.isPlayStation ? "PS PAD" : "XBOX PAD")
+      : "PRESS PAD 2";
+  }
+  if (ui.p2HpPips) {
+    let html = "";
+    for (let i = 0; i < p2.maxHp; i++) {
+      html += `<div class="hp-pip${i < p2.hp ? " filled" : ""}"></div>`;
+    }
+    ui.p2HpPips.innerHTML = html;
+  }
+  if (ui.p2SuperFill) {
+    const pct = Math.max(0, Math.min(100, (p2.superCharge / (p2.maxSuper || 100)) * 100));
+    ui.p2SuperFill.style.width = `${pct}%`;
+  }
+}
+
+function spawnPlayer2(announce = true) {
+  if (!state.player) return;
+  state.coopEnabled = true;
+  syncCoopToggleUI();
+  const heroId = state.p2Hero && state.p2Hero !== state.selectedHero ? state.p2Hero : pickDistinctP2Hero(state.selectedHero);
+  state.p2Hero = heroId;
+  const spawnX = Math.max(40, state.player.x - 68);
+  state.player2 = new Player(spawnX, state.player.footY || GROUND_Y, heroId);
+  state.player2.coopReviveTimer = 0;
+  state.player2.bonusDamage = state.player.bonusDamage || 0;
+  state.player2.bonusMaxHp = state.player.bonusMaxHp || 0;
+  state.player2.maxHp = (state.player2.profile.maxHp || 8) + state.player2.bonusMaxHp;
+  state.player2.hp = state.player2.maxHp;
+  state.player2.invulnTimer = 1.6;
+  syncP2Hud();
+  if (announce) {
+    sound.playPowerup();
+    fx.addShockwave(state.player2.footX, state.player2.y + 52, 115, "#ffd166");
+    fx.burstFeathers(state.player2.footX, state.player2.y + 46, 18, state.player2.profile.featherPalette);
+    showBanner("👥 PLAYER 2 JOINED THE FIGHT!", `${state.player2.profile.callsign} DROPPED IN! (LB/L1 = SWAP HERO)`, 2.8);
+    voices.sayCombatQuip(heroId, "powerup");
+  }
+}
+
+function cycleP2Hero() {
+  if (!state.player2 || state.player2.coopReviveTimer > 0) return;
+  const order = ["cockatoo", "petra", "socrates", "betto"];
+  const curIdx = order.indexOf(state.player2.characterId);
+  for (let step = 1; step <= order.length; step++) {
+    const nextId = order[(curIdx + step) % order.length];
+    if (nextId !== state.selectedHero || order.length === 1) {
+      if (state.player2.tagSwapTo(nextId, fx)) {
+        state.p2Hero = nextId;
+        syncP2Hud();
+      }
+      break;
+    }
+  }
+}
+
+function triggerP2SuperMove() {
+  const p2 = state.player2;
+  if (!p2 || p2.coopReviveTimer > 0 || p2.superCharge < p2.maxSuper) return;
+  p2.superCharge = 0;
+  p2.invulnTimer = Math.max(p2.invulnTimer, 1.8);
+  sound.playExplosion(true);
+  fx.shake(18, 0.35);
+  fx.addShockwave(p2.footX, p2.y + 52, 240, "#ffd166");
+  const dir = p2.facing || 1;
+  for (let k = -2; k <= 2; k++) {
+    state.projectiles.push({
+      x: p2.cx + dir * 24,
+      y: p2.cy + k * 14,
+      vx: dir * 740,
+      vy: k * 65,
+      r: 14,
+      damage: 4,
+      friendly: true,
+      piercing: true,
+      hitIds: new Set(),
+      life: 1.4,
+      color: p2.profile.bulletColor || "#ffd166"
+    });
+  }
+  fx.addPopup(p2.footX, p2.y - 36, `⚡ P2 SUPER: ${p2.profile.name.toUpperCase()}!`, "#ffd166", 18);
+  syncP2Hud();
+}
+
+function pollPlayer2Gamepad(dt = 1 / 60, forcedPad = null) {
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter((p) => p && p.connected && (!p.buttons || p.buttons.length >= 10)) : [];
+  // Pick forced solo pad (1-KB + 1-Pad Co-Op) OR any 2nd controller (Xbox + PlayStation simultaneous Co-Op!)
+  const gp2 = forcedPad || pads.find((p) => p.index !== gamepadState.activeIndex) || null;
+  if (!gp2) {
+    p2Gamepad.connected = false;
+    p2Gamepad.index = -1;
+    p2Input.gpLeft = false; p2Input.gpRight = false; p2Input.gpUp = false; p2Input.gpDown = false;
+    p2Input.gpAimActive = false; p2Input.gpShoot = false; p2Input.gpJumpHeld = false; p2Input.gpDashHeld = false;
+    return;
+  }
+
+  p2Gamepad.connected = true;
+  p2Gamepad.index = gp2.index;
+  p2Gamepad.name = gp2.id || "Controller 2";
+  p2Gamepad.isPlayStation = detectPlayStationController(gp2.id);
+
+  const isNonStdSony = gp2.mapping !== "standard" && p2Gamepad.isPlayStation;
+  const rawB = (i, thresh = 0.35) => Boolean(gp2.buttons[i] && (gp2.buttons[i].pressed || gp2.buttons[i].value > thresh));
+  let b, axX, axY, rX, rY, lt, rt, dL, dR;
+  if (isNonStdSony) {
+    const sm = [1, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 13];
+    b = (i, t = 0.35) => rawB(sm[i] ?? i, t);
+    axX = gp2.axes[0] ?? 0; axY = gp2.axes[1] ?? 0; rX = gp2.axes[2] ?? 0;
+    rY = gp2.axes.length >= 6 ? (gp2.axes[5] ?? 0) : 0;
+    lt = rawB(6) || (gp2.axes.length >= 5 && ((gp2.axes[3] ?? -1) + 1) * 0.5 > 0.35);
+    rt = rawB(7) || (gp2.axes.length >= 5 && ((gp2.axes[4] ?? -1) + 1) * 0.5 > 0.35);
+    const hat = gp2.axes.length >= 10 ? gp2.axes[9] : 99;
+    const hc = Math.abs(hat) > 1.15;
+    dR = !hc && hat > -0.8 && hat < -0.05;
+    dL = !hc && hat > 0.45 && hat < 0.95;
+  } else {
+    b = (i, t = 0.35) => rawB(i, t);
+    axX = gp2.axes[0] ?? 0; axY = gp2.axes[1] ?? 0; rX = gp2.axes[2] ?? 0; rY = gp2.axes[3] ?? 0;
+    lt = b(6); rt = b(7); dL = b(14); dR = b(15);
+  }
+
+  const cA = b(0), cB = b(1), cX = b(2), cY = b(3), cSwap = b(4), cRB = b(5), cStart = b(9);
+  const cShoot = rt || cRB;
+
+  // Seamless Drop-In Co-Op: Press A/✕, Start, or Shoot on Controller 2 anytime during gameplay or title!
+  if (!state.player2 && (state.mode === "playing" || state.mode === "title")) {
+    if ((cA && !p2Gamepad.prevA) || (cStart && !p2Gamepad.prevStart) || (cShoot && !p2Gamepad.prevShoot)) {
+      if (state.mode === "title") {
+        state.coopEnabled = true;
+        syncCoopToggleUI();
+        sound.playUiSelect();
+      } else {
+        spawnPlayer2(true);
+      }
+    }
+  }
+
+  const straightUp = axY < -0.68 && Math.abs(axX) < 0.34;
+  const dz = straightUp ? 0.36 : 0.24;
+  p2Input.gpLeft = axX < -dz || dL;
+  p2Input.gpRight = axX > dz || dR;
+  p2Input.gpUp = axY < -0.35;
+  p2Input.gpDown = axY > 0.35;
+  p2Input.gpLockAim = b(10);
+  p2Input.gpAimActive = Math.hypot(rX, rY) > 0.32;
+  p2Input.gpAimX = rX;
+  p2Input.gpAimY = rY;
+  p2Input.gpShoot = cShoot;
+  p2Input.gpJumpHeld = cA;
+  p2Input.gpDashHeld = cB;
+
+  if (state.mode === "playing" && state.player2 && state.player2.coopReviveTimer <= 0) {
+    const p2 = state.player2;
+    if (cA && !p2Gamepad.prevA) { sound.unlock(); p2.queueJump(); }
+    if (!cA && p2Gamepad.prevA) p2.releaseJump();
+    if (cX && !p2Gamepad.prevX) { sound.unlock(); p2.tryPunch(fx, state.projectiles); }
+    if (cB && !p2Gamepad.prevB) { sound.unlock(); p2.tryDash(fx); }
+    if (cY && !p2Gamepad.prevY) { sound.unlock(); triggerP2SuperMove(); }
+    if (cSwap && !p2Gamepad.prevSwap) { sound.unlock(); cycleP2Hero(); }
+    if (lt && !p2Gamepad.prevLT) {
+      sound.unlock();
+      // P2 throws a shared tactical bomb from P2's position!
+      const econ = state.econ;
+      const bType = (econ && econ.activeBomb) || "frag";
+      if (econ && econ.bombs && (econ.bombs[bType] || 0) > 0) {
+        econ.bombs[bType]--;
+        const bDef = BOMB_CATALOG[bType] || BOMB_CATALOG.frag;
+        state.bombs.push({
+          type: bType, x: p2.cx + p2.facing * 20, y: p2.cy - 10,
+          vx: p2.facing * 430, vy: -390, r: 13, spin: 0, life: 3.5,
+          color: bDef.color, def: bDef
+        });
+        sound.playPunchSwing();
+        syncCapsHud();
+      }
+    }
+    if (cShoot && !p2Gamepad.prevShoot) { sound.unlock(); p2.tryShoot(state.projectiles, fx); }
+  }
+
+  p2Gamepad.prevA = cA; p2Gamepad.prevB = cB; p2Gamepad.prevX = cX; p2Gamepad.prevY = cY;
+  p2Gamepad.prevSwap = cSwap; p2Gamepad.prevLT = lt; p2Gamepad.prevShoot = cShoot; p2Gamepad.prevStart = cStart;
 }
 
 const state = {
@@ -1115,7 +1356,10 @@ const state = {
   rescueAlly: null,
 
   level: null,
+  coopEnabled: false,
+  p2Hero: "petra",
   player: new Player(120, GROUND_Y),
+  player2: null,
   enemies: [],
   miniBoss: null,
   boss: null,
@@ -1227,8 +1471,38 @@ function cycleTagTeamHero() {
   }
 }
 
+function drawStudioPortraitToCanvas(canvasEl, heroId, accent = "#5ceeff") {
+  if (!canvasEl) return false;
+  const img = assets && assets.portraits && assets.portraits[heroId];
+  if (!img || !img.complete || img.naturalWidth === 0) return false;
+  const g = canvasEl.getContext("2d");
+  const W = canvasEl.width;
+  const H = canvasEl.height;
+  g.clearRect(0, 0, W, H);
+  // Cover-crop cleanly preserving 100% true aspect ratio (zero squish!)
+  const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+  const dw = img.naturalWidth * scale;
+  const dh = img.naturalHeight * scale;
+  const dx = (W - dw) * 0.5;
+  const dy = (H - dh) * 0.25;
+  g.save();
+  g.beginPath();
+  g.roundRect(0, 0, W, H, 10);
+  g.clip();
+  g.drawImage(img, dx, dy, dw, dh);
+  // Subtle cinematic edge vignette
+  const vig = g.createLinearGradient(0, H * 0.72, 0, H);
+  vig.addColorStop(0, "rgba(0,0,0,0)");
+  vig.addColorStop(1, "rgba(6,10,16,0.45)");
+  g.fillStyle = vig;
+  g.fillRect(0, H * 0.72, W, H * 0.28);
+  g.restore();
+  return true;
+}
+
 function drawStoryPortrait(speakerId) {
   if (!ui.storyPortrait) return;
+  if (drawStudioPortraitToCanvas(ui.storyPortrait, speakerId)) return;
   const g = ui.storyPortrait.getContext("2d");
   const W = ui.storyPortrait.width;
   const H = ui.storyPortrait.height;
@@ -1568,6 +1842,14 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   state.player.bonusMaxHp = (state.econ && state.econ.bonusMaxHp) || 0;
   state.player.maxHp = (state.player.profile.maxHp || 8) + state.player.bonusMaxHp;
   state.player.hp = state.player.maxHp;
+  state.player.coopReviveTimer = 0;
+  // Spawn Player 2 automatically if 2P Co-Op is enabled OR a 2nd controller is already connected!
+  if (state.coopEnabled || p2Gamepad.connected) {
+    spawnPlayer2(false);
+  } else {
+    state.player2 = null;
+    syncP2Hud();
+  }
   state.cameraX = Math.max(0, prevCheckpointX - 300);
 
   syncHeroIdentity();
@@ -1610,28 +1892,28 @@ function selectHero(heroId) {
 }
 
 function drawHeroThumbnails() {
-  if (ui.thumbCockatoo) {
+  if (ui.thumbCockatoo && !drawStudioPortraitToCanvas(ui.thumbCockatoo, "cockatoo")) {
     const g = ui.thumbCockatoo.getContext("2d");
     g.clearRect(0, 0, ui.thumbCockatoo.width, ui.thumbCockatoo.height);
     if (!assets.drawSpriteFrame(g, "hero3q", "idle", 38, 84, { facing: 1, scale: 0.25 })) {
       assets.drawSpriteFrame(g, "heroSide", "idle", 38, 84, { facing: 1, scale: 0.25 });
     }
   }
-  if (ui.thumbPetra) {
+  if (ui.thumbPetra && !drawStudioPortraitToCanvas(ui.thumbPetra, "petra")) {
     const g = ui.thumbPetra.getContext("2d");
     g.clearRect(0, 0, ui.thumbPetra.width, ui.thumbPetra.height);
     if (!assets.drawSpriteFrame(g, "petra3q", "idle", 38, 84, { facing: 1, scale: 0.25 })) {
       assets.drawSpriteFrame(g, "petraSide", "idle", 38, 84, { facing: 1, scale: 0.25 });
     }
   }
-  if (ui.thumbSocrates) {
+  if (ui.thumbSocrates && !drawStudioPortraitToCanvas(ui.thumbSocrates, "socrates")) {
     const g = ui.thumbSocrates.getContext("2d");
     g.clearRect(0, 0, ui.thumbSocrates.width, ui.thumbSocrates.height);
     if (!assets.drawSpriteFrame(g, "socrates3q", "idle", 38, 84, { facing: 1, scale: 0.3 })) {
       assets.drawSpriteFrame(g, "socratesSide", "idle", 38, 84, { facing: 1, scale: 0.3 });
     }
   }
-  if (ui.thumbBetto) {
+  if (ui.thumbBetto && !drawStudioPortraitToCanvas(ui.thumbBetto, "betto")) {
     const g = ui.thumbBetto.getContext("2d");
     g.clearRect(0, 0, ui.thumbBetto.width, ui.thumbBetto.height);
     const bWalk = assets.npcWalk && assets.npcWalk.bluebird;
@@ -1853,6 +2135,7 @@ function setMode(newMode) {
   }
   resetTouchInputs();
   syncTouchControlsVisibility();
+  syncP2Hud();
   syncMusicState();
 
   if (newMode === "scores") {
@@ -4080,6 +4363,14 @@ ui.btnStart.addEventListener("click", () => {
   }
   startGame(false);
 });
+if (ui.btnCoopToggle) {
+  ui.btnCoopToggle.addEventListener("click", () => {
+    state.coopEnabled = !state.coopEnabled;
+    syncCoopToggleUI();
+    sound.unlock();
+    sound.playUiSelect();
+  });
+}
 if (ui.btnHighscores) ui.btnHighscores.addEventListener("click", () => setMode("scores"));
 if (ui.btnScoresClose) ui.btnScoresClose.addEventListener("click", () => setMode("title"));
 if (ui.btnStoryNext) ui.btnStoryNext.addEventListener("click", () => advanceStoryBeat());
@@ -5984,14 +6275,151 @@ function updatePlaying(dt) {
     }
   }
 
-  // Check player defeat
-  if (p.hp <= 0) {
+  // === 2-PLAYER LOCAL CO-OP UPDATE (P2 Movement, Combat, Pickups, Rubber-Band Leash & Friendly Auto-Revive!) ===
+  const p2 = state.player2;
+  if (p2) {
+    if (p2.coopReviveTimer > 0) {
+      p2.coopReviveTimer = Math.max(0, p2.coopReviveTimer - dt);
+      p2.x = p.x - p.facing * 56;
+      p2.y = p.y;
+      if (p2.coopReviveTimer <= 0) {
+        p2.hp = Math.max(3, Math.ceil(p2.maxHp * 0.6));
+        p2.invulnTimer = 2.0;
+        sound.playPowerup();
+        fx.addShockwave(p2.footX, p2.y + 52, 95, "#ffd166");
+        fx.addPopup(p2.footX, p2.y - 28, "P2 REVIVED!", "#ffd166", 16);
+      }
+    } else {
+      const p2ArenaBounds = activeArenaBounds || { left: Math.max(0, state.cameraX - 18), right: Math.min(lvlWorldW, state.cameraX + 1296) };
+      const p2MoveInput = {
+        left: p2Input.gpLeft,
+        right: p2Input.gpRight,
+        up: p2Input.gpUp,
+        down: p2Input.gpDown,
+        aimUp: p2Input.gpUp,
+        lockAim: p2Input.gpLockAim,
+        jumpHeld: p2Input.gpJumpHeld,
+        dashHeld: p2Input.gpDashHeld,
+        gpAimActive: p2Input.gpAimActive,
+        gpAimX: p2Input.gpAimX,
+        gpAimY: p2Input.gpAimY
+      };
+      p2.update(dt, p2MoveInput, lvl.platforms, p2ArenaBounds, fx, lvl.ladders, lvlWorldW);
+      if (p2Input.gpShoot) {
+        p2.tryShoot(state.projectiles, fx);
+      }
+
+      // Gentle camera rubber-band: if P2 falls behind the camera edge, feather-warp right beside P1!
+      if (p2.x < state.cameraX - 72 || p2.x > state.cameraX + 1340) {
+        p2.x = Math.max(p2ArenaBounds.left + 20, Math.min(p2ArenaBounds.right - p2.w - 20, p.x - p.facing * 64));
+        p2.y = p.y - 16;
+        p2.vx = 0; p2.vy = 0;
+        fx.burstFeathers(p2.footX, p2.y + 44, 10, p2.profile.featherPalette);
+      }
+
+      // P2 Talon Punch melee hits against enemies, crates, barrels & bosses!
+      const p2Punch = p2.punchHitbox;
+      if (p2Punch) {
+        const p2Dmg = (p2.profile.punchDamage || 1) + (p2.bonusDamage || 0);
+        for (const en of state.enemies) {
+          if (en.dead || en.flankWaiting || p2.punchHitSet.has(en.id)) continue;
+          if (aabbOverlap(p2Punch, en)) {
+            p2.punchHitSet.add(en.id);
+            const killed = en.damage(p2Dmg, p2.facing, fx);
+            p2.addSuper(killed ? 16 : 8);
+            if (killed) {
+              state.kills++;
+              bumpCombo();
+              addScore(en.scoreValue, en.cx, en.y - 12, "P2 KO!");
+              spawnEnemyLootDrop(en);
+            }
+          }
+        }
+        if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead && !p2.punchHitSet.has(state.miniBoss.id) && aabbOverlap(p2Punch, state.miniBoss)) {
+          p2.punchHitSet.add(state.miniBoss.id);
+          const killed = state.miniBoss.damage(p2Dmg, fx);
+          p2.addSuper(10);
+          bumpCombo();
+          addScore(killed ? 1500 : 100, state.miniBoss.cx, state.miniBoss.y - 14, killed ? "P2 SCRAPPED!" : "P2 HIT!");
+          if (killed) handleMiniBossDefeated();
+        }
+        if (state.boss && state.boss.active && !state.boss.dead && !p2.punchHitSet.has(state.boss.id) && aabbOverlap(p2Punch, state.boss)) {
+          p2.punchHitSet.add(state.boss.id);
+          const killed = state.boss.damage(p2Dmg, fx);
+          p2.addSuper(10);
+          bumpCombo();
+          addScore(killed ? 2500 : 120, state.boss.cx, state.boss.y - 14, killed ? "P2 VICTORY!" : "P2 HIT!");
+          if (killed) handleBossDefeated();
+        }
+      }
+
+      // P2 enemy contact & hostile projectile damage!
+      if (p2.invulnTimer <= 0) {
+        for (const en of state.enemies) {
+          if (en.dead || en.flankWaiting || en.freezeTimer > 0 || en.stunTimer > 0) continue;
+          if (aabbOverlap(p2.hitbox, en)) {
+            p2.takeDamage(1, p2.footX < en.cx ? -1 : 1, fx);
+            break;
+          }
+        }
+        for (let pi = state.projectiles.length - 1; pi >= 0; pi--) {
+          const pr = state.projectiles[pi];
+          if (pr.friendly || pr.isDynamite) continue;
+          const prBox = { x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 };
+          if (aabbOverlap(p2.hitbox, prBox)) {
+            p2.takeDamage(1, Math.sign(pr.vx) || -1, fx);
+            state.projectiles.splice(pi, 1);
+            break;
+          }
+        }
+      }
+
+      // P2 downed -> 5s auto-revive if P1 still stands!
+      if (p2.hp <= 0) {
+        p2.hp = 0;
+        p2.coopReviveTimer = 5.0;
+        sound.playExplosion(false);
+        fx.addPopup(p2.footX, p2.y - 26, "P2 DOWN — REVIVING IN 5s!", "#ff6b6b", 15);
+      }
+    }
+    syncP2Hud();
+  }
+
+  // Check player defeat (in 2P Co-Op, P1 auto-revives in 5s as long as P2 is still standing!)
+  if (p.coopReviveTimer > 0) {
+    p.coopReviveTimer = Math.max(0, p.coopReviveTimer - dt);
+    if (p2 && p2.coopReviveTimer <= 0) {
+      p.x = p2.x - p2.facing * 56;
+      p.y = p2.y;
+    }
+    if (p.coopReviveTimer <= 0) {
+      p.hp = Math.max(3, Math.ceil(p.maxHp * 0.6));
+      p.invulnTimer = 2.0;
+      sound.playPowerup();
+      fx.addShockwave(p.footX, p.y + 52, 95, "#5ceeff");
+      fx.addPopup(p.footX, p.y - 28, "P1 REVIVED!", "#5ceeff", 16);
+      syncHpHud();
+    }
+  } else if (p.hp <= 0) {
+    if (p2 && p2.coopReviveTimer <= 0 && p2.hp > 0) {
+      p.hp = 0;
+      p.coopReviveTimer = 5.0;
+      sound.playExplosion(false);
+      fx.addPopup(p.footX, p.y - 26, "P1 DOWN — REVIVING IN 5s!", "#ff6b6b", 15);
+      syncHpHud();
+    } else {
+      sound.playExplosion(false);
+      setMode("gameover");
+      return;
+    }
+  }
+  if (p2 && p.coopReviveTimer > 0 && p2.coopReviveTimer > 0) {
     sound.playExplosion(false);
     setMode("gameover");
     return;
   }
 
-  // Smooth Camera with Look-Ahead or Dynamic Arena Lock
+  // Smooth Camera with Look-Ahead (midpoint tracking in 2P Co-Op!) or Dynamic Arena Lock
   let targetCamX;
   if (state.arenaLocked) {
     targetCamX = bArena.left;
@@ -5999,6 +6427,8 @@ function updatePlaying(dt) {
     targetCamX = mbArena.left;
   } else if (state.horde && state.horde.active && hArena) {
     targetCamX = hArena.left;
+  } else if (p2 && p2.coopReviveTimer <= 0 && p.coopReviveTimer <= 0) {
+    targetCamX = ((p.x + p2.x) * 0.5) - 480 + p.facing * 60;
   } else {
     targetCamX = p.x - 420 + p.facing * 95;
   }
@@ -6104,6 +6534,7 @@ function frameLoop(ts) {
         time: state.time,
         level: state.level,
         player: state.player,
+        player2: state.player2,
         enemies: state.enemies,
         miniBoss: state.miniBoss,
         boss: state.boss,

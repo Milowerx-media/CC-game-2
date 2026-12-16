@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=91";
+} from "./level.js?v=92";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -414,7 +414,7 @@ const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 export function renderGame(ctx, state) {
-  const { assets, cameraX, cameraZoom = 1, hallFade = 0, time, level, player, enemies, miniBoss, boss, projectiles, shockwaves, bombs, firePools, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, nearSafe, doorWalk, activeQuip, rescueAlly, showSpeechBubbles = true } = state;
+  const { assets, cameraX, cameraZoom = 1, hallFade = 0, time, level, player, player2 = null, enemies, miniBoss, boss, projectiles, shockwaves, bombs, firePools, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, nearSafe, doorWalk, activeQuip, rescueAlly, showSpeechBubbles = true } = state;
   const W = 1280;
   const H = 720;
 
@@ -823,14 +823,63 @@ export function renderGame(ctx, state) {
     }
   }
 
-  // 13. Player Afterimages + Hero Sprite (or Walking Straight Into Building Door!) + Rescue Ally Cameo!
+  // 13. Player Afterimages + Hero Sprite(s) (1P or 2P Local Co-Op!) + Rescue Ally Cameo!
   if (rescueAlly) {
     drawRescueAlly(ctx, assets, rescueAlly, time);
   }
+  const drawCoopTag = (hero, label, color, reviveTimer = 0) => {
+    ctx.save();
+    const tx = hero.footX;
+    const ty = hero.y - 36;
+    ctx.fillStyle = "rgba(8, 12, 18, 0.88)";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    const text = reviveTimer > 0 ? `${label} REVIVING ${Math.ceil(reviveTimer)}s` : label;
+    ctx.font = "900 10.5px 'JetBrains Mono', monospace";
+    const tw = ctx.measureText(text).width + 14;
+    ctx.beginPath();
+    ctx.roundRect(tx - tw * 0.5, ty - 16, tw, 18, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, tx, ty - 7);
+    ctx.beginPath();
+    ctx.moveTo(tx - 5, ty + 2);
+    ctx.lineTo(tx + 5, ty + 2);
+    ctx.lineTo(tx, ty + 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
+  if (player2) {
+    if (player2.coopReviveTimer > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.36 + Math.sin(time * 9) * 0.14;
+      drawPlayer(ctx, assets, player2, time);
+      ctx.restore();
+    } else {
+      drawPlayer(ctx, assets, player2, time);
+    }
+    drawCoopTag(player2, "P2", "#ffd166", player2.coopReviveTimer || 0);
+  }
+
   if (doorWalk) {
     drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time);
   } else {
-    drawPlayer(ctx, assets, player, time);
+    if (player.coopReviveTimer > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.36 + Math.sin(time * 9) * 0.14;
+      drawPlayer(ctx, assets, player, time);
+      ctx.restore();
+    } else {
+      drawPlayer(ctx, assets, player, time);
+    }
+    if (player2) {
+      drawCoopTag(player, "P1", "#5ceeff", player.coopReviveTimer || 0);
+    }
   }
 
   // 13b. Real Foreground Road Vehicle Overlays (Supply & Trade pickup truck, police cruiser, fire truck, vans!)
