@@ -4,7 +4,7 @@
 //   - Mouse + Keyboard: Move Mouse (or ←/→) rotates Paperclip • Hold W / D / Space (or TURN LOCK btn) turns Screwdriver • Esc exits
 //   - Mobile / Touch: Drag directly across the lock to rotate Paperclip • Press & hold TURN LOCK button to turn Screwdriver
 
-import { sound } from "./audio.js?v=97";
+import { sound } from "./audio.js?v=98";
 
 const TIER_CONFIG = [
   { label: "NOVICE LOCK", sweetHalf: 28, nearBand: 54, wearRate: 0.58, bonusVials: 16, score: 450 },
@@ -21,6 +21,7 @@ export class LockpickMinigame {
     this.onUnlocked = null;
     this.onClose = null;
     this.onRumble = null;
+    this.onBreakPin = null;
 
     this.picksSolvedCount = 0;
     this.paperclips = 6;
@@ -158,14 +159,15 @@ export class LockpickMinigame {
     this.turningGp = false;
     this.keyLeft = false;
     this.keyRight = false;
+    this.onBreakPin = opts.onBreakPin || null;
     this.breakFreezeTimer = 0;
     this.unlockedTimer = 0;
     this.sparks = [];
-    this.paperclips = Math.max(3, this.paperclips); // Never lock player out without clips!
+    this.paperclips = typeof opts.bobbyPins === "number" ? opts.bobbyPins : Math.max(1, this.paperclips);
     this.active = true;
 
     this._setTip(
-      "Drag lock, Left Stick, or A/D to angle the paperclip — then hold TURN LOCK, Space/W, or Right Stick to twist! Easy does it, rookie!"
+      "Drag lock, Left Stick, or A/D to angle your Bobby Pin — then hold TURN LOCK, Space/W, or Right Stick! Careful: pins SNAP if forced!"
     );
     this._syncHud();
     if (this.dom.overlay) this.dom.overlay.classList.remove("hidden");
@@ -268,7 +270,7 @@ export class LockpickMinigame {
       this.dom.tierEl.textContent = `${this.tier.label} // ${safeName}`;
     }
     if (this.dom.clipsEl) {
-      this.dom.clipsEl.textContent = `${this.paperclips} Paperclip${this.paperclips === 1 ? "" : "s"} Remaining`;
+      this.dom.clipsEl.textContent = `📌 ${this.paperclips} Bobby Pin${this.paperclips === 1 ? "" : "s"} Remaining`;
     }
   }
 
@@ -377,8 +379,12 @@ export class LockpickMinigame {
           this._setTip("Whoa — feel it rattling?! Let go of TURN and sweep the paperclip somewhere else!");
         }
         if (this.clipStress >= 1.0) {
-          // Paperclip snapped!
+          // Real inventory-backed Bobby Pin snapped under tension!
           this.paperclips = Math.max(0, this.paperclips - 1);
+          if (this.onBreakPin) {
+            const rem = this.onBreakPin();
+            if (typeof rem === "number") this.paperclips = rem;
+          }
           this.clipStress = 0;
           this.rattling = false;
           this.breakFreezeTimer = 0.55;
@@ -386,12 +392,15 @@ export class LockpickMinigame {
           this._spawnSparks(18, "#ff6b57");
           if (this.onRumble) this.onRumble(0.65, 0.5, 180);
           if (this.paperclips <= 0) {
-            this.paperclips = 3; // Socrates hands you 3 spare brass wire clips so you're never soft-locked!
-            this._setTip("SNAP! Outta clips — here, take 3 of my spare brass wires and try again!");
+            this._setTip("SNAP! That was your last Bobby Pin! Scavenge junk or buy more Bobby Pins at a shop!");
+            this._syncHud();
+            window.setTimeout(() => {
+              if (this.active && this.paperclips <= 0) this.close();
+            }, 950);
           } else {
-            this._setTip("SNAP! Broke a paperclip! Release TURN before pushing too hard on a jam.");
+            this._setTip("SNAP! Broke a Bobby Pin! Release TURN before pushing too hard on a jam.");
+            this._syncHud();
           }
-          this._syncHud();
         }
       }
     } else {

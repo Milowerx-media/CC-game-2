@@ -22,10 +22,10 @@
   <meta name="twitter:image" content="https://milowerx-media.github.io/CC-game-2/assets/og_team_share.jpg?v=81" />
   <link rel="icon" type="image/png" href="assets/app_icon.png?v=81" />
   <link rel="apple-touch-icon" href="assets/app_icon.png?v=81" />
-  <link rel="manifest" href="manifest.json?v=97" />
+  <link rel="manifest" href="manifest.json?v=98" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="style.css?v=97" />
+  <link rel="stylesheet" href="style.css?v=98" />
 </head>
 <body>
   <div id="game-shell">
@@ -142,7 +142,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">SECTOR 07 // POST-NUCLEAR METRO</div>
-          <span id="title-version" class="version-pill">v1.0.97</span>
+          <span id="title-version" class="version-pill">v1.0.98</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -262,6 +262,7 @@
           <button id="btn-voice-pause" class="secondary-btn">VOICES: ON</button>
           <button id="btn-switch-pause" class="secondary-btn">SWITCH HERO</button>
           <button id="btn-restart-pause" class="secondary-btn">RESTART RUN</button>
+          <button id="btn-title-pause" class="secondary-btn" type="button">🏠 QUIT TO TITLE</button>
           <button id="btn-quit-pause" class="secondary-btn desktop-only-btn hidden" type="button">⏻ QUIT TO DESKTOP</button>
         </div>
       </div>
@@ -394,7 +395,25 @@
         </div>
 
         <div class="story-layout">
-          <div class="story-portrait-frame">
+          <div id="story-squad-row" class="story-squad-row">
+            <div class="story-squad-card" data-hero="cockatoo">
+              <canvas id="story-face-cockatoo" width="132" height="146"></canvas>
+              <span>CAPT. COCKATOO</span>
+            </div>
+            <div class="story-squad-card" data-hero="petra">
+              <canvas id="story-face-petra" width="132" height="146"></canvas>
+              <span>AGENT PETRA</span>
+            </div>
+            <div class="story-squad-card" data-hero="socrates">
+              <canvas id="story-face-socrates" width="132" height="146"></canvas>
+              <span>SGT. SOCRATES</span>
+            </div>
+            <div class="story-squad-card" data-hero="betto">
+              <canvas id="story-face-betto" width="132" height="146"></canvas>
+              <span>BETTO</span>
+            </div>
+          </div>
+          <div class="story-portrait-frame hidden">
             <canvas id="story-portrait" width="180" height="200"></canvas>
           </div>
           <div class="story-content">
@@ -453,6 +472,7 @@
               <button class="phone-nav-btn" data-tab="stat" type="button">STAT</button>
               <button class="phone-nav-btn" data-tab="inv" type="button">INV</button>
               <button class="phone-nav-btn active" data-tab="trade" type="button">TRADE</button>
+              <button class="phone-nav-btn" data-tab="relics" type="button">🏆 RELICS</button>
               <button class="phone-nav-btn" data-tab="map" type="button">MAP</button>
               <span class="phone-bumper">RB</span>
             </div>
@@ -575,6 +595,12 @@
             <div id="phone-stat-cards" class="phone-stat-cards"></div>
           </div>
 
+          <!-- === TAB 5: ELLAY RELIC COLLECTION & GOLDEN PHOENIX CANNON AWARD === -->
+          <div id="phone-pane-relics" class="phone-relics-layout hidden">
+            <div id="phone-relics-banner" class="relics-award-banner"></div>
+            <div id="phone-relics-grid" class="relics-museum-grid"></div>
+          </div>
+
           <!-- Bottom Hardware Telemetry Strip -->
           <div class="phone-footer">
             <span id="phone-foot-left">⚖ WT 0.0 / 220 LB • 💧 45 WATER VIALS</span>
@@ -684,9 +710,9 @@
       <span><b>M</b> Ellay Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v1.0.97</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v1.0.98</div>
   </div>
 
-  <script type="module" src="js/game.js?v=97"></script>
+  <script type="module" src="js/game.js?v=98"></script>
 </body>
 </html>

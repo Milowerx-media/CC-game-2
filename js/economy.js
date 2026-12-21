@@ -105,6 +105,12 @@ export const SCAVENGE_LOOT_TABLE = [
     sellValue: 10, weight: 1.8,
     desc: "Hardwood maple pin from Ellay Lanes with classic red-and-blue neck stripes."
   },
+  {
+    id: "bobby_pin", name: "STEEL BOBBY PIN", category: "junk", rarity: "common",
+    art: "wrench", colors: ["#d8e4f0", "#ffd166", "#3d4652"],
+    sellValue: 3, weight: 0.05,
+    desc: "Essential lockpicking hairpin! Required to crack Syndicate Safes — handle with care or it can snap!"
+  },
 
   // === TECH & ELECTRONICS (10 items) ===
   {
@@ -318,7 +324,7 @@ export const WEARABLE_ARMOR_DEFS = {
   }
 };
 
-export const BOMB_ORDER = ["frag", "cryo", "emp", "napalm"];
+export const BOMB_ORDER = ["frag", "cryo", "emp", "napalm", "plasma", "glue"];
 
 export const BOMB_CATALOG = {
   frag: {
@@ -365,6 +371,28 @@ export const BOMB_CATALOG = {
     burnDur: 4.5,
     poolDur: 5.2,
     desc: "Molten firebomb! Leaves a roaring 5s street blaze that sets every enemy ablaze for continuous burn DMG!"
+  },
+  plasma: {
+    id: "plasma",
+    name: "PLASMA VORTEX BOMB",
+    shortName: "PLASMA",
+    art: "bomb_plasma",
+    color: "#e855ff",
+    radius: 210,
+    damage: 7,
+    desc: "Superheated plasma singularity! Pulls foes inward into a blazing violet-cyan vortex for 7 devastating DMG!"
+  },
+  glue: {
+    id: "glue",
+    name: "STICKY GLUE BOMB",
+    shortName: "GLUE",
+    art: "bomb_glue",
+    color: "#ffd84d",
+    radius: 195,
+    damage: 1,
+    glueDur: 4.8,
+    bossGlueDur: 1.75,
+    desc: "Industrial adhesive splat! Sticks enemies fast for 4.8s as they struggle to break free — even holds Bosses for a beat!"
   }
 };
 
@@ -720,6 +748,32 @@ export const MERCHANT_PROFILES = {
         stat: "+3 CRYO BOMBS (FREEZE 4.5s)",
         desc: "Freezes Syndicate thugs solid in ice for 4.5s! Frozen enemies take +50% shatter damage.",
         effect: "bomb_cryo"
+      },
+      {
+        id: "roxie_glue_bombs",
+        name: "3× STICKY GLUE BOMBS",
+        category: "weapons",
+        rarity: "uncommon",
+        art: "bomb_glue",
+        colors: ["#ffd84d", "#ffb703", "#5c3a00"],
+        price: 16,
+        weight: 1.5,
+        stat: "+3 GLUE BOMBS (STICKS BOSSES!)",
+        desc: "Industrial amber polymer bombs! Sticks enemies (4.8s) and even bosses (1.75s) in place while they struggle!",
+        effect: "bomb_glue"
+      },
+      {
+        id: "roxie_bobby_pins",
+        name: "3× STEEL BOBBY PINS",
+        category: "junk",
+        rarity: "common",
+        art: "wrench",
+        colors: ["#d8e4f0", "#ffd166", "#3d4652"],
+        price: 6,
+        weight: 0.15,
+        stat: "+3 BOBBY PINS (LOCKPICKING)",
+        desc: "Pack of 3 bent steel lockpicking hairpins. Keep spares handy — you can't crack safes without one!",
+        effect: "bobby_pins_3"
       },
       {
         id: "roxie_canteen",
@@ -1333,6 +1387,32 @@ export const MERCHANT_PROFILES = {
         stat: "+3 NAPALM BOMBS (FIRE POOL)",
         desc: "Incendiary Armory bombs that coat the asphalt in a blazing 5-second fire trap!",
         effect: "bomb_napalm"
+      },
+      {
+        id: "strider_plasma",
+        name: "3× PLASMA VORTEX BOMBS",
+        category: "weapons",
+        rarity: "legendary",
+        art: "bomb_plasma",
+        colors: ["#d946ef", "#5ceeff", "#2d124d"],
+        price: 22,
+        weight: 1.5,
+        stat: "+3 PLASMA BOMBS (VORTEX PULL)",
+        desc: "Violet singularity ordnance! Pulls nearby thugs inward and detonates for massive plasma blast damage!",
+        effect: "bomb_plasma"
+      },
+      {
+        id: "strider_glue",
+        name: "3× STICKY GLUE BOMBS",
+        category: "weapons",
+        rarity: "uncommon",
+        art: "bomb_glue",
+        colors: ["#ffd84d", "#ffb703", "#5c3a00"],
+        price: 15,
+        weight: 1.5,
+        stat: "+3 GLUE BOMBS (STICKS BOSSES!)",
+        desc: "Heavy industrial adhesive canisters! Traps mobs for 4.8s and briefly glues bosses while they break free!",
+        effect: "bomb_glue"
       }
     ]
   },
@@ -1508,6 +1588,7 @@ export const NPC_MERCHANT_MAP = {
   chip: "chip",
   barnaby: "barnaby",
   repair_badger: "barnaby",
+  repair_tusk: "brutus",
   doc: "doc",
   clinic_doc: "doc",
   squeaks: "squeaks",
@@ -1689,9 +1770,12 @@ export function restockMerchantsForNewLevel(econ) {
 
 export function createEconomyState() {
   const saved = loadWarpProgress();
-  // Heroes start with NOTHING in their pack except a few Field Med Packs — earn all loot by scavenging!
+  // Heroes start with Field Med Packs + 3 Steel Bobby Pins for cracking Syndicate Safes — earn all other loot by scavenging!
   const medPackDef = SCAVENGE_LOOT_TABLE.find((i) => i.id === "med_pack");
-  const starterItems = medPackDef ? [{ ...medPackDef, qty: 3 }] : [];
+  const bobbyPinDef = SCAVENGE_LOOT_TABLE.find((i) => i.id === "bobby_pin");
+  const starterItems = [];
+  if (medPackDef) starterItems.push({ ...medPackDef, qty: 3 });
+  if (bobbyPinDef) starterItems.push({ ...bobbyPinDef, qty: 3 });
 
   const merchantVials = {};
   const merchantBuyback = {};
@@ -1704,17 +1788,35 @@ export function createEconomyState() {
     vials: 30, // Clean Water Vials — the scarce currency of post-nuclear Ellay!
     items: starterItems,
     equippedArmor: null, // Wearable armor piece (Kevlar Plate, Titanium Guard, etc.) with live durability!
-    bombs: { frag: 4, cryo: 3, emp: 3, napalm: 2 },
+    bombs: { frag: 4, cryo: 3, emp: 3, napalm: 2, plasma: 2, glue: 3 },
     activeBomb: "frag",
     purchases: {},
     bonusDamage: 0,
     bonusMaxHp: 0,
     hasPurifier: false,
+    discoveredRelics: [],
+    goldenCannonUnlocked: false,
     merchantVials,
     merchantBuyback,
     teleporterUnlocked: saved.teleporterUnlocked,
     completedLevels: saved.completedLevels
   };
+}
+
+export function getAllRelicDefs() {
+  return SCAVENGE_LOOT_TABLE.filter((i) => i.category === "relic");
+}
+
+export function getBobbyPinCount(econ) {
+  if (!econ || !econ.items) return 0;
+  const it = econ.items.find((i) => i.id === "bobby_pin");
+  return it ? (it.qty || 0) : 0;
+}
+
+export function consumeBobbyPin(econ) {
+  if (!econ || !econ.items) return 0;
+  removeLootItem(econ, "bobby_pin", 1);
+  return getBobbyPinCount(econ);
 }
 
 export function getPackWeight(econ) {
@@ -1723,13 +1825,26 @@ export function getPackWeight(econ) {
 }
 
 export function addLootItem(econ, itemDef, qty = 1) {
-  if (!econ || !itemDef) return;
+  if (!econ || !itemDef) return { justUnlockedGoldenCannon: false };
   const existing = econ.items.find((it) => it.id === itemDef.id);
   if (existing) {
     existing.qty += qty;
   } else {
     econ.items.push({ ...itemDef, qty });
   }
+  let justUnlockedGoldenCannon = false;
+  if (itemDef.category === "relic") {
+    if (!Array.isArray(econ.discoveredRelics)) econ.discoveredRelics = [];
+    if (!econ.discoveredRelics.includes(itemDef.id)) {
+      econ.discoveredRelics.push(itemDef.id);
+      const totalRelics = getAllRelicDefs().length;
+      if (!econ.goldenCannonUnlocked && econ.discoveredRelics.length >= totalRelics) {
+        econ.goldenCannonUnlocked = true;
+        justUnlockedGoldenCannon = true;
+      }
+    }
+  }
+  return { justUnlockedGoldenCannon };
 }
 
 export function removeLootItem(econ, itemId, qty = 1) {
@@ -1752,7 +1867,8 @@ export function sellAllJunk(econ, storeId = "grizzly") {
 
   for (let i = econ.items.length - 1; i >= 0; i--) {
     const it = econ.items[i];
-    if (!sellableCats.has(it.category)) continue;
+    // Never auto-sell Steel Bobby Pins during Sell All Salvage so players keep their lockpicks!
+    if (!sellableCats.has(it.category) || it.id === "bobby_pin") continue;
     const totalVal = it.sellValue * it.qty;
     if (remainingMerchant <= 0) break;
     if (totalVal <= remainingMerchant) {

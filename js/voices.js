@@ -6,114 +6,252 @@ export const COMBAT_QUIPS = {
   cockatoo: {
     start: [
       { id: "cockatoo_start_01", text: "Look at this place... somebody really forgot to take out the trash!" },
-      { id: "cockatoo_start_02", text: "Time to ruffle some syndicate feathers!" }
+      { id: "cockatoo_start_02", text: "Time to ruffle some syndicate feathers!" },
+      { id: "cockatoo_start_03", text: "Crest is combed, blaster's charged, let's roll!" },
+      { id: "cockatoo_start_04", text: "Ellay used to be a nice neighborhood before Caliban moved in!" },
+      { id: "cockatoo_start_05", text: "Alright Freedom Fighters, let's give these goons a wake-up call!" },
+      { id: "cockatoo_start_06", text: "Smells like burnt wiring and bad decisions — my favorite!" },
+      { id: "cockatoo_start_07", text: "Cockatoo is in the building! Everybody look busy!" }
     ],
     kill: [
       { id: "cockatoo_kill_01", text: "Tell Caliban I've got plenty more where that came from!" },
       { id: "cockatoo_kill_02", text: "Ooh, that's gonna void your warranty!" },
       { id: "cockatoo_kill_03", text: "Next time try ducking, pal!" },
       { id: "cockatoo_kill_04", text: "Don't worry—I'm sure that'll buff right out!" },
-      { id: "cockatoo_kill_05", text: "Special delivery from the Feathered Freedom Fighters!" }
+      { id: "cockatoo_kill_05", text: "Special delivery from the Feathered Freedom Fighters!" },
+      { id: "cockatoo_kill_06", text: "Lights out, scrap-head!" },
+      { id: "cockatoo_kill_07", text: "Boom! That's one less street thug on Ellay's payroll!" },
+      { id: "cockatoo_kill_08", text: "Fly south for the winter, pal!" },
+      { id: "cockatoo_kill_09", text: "Hope you saved the receipt for that armor!" },
+      { id: "cockatoo_kill_10", text: "Say goodnight to the bad guy!" },
+      { id: "cockatoo_kill_11", text: "You call that an ambush? I've seen tougher pigeons!" },
+      { id: "cockatoo_kill_12", text: "Order up—one knuckle sandwich to go!" },
+      { id: "cockatoo_kill_13", text: "Should've stayed in bed today, buddy!" },
+      { id: "cockatoo_kill_14", text: "Clean sweep! Somebody get a broom!" },
+      { id: "cockatoo_kill_15", text: "That's what you get for messing with a cockatoo!" },
+      { id: "cockatoo_kill_16", text: "Whoops! Did I break your shiny gadget?" },
+      { id: "cockatoo_kill_17", text: "Down goes another Syndicate stooge!" },
+      { id: "cockatoo_kill_18", text: "Featherweight champion of Sector Seven, baby!" },
+      { id: "cockatoo_kill_19", text: "Keep the change, you rusty varmint!" },
+      { id: "cockatoo_kill_20", text: "Check, please! Next table!" }
     ],
     combo: [
       { id: "cockatoo_combo_01", text: "Whoa, somebody call the cleanup crew—I'm on fire!" },
-      { id: "cockatoo_combo_02", text: "Three-piece combo, extra crispy!" }
+      { id: "cockatoo_combo_02", text: "Three-piece combo, extra crispy!" },
+      { id: "cockatoo_combo_03", text: "Did anybody get that on camera?!" },
+      { id: "cockatoo_combo_04", text: "Boom, boom, BOOM! Like knocking down bowling pins!" },
+      { id: "cockatoo_combo_05", text: "Can't stop, won't stop—Captain's in the zone!" },
+      { id: "cockatoo_combo_06", text: "Somebody cue the heroic trumpet music!" },
+      { id: "cockatoo_combo_07", text: "Whoa—even I didn't know I could move that fast!" }
     ],
     hurt: [
       { id: "cockatoo_hurt_01", text: "Hey! Watch the crest—it takes two hours to style this!" },
-      { id: "cockatoo_hurt_02", text: "Ow! Cheap shot, pal!" }
+      { id: "cockatoo_hurt_02", text: "Ow! Cheap shot, pal!" },
+      { id: "cockatoo_hurt_03", text: "Okay, NOW you've officially ruined my mood!" },
+      { id: "cockatoo_hurt_04", text: "Hey! That's dry-clean only!" },
+      { id: "cockatoo_hurt_05", text: "Oof! Alright, no more Mr. Nice Bird!" },
+      { id: "cockatoo_hurt_06", text: "Watch the plumage, buddy!" },
+      { id: "cockatoo_hurt_07", text: "Yowch! You're gonna pay for that scratch!" }
     ],
     powerup: [
       { id: "cockatoo_powerup_01", text: "Ooh, shiny! Don't mind if I do!" },
-      { id: "cockatoo_powerup_02", text: "Now THAT'S what I call an upgrade!" }
+      { id: "cockatoo_powerup_02", text: "Now THAT'S what I call an upgrade!" },
+      { id: "cockatoo_powerup_03", text: "Jackpot! Just what the Captain ordered!" },
+      { id: "cockatoo_powerup_04", text: "Ooh yeah, feel that extra firepower!" },
+      { id: "cockatoo_powerup_05", text: "Don't mind if I borrow this permanently!" },
+      { id: "cockatoo_powerup_06", text: "Look out Syndicate—I just leveled up my toy box!" }
     ],
     super: [
-      { id: "cockatoo_super_01", text: "Hope you brought an umbrella—FEATHER-STORM incoming!" }
+      { id: "cockatoo_super_01", text: "Hope you brought an umbrella—FEATHER-STORM incoming!" },
+      { id: "cockatoo_super_02", text: "Clearing the whole boulevard in three... two... ONE!" },
+      { id: "cockatoo_super_03", text: "Maximum plumage! FEATHER-STORM OVERDRIVE!" },
+      { id: "cockatoo_super_04", text: "Watch the skies, creeps—here comes the Captain's special!" }
     ],
     miniboss: [
-      { id: "cockatoo_miniboss_01", text: "Cute scrap-walker, Ratini! Did you build that out of a toaster?" }
+      { id: "cockatoo_miniboss_01", text: "Cute scrap-walker, Ratini! Did you build that out of a toaster?" },
+      { id: "cockatoo_miniboss_02", text: "Whoa, big ugly boss alert! Good thing I brought extra ammo!" },
+      { id: "cockatoo_miniboss_03", text: "Step right up, heavyweight—let's see what you've got!" },
+      { id: "cockatoo_miniboss_04", text: "You're blocking the street, pal, and I don't pay tolls!" }
     ],
     boss: [
-      { id: "cockatoo_boss_01", text: "A giant robot cat? Seriously, Caliban? Compensating much?" }
+      { id: "cockatoo_boss_01", text: "A giant robot cat? Seriously, Caliban? Compensating much?" },
+      { id: "cockatoo_boss_02", text: "End of the line, big guy! Ellay belongs to the birds!" },
+      { id: "cockatoo_boss_03", text: "Alright, main event time—let's bring the house down!" },
+      { id: "cockatoo_boss_04", text: "Big chair, big ego, bigger target! Let's dance!" }
     ],
     victory: [
-      { id: "cockatoo_victory_01", text: "And THAT is how a cockatoo cleans up downtown!" }
+      { id: "cockatoo_victory_01", text: "And THAT is how a cockatoo cleans up downtown!" },
+      { id: "cockatoo_victory_02", text: "Another district liberated! Somebody get me a soda!" },
+      { id: "cockatoo_victory_03", text: "Tell Caliban we're just getting started!" },
+      { id: "cockatoo_victory_04", text: "Mission complete—and not a single crest feather out of place!" }
     ]
   },
 
   socrates: {
     start: [
       { id: "socrates_start_01", text: "Hmph! Back in the Feather-Corps we cleared twice this rubble before reveille!" },
-      { id: "socrates_start_02", text: "My brass leg's aching already... somebody's gonna pay for that!" }
+      { id: "socrates_start_02", text: "My brass leg's aching already... somebody's gonna pay for that!" },
+      { id: "socrates_start_03", text: "Lock and load, soldiers! No mercy for Caliban's rabble!" },
+      { id: "socrates_start_04", text: "Brass leg oiled, cigars stowed, cannon loaded—move out!" },
+      { id: "socrates_start_05", text: "Let's show these tin-pot hoodlums what real discipline looks like!" },
+      { id: "socrates_start_06", text: "Keep your eyes peeled and your powder dry, rookies!" },
+      { id: "socrates_start_07", text: "Sergeant Socrates reporting for demolition duty!" }
     ],
     kill: [
       { id: "socrates_kill_01", text: "Sit down, maggot! You're dismissed!" },
       { id: "socrates_kill_02", text: "Bah! Kids today can't even take a proper brass shell!" },
       { id: "socrates_kill_03", text: "Stay down and polish my peg-leg!" },
       { id: "socrates_kill_04", text: "That's what happens when you skip basic training!" },
-      { id: "socrates_kill_05", text: "Hmph! Scrap metal—just like the good old days!" }
+      { id: "socrates_kill_05", text: "Hmph! Scrap metal—just like the good old days!" },
+      { id: "socrates_kill_06", text: "Drop and give me twenty—oh wait, you're already down!" },
+      { id: "socrates_kill_07", text: "Target neutralized! Next clown in line!" },
+      { id: "socrates_kill_08", text: "You call that cover?! Pathetic!" },
+      { id: "socrates_kill_09", text: "Sent straight to the scrapheap with honors!" },
+      { id: "socrates_kill_10", text: "Never bring a peashooter to a Sergeant's war!" },
+      { id: "socrates_kill_11", text: "Heh! Still sharper than half these young recruits!" },
+      { id: "socrates_kill_12", text: "Boom! That'll rattle your rivets loose!" },
+      { id: "socrates_kill_13", text: "Back in '98 we didn't even need plasma—just grit!" },
+      { id: "socrates_kill_14", text: "You're out of uniform AND out of luck!" },
+      { id: "socrates_kill_15", text: "Chalk another one up for the old warbird!" },
+      { id: "socrates_kill_16", text: "Discharged! Permanently!" },
+      { id: "socrates_kill_17", text: "Tell your commander Socrates says hi!" },
+      { id: "socrates_kill_18", text: "That's regulation firepower right there!" },
+      { id: "socrates_kill_19", text: "Hmph! Barely warmed up my barrel!" },
+      { id: "socrates_kill_20", text: "Fall in line—flat on the pavement!" }
     ],
     combo: [
       { id: "socrates_combo_01", text: "Still got it! Somebody write that down!" },
-      { id: "socrates_combo_02", text: "Not bad for an old warbird with a brass leg, eh?" }
+      { id: "socrates_combo_02", text: "Not bad for an old warbird with a brass leg, eh?" },
+      { id: "socrates_combo_03", text: "Textbook flanking! Put that in the field manual!" },
+      { id: "socrates_combo_04", text: "Stack 'em like sandbags, boys!" },
+      { id: "socrates_combo_05", text: "Hah! Just like the Battle of Rust Creek!" },
+      { id: "socrates_combo_06", text: "Give this veteran a medal—and more shells!" },
+      { id: "socrates_combo_07", text: "That's five-star military precision right there!" }
     ],
     hurt: [
       { id: "socrates_hurt_01", text: "Blast it! Right in the bad knee!" },
-      { id: "socrates_hurt_02", text: "Why you little—get off my battlefield!" }
+      { id: "socrates_hurt_02", text: "Why you little—get off my battlefield!" },
+      { id: "socrates_hurt_03", text: "Gah! You just dented my favorite brass plate!" },
+      { id: "socrates_hurt_04", text: "Tis merely a flesh wound—now eat artillery!" },
+      { id: "socrates_hurt_05", text: "Insubordination! I'll court-martial your whole squad!" },
+      { id: "socrates_hurt_06", text: "Oof! That's gonna make my rheumatism flare up!" },
+      { id: "socrates_hurt_07", text: "Hit an old veteran, will ya?! Bad move!" }
     ],
     powerup: [
       { id: "socrates_powerup_01", text: "Finally! Some proper military-grade hardware!" },
-      { id: "socrates_powerup_02", text: "Now THIS has some real kick to it!" }
+      { id: "socrates_powerup_02", text: "Now THIS has some real kick to it!" },
+      { id: "socrates_powerup_03", text: "Quartermaster would weep tears of joy seeing this!" },
+      { id: "socrates_powerup_04", text: "Heavy ordnance secured—stand clear!" },
+      { id: "socrates_powerup_05", text: "Heh! Reminds me of my old trench mortar!" },
+      { id: "socrates_powerup_06", text: "Now we're cooking with rocket fuel!" }
     ],
     super: [
-      { id: "socrates_super_01", text: "INCOMING ARTILLERY! Cover your ears, rookies!" }
+      { id: "socrates_super_01", text: "INCOMING ARTILLERY! Cover your ears, rookies!" },
+      { id: "socrates_super_02", text: "FIRE FOR EFFECT! Rain steel on 'em!" },
+      { id: "socrates_super_03", text: "Peg-leg thrusters full blast—LIGHT 'EM UP!" },
+      { id: "socrates_super_04", text: "Danger close! Sergeant's dropping the hammer!" }
     ],
     miniboss: [
-      { id: "socrates_miniboss_01", text: "Ratini! Get out of that rusted tin bucket before I kick a dent in it!" }
+      { id: "socrates_miniboss_01", text: "Ratini! Get out of that rusted tin bucket before I kick a dent in it!" },
+      { id: "socrates_miniboss_02", text: "Heavy armor spotted! Aim for the joints and don't flinch!" },
+      { id: "socrates_miniboss_03", text: "So you're the local muscle? Let's test your welds!" },
+      { id: "socrates_miniboss_04", text: "I've seen scarier tin cans in my ration kit!" }
     ],
     boss: [
-      { id: "socrates_boss_01", text: "A giant tin-can alley cat?! I've scrapped bigger tanks with a butter knife!" }
+      { id: "socrates_boss_01", text: "A giant tin-can alley cat?! I've scrapped bigger tanks with a butter knife!" },
+      { id: "socrates_boss_02", text: "All units converge! Bring this warlord crashing down!" },
+      { id: "socrates_boss_03", text: "Been waiting forty years for a proper boss fight—charge!" },
+      { id: "socrates_boss_04", text: "Your empire ends on my watch, Caliban!" }
     ],
     victory: [
-      { id: "socrates_victory_01", text: "Mission accomplished! Now somebody get me a hot mug of oil and a chair!" }
+      { id: "socrates_victory_01", text: "Mission accomplished! Now somebody get me a hot mug of oil and a chair!" },
+      { id: "socrates_victory_02", text: "Sector secured! Outstanding hustle, Freedom Fighters!" },
+      { id: "socrates_victory_03", text: "Another glorious victory for the Corps!" },
+      { id: "socrates_victory_04", text: "Dismissed, Syndicate! Pack your bags!" }
     ]
   },
 
   petra: {
     start: [
       { id: "petra_start_01", text: "Alright boys, try to keep up—I've got a city to save!" },
-      { id: "petra_start_02", text: "Time to turn up the heat in Sector 07!" }
+      { id: "petra_start_02", text: "Time to turn up the heat in Sector 07!" },
+      { id: "petra_start_03", text: "Blades honed, visor clear—let's make this stylish!" },
+      { id: "petra_start_04", text: "Stay sharp, squad. I'm taking point!" },
+      { id: "petra_start_05", text: "Caliban's goons won't even hear me coming!" },
+      { id: "petra_start_06", text: "Ready to dance? Let's crash their party!" },
+      { id: "petra_start_07", text: "Agent Petra on the clock—Syndicate's worst nightmare!" }
     ],
     kill: [
       { id: "petra_kill_01", text: "Too slow, sweetheart!" },
       { id: "petra_kill_02", text: "Boom! Put that in your syndicate report!" },
       { id: "petra_kill_03", text: "Nice try, scrap-heap—not even close!" },
       { id: "petra_kill_04", text: "Who's next? I'm just getting warmed up!" },
-      { id: "petra_kill_05", text: "Don't blink—you'll miss my best move!" }
+      { id: "petra_kill_05", text: "Don't blink—you'll miss my best move!" },
+      { id: "petra_kill_06", text: "Clean strike! Next!" },
+      { id: "petra_kill_07", text: "Better luck in your next rebuild, tin-can!" },
+      { id: "petra_kill_08", text: "Style points: ten out of ten!" },
+      { id: "petra_kill_09", text: "Didn't even break a sweat!" },
+      { id: "petra_kill_10", text: "Watch the footwork—that's how a pro does it!" },
+      { id: "petra_kill_11", text: "Outclassed and outmaneuvered!" },
+      { id: "petra_kill_12", text: "Cross another bogey off the list!" },
+      { id: "petra_kill_13", text: "Sorry—was I moving too fast for you?" },
+      { id: "petra_kill_14", text: "Right on target! Bullseye!" },
+      { id: "petra_kill_15", text: "Take a seat and watch how it's done!" },
+      { id: "petra_kill_16", text: "Syndicate really scrapes the bottom of the barrel, huh?" },
+      { id: "petra_kill_17", text: "Tag—you're scrapped!" },
+      { id: "petra_kill_18", text: "Swift, silent, and seriously deadly!" },
+      { id: "petra_kill_19", text: "That's what happens when you step into my lane!" },
+      { id: "petra_kill_20", text: "Case closed!" }
     ],
     combo: [
       { id: "petra_combo_01", text: "Unstoppable! Eat plasma dust!" },
-      { id: "petra_combo_02", text: "Catch me if you can—spoiler: you can't!" }
+      { id: "petra_combo_02", text: "Catch me if you can—spoiler: you can't!" },
+      { id: "petra_combo_03", text: "Pure velocity! Nobody touches Petra!" },
+      { id: "petra_combo_04", text: "Like slicing through warm butter!" },
+      { id: "petra_combo_05", text: "Keep 'em coming—my combo meter loves this!" },
+      { id: "petra_combo_06", text: "Zero hesitation, maximum impact!" },
+      { id: "petra_combo_07", text: "Hope the guys are taking notes!" }
     ],
     hurt: [
       { id: "petra_hurt_01", text: "Oh, you did NOT just scuff my boots!" },
-      { id: "petra_hurt_02", text: "Big mistake, pal—now I'm mad!" }
+      { id: "petra_hurt_02", text: "Big mistake, pal—now I'm mad!" },
+      { id: "petra_hurt_03", text: "Lucky hit! Won't happen twice!" },
+      { id: "petra_hurt_04", text: "Ugh! Now it's personal!" },
+      { id: "petra_hurt_05", text: "Okay, gloves are officially off!" },
+      { id: "petra_hurt_06", text: "Tch—barely a scratch, try harder!" },
+      { id: "petra_hurt_07", text: "Oh, you're gonna regret that!" }
     ],
     powerup: [
       { id: "petra_powerup_01", text: "Oh yeah—now we're talking!" },
-      { id: "petra_powerup_02", text: "Ooh, this is gonna be fun!" }
+      { id: "petra_powerup_02", text: "Ooh, this is gonna be fun!" },
+      { id: "petra_powerup_03", text: "Just my size—and deadly!" },
+      { id: "petra_powerup_04", text: "Upgraded and ready to shred!" },
+      { id: "petra_powerup_05", text: "Now that's a serious piece of tech!" },
+      { id: "petra_powerup_06", text: "Watch out boys—Petra's supercharged!" }
     ],
     super: [
-      { id: "petra_super_01", text: "Blink and you'll miss me—PHANTOM BLADE!" }
+      { id: "petra_super_01", text: "Blink and you'll miss me—PHANTOM BLADE!" },
+      { id: "petra_super_02", text: "Lightning speed—CUTTING THROUGH!" },
+      { id: "petra_super_03", text: "Out of my way—BLITZ OVERDRIVE!" },
+      { id: "petra_super_04", text: "Flash of neon, shower of sparks—GO!" }
     ],
     miniboss: [
-      { id: "petra_miniboss_01", text: "Aww, Ratini brought a giant toy! Let's break it!" }
+      { id: "petra_miniboss_01", text: "Aww, Ratini brought a giant toy! Let's break it!" },
+      { id: "petra_miniboss_02", text: "Big, loud, and wide open—my favorite kind of target!" },
+      { id: "petra_miniboss_03", text: "Time to dismantle Caliban's lieutenant!" },
+      { id: "petra_miniboss_04", text: "Step aside, brute—you're way out of your league!" }
     ],
     boss: [
-      { id: "petra_boss_01", text: "A giant metal cat? Let's see how fast you rust, Caliban!" }
+      { id: "petra_boss_01", text: "A giant metal cat? Let's see how fast you rust, Caliban!" },
+      { id: "petra_boss_02", text: "Showtime! Let's take down the head honcho!" },
+      { id: "petra_boss_03", text: "All that armor just makes you slower—watch me!" },
+      { id: "petra_boss_04", text: "No escape this time—let's finish this!" }
     ],
     victory: [
-      { id: "petra_victory_01", text: "Flawless! Tell the syndicate Petra sends her regards!" }
+      { id: "petra_victory_01", text: "Flawless! Tell the syndicate Petra sends her regards!" },
+      { id: "petra_victory_02", text: "Boom! Another win in the books—who's buying dinner?" },
+      { id: "petra_victory_03", text: "Smooth as silk! Ellay breathes easier tonight!" },
+      { id: "petra_victory_04", text: "And that's a wrap! On to the next sector!" }
     ]
   },
 
@@ -121,38 +259,83 @@ export const COMBAT_QUIPS = {
     start: [
       { id: "betto_start_01", text: "Remember: if you run faster than your problems, you're just tired AND have problems!" },
       { id: "betto_start_02", text: "Always shoot where the bad guy IS, not where he WASN'T. Write that down!" },
-      { id: "betto_start_03", text: "A wise bird once told me: don't blink with your eyes open. Deep, right?" }
+      { id: "betto_start_03", text: "A wise bird once told me: don't blink with your eyes open. Deep, right?" },
+      { id: "betto_start_04", text: "Pro tip: if you forget your helmet, just don't get hit in the head!" },
+      { id: "betto_start_05", text: "Today's forecast: 100% chance of me looking awesome and kinda confused!" },
+      { id: "betto_start_06", text: "Remember, team: the floor is made of floor! Stay grounded!" },
+      { id: "betto_start_07", text: "Betto's Wisdom #42: Never challenge a toaster to a staring contest!" }
     ],
     kill: [
       { id: "betto_kill_01", text: "Never fight on an empty stomach—unless it's somebody else's stomach!" },
       { id: "betto_kill_02", text: "Knowledge is power! Which explains why my nightlight never turns on!" },
       { id: "betto_kill_03", text: "Confucius say: he who ducks too late gets a free haircut!" },
       { id: "betto_kill_04", text: "A bird in the hand is worth... wait, why am I holding a bird?!" },
-      { id: "betto_kill_05", text: "If life gives you lemons, throw 'em at a robot and run!" }
+      { id: "betto_kill_05", text: "If life gives you lemons, throw 'em at a robot and run!" },
+      { id: "betto_kill_06", text: "You miss 100% of the naps you don't take—sweet dreams, buddy!" },
+      { id: "betto_kill_07", text: "Did you know gravity only works when you look down? Look! See?!" },
+      { id: "betto_kill_08", text: "Whoa, my laser actually hit where I pointed it! Science!" },
+      { id: "betto_kill_09", text: "Remember: a rolling stone gathers no... uh, free Wi-Fi!" },
+      { id: "betto_kill_10", text: "Boom! That's what happens when you don't floss!" },
+      { id: "betto_kill_11", text: "Don't count your chickens before they... wait, are we chickens? No, cool!" },
+      { id: "betto_kill_12", text: "Always look both ways before crossing a laser beam!" },
+      { id: "betto_kill_13", text: "A watched pot never boils, unless you shoot it with plasma!" },
+      { id: "betto_kill_14", text: "My cousin told me ducks are waterproof—didn't help YOU though!" },
+      { id: "betto_kill_15", text: "He who laughs last probably didn't get the joke!" },
+      { id: "betto_kill_16", text: "Whoa! Did I do that, or did he just trip over my greatness?!" },
+      { id: "betto_kill_17", text: "Never judge a book by its cover—especially if it's a brick!" },
+      { id: "betto_kill_18", text: "Fun fact: two halves make a whole, which is also where you're falling!" },
+      { id: "betto_kill_19", text: "Practice makes... well, slightly less embarrassing mistakes! Boom!" },
+      { id: "betto_kill_20", text: "Betto strikes again! Honestly I'm as surprised as you are!" }
     ],
     combo: [
       { id: "betto_combo_01", text: "Two wrongs don't make a right, but three blasts make a pile of scrap!" },
-      { id: "betto_combo_02", text: "You can't spell 'victory' without 'beep'! Wait... yes you can!" }
+      { id: "betto_combo_02", text: "You can't spell 'victory' without 'beep'! Wait... yes you can!" },
+      { id: "betto_combo_03", text: "Whoa! I'm basically a feathered tornado with good hair!" },
+      { id: "betto_combo_04", text: "Three in a row! Do I win a giant stuffed bear now?!" },
+      { id: "betto_combo_05", text: "Look Mom, no hands! Wait, I AM using my hands!" },
+      { id: "betto_combo_06", text: "Unstoppable genius in motion! Don't ask me how!" },
+      { id: "betto_combo_07", text: "If I keep this up they're gonna put my face on a cereal box!" }
     ],
     hurt: [
       { id: "betto_hurt_01", text: "Ow! What doesn't kill you hurts REALLY bad!" },
-      { id: "betto_hurt_02", text: "Hey! Pain is just weakness leaving the... nope, that's definitely just pain!" }
+      { id: "betto_hurt_02", text: "Hey! Pain is just weakness leaving the... nope, that's definitely just pain!" },
+      { id: "betto_hurt_03", text: "Yow! Who put that punch right where my face was?!" },
+      { id: "betto_hurt_04", text: "Hey! That's my thinking head—mostly!" },
+      { id: "betto_hurt_05", text: "Ouch! Note to self: dodge BEFORE getting hit!" },
+      { id: "betto_hurt_06", text: "Rude! Nobody even said 'heads up'!" },
+      { id: "betto_hurt_07", text: "Ow! My tail feathers felt that in next Tuesday!" }
     ],
     powerup: [
       { id: "betto_powerup_01", text: "Ooh! Finders keepers, losers... probably also looking for this!" },
-      { id: "betto_powerup_02", text: "You know what they say: never look a gift laser in the barrel!" }
+      { id: "betto_powerup_02", text: "You know what they say: never look a gift laser in the barrel!" },
+      { id: "betto_powerup_03", text: "Shiny! If it glows, it's probably nutritious!" },
+      { id: "betto_powerup_04", text: "Ooh, buttons! I'm gonna press ALL of them at once!" },
+      { id: "betto_powerup_05", text: "Power up! Now I'm 200% more aerodynamic!" },
+      { id: "betto_powerup_06", text: "Score! This goes straight into my mystery pocket!" }
     ],
     super: [
-      { id: "betto_super_01", text: "Early bird gets the worm—TURBO BIRD GETS EVERYBODY! STAMPEDE!" }
+      { id: "betto_super_01", text: "Early bird gets the worm—TURBO BIRD GETS EVERYBODY! STAMPEDE!" },
+      { id: "betto_super_02", text: "Beep beep—OUTTA MY WAY, SCIENCE COMING THROUGH!" },
+      { id: "betto_super_03", text: "Engage brain-off, legs-max—SONIC STAMPEDE!" },
+      { id: "betto_super_04", text: "Hold my canteen—I'm about to break the speed of silly!" }
     ],
     miniboss: [
-      { id: "betto_miniboss_01", text: "Whoa, big rat! Remember: the bigger they are, the... uh, heavier they are!" }
+      { id: "betto_miniboss_01", text: "Whoa, big boss! Remember: the bigger they are, the... uh, heavier they are!" },
+      { id: "betto_miniboss_02", text: "Hey, you're huge! Do you buy your shoes in pairs or shipping containers?" },
+      { id: "betto_miniboss_03", text: "Don't panic! Just act taller than him! ...Okay, maybe shoot instead!" },
+      { id: "betto_miniboss_04", text: "Whoa—anybody got a really, really big flyswatter?!" }
     ],
     boss: [
-      { id: "betto_boss_01", text: "A flying chair?! My grandma had one of those, except it didn't shoot lasers!" }
+      { id: "betto_boss_01", text: "A flying chair?! My grandma had one of those, except it didn't shoot lasers!" },
+      { id: "betto_boss_02", text: "Big boss energy! Good thing I ate two breakfasts—both were cereal!" },
+      { id: "betto_boss_03", text: "Hey Caliban! If you're so evil, why is your throne so comfy-looking?!" },
+      { id: "betto_boss_04", text: "Time to use my secret strategy: shoot a lot and hope for the best!" }
     ],
     victory: [
-      { id: "betto_victory_01", text: "When one door closes, another door is probably also locked. We won anyway!" }
+      { id: "betto_victory_01", text: "When one door closes, another door is probably also locked. We won anyway!" },
+      { id: "betto_victory_02", text: "We did it! Wait—which way was the victory snack table again?" },
+      { id: "betto_victory_03", text: "Never doubt Betto! Even when Betto doubts Betto!" },
+      { id: "betto_victory_04", text: "Victory! As the ancient proverb says: woo-hoo!!" }
     ]
   }
 };

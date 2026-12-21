@@ -4353,3 +4353,147 @@ kbd {
     font-size: 9.5px;
   }
 }
+
+
+/* === v1.0.98: 4-HERO LIVE ANIMATED INTRO SQUAD ROW (BLINKING + MOUTH LIP-SYNC) === */
+.story-layout {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.story-squad-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.story-squad-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(10, 16, 26, 0.78);
+  border: 2px solid rgba(120, 165, 210, 0.25);
+  border-radius: 12px;
+  padding: 6px 6px 5px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  opacity: 0.62;
+}
+
+.story-squad-card canvas {
+  width: 100%;
+  max-width: 124px;
+  height: auto;
+  aspect-ratio: 132 / 146;
+  border-radius: 8px;
+  display: block;
+}
+
+.story-squad-card span {
+  margin-top: 5px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #9ec5e6;
+  text-align: center;
+}
+
+.story-squad-card.speaking {
+  opacity: 1;
+  border-color: #ffd166;
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.45), inset 0 0 12px rgba(92, 238, 255, 0.18);
+  transform: translateY(-3px) scale(1.03);
+}
+
+.story-squad-card.speaking span {
+  color: #ffe066;
+}
+
+/* === v1.0.98: ELLAY RELIC COLLECTION MUSEUM & GOLDEN PHOENIX CANNON AWARD === */
+.phone-relics-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 14px;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.relics-award-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(38, 22, 64, 0.92), rgba(16, 28, 46, 0.94));
+  border: 1.5px solid rgba(213, 128, 255, 0.5);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.relics-award-banner.unlocked {
+  background: linear-gradient(135deg, rgba(78, 52, 10, 0.95), rgba(34, 22, 10, 0.95));
+  border-color: #ffd166;
+  box-shadow: 0 0 24px rgba(255, 209, 102, 0.42);
+}
+
+.relics-museum-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.relic-trophy-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: rgba(11, 20, 32, 0.88);
+  border: 1.5px solid rgba(92, 238, 255, 0.2);
+}
+
+.relic-trophy-card.found {
+  border-color: #d580ff;
+  background: linear-gradient(180deg, rgba(44, 24, 68, 0.82), rgba(14, 22, 36, 0.92));
+  box-shadow: 0 4px 14px rgba(213, 128, 255, 0.22);
+}
+
+.relic-trophy-card img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  margin-bottom: 6px;
+}
+
+.relic-trophy-card.locked img {
+  filter: brightness(0) invert(0.18) drop-shadow(0 0 4px rgba(92, 238, 255, 0.25));
+  opacity: 0.65;
+}
+
+.relic-trophy-name {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #f3e8ff;
+  margin-bottom: 3px;
+}
+
+.relic-trophy-card.locked .relic-trophy-name {
+  color: #6c849c;
+}
+
+.relic-trophy-desc {
+  font-size: 10px;
+  line-height: 1.3;
+  color: #9ec0db;
+}
+
+@media (max-width: 760px) {
+  .relics-museum-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=97";
-import { sound } from "./audio.js?v=97";
-import { voices } from "./voices.js?v=97";
-import { LockpickMinigame } from "./lockpick.js?v=97";
+import { AssetStore } from "./sprites.js?v=98";
+import { sound } from "./audio.js?v=98";
+import { voices } from "./voices.js?v=98";
+import { LockpickMinigame } from "./lockpick.js?v=98";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -16,7 +16,7 @@ import {
   createHallwayFloorData,
   createLevelData,
   createOppositeSideLevelData
-} from "./level.js?v=97";
+} from "./level.js?v=98";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -34,9 +34,9 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=97";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=97";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=97";
+} from "./entities.js?v=98";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=98";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=98";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -48,7 +48,10 @@ import {
   SCAVENGE_LOOT_TABLE,
   WEARABLE_ARMOR_DEFS,
   addLootItem,
+  consumeBobbyPin,
   createEconomyState,
+  getAllRelicDefs,
+  getBobbyPinCount,
   getMerchantProfile,
   getMerchantStock,
   getPackWeight,
@@ -60,11 +63,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=97";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=97";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=97";
+} from "./economy.js?v=98";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=98";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=98";
 
-export const GAME_VERSION = "v1.0.97";
+export const GAME_VERSION = "v1.0.98";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -178,6 +181,7 @@ const ui = {
   btnVoicePause: document.getElementById("btn-voice-pause"),
   btnSwitchPause: document.getElementById("btn-switch-pause"),
   btnRestartPause: document.getElementById("btn-restart-pause"),
+  btnTitlePause: document.getElementById("btn-title-pause"),
   btnCheckpoint: document.getElementById("btn-checkpoint"),
   btnSwitchGo: document.getElementById("btn-switch-go"),
   btnRestartGo: document.getElementById("btn-restart-go"),
@@ -258,6 +262,16 @@ const ui = {
   phonePaneItems: document.getElementById("phone-pane-items"),
   phonePaneMap: document.getElementById("phone-pane-map"),
   phonePaneStat: document.getElementById("phone-pane-stat"),
+  phonePaneRelics: document.getElementById("phone-pane-relics"),
+  phoneRelicsBanner: document.getElementById("phone-relics-banner"),
+  phoneRelicsGrid: document.getElementById("phone-relics-grid"),
+  storySquadRow: document.getElementById("story-squad-row"),
+  storyFaces: {
+    cockatoo: document.getElementById("story-face-cockatoo"),
+    petra: document.getElementById("story-face-petra"),
+    socrates: document.getElementById("story-face-socrates"),
+    betto: document.getElementById("story-face-betto")
+  },
   phoneColPlayer: document.querySelector(".phone-col-player"),
   phoneColMerchant: document.getElementById("phone-col-merchant"),
   pipList: document.getElementById("pip-list"),
@@ -310,6 +324,16 @@ function openSafeLockpick(sf) {
   if (!sf || sf.cracked || state.mode !== "playing") return;
   if (state.doorWalk || state.hallTransition) return;
   if (state.horde && state.horde.active) return;
+  if (!state.econ) state.econ = createEconomyState();
+  const pinCount = getBobbyPinCount(state.econ);
+  if (pinCount <= 0) {
+    sound.playUiSelect();
+    if (state.player) {
+      fx.addPopup(state.player.cx, state.player.y - 26, "📌 NO BOBBY PINS! BUY OR SCAVENGE!", "#ff6b57", 17);
+    }
+    showBanner("📌 BOBBY PIN REQUIRED!", "SCAVENGE STEEL BOBBY PINS FROM JUNK OR BUY THEM AT SHOPS TO PICK SAFES!", 2.8);
+    return;
+  }
   input.left = false;
   input.right = false;
   input.up = false;
@@ -320,6 +344,14 @@ function openSafeLockpick(sf) {
   resetTouchInputs();
   setMode("lockpick");
   lockpick.open(sf, {
+    bobbyPins: pinCount,
+    onBreakPin: () => {
+      const rem = consumeBobbyPin(state.econ);
+      if (rem <= 0) {
+        showBanner("📌 OUT OF BOBBY PINS!", "YOUR LAST BOBBY PIN SNAPPED — SCAVENGE OR BUY MORE AT A SHOP!", 2.8);
+      }
+      return rem;
+    },
     onRumble: (a, b, ms) => rumbleGamepad(a, b, ms),
     onClose: () => {
       if (state.mode === "lockpick") setMode("playing");
@@ -812,8 +844,8 @@ function pollGamepad(dt = 1 / 60) {
     curDRight = btn(15);
   }
 
-  // Xbox Back / PS Share, Create, or Touchpad (btn 17): Feather-Phone!
-  const curBack = btn(8) || btn(17);
+  // Xbox Back / View (btn 8), Guide/Share (btn 16), or PS Share/Create/Touchpad (btn 17): Open Feather-Phone ANYTIME!
+  const curBack = btn(8) || btn(16) || btn(17);
   // L3 click locks aim in place cleanly; Right Stick also aims in place!
   input.gpLockAim = btn(10);
 
@@ -915,7 +947,7 @@ function pollGamepad(dt = 1 / 60) {
     }
   } else if (state.mode === "pipboy") {
     // Silky-smooth Xbox Left Joystick + D-Pad Navigation inside the Feather-Phone (including Center Action Buttons!)
-    const tabOrder = pipState.canTrade ? ["stat", "inv", "trade", "map"] : ["stat", "inv", "map"];
+    const tabOrder = pipState.canTrade ? ["stat", "inv", "trade", "relics", "map"] : ["stat", "inv", "relics", "map"];
     const catOrder = ["all", "junk", "tech", "relic", "weapons", "aid", "armor"];
     const nowMs = performance.now();
 
@@ -1393,6 +1425,9 @@ const state = {
   rescueUsed: false,
   ratiniAssistUsed: false,
   rescueAlly: null,
+  squadRelief: [],
+  squadReliefWave: 0,
+  bossDefeats: [],
 
   level: null,
   coopEnabled: false,
@@ -1539,7 +1574,120 @@ function drawStudioPortraitToCanvas(canvasEl, heroId, accent = "#5ceeff") {
   return true;
 }
 
+// Animated 4-Hero Facial Spec (normalized 0..1 on portrait_cockatoo/petra/socrates/betto.jpg) for real-time eye blinks & beak lip-sync!
+const HERO_TALK_FACE_SPECS = {
+  cockatoo: {
+    zoom: 1.55, focusU: 0.44, focusV: 0.31,
+    lidColor: "#e8e4dc",
+    eyes: [{ u: 0.416, v: 0.270, rx: 0.022, ry: 0.015 }, { u: 0.451, v: 0.270, rx: 0.022, ry: 0.015 }],
+    mouth: { u: 0.434, v: 0.342, rx: 0.038, ry: 0.024, inner: "#3b120e", jaw: "#e08a1e" }
+  },
+  petra: {
+    zoom: 1.15, focusU: 0.50, focusV: 0.46,
+    lidColor: "#b86ad9",
+    eyes: [{ u: 0.370, v: 0.422, rx: 0.072, ry: 0.044 }, { u: 0.625, v: 0.422, rx: 0.072, ry: 0.044 }],
+    mouth: { u: 0.498, v: 0.536, rx: 0.088, ry: 0.034, inner: "#4a1026", jaw: "#e89c1e" }
+  },
+  socrates: {
+    zoom: 1.48, focusU: 0.60, focusV: 0.24,
+    lidColor: "#b8321e",
+    eyes: [{ u: 0.685, v: 0.215, rx: 0.036, ry: 0.028 }],
+    mouth: { u: 0.625, v: 0.278, rx: 0.035, ry: 0.024, inner: "#36100c", jaw: "#d4881c" }
+  },
+  betto: {
+    zoom: 1.52, focusU: 0.53, focusV: 0.24,
+    lidColor: "#4a8ad4",
+    eyes: [{ u: 0.512, v: 0.184, rx: 0.026, ry: 0.022 }, { u: 0.585, v: 0.205, rx: 0.028, ry: 0.020 }],
+    mouth: { u: 0.518, v: 0.270, rx: 0.068, ry: 0.028, inner: "#45160e", jaw: "#f5b82e" }
+  }
+};
+
+function drawAnimatedHeroFaceCanvas(canvasEl, heroId, isSpeaking, time) {
+  if (!canvasEl) return false;
+  const img = assets && assets.portraits && assets.portraits[heroId];
+  if (!img || !img.complete || img.naturalWidth === 0) return false;
+  const spec = HERO_TALK_FACE_SPECS[heroId] || HERO_TALK_FACE_SPECS.cockatoo;
+  const g = canvasEl.getContext("2d");
+  const W = canvasEl.width;
+  const H = canvasEl.height;
+  g.clearRect(0, 0, W, H);
+
+  const baseScale = Math.max(W / img.naturalWidth, H / img.naturalHeight) * (spec.zoom || 1.2);
+  const talkBob = isSpeaking ? Math.sin(time * 13) * 2.2 : Math.sin(time * 2.2 + heroId.length) * 0.8;
+  const dw = img.naturalWidth * baseScale;
+  const dh = img.naturalHeight * baseScale;
+  const dx = W * 0.5 - (spec.focusU || 0.5) * dw;
+  const dy = H * 0.44 - (spec.focusV || 0.35) * dh + talkBob;
+
+  g.save();
+  g.beginPath();
+  g.roundRect(0, 0, W, H, 8);
+  g.clip();
+  g.drawImage(img, dx, dy, dw, dh);
+
+  // 1) Organic staggered eye blink across all 4 heroes!
+  const seed = heroId === "cockatoo" ? 0.3 : heroId === "petra" ? 1.7 : heroId === "socrates" ? 2.9 : 4.1;
+  const blinkCycle = (time + seed) % 3.6;
+  const blinkAmt = blinkCycle < 0.15 ? Math.sin((blinkCycle / 0.15) * Math.PI) : 0;
+  if (blinkAmt > 0.08) {
+    g.fillStyle = spec.lidColor;
+    for (const eye of spec.eyes) {
+      const ex = dx + eye.u * dw;
+      const ey = dy + eye.v * dh;
+      g.beginPath();
+      g.ellipse(ex, ey, eye.rx * dw, Math.max(1.5, eye.ry * dh * blinkAmt), 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+
+  // 2) Live Mouth / Beak Open-and-Close Lip-Sync while actively talking!
+  if (isSpeaking && spec.mouth) {
+    const syllable = Math.max(0, Math.sin(time * 17.5) * 0.65 + Math.sin(time * 27.3) * 0.45);
+    if (syllable > 0.08) {
+      const mx = dx + spec.mouth.u * dw;
+      const my = dy + spec.mouth.v * dh;
+      const mrx = spec.mouth.rx * dw * (0.78 + syllable * 0.25);
+      const mry = spec.mouth.ry * dh * syllable;
+      // Articulated lower beak drop
+      g.fillStyle = spec.mouth.jaw;
+      g.beginPath();
+      g.ellipse(mx, my + mry * 0.85, mrx * 0.92, mry * 0.72, 0, 0, Math.PI);
+      g.fill();
+      // Dark warm open mouth cavity + tongue hint
+      g.fillStyle = spec.mouth.inner;
+      g.beginPath();
+      g.ellipse(mx, my + mry * 0.25, mrx * 0.82, Math.max(1.8, mry * 0.85), 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#d9536f";
+      g.beginPath();
+      g.ellipse(mx, my + mry * 0.62, mrx * 0.44, Math.max(1, mry * 0.36), 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+
+  const vig = g.createLinearGradient(0, H * 0.74, 0, H);
+  vig.addColorStop(0, "rgba(0,0,0,0)");
+  vig.addColorStop(1, "rgba(6,10,16,0.52)");
+  g.fillStyle = vig;
+  g.fillRect(0, H * 0.74, W, H * 0.26);
+  g.restore();
+  return true;
+}
+
+function renderStorySquadAnimated(activeSpeakerId, time = 0) {
+  const heroes = ["cockatoo", "petra", "socrates", "betto"];
+  for (const hId of heroes) {
+    const cEl = ui.storyFaces && ui.storyFaces[hId];
+    if (cEl) {
+      drawAnimatedHeroFaceCanvas(cEl, hId, hId === activeSpeakerId, time);
+      const card = cEl.closest(".story-squad-card");
+      if (card) card.classList.toggle("speaking", hId === activeSpeakerId);
+    }
+  }
+}
+
 function drawStoryPortrait(speakerId) {
+  renderStorySquadAnimated(speakerId, state.time || 0);
   if (!ui.storyPortrait) return;
   if (drawStudioPortraitToCanvas(ui.storyPortrait, speakerId)) return;
   const g = ui.storyPortrait.getContext("2d");
@@ -1794,6 +1942,12 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
       lootColor: bDef.color
     });
   }
+  // Place 1 rare, exciting Flamethrower pickup along the street (occasional, never spammed!)
+  state.level.pickups.push({
+    x: Math.round(540 + streetSpan * 0.56),
+    y: GROUND_Y,
+    kind: "flamethrower"
+  });
   state.enemies = state.level.enemySpawns.map((s) => new Enemy(s));
   // 100% Unique Chapter Mid-Boss & End-Boss Rosters across all 7 Campaign Levels!
   state.miniBoss =
@@ -1826,6 +1980,9 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   };
   if (ui.hordePill) ui.hordePill.classList.add("hidden");
   state.rescueAlly = null;
+  state.squadRelief = [];
+  state.squadReliefWave = 0;
+  state.bossDefeats = [];
   state.streetSnapshot = null;
   state.hallFloorsCache = {};
   state.hallTransition = null;
@@ -2040,6 +2197,12 @@ function syncPowerupHud() {
   if (p.bazookaAmmo > 0) {
     chips.push(
       `<div class="pu-chip pu-mega" style="border-color:#ff5c4d;color:#ffd166">🚀 BAZOOKA ×${p.bazookaAmmo}</div>`
+    );
+  }
+  if (p.flamethrowerTimer > 0) {
+    const pct = Math.min(100, (p.flamethrowerTimer / 14) * 100);
+    chips.push(
+      `<div class="pu-chip pu-mega" style="border-color:#ff6d1f;color:#ffe699">🔥 FLAMETHROWER <div class="pu-bar"><div class="pu-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#ff4d1a,#ffd166)"></div></div></div>`
     );
   }
   if (p.rapidTimer > 0) {
@@ -2287,6 +2450,7 @@ function getPauseButtons() {
     ui.btnVoicePause,
     ui.btnSwitchPause,
     ui.btnRestartPause,
+    ui.btnTitlePause,
     ui.btnQuitPause && !ui.btnQuitPause.classList.contains("hidden") ? ui.btnQuitPause : null
   ].filter(Boolean);
 }
@@ -2431,7 +2595,7 @@ function syncBombHud() {
 
 function cycleBombType(dir = 1) {
   if (!state.econ) state.econ = createEconomyState();
-  if (!state.econ.bombs) state.econ.bombs = { frag: 4, cryo: 3, emp: 3, napalm: 2 };
+  if (!state.econ.bombs) state.econ.bombs = { frag: 4, cryo: 3, emp: 3, napalm: 2, plasma: 2, glue: 3 };
   const curIdx = Math.max(0, BOMB_ORDER.indexOf(state.econ.activeBomb || "frag"));
   const nextId = BOMB_ORDER[(curIdx + dir + BOMB_ORDER.length) % BOMB_ORDER.length];
   state.econ.activeBomb = nextId;
@@ -2447,7 +2611,7 @@ function cycleBombType(dir = 1) {
 function throwActiveBomb() {
   if (state.mode !== "playing" || !state.player) return;
   if (!state.econ) state.econ = createEconomyState();
-  if (!state.econ.bombs) state.econ.bombs = { frag: 4, cryo: 3, emp: 3, napalm: 2 };
+  if (!state.econ.bombs) state.econ.bombs = { frag: 4, cryo: 3, emp: 3, napalm: 2, plasma: 2, glue: 3 };
   let activeId = state.econ.activeBomb || "frag";
   if ((state.econ.bombs[activeId] || 0) <= 0) {
     const fallback = BOMB_ORDER.find((id) => (state.econ.bombs[id] || 0) > 0);
@@ -2799,9 +2963,9 @@ function applyEconomyEffect(effect, label) {
   } else if (effect === "perm_purifier") {
     econ.hasPurifier = true;
     sound.playPowerup();
-  } else if (effect === "bomb_frag" || effect === "bomb_cryo" || effect === "bomb_emp" || effect === "bomb_napalm") {
+  } else if (effect === "bomb_frag" || effect === "bomb_cryo" || effect === "bomb_emp" || effect === "bomb_napalm" || effect === "bomb_plasma" || effect === "bomb_glue") {
     const bType = effect.replace("bomb_", "");
-    if (!econ.bombs) econ.bombs = { frag: 0, cryo: 0, emp: 0, napalm: 0 };
+    if (!econ.bombs) econ.bombs = { frag: 0, cryo: 0, emp: 0, napalm: 0, plasma: 0, glue: 0 };
     econ.bombs[bType] = (econ.bombs[bType] || 0) + 3;
     econ.activeBomb = bType;
     syncBombHud();
@@ -2829,10 +2993,20 @@ function applyEconomyEffect(effect, label) {
     p.hp = p.maxHp;
     p.shieldCharges = Math.min(3, p.shieldCharges + 1);
     sound.playPowerup();
+  } else if (effect === "bobby_pins_3") {
+    const pinDef = SCAVENGE_LOOT_TABLE.find((i) => i.id === "bobby_pin");
+    if (pinDef) addLootItem(econ, pinDef, 3);
+    sound.playPickup(true);
   } else if (typeof effect === "string" && effect.startsWith("stash:")) {
     const scavengeId = effect.slice(6);
     const scavengeDef = SCAVENGE_LOOT_TABLE.find((i) => i.id === scavengeId);
-    if (scavengeDef) addLootItem(econ, scavengeDef, 1);
+    if (scavengeDef) {
+      const res = addLootItem(econ, scavengeDef, 1);
+      if (res && res.justUnlockedGoldenCannon) {
+        p.hasGoldenCannon = true;
+        showBanner("🌟 ALL 8 RELICS COLLECTED!", "GOLDEN PHOENIX CANNON UNLOCKED (+2 PERMANENT FIREPOWER)!", 3.6);
+      }
+    }
     sound.playPickup(true);
   } else if (effect === "give_stimpaks") {
     const stim = SCAVENGE_LOOT_TABLE.find((i) => i.id === "stimpak_gel");
@@ -2963,6 +3137,53 @@ function renderEllayMapPanel() {
       state.time
     );
   }
+}
+
+function renderPhoneRelicsTab() {
+  if (!ui.phoneRelicsGrid || !ui.phoneRelicsBanner) return;
+  const econ = state.econ || createEconomyState();
+  const allRelics = getAllRelicDefs();
+  // Ensure any relic currently in pack is also marked discovered!
+  if (!Array.isArray(econ.discoveredRelics)) econ.discoveredRelics = [];
+  for (const it of econ.items || []) {
+    if (it.category === "relic" && !econ.discoveredRelics.includes(it.id)) {
+      econ.discoveredRelics.push(it.id);
+    }
+  }
+  if (econ.discoveredRelics.length >= allRelics.length && allRelics.length > 0) {
+    econ.goldenCannonUnlocked = true;
+    if (state.player) state.player.hasGoldenCannon = true;
+  }
+  const foundCount = econ.discoveredRelics.length;
+  const totalCount = allRelics.length;
+  const unlocked = Boolean(econ.goldenCannonUnlocked);
+  ui.phoneRelicsBanner.classList.toggle("unlocked", unlocked);
+  ui.phoneRelicsBanner.innerHTML = `
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:900;color:${unlocked ? "#ffd166" : "#d580ff"}">
+        ${unlocked ? "🌟 GRAND AWARD UNLOCKED — EQUIPPED!" : `🏆 ELLAY RELIC COLLECTION (${foundCount} / ${totalCount} FOUND)`}
+      </div>
+      <div style="font-size:12px;color:#e6f2ff;margin-top:3px">
+        ${unlocked
+          ? "<b>GOLDEN PHOENIX CANNON</b> active! Permanent <b>+2 Golden Plasma Firepower</b> & golden laser sight across all heroes!"
+          : "Collect all 8 pre-war Ellay Relics from streets, safes & shops to unlock the legendary <b>🌟 GOLDEN PHOENIX CANNON (+2 PERMANENT DMG)</b>!"}
+      </div>
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:900;color:${unlocked ? "#ffd166" : "#5ceeff"};white-space:nowrap">
+      ${foundCount} / ${totalCount}
+    </div>
+  `;
+  ui.phoneRelicsGrid.innerHTML = allRelics.map((rel) => {
+    const isFound = econ.discoveredRelics.includes(rel.id);
+    const iconSrc = `assets/items/${rel.art}.png?v=52`;
+    return `
+      <div class="relic-trophy-card ${isFound ? "found" : "locked"}">
+        <img src="${iconSrc}" alt="${rel.name}" />
+        <div class="relic-trophy-name">${isFound ? rel.name : "??? UNDISCOVERED RELIC"}</div>
+        <div class="relic-trophy-desc">${isFound ? rel.desc : "Scavenge streets, crack Syndicate Safes, or browse Bazaar stalls to discover!"}</div>
+      </div>
+    `;
+  }).join("");
 }
 
 function renderPhoneStatsTab() {
@@ -3133,14 +3354,16 @@ function renderPipboy() {
   }
   if (ui.phonePaneMap) ui.phonePaneMap.classList.toggle("hidden", tab !== "map");
   if (ui.phonePaneStat) ui.phonePaneStat.classList.toggle("hidden", tab !== "stat");
+  if (ui.phonePaneRelics) ui.phonePaneRelics.classList.toggle("hidden", tab !== "relics");
 
   const wt = getPackWeight(econ).toFixed(1);
-  if (ui.phoneFootLeft) ui.phoneFootLeft.textContent = `⚖ WT ${wt} / 220 LB • 💧 ${econ.vials} WATER VIALS`;
+  const pins = getBobbyPinCount(econ);
+  if (ui.phoneFootLeft) ui.phoneFootLeft.textContent = `⚖ WT ${wt} / 220 LB • 📌 ${pins} BOBBY PINS • 💧 ${econ.vials} VIALS`;
   if (ui.pipHeroStats && p) {
     const wornTxt = econ.equippedArmor && econ.equippedArmor.durability > 0
       ? ` • 🦺 ${econ.equippedArmor.shortName} (${econ.equippedArmor.durability}/${econ.equippedArmor.maxDurability})`
       : "";
-    ui.pipHeroStats.textContent = `HP: ${p.hp}/${p.maxHp}${wornTxt} • DMG: +${econ.bonusDamage || 0} • SHIELDS: ${p.shieldCharges}`;
+    ui.pipHeroStats.textContent = `HP: ${p.hp}/${p.maxHp}${wornTxt} • DMG: +${(econ.bonusDamage || 0) + (econ.goldenCannonUnlocked ? 2 : 0)} • SHIELDS: ${p.shieldCharges}`;
   }
   if (ui.phoneRadsGauge) drawPhoneRadsGauge(ui.phoneRadsGauge, state.time, econ.vials);
 
@@ -3150,6 +3373,10 @@ function renderPipboy() {
   }
   if (tab === "stat") {
     renderPhoneStatsTab();
+    return;
+  }
+  if (tab === "relics") {
+    renderPhoneRelicsTab();
     return;
   }
 
@@ -3980,7 +4207,7 @@ window.addEventListener("keydown", (e) => {
   }
 
   if (state.mode === "pipboy") {
-    const tabOrder = pipState.canTrade ? ["stat", "inv", "trade", "map"] : ["stat", "inv", "map"];
+    const tabOrder = pipState.canTrade ? ["stat", "inv", "trade", "relics", "map"] : ["stat", "inv", "relics", "map"];
     if (e.code === "ArrowDown" || e.code === "KeyS") movePhoneSelectionY(1);
     else if (e.code === "ArrowUp" || e.code === "KeyW") movePhoneSelectionY(-1);
     else if (e.code === "ArrowRight" || e.code === "KeyD") movePhoneSelectionX(1);
@@ -4853,6 +5080,7 @@ if (ui.selectBetto) ui.selectBetto.addEventListener("click", () => selectHero("b
 ui.btnResume.addEventListener("click", () => setMode(pauseReturnMode || "playing"));
 if (ui.btnSwitchPause) ui.btnSwitchPause.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
 ui.btnRestartPause.addEventListener("click", () => startGame(false));
+if (ui.btnTitlePause) ui.btnTitlePause.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
 ui.btnCheckpoint.addEventListener("click", () => startGame(true));
 if (ui.btnSwitchGo) ui.btnSwitchGo.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
 ui.btnRestartGo.addEventListener("click", () => startGame(false));
@@ -5431,13 +5659,82 @@ function updatePlaying(dt) {
     rumbleGamepad(0.65, 0.75, 450);
   }
 
+  // === CINEMATIC BOSS DEFEAT SEQUENCES (Mech shatter + Ratini fleeing, Wasp spiraling off, Heavy crash-falls!) ===
+  const spawnBossDefeatSequence = (bObj) => {
+    if (!bObj) return;
+    const kind = bObj.bossKind || "";
+    const bx = bObj.cx || (bObj.x + (bObj.w || 220) * 0.5);
+    const by = GROUND_Y;
+    let cfg = {
+      style: "crash_fall",
+      imgKey: "calibanHoverChair",
+      drawH: 295,
+      line: "NO!! MY EMPIRE!!"
+    };
+    if (!kind && bObj.isMiniBoss) {
+      cfg = {
+        style: "ratini_flee",
+        imgKey: null,
+        drawH: 280,
+        line: "Eek! My mech! I'm outta here!"
+      };
+    } else if (kind === "wasp") {
+      cfg = { style: "wasp_flyaway", imgKey: "bossWasp", drawH: 265, line: "Mayday! My torch is toast!" };
+    } else if (kind === "ratchet") {
+      cfg = { style: "flee_run", imgKey: "bossRatchet", drawH: 275, line: "My gears!! I'll rebuild bigger!" };
+    } else if (kind === "gator") {
+      cfg = { style: "crash_fall", imgKey: "bossGator", drawH: 285, line: "Glub... my toxic tanks..." };
+    } else if (kind === "fang") {
+      cfg = { style: "crash_fall", imgKey: "bossFang", drawH: 285, line: "Impossible... a bunch of birds?!" };
+    } else if (kind === "grizz") {
+      cfg = { style: "crash_fall", imgKey: "bossGrizz", drawH: 310, line: "Ugh... my pistons gave out!" };
+    } else if (kind === "tarantula") {
+      cfg = { style: "crash_fall", imgKey: "bossTarantula", drawH: 285, line: "Bzzzt—short circuited!" };
+    } else if (kind === "bruiser") {
+      cfg = { style: "crash_fall", imgKey: "bossBruiser", drawH: 295, line: "Oof... flat tire..." };
+    } else if (kind === "toad") {
+      cfg = { style: "crash_fall", imgKey: "bossToad", drawH: 285, line: "Ribbit... out of barrels..." };
+    } else if (kind === "tortoise") {
+      cfg = { style: "crash_fall", imgKey: "bossTortoise", drawH: 295, line: "Shell cracked—I'm flipped!" };
+    } else if (kind === "lynx") {
+      cfg = { style: "crash_fall", imgKey: "bossLynx", drawH: 285, line: "My shield... shattered!" };
+    }
+
+    // Immediate celebratory explosion burst + flying armor plates!
+    sound.playExplosion(true);
+    fx.addShockwave(bx, by - 95, 195, "#ffae36");
+    fx.addShockwave(bx, by - 95, 125, "#ffd166");
+    fx.burstDebris(bx, by - 95, 34, ["#ff5c4d", "#ffae36", "#ffd166", "#4b5563", "#8a4b2a"]);
+    fx.shake(16, 0.42);
+
+    state.bossDefeats.push({
+      style: cfg.style,
+      imgKey: cfg.imgKey,
+      drawH: cfg.drawH,
+      line: cfg.line,
+      x: bx,
+      y: cfg.style === "wasp_flyaway" ? Math.min(by - 90, bObj.cy || by - 120) : by,
+      mechX: bx,
+      vx: cfg.style === "wasp_flyaway" ? 290 : (cfg.style === "ratini_flee" || cfg.style === "flee_run") ? 360 : 0,
+      vy: cfg.style === "wasp_flyaway" ? -245 : 0,
+      t: 0,
+      life: 2.85,
+      sparkTimer: 0
+    });
+  };
+
   const handleBossDefeated = () => {
     state.kills++;
     state.arenaLocked = false;
+    if (state.boss && !state.boss.escaped) {
+      spawnBossDefeatSequence(state.boss);
+      const rawBossTitle = ((lvlMeta && lvlMeta.bossName) || "SYNDICATE WARLORD").replace(/^⚠\s*/, "");
+      showBanner("🏆 BOSS DEFEATED!", `${rawBossTitle} TOPPLED — +2500!`, 2.6);
+    }
     // Purge lingering hostile projectiles & shockwaves and grant brief victory invulnerability so post-boss deaths can never cancel Victory!
     state.projectiles = state.projectiles.filter((pr) => pr.friendly);
     state.shockwaves = [];
-    if (state.player) state.player.invulnTimer = Math.max(state.player.invulnTimer, 2.2);
+    if (state.player) state.player.invulnTimer = Math.max(state.player.invulnTimer, 2.8);
     sound.setBossMode(false);
     syncMusicState();
     ui.bossHud.classList.add("hidden");
@@ -5477,7 +5774,7 @@ function updatePlaying(dt) {
       } else {
         afterOutro();
       }
-    }, 1350);
+    }, 2350);
   };
 
   // Chain-Reaction Explosive Fuel Barrel Detonator!
@@ -5733,9 +6030,12 @@ function updatePlaying(dt) {
   const handleMiniBossDefeated = () => {
     state.kills++;
     state.miniBossLocked = false;
+    if (state.miniBoss) {
+      spawnBossDefeatSequence(state.miniBoss);
+    }
     state.projectiles = state.projectiles.filter((pr) => pr.friendly);
     state.shockwaves = [];
-    if (state.player) state.player.invulnTimer = Math.max(state.player.invulnTimer, 1.4);
+    if (state.player) state.player.invulnTimer = Math.max(state.player.invulnTimer, 1.8);
     sound.setBossMode(false);
     syncMusicState();
     ui.bossHud.classList.add("hidden");
@@ -5745,8 +6045,9 @@ function updatePlaying(dt) {
       { x: state.miniBoss.cx - 38, y: GROUND_Y, kind: "medkit" },
       { x: state.miniBoss.cx + 38, y: GROUND_Y, kind: "mega" }
     );
-    const mbLabel = state.levelIndex === 4 ? "OVERLORD GRIZZ DEFEATED — +1500!" : "RATINI'S SCRAP-MECH DESTROYED — +1500!";
-    showBanner("BLOCKADE SMASHED!", mbLabel, 2.6);
+    const rawMbName = ((lvlMeta && lvlMeta.miniBossName) || "SYNDICATE LIEUTENANT").replace(/^⚠\s*/, "").split("—")[0].trim();
+    const mbLabel = state.levelIndex === 0 ? "RATINI'S SCRAP-MECH SHATTERED — HE'S RUNNING AWAY! +1500!" : `${rawMbName} DEFEATED — +1500!`;
+    showBanner("BLOCKADE SMASHED!", mbLabel, 2.8);
     rumbleGamepad(0.75, 0.75, 320);
   };
 
@@ -5933,19 +6234,30 @@ function updatePlaying(dt) {
       if (pk.kind === "bazooka") {
         p.bazookaAmmo = (p.bazookaAmmo || 0) + 10;
         if (!state.econ) state.econ = createEconomyState();
-        if (!state.econ.bombs) state.econ.bombs = { frag: 0, cryo: 0, emp: 0, napalm: 0 };
-        state.econ.bombs.frag = (state.econ.bombs.frag || 0) + 3;
+        if (!state.econ.bombs) state.econ.bombs = { frag: 0, cryo: 0, emp: 0, napalm: 0, plasma: 0, glue: 0 };
+        state.econ.bombs.frag = (state.econ.bombs.frag || 0) + 2;
         state.econ.bombs.cryo = (state.econ.bombs.cryo || 0) + 2;
         state.econ.bombs.emp = (state.econ.bombs.emp || 0) + 2;
-        state.econ.bombs.napalm = (state.econ.bombs.napalm || 0) + 2;
+        state.econ.bombs.napalm = (state.econ.bombs.napalm || 0) + 1;
+        state.econ.bombs.plasma = (state.econ.bombs.plasma || 0) + 2;
+        state.econ.bombs.glue = (state.econ.bombs.glue || 0) + 2;
         syncBombHud();
         sound.playPowerup();
         fx.addShockwave(pk.x, pk.y, 92, "#ff5c4d");
         fx.burstSparks(pk.x, pk.y, 24, "#ffd166");
-        fx.addPopup(pk.x, pk.y - 24, "🚀 BAZOOKA (×10) + 9 BOMBS!", "#ffd166", 20);
-        showBanner("HEAVY ORDNANCE EQUIPPED!", "10 BAZOOKA ROCKETS + EXTRA BOMBS — BLAST RATINI!", 2.6);
+        fx.addPopup(pk.x, pk.y - 24, "🚀 BAZOOKA (×10) + PLASMA/GLUE BOMBS!", "#ffd166", 20);
+        showBanner("HEAVY ORDNANCE EQUIPPED!", "10 BAZOOKA ROCKETS + TACTICAL BOMBS — BLAST 'EM!", 2.6);
         voices.sayCombatQuip(state.selectedHero, "powerup");
         rumbleGamepad(0.4, 0.6, 150);
+      } else if (pk.kind === "flamethrower") {
+        p.flamethrowerTimer = Math.max(p.flamethrowerTimer || 0, 14.0);
+        sound.playPowerup();
+        fx.addShockwave(pk.x, pk.y, 95, "#ff6d1f");
+        fx.burstSparks(pk.x, pk.y, 28, "#ffd166");
+        fx.addPopup(pk.x, pk.y - 24, "🔥 FLAMETHROWER! ROAST 'EM!", "#ff9f2e", 21);
+        showBanner("🔥 FLAMETHROWER EQUIPPED!", "HOLD FIRE TO UNLEASH A BLAZING STREAM OF FIRE!", 2.6);
+        voices.sayCombatQuip(state.selectedHero, "powerup");
+        rumbleGamepad(0.42, 0.55, 160);
       } else if (pk.kind === "medkit") {
         p.hp = Math.min(p.maxHp, p.hp + 3);
         syncHpHud();
@@ -5985,9 +6297,9 @@ function updatePlaying(dt) {
         addScore(500, pk.x, pk.y - 22, `🪶 FREEDOM BADGE ${state.badges}/5!`);
         rumbleGamepad(0.35, 0.5, 160);
       } else if (pk.kind === "bomb") {
-        // Collectible Tactical Bombs (Frag, Cryo, EMP, Napalm!)
+        // Collectible Tactical Bombs (Frag, Cryo, EMP, Napalm, Plasma, Glue!)
         if (!state.econ) state.econ = createEconomyState();
-        if (!state.econ.bombs) state.econ.bombs = { frag: 0, cryo: 0, emp: 0, napalm: 0 };
+        if (!state.econ.bombs) state.econ.bombs = { frag: 0, cryo: 0, emp: 0, napalm: 0, plasma: 0, glue: 0 };
         const bType = pk.bombType || "frag";
         const bDef = BOMB_CATALOG[bType] || BOMB_CATALOG.frag;
         const addQty = pk.qty || 2;
@@ -5999,7 +6311,14 @@ function updatePlaying(dt) {
       } else if (pk.kind === "loot") {
         // Scavenged Ellay Wasteland Treasure (40-item pool) + Clean Water Vials!
         if (!state.econ) state.econ = createEconomyState();
-        if (pk.itemDef) addLootItem(state.econ, pk.itemDef, 1);
+        if (pk.itemDef) {
+          const res = addLootItem(state.econ, pk.itemDef, 1);
+          if (res && res.justUnlockedGoldenCannon) {
+            p.hasGoldenCannon = true;
+            sound.playVictory();
+            showBanner("🌟 ALL 8 RELICS COLLECTED!", "GOLDEN PHOENIX CANNON UNLOCKED (+2 PERMANENT FIREPOWER)!", 3.8);
+          }
+        }
         const vialGain = pk.bonusVials || 4;
         state.econ.vials += vialGain;
         syncCapsHud();
@@ -6067,14 +6386,17 @@ function updatePlaying(dt) {
     }
   }
 
-  // Update Thrown Tactical Bombs (Frag / Cryo Freeze / EMP Shock / Napalm Firebomb!)
+  // Update Thrown Tactical Bombs — MASSIVE RADIATING BLAST WAVE (+55% reach, triple concentric shockwaves, harms everyone in scope!)
   const detonateBomb = (b) => {
     const def = BOMB_CATALOG[b.type] || BOMB_CATALOG.frag;
-    const rad = def.radius || 165;
-    sound.playExplosion(b.type === "frag" || b.type === "napalm");
-    fx.addShockwave(b.x, b.y, rad, def.color);
-    fx.shake(b.type === "frag" ? 13 : 9, 0.28);
-    rumbleGamepad(0.55, 0.45, 160);
+    const rad = Math.round((def.radius || 165) * 1.55);
+    sound.playExplosion(true);
+    fx.addShockwave(b.x, b.y, rad * 0.55, "#ffffff");
+    fx.addShockwave(b.x, b.y, rad * 0.95, def.color);
+    fx.addShockwave(b.x, b.y, rad * 1.28, def.color);
+    fx.burstSparks(b.x, b.y, 32, def.color);
+    fx.shake(b.type === "frag" || b.type === "plasma" ? 18 : 13, 0.36);
+    rumbleGamepad(0.72, 0.62, 220);
 
     if (b.type === "frag") {
       fx.burstDebris(b.x, b.y, 26, ["#ff5c4d", "#ffae36", "#ffd166", "#3d4652"]);
@@ -6136,6 +6458,48 @@ function updatePlaying(dt) {
         maxLife: def.poolDur || 5.2,
         tickTimer: 0
       });
+    } else if (b.type === "plasma") {
+      // Violet-Cyan Singularity Plasma Vortex: pulls thugs inward, shatters crates & melts bosses!
+      fx.burstSparks(b.x, b.y, 44, "#e879f9");
+      fx.burstDebris(b.x, b.y, 26, ["#d946ef", "#5ceeff", "#ffffff", "#7e22ce"]);
+      fx.addShockwave(b.x, b.y, rad * 1.18, "#d946ef");
+      fx.addShockwave(b.x, b.y, rad * 0.72, "#5ceeff");
+      fx.shake(15, 0.34);
+      fx.addPopup(b.x, b.y - 30, "🟣 PLASMA VORTEX!", "#f0abfc", 21);
+      for (const c of state.level.crates) {
+        if (c.broken) continue;
+        if (Math.hypot(c.x + c.w * 0.5 - b.x, c.y + c.h * 0.5 - b.y) <= rad) {
+          c.broken = true;
+          sound.playCrateBreak();
+          spawnCrateDrops(c, state.level.pickups);
+        }
+      }
+      if (state.level.explosiveBarrels) {
+        for (const bar of state.level.explosiveBarrels) {
+          if (!bar.exploded && Math.hypot(bar.x + bar.w * 0.5 - b.x, bar.y + bar.h * 0.5 - b.y) <= rad) {
+            detonateBarrel(bar);
+          }
+        }
+      }
+      if (state.level.destructibles) {
+        for (const prop of state.level.destructibles) {
+          if (!prop.broken && Math.hypot(prop.x + prop.w * 0.5 - b.x, prop.y + prop.h * 0.5 - b.y) <= rad) {
+            hitDestructibleProp(prop, 4);
+          }
+        }
+      }
+      for (const en of state.enemies) {
+        if (en.dead) continue;
+        const dist = Math.hypot(en.cx - b.x, en.cy - b.y);
+        if (dist <= rad + 65 && dist > 16) {
+          en.x += (b.x - en.cx) * 0.45;
+        }
+      }
+    } else if (b.type === "glue") {
+      // Glossy Amber Sticky Glue Bomb: immobilizes enemies (4.8s) AND sticks bosses briefly (1.75s) while they struggle!
+      fx.burstDebris(b.x, b.y, 34, ["#ffd84d", "#ffb703", "#fff3b0", "#e09f3e"]);
+      fx.addShockwave(b.x, b.y, rad, "#ffd84d");
+      fx.addPopup(b.x, b.y - 28, "🟡 GLUE SPLAT!", "#ffe066", 20);
     }
 
     // Apply unique bomb damage & status effects to every enemy in blast radius!
@@ -6145,6 +6509,7 @@ function updatePlaying(dt) {
         if (b.type === "cryo") en.applyStatus("freeze", def.freezeDur || 4.5);
         if (b.type === "emp") en.applyStatus("stun", def.stunDur || 4.0);
         if (b.type === "napalm") en.applyStatus("burn", def.burnDur || 4.5);
+        if (b.type === "glue") en.applyStatus("glue", def.glueDur || 4.8);
         const dmg = b.type === "emp" && en.isRobotic ? (def.robotDamage || 6) : (def.damage || 3);
         const killed = en.damage(dmg, en.cx >= b.x ? 1 : -1, fx);
         if (killed) {
@@ -6156,10 +6521,16 @@ function updatePlaying(dt) {
       }
     }
 
-    // Apply bomb impact to Colossal Ratini Mini-Boss & Final Boss (EMP deals 2× robot damage!)
+    // Apply bomb impact to Mid-Boss & Final Boss (EMP 2× bot, Plasma massive 9 DMG, Glue sticks them for a beat!)
     if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead) {
       if (Math.hypot(state.miniBoss.cx - b.x, state.miniBoss.cy - b.y) <= rad + 115) {
-        const mbDmg = b.type === "emp" ? 8 : b.type === "frag" ? 6 : 4;
+        if (b.type === "glue") {
+          const gd = def.bossGlueDur || 1.75;
+          state.miniBoss.glueTimer = Math.max(state.miniBoss.glueTimer || 0, gd);
+          state.miniBoss.glueMaxTimer = gd;
+          fx.addPopup(state.miniBoss.cx, state.miniBoss.y - 18, "🟡 BOSS GLUED!", "#ffe066", 20);
+        }
+        const mbDmg = b.type === "plasma" ? 9 : b.type === "emp" ? 8 : b.type === "frag" ? 6 : b.type === "glue" ? 2 : 4;
         if (state.miniBoss.damage(mbDmg, fx)) {
           handleMiniBossDefeated();
         }
@@ -6167,7 +6538,13 @@ function updatePlaying(dt) {
     }
     if (state.boss && state.boss.active && !state.boss.dead) {
       if (Math.hypot(state.boss.cx - b.x, state.boss.cy - b.y) <= rad + 85) {
-        const bDmg = b.type === "emp" ? 6 : b.type === "frag" ? 4 : 3;
+        if (b.type === "glue") {
+          const gd = def.bossGlueDur || 1.75;
+          state.boss.glueTimer = Math.max(state.boss.glueTimer || 0, gd);
+          state.boss.glueMaxTimer = gd;
+          fx.addPopup(state.boss.cx, state.boss.y - 18, "🟡 BOSS GLUED!", "#ffe066", 20);
+        }
+        const bDmg = b.type === "plasma" ? 9 : b.type === "emp" ? 6 : b.type === "frag" ? 4 : b.type === "glue" ? 2 : 3;
         if (state.boss.damage(bDmg, fx)) {
           handleBossDefeated();
         }
@@ -6229,10 +6606,22 @@ function updatePlaying(dt) {
     }
   }
 
-  // Update Mid-Level Mini-Boss (Giant 2× Ratini Scrap-Mech with TNT Dynamite!)
+  // Update Mid-Level Mini-Boss (Giant 2× Ratini Scrap-Mech or Chapter Mid-Boss!)
   if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead) {
     const mb = state.miniBoss;
-    mb.update(dt, p, state.projectiles, state.shockwaves, fx);
+    if ((mb.glueTimer || 0) > 0) {
+      mb.glueTimer = Math.max(0, mb.glueTimer - dt);
+      if (mb.vx !== undefined) mb.vx = 0;
+      if (Math.random() < 0.25) fx.burstDebris(mb.cx, mb.cy, 2, ["#ffd84d", "#ffb703"]);
+      if (mb.glueTimer <= 0) {
+        sound.playBossRoar();
+        fx.burstDebris(mb.cx, mb.cy, 22, ["#ffd84d", "#ffb703", "#fff3b0"]);
+        fx.addShockwave(mb.cx, mb.cy, 110, "#ffd84d");
+        fx.addPopup(mb.cx, mb.y - 18, "💥 BROKE FREE!", "#ffe066", 20);
+      }
+    } else {
+      mb.update(dt, p, state.projectiles, state.shockwaves, fx);
+    }
     ui.bossBarFill.style.width = `${(mb.hp / mb.maxHp) * 100}%`;
     if (!mb.isInIntro) {
       // Allow the player to cleanly PASS RIGHT PAST Ratini when he closes in!
@@ -6264,9 +6653,10 @@ function updatePlaying(dt) {
     state.ratiniAssistUsed = true;
     const allyId = state.selectedHero === "socrates" ? "cockatoo" : "socrates";
     const allyName = HERO_ROSTER[allyId]?.name?.toUpperCase() || "SERGEANT SOCRATES";
+    const mbBossLabel = state.levelIndex === 0 ? "that overgrown rat" : "that Syndicate brute";
     const line = allyId === "socrates"
-      ? "Hold the line, soldier! Catch this BAZOOKA and extra BOMBS — blow that overgrown rat sky-high!"
-      : "Socrates sent over his heavy BAZOOKA and extra BOMBS — light Ratini up, Sarge!";
+      ? `Hold the line, soldier! Catch this BAZOOKA and extra BOMBS — blow ${mbBossLabel} sky-high!`
+      : `Socrates sent over his heavy BAZOOKA and extra BOMBS — light ${mbBossLabel} up!`;
     state.rescueAlly = {
       heroId: allyId,
       x: state.cameraX - 55,
@@ -6370,9 +6760,165 @@ function updatePlaying(dt) {
     }
   }
 
+  // === FULL 3-TEAMMATE SQUAD RELIEF DURING FINAL BOSS FIGHTS! ===
+  // All 3 other Freedom Fighters rush in together to drop Medkits, Bazooka+Plasma/Glue Bombs & a Flamethrower, plus fire covering bursts!
+  const triggerFullSquadRelief = (waveNum) => {
+    state.squadReliefWave = waveNum;
+    const teammates = ["cockatoo", "petra", "socrates", "betto"].filter((id) => id !== state.selectedHero);
+    const reliefDrops = ["medkit", "bazooka", "flamethrower"];
+    const reliefLines = {
+      cockatoo: "Hang tough! Squad relief coming in hot!",
+      petra: "Freedom Fighters together — catch this gear!",
+      socrates: "Reinforcements have landed, soldier! Light 'em up!",
+      betto: "Teamwork makes the beak work! Catch this supply drop!"
+    };
+    const dropLabels = {
+      medkit: "+3 HEALTH PACK DROPPED!",
+      bazooka: "🚀 BAZOOKA + PLASMA & GLUE BOMBS!",
+      flamethrower: "🔥 FLAMETHROWER SUPPLY DROP!"
+    };
+    teammates.forEach((heroId, idx) => {
+      const targetOffset = 155 + idx * 145;
+      state.squadRelief.push({
+        heroId,
+        x: state.cameraX - 80 - idx * 45,
+        y: heroId === "socrates" ? GROUND_Y - 72 : GROUND_Y,
+        flying: heroId === "socrates",
+        facing: 1,
+        delay: idx * 0.42,
+        phase: "enter",
+        stopX: Math.min(state.cameraX + 560, state.cameraX + targetOffset),
+        dropKind: reliefDrops[idx % reliefDrops.length],
+        dropLabel: dropLabels[reliefDrops[idx % reliefDrops.length]],
+        line: reliefLines[heroId] || "We've got your back!",
+        delivered: false,
+        shotsLeft: 2,
+        shotTimer: 0.32,
+        holdTimer: 1.55
+      });
+    });
+    sound.playPowerup();
+    showBanner("🦅 FULL SQUAD RELIEF!", "ALL 3 TEAMMATES ARE RUSHING IN WITH MEDKITS, BAZOOKA & FLAMETHROWER!", 3.2);
+    voices.speakLine(`squad_relief_w${waveNum}`, "Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!", teammates[0] || "socrates");
+  };
+
+  const inFinalBossFight = Boolean(state.arenaLocked && state.boss && state.boss.active && !state.boss.dead && !state.boss.isInIntro && p.hp > 0);
+  if (inFinalBossFight) {
+    if (state.squadReliefWave === 0 && (state.boss.hp <= state.boss.maxHp * 0.72 || p.hp <= Math.ceil(p.maxHp * 0.55))) {
+      triggerFullSquadRelief(1);
+    } else if (state.squadReliefWave === 1 && state.squadRelief.length === 0 && state.boss.hp <= state.boss.maxHp * 0.35 && p.hp <= Math.ceil(p.maxHp * 0.65)) {
+      triggerFullSquadRelief(2);
+    }
+  }
+
+  for (let si = state.squadRelief.length - 1; si >= 0; si--) {
+    const mate = state.squadRelief[si];
+    if (mate.delay > 0) {
+      mate.delay -= dt;
+      continue;
+    }
+    if (mate.phase === "enter") {
+      mate.x += 520 * dt;
+      mate.facing = 1;
+      if (mate.flying && Math.random() < 0.45) fx.burstSparks(mate.x, mate.y + 8, 2, "#ffae36");
+      if (mate.x >= mate.stopX) {
+        mate.x = mate.stopX;
+        mate.phase = "support";
+        if (!mate.delivered) {
+          mate.delivered = true;
+          const dropX = Math.max(state.cameraX + 90, Math.min(state.cameraX + 1140, mate.x + 28));
+          state.level.pickups.push({ x: dropX, y: GROUND_Y, kind: mate.dropKind });
+          sound.playPickup(true);
+          fx.addShockwave(dropX, GROUND_Y - 22, 76, mate.dropKind === "flamethrower" ? "#ff6d1f" : mate.dropKind === "bazooka" ? "#ffd166" : "#67e878");
+          fx.addPopup(dropX, GROUND_Y - 46, mate.dropLabel, "#ffd166", 17);
+        }
+      }
+    } else if (mate.phase === "support") {
+      const targetX = state.boss && !state.boss.dead ? state.boss.cx : state.cameraX + 950;
+      const targetY = state.boss && !state.boss.dead ? state.boss.cy : GROUND_Y - 120;
+      mate.facing = targetX >= mate.x ? 1 : -1;
+      mate.shotTimer -= dt;
+      if (mate.shotsLeft > 0 && mate.shotTimer <= 0 && state.boss && !state.boss.dead) {
+        mate.shotsLeft -= 1;
+        mate.shotTimer = 0.42;
+        const dx = targetX - mate.x;
+        const dy = targetY - (mate.y - 68);
+        const len = Math.max(1, Math.hypot(dx, dy));
+        state.projectiles.push({
+          friendly: true,
+          x: mate.x + mate.facing * 26,
+          y: mate.y - 68,
+          vx: (dx / len) * 900,
+          vy: (dy / len) * 900,
+          r: 7,
+          damage: 2,
+          color: mate.heroId === "petra" ? "#ff6ec7" : mate.heroId === "socrates" ? "#ffd166" : "#5ceeff",
+          isBullet: true,
+          life: 1.4
+        });
+        sound.playLaser(false);
+      }
+      mate.holdTimer -= dt;
+      if (mate.holdTimer <= 0) {
+        mate.phase = "leave";
+        mate.facing = -1;
+        fx.burstFeathers(mate.x, mate.y - 45, 10, HERO_ROSTER[mate.heroId]?.featherPalette || ["#ffd166"]);
+      }
+    } else if (mate.phase === "leave") {
+      mate.x -= 560 * dt;
+      if (mate.flying) mate.y -= 120 * dt;
+      if (mate.x < state.cameraX - 180) {
+        state.squadRelief.splice(si, 1);
+      }
+    }
+  }
+
+  // Update Cinematic Boss Defeat Sequences (Shattered Mechs, Fleeing Villains, Spiraling Wasp, Heavy Crash-Falls!)
+  for (let di = state.bossDefeats.length - 1; di >= 0; di--) {
+    const seq = state.bossDefeats[di];
+    seq.t += dt;
+    seq.life -= dt;
+    if (seq.style === "ratini_flee" || seq.style === "flee_run") {
+      seq.x += seq.vx * dt;
+      if (Math.random() < 0.35) fx.burstDust(seq.x - 16, GROUND_Y, 2, "#d8cfc2");
+      if (seq.style === "ratini_flee" && Math.random() < 0.28) {
+        fx.burstSparks(seq.mechX + (Math.random() - 0.5) * 90, GROUND_Y - 26, 3, "#ff9f2e");
+      }
+    } else if (seq.style === "wasp_flyaway") {
+      seq.x += seq.vx * dt;
+      seq.y += seq.vy * dt;
+      if (Math.random() < 0.5) fx.burstSparks(seq.x, seq.y - 80, 4, "#ffae36");
+    } else {
+      // Heavy crash-fall smoking sparks + pavement dust shock on impact!
+      if (seq.t >= 0.52 && !seq.crashed) {
+        seq.crashed = true;
+        fx.shake(12, 0.28);
+        fx.burstDust(seq.x + 65, GROUND_Y, 24, "#d8cfc2");
+        fx.addShockwave(seq.x + 65, GROUND_Y - 12, 130, "#ffd166");
+        sound.playExplosion(false);
+      }
+      if (Math.random() < 0.25) fx.burstSparks(seq.x + 40, GROUND_Y - 28, 2, "#ffae36");
+    }
+    if (seq.life <= 0) {
+      state.bossDefeats.splice(di, 1);
+    }
+  }
+
   // Update Final Boss (Mecha-Caliban MK-IV or Chapter Warlord)
   if (state.boss.active && !state.boss.dead) {
-    state.boss.update(dt, p, state.projectiles, state.shockwaves, fx);
+    if ((state.boss.glueTimer || 0) > 0) {
+      state.boss.glueTimer = Math.max(0, state.boss.glueTimer - dt);
+      if (state.boss.vx !== undefined) state.boss.vx = 0;
+      if (Math.random() < 0.25) fx.burstDebris(state.boss.cx, state.boss.cy, 2, ["#ffd84d", "#ffb703"]);
+      if (state.boss.glueTimer <= 0) {
+        sound.playBossRoar();
+        fx.burstDebris(state.boss.cx, state.boss.cy, 22, ["#ffd84d", "#ffb703", "#fff3b0"]);
+        fx.addShockwave(state.boss.cx, state.boss.cy, 110, "#ffd84d");
+        fx.addPopup(state.boss.cx, state.boss.y - 18, "💥 BROKE FREE!", "#ffe066", 20);
+      }
+    } else {
+      state.boss.update(dt, p, state.projectiles, state.shockwaves, fx);
+    }
     ui.bossBarFill.style.width = `${(state.boss.hp / state.boss.maxHp) * 100}%`;
     if (state.boss.state === "escaping" && ui.bossTitle) {
       ui.bossTitle.textContent = "🚀 EMPEROR CALIBAN — INITIATING ESCAPE THRUSTERS!";
@@ -6654,6 +7200,9 @@ function updatePlaying(dt) {
               fx.burstSparks(pr.x, pr.y, 16, "#ffd166");
               fx.shake(7, 0.16);
               sound.playExplosion(false);
+            }
+            if (pr.setsBurn) {
+              en.applyStatus("burn", 3.5);
             }
             const killed = en.damage(dmg, Math.sign(pr.vx) || p.facing, fx);
             if (killed) {
@@ -7033,6 +7582,11 @@ function frameLoop(ts) {
       if (state.player) state.player.idleTime += dt;
       state.cameraX = 40 + Math.sin(state.time * 0.25) * 40;
       fx.update(dt);
+    } else if (state.mode === "story") {
+      // Animate all 4 heroes blinking + active speaker opening/closing their beak at 60fps during story briefings!
+      const curBeat = state.storyQueue && state.storyQueue[state.storyIdx];
+      renderStorySquadAnimated(curBeat ? curBeat.speaker : "cockatoo", state.time);
+      fx.update(dt * 0.35);
     } else {
       fx.update(dt * 0.35);
     }
@@ -7071,6 +7625,8 @@ function frameLoop(ts) {
         bridgeWalk: state.bridgeWalk,
         activeQuip: voices.activeQuip,
         rescueAlly: state.rescueAlly,
+        squadRelief: state.squadRelief,
+        bossDefeats: state.bossDefeats,
         showSpeechBubbles: gameSettings.speechBubbles
       });
     }

@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=97";
+import { sound } from "./audio.js?v=98";
 
 export const INTERIORS = {
   tavern: {
@@ -269,44 +269,6 @@ export const INTERIORS = {
         }
       },
       {
-        id: "bolt",
-        sprite: "robot",
-        facing: -1,
-        name: "BOLT",
-        role: "Clockwork Automaton Mechanic",
-        x: 760,
-        y: 556,
-        scale: 0.94,
-        patrolRangeX: 135,
-        patrolRangeY: 36,
-        interactRadius: 125,
-        shirt: "#8f3b28",
-        apron: "#363e47",
-        head: "#a68b72",
-        accent: "#ffae36",
-        talked: false,
-        giftGiven: false,
-        getDialogue(heroId, giftGiven) {
-          if (!giftGiven) {
-            return {
-              lines: [
-                heroId === "socrates"
-                  ? "BZZT-CLANK! Sergeant Socrates! Same Feather-Corps Mk-III olive plating and brass pistons as your bionic arm — we must've come off the same factory line!"
-                  : "BZZT-WHIRR! Greetings, organic freedom fighter! I was just tuning this old soda dispenser with my brass wrench when an overdrive coil popped out!",
-                "Take this Triple-Blaster Overdrive battery. Hold Space or Xbox RT and watch Caliban's crew scatter!"
-              ],
-              reward: { type: "rapid", label: "GRAB TRIPLE BLASTER BATTERY" }
-            };
-          }
-          return {
-            lines: [
-              "Calibration tip: those steel ladders on the overpasses are bolted tight — push Up on any ladder to climb up and flank the baddies from above!"
-            ],
-            reward: null
-          };
-        }
-      },
-      {
         id: "chip",
         sprite: "turtle",
         facing: 1,
@@ -349,38 +311,6 @@ export const INTERIORS = {
             reward: null
           };
         }
-      },
-      {
-        id: "barnaby",
-        sprite: "badger",
-        facing: 1,
-        name: "BARNABY",
-        role: "Scrap Hauler",
-        x: 750,
-        y: 595,
-        scale: 0.92,
-        interactRadius: 115,
-        accent: "#ff6b57",
-        talked: false,
-        giftGiven: false,
-        getDialogue(heroId) {
-          if (heroId === "socrates") {
-            return {
-              lines: [
-                "Heh, Sergeant Socrates! Love the new Rocket Punch upgrade — I saw a busted drone's fender fly three blocks over my flatbed!",
-                "Press Xbox X or J up close and let that bionic fist fly!"
-              ],
-              reward: null
-            };
-          }
-          return {
-            lines: [
-              "Name's Barnaby! Me and Bolt have been hauling scrap metal off the overpass so folks can reach Metro Supply safely.",
-              "Tip from a hauler: hold Left Trigger (or Alt) to plant your boots and aim straight up without sliding into danger!"
-            ],
-            reward: null
-          };
-        }
       }
     ]
   },
@@ -408,115 +338,36 @@ export const INTERIORS = {
     sunbeams: [],
     npcs: [
       {
-        id: "sarge",
-        sprite: "lion",
-        facing: -1,
-        name: "MAJOR MANE",
-        role: "Outpost Commander",
-        x: 745,
-        y: 562,
-        scale: 0.94,
-        interactRadius: 120,
-        shirt: "#3e5938",
-        apron: "#263322",
-        head: "#d6cab8",
-        accent: "#ffae36",
-        talked: false,
-        giftGiven: false,
-        getDialogue(heroId, giftGiven) {
-          const heroName = heroId === "petra" ? "Agent Petra" : heroId === "socrates" ? "Sergeant Socrates" : "Captain";
-          if (!giftGiven) {
-            return {
-              lines: [
-                `${heroName}, thank goodness you reached the Brick Safehouse! Ahead lie the Iron Railyard, the Reactor Core, and Crater Citadel.`,
-                "Intel says Caliban rebuilt himself into MECHA-CALIBAN MK-IV — a giant robotic warlord with jet-thrusters, shoulder laser cannons, and plasma rockets!",
-                "Take our last Super Power Core off the workbench — double firepower and speed boost!"
-              ],
-              reward: { type: "mega", label: "CLAIM 2× SUPER POWER CORE" }
-            };
-          }
-          return {
-            lines: [
-              `Crater Plaza is right past the collapsed bridge, ${heroName}. Take down Caliban and free the city!`,
-              "Doc Featherstone over by the fire barrel can patch you up whenever you need."
-            ],
-            reward: null
-          };
-        }
-      },
-      {
-        id: "doc",
-        sprite: "sheep",
-        facing: 1,
-        name: "DOC FEATHERSTONE",
-        role: "Field Medic",
-        x: 525,
-        y: 562,
-        scale: 0.9,
-        interactRadius: 115,
-        shirt: "#e6edf5",
-        apron: "#2ecc40",
-        head: "#f2e5d5",
-        accent: "#67e878",
-        talked: false,
-        giftGiven: false,
-        getDialogue(heroId, giftGiven) {
-          if (!giftGiven) {
-            return {
-              lines: [
-                "Warm up by the fire barrel while I scan those feathers for fallout dust! A few scrapes — nothing I can't fix.",
-                "Step right up for a full Armor Nano-Patch and fresh Shield charge before heading into Crater Plaza."
-              ],
-              reward: { type: "heal_shield", label: "RECEIVE FULL MED-PATCH (FULL HP + SHIELD)" }
-            };
-          }
-          return {
-            lines: [
-              "Vitals are 100% green! Don't forget the Health Pack on the left ledge during the Boss fight if things get hairy."
-            ],
-            reward: null
-          };
-        }
-      },
-      {
         id: "echo",
         sprite: "hawk",
         facing: 1,
         name: "ACE",
         role: "Recon Air Scout",
-        x: 245,
-        y: 566,
+        x: 345,
+        y: 564,
         scale: 0.94,
-        interactRadius: 115,
+        patrolRangeX: 140,
+        patrolRangeY: 16,
+        interactRadius: 118,
         shirt: "#56436e",
         apron: "#2a2038",
         head: "#c8b9a6",
         accent: "#f4a261",
         talked: false,
         giftGiven: false,
-        getDialogue(heroId) {
-          if (heroId === "socrates") {
+        getDialogue(heroId, giftGiven) {
+          if (!giftGiven) {
             return {
               lines: [
-                "Sergeant Socrates! I just flew high recon over the Railyard — Ratini's got a double-sized Scrap-Mech tossing live TNT!",
-                "Keep moving when those red blast rings flash on the asphalt, and blast him with everything you've got!"
+                "SCREECH! Good to see you in Bunker 07! I just flew high recon over the Railyard — Caliban's lieutenants are fortifying the boulevard!",
+                "Slot this Super Power Core from my flight pack before you head back out!"
               ],
-              reward: null
-            };
-          }
-          if (heroId === "petra") {
-            return {
-              lines: [
-                "Petra! I intercepted Caliban's frequency from the rooftops — his Shadow Cats are terrified of your Phantom Blade Blitz!",
-                "Stay mobile on those overpass slabs and he won't be able to lay a claw on you."
-              ],
-              reward: null
+              reward: { type: "mega", label: "CLAIM 2× SUPER POWER CORE" }
             };
           }
           return {
             lines: [
-              "Captain Cockatoo! I've been scouting Crater Citadel from the clouds — Caliban thinks the blast wiped out all the Feathered Freedom Fighters.",
-              "Wait till he sees you storm across his front door!"
+              "Stay mobile on those upper awnings — you can even hold DOWN while on a roof to shoot enemies on the street below!"
             ],
             reward: null
           };
@@ -525,13 +376,14 @@ export const INTERIORS = {
       {
         id: "squeaks",
         sprite: "mouse",
-        walkSheetPrefix: "mouse",
         facing: 1,
         name: "SQUEAKS",
         role: "Tunnel Courier",
-        x: 385,
-        y: 586,
+        x: 615,
+        y: 568,
         scale: 0.86,
+        patrolRangeX: 120,
+        patrolRangeY: 14,
         interactRadius: 112,
         accent: "#5ceeff",
         talked: false,
@@ -548,8 +400,8 @@ export const INTERIORS = {
           }
           return {
             lines: [
-              "Hey! I'm Squeaks — fastest courier in the ruins! Everybody outdoors near the shops is rooting for the Feathered Freedom Fighters!",
-              "Watch out in the Iron Railyard up ahead — Ratini's huge mech likes to chuck dynamite bundles!"
+              "Hey! I'm Squeaks — fastest courier in the ruins! Everybody in the resistance is rooting for the Feathered Freedom Fighters!",
+              "Collect all 8 Wasteland Relics on your Feather-Phone to unlock a legendary golden blaster!"
             ],
             reward: null
           };
@@ -586,13 +438,13 @@ export const INTERIORS = {
     ],
     npcs: [
       {
-        id: "wrench",
-        sprite: "bull",
-        name: "BRUTUS",
-        role: "Heavy Railyard Engineer",
+        id: "barnaby",
+        sprite: "badger",
+        name: "BARNABY",
+        role: "Freight Depot Quartermaster",
         x: 662,
         y: 434,
-        scale: 0.90,
+        scale: 0.92,
         behindCounter: false,
         stationaryBehindCounter: true,
         interactX: 662,
@@ -606,48 +458,15 @@ export const INTERIORS = {
           if (!giftGiven) {
             return {
               lines: [
-                `Hot diggity — ${heroName}! We heard Ratini's Armored Scrap-Mech blow sky-high from two blocks over!`,
-                "That rat was guarding the rail switch into Sector 04's Reactor Core. With him scrapped, the road to Crater Citadel is wide open!",
-                "Take a fresh Field Repair Kit & Energy Shield — you'll need full armor when Mecha-Caliban bursts out of the street!"
+                `Welcome to the Freight Warehouse Outpost, ${heroName}! Name's Barnaby — I run heavy salvage along the rail line!`,
+                "Take a fresh Field Repair Kit & Energy Shield before you push into the next boss blockade!"
               ],
               reward: { type: "heal_shield", label: "FIELD REPAIR + SHIELD (FULL HP)" }
             };
           }
           return {
             lines: [
-              `Save your SUPER MOVE (Xbox Y or Keyboard R) for Mecha-Caliban's second phase, ${heroName}!`
-            ],
-            reward: null
-          };
-        }
-      },
-      {
-        id: "vex",
-        sprite: "crow",
-        facing: -1,
-        name: "SCOUT KRAW",
-        role: "Resistance Tactician",
-        x: 842,
-        y: 552,
-        scale: 0.94,
-        interactRadius: 115,
-        accent: "#5ceeff",
-        talked: false,
-        giftGiven: false,
-        getDialogue(heroId, giftGiven) {
-          if (!giftGiven) {
-            return {
-              lines: [
-                "CAW! Incredible work dismantling Ratini's Scrap-Mech! Look at these intercepted blueprints — Caliban wasn't working alone!",
-                "Even after we topple Mecha-Caliban in Crater Citadel, signals show his Syndicate Sky-Fortress is orbiting above Sector 09!",
-                "Here — slot this Triple-Blaster Overdrive cell into your weapon for the Reactor Core assault!"
-              ],
-              reward: { type: "rapid", label: "EQUIP TRIPLE BLASTER OVERDRIVE" }
-            };
-          }
-          return {
-            lines: [
-              "Watch the skies over the Freight Line — heavy hovering Security Drones patrol the upper girders!"
+              `Keep an eye out for Bobby Pins in crates and shops, ${heroName} — you'll need 'em to crack Syndicate Safes!`
             ],
             reward: null
           };
@@ -662,6 +481,8 @@ export const INTERIORS = {
         x: 432,
         y: 552,
         scale: 0.94,
+        patrolRangeX: 110,
+        patrolRangeY: 22,
         interactRadius: 115,
         accent: "#ff9f2e",
         talked: false,
@@ -671,7 +492,7 @@ export const INTERIORS = {
             return {
               lines: [
                 "Sergeant Socrates! Your Orbital Brass Mortar lit up the entire railyard like championship fireworks!",
-                "Keep your head in the game and give Mecha-Caliban a salute he'll never forget!"
+                "Keep your head in the game and give Caliban a salute he'll never forget!"
               ],
               reward: null
             };
@@ -714,14 +535,14 @@ export const INTERIORS = {
     npcs: [
       {
         id: "clinic_doc",
-        sprite: "sheep",
-        name: "DOC FEATHERSTONE",
-        role: "Chief Field Medic",
+        sprite: "owl",
+        name: "DR. HOOT",
+        role: "Chief Trauma Surgeon",
         x: 618,
         y: 462,
         interactX: 618,
         interactY: 486,
-        scale: 0.78,
+        scale: 0.80,
         behindCounter: false,
         stationaryBehindCounter: true,
         interactRadius: 140,
@@ -733,62 +554,40 @@ export const INTERIORS = {
           if (!giftGiven) {
             return {
               lines: [
-                `Welcome to Clinic & Chems, ${heroName}! We rigged these backup skylights to keep the trauma bay running after the blast.`,
-                "Step right up to the counter — I've got a full Nano-Med Patch and fresh Energy Shield with your name on it!"
+                `Hoo-hoo! Welcome to Clinic & Chems, ${heroName}! I'm Dr. Hoot — Doc Featherstone and I keep Ellay's Trauma Bay running round the clock!`,
+                "Step right up to the counter — I've prepared a full Nano-Med Patch and fresh Energy Shield for you!"
               ],
               reward: { type: "heal_shield", label: "CLAIM FULL MED-PATCH + SHIELD" }
             };
           }
           return {
             lines: [
-              "Vitals are 100% green! Come back anytime if Ratini's TNT or Caliban's lasers singe your feathers."
+              "Vitals are 100% green! Come back anytime if Syndicate plasma singes your plumage."
             ],
             reward: null
           };
         }
       },
       {
-        id: "clinic_mouse",
-        sprite: "mouse",
-        walkSheetPrefix: "mouse",
+        id: "doc",
+        sprite: "sheep",
         facing: 1,
-        name: "SQUEAKS",
-        role: "Medical Courier",
-        x: 415,
+        name: "DOC FEATHERSTONE",
+        role: "Apothecary Specialist",
+        x: 425,
         y: 558,
-        scale: 0.86,
+        scale: 0.90,
+        patrolRangeX: 95,
+        patrolRangeY: 20,
         interactRadius: 115,
         accent: "#5ceeff",
         talked: false,
         giftGiven: false,
-        getDialogue(heroId) {
+        getDialogue() {
           return {
             lines: [
-              "Just dropped off a satchel of bandages for Doc! Everybody in the clinics is counting on the Feathered Freedom Fighters!",
-              "Keep an eye out for the Scrap & Repair Garage past the Iron Railyard — Brutus is tuning up heavy gear!"
-            ],
-            reward: null
-          };
-        }
-      },
-      {
-        id: "clinic_hawk",
-        sprite: "hawk",
-        facing: -1,
-        name: "ACE",
-        role: "Recon Air Scout",
-        x: 785,
-        y: 562,
-        scale: 0.94,
-        interactRadius: 118,
-        accent: "#f4a261",
-        talked: false,
-        giftGiven: false,
-        getDialogue(heroId) {
-          return {
-            lines: [
-              "Doc just patched up my wing after a dogfight with Caliban's Security Drones over the overpass!",
-              "Pro tip: hold Xbox LT (or Alt) to plant your feet and aim straight UP to blast drones out of the sky!"
+              "Dr. Hoot handles emergency trauma at the counter while I distill clean Water Vials and Stimpak Gel!",
+              "Press Xbox BACK/VIEW (or Tab) anytime to check your Feather-Phone Pack and Relics Collection!"
             ],
             reward: null
           };
@@ -895,23 +694,25 @@ export const INTERIORS = {
         }
       },
       {
-        id: "repair_badger",
-        sprite: "badger",
+        id: "repair_tusk",
+        sprite: "walrus",
         facing: 1,
-        name: "BARNABY",
-        role: "Heavy Scrap Hauler",
-        x: 340,
+        name: "CAPTAIN TUSK",
+        role: "Heavy Armor Welder",
+        x: 345,
         y: 572,
-        scale: 0.92,
-        interactRadius: 115,
+        scale: 0.94,
+        patrolRangeX: 85,
+        patrolRangeY: 20,
+        interactRadius: 118,
         accent: "#ff6b57",
         talked: false,
         giftGiven: false,
-        getDialogue(heroId) {
+        getDialogue() {
           return {
             lines: [
-              "Hauled three tons of busted Shadow-Cat armor into this bay since sunrise!",
-              "Every time you smash a red TNT fuel barrel out there, it saves me an hour of welding. Keep blowing 'em sky-high!"
+              "Har-har! Name's Captain Tusk! When you equip Kevlar or Power-Armor here at Scrap & Repair, we fit the plates right onto your suit!",
+              "If those Syndicate brutes dent your armor down, swing back by our garage before it breaks!"
             ],
             reward: null
           };
@@ -951,12 +752,12 @@ export const INTERIORS = {
     npcs: [
       {
         id: "armory_strider",
-        sprite: "hawk",
-        name: "SGT. TALON",
+        sprite: "armadillo",
+        name: "SARGE SHELL",
         role: "Armory Quartermaster",
         x: 640,
         y: 522,
-        scale: 0.96,
+        scale: 0.95,
         behindCounter: false,
         stationaryBehindCounter: true,
         requireBehindY: 546,
@@ -972,46 +773,15 @@ export const INTERIORS = {
           if (!giftGiven) {
             return {
               lines: [
-                `SCREECH! Welcome to the Armory & Ammo Vault, ${heroName}! Every plasma cell, brass shell, and overdrive coil in the resistance is racked right here!`,
-                "Load up this Triple-Blaster Overdrive rig — you're going to need serious firepower for the boss ahead!"
+                `Welcome to the Armory & Ammo Vault, ${heroName}! I'm Sarge Shell — toughest shell and sharpest ordnance in Ellay!`,
+                "We just stocked Plasma Vortex Bombs and Sticky Glue Bombs! Load up this Triple-Blaster Overdrive rig on the house!"
               ],
               reward: { type: "rapid", label: "LOAD TRIPLE BLASTER OVERDRIVE" }
             };
           }
           return {
             lines: [
-              "Keep your sights high and your triggers warm! Tag-swap between Cockatoo, Petra, Socrates, and Betto anytime with LB or Tab!"
-            ],
-            reward: null
-          };
-        }
-      },
-      {
-        id: "armory_tiger",
-        sprite: "tiger",
-        facing: -1,
-        name: "COACH STRIPES",
-        role: "Tactical Drill Sergeant",
-        x: 992,
-        y: 586,
-        scale: 0.94,
-        interactRadius: 118,
-        accent: "#ff9f2e",
-        talked: false,
-        giftGiven: false,
-        getDialogue(heroId, giftGiven) {
-          if (!giftGiven) {
-            return {
-              lines: [
-                "Alright, champion! Ready to turn this battle around? Grab this 2× Super Power pack right off the ammo crate!",
-                "Double damage plus extra shield — now go show Caliban's Syndicate how the Feathered Freedom Fighters play!"
-              ],
-              reward: { type: "mega", label: "GRAB 2× SUPER POWER + SHIELD" }
-            };
-          }
-          return {
-            lines: [
-              "Eyes on the prize! Collect all 5 Golden Freedom Badges on each level for a massive score bonus!"
+              "Try tossing a Sticky Glue Bomb at a boss — it glues 'em right to the pavement while they struggle to break free!"
             ],
             reward: null
           };
@@ -1026,15 +796,17 @@ export const INTERIORS = {
         x: 274,
         y: 586,
         scale: 0.96,
+        patrolRangeX: 70,
+        patrolRangeY: 18,
         interactRadius: 118,
         accent: "#ffd166",
         talked: false,
         giftGiven: false,
-        getDialogue(heroId) {
+        getDialogue() {
           return {
             lines: [
               "We fortified this vault with steel grates and ammo crates so the Freedom Fighters always have a staging point.",
-              "Finish the mission objective and knock Caliban's war machine out of commission!"
+              "During the final boss battle, all three of your teammates will rush in with relief drops to back you up!"
             ],
             reward: null
           };
@@ -1072,18 +844,18 @@ export const INTERIORS = {
     npcs: [
       {
         id: "bazaar_lion",
-        sprite: "lion",
-        name: "MAJOR MANE",
-        role: "Bazaar Market Warden",
+        sprite: "flamingo",
+        name: "MADAM PLUME",
+        role: "Grand Bazaar Curator",
         x: 640,
         y: 462,
         interactX: 640,
         interactY: 486,
-        scale: 0.72,
+        scale: 0.80,
         behindCounter: false,
         stationaryBehindCounter: true,
-        interactRadius: 140,
-        accent: "#ffd166",
+        interactRadius: 145,
+        accent: "#ff7eb6",
         talked: false,
         giftGiven: false,
         getDialogue(heroId, giftGiven) {
@@ -1091,93 +863,15 @@ export const INTERIORS = {
           if (!giftGiven) {
             return {
               lines: [
-                `Welcome to the Grand Wasteland Bazaar, ${heroName}! Survivors from every ruined district trade rations, salvage, and intel under this skylight.`,
-                "Take this full Field Ration & Shield Pack from the central Bazaar stall — we need you at 100% strength!"
+                `Fabulous to see you at the Grand Wasteland Bazaar, ${heroName}! I'm Madam Plume — collector of Ellay's finest pre-war curios and relics!`,
+                "Take this deluxe Field Ration & Shield Pack on the house — and check your RELICS tab on your Feather-Phone!"
               ],
               reward: { type: "heal_shield", label: "CLAIM BAZAAR RATIONS (FULL HP + SHIELD)" }
             };
           }
           return {
             lines: [
-              `Every stall in the Bazaar is rooting for you, ${heroName}. Smash the Syndicate menace and keep the trade routes open!`
-            ],
-            reward: null
-          };
-        }
-      },
-      {
-        id: "bazaar_mouse",
-        sprite: "mouse",
-        walkSheetPrefix: "mouse",
-        facing: 1,
-        name: "SQUEAKS",
-        role: "Bazaar Runner",
-        x: 525,
-        y: 575,
-        scale: 0.86,
-        interactRadius: 115,
-        accent: "#5ceeff",
-        talked: false,
-        giftGiven: false,
-        getDialogue(heroId) {
-          return {
-            lines: [
-              "Whoa — check out this place! Rations & Water on the left, General Trader & Salvage on the right!",
-              "I just spotted a shortcut past the flooded tracks — keep climbing the upper girders to grab the Golden Freedom Badges!"
-            ],
-            reward: null
-          };
-        }
-      },
-      {
-        id: "bazaar_cow",
-        sprite: "cow",
-        facing: 1,
-        name: "BESSIE",
-        role: "Market Stall Keeper",
-        x: 410,
-        y: 552,
-        scale: 0.92,
-        interactRadius: 115,
-        accent: "#ffe066",
-        talked: false,
-        giftGiven: false,
-        getDialogue(heroId) {
-          return {
-            lines: [
-              "Fresh clean water and hot rations right here at the Market stall!",
-              "Stop Ratini's Drill-Titan before those tunnel tremors collapse our market skylight, hero!"
-            ],
-            reward: null
-          };
-        }
-      },
-      {
-        id: "bazaar_sparks",
-        sprite: "raccoon",
-        facing: -1,
-        name: "SPARKS",
-        role: "Salvage Weapons Dealer",
-        x: 845,
-        y: 558,
-        scale: 0.90,
-        interactRadius: 118,
-        accent: "#5ceeff",
-        talked: false,
-        giftGiven: false,
-        getDialogue(heroId, giftGiven) {
-          if (!giftGiven) {
-            return {
-              lines: [
-                "Hey hey! Welcome to the Salvage Stall! Just look at that pegboard — freshly tuned plasma barrels!",
-                "Take this Triple-Blaster Overdrive cell on the house and light up those Syndicate tunnels!"
-              ],
-              reward: { type: "rapid", label: "GRAB SALVAGE OVERDRIVE CELL" }
-            };
-          }
-          return {
-            lines: [
-              "Need more punch? Remember Socrates's Rocket Punch (Xbox X / J) blasts enemies clear across the walkway!"
+              `Find all 8 pre-war Relics across Ellay, darling, and your Feather-Phone will award you the legendary Golden Phoenix Cannon!`
             ],
             reward: null
           };
@@ -1292,6 +986,12 @@ function updateInteriorNPCs(dt, session) {
         const vy = dy / dist;
         npc.x += vx * walkSpeed * dt;
         npc.y += vy * walkSpeed * dt;
+        // Strictly clamp floor NPCs (like Squeaks!) inside the trapezoidal floor walkBounds every frame so feet never leave the floor!
+        if (!npc.behindCounter && !npc.stationaryBehindCounter) {
+          npc.y = Math.max(wb.minY + 10, Math.min(wb.maxY - 24, npc.y));
+          const curLim = getPerspectiveLimits(wb, npc.y);
+          npc.x = Math.max(curLim.minX + 20, Math.min(curLim.maxX - 20, npc.x));
+        }
         if (Math.abs(dx) > 1.5) npc.facing = dx >= 0 ? 1 : -1;
         // Track exact 360° directional walk mode for multi-angle sprite sheets like Mouse!
         const ax = Math.abs(vx);
@@ -1763,10 +1463,11 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
     const drawFacing = (dir === "back" || dir === "front") ? 1 : facing;
     ctx.save();
     if (drawFacing === -1) ctx.scale(-1, 1);
+    const stdCell = renderH * 1.04;
     ctx.drawImage(
       walkSheet,
       col * 256, row * 256, 256, 256,
-      -cellDraw * 0.5, -cellDraw * (244 / 256) + 4, cellDraw, cellDraw
+      -stdCell * 0.5, -stdCell * (244 / 256) + 4, stdCell, stdCell
     );
     ctx.restore();
   } else if (actSheet && (!isWalking || npc.behindCounter)) {
@@ -1783,7 +1484,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
     }
     const col = poseIdx % 4;
     const row = Math.floor(poseIdx / 4);
-    const cellDraw = renderH * 1.15;
+    const cellDraw = renderH * 1.04;
     ctx.save();
     if (npc.behindCounter && npc.useCounterSurfaceY) {
       // Exact desk/countertop clip at local y <= 0 so Brutus stands 100% BEHIND the Scrap & Repair service desk (zero legs sticking through!)
@@ -1831,7 +1532,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
     const drawFacing = (dir === "back" || dir === "front") ? 1 : facing;
     assets.drawSpriteFrame(ctx, sheetKey, wFrame, 0, 6, {
       facing: drawFacing,
-      scale: 0.78 * s
+      scale: (renderH / 320)
     });
   } else if (img) {
     const aspect = img.width / img.height;
@@ -1926,8 +1627,8 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
   // Crisp floating Name Tag / Speaking Indicator
   ctx.save();
   const hasReward = !npc.giftGiven && [
-    "bartender", "scavenger", "roxie", "bolt", "sarge", "doc", "wrench", "vex",
-    "clinic_doc", "repair_bull", "repair_bolt", "armory_strider", "armory_tiger", "bazaar_lion", "bazaar_sparks"
+    "bartender", "scavenger", "roxie", "bolt", "sarge", "doc", "wrench", "vex", "barnaby", "maggie",
+    "clinic_doc", "repair_bull", "repair_bolt", "repair_tusk", "armory_strider", "armory_lion", "bazaar_lion"
   ].includes(npc.id);
   const topOffset = npc.behindCounter
     ? (npc.useCounterSurfaceY ? renderH * 1.15 * (npc.counterShowFrac || 0.56) + 14 : renderH * 0.72)
@@ -2049,25 +1750,8 @@ function drawInteriorHero(ctx, session, assets, player, time) {
   ctx.ellipse(session.px, session.py + 5, (isSocrates ? 42 : 36) * lim.scale, 11 * lim.scale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Render the Hero's equipped 3D Painted Tactical Armor right inside every shop too!
-  const drawShopArmor = () => {
-    const arm = player && player.wornArmor;
-    if (!arm || arm.durability <= 0 || session.dirMode === "back") return;
-    const armImg = assets && assets.items && (assets.items[arm.art || "armor_vest"] || assets.items.armor_vest || assets.items.kevlar_plate);
-    if (!armImg || !armImg.complete || armImg.naturalWidth <= 0) return;
-    const aw = (isSocrates ? 78 : isBetto ? 66 : 70) * lim.scale;
-    const ah = aw * (armImg.naturalHeight / armImg.naturalWidth);
-    const ay = session.py - (isSocrates ? 118 : isBetto ? 124 : 120) * lim.scale;
-    ctx.save();
-    ctx.translate(session.px, ay);
-    if (session.dirMode !== "front") ctx.scale(session.facing, 1);
-    if (arm.id === "power" || arm.id === "titanium") {
-      ctx.shadowColor = arm.trim || "#5ceeff";
-      ctx.shadowBlur = 10;
-    }
-    ctx.drawImage(armImg, -aw * 0.5, -ah * 0.45, aw, ah);
-    ctx.restore();
-  };
+  // No floating static chestplate overlay! Captain Cockatoo wears his true conformed Armored sprite (heroArmorSide) when walking sideways!
+  const drawShopArmor = () => {};
 
   if (isBetto) {
     const walkImg = assets && assets.npcWalk && assets.npcWalk.bluebird;
@@ -2109,7 +1793,8 @@ function drawInteriorHero(ctx, session, assets, player, time) {
     session.dirMode === "back" ? "Back" :
     session.dirMode === "front" ? "Front" :
     session.dirMode === "3q" ? "3q" : "Side";
-  const sheetKey = `${prefix}${dirSuffix}`;
+  const wearConformedCC = !isPetra && !isSocrates && dirSuffix === "Side" && player && player.wornArmor && player.wornArmor.durability > 0 && assets.sheets && assets.sheets.heroArmorSide;
+  const sheetKey = wearConformedCC ? "heroArmorSide" : `${prefix}${dirSuffix}`;
 
   const walkCycle = isSocrates ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
   const frame = session.moving
@@ -2120,7 +1805,8 @@ function drawInteriorHero(ctx, session, assets, player, time) {
     (session.dirMode === "back" || session.dirMode === "front") ? 1 :
     (isSocrates && session.dirMode === "3q") ? -session.facing :
     session.facing;
-  const heroScale = isSocrates ? 0.58 : isPetra ? 0.6 : 0.58;
+  const isHdSide = sheetKey === "heroSide" || sheetKey === "heroArmorSide";
+  const heroScale = isHdSide ? 0.485 : (isSocrates ? 0.55 : isPetra ? 0.59 : 0.60);
 
   const drawn = assets.drawSpriteFrame(ctx, sheetKey, frame, session.px, session.py + 6, {
     facing: drawFacing,
@@ -2150,6 +1836,37 @@ const NPC_PORTRAIT_SPECS = {
     eyes: [
       { u: 0.435, v: 0.145, rx: 0.044, ry: 0.025 },
       { u: 0.528, v: 0.145, rx: 0.044, ry: 0.025 }
+    ]
+  },
+  owl: {
+    cropFrac: 0.44, offsetY: 8, pivotU: 0.50, pivotV: 0.30,
+    lidColor: "#e8dfd2", creaseColor: "#5c4d3c",
+    eyes: [
+      { u: 0.395, v: 0.142, rx: 0.062, ry: 0.032 },
+      { u: 0.585, v: 0.142, rx: 0.062, ry: 0.032 }
+    ]
+  },
+  walrus: {
+    cropFrac: 0.46, offsetY: 10, pivotU: 0.48, pivotV: 0.32,
+    lidColor: "#7a5c48", creaseColor: "#36251a",
+    eyes: [
+      { u: 0.425, v: 0.128, rx: 0.038, ry: 0.020 },
+      { u: 0.545, v: 0.128, rx: 0.038, ry: 0.020 }
+    ]
+  },
+  armadillo: {
+    cropFrac: 0.46, offsetY: 10, pivotU: 0.48, pivotV: 0.32,
+    lidColor: "#9c7e63", creaseColor: "#3d2d1e",
+    eyes: [
+      { u: 0.335, v: 0.185, rx: 0.036, ry: 0.022 },
+      { u: 0.485, v: 0.182, rx: 0.042, ry: 0.024 }
+    ]
+  },
+  flamingo: {
+    cropFrac: 0.42, offsetY: 6, pivotU: 0.48, pivotV: 0.28,
+    lidColor: "#f28ca8", creaseColor: "#6e263b",
+    eyes: [
+      { u: 0.465, v: 0.095, rx: 0.044, ry: 0.024 }
     ]
   },
   turtle: {

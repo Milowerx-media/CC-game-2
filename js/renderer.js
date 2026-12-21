@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=97";
+} from "./level.js?v=98";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -424,7 +424,7 @@ const NEAR_RUINS = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 export function renderGame(ctx, state) {
-  const { assets, cameraX, cameraZoom = 1, hallFade = 0, time, level, player, player2 = null, enemies, miniBoss, boss, projectiles, shockwaves, bombs, firePools, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, nearSafe, nearBridge = null, doorWalk, bridgeWalk = null, activeQuip, rescueAlly, showSpeechBubbles = true } = state;
+  const { assets, cameraX, cameraZoom = 1, hallFade = 0, time, level, player, player2 = null, enemies, miniBoss, boss, projectiles, shockwaves, bombs, firePools, fx, arenaLocked, miniBossLocked, mouseGuide, nearDoor, nearSafe, nearBridge = null, doorWalk, bridgeWalk = null, activeQuip, rescueAlly, squadRelief = [], bossDefeats = [], showSpeechBubbles = true } = state;
   const W = 1280;
   const H = 720;
 
@@ -821,14 +821,44 @@ export function renderGame(ctx, state) {
     drawEnemy(ctx, assets, en, time);
   }
 
-  // 10a. Mid-Level Mini-Boss (Ratini in Armored Scrap-Mech!)
+  // 10a. Mid-Level Mini-Boss (Ratini in Armored Scrap-Mech & Chapter Mid-Bosses!)
   if (miniBoss && !miniBoss.dead && miniBoss.active && miniBoss.x < cameraX + W + 280) {
+    ctx.save();
+    if (miniBoss.glueTimer > 0) {
+      ctx.translate(Math.sin(time * 34) * 5, 0);
+    }
     drawMiniBoss(ctx, assets, miniBoss, time);
+    ctx.restore();
+    if (miniBoss.glueTimer > 0) {
+      drawGlueOverlay(ctx, miniBoss, time, true);
+    }
   }
 
-  // 10b. Final Boss (Mecha-Caliban MK-IV)
+  // 10b. Final Boss (Mecha-Caliban MK-IV & Chapter Warlords!)
   if (boss && !boss.dead && boss.x < cameraX + W + 280) {
+    ctx.save();
+    if (boss.glueTimer > 0) {
+      ctx.translate(Math.sin(time * 34) * 5, 0);
+    }
     drawBoss(ctx, assets, boss, time);
+    ctx.restore();
+    if (boss.glueTimer > 0) {
+      drawGlueOverlay(ctx, boss, time, true);
+    }
+  }
+
+  // 10c. Cinematic Boss Defeat Sequences (Ratini mech-shatter & flee, Wasp sky-spiral, Heavy boss crash-falls!)
+  if (bossDefeats && bossDefeats.length > 0) {
+    for (const seq of bossDefeats) {
+      drawBossDefeatSequence(ctx, assets, seq, time);
+    }
+  }
+
+  // 10d. Full 3-Teammate Squad Relief Drop-In during tough Final Boss fights!
+  if (squadRelief && squadRelief.length > 0) {
+    for (const mate of squadRelief) {
+      drawSquadReliefAlly(ctx, assets, mate, time);
+    }
   }
 
   // 11. Arena Laser Barriers (Dynamic per-chapter Horde Rush, Mini-Boss & Final Boss arenas!)
@@ -2381,6 +2411,54 @@ function drawPickup(ctx, pk, time, assets) {
     ctx.fillText(lbl, pk.x, cy - 26);
     ctx.restore();
     return;
+  } else if (pk.kind === "flamethrower") {
+    // Rare Pressurized Wasteland Flamethrower Pickup!
+    const cy = pk.y - 24;
+    const glow = ctx.createRadialGradient(pk.x, cy, 4, pk.x, cy, 42);
+    glow.addColorStop(0, "rgba(255, 195, 70, 0.85)");
+    glow.addColorStop(0.55, "rgba(255, 92, 32, 0.42)");
+    glow.addColorStop(1, "rgba(255, 60, 18, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(pk.x, cy, 42, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(pk.x, cy);
+    ctx.rotate(-0.14 + Math.sin(time * 4.5) * 0.06);
+    // Red fuel tank cylinder
+    ctx.fillStyle = "#d93626";
+    ctx.strokeStyle = "#181a1f";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(-26, -11, 28, 16, 6);
+    ctx.fill();
+    ctx.stroke();
+    // Brass nozzle pipe + pilot flame
+    ctx.fillStyle = "#525b66";
+    ctx.fillRect(0, -6, 26, 8);
+    ctx.strokeRect(0, -6, 26, 8);
+    ctx.fillStyle = "#ffd166";
+    ctx.beginPath();
+    ctx.arc(31, -2, 6 + Math.sin(time * 28) * 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.font = "900 10px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    const lbl = "🔥 FLAMETHROWER!";
+    const tw = ctx.measureText(lbl).width + 12;
+    ctx.fillStyle = "rgba(22, 10, 8, 0.92)";
+    ctx.strokeStyle = "#ff9f2e";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(pk.x - tw * 0.5, cy - 40, tw, 16, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffd166";
+    ctx.fillText(lbl, pk.x, cy - 28);
+    ctx.restore();
+    return;
   } else if (pk.kind === "loot") {
     const artKey = (pk.itemDef && (pk.itemDef.art || pk.itemDef.id)) || "scrap_crate";
     const col = pk.lootColor || "#5ceeff";
@@ -2557,6 +2635,54 @@ function drawPickup(ctx, pk, time, assets) {
     }
     ctx.closePath();
     ctx.fill();
+  } else if (pk.kind === "flamethrower") {
+    // Rare Pressurized Wasteland Flamethrower Pickup!
+    const cy = pk.y - 24;
+    const glow = ctx.createRadialGradient(pk.x, cy, 4, pk.x, cy, 42);
+    glow.addColorStop(0, "rgba(255, 195, 70, 0.85)");
+    glow.addColorStop(0.55, "rgba(255, 92, 32, 0.42)");
+    glow.addColorStop(1, "rgba(255, 60, 18, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(pk.x, cy, 42, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(pk.x, cy);
+    ctx.rotate(-0.14 + Math.sin(time * 4.5) * 0.06);
+    // Red fuel tank cylinder
+    ctx.fillStyle = "#d93626";
+    ctx.strokeStyle = "#181a1f";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(-26, -11, 28, 16, 6);
+    ctx.fill();
+    ctx.stroke();
+    // Brass nozzle pipe + pilot flame
+    ctx.fillStyle = "#525b66";
+    ctx.fillRect(0, -6, 26, 8);
+    ctx.strokeRect(0, -6, 26, 8);
+    ctx.fillStyle = "#ffd166";
+    ctx.beginPath();
+    ctx.arc(31, -2, 6 + Math.sin(time * 28) * 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.font = "900 10px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    const lbl = "🔥 FLAMETHROWER!";
+    const tw = ctx.measureText(lbl).width + 12;
+    ctx.fillStyle = "rgba(22, 10, 8, 0.92)";
+    ctx.strokeStyle = "#ff9f2e";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(pk.x - tw * 0.5, cy - 40, tw, 16, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffd166";
+    ctx.fillText(lbl, pk.x, cy - 28);
+    ctx.restore();
+    return;
   } else if (pk.kind === "loot") {
     // Vivid full-color collectible wasteland scavenge item (40-item pool!)
     const col = pk.lootColor || "#5ceeff";
@@ -2975,6 +3101,8 @@ function drawEnemy(ctx, assets, en, time) {
     }
 
     const drawY = en.ambushState === "ceiling" ? en.y + 4 : footY + 3;
+    const glueShakeX = en.glueTimer > 0 ? Math.sin((en.glueStrugglePhase || time * 26)) * 4.5 : 0;
+    const glueTilt = en.glueTimer > 0 ? Math.sin((en.glueStrugglePhase || time * 26) * 0.85) * 0.12 : 0;
     const visFace = (typeof en.visualFacing === "number" && Math.abs(en.visualFacing) >= 0.14) ? en.visualFacing : en.facing;
     const isMoving = Math.abs(en.vx || 0) > 28 && en.onGround;
     const isFlyingHench = en.type === "tomcat" || en.type === "drillDrone" || en.type === "tinPigeon";
@@ -3004,14 +3132,14 @@ function drawEnemy(ctx, assets, en, time) {
       scale: spriteScale,
       scaleX: strideSquashX,
       scaleY: (en.ambushState === "ceiling" ? -1 : 1) * strideSquashY,
-      rotation: en.ambushState === "wallcrawl" ? (en.wallTilt || 0.22) * en.facing : strideTilt,
+      rotation: (en.ambushState === "wallcrawl" ? (en.wallTilt || 0.22) * en.facing : strideTilt) + glueTilt,
       tintAlpha: flash ? 0.78 : 0
     };
 
     let drawn = false;
     if (isWave2Sheet && en.punchTimer <= 0) {
       // Smooth procedural walk/hover on clean combat-ready pose (zero jarring jump to laughing pose!)
-      drawn = assets.drawSpriteFrame(ctx, sheetKey, "run0", footX, drawY - strideBob, drawOpts);
+      drawn = assets.drawSpriteFrame(ctx, sheetKey, "run0", footX + glueShakeX, drawY - strideBob, drawOpts);
     } else if (en.punchTimer <= 0 && (isMoving || isFlyingHench)) {
       // Silky 60fps sub-frame optical in-betweening across the 4-frame run cycle!
       const cycle = ["run0", "run1", "run2", "run3"];
@@ -3021,9 +3149,9 @@ function drawEnemy(ctx, assets, en, time) {
       const frac = tPos - Math.floor(tPos);
       // Cross-blend smoothly over the last 45% of each step for fluid in-betweening!
       const blendT = frac > 0.55 ? (frac - 0.55) / 0.45 : 0;
-      drawn = assets.drawSpriteFrameBlended(ctx, sheetKey, cycle[idxA], cycle[idxB], blendT, footX, drawY - strideBob, drawOpts);
+      drawn = assets.drawSpriteFrameBlended(ctx, sheetKey, cycle[idxA], cycle[idxB], blendT, footX + glueShakeX, drawY - strideBob, drawOpts);
     } else {
-      drawn = assets.drawSpriteFrame(ctx, sheetKey, en.getSpriteFrame(), footX, drawY - strideBob, drawOpts);
+      drawn = assets.drawSpriteFrame(ctx, sheetKey, en.getSpriteFrame(), footX + glueShakeX, drawY - strideBob, drawOpts);
     }
     // Zero black-box fallback: if a henchman sheet is ever still decoding, fall back cleanly to an already-loaded villain sheet!
     if (!drawn) {
@@ -3204,6 +3332,240 @@ function drawEnemy(ctx, assets, en, time) {
     }
     ctx.restore();
   }
+
+  if (en.glueTimer > 0) {
+    drawGlueOverlay(ctx, en, time, false);
+  }
+}
+
+// === STICKY GLUE BOMB STRUGGLE & STRETCHING WEB OVERLAY (Enemies AND Bosses!) ===
+function drawGlueOverlay(ctx, target, time, isBoss = false) {
+  if (!target || !(target.glueTimer > 0)) return;
+  const cx = target.cx ?? (target.x + target.w * 0.5);
+  const footY = target.y + target.h;
+  const shake = Math.sin(time * 32) * (isBoss ? 7 : 5);
+  const rx = Math.max(36, target.w * 0.54);
+
+  ctx.save();
+  // Glossy amber adhesive puddle anchoring feet to the street!
+  const pudGrad = ctx.createRadialGradient(cx, footY + 2, 4, cx, footY + 2, rx * 1.15);
+  pudGrad.addColorStop(0, "rgba(255, 224, 92, 0.92)");
+  pudGrad.addColorStop(0.6, "rgba(245, 174, 24, 0.78)");
+  pudGrad.addColorStop(1, "rgba(180, 110, 10, 0)");
+  ctx.fillStyle = pudGrad;
+  ctx.beginPath();
+  ctx.ellipse(cx, footY + 2, rx * 1.12, isBoss ? 22 : 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Stretching rubbery amber glue strands tugging against the struggling body!
+  ctx.strokeStyle = "rgba(255, 214, 72, 0.88)";
+  ctx.lineWidth = isBoss ? 5.5 : 3.4;
+  ctx.lineCap = "round";
+  const strands = isBoss ? 7 : 5;
+  for (let i = 0; i < strands; i++) {
+    const f = (i / (strands - 1)) - 0.5;
+    const anchorX = cx + f * rx * 1.5;
+    const bodyX = cx + shake + f * (target.w * 0.62);
+    const bodyY = target.y + target.h * (0.34 + (i % 3) * 0.22);
+    ctx.beginPath();
+    ctx.moveTo(anchorX, footY + 2);
+    ctx.quadraticCurveTo((anchorX + bodyX) * 0.5 - shake * 0.8, (footY + bodyY) * 0.5, bodyX, bodyY);
+    ctx.stroke();
+    // Glossy sticky goo blob at attachment point
+    ctx.fillStyle = "rgba(255, 232, 120, 0.9)";
+    ctx.beginPath();
+    ctx.arc(bodyX, bodyY, isBoss ? 8 : 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Glossy translucent goo splat across chest/legs
+  ctx.fillStyle = "rgba(255, 206, 52, 0.34)";
+  ctx.beginPath();
+  ctx.ellipse(cx + shake, target.y + target.h * 0.58, target.w * 0.42, target.h * 0.26, 0.12, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Status banner
+  ctx.font = `900 ${isBoss ? 12 : 10}px 'JetBrains Mono', monospace`;
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffe680";
+  ctx.fillText(
+    isBoss ? `🟡 GLUED! BREAKING FREE (${target.glueTimer.toFixed(1)}s)` : "🟡 GLUED — STRUGGLING!",
+    cx,
+    target.y - (isBoss ? 22 : 18)
+  );
+  ctx.restore();
+}
+
+// === CINEMATIC BOSS DEFEAT SEQUENCES (Ratini Mech-Break & Flee, Wasp Spiral, Heavy Crash-Falls!) ===
+function drawBossDefeatSequence(ctx, assets, seq, time) {
+  if (!seq) return;
+  ctx.save();
+  const alpha = Math.max(0, Math.min(1, seq.life / 0.6));
+  ctx.globalAlpha = alpha;
+
+  if (seq.style === "ratini_flee") {
+    // 1) Smoking shattered scrap-mech hull breaking apart on the street!
+    const mx = seq.mechX;
+    const my = GROUND_Y;
+    ctx.fillStyle = "rgba(28, 30, 36, 0.85)";
+    ctx.beginPath();
+    ctx.ellipse(mx, my - 10, 110, 26, 0, 0, Math.PI * 2);
+    ctx.fill();
+    for (let p = 0; p < 5; p++) {
+      const a = seq.t * 2.6 + p * 1.25;
+      const px = mx + Math.cos(a) * (40 + seq.t * 90);
+      const py = my - 35 - Math.abs(Math.sin(a)) * 65 + seq.t * 18;
+      ctx.fillStyle = p % 2 === 0 ? "#8a4b2a" : "#4b5563";
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(seq.t * 6 + p);
+      ctx.fillRect(-16, -8, 32, 16);
+      ctx.restore();
+    }
+    // 2) Tiny panicking Ratini popped out of his broken mech, turning & sprinting off-screen!
+    const bob = Math.abs(Math.sin(seq.t * 20)) * 12;
+    const ratImg = assets && assets.sheets && assets.sheets.rat;
+    if (ratImg && ratImg.complete) {
+      assets.drawSpriteFrame(ctx, "rat", "run1", seq.x, GROUND_Y + 2 - bob, {
+        facing: 1,
+        scale: 0.44,
+        rotation: 0.16
+      });
+    } else {
+      ctx.fillStyle = "#8a7a6a";
+      ctx.beginPath();
+      ctx.arc(seq.x, GROUND_Y - 38 - bob, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (seq.style === "wasp_flyaway" || seq.style === "flee_run") {
+    const img = seq.imgKey && assets ? assets[seq.imgKey] : null;
+    if (img && img.complete && img.naturalWidth > 0) {
+      const drawH = seq.drawH || 270;
+      const drawW = drawH * (img.naturalWidth / img.naturalHeight);
+      const bob = seq.style === "wasp_flyaway" ? Math.sin(seq.t * 24) * 14 : Math.abs(Math.sin(seq.t * 18)) * 12;
+      ctx.save();
+      ctx.translate(seq.x, seq.y - bob);
+      ctx.rotate(seq.style === "wasp_flyaway" ? seq.t * 5.2 : 0.14);
+      ctx.scale(-1, 1); // Turned around fleeing right!
+      ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+    }
+  } else {
+    // Dramatic Heavy Boss Crash-Fall flat onto the street with spinning dizzy stars!
+    const img = seq.imgKey && assets ? assets[seq.imgKey] : null;
+    const fallProg = Math.min(1, seq.t / 0.55);
+    const fallEase = fallProg * fallProg;
+    const fallRot = fallEase * (Math.PI * 0.48); // Tips backward 86 degrees flat onto the pavement!
+    if (img && img.complete && img.naturalWidth > 0) {
+      const drawH = seq.drawH || 295;
+      const drawW = drawH * (img.naturalWidth / img.naturalHeight);
+      ctx.save();
+      ctx.translate(seq.x, Math.min(GROUND_Y + 8, seq.y + fallEase * 24));
+      ctx.rotate(fallRot);
+      ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+    }
+    // Spinning golden dizzy stars above crashed boss!
+    if (fallProg >= 0.85) {
+      for (let s = 0; s < 3; s++) {
+        const a = time * 6.2 + (s * Math.PI * 2) / 3;
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.arc(seq.x + 115 + Math.cos(a) * 42, GROUND_Y - 72 + Math.sin(a) * 12, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // Villain defeat comic speech bubble!
+  if (seq.line && seq.t < 2.2) {
+    const bx = seq.x;
+    const by = Math.max(92, (seq.y || GROUND_Y) - 185);
+    ctx.font = "900 12px 'JetBrains Mono', monospace";
+    const bw = Math.min(340, Math.max(180, ctx.measureText(seq.line).width + 24));
+    ctx.fillStyle = "rgba(18, 12, 22, 0.92)";
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx - bw * 0.5, by - 32, bw, 32, 9);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffe6a3";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(seq.line, bx, by - 16, bw - 14);
+  }
+  ctx.restore();
+}
+
+// === FULL 3-TEAMMATE SQUAD RELIEF ALLY RENDERER (Runs/Flies in during Final Bosses!) ===
+function drawSquadReliefAlly(ctx, assets, mate, time) {
+  if (!mate) return;
+  ctx.save();
+  const isSocrates = mate.heroId === "socrates";
+  const isPetra = mate.heroId === "petra";
+  const isBetto = mate.heroId === "betto";
+  const f = mate.facing || 1;
+  const bob = mate.flying ? Math.sin(time * 10) * 6 : Math.abs(Math.sin(time * 14)) * 6;
+
+  // Ground shadow
+  ctx.fillStyle = "rgba(0,0,0,0.36)";
+  ctx.beginPath();
+  ctx.ellipse(mate.x, GROUND_Y + 2, 34, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (isBetto && assets.npcWalk && assets.npcWalk.bluebird && assets.npcWalk.bluebird.complete) {
+    const bSheet = assets.npcWalk.bluebird;
+    const cw = bSheet.naturalWidth / 4;
+    const ch = bSheet.naturalHeight / 4;
+    const col = Math.floor(time * 9) % 4;
+    const drawH = 206;
+    const drawW = drawH * (cw / ch);
+    ctx.save();
+    ctx.translate(mate.x, mate.y + 8 - bob);
+    ctx.scale(f, 1);
+    ctx.drawImage(bSheet, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
+    ctx.restore();
+  } else {
+    const sheetKey = isSocrates ? "socratesSide" : isPetra ? "petraSide" : "heroSide";
+    const walkFrame = isSocrates ? `f${Math.floor(time * 9) % 5}` : `f${Math.floor(time * 10) % 6}`;
+    assets.drawSpriteFrame(ctx, sheetKey, walkFrame, mate.x, mate.y + 3 - bob, {
+      facing: f,
+      scale: isSocrates ? 0.68 : 0.60,
+      rotation: f * 0.08
+    });
+  }
+
+  // Socrates rocket-leg jet flame when flying in!
+  if (isSocrates && mate.flying) {
+    const g = ctx.createRadialGradient(mate.x, mate.y + 10, 3, mate.x, mate.y + 24, 38);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.45, "#ffae36");
+    g.addColorStop(1, "rgba(255, 60, 20, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(mate.x, mate.y + 18, 38, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Teammate Relief Callout Bubble!
+  if (mate.callout) {
+    ctx.font = "900 11px 'JetBrains Mono', monospace";
+    const bw = Math.max(150, ctx.measureText(mate.callout).width + 20);
+    const by = mate.y - 178;
+    ctx.fillStyle = "rgba(10, 24, 36, 0.92)";
+    ctx.strokeStyle = "#5ceeff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(mate.x - bw * 0.5, by - 26, bw, 26, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#e8faff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(mate.callout, mate.x, by - 13);
+  }
+  ctx.restore();
 }
 
 function drawThrownBomb(ctx, assets, b, time) {
@@ -3223,6 +3585,37 @@ function drawThrownBomb(ctx, assets, b, time) {
   ctx.rotate(b.rot || time * 9);
   if (img && img.complete && img.naturalWidth > 0) {
     ctx.drawImage(img, -23, -23, 46, 46);
+  } else if (b.type === "plasma") {
+    // Glowing Violet-Cyan Plasma Vortex Singularity Orb!
+    const pg = ctx.createRadialGradient(-3, -3, 2, 0, 0, 18);
+    pg.addColorStop(0, "#ffffff");
+    pg.addColorStop(0.35, "#e855ff");
+    pg.addColorStop(0.75, "#5ceeff");
+    pg.addColorStop(1, "#2a0e4d");
+    ctx.fillStyle = pg;
+    ctx.beginPath();
+    ctx.arc(0, 0, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#7eefff";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 21, 7, time * 12, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (b.type === "glue") {
+    // Glossy Translucent Amber Sticky Glue Canister!
+    const gg = ctx.createRadialGradient(-4, -4, 2, 0, 0, 17);
+    gg.addColorStop(0, "#fff6b8");
+    gg.addColorStop(0.45, "#ffd84d");
+    gg.addColorStop(1, "#c47d10");
+    ctx.fillStyle = gg;
+    ctx.beginPath();
+    ctx.roundRect(-12, -15, 24, 30, 8);
+    ctx.fill();
+    ctx.strokeStyle = "#2b1c08";
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.fillStyle = "#4d5560";
+    ctx.fillRect(-7, -20, 14, 6);
   } else {
     ctx.fillStyle = b.color;
     ctx.beginPath();
@@ -4385,8 +4778,40 @@ function drawSludgeGatorBoss(ctx, assets, boss, time) {
     ctx.translate(footX, footY + 6 + sinkY - stompBob);
     ctx.rotate(tilt);
     ctx.scale(boss.facing, 1);
-    const offX = useAtk ? -drawW * 0.40 : -drawW * 0.5;
+    const offX = useAtk ? -drawW * 0.44 : -drawW * 0.5;
     ctx.drawImage(img, offX, -drawH, drawW, drawH);
+
+    // Volumetric Glowing Toxic Fire-Goop Jet erupting physically STRAIGHT OUT OF his brass cannon funnel mouth (zero cut-off edge!)
+    if (firing) {
+      const mX = offX + drawW - 6;
+      const mY = -drawH * 0.43;
+      const pulse = 0.85 + Math.sin(time * 36) * 0.22;
+      const jetLen = (enraged ? 175 : 135) * pulse;
+      const jg = ctx.createRadialGradient(mX + 18, mY, 8, mX + jetLen * 0.48, mY, jetLen * 0.85);
+      jg.addColorStop(0, "rgba(245, 255, 210, 0.96)");
+      jg.addColorStop(0.32, "rgba(150, 255, 72, 0.86)");
+      jg.addColorStop(0.68, "rgba(62, 218, 92, 0.44)");
+      jg.addColorStop(1, "rgba(32, 160, 48, 0)");
+      ctx.fillStyle = jg;
+      ctx.beginPath();
+      ctx.moveTo(mX, mY - 12);
+      ctx.quadraticCurveTo(mX + jetLen * 0.55, mY - 38 * pulse, mX + jetLen, mY - 18 * Math.sin(time * 22));
+      ctx.quadraticCurveTo(mX + jetLen * 0.72, mY + 42 * pulse, mX, mY + 12);
+      ctx.closePath();
+      ctx.fill();
+      // Flying glowing sludge droplets bursting outward with soft glow!
+      for (let gi = 0; gi < 6; gi++) {
+        const gp = (time * 3.8 + gi / 6) % 1;
+        const gx = mX + 10 + gp * jetLen * 1.12;
+        const gy = mY + Math.sin(time * 18 + gi * 2.1) * (12 + gp * 26);
+        const gr = (1 - gp * 0.65) * 9;
+        ctx.fillStyle = gi % 2 === 0 ? "rgba(225, 255, 165, 0.92)" : "rgba(116, 255, 68, 0.82)";
+        ctx.beginPath();
+        ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     if (flash && flashImg) {
       ctx.globalAlpha = 0.72;
       ctx.drawImage(flashImg, offX, -drawH, drawW, drawH);
@@ -4594,26 +5019,37 @@ function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
 
   const idleKey = isTarantula ? "bossTarantula" : isWasp ? "bossWasp" : isToad ? "bossToad" : isTortoise ? "bossTortoise" : isLynx ? "bossLynx" : "bossBruiser";
   const atkKey = isTarantula ? "bossTarantulaAttack" : isWasp ? "bossWaspAttack" : isToad ? "bossToadAttack" : isTortoise ? "bossTortoiseAttack" : isLynx ? "bossLynxAttack" : "bossBruiserAttack";
-  const useAtk = attacking && assets && assets[atkKey] && assets[atkKey].complete && assets[atkKey].naturalWidth > 0;
-  const img = useAtk ? assets[atkKey] : (assets && assets[idleKey]);
-  const flashImg = useAtk ? (assets && assets.flashSheets && assets.flashSheets[atkKey]) : (assets && assets.flashSheets && assets.flashSheets[idleKey]);
+  const useWasp4Pose = isWasp && assets && assets.bossWasp4Pose && assets.bossWasp4Pose.complete && assets.bossWasp4Pose.naturalWidth > 0;
+  const useAtk = !useWasp4Pose && attacking && assets && assets[atkKey] && assets[atkKey].complete && assets[atkKey].naturalWidth > 0;
+  const img = useWasp4Pose ? assets.bossWasp4Pose : (useAtk ? assets[atkKey] : (assets && assets[idleKey]));
+  const flashImg = useWasp4Pose
+    ? (assets && assets.flashSheets && assets.flashSheets.bossWasp4Pose)
+    : useAtk ? (assets && assets.flashSheets && assets.flashSheets[atkKey]) : (assets && assets.flashSheets && assets.flashSheets[idleKey]);
 
   if (img && img.complete && img.naturalWidth > 0) {
-    const drawH = isWasp ? 276 : isTortoise ? 316 : 302;
-    const drawW = drawH * (img.naturalWidth / img.naturalHeight);
-    const moving = Math.abs(mb.vx || 0) > 25;
+    // Normalize attack pose draw heights when weapons/arms raise above head so EVERY boss keeps 100% consistent body size across poses!
+    const poseHeightBoost = useAtk
+      ? (isTarantula ? 1.12 : isBruiser ? 1.14 : isToad ? 1.16 : isLynx ? 1.12 : 1.04)
+      : 1.0;
+    const drawH = Math.round((isWasp ? 290 : isTortoise ? 316 : 302) * poseHeightBoost);
+    const frameW = useWasp4Pose ? img.naturalWidth / 4 : img.naturalWidth;
+    const drawW = drawH * (frameW / img.naturalHeight);
+    const moving = Math.abs(mb.vx || 0) > 22;
+    const stridePhase = time * (charging ? 15 : 9.2);
     const bob = isWasp
-      ? Math.sin(time * 9.5) * 9
+      ? Math.sin(time * 10.5) * 10
       : moving
-        ? Math.abs(Math.sin(time * (charging ? 16 : 8.5))) * 7
+        ? Math.abs(Math.sin(stridePhase)) * 9
         : Math.sin(time * 4.2) * 3;
-    const tilt = charging ? mb.facing * 0.14 : stunned ? -mb.facing * 0.08 : isWasp ? (mb.vx || 0) * 0.00028 : moving ? mb.facing * Math.sin(time * 8.5) * 0.04 : 0;
+    const strideScaleX = !isWasp && moving ? 1 + Math.sin(stridePhase * 2) * 0.035 : 1;
+    const strideScaleY = !isWasp && moving ? 1 - Math.sin(stridePhase * 2) * 0.03 : 1;
+    const tilt = charging ? mb.facing * 0.14 : stunned ? -mb.facing * 0.08 : isWasp ? (mb.vx || 0) * 0.00028 : moving ? mb.facing * Math.sin(stridePhase) * 0.055 : 0;
 
     ctx.save();
     ctx.translate(footX, footY + 6 - bob);
     ctx.rotate(tilt);
     // All extracted sprites naturally face LEFT (facing = -1); mirror cleanly when facing RIGHT!
-    ctx.scale(mb.facing > 0 ? -1 : 1, 1);
+    ctx.scale((mb.facing > 0 ? -1 : 1) * strideScaleX, strideScaleY);
 
     // Signature live elemental aura per boss!
     if (isTarantula && (attacking || enraged)) {
@@ -4626,12 +5062,14 @@ function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
       ctx.arc(-45, -145, 96, 0, Math.PI * 2);
       ctx.fill();
     } else if (isWasp) {
-      const wg = ctx.createRadialGradient(48, -172, 6, 48, -172, 68);
-      wg.addColorStop(0, "rgba(255, 250, 210, 0.35)");
+      // Rapid wing-blur glow behind Wasp Boss's flapping translucent wings!
+      const wingFlap = Math.sin(time * 62);
+      const wg = ctx.createRadialGradient(22, -210, 6, 22, -210, 82);
+      wg.addColorStop(0, "rgba(255, 250, 210, 0.36)");
       wg.addColorStop(1, "rgba(255, 180, 50, 0)");
       ctx.fillStyle = wg;
       ctx.beginPath();
-      ctx.ellipse(48, -172 + Math.sin(time * 55) * 8, 62, 28, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(22, -210 + wingFlap * 12, 76, 30, -0.22 + wingFlap * 0.18, 0, Math.PI * 2);
       ctx.fill();
     } else if (isToad && (attacking || enraged)) {
       const tg = ctx.createRadialGradient(-20, -200, 10, -20, -200, 92);
@@ -4669,10 +5107,39 @@ function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
       ctx.fill();
     }
 
-    ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
-    if (flash && flashImg) {
-      ctx.globalAlpha = 0.72;
-      ctx.drawImage(flashImg, -drawW * 0.5, -drawH, drawW, drawH);
+    if (useWasp4Pose) {
+      // 4-Pose Animated Wing-Flapping Sparks-Welder Wasp (0: Wings Up, 1: Wings Down, 2: Torch Fire, 3: Dive Charge!)
+      const poseIdx =
+        mb.state === "swoopStrafe" ? 3 :
+        (mb.state === "torchFan" || mb.state === "sparkDrop") ? (Math.floor(time * 12) % 3 === 0 ? 1 : 2) :
+        (Math.floor(time * 14) % 2);
+      const sx = poseIdx * frameW;
+      ctx.drawImage(img, sx, 0, frameW, img.naturalHeight, -drawW * 0.5, -drawH, drawW, drawH);
+      // Blazing blue-white-orange welding torch flare right at his blowtorch nozzle tip!
+      if (mb.state === "torchFan" || mb.state === "sparkDrop" || enraged) {
+        const flk = 0.8 + Math.sin(time * 48) * 0.25;
+        const nx = -drawW * 0.43;
+        const ny = -drawH * 0.48;
+        const tj = ctx.createRadialGradient(nx - 14, ny, 3, nx - 28, ny, 48 * flk);
+        tj.addColorStop(0, "#ffffff");
+        tj.addColorStop(0.32, "#7df9ff");
+        tj.addColorStop(0.65, "rgba(255, 152, 36, 0.78)");
+        tj.addColorStop(1, "rgba(255, 70, 20, 0)");
+        ctx.fillStyle = tj;
+        ctx.beginPath();
+        ctx.ellipse(nx - 24, ny, 48 * flk, 20 * flk, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (flash && flashImg) {
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(flashImg, sx, 0, frameW, img.naturalHeight, -drawW * 0.5, -drawH, drawW, drawH);
+      }
+    } else {
+      ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+      if (flash && flashImg) {
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(flashImg, -drawW * 0.5, -drawH, drawW, drawH);
+      }
     }
     ctx.restore();
   }
@@ -5199,14 +5666,16 @@ function drawPlayer(ctx, assets, player, time) {
   const isPetra = player.characterId === "petra";
   const isSocrates = player.characterId === "socrates";
   const isBetto = player.characterId === "betto";
-  const sideSheetKey = isPetra ? "petraSide" : "heroSide";
+  const hasConformedArmor = Boolean(!isPetra && !isSocrates && !isBetto && player.wornArmor && player.wornArmor.durability > 0 && assets.sheets && assets.sheets.heroArmorSide);
+  const sideSheetKey = isPetra ? "petraSide" : (hasConformedArmor ? "heroArmorSide" : "heroSide");
   const hasSideSheet = Boolean(!isSocrates && !isBetto && assets.sheets && assets.sheets[sideSheetKey]);
-  const useNewSideIdle = hasSideSheet && frame === "idle";
+  const useNewSideIdle = hasSideSheet && (frame === "idle" || !player.onGround || player.punchTimer <= 0);
   const useNewSideWalk =
     hasSideSheet &&
     player.onGround &&
     player.punchTimer <= 0 &&
     Math.abs(player.vx) > 28;
+  let usingBakedWeaponArt = false;
 
   let activeWalkFrame = -1;
   let usingCustomCrouchArt = false;
@@ -5246,50 +5715,52 @@ function drawPlayer(ctx, assets, player, time) {
   if (usingLadderBackView) {
     // Already rendered back-view ladder climbing sprite above!
   } else if (isBetto) {
-    // Playable Betto (Street-Smart Cobalt Roadrunner) using his crisp 4-angle Nano Banana walk sheet!
-    const bSheet = assets.npcWalk && assets.npcWalk.bluebird;
+    // Playable Betto using his brand-new ultra-crisp 6-frame HD Nano Banana side-walk sheet (holding plasma rifle, zero jaggies!)
+    const hasBettoHD = Boolean(assets.sheets && assets.sheets.bettoSide);
     const isMoving = player.onGround && Math.abs(player.vx) > 26;
     const spdRatio = Math.min(1.6, Math.abs(player.vx) / 280);
-    const colPos = isMoving ? player.runAnimTime * (1.25 + spdRatio * 0.25) : 0;
-    const col = !player.onGround ? 1 : isMoving ? Math.floor(colPos) % 4 : 0;
-    const colNext = (col + 1) % 4;
-    const colFrac = isMoving ? (colPos - Math.floor(colPos)) : 0;
-    const colBlend = colFrac > 0.55 ? (colFrac - 0.55) / 0.45 : 0;
-    activeWalkFrame = col;
-    const runLean = isMoving ? player.facing * Math.min(0.13, spdRatio * 0.08) : 0;
-    const strideBob = isMoving ? Math.abs(Math.sin(player.runAnimTime * Math.PI * 0.65)) * (3 + spdRatio * 3) : 0;
-    const crouchScaleY = player.crouching ? 0.72 : 1;
-    const crouchScaleX = player.crouching ? 1.14 : 1;
-    ctx.save();
-    ctx.translate(player.footX, player.footY + 10 - strideBob);
-    ctx.rotate(rot + runLean);
-    ctx.scale(heroVisFacing * player.scaleX * crouchScaleX, player.scaleY * breathY * crouchScaleY);
-    if (bSheet && bSheet.complete && bSheet.naturalWidth > 0) {
-      const cw = bSheet.naturalWidth / 4;
-      const ch = bSheet.naturalHeight / 4;
-      const drawH = Math.round(186 * HERO_SIZE_BOOST);
-      const drawW = drawH * (cw / ch);
-      if (isMoving && colBlend > 0.04) {
-        const sm = colBlend * colBlend * (3 - 2 * colBlend);
-        ctx.globalAlpha = 1 - sm * 0.6;
-        ctx.drawImage(bSheet, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
-        ctx.globalAlpha = sm;
-        ctx.drawImage(bSheet, colNext * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
-        ctx.globalAlpha = 1;
+    const runLean = isMoving ? player.facing * Math.min(0.11, spdRatio * 0.07) : 0;
+    const strideBob = isMoving ? Math.abs(Math.sin(player.runAnimTime * Math.PI * 0.65)) * (2.5 + spdRatio * 2.5) : 0;
+    const crouchScaleY = player.crouching ? 0.74 : 1;
+    const crouchScaleX = player.crouching ? 1.12 : 1;
+    if (hasBettoHD) {
+      usingBakedWeaponArt = true;
+      const walkFrames = ["f0", "f1", "f2", "f3", "f4", "f5"];
+      const wPos = isMoving ? player.runAnimTime * (1.3 + spdRatio * 0.28) : 0;
+      activeWalkFrame = !player.onGround ? 1 : isMoving ? Math.floor(wPos) % 6 : 0;
+      const nextIdx = (activeWalkFrame + 1) % 6;
+      const wFrac = isMoving ? (wPos - Math.floor(wPos)) : 0;
+      const wBlend = wFrac > 0.52 ? (wFrac - 0.52) / 0.48 : 0;
+      const bettoOpts = {
+        facing: heroVisFacing,
+        scale: 0.515 * HERO_SIZE_BOOST,
+        scaleX: player.scaleX * crouchScaleX,
+        scaleY: player.scaleY * breathY * crouchScaleY,
+        rotation: rot + runLean,
+        tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
+      };
+      if (isMoving) {
+        assets.drawSpriteFrameBlended(ctx, "bettoSide", walkFrames[activeWalkFrame], walkFrames[nextIdx], wBlend, player.footX, player.footY + 4 - strideBob, bettoOpts);
       } else {
+        assets.drawSpriteFrame(ctx, "bettoSide", walkFrames[activeWalkFrame], player.footX, player.footY + 4, bettoOpts);
+      }
+    } else {
+      const bSheet = assets.npcWalk && assets.npcWalk.bluebird;
+      const col = !player.onGround ? 1 : isMoving ? Math.floor(player.runAnimTime * 1.4) % 4 : 0;
+      activeWalkFrame = col;
+      ctx.save();
+      ctx.translate(player.footX, player.footY + 10 - strideBob);
+      ctx.rotate(rot + runLean);
+      ctx.scale(heroVisFacing * player.scaleX * crouchScaleX, player.scaleY * breathY * crouchScaleY);
+      if (bSheet && bSheet.complete && bSheet.naturalWidth > 0) {
+        const cw = bSheet.naturalWidth / 4;
+        const ch = bSheet.naturalHeight / 4;
+        const drawH = Math.round(186 * HERO_SIZE_BOOST);
+        const drawW = drawH * (cw / ch);
         ctx.drawImage(bSheet, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
       }
-      if (player.hurtTimer > 0.12 && assets.flashSheets && assets.flashSheets.bluebirdWalk) {
-        ctx.globalAlpha = 0.65;
-        ctx.drawImage(assets.flashSheets.bluebirdWalk, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
-      }
-    } else if (assets.npcs && assets.npcs.bluebird && assets.npcs.bluebird.complete) {
-      const still = assets.npcs.bluebird;
-      const drawH = Math.round(172 * HERO_SIZE_BOOST);
-      const drawW = drawH * (still.naturalWidth / still.naturalHeight);
-      ctx.drawImage(still, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
     }
-    ctx.restore();
   } else if (player.crouching && player.characterId === "cockatoo" && assets.heroCrouch && assets.heroCrouch.complete && assets.heroCrouch.naturalWidth > 0) {
     // Dedicated Captain Cockatoo low combat crouch-and-aim sprite scaled proportionally to heroic standing height!
     usingCustomCrouchArt = true;
@@ -5334,7 +5805,8 @@ function drawPlayer(ctx, assets, player, time) {
     let sheetKey = hasSide ? "socratesSide" : "socrates";
     let sFrame = "idle";
     let socRot = rot;
-    let drawScale = hasSide ? 0.62 : prof.spriteScale;
+    // Keep Socrates slightly shorter than Captain Cockatoo so the Captain clearly leads as the biggest hero!
+    let drawScale = hasSide ? 0.54 : prof.spriteScale * 0.92;
     let extraScaleX = 1;
 
     if (player.punchTimer > 0 && hasPunch && hasRocket) {
@@ -5350,7 +5822,7 @@ function drawPlayer(ctx, assets, player, time) {
         const idx = Math.min(4, Math.floor(rProg * 5));
         sFrame = walk5[idx];
       }
-      drawScale = 0.62;
+      drawScale = 0.54;
     } else if (player.punchTimer > 0) {
       sFrame = "f4";
       socRot += player.facing * 0.14;
@@ -5501,18 +5973,20 @@ function drawPlayer(ctx, assets, player, time) {
     const strideBob = useNewSideWalk ? Math.abs(Math.sin(player.runAnimTime * Math.PI * 0.65)) * (2.5 + spdRatio * 2.5) : 0;
     const crouchScaleY = player.crouching ? 0.74 : 1;
     const crouchScaleX = player.crouching ? 1.12 : 1;
+    // Captain Cockatoo's new 400x420 HD walk sheet (and Armored variant!) physically holds his blaster in both hands and stands TALLER than Socrates!
+    if (!isPetra) usingBakedWeaponArt = true;
     const sideOpts = {
       facing: heroVisFacing,
-      scale: (isPetra ? 0.53 : 0.525) * HERO_SIZE_BOOST,
+      scale: (isPetra ? 0.53 : 0.555) * HERO_SIZE_BOOST,
       scaleX: player.scaleX * crouchScaleX,
       scaleY: player.scaleY * breathY * crouchScaleY,
       rotation: rot + runLean,
       tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
     };
     if (useNewSideWalk) {
-      assets.drawSpriteFrameBlended(ctx, sideSheetKey, walkFrames[activeWalkFrame], walkFrames[nextWalkIdx], wBlend, player.footX, player.footY + 3 - strideBob, sideOpts);
+      assets.drawSpriteFrameBlended(ctx, sideSheetKey, walkFrames[activeWalkFrame], walkFrames[nextWalkIdx], wBlend, player.footX, player.footY + 4 - strideBob, sideOpts);
     } else {
-      assets.drawSpriteFrame(ctx, sideSheetKey, "idle", player.footX, player.footY + 3, sideOpts);
+      assets.drawSpriteFrame(ctx, sideSheetKey, !player.onGround ? "f1" : "idle", player.footX, player.footY + 4, sideOpts);
     }
   } else {
     const crouchScaleY = player.crouching ? 0.74 : 1;
@@ -5527,113 +6001,77 @@ function drawPlayer(ctx, assets, player, time) {
     });
   }
 
-  // Tactical 3D Plasma Blaster physically HELD in the hero's hand (skip duplicate gun when CC's dedicated crouch-aim sprite is active!)
+  // Tactical 3D Plasma Blaster OR Baked-In HD Rifle Muzzle Flash!
+  // When Captain Cockatoo or Betto uses their HD baked-rifle sprite sheet (and not firing Bazooka), skip drawing a duplicate gun — render crisp barrel-tip muzzle flash + aim laser instead!
   if (!usingCustomCrouchArt && player.punchTimer <= 0 && !player.onLadder) {
-    drawHeroBlaster(ctx, assets, player, time, activeWalkFrame);
+    if (usingBakedWeaponArt && (player.bazookaAmmo || 0) <= 0) {
+      const aimRot = player.crouching ? 0 : (player.visualAimAngle || 0);
+      const bTipX = player.footX + player.facing * (isBetto ? 76 : 92);
+      const bTipY = player.footY - (isBetto ? 96 : 106) + Math.sin(aimRot) * 28;
+      // Aim sightline when aiming UP at airborne foes or DOWN from rooftops!
+      if (Math.abs(aimRot) > 0.18) {
+        const wAng = player.facing === 1 ? aimRot : Math.PI - aimRot;
+        const endX = bTipX + Math.cos(wAng) * 290;
+        const endY = bTipY + Math.sin(wAng) * 290;
+        const sg = ctx.createLinearGradient(bTipX, bTipY, endX, endY);
+        sg.addColorStop(0, player.hasGoldenCannon ? "rgba(255, 215, 72, 0.75)" : isBetto ? "rgba(72, 240, 208, 0.65)" : "rgba(92, 238, 255, 0.65)");
+        sg.addColorStop(1, "rgba(92, 238, 255, 0)");
+        ctx.save();
+        ctx.strokeStyle = sg;
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(bTipX, bTipY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+      // Crisp starburst muzzle flash right at the baked HD rifle barrel tip!
+      if (player.muzzleFlashTimer > 0) {
+        const mf = player.muzzleFlashTimer / 0.075;
+        ctx.save();
+        const col = player.hasGoldenCannon ? "rgba(255, 215, 72, 0.92)" : isBetto ? "rgba(72, 240, 208, 0.88)" : "rgba(92, 238, 255, 0.88)";
+        const glow = ctx.createRadialGradient(bTipX, bTipY, 3, bTipX, bTipY, 36 * mf);
+        glow.addColorStop(0, "#ffffff");
+        glow.addColorStop(0.45, col);
+        glow.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(bTipX, bTipY, 36 * mf, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else {
+      drawHeroBlaster(ctx, assets, player, time, activeWalkFrame);
+    }
   }
 
-  // === BADASS 3D PAINTED WEARABLE TACTICAL ARMOR (KEVLAR / WELDED / TITANIUM / POWER-ARMOR!) ===
-  // Composites our real 3D hand-painted chestplate & pauldrons right onto ANY hero + shin greaves + live battle cracks & sparks!
+  // === CONFORMED WEARABLE ARMOR AURA & DAMAGE FEEDBACK (NO floating chestplate icon!) ===
+  // Captain Cockatoo switches to his true Nano Banana conformed armored sprite (heroArmorSide);
+  // all heroes also show subtle power-armor energy trim & low-durability warning sparks!
   if (!usingLadderBackView && player.wornArmor && player.wornArmor.durability > 0) {
     const arm = player.wornArmor;
     const durRatio = arm.durability / Math.max(1, arm.maxDurability);
     const isPower = arm.id === "power";
     const isTitanium = arm.id === "titanium";
-    const isSoc = player.characterId === "socrates";
-    const isBet = player.characterId === "betto";
-    const isPet = player.characterId === "petra";
-    const chestX = player.footX + player.facing * (isSoc ? 5 : isBet ? 3 : 4);
-    const chestY = player.footY - Math.round((player.crouching ? (isSoc ? 62 : 58) : (isSoc ? 92 : isBet ? 102 : isPet ? 95 : 94)) * HERO_SIZE_BOOST);
-    const armImg = assets && assets.items && (assets.items[arm.art || "armor_vest"] || assets.items.armor_vest || assets.items.kevlar_plate);
-
+    const chestX = player.footX;
+    const chestY = player.footY - Math.round(92 * HERO_SIZE_BOOST);
     ctx.save();
-    ctx.translate(chestX, chestY);
-    if (player.dashTimer > 0) ctx.rotate(player.facing * 0.1);
-    else if (Math.abs(player.vx) > 40 && player.onGround) ctx.rotate(player.facing * 0.055);
-    ctx.scale(heroVisFacing * player.scaleX * HERO_SIZE_BOOST, player.scaleY * HERO_SIZE_BOOST * (player.crouching ? 0.78 : 1));
-
-    // Subtle powered energy sheen around Titanium / Brutus Power-Armor!
     if (isPower || isTitanium) {
-      const auraR = isPower ? 46 : 38;
-      const ag = ctx.createRadialGradient(0, -2, 6, 0, -2, auraR);
-      ag.addColorStop(0, isPower ? "rgba(255, 190, 56, 0.32)" : "rgba(92, 238, 255, 0.24)");
+      const ag = ctx.createRadialGradient(chestX, chestY, 16, chestX, chestY, isPower ? 82 : 66);
+      ag.addColorStop(0, isPower ? "rgba(255, 206, 72, 0.24)" : "rgba(92, 238, 255, 0.20)");
       ag.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = ag;
       ctx.beginPath();
-      ctx.arc(0, -2, auraR, 0, Math.PI * 2);
+      ctx.arc(chestX, chestY, isPower ? 82 : 66, 0, Math.PI * 2);
       ctx.fill();
     }
-
-    if (armImg && armImg.complete && armImg.naturalWidth > 0) {
-      const aw = isPower ? 76 : isTitanium ? 72 : 64;
-      const ah = aw * (armImg.naturalHeight / armImg.naturalWidth);
-      ctx.save();
-      if (durRatio <= 0.25 && Math.sin(time * 24) > 0) {
-        ctx.filter = "brightness(1.45) sepia(0.5) hue-rotate(-30deg)";
-      } else if (isPower) {
-        ctx.filter = "contrast(1.12) saturate(1.25)";
-      }
-      ctx.drawImage(armImg, -aw * 0.5, -ah * 0.46, aw, ah);
-      ctx.filter = "none";
-      ctx.restore();
-
-      // Glowing Power-Armor chest reactor emblem!
-      if (isPower || isTitanium) {
-        const pulse = 0.75 + Math.sin(time * 9) * 0.25;
-        ctx.fillStyle = isPower ? `rgba(255, 212, 82, ${pulse})` : `rgba(92, 244, 255, ${pulse})`;
-        ctx.beginPath();
-        ctx.arc(3, -3, isPower ? 6.5 : 4.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(3, -3, isPower ? 3 : 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else {
-      // Crisp fallback armor plate if image hasn't arrived yet
-      ctx.fillStyle = arm.color || "#366596";
-      ctx.strokeStyle = arm.trim || "#ffd166";
-      ctx.lineWidth = 2.4;
+    if (durRatio <= 0.35 && Math.sin(time * 28) > 0.15) {
+      ctx.fillStyle = "#ffe066";
       ctx.beginPath();
-      ctx.roundRect(-20, -22, 40, 44, 8);
+      ctx.arc(chestX + Math.sin(time * 36) * 18, chestY + Math.cos(time * 30) * 14, 4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-    }
-
-    // Matching armored shin/knee greaves below the torso!
-    ctx.fillStyle = isPower ? "#8a5a1c" : isTitanium ? "#2f6b7a" : "#3a4d62";
-    ctx.strokeStyle = "#121820";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.roundRect(-14, 34, 12, 18, 3);
-    ctx.roundRect(4, 34, 12, 18, 3);
-    ctx.fill();
-    ctx.stroke();
-
-    // Progressive battle fracture cracks + live warning sparks as durability drops!
-    if (durRatio <= 0.65) {
-      ctx.strokeStyle = durRatio <= 0.3 ? "#ffae36" : "#121820";
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(-12, -16);
-      ctx.lineTo(-2, -3);
-      ctx.lineTo(10, 7);
-      ctx.stroke();
-    }
-    if (durRatio <= 0.35) {
-      ctx.strokeStyle = "#ff4d4d";
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(13, -12);
-      ctx.lineTo(2, 1);
-      ctx.lineTo(-10, 14);
-      ctx.stroke();
-      if (Math.sin(time * 28) > 0.2) {
-        ctx.fillStyle = "#ffe066";
-        ctx.beginPath();
-        ctx.arc(6 + Math.sin(time * 40) * 6, -4 + Math.cos(time * 34) * 6, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
     }
     ctx.restore();
   }
@@ -5673,6 +6111,7 @@ function drawPlayer(ctx, assets, player, time) {
     ctx.stroke();
     ctx.restore();
   }
+
 }
 
 // Per-frame hand anchor coordinates (relative to footX/footY in facing=+1 space)
@@ -5990,14 +6429,23 @@ function drawHeroBlaster(ctx, assets, player, time, activeWalkFrame = -1) {
       ctx.setLineDash([]);
     }
 
-    // Crisp 3D rifle scaled cleanly to match the hero's body proportions, anchored right at the pistol grip!
-    const wDrawW = isSocrates ? 96 : isPetra ? 86 : charId === "betto" ? 84 : 90;
+    // Crisp 3D rifle scaled cleanly to match the hero's body proportions, anchored physically inside the gloved grip!
+    const wDrawW = isSocrates ? 88 : isPetra ? 84 : charId === "betto" ? 82 : 88;
     const wDrawH = (weaponImg.naturalHeight / weaponImg.naturalWidth) * wDrawW;
-    const gripOffsetX = isSocrates ? -34 : -26;
-    const gripOffsetY = -wDrawH * 0.72;
+    const gripOffsetX = isSocrates ? -18 : -22;
+    const gripOffsetY = isSocrates ? -wDrawH * 0.56 : -wDrawH * 0.66;
     ctx.drawImage(weaponImg, gripOffsetX, gripOffsetY, wDrawW, wDrawH);
 
-    // Subtle shaded fingers wrapping right over the 3D pistol grip so he is unmistakably HOLDING the weapon!
+    // Shaded forearm cuff & gripping fingers wrapping right over the pistol grip so Socrates & Petra physically HOLD their guns!
+    if (isSocrates) {
+      ctx.fillStyle = "#5c4a38";
+      ctx.strokeStyle = "#221810";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-24, -7, 22, 15, 5);
+      ctx.fill();
+      ctx.stroke();
+    }
     drawGrippingHandOverlay(ctx, charId, false);
 
     // Bright plasma starburst muzzle flash right at the 3D barrel tip!
@@ -6245,6 +6693,22 @@ function drawHeroBlaster(ctx, assets, player, time, activeWalkFrame = -1) {
 
 function drawProjectile(ctx, assets, pr, time = 0) {
   ctx.save();
+  if (pr.isFlameJet) {
+    // Expanding Volumetric 3D Flamethrower Cone Fireball!
+    const age = 1 - Math.max(0, Math.min(1, pr.life / (pr.maxLife || 0.44)));
+    const rad = (pr.r || 16) * (0.85 + age * 1.65);
+    const fg = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, rad);
+    fg.addColorStop(0, age < 0.35 ? "rgba(255, 255, 235, 0.96)" : "rgba(255, 224, 110, 0.85)");
+    fg.addColorStop(0.42, "rgba(255, 138, 28, 0.82)");
+    fg.addColorStop(0.75, "rgba(225, 48, 18, 0.45)");
+    fg.addColorStop(1, "rgba(60, 22, 16, 0)");
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.arc(pr.x, pr.y, rad, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
   if (pr.isDynamite) {
     // 3D Pixar-style bundled red TNT Dynamite with sizzling live spark fuse & ground blast-radius warning ring!
     if (pr.landed) {
@@ -6740,6 +7204,7 @@ function drawWorldFX(ctx, fx) {
     ctx.fillText(pop.text, pop.x, pop.y);
     ctx.restore();
   }
+
 }
 
 function drawEmbers(ctx, embers, time) {

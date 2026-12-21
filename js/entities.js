@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=97";
-import { sound } from "./audio.js?v=97";
+import { RUN_CYCLE } from "./sprites.js?v=98";
+import { sound } from "./audio.js?v=98";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=97";
+} from "./level.js?v=98";
 
 const GRAVITY = 2150;
 
@@ -196,6 +196,7 @@ export class Player {
     this.scaleY = 1;
     this.idleTime = 0;
     this.bazookaAmmo = 0;
+    this.flamethrowerTimer = 0;
     this.passThroughTimer = 0;
   }
 
@@ -259,16 +260,17 @@ export class Player {
 
     const isPetra = this.characterId === "petra";
     const isSocrates = this.characterId === "socrates";
+    const isBetto = this.characterId === "betto";
     const effAim = this.crouching ? 0 : this.aimAngle;
     const worldAngle = this.facing === 1 ? effAim : Math.PI - effAim;
-    const pivotX = this.footX + this.facing * (this.crouching ? 24 : (isPetra ? 18 : isSocrates ? 18 : 20));
+    const pivotX = this.footX + this.facing * (this.crouching ? 24 : (isPetra ? 18 : isSocrates ? 18 : isBetto ? 22 : 26));
     const pivotY = this.crouching
-      ? this.footY - 38
-      : this.footY - (isPetra ? 64 : isSocrates ? 48 : 62);
-    const barrelLen = this.crouching ? 36 : (isPetra ? 58 : isSocrates ? 68 : 74);
+      ? this.footY - 58
+      : this.footY - (isPetra ? 80 : isSocrates ? 64 : isBetto ? 96 : 106);
+    const barrelLen = this.crouching ? 56 : (isPetra ? 62 : isSocrates ? 68 : isBetto ? 68 : 78);
     const barrelX = pivotX + Math.cos(worldAngle) * barrelLen;
     const barrelY = pivotY + Math.sin(worldAngle) * barrelLen;
-    const baseDmg = (prof.bulletDamage || 1) + (this.bonusDamage || 0);
+    const baseDmg = (prof.bulletDamage || 1) + (this.bonusDamage || 0) + (this.hasGoldenCannon ? 2 : 0);
     const dmg = isMega ? baseDmg * 2 : baseDmg;
 
     // HEAVY WASTELAND BAZOOKA MODE (brought by Sergeant Socrates during Ratini's fight!)
@@ -299,6 +301,37 @@ export class Player {
       fx.burstSparks(barrelX, barrelY, 14, "#ffd166");
       fx.burstDust(pivotX - this.facing * 26, pivotY, 8, "#d4c8b8"); // Bazooka rear backblast!
       fx.shake(5, 0.12);
+      return true;
+    }
+
+    // RARE VOLUMETRIC FLAMETHROWER MODE (roaring continuous cone of fireballs + ignites burn status!)
+    if (this.flamethrowerTimer > 0) {
+      this.shootCooldown = 0.068;
+      this.shootTimer = 0.25;
+      const spread = (Math.random() - 0.5) * 0.22;
+      const fAng = worldAngle + spread;
+      const fSpd = 560 + Math.random() * 140;
+      const fDmg = isMega ? 2 : 1;
+      projectiles.push({
+        x: barrelX,
+        y: barrelY,
+        vx: Math.cos(fAng) * fSpd,
+        vy: Math.sin(fAng) * fSpd - 22,
+        gravity: -40,
+        r: 14 + Math.random() * 6,
+        friendly: true,
+        isBullet: true,
+        isFlameJet: true,
+        setsBurn: true,
+        damage: fDmg,
+        life: 0.44,
+        maxLife: 0.44,
+        color: Math.random() < 0.5 ? "#ff9f2e" : "#ff5c2e"
+      });
+      if (Math.random() < 0.55) {
+        fx.burstSparks(barrelX, barrelY, 2, "#ffd166");
+      }
+      if (Math.random() < 0.35) sound.playBlaster(false);
       return true;
     }
 
@@ -589,6 +622,7 @@ export class Player {
     this.muzzleFlashTimer = Math.max(0, this.muzzleFlashTimer - dt);
     this.rapidTimer = Math.max(0, this.rapidTimer - dt);
     this.megaTimer = Math.max(0, this.megaTimer - dt);
+    this.flamethrowerTimer = Math.max(0, this.flamethrowerTimer - dt);
     this.superFlashTimer = Math.max(0, this.superFlashTimer - dt);
 
     // Recover squash & stretch smoothly + silky 3D turn-pivot easing (no jarring 1-frame mirror snap!)
@@ -603,10 +637,12 @@ export class Player {
 
     const prof = this.profile;
     const rawMoveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    // Low Combat Crouch (Left Joystick Down or Keyboard S / Down Arrow while grounded!)
+    // Low Combat Crouch on street ground; when standing on elevated rooftops/awnings or in mid-air, holding DOWN aims & shoots DOWNWARD!
+    const onHighPerch = this.footY < GROUND_Y - 24;
     const wantCrouch = Boolean(
       input.down &&
       this.onGround &&
+      !onHighPerch &&
       !this.onLadder &&
       this.dashTimer <= 0 &&
       this.superBlitzTimer <= 0 &&
@@ -621,7 +657,7 @@ export class Player {
     const moveDir = lockFeet ? 0 : rawMoveDir;
     const climbDir = (input.down ? 1 : 0) - (input.up ? 1 : 0);
 
-    // Compute upward / diagonal aiming angle (Xbox Left Stick Up, LT Lock-Aim, Right Stick, or Keyboard W/Up/Q!)
+    // Compute upward / diagonal / downward (from roofs or air!) aiming angle!
     let targetAim = 0;
     if (input.aimActive) {
       const ax = input.aimX || 0;
@@ -630,15 +666,19 @@ export class Player {
         this.facing = ax >= 0 ? 1 : -1;
       }
       const localX = Math.max(0, ax * this.facing);
-      targetAim = Math.max(-Math.PI / 2, Math.min(0.18, Math.atan2(ay, localX)));
+      const maxDown = (onHighPerch || !this.onGround) ? 1.15 : 0.18;
+      targetAim = Math.max(-Math.PI / 2, Math.min(maxDown, Math.atan2(ay, localX)));
     } else if (input.aimUp) {
       targetAim = -Math.PI / 2;
     } else if (input.up && !this.onLadder) {
       targetAim = rawMoveDir !== 0 ? -Math.PI / 4 : -Math.PI / 2;
+    } else if (input.down && !this.onLadder && (onHighPerch || !this.onGround)) {
+      // Standing on a roof/awning or jumping — aim diagonally/steeply downward to blast enemies on the street below!
+      targetAim = rawMoveDir !== 0 ? 0.58 : 0.88;
     }
     this.aimAngle = targetAim;
     this.visualAimAngle += (targetAim - this.visualAimAngle) * Math.min(1, dt * 22);
-    const wantRaised = this.shootTimer > 0 || targetAim < -0.15;
+    const wantRaised = this.shootTimer > 0 || targetAim < -0.15 || targetAim > 0.2;
     const raiseSpeed = wantRaised ? 26 : 7.5;
     this.gunRaise += ((wantRaised ? 1 : 0) - this.gunRaise) * Math.min(1, dt * raiseSpeed);
 
@@ -1414,6 +1454,9 @@ export class Enemy {
     this.stunTimer = 0;
     this.burnTimer = 0;
     this.burnTick = 0;
+    this.glueTimer = 0;
+    this.glueMaxTimer = 0;
+    this.glueStrugglePhase = 0;
 
     // 3D Hallway Insect Ambush Modes: ceiling drop, back-wall crawl, or rear-flank ambush from behind!
     this.ambushMode = spawn.ambushMode || "floor";
@@ -1447,6 +1490,10 @@ export class Enemy {
       this.vx = 0;
     } else if (kind === "burn") {
       this.burnTimer = Math.max(this.burnTimer, dur);
+    } else if (kind === "glue") {
+      this.glueTimer = Math.max(this.glueTimer, dur);
+      this.glueMaxTimer = Math.max(this.glueMaxTimer || dur, dur);
+      this.vx = 0;
     }
   }
 
@@ -1584,10 +1631,19 @@ export class Enemy {
       }
     }
 
-    // Frozen in Cryo ice or EMP-stunned: completely immobilized until thaw/reboot!
-    if (this.freezeTimer > 0 || this.stunTimer > 0) {
+    // Frozen in Cryo ice, EMP-stunned, OR Stuck in Sticky Glue struggling to break free!
+    if (this.freezeTimer > 0 || this.stunTimer > 0 || this.glueTimer > 0) {
       if (this.freezeTimer > 0) this.freezeTimer = Math.max(0, this.freezeTimer - dt);
       if (this.stunTimer > 0) this.stunTimer = Math.max(0, this.stunTimer - dt);
+      if (this.glueTimer > 0) {
+        const wasGlued = this.glueTimer > 0;
+        this.glueTimer = Math.max(0, this.glueTimer - dt);
+        this.glueStrugglePhase = (this.glueStrugglePhase || 0) + dt * 26;
+        if (wasGlued && this.glueTimer <= 0 && fx) {
+          fx.burstDebris(this.cx, this.cy, 14, ["#ffd84d", "#ffb703", "#fff3b0", "#e09f3e"]);
+          fx.addPopup(this.cx, this.y - 16, "💦 BROKE FREE!", "#ffd84d", 14);
+        }
+      }
       this.punchTimer = 0;
       this.vx *= Math.pow(0.01, dt);
       if (this.type !== "drone" && this.type !== "wasp" && this.type !== "tomcat" && this.type !== "drillDrone" && this.type !== "tinPigeon" && this.type !== "turret") {
@@ -2949,9 +3005,10 @@ export class SludgeGatorBoss {
       const fired = total - this.shotCount;
       if (this.shotCount > 0 && expected > fired) {
         this.shotCount--;
-        const mx = this.cx + this.facing * 112;
-        const my = this.y + 148;
-        const spd = 290 + (fired % 3) * 85;
+        // Fire physically from Sludge Gator's brass sludge-cannon funnel mouth!
+        const mx = this.cx + this.facing * 138;
+        const my = this.y + this.h - 118;
+        const spd = 300 + (fired % 3) * 85;
         projectiles.push({
           x: mx,
           y: my,
@@ -4025,8 +4082,9 @@ export class SparksWaspMiniBoss {
       const fired = total - this.shotCount;
       if (this.shotCount > 0 && this.stateTimer <= (total - fired - 0.35) * interval) {
         this.shotCount--;
-        const mx = this.cx + this.facing * 82;
-        const my = this.cy + 18;
+        // Spawn welding plasma fan strictly from Wasp Boss's brass blowtorch nozzle tip (NOT his chest!)
+        const mx = this.cx + this.facing * 124;
+        const my = this.y + this.h - 134;
         const baseAng = Math.atan2((player.y + 42) - my, player.footX - mx);
         for (const spread of [-0.18, 0, 0.18]) {
           projectiles.push({
@@ -4041,6 +4099,8 @@ export class SparksWaspMiniBoss {
       }
       if (this.stateTimer <= 0) { this.state = "hoverIdle"; this.stateTimer = enraged ? 0.55 : 0.8; }
     } else if (this.state === "swoopStrafe") {
+      // Always face the player while hovering/strafing and shoot from his blowtorch nozzle!
+      this.facing = Math.sign(dx) || -1;
       this.vx = this.strafeDir * (enraged ? 520 : 430);
       const swoopY = 170 + Math.sin((1.65 - this.stateTimer) * Math.PI * 0.9) * 165;
       this.vy = (swoopY - this.y) * 5.0;
@@ -4049,11 +4109,14 @@ export class SparksWaspMiniBoss {
       const fired = total - this.shotCount;
       if (this.shotCount > 0 && this.stateTimer <= (total - fired - 0.3) * interval) {
         this.shotCount--;
+        const mx = this.cx + this.facing * 124;
+        const my = this.y + this.h - 134;
         projectiles.push({
-          x: this.cx, y: this.y + this.h - 24,
-          vx: this.strafeDir * 90, vy: 280,
+          x: mx, y: my,
+          vx: this.facing * 160, vy: 280,
           gravity: 540, r: 12, friendly: false, isHotCoal: true, life: 2.5, color: "#ff5c4d"
         });
+        fx.burstSparks(mx, my, 8, "#ffae36");
         sound.playBlaster(true);
       }
       if (this.stateTimer <= 0 || (this.strafeDir < 0 && this.x <= this.arenaLeft + 36) || (this.strafeDir > 0 && this.x + this.w >= this.arenaRight - 36)) {
@@ -4069,12 +4132,14 @@ export class SparksWaspMiniBoss {
       const fired = total - this.shotCount;
       if (this.shotCount > 0 && this.stateTimer <= (total - fired - 0.3) * interval) {
         this.shotCount--;
+        const mx = this.cx + this.facing * 124;
+        const my = this.y + this.h - 134;
         projectiles.push({
-          x: this.cx + (Math.random() - 0.5) * 60, y: this.y + this.h - 16,
-          vx: (Math.random() - 0.5) * 140, vy: 240,
+          x: mx, y: my,
+          vx: this.facing * 120 + (Math.random() - 0.5) * 90, vy: 240,
           gravity: 650, r: 13, friendly: false, isHotCoal: true, life: 2.6, color: "#ffd166"
         });
-        fx.burstSparks(this.cx, this.y + this.h, 8, "#ffd166");
+        fx.burstSparks(mx, my, 10, "#ffd166");
         sound.playBlaster(true);
       }
       if (this.stateTimer <= 0) { this.state = "hoverIdle"; this.stateTimer = enraged ? 0.55 : 0.82; }
