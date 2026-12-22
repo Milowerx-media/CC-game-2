@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=98";
+} from "./level.js?v=99";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -1044,9 +1044,9 @@ export function renderGame(ctx, state) {
     drawForegroundPass(ctx, cameraX, time, W, H, Boolean(miniBossLocked || arenaLocked));
   }
 
-  // 18. Optional Subtle 3-Button Mouse Tactical Reticle when steering with mouse
+  // 18. Crisp PC/Mac 360° Mouse Tactical Aim Crosshair & Sightline (hidden automatically on Controller/Touch!)
   if (mouseGuide && mouseGuide.active) {
-    drawMouseGuide(ctx, mouseGuide, player.footX - cameraX);
+    drawMouseGuide(ctx, mouseGuide, player.footX - cameraX, (player.footY - 92), activeZoomT);
   }
 
   ctx.restore();
@@ -1059,37 +1059,58 @@ export function renderGame(ctx, state) {
   }
 }
 
-function drawMouseGuide(ctx, mg, heroScreenX) {
-  const dx = mg.x - heroScreenX;
-  const deadzone = 58;
-  const steering = Math.abs(dx) > deadzone;
+function drawMouseGuide(ctx, mg, heroScreenX, heroScreenY = 500, zoomT = null) {
+  const z = (zoomT && zoomT.zoom) || 1;
+  const tx = (zoomT && zoomT.tx) || 0;
+  const ty = (zoomT && zoomT.ty) || 0;
+  const hx = heroScreenX * z + tx;
+  const hy = heroScreenY * z + ty;
+  const cx = mg.screenX !== undefined ? mg.screenX : mg.x;
+  const cy = mg.screenY !== undefined ? mg.screenY : mg.y;
+
   ctx.save();
-  ctx.translate(mg.x, mg.y);
-  ctx.strokeStyle = steering ? "rgba(92, 238, 255, 0.75)" : "rgba(255, 209, 102, 0.5)";
-  ctx.lineWidth = 2;
+  // Faint tactical dotted laser line from hero to cursor
+  const lg = ctx.createLinearGradient(hx, hy, cx, cy);
+  lg.addColorStop(0, "rgba(92, 238, 255, 0.08)");
+  lg.addColorStop(1, mg.shooting ? "rgba(255, 209, 102, 0.55)" : "rgba(92, 238, 255, 0.38)");
+  ctx.strokeStyle = lg;
+  ctx.lineWidth = 1.6;
+  ctx.setLineDash([6, 6]);
   ctx.beginPath();
-  ctx.arc(0, 0, 12, 0, Math.PI * 2);
+  ctx.moveTo(hx, hy);
+  ctx.lineTo(cx, cy);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Crisp precision twin-ring shooter reticle
+  ctx.translate(cx, cy);
+  const col = mg.shooting ? "#ffd166" : "#5ceeff";
+  const r = mg.shooting ? 15 : 13;
+  ctx.strokeStyle = "rgba(8, 14, 22, 0.78)";
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Crosshair ticks
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.moveTo(-17, 0); ctx.lineTo(-9, 0);
-  ctx.moveTo(9, 0); ctx.lineTo(17, 0);
-  ctx.moveTo(0, -17); ctx.lineTo(0, -9);
-  ctx.moveTo(0, 9); ctx.lineTo(0, 17);
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Direction chevron when steering left/right
-  if (steering) {
-    const dir = Math.sign(dx);
-    ctx.fillStyle = "rgba(92, 238, 255, 0.85)";
-    ctx.beginPath();
-    ctx.moveTo(dir * 26, 0);
-    ctx.lineTo(dir * 19, -5);
-    ctx.lineTo(dir * 19, 5);
-    ctx.closePath();
-    ctx.fill();
-  }
+  // Outer precision crosshair ticks
+  ctx.beginPath();
+  ctx.moveTo(-r - 6, 0); ctx.lineTo(-r + 4, 0);
+  ctx.moveTo(r - 4, 0);  ctx.lineTo(r + 6, 0);
+  ctx.moveTo(0, -r - 6); ctx.lineTo(0, -r + 4);
+  ctx.moveTo(0, r - 4);  ctx.lineTo(0, r + 6);
+  ctx.stroke();
+
+  // Center dot
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(0, 0, 2.4, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 
@@ -2459,6 +2480,41 @@ function drawPickup(ctx, pk, time, assets) {
     ctx.fillText(lbl, pk.x, cy - 28);
     ctx.restore();
     return;
+  } else if (pk.kind === "repulsor") {
+    // 360° Repulsor Shock-Core Pickup (+3 Instant Anti-Swarm Repulsor Blasts!)
+    const cy = pk.y - 24 + Math.sin(time * 5.5) * 3;
+    const glow = ctx.createRadialGradient(pk.x, cy, 4, pk.x, cy, 40);
+    glow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+    glow.addColorStop(0.45, "rgba(92, 238, 255, 0.72)");
+    glow.addColorStop(1, "rgba(92, 238, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(pk.x, cy, 40, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(pk.x, cy, 15 + Math.sin(time * 10) * 3, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#5ceeff";
+    ctx.beginPath();
+    ctx.arc(pk.x, cy, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = "900 10px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    const lbl = "💥 REPULSOR ×3";
+    const tw = ctx.measureText(lbl).width + 12;
+    ctx.fillStyle = "rgba(8, 18, 28, 0.92)";
+    ctx.strokeStyle = "#5ceeff";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(pk.x - tw * 0.5, cy - 38, tw, 16, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#9ef7ff";
+    ctx.fillText(lbl, pk.x, cy - 26);
+    ctx.restore();
+    return;
   } else if (pk.kind === "loot") {
     const artKey = (pk.itemDef && (pk.itemDef.art || pk.itemDef.id)) || "scrap_crate";
     const col = pk.lootColor || "#5ceeff";
@@ -2681,6 +2737,41 @@ function drawPickup(ctx, pk, time, assets) {
     ctx.stroke();
     ctx.fillStyle = "#ffd166";
     ctx.fillText(lbl, pk.x, cy - 28);
+    ctx.restore();
+    return;
+  } else if (pk.kind === "repulsor") {
+    // 360° Repulsor Shock-Core Pickup (+3 Instant Anti-Swarm Repulsor Blasts!)
+    const cy = pk.y - 24 + Math.sin(time * 5.5) * 3;
+    const glow = ctx.createRadialGradient(pk.x, cy, 4, pk.x, cy, 40);
+    glow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+    glow.addColorStop(0.45, "rgba(92, 238, 255, 0.72)");
+    glow.addColorStop(1, "rgba(92, 238, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(pk.x, cy, 40, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(pk.x, cy, 15 + Math.sin(time * 10) * 3, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#5ceeff";
+    ctx.beginPath();
+    ctx.arc(pk.x, cy, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = "900 10px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    const lbl = "💥 REPULSOR ×3";
+    const tw = ctx.measureText(lbl).width + 12;
+    ctx.fillStyle = "rgba(8, 18, 28, 0.92)";
+    ctx.strokeStyle = "#5ceeff";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(pk.x - tw * 0.5, cy - 38, tw, 16, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#9ef7ff";
+    ctx.fillText(lbl, pk.x, cy - 26);
     ctx.restore();
     return;
   } else if (pk.kind === "loot") {
@@ -6076,7 +6167,46 @@ function drawPlayer(ctx, assets, player, time) {
     ctx.restore();
   }
 
-  // Active Power-Up & Super Move Auras around Hero!
+  // Active Power-Up & Super Move Auras + 360° Repulsor Dome + Hovering Wingman Guardian Drone!
+  if ((player.repulsorFlash || 0) > 0) {
+    const rf = player.repulsorFlash / 0.32;
+    const rad = (275 + (player.repulsorTier || 0) * 35) * (1.05 - rf * 0.55);
+    ctx.save();
+    const rg = ctx.createRadialGradient(player.footX, player.y + 58, 12, player.footX, player.y + 58, rad);
+    rg.addColorStop(0, "rgba(255, 255, 255, 0)");
+    rg.addColorStop(0.72, `rgba(92, 238, 255, ${(0.36 * rf).toFixed(3)})`);
+    rg.addColorStop(0.92, `rgba(255, 209, 102, ${(0.72 * rf).toFixed(3)})`);
+    rg.addColorStop(1, "rgba(92, 238, 255, 0)");
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(player.footX, player.y + 58, rad, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  if (player.wingDroneActive) {
+    const dx = player.footX - player.facing * 46 + Math.cos(time * 3.4) * 10;
+    const dy = player.footY - 148 + Math.sin(time * 5.2) * 8;
+    ctx.save();
+    const dg = ctx.createRadialGradient(dx, dy, 3, dx, dy, 26);
+    dg.addColorStop(0, "rgba(92, 238, 255, 0.72)");
+    dg.addColorStop(1, "rgba(92, 238, 255, 0)");
+    ctx.fillStyle = dg;
+    ctx.beginPath();
+    ctx.arc(dx, dy, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(dx, dy, 17, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#5ceeff";
+    ctx.beginPath();
+    ctx.arc(dx + player.facing * 6, dy - 1, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
   if (player.superFlashTimer > 0 || player.superBlitzTimer > 0) {
     const col = player.characterId === "petra" ? "255, 110, 199" : player.characterId === "socrates" ? "255, 184, 77" : "92, 238, 255";
     const aura = ctx.createRadialGradient(player.footX, player.y + 52, 12, player.footX, player.y + 52, 96);
@@ -7755,7 +7885,7 @@ function drawSecretSafe(ctx, assets, sf, time, isNear = false) {
     ctx.fillStyle = "#ffd166";
     ctx.font = "900 9px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
-    ctx.fillText("🔓 SAFE (CLICK)", cx, sf.y - 8 - glint * 3);
+    ctx.fillText("🔓 SAFE [E / Y]", cx, sf.y - 8 - glint * 3);
   }
   ctx.restore();
 }

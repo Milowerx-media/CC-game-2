@@ -1785,14 +1785,19 @@ export function createEconomyState() {
   }
 
   return {
-    vials: 30, // Clean Water Vials — the scarce currency of post-nuclear Ellay!
+    vials: 12, // Balanced scarce starter Water Vials — scavenge & spend wisely on upgrades!
     items: starterItems,
     equippedArmor: null, // Wearable armor piece (Kevlar Plate, Titanium Guard, etc.) with live durability!
-    bombs: { frag: 4, cryo: 3, emp: 3, napalm: 2, plasma: 2, glue: 3 },
+    bombs: { frag: 2, cryo: 1, emp: 1, napalm: 1, plasma: 1, glue: 2 },
     activeBomb: "frag",
     purchases: {},
     bonusDamage: 0,
     bonusMaxHp: 0,
+    plasmaCoreTier: 0,
+    nanoPlatingTier: 0,
+    repulsorTier: 0,
+    hasWingDrone: false,
+    hasPhoenixCore: false,
     hasPurifier: false,
     discoveredRelics: [],
     goldenCannonUnlocked: false,
@@ -1801,6 +1806,13 @@ export function createEconomyState() {
     teleporterUnlocked: saved.teleporterUnlocked,
     completedLevels: saved.completedLevels
   };
+}
+
+// Rebalance scavenge sell values (~62%) once at module boot so loot feels meaningful rather than flooding players with free wealth!
+for (const _it of SCAVENGE_LOOT_TABLE) {
+  if (_it.id !== "bobby_pin" && typeof _it.sellValue === "number") {
+    _it.sellValue = Math.max(4, Math.round(_it.sellValue * 0.62));
+  }
 }
 
 export function getAllRelicDefs() {
@@ -1919,13 +1931,109 @@ export function getMerchantStock(econ, merchantId = "grizzly") {
   const key = resolveMerchantId(null, merchantId);
   const prof = MERCHANT_PROFILES[key] || MERCHANT_PROFILES.grizzly;
   const base = (prof.stock || []).map((it) => ({ ...it }));
+  const sinks = [];
+
+  // === HIGH-IMPACT CAMPAIGN MONEY SINKS (Escalating MK-I..V Permanent Upgrades & Tactical Companions!) ===
+  if (econ) {
+    // 1. Wingman Guardian Drone (Autonomous hovering companion that auto-zaps nearby thugs & intercepts bullets!)
+    if (!econ.hasWingDrone && (key === "strider" || key === "brutus" || key === "roxie" || key === "mane")) {
+      sinks.push({
+        id: "sink_wing_drone",
+        name: "🤖 WINGMAN GUARDIAN DRONE",
+        category: "tech",
+        rarity: "epic",
+        art: "sonar_chip",
+        colors: ["#5ceeff", "#ffd166", "#1a3b4f"],
+        price: 95,
+        weight: 0.0,
+        stat: "AUTO-ZAPS ENEMIES + BLOCKS SHOTS",
+        desc: "Deploys an autonomous hovering Freedom-Drone above your shoulder that auto-fires at nearby thugs and zaps incoming bullets!",
+        effect: "unlock_wing_drone"
+      });
+    }
+
+    // 2. Phoenix Auto-Revive Core (Life-saving auto-revive at 0 HP + 360° Repulsor Shockwave!)
+    if (!econ.hasPhoenixCore && (key === "doc" || key === "grizzly" || key === "roxie" || key === "mane")) {
+      sinks.push({
+        id: "sink_phoenix_core",
+        name: "🔥 PHOENIX AUTO-REVIVE CORE",
+        category: "aid",
+        rarity: "epic",
+        art: "super_battery",
+        colors: ["#ff9f2e", "#ffd166", "#5c1f0e"],
+        price: 85,
+        weight: 0.0,
+        stat: "AUTO-REVIVE AT 70% HP + SHOCKWAVE",
+        desc: "Emergency defibrillator core! If you ever fall to 0 HP, instantly revives you at 70% Health and blasts all surrounding enemies back!",
+        effect: "unlock_phoenix_core"
+      });
+    }
+
+    // 3. Repulsor Shockwave Capacitor MK I-III (Upgrades 360° 'GET BACK!' Anti-Swarm Blast!)
+    const rTier = econ.repulsorTier || 0;
+    if (rTier < 3 && (key === "brutus" || key === "roxie" || key === "strider" || key === "barnaby")) {
+      const rPrices = [48, 92, 145];
+      sinks.push({
+        id: `sink_repulsor_${rTier + 1}`,
+        name: `💥 REPULSOR CAPACITOR MK-${["I", "II", "III"][rTier]}`,
+        category: "tech",
+        rarity: "rare",
+        art: "fusion_cell",
+        colors: ["#5ceeff", "#ffae36", "#1f3247"],
+        price: rPrices[rTier],
+        weight: 0.0,
+        stat: "+360° BLAST RADIUS, +1 DMG & FASTER RECHARGE",
+        desc: "Supercharges your 360° 'GET BACK!' Repulsor Blast (C / Shift / Mid-Click / R3) to hurl surrounding swarms even farther and recharge faster!",
+        effect: "upgrade_repulsor"
+      });
+    }
+
+    // 4. Plasma Core Overclock MK I-V (Escalating permanent weapon firepower money sink!)
+    const pTier = econ.plasmaCoreTier || 0;
+    if (pTier < 5 && (key === "strider" || key === "roxie" || key === "sparks" || key === "mane")) {
+      const pPrices = [45, 78, 118, 165, 220];
+      sinks.push({
+        id: `sink_plasma_core_${pTier + 1}`,
+        name: `🔫 PLASMA CORE OVERCLOCK MK-${["I", "II", "III", "IV", "V"][pTier]}`,
+        category: "weapons",
+        rarity: pTier >= 2 ? "epic" : "rare",
+        art: "plasma_barrel",
+        colors: ["#ff6b57", "#5ceeff", "#2d1d47"],
+        price: pPrices[pTier],
+        weight: 0.0,
+        stat: "PERMANENT +1 BLASTER DAMAGE",
+        desc: "Military-grade accelerator coils! Permanently increases primary blaster damage across ALL Freedom Fighters for the entire campaign!",
+        effect: "upgrade_plasma_core"
+      });
+    }
+
+    // 5. Titan Nano-Plating MK I-V (Escalating permanent Max Armor HP money sink!)
+    const nTier = econ.nanoPlatingTier || 0;
+    if (nTier < 5 && (key === "brutus" || key === "doc" || key === "grizzly" || key === "mane")) {
+      const nPrices = [40, 72, 110, 155, 205];
+      sinks.push({
+        id: `sink_nano_plating_${nTier + 1}`,
+        name: `🛡️ TITAN NANO-PLATING MK-${["I", "II", "III", "IV", "V"][nTier]}`,
+        category: "armor",
+        rarity: nTier >= 2 ? "epic" : "rare",
+        art: "shield_cell",
+        colors: ["#4ce88a", "#5ceeff", "#1b3b2b"],
+        price: nPrices[nTier],
+        weight: 0.0,
+        stat: "PERMANENT +2 MAX HP + FULL HEAL",
+        desc: "Sub-dermal carbon-titanium weave! Permanently adds +2 Max Health pips and fully restores your health!",
+        effect: "upgrade_nano_plating"
+      });
+    }
+  }
+
   // Scrap & Repair specialists (Brutus, Bolt, Barnaby) offer live Armor Repair whenever your worn plate is damaged!
   const isRepairMechanic = key === "brutus" || key === "bolt" || key === "barnaby";
   if (isRepairMechanic && econ && econ.equippedArmor && econ.equippedArmor.durability < econ.equippedArmor.maxDurability) {
     const arm = econ.equippedArmor;
     const missing = arm.maxDurability - arm.durability;
-    const cost = Math.max(4, missing * 4);
-    base.unshift({
+    const cost = Math.max(6, missing * 5);
+    sinks.unshift({
       id: "repair_worn_armor",
       name: `🔧 REPAIR ${arm.shortName} (${arm.durability}/${arm.maxDurability})`,
       category: "armor",
@@ -1940,5 +2048,5 @@ export function getMerchantStock(econ, merchantId = "grizzly") {
     });
   }
   const buybacks = (econ && econ.merchantBuyback && econ.merchantBuyback[key]) || [];
-  return [...base, ...buybacks];
+  return [...sinks, ...base, ...buybacks];
 }

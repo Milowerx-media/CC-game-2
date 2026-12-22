@@ -22,10 +22,10 @@
   <meta name="twitter:image" content="https://milowerx-media.github.io/CC-game-2/assets/og_team_share.jpg?v=81" />
   <link rel="icon" type="image/png" href="assets/app_icon.png?v=81" />
   <link rel="apple-touch-icon" href="assets/app_icon.png?v=81" />
-  <link rel="manifest" href="manifest.json?v=98" />
+  <link rel="manifest" href="manifest.json?v=99" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="style.css?v=98" />
+  <link rel="stylesheet" href="style.css?v=99" />
 </head>
 <body>
   <div id="game-shell">
@@ -142,7 +142,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">SECTOR 07 // POST-NUCLEAR METRO</div>
-          <span id="title-version" class="version-pill">v1.0.98</span>
+          <span id="title-version" class="version-pill">v1.0.99</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -207,33 +207,33 @@
 
         <div class="controls-triple">
           <div class="controls-col">
-            <div class="controls-col-title">⌨ KEYBOARD</div>
-            <div class="ctrl"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd><span>Move</span></div>
-            <div class="ctrl"><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd><span>Jump / Climb Ladder</span></div>
-            <div class="ctrl ctrl-highlight"><kbd>Space</kbd> / <kbd>⌘</kbd><span>Shoot Gun</span></div>
-            <div class="ctrl"><kbd>J</kbd> / <kbd>Z</kbd><span>Talon Punch</span></div>
-            <div class="ctrl"><kbd>Shift</kbd> / <kbd>Tab</kbd><span>Dash / Swap Hero</span></div>
-            <div class="ctrl ctrl-highlight"><kbd>R</kbd> / <kbd>U</kbd><span>Super Move</span></div>
+            <div class="controls-col-title">⌨ PC &amp; MAC KEYBOARD</div>
+            <div class="ctrl"><kbd>A</kbd><kbd>D</kbd><span>Move Left / Right</span></div>
+            <div class="ctrl"><kbd>W</kbd><kbd>S</kbd><span>Climb Ladder / Crouch</span></div>
+            <div class="ctrl ctrl-highlight"><kbd>Space</kbd><span>Jump ×2</span></div>
+            <div class="ctrl ctrl-highlight"><kbd>C</kbd> / <kbd>Shift</kbd><span>360° Repulsor / Dash</span></div>
+            <div class="ctrl"><kbd>E</kbd> / <kbd>Tab</kbd><span>Door &amp; Safe / Swap Hero</span></div>
+            <div class="ctrl"><kbd>R</kbd> / <kbd>I</kbd><span>Super Move / Pip-Boy</span></div>
           </div>
 
           <div class="controls-col">
-            <div class="controls-col-title">🖱 3-BUTTON MOUSE</div>
-            <div class="ctrl"><kbd>Left Click</kbd><span>Move Left</span></div>
-            <div class="ctrl"><kbd>Right Click</kbd><span>Move Right</span></div>
-            <div class="ctrl"><kbd>Mid Click</kbd> / <kbd>Wheel ↑</kbd><span>Jump ×2</span></div>
-            <div class="ctrl ctrl-highlight"><kbd>Space</kbd><span>Shoot Gun</span></div>
-            <div class="ctrl"><kbd>Wheel ↓</kbd><span>Boost Dash</span></div>
-            <div class="ctrl"><kbd>J</kbd> / <kbd>Z</kbd><span>Talon Punch</span></div>
+            <div class="controls-col-title">🖱 MOUSE AIM &amp; FIRE</div>
+            <div class="ctrl ctrl-highlight"><kbd>Move Mouse</kbd><span>360° Aim Cursor</span></div>
+            <div class="ctrl ctrl-highlight"><kbd>Left Click</kbd><span>Shoot Blaster</span></div>
+            <div class="ctrl ctrl-highlight"><kbd>Right Click</kbd><span>Throw Bomb</span></div>
+            <div class="ctrl"><kbd>Wheel ↑↓</kbd> / <kbd>Q</kbd><span>Swap Bomb Type</span></div>
+            <div class="ctrl"><kbd>Mid Click</kbd><span>360° Repulsor Blast</span></div>
+            <div class="ctrl"><kbd>X</kbd> / <kbd>J</kbd><span>Talon Punch</span></div>
           </div>
 
           <div class="controls-col">
             <div class="controls-col-title">🎮 XBOX &amp; PLAYSTATION</div>
-            <div class="ctrl"><kbd class="xb">L-Stick</kbd> / <kbd class="xb">R-Stick</kbd><span>Move & Aim Up</span></div>
+            <div class="ctrl"><kbd class="xb">L-Stick</kbd> / <kbd class="xb">R-Stick</kbd><span>Move &amp; 360° Aim</span></div>
             <div class="ctrl"><kbd class="xb xb-a">A / ✕</kbd><span>Jump ×2 / Talk</span></div>
             <div class="ctrl ctrl-highlight"><kbd class="xb">RT / R2</kbd><span>Shoot (LT / L2 = Bomb)</span></div>
             <div class="ctrl"><kbd class="xb xb-x">X / □</kbd><span>Talon Punch</span></div>
-            <div class="ctrl"><kbd class="xb xb-b">B / ○</kbd> / <kbd class="xb">LB / L1</kbd><span>Dash / Swap Hero</span></div>
-            <div class="ctrl ctrl-highlight"><kbd class="xb xb-y">Y / △</kbd><span>Enter Door / Super</span></div>
+            <div class="ctrl ctrl-highlight"><kbd class="xb xb-b">B / ○</kbd> / <kbd class="xb">R3</kbd><span>Repulsor / Dash</span></div>
+            <div class="ctrl"><kbd class="xb xb-y">Y / △</kbd><span>Enter Door / Super</span></div>
           </div>
         </div>
 
@@ -702,17 +702,18 @@
 
     <!-- Subtle Bottom Controls Strip -->
     <div id="controls-strip" class="hidden">
-      <span><b>RT / SPACE</b> Shoot</span>
-      <span><b>LT / G</b> Throw Bomb</span>
-      <span><b>D-PAD ↑↓ / Q</b> Swap Bomb</span>
-      <span><b>Y / E</b> Enter Door</span>
-      <span><b>B (in Shop)</b> Phone Trade</span>
-      <span><b>M</b> Ellay Map</span>
+      <span><b>WASD</b> Move/Climb</span>
+      <span><b>SPACE</b> Jump</span>
+      <span><b>MOUSE + L-CLICK</b> Aim &amp; Shoot</span>
+      <span><b>R-CLICK</b> Bomb</span>
+      <span><b>C / SHIFT</b> 360° Repulsor</span>
+      <span><b>E</b> Door/Safe</span>
+      <span><b>I / M</b> Phone &amp; Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v1.0.98</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v1.0.99</div>
   </div>
 
-  <script type="module" src="js/game.js?v=98"></script>
+  <script type="module" src="js/game.js?v=99"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=98";
-import { sound } from "./audio.js?v=98";
-import { voices } from "./voices.js?v=98";
-import { LockpickMinigame } from "./lockpick.js?v=98";
+import { AssetStore } from "./sprites.js?v=99";
+import { sound } from "./audio.js?v=99";
+import { voices } from "./voices.js?v=99";
+import { LockpickMinigame } from "./lockpick.js?v=99";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -16,7 +16,7 @@ import {
   createHallwayFloorData,
   createLevelData,
   createOppositeSideLevelData
-} from "./level.js?v=98";
+} from "./level.js?v=99";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -34,9 +34,9 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=98";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=98";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=98";
+} from "./entities.js?v=99";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=99";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=99";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -63,11 +63,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=98";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=98";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=98";
+} from "./economy.js?v=99";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=99";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=99";
 
-export const GAME_VERSION = "v1.0.98";
+export const GAME_VERSION = "v1.0.99";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -341,6 +341,8 @@ function openSafeLockpick(sf) {
   input.shoot = false;
   input.mouseLeft = false;
   input.mouseRight = false;
+  input.mouseShoot = false;
+  input.spaceJumpHeld = false;
   resetTouchInputs();
   setMode("lockpick");
   lockpick.open(sf, {
@@ -417,6 +419,13 @@ const input = {
   mouseLeft: false,
   mouseRight: false,
   mouseMid: false,
+  mouseShoot: false,
+  mouseAimActive: false,
+  mouseScreenX: 640,
+  mouseScreenY: 360,
+  mouseWorldX: 640,
+  mouseWorldY: 360,
+  spaceJumpHeld: false,
   dashHeld: false,
   gpJumpHeld: false,
   gpDashHeld: false,
@@ -584,13 +593,13 @@ function syncControlsStrip() {
   if (!ui.controlsStrip) return;
   if (gamepadState.connected && gamepadState.isPlayStation) {
     ui.controlsStrip.innerHTML =
-      "<span><b>L-STICK ↓</b> Crouch</span><span><b>R2 / R1</b> Shoot</span><span><b>L2</b> Bomb</span><span><b>✕</b> Jump / Talk</span><span><b>△</b> Door / Safe / SUPER</span><span><b>○ (Shop)</b> Trade</span>";
+      "<span><b>L-STICK</b> Move</span><span><b>R-STICK</b> 360° Aim</span><span><b>R2/R1</b> Shoot</span><span><b>L2</b> Bomb</span><span><b>○ / R3</b> 360° Repulsor</span><span><b>✕</b> Jump</span><span><b>△</b> Door/SUPER</span>";
   } else if (gamepadState.connected) {
     ui.controlsStrip.innerHTML =
-      "<span><b>L-STICK ↓</b> Crouch / Low Shot</span><span><b>RT / RB</b> Shoot</span><span><b>LT</b> Bomb</span><span><b>D-PAD ↑↓</b> Swap Bomb</span><span><b>Y</b> Door / SUPER</span><span><b>B (Shop)</b> Trade</span>";
+      "<span><b>L-STICK</b> Move</span><span><b>R-STICK</b> 360° Aim</span><span><b>RT/RB</b> Shoot</span><span><b>LT</b> Bomb</span><span><b>B / R3</b> 360° Repulsor</span><span><b>A</b> Jump</span><span><b>Y</b> Door/SUPER</span>";
   } else {
     ui.controlsStrip.innerHTML =
-      "<span><b>S / ↓</b> Crouch / Low Shot</span><span><b>SPACE</b> Shoot</span><span><b>G</b> Bomb</span><span><b>Q</b> Swap Bomb</span><span><b>Y / E</b> Door</span><span><b>M</b> Ellay Map</span>";
+      "<span><b>WASD</b> Move/Climb</span><span><b>SPACE</b> Jump</span><span><b>MOUSE + L-CLICK</b> Aim &amp; Shoot</span><span><b>R-CLICK</b> Bomb</span><span><b>WHEEL / Q</b> Swap Bomb</span><span><b>C / SHIFT</b> 360° Repulsor</span><span><b>E</b> Door/Safe</span>";
   }
 }
 
@@ -606,6 +615,7 @@ const gamepadState = {
   prevSwap: false,
   prevStart: false,
   prevBack: false,
+  prevR3: false,
   prevShoot: false,
   prevRB: false,
   prevRT: false,
@@ -861,9 +871,14 @@ function pollGamepad(dt = 1 / 60) {
 
   // Right stick twin-stick aiming (always aims in-place without moving feet!)
   const rMag = Math.hypot(rAxisX, rAxisY);
-  input.gpAimActive = rMag > 0.32;
+  input.gpAimActive = rMag > 0.28;
   input.gpAimX = rAxisX;
   input.gpAimY = rAxisY;
+  const curR3 = btn(11);
+  // If any gamepad stick or button is actively pressed, hide the PC mouse crosshair cleanly!
+  if (Math.abs(axisX) > 0.25 || Math.abs(axisY) > 0.25 || rMag > 0.28 || curA || curB || curX || curY || curRT || curLT) {
+    input.mouseAimActive = false;
+  }
 
   const curA = btn(0); // Xbox A / PS ✕: Jump ×2 (street) / Talk (shop) / Buy-Sell-Teleport (phone)
   const curB = btn(1); // Xbox B / PS ○: Dash (street) / OPEN PHONE TRADE (in shop!) / Close Phone (in phone)
@@ -1104,8 +1119,16 @@ function pollGamepad(dt = 1 / 60) {
         sound.unlock();
         if (state.player.tryPunch(fx, state.projectiles)) rumbleGamepad(0.18, 0.25, 65);
       }
+      if (curR3 && !gamepadState.prevR3) {
+        sound.unlock();
+        triggerRepulsorBlast(true);
+      }
       if (curB && !gamepadState.prevB) {
         sound.unlock();
+        // When enemies are crowding nearby, Xbox B / PS ○ automatically unleashes the 360° "GET BACK!" Repulsor Shockwave alongside your dash!
+        if (hasEnemyCrowdingPlayer(185)) {
+          triggerRepulsorBlast(false);
+        }
         if (state.player.tryDash(fx)) rumbleGamepad(0.15, 0.35, 80);
       }
       if (curY && !gamepadState.prevY) {
@@ -1152,6 +1175,7 @@ function pollGamepad(dt = 1 / 60) {
   gamepadState.prevSwap = curSwap;
   gamepadState.prevStart = curStart;
   gamepadState.prevBack = curBack;
+  gamepadState.prevR3 = curR3;
   gamepadState.prevShoot = curShoot;
   gamepadState.prevRB = curRB;
   gamepadState.prevRT = curRT;
@@ -1861,6 +1885,108 @@ function syncMusicState() {
 
 voices.onSpeak = (sec) => sound.duckForSpeech(sec);
 
+function hasEnemyCrowdingPlayer(radius = 185) {
+  const p = state.player;
+  if (!p || !state.enemies) return false;
+  for (const en of state.enemies) {
+    if (!en.dead && !en.flankWaiting && Math.hypot(en.cx - p.footX, en.cy - (p.footY - 56)) <= radius) {
+      return true;
+    }
+  }
+  if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead && Math.abs(state.miniBoss.cx - p.footX) <= radius + 65) return true;
+  if (state.boss && state.boss.active && !state.boss.dead && Math.abs(state.boss.cx - p.footX) <= radius + 55) return true;
+  return false;
+}
+
+// === 360° ANTI-SWARM REPULSOR SHOCKWAVE BLAST ("GET BACK!" CROWD-BREAKER!) ===
+function triggerRepulsorBlast(showNotReady = false, forceFree = false) {
+  const p = state.player;
+  if (!p || state.mode !== "playing") return false;
+  if (!forceFree) {
+    if ((p.repulsorCharges || 0) > 0) {
+      p.repulsorCharges -= 1;
+    } else if ((p.repulsorCooldown || 0) > 0) {
+      if (showNotReady) {
+        fx.addPopup(p.footX, p.y - 24, `REPULSOR RECHARGING (${p.repulsorCooldown.toFixed(1)}s)`, "#8ab4d0", 14);
+        sound.playUiSelect();
+      }
+      return false;
+    } else {
+      const rTier = p.repulsorTier || 0;
+      p.repulsorCooldown = Math.max(2.8, 5.2 - rTier * 0.75);
+    }
+  }
+
+  const rTier = p.repulsorTier || 0;
+  const rad = 280 + rTier * 42;
+  const dmg = 2 + rTier;
+  const cx = p.footX;
+  const cy = p.footY - 58;
+
+  p.invulnTimer = Math.max(p.invulnTimer, 0.58);
+  p.repulsorFlash = 0.32;
+  p.scaleX = 1.24;
+  p.scaleY = 0.84;
+  sound.playExplosion(false);
+  sound.playShieldBlock();
+  fx.addShockwave(cx, cy, rad * 0.6, "#ffffff");
+  fx.addShockwave(cx, cy, rad, "#5ceeff");
+  fx.addShockwave(cx, cy, rad * 1.18, "#ffd166");
+  fx.burstSparks(cx, cy, 32, "#5ceeff");
+  fx.burstFeathers(cx, cy, 18, p.profile?.featherPalette || ["#5ceeff", "#ffd166"]);
+  fx.shake(13, 0.28);
+  fx.addPopup(cx, p.y - 30, "💥 GET BACK!!", "#ffd166", 21);
+  rumbleGamepad(0.65, 0.72, 200);
+
+  // 1) Vaporize all surrounding hostile bullets/projectiles on BOTH sides!
+  for (let pi = state.projectiles.length - 1; pi >= 0; pi--) {
+    const pr = state.projectiles[pi];
+    if (!pr.friendly && Math.hypot(pr.x - cx, pr.y - cy) <= rad + 45) {
+      fx.burstSparks(pr.x, pr.y, 6, "#5ceeff");
+      state.projectiles.splice(pi, 1);
+    }
+  }
+
+  // 2) Violently hurl EVERY surrounding enemy on BOTH left and right sides backward + stun!
+  const pushSpd = 820 + rTier * 95;
+  for (const en of state.enemies) {
+    if (en.dead || en.flankWaiting) continue;
+    const dist = Math.hypot(en.cx - cx, en.cy - cy);
+    if (dist <= rad) {
+      const dir = en.cx < cx ? -1 : (en.cx > cx ? 1 : -p.facing);
+      en.repulseVx = dir * pushSpd;
+      if (en.type !== "turret") {
+        en.vy = -260;
+        en.onGround = false;
+      }
+      en.applyStatus("stun", 1.35);
+      const killed = en.damage(dmg, dir, fx);
+      if (killed) {
+        state.kills++;
+        p.addSuper(10);
+        addScore(en.scoreValue, en.cx, en.y - 16, "SHOCK KO!");
+        spawnEnemyLootDrop(en);
+      }
+    }
+  }
+
+  // 3) Shove nearby bosses back slightly to create breathing room!
+  if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead && Math.hypot(state.miniBoss.cx - cx, state.miniBoss.cy - cy) <= rad + 95) {
+    const dir = state.miniBoss.cx < cx ? -1 : 1;
+    state.miniBoss.x = Math.max(state.miniBoss.arenaLeft + 20, Math.min(state.miniBoss.arenaRight - state.miniBoss.w - 20, state.miniBoss.x + dir * 72));
+    state.miniBoss.damage(dmg, fx);
+  }
+  if (state.boss && state.boss.active && !state.boss.dead && Math.hypot(state.boss.cx - cx, state.boss.cy - cy) <= rad + 85) {
+    const dir = state.boss.cx < cx ? -1 : 1;
+    if (state.boss.arenaLeft !== undefined) {
+      state.boss.x = Math.max(state.boss.arenaLeft + 20, Math.min(state.boss.arenaRight - state.boss.w - 20, state.boss.x + dir * 64));
+    }
+    state.boss.damage(dmg, fx);
+  }
+  syncPowerupHud();
+  return true;
+}
+
 function triggerSuperMove() {
   const res = state.player.trySuper(state.projectiles, fx);
   if (!res) return;
@@ -1881,17 +2007,17 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   if (assets && assets.ensureThemePanorama && meta.theme && meta.theme !== "city") {
     assets.ensureThemePanorama(meta.theme);
   }
-  // Scatter 16 random scavengeable items from our 40-item Ellay loot pool SOLIDLY ON THE GROUND (zero floating!)
+  // Scatter 6 curated scavengeable items along the street (balanced scarcity — no more swimming in excess free wealth!)
   const streetSpan = (state.level.worldWidth || WORLD_WIDTH) - 1400;
-  for (let s = 0; s < 16; s++) {
-    const sx = 520 + Math.round((s / 15) * streetSpan) + ((s * 97) % 140) - 70;
+  for (let s = 0; s < 6; s++) {
+    const sx = 640 + Math.round((s / 5) * streetSpan) + ((s * 97) % 140) - 70;
     const item = rollRandomScavengeItem(true);
     state.level.pickups.push({
       x: sx,
       y: GROUND_Y,
       kind: "loot",
       itemDef: item,
-      bonusVials: 2 + (s % 4),
+      bonusVials: 1 + (s % 2),
       lootColor: CATEGORY_COLORS[item.category] || "#5ceeff"
     });
   }
@@ -1903,15 +2029,15 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
       y: GROUND_Y,
       kind: "loot",
       itemDef: starterKevlar,
-      bonusVials: 4,
+      bonusVials: 2,
       lootColor: CATEGORY_COLORS.armor || "#5fa8ff"
     });
   }
-  // Place 5 bonus rare treasures sitting directly on top of THIS level's real walkable upper awnings/catwalks!
+  // Place 3 bonus rare treasures sitting directly on top of THIS level's real walkable upper awnings/catwalks!
   const realAwnings = (state.level.platforms || []).filter((pl) => pl.type === "awning" && pl.x < (state.level.worldWidth || WORLD_WIDTH) - 1100);
   const rooftopSpots = realAwnings.length > 0
-    ? [0, 1, 2, 3, 4]
-        .map((k) => realAwnings[Math.floor((k / 5) * realAwnings.length)])
+    ? [0, 1, 2]
+        .map((k) => realAwnings[Math.floor((k / 3) * realAwnings.length)])
         .filter(Boolean)
         .map((a) => ({ x: Math.round(a.x + a.w * 0.5), y: a.y }))
     : [];
@@ -1922,24 +2048,32 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
       y: spot.y,
       kind: "loot",
       itemDef: item,
-      bonusVials: 6,
+      bonusVials: 3,
       lootColor: CATEGORY_COLORS[item.category] || "#ffd166"
     });
   }
-  // Scatter 6 Tactical Bomb Supply Pickups solidly on the ground along the boulevard!
-  for (let bi = 0; bi < 6; bi++) {
-    const bType = BOMB_ORDER[bi % BOMB_ORDER.length];
+  // Scatter 3 Tactical Bomb Supply Pickups solidly on the ground along the boulevard!
+  for (let bi = 0; bi < 3; bi++) {
+    const bType = BOMB_ORDER[(bi * 2 + state.levelIndex) % BOMB_ORDER.length];
     const bDef = BOMB_CATALOG[bType];
-    const bx = 980 + Math.round((bi / 5) * (streetSpan - 600));
+    const bx = 1150 + Math.round((bi / 2) * (streetSpan - 900));
     state.level.pickups.push({
       x: bx,
       y: GROUND_Y,
       kind: "bomb",
       bombType: bType,
-      qty: 2,
+      qty: 1,
       art: bDef.art,
       shortName: bDef.shortName,
       lootColor: bDef.color
+    });
+  }
+  // Place 2 Anti-Swarm 360° Repulsor Shock-Core Pickups (+3 free instant crowd-breaker blasts each!)
+  for (const rxFrac of [0.28, 0.74]) {
+    state.level.pickups.push({
+      x: Math.round(520 + streetSpan * rxFrac),
+      y: GROUND_Y,
+      kind: "repulsor"
     });
   }
   // Place 1 rare, exciting Flamethrower pickup along the street (occasional, never spammed!)
@@ -2042,6 +2176,10 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   state.player.wornArmor = (state.econ && state.econ.equippedArmor) || null;
   state.player.bonusDamage = (state.econ && state.econ.bonusDamage) || 0;
   state.player.bonusMaxHp = (state.econ && state.econ.bonusMaxHp) || 0;
+  state.player.repulsorTier = (state.econ && state.econ.repulsorTier) || 0;
+  state.player.wingDroneActive = Boolean(state.econ && state.econ.hasWingDrone);
+  state.player.phoenixCore = Boolean(state.econ && state.econ.hasPhoenixCore);
+  state.player.hasGoldenCannon = Boolean(state.econ && state.econ.goldenCannonUnlocked);
   state.player.maxHp = (state.player.profile.maxHp || 8) + state.player.bonusMaxHp;
   state.player.hp = state.player.maxHp;
   state.player.coopReviveTimer = 0;
@@ -2216,6 +2354,23 @@ function syncPowerupHud() {
     chips.push(
       `<div class="pu-chip pu-mega">🔥 2× SUPER POWER <div class="pu-bar"><div class="pu-bar-fill" style="width:${pct}%"></div></div></div>`
     );
+  }
+  if ((p.repulsorCharges || 0) > 0) {
+    chips.push(
+      `<div class="pu-chip pu-rapid" style="border-color:#5ceeff;color:#9ef7ff">💥 REPULSOR ×${p.repulsorCharges} [C/MID]</div>`
+    );
+  } else if ((p.repulsorCooldown || 0) > 0) {
+    const maxCd = Math.max(2.8, 5.2 - (p.repulsorTier || 0) * 0.75);
+    const pct = Math.round((1 - p.repulsorCooldown / maxCd) * 100);
+    chips.push(
+      `<div class="pu-chip pu-rapid" style="opacity:0.8">💥 REPULSOR <div class="pu-bar"><div class="pu-bar-fill" style="width:${pct}%"></div></div></div>`
+    );
+  }
+  if (p.wingDroneActive) {
+    chips.push(`<div class="pu-chip pu-rapid" style="border-color:#ffd166;color:#ffe699">🤖 WINGMAN DRONE</div>`);
+  }
+  if (p.phoenixCore) {
+    chips.push(`<div class="pu-chip pu-mega" style="border-color:#ff9f2e;color:#ffd166">🔥 PHOENIX REVIVE</div>`);
   }
   ui.powerupHud.innerHTML = chips.join("");
   ui.powerupHud.classList.toggle("hidden", chips.length === 0 || state.mode !== "playing");
@@ -2628,14 +2783,25 @@ function throwActiveBomb() {
   const def = BOMB_CATALOG[activeId];
   const p = state.player;
   const aimUp = input.up || input.gpUp || (input.gpAimActive && input.gpAimY < -0.35);
+  let bvx = p.facing * (aimUp ? 410 : 580) + p.vx * 0.25;
+  let bvy = aimUp ? -560 : -350;
+  // When aiming with PC/Mac Mouse, lob the bomb directly toward the mouse cursor!
+  if (input.mouseAimActive && !input.gpAimActive) {
+    const dx = input.mouseWorldX - p.cx;
+    const dy = input.mouseWorldY - (p.y + 28);
+    p.facing = dx >= 0 ? 1 : -1;
+    const flightT = Math.max(0.32, Math.min(0.85, Math.abs(dx) / 680));
+    bvx = Math.max(-760, Math.min(760, dx / flightT));
+    bvy = Math.max(-720, Math.min(-160, (dy - 0.5 * 1280 * flightT * flightT) / flightT));
+  }
   state.bombs.push({
     type: activeId,
     art: def.art,
     color: def.color,
     x: p.cx + p.facing * 26,
     y: p.y + 28,
-    vx: p.facing * (aimUp ? 410 : 580) + p.vx * 0.25,
-    vy: aimUp ? -560 : -350,
+    vx: bvx,
+    vy: bvy,
     rot: 0,
     spin: p.facing * 11,
     fuse: 1.85
@@ -2844,16 +3010,17 @@ function spawnCrateDrops(c, targetPickups) {
 }
 
 function spawnEnemyLootDrop(en) {
-  if (!state.level || !state.level.pickups || Math.random() > 0.44) return;
+  // Balanced 22% enemy loot drop rate + 1-2 Water Vials so players aren't flooded with excess free wealth!
+  if (!state.level || !state.level.pickups || Math.random() > 0.22) return;
   const hasPurifier = Boolean(state.econ && state.econ.hasPurifier);
   const item = rollRandomScavengeItem(false);
-  const base = 3 + Math.floor(Math.random() * 5);
+  const base = 1 + Math.floor(Math.random() * 2);
   state.level.pickups.push({
     x: en.cx,
     y: GROUND_Y,
     kind: "loot",
     itemDef: item,
-    bonusVials: hasPurifier ? Math.ceil(base * 1.5) : base,
+    bonusVials: hasPurifier ? base + 1 : base,
     lootColor: CATEGORY_COLORS[item.category] || "#5ceeff"
   });
 }
@@ -3040,11 +3207,31 @@ function applyEconomyEffect(effect, label) {
       p.wornArmor = econ.equippedArmor;
     }
     sound.playPowerup();
-  } else if (effect === "perm_hp") {
+  } else if (effect === "perm_hp" || effect === "upgrade_nano_plating") {
+    if (effect === "upgrade_nano_plating") econ.nanoPlatingTier = (econ.nanoPlatingTier || 0) + 1;
     econ.bonusMaxHp = (econ.bonusMaxHp || 0) + 2;
     p.bonusMaxHp = econ.bonusMaxHp;
     p.maxHp = (p.profile.maxHp || 8) + econ.bonusMaxHp;
     p.hp = p.maxHp;
+    sound.playPowerup();
+  } else if (effect === "upgrade_plasma_core") {
+    econ.plasmaCoreTier = (econ.plasmaCoreTier || 0) + 1;
+    econ.bonusDamage = (econ.bonusDamage || 0) + 1;
+    p.bonusDamage = econ.bonusDamage;
+    sound.playPowerup();
+  } else if (effect === "upgrade_repulsor") {
+    econ.repulsorTier = Math.min(3, (econ.repulsorTier || 0) + 1);
+    p.repulsorTier = econ.repulsorTier;
+    p.repulsorCharges = (p.repulsorCharges || 0) + 2;
+    p.repulsorCooldown = 0;
+    sound.playPowerup();
+  } else if (effect === "unlock_wing_drone") {
+    econ.hasWingDrone = true;
+    p.wingDroneActive = true;
+    sound.playPowerup();
+  } else if (effect === "unlock_phoenix_core") {
+    econ.hasPhoenixCore = true;
+    p.phoenixCore = true;
     sound.playPowerup();
   }
   syncHpHud();
@@ -3750,6 +3937,8 @@ function enterCrossBridge(bridge) {
   input.shoot = false;
   input.mouseLeft = false;
   input.mouseRight = false;
+  input.mouseShoot = false;
+  input.spaceJumpHeld = false;
   resetTouchInputs();
   sound.playDoorEnter();
   state.bridgeWalk = { bridge, t: 0, dur: 0.42 };
@@ -3862,6 +4051,8 @@ function enterBuilding(door) {
   input.shoot = false;
   input.mouseLeft = false;
   input.mouseRight = false;
+  input.mouseShoot = false;
+  input.spaceJumpHeld = false;
   resetTouchInputs();
   if (door && (door.isHallExit || door.isStairsUp || door.isStairsDown)) {
     finishEnterBuilding(door);
@@ -4038,6 +4229,8 @@ window.addEventListener("blur", () => {
   input.dashHeld = false;
   input.mouseLeft = false;
   input.mouseRight = false;
+  input.mouseShoot = false;
+  input.spaceJumpHeld = false;
   input.mouseMid = false;
   resetTouchInputs();
   lockpick.resetInputs();
@@ -4323,8 +4516,18 @@ window.addEventListener("keydown", (e) => {
     input.lockAim = true;
   }
 
-  // SPACE or F = SHOOT GUN! (Leaving Command/Meta free for macOS browser shortcuts!)
-  if (e.code === "Space" || e.code === "KeyF") {
+  // Standard PC & Mac Controls: SPACEBAR = JUMP ×2 (Hold for Socrates Peg-Leg Rocket Flight!)
+  if (e.code === "Space") {
+    input.spaceJumpHeld = true;
+    if (!e.repeat) {
+      sound.unlock();
+      state.player.queueJump();
+    }
+    return;
+  }
+
+  // Backup keyboard-only shoot key (Left Mouse Click is primary PC/Mac Shoot!)
+  if (e.code === "KeyF") {
     input.shoot = true;
     sound.unlock();
     state.player.tryShoot(state.projectiles, fx);
@@ -4333,31 +4536,42 @@ window.addEventListener("keydown", (e) => {
 
   if (!e.repeat) {
     if (e.code === "KeyW" || e.code === "ArrowUp") {
-      // Pressing Up while standing directly at a Hallway Stairwell climbs/descends floors immediately!
+      // Pressing W / Up while standing directly at a Hallway Stairwell climbs/descends floors immediately!
       if (state.nearDoor && (state.nearDoor.isStairsUp || state.nearDoor.isStairsDown)) {
         enterBuilding(state.nearDoor);
         return;
       }
-      // Allow jumping cleanly even while rapid-firing (only skip jump when grabbing a climbable ladder!)
-      const onOrNearLadder =
-        state.player.onLadder ||
-        (state.level &&
-          state.level.ladders &&
-          state.level.ladders.some(
-            (l) =>
-              Math.abs(state.player.footX - (l.x + l.w * 0.5)) <= 30 &&
-              state.player.footY > l.topY + 6 &&
-              state.player.footY <= l.bottomY + 14
-          ));
-      if (!onOrNearLadder) {
-        state.player.queueJump();
+      // ArrowUp still jumps if playing two-handed arrow-keys without mouse; W is pure WASD Climb / Up!
+      if (e.code === "ArrowUp") {
+        const onOrNearLadder =
+          state.player.onLadder ||
+          (state.level &&
+            state.level.ladders &&
+            state.level.ladders.some(
+              (l) =>
+                Math.abs(state.player.footX - (l.x + l.w * 0.5)) <= 30 &&
+                state.player.footY > l.topY + 6 &&
+                state.player.footY <= l.bottomY + 14
+            ));
+        if (!onOrNearLadder) {
+          state.player.queueJump();
+        }
       }
     }
     if (e.code === "KeyJ" || e.code === "KeyZ" || e.code === "KeyX" || e.code === "Enter") {
       state.player.tryPunch(fx, state.projectiles);
     }
-    if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK" || e.code === "KeyC") {
+    // Dedicated 360° "GET BACK!" Repulsor Shockwave Blast on [C]!
+    if (e.code === "KeyC") {
+      sound.unlock();
+      triggerRepulsorBlast(true);
+    }
+    if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK") {
       input.dashHeld = true;
+      // When surrounded/crowded by enemies, pressing Shift automatically unleashes the 360° Repulsor Blast too!
+      if (hasEnemyCrowdingPlayer(185)) {
+        triggerRepulsorBlast(false);
+      }
       state.player.tryDash(fx);
     }
     if (e.code === "KeyG") {
@@ -4388,15 +4602,19 @@ window.addEventListener("keyup", (e) => {
   if (e.code === "KeyD" || e.code === "ArrowRight") input.right = false;
   if (e.code === "KeyW" || e.code === "ArrowUp") {
     input.up = false;
+    if (e.code === "ArrowUp" && state.mode === "playing") state.player.releaseJump();
+  }
+  if (e.code === "Space") {
+    input.spaceJumpHeld = false;
     if (state.mode === "playing") state.player.releaseJump();
   }
   if (e.code === "KeyS" || e.code === "ArrowDown") input.down = false;
   if (e.code === "KeyQ") input.aimUp = false;
   if (e.code === "AltLeft" || e.code === "AltRight") input.lockAim = false;
-  if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK" || e.code === "KeyC") {
+  if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK") {
     input.dashHeld = false;
   }
-  if (e.code === "Space" || e.code === "MetaLeft" || e.code === "MetaRight" || e.key === "Meta" || e.code === "KeyF") {
+  if (e.code === "KeyF") {
     input.shoot = false;
   }
 });
@@ -4501,6 +4719,20 @@ window.addEventListener("auxclick", (e) => {
   if (e.button === 1 && (state.mode === "playing" || state.mode === "interior")) e.preventDefault();
 });
 
+window.addEventListener("mousemove", (e) => {
+  if (performance.now() - lastTouchEventTime < 750 || touchUiEnabled) return;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+  input.mouseScreenX = ((e.clientX - rect.left) / rect.width) * 1280;
+  input.mouseScreenY = ((e.clientY - rect.top) / rect.height) * 720;
+  const pt = getCanvasPoint(e);
+  input.mouseWorldX = pt.x + (state.cameraX || 0);
+  input.mouseWorldY = pt.y;
+  if (state.mode === "playing") {
+    input.mouseAimActive = true;
+  }
+});
+
 window.addEventListener("mousedown", (e) => {
   // Ignore synthetic mouse events fired right after touch taps on Android/iOS!
   if (performance.now() - lastTouchEventTime < 750) return;
@@ -4516,53 +4748,29 @@ window.addEventListener("mousedown", (e) => {
   if (state.mode !== "playing") return;
   sound.unlock();
 
-  // Clicking directly on a nearby locked Syndicate Safe launches the Fallout-style Lockpicking Mini-Game!
-  if (e.button === 0 && state.level && state.level.safes && state.player) {
+  // Update mouse aim point immediately on click!
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) {
+    input.mouseScreenX = ((e.clientX - rect.left) / rect.width) * 1280;
+    input.mouseScreenY = ((e.clientY - rect.top) / rect.height) * 720;
     const pt = getCanvasPoint(e);
-    for (const sf of state.level.safes) {
-      if (sf.cracked) continue;
-      const sx = sf.x - state.cameraX;
-      const closeEnough = Math.hypot((sf.x + sf.w * 0.5) - state.player.footX, (sf.y + sf.h) - state.player.footY) <= 190;
-      if (closeEnough && pt.x >= sx - 46 && pt.x <= sx + sf.w + 46 && pt.y >= sf.y - 54 && pt.y <= sf.y + sf.h + 26) {
-        openSafeLockpick(sf);
-        return;
-      }
-    }
-  }
-
-  // Clicking directly on the curved 3D perspective footbridge crosses to the Opposite Side!
-  if (e.button === 0 && state.nearBridge) {
-    const pt = getCanvasPoint(e);
-    const br = state.nearBridge;
-    const screenX = br.x - state.cameraX;
-    if (pt.x >= screenX - 110 && pt.x <= screenX + br.w + 110 && pt.y >= GROUND_Y - 170 && pt.y <= 720) {
-      enterCrossBridge(br);
-      return;
-    }
-  }
-
-  // Clicking directly on a nearby glowing building doorway OR its floating prompt badge enters the 3/4 interior!
-  if (e.button === 0 && state.nearDoor) {
-    const pt = getCanvasPoint(e);
-    const d = state.nearDoor;
-    const screenX = d.x - state.cameraX;
-    const topY = (d.doorTopY || (d.y - d.h)) - 72;
-    if (pt.x >= screenX - 72 && pt.x <= screenX + d.w + 72 && pt.y >= topY && pt.y <= d.y + 18) {
-      enterBuilding(d);
-      return;
-    }
+    input.mouseWorldX = pt.x + (state.cameraX || 0);
+    input.mouseWorldY = pt.y;
+    input.mouseAimActive = true;
   }
 
   if (e.button === 0) {
-    // Left Mouse Button: Run Left
-    input.mouseLeft = true;
+    // Standard PC/Mac Left Click: Shoot Primary Weapon toward Mouse Cursor (Hold for continuous fire)!
+    input.mouseShoot = true;
+    state.player.tryShoot(state.projectiles, fx);
   } else if (e.button === 2) {
-    // Right Mouse Button: Run Right
+    // Standard PC/Mac Right Click: Throw Active Tactical Bomb toward Mouse Cursor!
     input.mouseRight = true;
+    throwActiveBomb();
   } else if (e.button === 1) {
-    // Middle Mouse Button: Full Jump, Double Jump & Hold for Socrates Peg-Leg Rocket Flight!
+    // Middle Click: 360° "GET BACK!" Repulsor Shockwave Blast!
     input.mouseMid = true;
-    state.player.queueJump();
+    triggerRepulsorBlast(true);
   }
 });
 
@@ -4570,6 +4778,7 @@ window.addEventListener("mouseup", (e) => {
   if (performance.now() - lastTouchEventTime < 750) return;
   if (e.button === 0) {
     input.mouseLeft = false;
+    input.mouseShoot = false;
   } else if (e.button === 1) {
     input.mouseMid = false;
   } else if (e.button === 2) {
@@ -4832,6 +5041,9 @@ bindTouchAction(
   () => {
     if (state.mode !== "playing" || !state.player) return;
     input.touchDashHeld = true;
+    if (hasEnemyCrowdingPlayer(185)) {
+      triggerRepulsorBlast(false);
+    }
     state.player.tryDash(fx);
   },
   () => {
@@ -4904,11 +5116,11 @@ window.addEventListener(
     lastWheelActionTime = now;
     sound.unlock();
     if (e.deltaY < -3) {
-      // Wheel Up: Jump / Double Jump
-      state.player.queueJump();
+      // Mouse Wheel Up: Previous Bomb Type
+      cycleBombType(-1);
     } else if (e.deltaY > 3) {
-      // Wheel Down: Boost Dash
-      state.player.tryDash(fx);
+      // Mouse Wheel Down: Next Bomb Type
+      cycleBombType(1);
     }
   },
   { passive: false }
@@ -5354,18 +5566,35 @@ function updatePlaying(dt) {
   }
 
   const p = state.player;
+  // Keep PC/Mac world-space mouse aim point synced with camera scroll even while running with A/D!
+  if (input.mouseAimActive && !input.gpAimActive && !touchUiEnabled) {
+    const zoom = getActiveCameraZoom();
+    if (zoom > 1.01) {
+      const zt = computeCameraZoomTransform(zoom, p.footX - state.cameraX, 1280, 720, p.footY - 96);
+      input.mouseWorldX = (input.mouseScreenX - zt.tx) / zt.zoom + state.cameraX;
+      input.mouseWorldY = (input.mouseScreenY - zt.ty) / zt.zoom;
+    } else {
+      input.mouseWorldX = input.mouseScreenX + state.cameraX;
+      input.mouseWorldY = input.mouseScreenY;
+    }
+  }
+  const useMouseAim = Boolean(input.mouseAimActive && !input.gpAimActive && !touchUiEnabled);
+  const mDx = input.mouseWorldX - p.footX;
+  const mDy = input.mouseWorldY - (p.footY - 88);
+  const mLen = Math.max(1, Math.hypot(mDx, mDy));
+
   const moveInput = {
-    left: input.left || input.gpLeft || input.mouseLeft || input.touchLeft,
-    right: input.right || input.gpRight || input.mouseRight || input.touchRight,
+    left: input.left || input.gpLeft || input.touchLeft,
+    right: input.right || input.gpRight || input.touchRight,
     up: input.up || input.gpUp || input.touchUp,
     down: input.down || input.gpDown || input.touchDown,
-    jumpHeld: (input.up && !input.shoot) || input.gpJumpHeld || input.mouseMid || input.touchJumpHeld,
+    jumpHeld: input.spaceJumpHeld || input.gpJumpHeld || input.touchJumpHeld,
     dashHeld: input.dashHeld || input.gpDashHeld || input.touchDashHeld,
     aimUp: input.aimUp || input.touchAimUp,
     lockAim: input.lockAim || input.gpLockAim,
-    aimActive: input.gpAimActive,
-    aimX: input.gpAimX,
-    aimY: input.gpAimY
+    aimActive: input.gpAimActive || useMouseAim,
+    aimX: input.gpAimActive ? input.gpAimX : (useMouseAim ? mDx / mLen : 0),
+    aimY: input.gpAimActive ? input.gpAimY : (useMouseAim ? mDy / mLen : 0)
   };
 
   const lvl = state.level;
@@ -5386,10 +5615,61 @@ function updatePlaying(dt) {
 
   p.update(dt, moveInput, lvl.platforms, activeArenaBounds, fx, lvl.ladders, lvlWorldW);
 
-  // Continuous rapid-fire while holding Space / Command / F / Xbox RT / RB / Touch FIRE!
-  if (input.shoot || input.gpShoot || input.touchShoot) {
+  // Continuous rapid-fire while holding Left Mouse Click / F / Xbox RT / RB / Touch FIRE!
+  if (input.mouseShoot || input.shoot || input.gpShoot || input.touchShoot) {
     if (p.tryShoot(state.projectiles, fx) && input.gpShoot) {
       rumbleGamepad(0.1, 0.2, 45);
+    }
+  }
+
+  // Autonomous Wingman Guardian Drone (Shop Money-Sink Companion: auto-zaps nearby thugs & intercepts bullets!)
+  if (p.wingDroneActive && p.hp > 0) {
+    p._wingShotCd = Math.max(0, (p._wingShotCd || 0) - dt);
+    p._wingBlockCd = Math.max(0, (p._wingBlockCd || 0) - dt);
+    const dxDrone = p.footX - p.facing * 46;
+    const dyDrone = p.footY - 148;
+    if (p._wingBlockCd <= 0) {
+      for (let pi = state.projectiles.length - 1; pi >= 0; pi--) {
+        const pr = state.projectiles[pi];
+        if (!pr.friendly && Math.hypot(pr.x - dxDrone, pr.y - dyDrone) <= 105) {
+          fx.burstSparks(pr.x, pr.y, 10, "#5ceeff");
+          state.projectiles.splice(pi, 1);
+          p._wingBlockCd = 1.35;
+          break;
+        }
+      }
+    }
+    if (p._wingShotCd <= 0) {
+      let bestTarget = null;
+      let bestDist = 395;
+      for (const en of state.enemies) {
+        if (en.dead || en.flankWaiting) continue;
+        const d = Math.hypot(en.cx - dxDrone, en.cy - dyDrone);
+        if (d < bestDist) { bestDist = d; bestTarget = en; }
+      }
+      if (!bestTarget && state.miniBoss && state.miniBoss.active && !state.miniBoss.dead && Math.hypot(state.miniBoss.cx - dxDrone, state.miniBoss.cy - dyDrone) < 440) {
+        bestTarget = state.miniBoss;
+      }
+      if (!bestTarget && state.boss && state.boss.active && !state.boss.dead && Math.hypot(state.boss.cx - dxDrone, state.boss.cy - dyDrone) < 440) {
+        bestTarget = state.boss;
+      }
+      if (bestTarget) {
+        p._wingShotCd = 0.68;
+        const ang = Math.atan2(bestTarget.cy - dyDrone, bestTarget.cx - dxDrone);
+        state.projectiles.push({
+          friendly: true,
+          x: dxDrone,
+          y: dyDrone,
+          vx: Math.cos(ang) * 860,
+          vy: Math.sin(ang) * 860,
+          r: 6,
+          damage: 1,
+          color: "#5ceeff",
+          isBullet: true,
+          life: 1.1
+        });
+        sound.playLaser(false);
+      }
     }
   }
 
@@ -6328,11 +6608,20 @@ function updatePlaying(dt) {
           : `+${vialGain} 💧 WATER VIALS!`;
         fx.addPopup(pk.x, pk.y - 22, label, pk.lootColor || "#5ceeff", 15);
         fx.burstSparks(pk.x, pk.y, 12, pk.lootColor || "#5ceeff");
+      } else if (pk.kind === "repulsor") {
+        // Anti-Swarm 360° Repulsor Shock-Core Power-Up (+3 instant crowd-breaker blasts!)
+        p.repulsorCharges = (p.repulsorCharges || 0) + 3;
+        p.repulsorCooldown = 0;
+        sound.playPowerup();
+        fx.addShockwave(pk.x, pk.y, 92, "#5ceeff");
+        fx.burstSparks(pk.x, pk.y, 20, "#ffd166");
+        fx.addPopup(pk.x, pk.y - 22, "💥 +3 REPULSOR BLASTS! [C / SHIFT / B]", "#9ef7ff", 18);
+        rumbleGamepad(0.35, 0.45, 130);
       } else {
-        // Glowing Cyan Water Vial Pickup!
+        // Glowing Cyan Water Vial Pickup (balanced 3 Vials, 5 with Distiller)!
         sound.playPickup(false);
-        p.addSuper(14);
-        const gain = state.econ && state.econ.hasPurifier ? 9 : 6;
+        p.addSuper(12);
+        const gain = state.econ && state.econ.hasPurifier ? 5 : 3;
         if (state.econ) {
           state.econ.vials += gain;
           syncCapsHud();
@@ -7466,7 +7755,18 @@ function updatePlaying(dt) {
       syncHpHud();
     }
   } else if (p.hp <= 0) {
-    if (p2 && p2.coopReviveTimer <= 0 && p2.hp > 0) {
+    if (p.phoenixCore || (state.econ && state.econ.hasPhoenixCore)) {
+      // Phoenix Auto-Revive Money-Sink Core saves the run & blasts all surrounding enemies back!
+      p.phoenixCore = false;
+      if (state.econ) state.econ.hasPhoenixCore = false;
+      p.hp = Math.max(4, Math.ceil(p.maxHp * 0.7));
+      p.invulnTimer = 2.2;
+      sound.playVictory();
+      triggerRepulsorBlast(false, true);
+      showBanner("🔥 PHOENIX CORE ACTIVATED!", "EMERGENCY AUTO-REVIVE AT 70% HP + 360° REPULSOR BLAST!", 3.2);
+      syncHpHud();
+      syncPowerupHud();
+    } else if (p2 && p2.coopReviveTimer <= 0 && p2.hp > 0) {
       p.hp = 0;
       p.vx = 0; p.vy = 0;
       p.coopReviveTimer = 9.0;
@@ -7617,7 +7917,12 @@ function frameLoop(ts) {
         fx,
         arenaLocked: state.arenaLocked,
         miniBossLocked: state.miniBossLocked,
-        mouseGuide: null,
+        mouseGuide: {
+          active: Boolean(state.mode === "playing" && input.mouseAimActive && !input.gpAimActive && !touchUiEnabled),
+          screenX: input.mouseScreenX,
+          screenY: input.mouseScreenY,
+          shooting: Boolean(input.mouseShoot)
+        },
         nearDoor: state.nearDoor,
         nearSafe: state.nearSafe,
         nearBridge: state.nearBridge,

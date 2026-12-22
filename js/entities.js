@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=98";
-import { sound } from "./audio.js?v=98";
+import { RUN_CYCLE } from "./sprites.js?v=99";
+import { sound } from "./audio.js?v=99";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=98";
+} from "./level.js?v=99";
 
 const GRAVITY = 2150;
 
@@ -162,6 +162,13 @@ export class Player {
     this.dashTimer = 0;
     this.dashCooldown = 0;
     this.dashMaxCooldown = 0.85;
+    // 360° Anti-Swarm Repulsor Shockwave ("GET BACK!" crowd-breaker!) + Money-Sink Upgrades!
+    this.repulsorCooldown = 0;
+    this.repulsorCharges = this.repulsorCharges || 0;
+    this.repulsorFlash = 0;
+    this.repulsorTier = this.repulsorTier || 0;
+    this.wingDroneActive = Boolean(this.wingDroneActive);
+    this.phoenixCore = Boolean(this.phoenixCore);
     this.afterimages = [];
     this.jetFuel = 1.0;
     this.jetMaxFuel = 1.0;
@@ -624,6 +631,8 @@ export class Player {
     this.megaTimer = Math.max(0, this.megaTimer - dt);
     this.flamethrowerTimer = Math.max(0, this.flamethrowerTimer - dt);
     this.superFlashTimer = Math.max(0, this.superFlashTimer - dt);
+    this.repulsorCooldown = Math.max(0, (this.repulsorCooldown || 0) - dt);
+    this.repulsorFlash = Math.max(0, (this.repulsorFlash || 0) - dt);
 
     // Recover squash & stretch smoothly + silky 3D turn-pivot easing (no jarring 1-frame mirror snap!)
     this.scaleX += (1 - this.scaleX) * Math.min(1, dt * 14);
@@ -657,16 +666,16 @@ export class Player {
     const moveDir = lockFeet ? 0 : rawMoveDir;
     const climbDir = (input.down ? 1 : 0) - (input.up ? 1 : 0);
 
-    // Compute upward / diagonal / downward (from roofs or air!) aiming angle!
+    // Compute upward / diagonal / downward / full 360° Mouse or Right-Stick aiming angle WITHOUT moving feet!
     let targetAim = 0;
     if (input.aimActive) {
       const ax = input.aimX || 0;
       const ay = input.aimY || 0;
-      if (Math.abs(ax) > 0.22) {
+      if (Math.abs(ax) > 0.08) {
         this.facing = ax >= 0 ? 1 : -1;
       }
-      const localX = Math.max(0, ax * this.facing);
-      const maxDown = (onHighPerch || !this.onGround) ? 1.15 : 0.18;
+      const localX = Math.max(0.001, Math.abs(ax));
+      const maxDown = (onHighPerch || !this.onGround) ? 1.25 : 0.34;
       targetAim = Math.max(-Math.PI / 2, Math.min(maxDown, Math.atan2(ay, localX)));
     } else if (input.aimUp) {
       targetAim = -Math.PI / 2;
@@ -810,7 +819,10 @@ export class Player {
       }
     } else if (this.hurtTimer <= 0) {
       if (moveDir !== 0) {
-        this.facing = moveDir;
+        // When aiming with PC Mouse or Xbox/PS Right Stick, keep facing the aim cursor so you can backpedal & kite while shooting!
+        if (!input.aimActive) {
+          this.facing = moveDir;
+        }
         const accel = this.onGround ? 2800 : 1950;
         this.vx += moveDir * accel * dt;
         if (Math.abs(this.vx) > maxSpeed && this.punchTimer <= 0) {
@@ -1457,6 +1469,7 @@ export class Enemy {
     this.glueTimer = 0;
     this.glueMaxTimer = 0;
     this.glueStrugglePhase = 0;
+    this.repulseVx = 0;
 
     // 3D Hallway Insect Ambush Modes: ceiling drop, back-wall crawl, or rear-flank ambush from behind!
     this.ambushMode = spawn.ambushMode || "floor";
@@ -1646,6 +1659,11 @@ export class Enemy {
       }
       this.punchTimer = 0;
       this.vx *= Math.pow(0.01, dt);
+      // Apply high-velocity 360° Repulsor Shockwave knockback so surrounded thugs fly backward on BOTH sides!
+      if (Math.abs(this.repulseVx || 0) > 8 && this.freezeTimer <= 0 && this.glueTimer <= 0 && this.type !== "turret") {
+        this.x += this.repulseVx * dt;
+        this.repulseVx *= Math.pow(0.022, dt);
+      }
       if (this.type !== "drone" && this.type !== "wasp" && this.type !== "tomcat" && this.type !== "drillDrone" && this.type !== "tinPigeon" && this.type !== "turret") {
         this.vy = Math.min(900, this.vy + 1850 * dt);
         this.y += this.vy * dt;
