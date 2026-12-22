@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=100";
-import { sound } from "./audio.js?v=100";
-import { voices } from "./voices.js?v=100";
-import { LockpickMinigame } from "./lockpick.js?v=100";
+import { AssetStore } from "./sprites.js?v=101";
+import { sound } from "./audio.js?v=101";
+import { voices } from "./voices.js?v=101";
+import { LockpickMinigame } from "./lockpick.js?v=101";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -16,7 +16,7 @@ import {
   createHallwayFloorData,
   createLevelData,
   createOppositeSideLevelData
-} from "./level.js?v=100";
+} from "./level.js?v=101";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -34,9 +34,9 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=100";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=100";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=100";
+} from "./entities.js?v=101";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=101";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=101";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -63,11 +63,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=100";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=100";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=100";
+} from "./economy.js?v=101";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=101";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=101";
 
-export const GAME_VERSION = "v1.1.00";
+export const GAME_VERSION = "v1.1.01";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -875,11 +875,6 @@ function pollGamepad(dt = 1 / 60) {
   input.gpAimX = rAxisX;
   input.gpAimY = rAxisY;
   const curR3 = btn(11);
-  // If any gamepad stick or button is actively pressed, hide the PC mouse crosshair cleanly!
-  if (Math.abs(axisX) > 0.25 || Math.abs(axisY) > 0.25 || rMag > 0.28 || curA || curB || curX || curY || curRT || curLT) {
-    input.mouseAimActive = false;
-  }
-
   const curA = btn(0); // Xbox A / PS ✕: Jump ×2 (street) / Talk (shop) / Buy-Sell-Teleport (phone)
   const curB = btn(1); // Xbox B / PS ○: Dash (street) / OPEN PHONE TRADE (in shop!) / Close Phone (in phone)
   const curX = btn(2); // Xbox X / PS □: Talon Punch (street) / Sell All Salvage or Use Item (phone)
@@ -888,6 +883,11 @@ function pollGamepad(dt = 1 / 60) {
   const curRB = btn(5);
   const curShoot = curRT || curRB; // Xbox RT / RB / PS R2 / R1: Shoot Blaster (street)
   const curStart = btn(9); // Xbox Menu / Start / PS Options: Pause / Close Phone
+
+  // If any gamepad stick or button is actively pressed, hide the PC mouse crosshair cleanly!
+  if (Math.abs(axisX) > 0.25 || Math.abs(axisY) > 0.25 || rMag > 0.28 || curA || curB || curX || curY || curRT || curLT) {
+    input.mouseAimActive = false;
+  }
 
   input.gpShoot = curShoot;
 
@@ -7907,7 +7907,11 @@ function frameLoop(ts) {
     lastTs = ts;
     state.time += dt;
 
-    pollGamepad(dt);
+    try {
+      pollGamepad(dt);
+    } catch (gpErr) {
+      console.error("Gamepad poll error:", gpErr);
+    }
 
     if (state.mode === "playing") {
       // Smooth fade-cut transition when entering/exiting infested hallways or climbing stairwell floors!
