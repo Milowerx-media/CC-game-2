@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=99";
+import { sound } from "./audio.js?v=100";
 
 export const INTERIORS = {
   tavern: {
@@ -1401,11 +1401,15 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
     shiftX = facing * (3.5 * energy + Math.max(0, cadence) * 2.5 * energy);
   } else if (isWalking) {
     const ph = npc.stepPhase || 0;
-    if (isRobot) {
-      // Crisp mechanical hydraulic stomp stride so Bolt unmistakably marches around the workshop!
+    const hasCustomWalkStrip = Boolean(assets.npcWalk && npc.sprite && assets.npcWalk[npc.sprite]);
+    if (isRobot && !hasCustomWalkStrip) {
+      // Fallback mechanical stomp ONLY if Bolt's multi-frame walk sheet hasn't streamed yet
       tilt = Math.sin(ph * 1.15) * 0.085;
       liftY = Math.abs(Math.sin(ph * 1.15)) * 9.5;
       shiftX = Math.cos(ph * 1.15) * 2.5;
+    } else if (hasCustomWalkStrip) {
+      tilt = 0;
+      liftY = 0;
     } else {
       tilt = Math.sin(ph) * 0.032;
       liftY = Math.abs(Math.sin(ph)) * 3.0;
@@ -1454,22 +1458,49 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
     assets.sheets &&
     assets.sheets[`${npc.walkSheetPrefix}Side`];
 
-  if (walkSheet && isWalking && !npc.behindCounter) {
-    // Unified 4x4 360° directional walking sprite sheet (Row 0: Front, Row 1: 3/4, Row 2: Side, Row 3: Back)!
-    const dir = npc.dirMode || "side";
-    const row = dir === "front" ? 0 : dir === "3q" ? 1 : dir === "back" ? 3 : 2;
-    const col = Math.floor((npc.stepPhase || 0) * 1.15) % 4;
-    const cellDraw = renderH * 1.15;
-    const drawFacing = (dir === "back" || dir === "front") ? 1 : facing;
-    ctx.save();
-    if (drawFacing === -1) ctx.scale(-1, 1);
-    const stdCell = renderH * 1.04;
-    ctx.drawImage(
-      walkSheet,
-      col * 256, row * 256, 256, 256,
-      -stdCell * 0.5, -stdCell * (244 / 256) + 4, stdCell, stdCell
-    );
-    ctx.restore();
+  if (walkSheet && walkSheet.complete && walkSheet.naturalWidth > 0 && (isWalking || walkSheet.naturalHeight <= 300) && !npc.behindCounter) {
+    if (walkSheet.naturalHeight <= 300) {
+      // Single-row HD multi-frame walking sprite strip (e.g., Captain Tusk 4-frame & Bolt 6-frame walk cycles!) with smooth sub-frame optical blending!
+      const numCols = Math.max(1, Math.round(walkSheet.naturalWidth / 256));
+      const rawStep = isWalking ? (npc.stepPhase || 0) * 1.25 : 0;
+      const colA = isWalking ? Math.floor(rawStep) % numCols : 0;
+      const colB = (colA + 1) % numCols;
+      const frac = isWalking ? (rawStep - Math.floor(rawStep)) : 0;
+      const smooth = frac * frac * (3 - 2 * frac);
+      const stdCell = renderH * 1.06;
+      ctx.save();
+      if (facing === -1) ctx.scale(-1, 1);
+      ctx.globalAlpha = isWalking ? (1 - smooth * 0.55) : 1;
+      ctx.drawImage(
+        walkSheet,
+        colA * 256, 0, 256, 256,
+        -stdCell * 0.5, -stdCell * (244 / 256) + 4, stdCell, stdCell
+      );
+      if (isWalking && smooth > 0.04) {
+        ctx.globalAlpha = smooth;
+        ctx.drawImage(
+          walkSheet,
+          colB * 256, 0, 256, 256,
+          -stdCell * 0.5, -stdCell * (244 / 256) + 4, stdCell, stdCell
+        );
+      }
+      ctx.restore();
+    } else {
+      // Unified 4x4 360° directional walking sprite sheet (Row 0: Front, Row 1: 3/4, Row 2: Side, Row 3: Back)!
+      const dir = npc.dirMode || "side";
+      const row = dir === "front" ? 0 : dir === "3q" ? 1 : dir === "back" ? 3 : 2;
+      const col = Math.floor((npc.stepPhase || 0) * 1.15) % 4;
+      const drawFacing = (dir === "back" || dir === "front") ? 1 : facing;
+      ctx.save();
+      if (drawFacing === -1) ctx.scale(-1, 1);
+      const stdCell = renderH * 1.04;
+      ctx.drawImage(
+        walkSheet,
+        col * 256, row * 256, 256, 256,
+        -stdCell * 0.5, -stdCell * (244 / 256) + 4, stdCell, stdCell
+      );
+      ctx.restore();
+    }
   } else if (actSheet && (!isWalking || npc.behindCounter)) {
     // 8-Pose Expressive Acting & Gesturing Sprite Sheet (4x2):
     // 0: Idle, 1: Listening, 2: Raising Hand, 3: Explaining, 4: Emphatic, 5: Thoughtful, 6: Shrug, 7: Casual Rest!
@@ -1796,7 +1827,7 @@ function drawInteriorHero(ctx, session, assets, player, time) {
   const wearConformedCC = !isPetra && !isSocrates && dirSuffix === "Side" && player && player.wornArmor && player.wornArmor.durability > 0 && assets.sheets && assets.sheets.heroArmorSide;
   const sheetKey = wearConformedCC ? "heroArmorSide" : `${prefix}${dirSuffix}`;
 
-  const walkCycle = isSocrates ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
+  const walkCycle = (isSocrates && sheetKey !== "socratesSide") ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
   const frame = session.moving
     ? walkCycle[Math.floor(session.runAnimTime) % walkCycle.length]
     : "idle";
@@ -1805,8 +1836,10 @@ function drawInteriorHero(ctx, session, assets, player, time) {
     (session.dirMode === "back" || session.dirMode === "front") ? 1 :
     (isSocrates && session.dirMode === "3q") ? -session.facing :
     session.facing;
-  const isHdSide = sheetKey === "heroSide" || sheetKey === "heroArmorSide";
-  const heroScale = isHdSide ? 0.485 : (isSocrates ? 0.55 : isPetra ? 0.59 : 0.60);
+  const isHdSide = sheetKey === "heroSide" || sheetKey === "heroArmorSide" || sheetKey === "petraSide" || sheetKey === "socratesSide";
+  const heroScale = isHdSide
+    ? (isSocrates ? 0.488 : isPetra ? 0.468 : 0.465)
+    : (isSocrates ? 0.60 : isPetra ? 0.59 : 0.58);
 
   const drawn = assets.drawSpriteFrame(ctx, sheetKey, frame, session.px, session.py + 6, {
     facing: drawFacing,

@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=99";
-import { sound } from "./audio.js?v=99";
+import { RUN_CYCLE } from "./sprites.js?v=100";
+import { sound } from "./audio.js?v=100";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=99";
+} from "./level.js?v=100";
 
 const GRAVITY = 2150;
 
@@ -637,6 +637,8 @@ export class Player {
     // Recover squash & stretch smoothly + silky 3D turn-pivot easing (no jarring 1-frame mirror snap!)
     this.scaleX += (1 - this.scaleX) * Math.min(1, dt * 14);
     this.scaleY += (1 - this.scaleY) * Math.min(1, dt * 14);
+    this.turnTimer = Math.max(0, (this.turnTimer || 0) - dt);
+    if (typeof this._lastTrackFacing !== "number") this._lastTrackFacing = this.facing || 1;
     if (typeof this.visualFacing !== "number") this.visualFacing = this.facing || 1;
     const vfStep = Math.min(1, dt * 18);
     this.visualFacing += (this.facing - this.visualFacing) * vfStep;
@@ -930,6 +932,12 @@ export class Player {
     }
 
     // Integrate X
+    if (this.facing !== this._lastTrackFacing) {
+      this.turnFromFacing = this._lastTrackFacing || -this.facing;
+      this.turnDuration = 0.24;
+      this.turnTimer = this.turnDuration;
+      this._lastTrackFacing = this.facing;
+    }
     const prevBottom = this.y + this.h;
     this.x += this.vx * dt;
 

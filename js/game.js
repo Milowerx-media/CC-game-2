@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=99";
-import { sound } from "./audio.js?v=99";
-import { voices } from "./voices.js?v=99";
-import { LockpickMinigame } from "./lockpick.js?v=99";
+import { AssetStore } from "./sprites.js?v=100";
+import { sound } from "./audio.js?v=100";
+import { voices } from "./voices.js?v=100";
+import { LockpickMinigame } from "./lockpick.js?v=100";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -16,7 +16,7 @@ import {
   createHallwayFloorData,
   createLevelData,
   createOppositeSideLevelData
-} from "./level.js?v=99";
+} from "./level.js?v=100";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -34,9 +34,9 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=99";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=99";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=99";
+} from "./entities.js?v=100";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=100";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=100";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -63,11 +63,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=99";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=99";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=99";
+} from "./economy.js?v=100";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=100";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=100";
 
-export const GAME_VERSION = "v1.0.99";
+export const GAME_VERSION = "v1.1.00";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -1598,31 +1598,72 @@ function drawStudioPortraitToCanvas(canvasEl, heroId, accent = "#5ceeff") {
   return true;
 }
 
-// Animated 4-Hero Facial Spec (normalized 0..1 on portrait_cockatoo/petra/socrates/betto.jpg) for real-time eye blinks & beak lip-sync!
+// Animated 4-Hero Facial Spec (normalized 0..1 on 360x400 portrait_cockatoo/petra/socrates/betto.jpg)
+// Uses a true Cut-Jaw + Re-Stamped Upper-Beak Mask rig so every hero's mouth opens STRICTLY BEHIND their upper beak (zero sticker look!)
 const HERO_TALK_FACE_SPECS = {
   cockatoo: {
     zoom: 1.55, focusU: 0.44, focusV: 0.31,
     lidColor: "#e8e4dc",
     eyes: [{ u: 0.416, v: 0.270, rx: 0.022, ry: 0.015 }, { u: 0.451, v: 0.270, rx: 0.022, ry: 0.015 }],
-    mouth: { u: 0.434, v: 0.342, rx: 0.038, ry: 0.024, inner: "#3b120e", jaw: "#e08a1e" }
+    mouth: {
+      jawDropMax: 0.024,
+      jawSlice: [0.405, 0.338, 0.478, 0.412],
+      cavity: { u: 0.442, v: 0.348, rx: 0.030, ry: 0.022, inner: "#2e0c09", tongue: "#c94b5d" },
+      // Exact upper-beak bottom contour (including sharp left orange hook tip at u=0.400,v=0.382!) re-stamped ON TOP!
+      upperMask: [
+        [0.360, 0.220], [0.515, 0.220], [0.492, 0.354],
+        [0.464, 0.344], [0.438, 0.337], [0.417, 0.354],
+        [0.402, 0.382], [0.360, 0.382]
+      ]
+    }
   },
   petra: {
     zoom: 1.15, focusU: 0.50, focusV: 0.46,
     lidColor: "#b86ad9",
     eyes: [{ u: 0.370, v: 0.422, rx: 0.072, ry: 0.044 }, { u: 0.625, v: 0.422, rx: 0.072, ry: 0.044 }],
-    mouth: { u: 0.498, v: 0.536, rx: 0.088, ry: 0.034, inner: "#4a1026", jaw: "#e89c1e" }
+    mouth: {
+      jawDropMax: 0.040,
+      jawSlice: [0.380, 0.516, 0.618, 0.618],
+      cavity: { u: 0.500, v: 0.548, rx: 0.095, ry: 0.038, inner: "#380b1c", tongue: "#d9536f" },
+      // Exact V-pointed golden upper beak (left smile corner -> center downward beak tip at v=0.579 -> right smile corner) re-stamped ON TOP!
+      upperMask: [
+        [0.340, 0.420], [0.660, 0.420], [0.624, 0.510],
+        [0.584, 0.534], [0.544, 0.558], [0.500, 0.579],
+        [0.456, 0.558], [0.416, 0.534], [0.374, 0.508]
+      ]
+    }
   },
   socrates: {
     zoom: 1.48, focusU: 0.60, focusV: 0.24,
     lidColor: "#b8321e",
     eyes: [{ u: 0.685, v: 0.215, rx: 0.036, ry: 0.028 }],
-    mouth: { u: 0.625, v: 0.278, rx: 0.035, ry: 0.024, inner: "#36100c", jaw: "#d4881c" }
+    mouth: {
+      jawDropMax: 0.022,
+      jawSlice: [0.590, 0.248, 0.642, 0.316],
+      cavity: { u: 0.616, v: 0.264, rx: 0.021, ry: 0.018, inner: "#2b0a08", tongue: "#b84452" },
+      // Exact hooked owl upper beak (arching seam + right downward hook at u=0.638,v=0.288) re-stamped ON TOP!
+      upperMask: [
+        [0.575, 0.180], [0.675, 0.180], [0.665, 0.288],
+        [0.635, 0.288], [0.626, 0.256], [0.614, 0.246],
+        [0.593, 0.270], [0.575, 0.270]
+      ]
+    }
   },
   betto: {
     zoom: 1.52, focusU: 0.53, focusV: 0.24,
     lidColor: "#4a8ad4",
     eyes: [{ u: 0.512, v: 0.184, rx: 0.026, ry: 0.022 }, { u: 0.585, v: 0.205, rx: 0.028, ry: 0.020 }],
-    mouth: { u: 0.518, v: 0.270, rx: 0.068, ry: 0.028, inner: "#45160e", jaw: "#f5b82e" }
+    mouth: {
+      jawDropMax: 0.026,
+      jawSlice: [0.464, 0.298, 0.566, 0.352],
+      cavity: { u: 0.512, v: 0.306, rx: 0.042, ry: 0.020, inner: "#360e0b", tongue: "#d9536f", lowerBillRim: "#e89e18" },
+      // Betto's ENTIRE bulbous yellow upper duck bill (all the way down to bottom rim at v=0.312!) re-stamped ON TOP so nothing ever draws over his upper bill!
+      upperMask: [
+        [0.400, 0.130], [0.660, 0.130], [0.640, 0.274],
+        [0.586, 0.268], [0.558, 0.303], [0.510, 0.312],
+        [0.468, 0.303], [0.436, 0.268], [0.400, 0.268]
+      ]
+    }
   }
 };
 
@@ -1637,7 +1678,7 @@ function drawAnimatedHeroFaceCanvas(canvasEl, heroId, isSpeaking, time) {
   g.clearRect(0, 0, W, H);
 
   const baseScale = Math.max(W / img.naturalWidth, H / img.naturalHeight) * (spec.zoom || 1.2);
-  const talkBob = isSpeaking ? Math.sin(time * 13) * 2.2 : Math.sin(time * 2.2 + heroId.length) * 0.8;
+  const talkBob = isSpeaking ? Math.sin(time * 13) * 1.8 : Math.sin(time * 2.2 + heroId.length) * 0.6;
   const dw = img.naturalWidth * baseScale;
   const dh = img.naturalHeight * baseScale;
   const dx = W * 0.5 - (spec.focusU || 0.5) * dw;
@@ -1649,7 +1690,81 @@ function drawAnimatedHeroFaceCanvas(canvasEl, heroId, isSpeaking, time) {
   g.clip();
   g.drawImage(img, dx, dy, dw, dh);
 
-  // 1) Organic staggered eye blink across all 4 heroes!
+  // 1) Behind-Upper-Beak Cut-Jaw Lip-Sync (ONLY active while the character's voice line is actively speaking!)
+  if (isSpeaking && spec.mouth) {
+    const syllable = Math.max(0, Math.min(1, Math.sin(time * 16.5) * 0.62 + Math.sin(time * 25.8) * 0.44));
+    if (syllable > 0.06) {
+      const m = spec.mouth;
+      const dropPx = (m.jawDropMax || 0.026) * dh * syllable;
+
+      // Step A: Shift the portrait's real painted lower mandible / chin downward by dropPx!
+      if (m.jawSlice) {
+        const [u0, v0, u1, v1] = m.jawSlice;
+        const sx = u0 * img.naturalWidth;
+        const sy = v0 * img.naturalHeight;
+        const sw = (u1 - u0) * img.naturalWidth;
+        const sh = (v1 - v0) * img.naturalHeight;
+        const tx = dx + u0 * dw;
+        const ty = dy + v0 * dh + dropPx;
+        const tw = (u1 - u0) * dw;
+        const th = (v1 - v0) * dh;
+        g.save();
+        g.beginPath();
+        g.ellipse(tx + tw * 0.5, ty + th * 0.46, tw * 0.50, th * 0.52, 0, 0, Math.PI * 2);
+        g.clip();
+        g.drawImage(img, sx, sy, sw, sh, tx, ty, tw, th);
+        g.restore();
+      }
+
+      // Step B: Draw warm dark inner mouth cavity + tongue tucked underneath the upper beak seam
+      if (m.cavity) {
+        const cx = dx + m.cavity.u * dw;
+        const cy = dy + m.cavity.v * dh + dropPx * 0.42;
+        const crx = m.cavity.rx * dw * (0.86 + syllable * 0.14);
+        const cry = Math.max(1.6, m.cavity.ry * dh * (0.35 + syllable * 0.65));
+
+        if (m.cavity.lowerBillRim) {
+          // Betto's golden lower duck-bill mandible hinging down underneath his upper bill
+          g.fillStyle = m.cavity.lowerBillRim;
+          g.beginPath();
+          g.ellipse(cx, cy + cry * 0.36, crx * 1.06, cry * 0.96, 0, 0, Math.PI);
+          g.fill();
+        }
+
+        g.save();
+        g.beginPath();
+        g.ellipse(cx, cy, crx, cry, 0, 0, Math.PI * 2);
+        g.clip();
+        g.fillStyle = m.cavity.inner || "#2e0c09";
+        g.fillRect(cx - crx - 2, cy - cry - 2, crx * 2 + 4, cry * 2 + 4);
+        if (m.cavity.tongue) {
+          g.fillStyle = m.cavity.tongue;
+          g.beginPath();
+          g.ellipse(cx, cy + cry * 0.58, crx * 0.55, Math.max(1.2, cry * 0.46), 0, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.restore();
+      }
+
+      // Step C: Re-stamp the portrait's REAL painted UPPER BEAK ON TOP so the mouth opens 100% BEHIND the upper beak!
+      if (m.upperMask && m.upperMask.length >= 3) {
+        g.save();
+        g.beginPath();
+        m.upperMask.forEach(([pu, pv], idx) => {
+          const px = dx + pu * dw;
+          const py = dy + pv * dh;
+          if (idx === 0) g.moveTo(px, py);
+          else g.lineTo(px, py);
+        });
+        g.closePath();
+        g.clip();
+        g.drawImage(img, dx, dy, dw, dh);
+        g.restore();
+      }
+    }
+  }
+
+  // 2) Organic staggered eye blink across all 4 heroes (drawn AFTER upperMask so blinks are never overwritten!)
   const seed = heroId === "cockatoo" ? 0.3 : heroId === "petra" ? 1.7 : heroId === "socrates" ? 2.9 : 4.1;
   const blinkCycle = (time + seed) % 3.6;
   const blinkAmt = blinkCycle < 0.15 ? Math.sin((blinkCycle / 0.15) * Math.PI) : 0;
@@ -1660,31 +1775,6 @@ function drawAnimatedHeroFaceCanvas(canvasEl, heroId, isSpeaking, time) {
       const ey = dy + eye.v * dh;
       g.beginPath();
       g.ellipse(ex, ey, eye.rx * dw, Math.max(1.5, eye.ry * dh * blinkAmt), 0, 0, Math.PI * 2);
-      g.fill();
-    }
-  }
-
-  // 2) Live Mouth / Beak Open-and-Close Lip-Sync while actively talking!
-  if (isSpeaking && spec.mouth) {
-    const syllable = Math.max(0, Math.sin(time * 17.5) * 0.65 + Math.sin(time * 27.3) * 0.45);
-    if (syllable > 0.08) {
-      const mx = dx + spec.mouth.u * dw;
-      const my = dy + spec.mouth.v * dh;
-      const mrx = spec.mouth.rx * dw * (0.78 + syllable * 0.25);
-      const mry = spec.mouth.ry * dh * syllable;
-      // Articulated lower beak drop
-      g.fillStyle = spec.mouth.jaw;
-      g.beginPath();
-      g.ellipse(mx, my + mry * 0.85, mrx * 0.92, mry * 0.72, 0, 0, Math.PI);
-      g.fill();
-      // Dark warm open mouth cavity + tongue hint
-      g.fillStyle = spec.mouth.inner;
-      g.beginPath();
-      g.ellipse(mx, my + mry * 0.25, mrx * 0.82, Math.max(1.8, mry * 0.85), 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "#d9536f";
-      g.beginPath();
-      g.ellipse(mx, my + mry * 0.62, mrx * 0.44, Math.max(1, mry * 0.36), 0, 0, Math.PI * 2);
       g.fill();
     }
   }
@@ -1703,9 +1793,10 @@ function renderStorySquadAnimated(activeSpeakerId, time = 0) {
   for (const hId of heroes) {
     const cEl = ui.storyFaces && ui.storyFaces[hId];
     if (cEl) {
-      drawAnimatedHeroFaceCanvas(cEl, hId, hId === activeSpeakerId, time);
+      const activelySpeaking = (hId === activeSpeakerId) && voices.isSpeakerTalking(hId);
+      drawAnimatedHeroFaceCanvas(cEl, hId, activelySpeaking, time);
       const card = cEl.closest(".story-squad-card");
-      if (card) card.classList.toggle("speaking", hId === activeSpeakerId);
+      if (card) card.classList.toggle("speaking", activelySpeaking);
     }
   }
 }
@@ -1800,9 +1891,9 @@ function renderStoryBeat() {
       ? (state.storyIsOutro ? "CONTINUE → (A / SPACE)" : `START LEVEL ${meta.num}! (A / SPACE)`)
       : "NEXT (A / SPACE)";
   }
-  drawStoryPortrait(beat.speaker);
   sound.playTalkBlip(beat.speaker === "socrates" ? 0.78 : beat.speaker === "petra" ? 1.2 : 1.0);
   voices.speakLine(`story_${state.levelIndex}_${state.storyIdx}`, beat.text, beat.speaker);
+  drawStoryPortrait(beat.speaker);
 }
 
 function advanceStoryBeat() {
@@ -2007,37 +2098,37 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   if (assets && assets.ensureThemePanorama && meta.theme && meta.theme !== "city") {
     assets.ensureThemePanorama(meta.theme);
   }
-  // Scatter 6 curated scavengeable items along the street (balanced scarcity — no more swimming in excess free wealth!)
+  // Scatter ONLY 3 curated scavengeable items mid-to-late level (zero loot clutter in the opening blocks x < 2800!)
   const streetSpan = (state.level.worldWidth || WORLD_WIDTH) - 1400;
-  for (let s = 0; s < 6; s++) {
-    const sx = 640 + Math.round((s / 5) * streetSpan) + ((s * 97) % 140) - 70;
+  for (let s = 0; s < 3; s++) {
+    const sx = 2850 + Math.round((s / 2) * Math.max(2400, streetSpan - 2600)) + ((s * 97) % 120) - 60;
     const item = rollRandomScavengeItem(true);
     state.level.pickups.push({
       x: sx,
       y: GROUND_Y,
       kind: "loot",
       itemDef: item,
-      bonusVials: 1 + (s % 2),
+      bonusVials: 1,
       lootColor: CATEGORY_COLORS[item.category] || "#5ceeff"
     });
   }
-  // Place a guaranteed wearable Scrap Kevlar Plate on the street before Scrap & Repair so players can try wearing & repairing armor!
+  // Place 1 wearable Scrap Kevlar Plate deeper into the district (x = 3420, never cluttering the starting street!)
   const starterKevlar = SCAVENGE_LOOT_TABLE.find((i) => i.id === "kevlar_plate");
   if (starterKevlar) {
     state.level.pickups.push({
-      x: 1060,
+      x: 3420,
       y: GROUND_Y,
       kind: "loot",
       itemDef: starterKevlar,
-      bonusVials: 2,
+      bonusVials: 1,
       lootColor: CATEGORY_COLORS.armor || "#5fa8ff"
     });
   }
-  // Place 3 bonus rare treasures sitting directly on top of THIS level's real walkable upper awnings/catwalks!
-  const realAwnings = (state.level.platforms || []).filter((pl) => pl.type === "awning" && pl.x < (state.level.worldWidth || WORLD_WIDTH) - 1100);
+  // Place 2 bonus rare treasures sitting only on mid/late-level walkable upper awnings (x >= 3100)!
+  const realAwnings = (state.level.platforms || []).filter((pl) => pl.type === "awning" && pl.x >= 3100 && pl.x < (state.level.worldWidth || WORLD_WIDTH) - 1100);
   const rooftopSpots = realAwnings.length > 0
-    ? [0, 1, 2]
-        .map((k) => realAwnings[Math.floor((k / 3) * realAwnings.length)])
+    ? [0, 1]
+        .map((k) => realAwnings[Math.min(realAwnings.length - 1, Math.floor((k / 2) * realAwnings.length))])
         .filter(Boolean)
         .map((a) => ({ x: Math.round(a.x + a.w * 0.5), y: a.y }))
     : [];
@@ -2048,15 +2139,15 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
       y: spot.y,
       kind: "loot",
       itemDef: item,
-      bonusVials: 3,
+      bonusVials: 2,
       lootColor: CATEGORY_COLORS[item.category] || "#ffd166"
     });
   }
-  // Scatter 3 Tactical Bomb Supply Pickups solidly on the ground along the boulevard!
-  for (let bi = 0; bi < 3; bi++) {
+  // Scatter 2 Tactical Bomb Supply Pickups mid-to-late boulevard (x >= 3750)!
+  for (let bi = 0; bi < 2; bi++) {
     const bType = BOMB_ORDER[(bi * 2 + state.levelIndex) % BOMB_ORDER.length];
     const bDef = BOMB_CATALOG[bType];
-    const bx = 1150 + Math.round((bi / 2) * (streetSpan - 900));
+    const bx = 3750 + Math.round(bi * Math.max(2200, streetSpan - 3600));
     state.level.pickups.push({
       x: bx,
       y: GROUND_Y,
@@ -2068,17 +2159,15 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
       lootColor: bDef.color
     });
   }
-  // Place 2 Anti-Swarm 360° Repulsor Shock-Core Pickups (+3 free instant crowd-breaker blasts each!)
-  for (const rxFrac of [0.28, 0.74]) {
-    state.level.pickups.push({
-      x: Math.round(520 + streetSpan * rxFrac),
-      y: GROUND_Y,
-      kind: "repulsor"
-    });
-  }
-  // Place 1 rare, exciting Flamethrower pickup along the street (occasional, never spammed!)
+  // Place 1 Anti-Swarm 360° Repulsor Shock-Core Pickup mid-level (+3 free crowd-breaker blasts!)
   state.level.pickups.push({
-    x: Math.round(540 + streetSpan * 0.56),
+    x: Math.round(3100 + streetSpan * 0.42),
+    y: GROUND_Y,
+    kind: "repulsor"
+  });
+  // Place 1 rare, exciting Flamethrower pickup deep in the level (occasional, never spammed!)
+  state.level.pickups.push({
+    x: Math.round(3600 + streetSpan * 0.52),
     y: GROUND_Y,
     kind: "flamethrower"
   });
@@ -2980,38 +3069,25 @@ function movePhoneSelectionX(dir) {
 function spawnCrateDrops(c, targetPickups) {
   const cx = c.x + c.w * 0.5;
   const cy = GROUND_Y;
-  // Drop original tactical crate item + a random collectible from our 40-item Ellay loot pool solidly on the ground!
-  targetPickups.push({ x: cx - 18, y: cy, kind: c.loot });
-  const hasPurifier = Boolean(state.econ && state.econ.hasPurifier);
-  const { item, bonusVials } = rollCrateScavengeLoot(hasPurifier);
-  targetPickups.push({
-    x: cx + 22,
-    y: cy,
-    kind: "loot",
-    itemDef: item,
-    bonusVials,
-    lootColor: CATEGORY_COLORS[item.category] || "#5ceeff"
-  });
-  // 35% chance for a smashed crate to also drop a bonus Tactical Bomb onto the ground!
-  if (Math.random() < 0.35) {
-    const bType = BOMB_ORDER[Math.floor(Math.random() * BOMB_ORDER.length)];
-    const bDef = BOMB_CATALOG[bType];
+  // Clean single primary drop per crate (only 25% chance of an extra salvage piece — no multi-item loot explosions!)
+  targetPickups.push({ x: cx, y: cy, kind: c.loot });
+  if (Math.random() < 0.25) {
+    const hasPurifier = Boolean(state.econ && state.econ.hasPurifier);
+    const { item, bonusVials } = rollCrateScavengeLoot(hasPurifier);
     targetPickups.push({
-      x: cx + 2,
+      x: cx + 24,
       y: cy,
-      kind: "bomb",
-      bombType: bType,
-      qty: 1,
-      art: bDef.art,
-      shortName: bDef.shortName,
-      lootColor: bDef.color
+      kind: "loot",
+      itemDef: item,
+      bonusVials: Math.min(2, bonusVials),
+      lootColor: CATEGORY_COLORS[item.category] || "#5ceeff"
     });
   }
 }
 
 function spawnEnemyLootDrop(en) {
-  // Balanced 22% enemy loot drop rate + 1-2 Water Vials so players aren't flooded with excess free wealth!
-  if (!state.level || !state.level.pickups || Math.random() > 0.22) return;
+  // Tight 14% enemy salvage drop rate so street combat stays lean & rewarding!
+  if (!state.level || !state.level.pickups || Math.random() > 0.14) return;
   const hasPurifier = Boolean(state.econ && state.econ.hasPurifier);
   const item = rollRandomScavengeItem(false);
   const base = 1 + Math.floor(Math.random() * 2);
@@ -7883,7 +7959,8 @@ function frameLoop(ts) {
       state.cameraX = 40 + Math.sin(state.time * 0.25) * 40;
       fx.update(dt);
     } else if (state.mode === "story") {
-      // Animate all 4 heroes blinking + active speaker opening/closing their beak at 60fps during story briefings!
+      // Tick active voice timer so mouths animate ONLY while speaking and close cleanly once the line finishes!
+      voices.update(dt);
       const curBeat = state.storyQueue && state.storyQueue[state.storyIdx];
       renderStorySquadAnimated(curBeat ? curBeat.speaker : "cockatoo", state.time);
       fx.update(dt * 0.35);

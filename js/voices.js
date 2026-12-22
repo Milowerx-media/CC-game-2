@@ -354,6 +354,8 @@ class VoiceManager {
     this.currentAudio = null;
     this.voices = [];
     this.onSpeak = null;
+    this.speakingSpeaker = null;
+    this.speechActiveTimer = 0;
 
     this.muted = false;
     this.voiceVol = 1.0;
@@ -425,6 +427,11 @@ class VoiceManager {
     }
   }
 
+  isSpeakerTalking(speakerId) {
+    if (!speakerId || this.muted || this.voiceVol <= 0.001 || this.masterVol <= 0.001) return false;
+    return Boolean(this.speechActiveTimer > 0 && this.speakingSpeaker === speakerId);
+  }
+
   stopSpeech() {
     if (this.currentAudio) {
       try {
@@ -432,14 +439,8 @@ class VoiceManager {
       } catch {}
       this.currentAudio = null;
     }
-    this.muted = false;
-    this.voiceVol = 1.0;
-    this.masterVol = 1.0;
-    try {
-      const vols = JSON.parse(localStorage.getItem("cc_game_audio_vols_v1") || "{}");
-      if (typeof vols.voices === "number") this.voiceVol = Math.max(0, Math.min(1, vols.voices));
-      if (typeof vols.master === "number") this.masterVol = Math.max(0, Math.min(1, vols.master));
-    } catch {}
+    this.speechActiveTimer = 0;
+    this.speakingSpeaker = null;
     if (typeof window !== "undefined" && window.speechSynthesis) {
       try {
         window.speechSynthesis.cancel();
@@ -449,6 +450,12 @@ class VoiceManager {
 
   update(dt) {
     this.cooldown = Math.max(0, this.cooldown - dt);
+    if (this.speechActiveTimer > 0) {
+      this.speechActiveTimer = Math.max(0, this.speechActiveTimer - dt);
+      if (this.speechActiveTimer <= 0) {
+        this.speakingSpeaker = null;
+      }
+    }
     if (this.activeQuip) {
       this.activeQuip.timer -= dt;
       if (this.activeQuip.timer <= 0) {
@@ -491,7 +498,12 @@ class VoiceManager {
   }
 
   speakLine(lineId, text, speaker = "cockatoo") {
-    if (this.muted || this.voiceVol <= 0.001 || this.masterVol <= 0.001) return;
+    if (this.muted || this.voiceVol <= 0.001 || this.masterVol <= 0.001) {
+      this.speechActiveTimer = 0;
+      this.speakingSpeaker = null;
+      return;
+    }
+    const estSec = Math.max(1.35, Math.min(4.5, 0.55 + (text ? text.length : 20) * 0.048));
 
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
@@ -499,14 +511,25 @@ class VoiceManager {
       const audio = new Audio(`assets/voices/${lineId}.mp3`);
       audio.volume = Math.max(0, Math.min(1, 0.92 * this.voiceVol * this.masterVol));
       this.currentAudio = audio;
+      this.speakingSpeaker = speaker;
+      this.speechActiveTimer = estSec;
+      audio.onended = () => {
+        if (this.speakingSpeaker === speaker) {
+          this.speechActiveTimer = 0;
+          this.speakingSpeaker = null;
+        }
+      };
       if (this.onSpeak) this.onSpeak(3.4);
       audio.play().catch(() => {});
       return;
     }
 
-    // 2. Otherwise use toggleable browser TTS (easily disabled with the 🗣 HUD button or V key!)
-    if (!this.ttsEnabled) return;
-    if (typeof window === "undefined" || !window.speechSynthesis) return;
+    // 2. If robotic browser TTS is toggled OFF, animate the character's spoken sentence for a natural ~2s burst and then close mouth!
+    if (!this.ttsEnabled || typeof window === "undefined" || !window.speechSynthesis) {
+      this.speakingSpeaker = speaker;
+      this.speechActiveTimer = Math.min(2.3, estSec);
+      return;
+    }
 
     try {
       window.speechSynthesis.cancel();
@@ -517,8 +540,16 @@ class VoiceManager {
       utter.volume = Math.max(0, Math.min(1, 0.78 * this.voiceVol * this.masterVol));
       const chosen = this._pickVoice(profile.female);
       if (chosen) utter.voice = chosen;
+      this.speakingSpeaker = speaker;
+      this.speechActiveTimer = estSec;
+      utter.onend = () => {
+        if (this.speakingSpeaker === speaker) {
+          this.speechActiveTimer = 0;
+          this.speakingSpeaker = null;
+        }
+      };
+      utter.onerror = utter.onend;
       if (this.onSpeak) {
-        const estSec = Math.max(1.8, Math.min(5.0, 0.9 + (text ? text.length : 20) * 0.055));
         this.onSpeak(estSec);
       }
       window.speechSynthesis.speak(utter);

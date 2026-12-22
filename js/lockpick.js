@@ -4,7 +4,7 @@
 //   - Mouse + Keyboard: Move Mouse (or ←/→) rotates Paperclip • Hold W / D / Space (or TURN LOCK btn) turns Screwdriver • Esc exits
 //   - Mobile / Touch: Drag directly across the lock to rotate Paperclip • Press & hold TURN LOCK button to turn Screwdriver
 
-import { sound } from "./audio.js?v=99";
+import { sound } from "./audio.js?v=100";
 
 const TIER_CONFIG = [
   { label: "NOVICE LOCK", sweetHalf: 28, nearBand: 54, wearRate: 0.58, bonusVials: 16, score: 450 },
@@ -132,7 +132,8 @@ export class LockpickMinigame {
     return this.turningKey || this.turningBtn || this.turningGp;
   }
 
-  open(safe, { onUnlocked, onClose, onRumble } = {}) {
+  open(safe, opts = {}) {
+    const { onUnlocked, onClose, onRumble, onBreakPin, bobbyPins } = opts || {};
     this.safe = safe;
     this.onUnlocked = onUnlocked || null;
     this.onClose = onClose || null;
@@ -159,11 +160,11 @@ export class LockpickMinigame {
     this.turningGp = false;
     this.keyLeft = false;
     this.keyRight = false;
-    this.onBreakPin = opts.onBreakPin || null;
+    this.onBreakPin = onBreakPin || null;
     this.breakFreezeTimer = 0;
     this.unlockedTimer = 0;
     this.sparks = [];
-    this.paperclips = typeof opts.bobbyPins === "number" ? opts.bobbyPins : Math.max(1, this.paperclips);
+    this.paperclips = typeof bobbyPins === "number" ? bobbyPins : Math.max(1, this.paperclips);
     this.active = true;
 
     this._setTip(

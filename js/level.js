@@ -565,11 +565,11 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
     "Sky-Dome Mezzanine"
   ]);
   let safeIdx = 0;
-  // Place 1 prominent street-level Saw-Wheel Syndicate Safe right near spawn (x=560) so you see the awesome safe art right away!
-  if (worldWidth > 2000) {
+  // Place 1 street-level Saw-Wheel Syndicate Safe further down the boulevard (x=2240) so the opening stretch stays clean & uncluttered!
+  if (worldWidth > 3200) {
     safes.push({
       id: `safe_${safeIdx++}`,
-      x: 560,
+      x: 2240,
       y: GROUND_Y - 92,
       w: 84,
       h: 92,
@@ -581,9 +581,12 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
       label: "Boulevard Vault"
     });
   }
+  let roofSafeSeen = 0;
   for (const a of awnings) {
     if (!roofSafeLabels.has(a.label)) continue;
-    if (a.x > worldWidth - 950) continue;
+    if (a.x < 2100 || a.x > worldWidth - 950) continue;
+    roofSafeSeen++;
+    if (roofSafeSeen % 2 === 0) continue; // Space rooftop safes out cleanly so early roofs aren't crowded!
     const sx = Math.round(a.x + a.w * 0.54 - 39);
     safes.push({
       id: `safe_${safeIdx++}`,
@@ -991,31 +994,14 @@ function buildLevel1Data() {
   ];
 
   const crates = [
-    { x: 245, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" },
-    { x: 755, y: 455 - 46, w: 46, h: 46, loot: "rapid" },
-    { x: 1140, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 1320, y: 455 - 46, w: 46, h: 46, loot: "mega" },
-    { x: 2120, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 2470, y: 415 - 46, w: 46, h: 46, loot: "rapid" },
-    { x: 3020, y: 525 - 46, w: 46, h: 46, loot: "shield" },
-    { x: 3580, y: 495 - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 4240, y: 350 - 46, w: 46, h: 46, loot: "mega" },
-    { x: 4635, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 5120, y: 425 - 46, w: 46, h: 46, loot: "rapid" },
+    { x: 1840, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
+    { x: 3580, y: 495 - 46, w: 46, h: 46, loot: "shield" },
     { x: 5690, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 6265, y: 445 - 46, w: 46, h: 46, loot: "shield" },
-    { x: 7060, y: 415 - 46, w: 46, h: 46, loot: "rapid" },
-    { x: 7555, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 9810, y: 345 - 46, w: 46, h: 46, loot: "mega" },
+    { x: 7555, y: GROUND_Y - 46, w: 46, h: 46, loot: "rapid" },
     { x: 10150, y: 510 - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 10785, y: 410 - 46, w: 46, h: 46, loot: "shield" },
-    { x: 11320, y: 445 - 46, w: 46, h: 46, loot: "rapid" },
     { x: 12340, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" },
-    { x: 12860, y: 340 - 46, w: 46, h: 46, loot: "rapid" },
-    { x: 13575, y: 415 - 46, w: 46, h: 46, loot: "medkit" },
     { x: 14110, y: 445 - 46, w: 46, h: 46, loot: "mega" },
-    { x: 15145, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 15200, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" }
+    { x: 15145, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" }
   ];
 
   // Explosive Red Fuel Barrels (shoot or punch for massive chain-reaction explosions!)
@@ -1034,43 +1020,17 @@ function buildLevel1Data() {
     { x: 14612, y: GROUND_Y - 52, w: 36, h: 52 }
   ];
 
-  // 5 Hidden Golden Feathered Freedom Badges!
+  // 5 Hidden Golden Feathered Freedom Badges + sparse, meaningful tactical pickups (clean uncluttered early street!)
   const pickups = [
-    { x: 215, y: 530, kind: "cell" },
-    { x: 245, y: 312, kind: "shield" },
-    { x: 710, y: 400, kind: "cell" },
-    { x: 825, y: 400, kind: "medkit" },
-    { x: 1008, y: 475, kind: "cell" },
-    { x: 1265, y: 402, kind: "rapid" },
-    { x: 1395, y: 402, kind: "cell" },
-    { x: 1905, y: 438, kind: "medkit" },
     { x: 2480, y: 350, kind: "badge" }, // Badge 1
-    { x: 2525, y: 362, kind: "medkit" },
     { x: 3355, y: 252, kind: "badge" }, // Badge 2
-    { x: 3305, y: 262, kind: "medkit" },
-    { x: 3405, y: 262, kind: "mega" },
-    { x: 4185, y: 395, kind: "shield" },
-    { x: 4295, y: 295, kind: "medkit" },
-    { x: 4895, y: 455, kind: "rapid" },
-    { x: 5370, y: 438, kind: "medkit" },
+    { x: 4895, y: 455, kind: "medkit" },
     { x: 6495, y: 265, kind: "badge" }, // Badge 3
-    { x: 6795, y: 448, kind: "cell" },
-    { x: 7360, y: 442, kind: "medkit" },
     { x: 7875, y: 398, kind: "medkit" },
-    { x: 8630, y: 398, kind: "rapid" },
-    { x: 9770, y: 290, kind: "cell" },
-    { x: 10525, y: 448, kind: "cell" },
     { x: 11075, y: 260, kind: "badge" }, // Badge 4
-    { x: 11620, y: 455, kind: "medkit" },
     { x: 12010, y: 525, kind: "shield" },
-    { x: 12595, y: 392, kind: "medkit" },
-    { x: 13325, y: 452, kind: "cell" },
     { x: 13860, y: 262, kind: "badge" }, // Badge 5
-    { x: 14595, y: 395, kind: "medkit" },
-    { x: 14875, y: 405, kind: "rapid" },
-    { x: 15515, y: 398, kind: "medkit" },
-    { x: 15922, y: 282, kind: "mega" },
-    { x: 16325, y: 398, kind: "rapid" }
+    { x: 15515, y: 398, kind: "medkit" }
   ];
 
   const hazards = [
@@ -1253,13 +1213,10 @@ function buildLevel1Data() {
     }
   ];
 
-  // Place bonus grounded rooftop pickups right on top of the Cinema Marquee, Cafe Awning & Supply Awning!
+  // Sparse high-value rooftop rewards later in the level (zero early rooftop clutter!)
   pickups.push(
-    { x: 1890, y: 354, kind: "shield" }, // Supply & Trade Awning
-    { x: 3186, y: 318, kind: "rapid" },  // Coffee Shop / Rusty Tap Awning
-    { x: 4318, y: 315, kind: "badge" },  // Right above the CINEMA sign marquee!
-    { x: 6685, y: 342, kind: "medkit" }, // County Hospital Red Emergency Canopy
-    { x: 9356, y: 228, kind: "mega" }    // Warehouse & Storage Roof
+    { x: 4318, y: 315, kind: "badge" },  // Above the CINEMA sign marquee!
+    { x: 9356, y: 228, kind: "rapid" }   // Warehouse & Storage Roof
   );
 
   // Ground all crates, non-flying enemies, and pickups solidly onto the street OR walkable awnings (ZERO floating!)
@@ -1395,17 +1352,10 @@ function buildChapterLevelData(levelIdx) {
   ];
 
   const crates = [
-    { x: 260, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" },
-    { x: 560, y: 455 - 46, w: 46, h: 46, loot: "rapid" },
-    { x: 1500, y: 450 - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 2740, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 3260, y: 430 - 46, w: 46, h: 46, loot: "mega" },
+    { x: 1950, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
     { x: 4450, y: 420 - 46, w: 46, h: 46, loot: "shield" },
-    { x: 5630, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
     { x: 7960, y: 440 - 46, w: 46, h: 46, loot: "rapid" },
-    { x: 9260, y: 410 - 46, w: 46, h: 46, loot: "medkit" },
-    { x: 10490, y: 445 - 46, w: 46, h: 46, loot: "mega" },
-    { x: 11740, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" },
+    { x: 10490, y: 445 - 46, w: 46, h: 46, loot: "medkit" },
     { x: 11796, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" }
   ];
 
@@ -1422,25 +1372,15 @@ function buildChapterLevelData(levelIdx) {
     { x: 10872, y: GROUND_Y - 52, w: 36, h: 52 }
   ];
 
-  // 5 Golden Freedom Badges + generous medkits/power-ups
+  // 5 Golden Freedom Badges + sparse tactical pickups (clean uncluttered opening!)
   const pickups = [
-    { x: 210, y: 525, kind: "cell" },
-    { x: 922, y: 285, kind: "badge" }, // Badge 1
-    { x: 1880, y: 448, kind: "cell" },
-    { x: 2155, y: 358, kind: "medkit" },
+    { x: 1922, y: 285, kind: "badge" }, // Badge 1
     { x: 3555, y: 255, kind: "badge" }, // Badge 2
     { x: 4755, y: 265, kind: "badge" }, // Badge 3
-    { x: 5050, y: 385, kind: "rapid" },
     { x: 5960, y: 398, kind: "medkit" },
-    { x: 6725, y: 398, kind: "rapid" },
     { x: 8265, y: 265, kind: "badge" }, // Badge 4
-    { x: 8995, y: 448, kind: "cell" },
-    { x: 9565, y: 255, kind: "mega" },
     { x: 10805, y: 275, kind: "badge" }, // Badge 5
-    { x: 11260, y: 525, kind: "medkit" },
-    { x: 12115, y: 398, kind: "medkit" },
-    { x: 12520, y: 282, kind: "mega" },
-    { x: 12925, y: 398, kind: "rapid" }
+    { x: 12115, y: 398, kind: "medkit" }
   ];
 
   const hazards = [
