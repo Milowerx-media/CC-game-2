@@ -122,6 +122,12 @@ export const CAMPAIGN_LEVELS = [
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "LEVEL 2 MISSION ORDERS",
         text: "Stock up at the Underground Grand Bazaar and Subway Armory, scrap Ratini's Tunnel Crusher, and blast Sludge Gator's pressurized toxic tanks!"
+      },
+      {
+        speaker: "betto",
+        speakerName: "BETTO",
+        eyebrow: "BETTO'S SUBWAY WISDOM",
+        text: "Remember, team: if you miss your train in an abandoned subway, wait twenty years and still no train comes! Watch the glowing puddles!"
       }
     ],
     outroStory: [
@@ -165,6 +171,12 @@ export const CAMPAIGN_LEVELS = [
         speakerName: "CAPTAIN COCKATOO",
         eyebrow: "LEVEL 3 MISSION ORDERS",
         text: "Hit the Dockside Rusty Tap and Harbor Armory for gear — then watch the skies when General Fang fires those red airstrike flares and stay clear of his Plasma Claw!"
+      },
+      {
+        speaker: "betto",
+        speakerName: "BETTO",
+        eyebrow: "BETTO'S HARBOR WISDOM",
+        text: "Ancient sailor secret: boats float on top of the water because the bottom of the water is already taken! Let's sink Fang's fleet!"
       }
     ],
     outroStory: [
@@ -208,6 +220,12 @@ export const CAMPAIGN_LEVELS = [
         speakerName: "CAPTAIN COCKATOO",
         eyebrow: "LEVEL 4 MISSION ORDERS",
         text: "Patch up at the Foundry Safehouse and Clinic, watch out for Lord Ratchet's bouncing brass saw-gears and Tesla lightning sweeps, then ride the Sky-Elevator up to Caliban!"
+      },
+      {
+        speaker: "betto",
+        speakerName: "BETTO",
+        eyebrow: "BETTO'S FOUNDRY WISDOM",
+        text: "Safety tip: molten lava is just spicy soup you can only drink zero times! Watch your toes on the conveyor belts!"
       }
     ],
     outroStory: [
@@ -251,6 +269,12 @@ export const CAMPAIGN_LEVELS = [
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "FINAL MISSION ORDERS",
         text: "Raid the Airship Armory & Ammo and the Stowaway Bazaar hidden below deck, swap heroes on the fly with LB / TAB, unleash your Super Moves, and tear Emperor Caliban's Final Exo-Titan down to bolts! For Avian City!"
+      },
+      {
+        speaker: "betto",
+        speakerName: "BETTO",
+        eyebrow: "BETTO'S SKY WISDOM",
+        text: "Remember: falling ten thousand feet doesn't hurt at all — it's the ground stopping you at the end that gets ya! Hang on tight!"
       }
     ],
     outroStory: [
@@ -306,6 +330,12 @@ export const CAMPAIGN_LEVELS = [
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "LEVEL 6 MISSION ORDERS",
         text: "Watch out for BARREL-CHUCKER TOAD's glowing waste drums and MORTAR-BACK TORTOISE's heavy shell-cannon! Break through the park and corner Caliban at City Hall!"
+      },
+      {
+        speaker: "betto",
+        speakerName: "BETTO",
+        eyebrow: "BETTO'S TIME-WARP WISDOM",
+        text: "If you travel back in time and meet yourself, don't lend yourself money — you already know that guy won't pay you back!"
       }
     ],
     outroStory: [

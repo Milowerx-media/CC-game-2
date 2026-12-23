@@ -356,6 +356,8 @@ class VoiceManager {
     this.onSpeak = null;
     this.speakingSpeaker = null;
     this.speechActiveTimer = 0;
+    this._speakToken = 0;
+    this._pendingSpeakTimeout = null;
 
     this.muted = false;
     this.voiceVol = 1.0;
@@ -433,6 +435,11 @@ class VoiceManager {
   }
 
   stopSpeech() {
+    this._speakToken = (this._speakToken || 0) + 1;
+    if (this._pendingSpeakTimeout) {
+      clearTimeout(this._pendingSpeakTimeout);
+      this._pendingSpeakTimeout = null;
+    }
     if (this.currentAudio) {
       try {
         this.currentAudio.pause();
@@ -443,7 +450,9 @@ class VoiceManager {
     this.speakingSpeaker = null;
     if (typeof window !== "undefined" && window.speechSynthesis) {
       try {
-        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
       } catch {}
     }
   }
@@ -532,27 +541,55 @@ class VoiceManager {
     }
 
     try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const profile = this._voiceProfile(speaker);
-      utter.pitch = profile.pitch;
-      utter.rate = profile.rate;
-      utter.volume = Math.max(0, Math.min(1, 0.78 * this.voiceVol * this.masterVol));
-      const chosen = this._pickVoice(profile.female);
-      if (chosen) utter.voice = chosen;
+      const token = ++this._speakToken;
+      if (this._pendingSpeakTimeout) {
+        clearTimeout(this._pendingSpeakTimeout);
+        this._pendingSpeakTimeout = null;
+      }
+      const wasBusy = Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+      if (wasBusy) {
+        window.speechSynthesis.cancel();
+      }
       this.speakingSpeaker = speaker;
       this.speechActiveTimer = estSec;
-      utter.onend = () => {
-        if (this.speakingSpeaker === speaker) {
-          this.speechActiveTimer = 0;
-          this.speakingSpeaker = null;
-        }
-      };
-      utter.onerror = utter.onend;
       if (this.onSpeak) {
         this.onSpeak(estSec);
       }
-      window.speechSynthesis.speak(utter);
+      const launchUtterance = (isRetry = false) => {
+        if (this._speakToken !== token) return;
+        try {
+          const utter = new SpeechSynthesisUtterance(text);
+          const profile = this._voiceProfile(speaker);
+          utter.pitch = profile.pitch;
+          utter.rate = profile.rate;
+          utter.volume = Math.max(0, Math.min(1, 0.78 * this.voiceVol * this.masterVol));
+          const chosen = this._pickVoice(profile.female);
+          if (chosen) utter.voice = chosen;
+          const startedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
+          utter.onend = () => {
+            if (this._speakToken === token && this.speakingSpeaker === speaker) {
+              this.speechActiveTimer = 0;
+              this.speakingSpeaker = null;
+            }
+          };
+          utter.onerror = () => {
+            if (this._speakToken !== token) return;
+            const elapsed = (typeof performance !== "undefined" ? performance.now() : Date.now()) - startedAt;
+            // On macOS Chrome/Safari, cancel() can asynchronously abort an immediately-queued utterance (<250ms);
+            // retry once cleanly and keep lip-sync timer alive so Betto & teammates ALWAYS speak their line!
+            if (!isRetry && elapsed < 280) {
+              this._pendingSpeakTimeout = setTimeout(() => launchUtterance(true), 55);
+            }
+          };
+          window.speechSynthesis.speak(utter);
+        } catch {}
+      };
+      // Give macOS NSSpeechSynthesizer 45ms to flush any canceled utterance so Beat 4 (Betto!) is never swallowed!
+      if (wasBusy) {
+        this._pendingSpeakTimeout = setTimeout(() => launchUtterance(false), 45);
+      } else {
+        launchUtterance(false);
+      }
     } catch {}
   }
 

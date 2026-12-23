@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=101";
-import { sound } from "./audio.js?v=101";
-import { voices } from "./voices.js?v=101";
-import { LockpickMinigame } from "./lockpick.js?v=101";
+import { AssetStore } from "./sprites.js?v=102";
+import { sound } from "./audio.js?v=102";
+import { voices } from "./voices.js?v=102";
+import { LockpickMinigame } from "./lockpick.js?v=102";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -16,7 +16,7 @@ import {
   createHallwayFloorData,
   createLevelData,
   createOppositeSideLevelData
-} from "./level.js?v=101";
+} from "./level.js?v=102";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -34,9 +34,9 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=101";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=101";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=101";
+} from "./entities.js?v=102";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=102";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=102";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -63,11 +63,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=101";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=101";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=101";
+} from "./economy.js?v=102";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=102";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=102";
 
-export const GAME_VERSION = "v1.1.01";
+export const GAME_VERSION = "v1.1.02";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -672,17 +672,41 @@ function syncStoryGamepadFocus() {
   btns.forEach((el, i) => el.classList.toggle("gp-focused", state.mode === "story" && i === gamepadState.storyFocusIdx));
 }
 
+function isRealGameController(p) {
+  if (!p || !p.connected) return false;
+  if (p.buttons && p.buttons.length < 10) return false;
+  if (p.axes && p.axes.length < 2) return false;
+  const id = String(p.id || "");
+  if (/touch bar|apple internal|keyboard|mouse|trackpad|headset/i.test(id) && p.mapping !== "standard") {
+    return false;
+  }
+  return true;
+}
+
+function isControllerAttached() {
+  return Boolean(gamepadState.connected);
+}
+
 function updateGamepadUI(connected, name = "") {
   const isPS = connected && detectPlayStationController(name);
+  const wasConnected = gamepadState.connected;
   if (gamepadState.connected === connected && gamepadState.name === name && gamepadState.isPlayStation === isPS) return;
   gamepadState.connected = connected;
   gamepadState.isPlayStation = isPS;
   gamepadState.name = name;
+  if (connected) {
+    // Hardware Controller Detected! Immediately disable all PC Mouse aiming/shooting so keyboard/mouse setup NEVER interferes with Xbox/PS controls!
+    input.mouseAimActive = false;
+    input.mouseShoot = false;
+    input.mouseLeft = false;
+    input.mouseRight = false;
+    input.mouseMid = false;
+  }
   if (ui.gamepadStatus) {
     ui.gamepadStatus.classList.toggle("connected", connected);
     ui.gamepadStatusText.textContent = connected
-      ? `${isPS ? "PLAYSTATION" : "XBOX"} CONTROLLER CONNECTED (${name.slice(0, 26).toUpperCase()})`
-      : "XBOX & PLAYSTATION (PS4 / PS5) CONTROLLERS SUPPORTED — PRESS ANY BUTTON";
+      ? `🎮 ${isPS ? "PLAYSTATION" : "XBOX"} CONTROLLER DETECTED — CONTROLLER MODE ACTIVE (${name.slice(0, 24).toUpperCase()})`
+      : "⌨️🖱️ KEYBOARD + MOUSE ACTIVE (PLUG IN XBOX / PS CONTROLLER ANYTIME)";
   }
   if (ui.superReadyTag) {
     ui.superReadyTag.textContent = isPS ? "READY [△ / R]" : "READY [Y / R]";
@@ -695,6 +719,13 @@ function updateGamepadUI(connected, name = "") {
   }
   syncControlsStrip();
   if (connected && state.mode === "title") syncTitleGamepadFocus();
+  if (wasConnected !== connected && state.mode === "playing") {
+    showBanner(
+      connected ? `🎮 ${isPS ? "PLAYSTATION" : "XBOX"} CONTROLLER DETECTED` : "⌨️🖱️ KEYBOARD + MOUSE ACTIVE",
+      connected ? "PURE CONTROLLER MODE ACTIVE — PC MOUSE AIM DISABLED" : "CONTROLLER UNPLUGGED — WASD + MOUSE AIM ENABLED",
+      2.2
+    );
+  }
 }
 
 function rumbleGamepad(strong = 0.3, weak = 0.2, duration = 90) {
@@ -759,14 +790,17 @@ function clearGamepadInputs(autoPause = false) {
 }
 
 window.addEventListener("gamepadconnected", (e) => {
+  if (!isRealGameController(e.gamepad)) return;
   gamepadState.activeIndex = e.gamepad.index;
+  gamepadState._nonStdRest = null;
   updateGamepadUI(true, e.gamepad.id || "Xbox Controller");
 });
 
 window.addEventListener("gamepaddisconnected", () => {
-  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter((p) => p && p.connected) : [];
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(isRealGameController) : [];
   if (pads.length === 0) {
     gamepadState.activeIndex = -1;
+    gamepadState._nonStdRest = null;
     updateGamepadUI(false);
     clearGamepadInputs(true);
   }
@@ -776,11 +810,11 @@ function pollGamepad(dt = 1 / 60) {
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
   // Prefer standard connected gamepads (ignore virtual HID slots) and switch to any actively pressed pad!
   let gp = null;
-  if (gamepadState.activeIndex >= 0 && pads[gamepadState.activeIndex] && pads[gamepadState.activeIndex].connected) {
+  if (gamepadState.activeIndex >= 0 && isRealGameController(pads[gamepadState.activeIndex])) {
     gp = pads[gamepadState.activeIndex];
   }
   for (const p of pads) {
-    if (!p || !p.connected || (p.buttons && p.buttons.length < 10)) continue;
+    if (!isRealGameController(p)) continue;
     const anyPressed = p.buttons.some((b) => b && (b.pressed || b.value > 0.5));
     if (anyPressed) {
       gp = p;
@@ -795,6 +829,7 @@ function pollGamepad(dt = 1 / 60) {
   if (!gp) {
     if (gamepadState.connected) {
       gamepadState.activeIndex = -1;
+      gamepadState._nonStdRest = null;
       updateGamepadUI(false);
       clearGamepadInputs(true);
     } else {
@@ -804,11 +839,15 @@ function pollGamepad(dt = 1 / 60) {
   }
 
   if (!gamepadState.connected || gamepadState.name !== (gp.id || "")) {
+    gamepadState._nonStdRest = null;
     updateGamepadUI(true, gp.id || "Xbox Controller");
   }
+  // Whenever a controller is attached, permanently keep PC Mouse Aim & Mouse Shoot OFF!
+  input.mouseAimActive = false;
+  input.mouseShoot = false;
 
   // If 2P Co-Op is ON with only 1 hardware controller during gameplay, assign that controller to P2 so P1 uses Keyboard+Mouse!
-  const connectedPads = Array.from(pads).filter((p) => p && p.connected && (!p.buttons || p.buttons.length >= 10));
+  const connectedPads = Array.from(pads).filter(isRealGameController);
   if (state.coopEnabled && state.mode === "playing" && connectedPads.length === 1) {
     input.gpLeft = false; input.gpRight = false; input.gpUp = false; input.gpDown = false;
     input.gpAimActive = false; input.gpShoot = false; input.gpJumpHeld = false; input.gpDashHeld = false;
@@ -816,7 +855,7 @@ function pollGamepad(dt = 1 / 60) {
     return;
   }
 
-  // Non-standard Sony DualShock 4 / DualSense HID fallback (Firefox/macOS/Linux where gp.mapping !== "standard")
+  // Non-standard Sony DualShock 4 / DualSense OR non-standard macOS Bluetooth/USB Xbox HID protection!
   const isNonStandardSony = gp.mapping !== "standard" && detectPlayStationController(gp.id);
   const rawBtn = (i, thresh = 0.35) => Boolean(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > thresh));
   let btn, axisX, axisY, rAxisX, rAxisY, curLT, curRT, curDUp, curDDown, curDLeft, curDRight;
@@ -840,6 +879,33 @@ function pollGamepad(dt = 1 / 60) {
     curDRight = !hatCentered && hat > -0.8 && hat < -0.05;
     curDDown = !hatCentered && hat > -0.15 && hat < 0.5;
     curDLeft = !hatCentered && hat > 0.45 && hat < 0.95;
+  } else if (gp.mapping !== "standard" && gp.axes && gp.axes.length >= 6) {
+    // Non-standard raw Xbox Bluetooth/USB HID on macOS (e.g., 6+ axes where LT/RT triggers rest at -1.0 on axes[2]/axes[5] or axes[4]/axes[5])
+    if (!gamepadState._nonStdRest) {
+      gamepadState._nonStdRest = Array.from(gp.axes);
+    }
+    const rest = gamepadState._nonStdRest;
+    const isTrigAxis = (idx) => idx < rest.length && rest[idx] < -0.82;
+    btn = (i, thresh = 0.35) => rawBtn(i, thresh);
+    axisX = gp.axes[0] ?? 0;
+    axisY = gp.axes[1] ?? 0;
+    if (isTrigAxis(2)) {
+      rAxisX = gp.axes[3] ?? 0;
+      rAxisY = gp.axes[4] ?? 0;
+      curLT = rawBtn(6, 0.35) || (((gp.axes[2] ?? -1) + 1) * 0.5 > 0.35);
+      curRT = rawBtn(7, 0.35) || (((gp.axes[5] ?? -1) + 1) * 0.5 > 0.35);
+    } else {
+      rAxisX = isTrigAxis(2) ? 0 : (gp.axes[2] ?? 0);
+      rAxisY = isTrigAxis(3) ? 0 : (gp.axes[3] ?? 0);
+      curLT = rawBtn(6, 0.35) || (isTrigAxis(4) && (((gp.axes[4] ?? -1) + 1) * 0.5 > 0.35));
+      curRT = rawBtn(7, 0.35) || (isTrigAxis(5) && (((gp.axes[5] ?? -1) + 1) * 0.5 > 0.35));
+    }
+    const hat = gp.axes.length >= 10 ? gp.axes[9] : (gp.axes.length >= 7 && Math.abs(gp.axes[6]) > 1.15 ? gp.axes[6] : 99);
+    const hatCentered = Math.abs(hat) > 1.15;
+    curDUp = btn(12) || (!hatCentered && (hat < -0.65 || hat > 0.85));
+    curDRight = btn(15) || (!hatCentered && hat > -0.8 && hat < -0.05);
+    curDDown = btn(13) || (!hatCentered && hat > -0.15 && hat < 0.5);
+    curDLeft = btn(14) || (!hatCentered && hat > 0.45 && hat < 0.95);
   } else {
     btn = (i, thresh = 0.35) => rawBtn(i, thresh);
     axisX = gp.axes[0] ?? 0;
@@ -869,9 +935,9 @@ function pollGamepad(dt = 1 / 60) {
   input.gpDUp = curDUp;
   input.gpDDown = curDDown;
 
-  // Right stick twin-stick aiming (always aims in-place without moving feet!)
+  // Right stick twin-stick aiming (clean 0.36 deadzone so subtle Xbox stick drift never hijacks Left-Stick movement!)
   const rMag = Math.hypot(rAxisX, rAxisY);
-  input.gpAimActive = rMag > 0.28;
+  input.gpAimActive = rMag > 0.36;
   input.gpAimX = rAxisX;
   input.gpAimY = rAxisY;
   const curR3 = btn(11);
@@ -884,12 +950,9 @@ function pollGamepad(dt = 1 / 60) {
   const curShoot = curRT || curRB; // Xbox RT / RB / PS R2 / R1: Shoot Blaster (street)
   const curStart = btn(9); // Xbox Menu / Start / PS Options: Pause / Close Phone
 
-  // If any gamepad stick or button is actively pressed, hide the PC mouse crosshair cleanly!
-  if (Math.abs(axisX) > 0.25 || Math.abs(axisY) > 0.25 || rMag > 0.28 || curA || curB || curX || curY || curRT || curLT) {
-    input.mouseAimActive = false;
-  }
-
   input.gpShoot = curShoot;
+  input.gpJumpHeld = curA;
+  input.gpDashHeld = curB;
 
   if (state.mode === "title") {
     const heroOrder = ["cockatoo", "petra", "socrates", "betto"];
@@ -2874,8 +2937,8 @@ function throwActiveBomb() {
   const aimUp = input.up || input.gpUp || (input.gpAimActive && input.gpAimY < -0.35);
   let bvx = p.facing * (aimUp ? 410 : 580) + p.vx * 0.25;
   let bvy = aimUp ? -560 : -350;
-  // When aiming with PC/Mac Mouse, lob the bomb directly toward the mouse cursor!
-  if (input.mouseAimActive && !input.gpAimActive) {
+  // When aiming with PC/Mac Mouse (ONLY when NO controller is attached!), lob the bomb directly toward the mouse cursor!
+  if (!isControllerAttached() && input.mouseAimActive && !input.gpAimActive) {
     const dx = input.mouseWorldX - p.cx;
     const dy = input.mouseWorldY - (p.y + 28);
     p.facing = dx >= 0 ? 1 : -1;
@@ -4796,6 +4859,11 @@ window.addEventListener("auxclick", (e) => {
 });
 
 window.addEventListener("mousemove", (e) => {
+  // When an Xbox or PlayStation controller is attached, NEVER let mouse movement activate PC mouse aiming!
+  if (isControllerAttached()) {
+    input.mouseAimActive = false;
+    return;
+  }
   if (performance.now() - lastTouchEventTime < 750 || touchUiEnabled) return;
   const rect = canvas.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return;
@@ -4824,7 +4892,47 @@ window.addEventListener("mousedown", (e) => {
   if (state.mode !== "playing") return;
   sound.unlock();
 
-  // Update mouse aim point immediately on click!
+  // Clicking directly on a nearby locked Syndicate Safe, 3D Footbridge, or Building Doorway opens/enters it cleanly!
+  if (e.button === 0 && state.level && state.player) {
+    const pt = getCanvasPoint(e);
+    if (state.level.safes) {
+      for (const sf of state.level.safes) {
+        if (sf.cracked) continue;
+        const sx = sf.x - state.cameraX;
+        const closeEnough = Math.hypot((sf.x + sf.w * 0.5) - state.player.footX, (sf.y + sf.h) - state.player.footY) <= 190;
+        if (closeEnough && pt.x >= sx - 46 && pt.x <= sx + sf.w + 46 && pt.y >= sf.y - 54 && pt.y <= sf.y + sf.h + 26) {
+          openSafeLockpick(sf);
+          return;
+        }
+      }
+    }
+    if (state.nearBridge) {
+      const br = state.nearBridge;
+      const screenX = br.x - state.cameraX;
+      if (pt.x >= screenX - 110 && pt.x <= screenX + br.w + 110 && pt.y >= GROUND_Y - 170 && pt.y <= 720) {
+        enterCrossBridge(br);
+        return;
+      }
+    }
+    if (state.nearDoor) {
+      const d = state.nearDoor;
+      const screenX = d.x - state.cameraX;
+      const topY = (d.doorTopY || (d.y - d.h)) - 72;
+      if (pt.x >= screenX - 72 && pt.x <= screenX + d.w + 72 && pt.y >= topY && pt.y <= d.y + 18) {
+        enterBuilding(d);
+        return;
+      }
+    }
+  }
+
+  // If an Xbox or PlayStation controller is attached, ignore PC mouse shooting/bombing so clicking the window never hijacks controller play!
+  if (isControllerAttached()) {
+    input.mouseAimActive = false;
+    input.mouseShoot = false;
+    return;
+  }
+
+  // Update mouse aim point immediately on click (PC/Mac Keyboard+Mouse Mode)!
   const rect = canvas.getBoundingClientRect();
   if (rect.width > 0 && rect.height > 0) {
     input.mouseScreenX = ((e.clientX - rect.left) / rect.width) * 1280;
@@ -5185,7 +5293,7 @@ let lastWheelActionTime = 0;
 window.addEventListener(
   "wheel",
   (e) => {
-    if (state.mode !== "playing") return;
+    if (state.mode !== "playing" || isControllerAttached()) return;
     e.preventDefault();
     const now = performance.now();
     if (now - lastWheelActionTime < 130) return;
@@ -5642,8 +5750,14 @@ function updatePlaying(dt) {
   }
 
   const p = state.player;
-  // Keep PC/Mac world-space mouse aim point synced with camera scroll even while running with A/D!
-  if (input.mouseAimActive && !input.gpAimActive && !touchUiEnabled) {
+  const controllerMode = isControllerAttached();
+  if (controllerMode) {
+    input.mouseAimActive = false;
+    input.mouseShoot = false;
+  }
+  // Keep PC/Mac world-space mouse aim point synced with camera scroll ONLY when NO controller is attached!
+  const useMouseAim = Boolean(!controllerMode && input.mouseAimActive && !input.gpAimActive && !touchUiEnabled);
+  if (useMouseAim) {
     const zoom = getActiveCameraZoom();
     if (zoom > 1.01) {
       const zt = computeCameraZoomTransform(zoom, p.footX - state.cameraX, 1280, 720, p.footY - 96);
@@ -5654,24 +5768,41 @@ function updatePlaying(dt) {
       input.mouseWorldY = input.mouseScreenY;
     }
   }
-  const useMouseAim = Boolean(input.mouseAimActive && !input.gpAimActive && !touchUiEnabled);
   const mDx = input.mouseWorldX - p.footX;
   const mDy = input.mouseWorldY - (p.footY - 88);
   const mLen = Math.max(1, Math.hypot(mDx, mDy));
 
-  const moveInput = {
-    left: input.left || input.gpLeft || input.touchLeft,
-    right: input.right || input.gpRight || input.touchRight,
-    up: input.up || input.gpUp || input.touchUp,
-    down: input.down || input.gpDown || input.touchDown,
-    jumpHeld: input.spaceJumpHeld || input.gpJumpHeld || input.touchJumpHeld,
-    dashHeld: input.dashHeld || input.gpDashHeld || input.touchDashHeld,
-    aimUp: input.aimUp || input.touchAimUp,
-    lockAim: input.lockAim || input.gpLockAim,
-    aimActive: input.gpAimActive || useMouseAim,
-    aimX: input.gpAimActive ? input.gpAimX : (useMouseAim ? mDx / mLen : 0),
-    aimY: input.gpAimActive ? input.gpAimY : (useMouseAim ? mDy / mLen : 0)
-  };
+  const moveInput = controllerMode
+    ? {
+        // Pure Xbox / PlayStation Controller Mode: completely isolated from keyboard/mouse!
+        left: input.gpLeft || input.left,
+        right: input.gpRight || input.right,
+        up: input.gpUp || input.up,
+        down: input.gpDown || input.down,
+        jumpHeld: input.gpJumpHeld,
+        dashHeld: input.gpDashHeld,
+        aimUp: false,
+        lockAim: input.gpLockAim,
+        mouseAim: false,
+        aimActive: input.gpAimActive,
+        aimX: input.gpAimX,
+        aimY: input.gpAimY
+      }
+    : {
+        // Standard PC / Mac Keyboard + Mouse (or Mobile Touch) Mode when NO controller is attached!
+        left: input.left || input.touchLeft,
+        right: input.right || input.touchRight,
+        up: input.up || input.touchUp,
+        down: input.down || input.touchDown,
+        jumpHeld: input.spaceJumpHeld || input.touchJumpHeld,
+        dashHeld: input.dashHeld || input.touchDashHeld,
+        aimUp: input.aimUp || input.touchAimUp,
+        lockAim: input.lockAim,
+        mouseAim: useMouseAim,
+        aimActive: useMouseAim,
+        aimX: useMouseAim ? mDx / mLen : 0,
+        aimY: useMouseAim ? mDy / mLen : 0
+      };
 
   const lvl = state.level;
   const lvlMeta = lvl.meta || CAMPAIGN_LEVELS[0];
@@ -5691,8 +5822,8 @@ function updatePlaying(dt) {
 
   p.update(dt, moveInput, lvl.platforms, activeArenaBounds, fx, lvl.ladders, lvlWorldW);
 
-  // Continuous rapid-fire while holding Left Mouse Click / F / Xbox RT / RB / Touch FIRE!
-  if (input.mouseShoot || input.shoot || input.gpShoot || input.touchShoot) {
+  // Continuous rapid-fire while holding Xbox RT / RB (or Left Mouse Click / F when no controller is attached)!
+  if ((!controllerMode && (input.mouseShoot || input.shoot)) || input.gpShoot || input.touchShoot) {
     if (p.tryShoot(state.projectiles, fx) && input.gpShoot) {
       rumbleGamepad(0.1, 0.2, 45);
     }
@@ -7663,9 +7794,10 @@ function updatePlaying(dt) {
         lockAim: p2Input.gpLockAim,
         jumpHeld: p2Input.gpJumpHeld,
         dashHeld: p2Input.gpDashHeld,
-        gpAimActive: p2Input.gpAimActive,
-        gpAimX: p2Input.gpAimX,
-        gpAimY: p2Input.gpAimY
+        mouseAim: false,
+        aimActive: p2Input.gpAimActive,
+        aimX: p2Input.gpAimX,
+        aimY: p2Input.gpAimY
       };
       p2.update(dt, p2MoveInput, lvl.platforms, p2ArenaBounds, fx, lvl.ladders, lvlWorldW);
       if (p2Input.gpShoot) {
@@ -7999,7 +8131,7 @@ function frameLoop(ts) {
         arenaLocked: state.arenaLocked,
         miniBossLocked: state.miniBossLocked,
         mouseGuide: {
-          active: Boolean(state.mode === "playing" && input.mouseAimActive && !input.gpAimActive && !touchUiEnabled),
+          active: Boolean(state.mode === "playing" && !isControllerAttached() && input.mouseAimActive && !input.gpAimActive && !touchUiEnabled),
           screenX: input.mouseScreenX,
           screenY: input.mouseScreenY,
           shooting: Boolean(input.mouseShoot)

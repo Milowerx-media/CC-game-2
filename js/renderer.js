@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=101";
+} from "./level.js?v=102";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -5727,10 +5727,13 @@ function drawPlayer(ctx, assets, player, time) {
       ctx.restore();
       continue;
     }
-    const afterSheet = player.characterId === "socrates" && assets.sheets.socratesSide ? "socratesSide" : prof.sheet;
+    const afterSheet = player.characterId === "socrates"
+      ? (img.facing === -1 && assets.sheets.socratesSideLeft ? "socratesSideLeft" : assets.sheets.socratesSide ? "socratesSide" : prof.sheet)
+      : prof.sheet;
+    const afterFacing = (afterSheet === "socratesSideLeft") ? 1 : img.facing;
     const afterScale = (player.characterId === "socrates" && assets.sheets.socratesSide ? 0.525 : prof.spriteScale) * HERO_SIZE_BOOST;
-    assets.drawSpriteFrame(ctx, afterSheet, player.characterId === "socrates" ? "f2" : img.frame, img.x, img.y, {
-      facing: img.facing,
+    assets.drawSpriteFrame(ctx, afterSheet, player.characterId === "socrates" ? "f1" : img.frame, img.x, img.y, {
+      facing: afterFacing,
       scale: afterScale,
       alpha: img.alpha * 0.65,
       flash: true
@@ -5803,11 +5806,13 @@ function drawPlayer(ctx, assets, player, time) {
       }
     }
   }
-  // Dedicated real knee-bent combat crouch sprites for ALL 4 HEROES (+ Armored Captain Cockatoo!) — never squish a standing walk cycle!
+  // Dedicated real knee-bent combat crouch sprites for ALL 4 HEROES (+ Armored Captain Cockatoo & Left-Facing Good-Arm Socrates!)
+  // Scaled to preserve 100% 1:1 head, torso & weapon volume with standing/walking sprites (bending knees lowers height slightly without shrinking body volume!)
+  const useSocLeftCrouch = Boolean(isSocrates && player.facing === -1 && assets.socratesCrouchLeft && assets.socratesCrouchLeft.complete && assets.socratesCrouchLeft.naturalWidth > 0);
   const crouchImgKey =
     !player.crouching ? null :
     isPetra ? "petraCrouch" :
-    isSocrates ? "socratesCrouch" :
+    isSocrates ? (useSocLeftCrouch ? "socratesCrouchLeft" : "socratesCrouch") :
     isBetto ? "bettoCrouch" :
     (hasConformedArmor && assets.heroArmorCrouch && assets.heroArmorCrouch.complete && assets.heroArmorCrouch.naturalWidth > 0)
       ? "heroArmorCrouch"
@@ -5821,14 +5826,17 @@ function drawPlayer(ctx, assets, player, time) {
   } else if (activeCrouchImg) {
     usingCustomCrouchArt = true;
     const img = activeCrouchImg;
-    const baseCrouchH = isSocrates ? 148 : isBetto ? 148 : isPetra ? 145 : 138;
+    // Exact 1:1 volume-matched heights measured directly against standing sprites & street props:
+    const baseCrouchH = isSocrates ? 176 : isBetto ? 204 : isPetra ? 168 : 176;
     const drawH = Math.round(baseCrouchH * HERO_SIZE_BOOST);
     const drawW = (img.naturalWidth / img.naturalHeight) * drawH;
-    const recoilX = player.muzzleFlashTimer > 0 ? -6 : (player.shootTimer > 0.42 ? -3.5 : 0);
-    const anchorFracX = isSocrates ? 0.46 : isPetra ? 0.45 : isBetto ? 0.47 : 0.44;
+    const dir = player.facing || 1;
+    const crouchFlip = useSocLeftCrouch ? 1 : dir;
+    const recoilX = (player.muzzleFlashTimer > 0 ? -6 : (player.shootTimer > 0.42 ? -3.5 : 0)) * (useSocLeftCrouch ? -1 : 1);
+    const anchorFracX = useSocLeftCrouch ? 0.54 : (isSocrates ? 0.46 : isPetra ? 0.45 : isBetto ? 0.47 : 0.44);
     ctx.save();
     ctx.translate(player.footX, player.footY + 6);
-    ctx.scale(heroVisFacing * player.scaleX, player.scaleY * breathY);
+    ctx.scale(crouchFlip * player.scaleX, player.scaleY * breathY);
     ctx.drawImage(img, -drawW * anchorFracX + recoilX, -drawH, drawW, drawH);
     if (player.hurtTimer > 0.12 && assets.flashSheets && assets.flashSheets[crouchImgKey]) {
       ctx.globalAlpha = 0.65;
@@ -5836,8 +5844,8 @@ function drawPlayer(ctx, assets, player, time) {
     }
     // Crisp low muzzle flash right at the crouched blaster/cannon barrel tip!
     if (player.muzzleFlashTimer > 0) {
-      const mX = drawW * (1 - anchorFracX) + recoilX + 2;
-      const mY = isSocrates ? -drawH * 0.48 : isBetto ? -drawH * 0.47 : isPetra ? -drawH * 0.48 : -60;
+      const mX = useSocLeftCrouch ? (-drawW * anchorFracX + recoilX - 2) : (drawW * (1 - anchorFracX) + recoilX + 2);
+      const mY = isSocrates ? -drawH * 0.48 : isBetto ? -drawH * 0.47 : isPetra ? -drawH * 0.48 : -drawH * 0.37;
       const isRapid = player.rapidTimer > 0;
       const isMega = player.megaTimer > 0;
       const col = isMega ? "#ffd166" : isSocrates ? "#ffb84d" : isRapid ? "#5ceeff" : "#7eefff";
@@ -5896,14 +5904,18 @@ function drawPlayer(ctx, assets, player, time) {
       ctx.restore();
     }
   } else if (isSocrates) {
-    // Full HD multi-sheet animation suite for Sergeant Socrates: 2400x420 6-Frame Cannon Walk (same size as Captain Cockatoo!), Wind-Up Thrust & Detach Rocket Punch!
+    // Full HD multi-sheet animation suite for Sergeant Socrates:
+    // - Facing RIGHT (+1): shows his steampunk bionic right arm & brass monocle (socratesSide)!
+    // - Facing LEFT  (-1): shows his GOOD olive-sleeved / red-feathered left arm & normal organic owl eye (socratesSideLeft)!
     const walk6 = ["f0", "f1", "f2", "f3", "f4", "f5"];
     const walk5 = ["f0", "f1", "f2", "f3", "f4"];
-    const hasSide = Boolean(assets.sheets && assets.sheets.socratesSide);
+    const useLeftGoodArm = Boolean(player.facing === -1 && assets.sheets && assets.sheets.socratesSideLeft);
+    const baseSideKey = useLeftGoodArm ? "socratesSideLeft" : "socratesSide";
+    const hasSide = Boolean(assets.sheets && assets.sheets[baseSideKey]);
     const hasPunch = Boolean(assets.sheets && assets.sheets.socratesPunch);
     const hasRocket = Boolean(assets.sheets && assets.sheets.socratesRocket);
 
-    let sheetKey = hasSide ? "socratesSide" : "socrates";
+    let sheetKey = hasSide ? baseSideKey : "socrates";
     let sFrame = "idle";
     let socRot = rot;
     // Socrates stands just as big and commanding as Captain Cockatoo!
@@ -5932,13 +5944,13 @@ function drawPlayer(ctx, assets, player, time) {
       socRot += player.facing * 0.14;
       extraScaleX = 1.12;
     } else if (!player.onGround) {
-      sFrame = player.isJetFlying ? "f1" : (player.vy < 0 ? "f0" : "f2");
+      sFrame = player.isJetFlying ? "f1" : (player.vy < 0 ? "f0" : "f3");
       socRot += player.facing * (player.isJetFlying ? 0.22 : 0.08);
-    } else if (Math.abs(player.vx) > 28) {
-      const sRatio = Math.min(1.4, Math.abs(player.vx) / 240);
-      activeWalkFrame = Math.floor(player.runAnimTime * (1.28 + sRatio * 0.26)) % walk6.length;
+    } else if (Math.abs(player.vx) > 22) {
+      const sRatio = Math.min(1.4, Math.abs(player.vx) / 230);
+      activeWalkFrame = Math.floor(player.runAnimTime * (1.35 + sRatio * 0.28)) % walk6.length;
       sFrame = walk6[activeWalkFrame];
-      socRot += player.facing * Math.min(0.08, sRatio * 0.05);
+      socRot += player.facing * Math.min(0.07, sRatio * 0.045);
     } else {
       activeWalkFrame = 1;
       sFrame = player.shootTimer > 0 ? "f0" : "f1";
@@ -6020,29 +6032,16 @@ function drawPlayer(ctx, assets, player, time) {
       ctx.restore();
     }
 
-    const socWalkPos = Math.abs(player.vx) > 28 && player.onGround && player.punchTimer <= 0 ? player.runAnimTime * (1.28 + Math.min(1.4, Math.abs(player.vx) / 240) * 0.26) : -1;
-    if (socWalkPos >= 0 && sheetKey === "socratesSide") {
-      const iA = Math.floor(socWalkPos) % walk6.length;
-      const iB = (iA + 1) % walk6.length;
-      const blendT = socWalkPos - Math.floor(socWalkPos);
-      assets.drawSpriteFrameBlended(ctx, sheetKey, walk6[iA], walk6[iB], blendT, player.footX, player.footY + 4, {
-        facing: heroVisFacing,
-        scale: drawScale * HERO_SIZE_BOOST,
-        scaleX: player.scaleX * extraScaleX,
-        scaleY: player.scaleY * breathY,
-        rotation: socRot,
-        tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
-      });
-    } else {
-      assets.drawSpriteFrame(ctx, sheetKey, sFrame, player.footX, player.footY + 4, {
-        facing: heroVisFacing,
-        scale: drawScale * HERO_SIZE_BOOST,
-        scaleX: player.scaleX * extraScaleX,
-        scaleY: player.scaleY * breathY,
-        rotation: socRot,
-        tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
-      });
-    }
+    // socratesSideLeft is already drawn facing LEFT (with his good left arm on the near side!), so drawFacing = 1!
+    const socDrawFacing = (sheetKey === "socratesSideLeft") ? 1 : (player.facing || 1);
+    assets.drawSpriteFrame(ctx, sheetKey, sFrame, player.footX, player.footY + 4, {
+      facing: socDrawFacing,
+      scale: drawScale * HERO_SIZE_BOOST,
+      scaleX: player.scaleX * extraScaleX,
+      scaleY: player.scaleY * breathY,
+      rotation: socRot,
+      tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
+    });
 
     // Heavy Steampunk Bionic Fist Ignition Burst during Socrates's Rocket-Punch!
     if (player.punchTimer > 0.14) {

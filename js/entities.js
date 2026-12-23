@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=101";
-import { sound } from "./audio.js?v=101";
+import { RUN_CYCLE } from "./sprites.js?v=102";
+import { sound } from "./audio.js?v=102";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=101";
+} from "./level.js?v=102";
 
 const GRAVITY = 2150;
 
@@ -668,17 +668,28 @@ export class Player {
     const moveDir = lockFeet ? 0 : rawMoveDir;
     const climbDir = (input.down ? 1 : 0) - (input.up ? 1 : 0);
 
-    // Compute upward / diagonal / downward / full 360° Mouse or Right-Stick aiming angle WITHOUT moving feet!
+    // Compute upward / diagonal / downward / full 360° Mouse or Right-Stick aiming angle!
     let targetAim = 0;
     if (input.aimActive) {
       const ax = input.aimX || 0;
       const ay = input.aimY || 0;
-      if (Math.abs(ax) > 0.08) {
-        this.facing = ax >= 0 ? 1 : -1;
+      if (input.mouseAim) {
+        // PC/Mac Mouse Mode (only active when NO controller is attached): 360° cursor tracking & backpedal kiting
+        if (Math.abs(ax) > 0.08) {
+          this.facing = ax >= 0 ? 1 : -1;
+        }
+        const localX = Math.max(0.001, Math.abs(ax));
+        const maxDown = (onHighPerch || !this.onGround) ? 1.25 : 0.34;
+        targetAim = Math.max(-Math.PI / 2, Math.min(maxDown, Math.atan2(ay, localX)));
+      } else {
+        // Pure Xbox / PlayStation Twin-Stick Aim: generous 0.32 horizontal threshold so aiming up never flips you backward!
+        if (Math.abs(ax) > 0.32) {
+          this.facing = ax >= 0 ? 1 : -1;
+        }
+        const localX = Math.max(0, ax * this.facing);
+        const maxDown = (onHighPerch || !this.onGround) ? 1.15 : 0.18;
+        targetAim = Math.max(-Math.PI / 2, Math.min(maxDown, Math.atan2(ay, localX)));
       }
-      const localX = Math.max(0.001, Math.abs(ax));
-      const maxDown = (onHighPerch || !this.onGround) ? 1.25 : 0.34;
-      targetAim = Math.max(-Math.PI / 2, Math.min(maxDown, Math.atan2(ay, localX)));
     } else if (input.aimUp) {
       targetAim = -Math.PI / 2;
     } else if (input.up && !this.onLadder) {
@@ -821,8 +832,9 @@ export class Player {
       }
     } else if (this.hurtTimer <= 0) {
       if (moveDir !== 0) {
-        // When aiming with PC Mouse or Xbox/PS Right Stick, keep facing the aim cursor so you can backpedal & kite while shooting!
-        if (!input.aimActive) {
+        // On Xbox/PS Controller, Left Stick ALWAYS faces your movement direction naturally unless Right Stick is actively aiming horizontally!
+        const rightStickOverride = Boolean(input.aimActive && !input.mouseAim && Math.abs(input.aimX || 0) > 0.34);
+        if (!input.mouseAim && !rightStickOverride) {
           this.facing = moveDir;
         }
         const accel = this.onGround ? 2800 : 1950;

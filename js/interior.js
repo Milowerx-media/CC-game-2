@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=101";
+import { sound } from "./audio.js?v=102";
 
 export const INTERIORS = {
   tavern: {
@@ -1460,30 +1460,17 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
 
   if (walkSheet && walkSheet.complete && walkSheet.naturalWidth > 0 && (isWalking || walkSheet.naturalHeight <= 300) && !npc.behindCounter) {
     if (walkSheet.naturalHeight <= 300) {
-      // Single-row HD multi-frame walking sprite strip (e.g., Captain Tusk 4-frame & Bolt 6-frame walk cycles!) with smooth sub-frame optical blending!
+      // Single-row HD multi-frame walking sprite strip (Captain Tusk 4-frame & Bolt 6-frame walk cycles — 100% solid opaque!)
       const numCols = Math.max(1, Math.round(walkSheet.naturalWidth / 256));
-      const rawStep = isWalking ? (npc.stepPhase || 0) * 1.25 : 0;
-      const colA = isWalking ? Math.floor(rawStep) % numCols : 0;
-      const colB = (colA + 1) % numCols;
-      const frac = isWalking ? (rawStep - Math.floor(rawStep)) : 0;
-      const smooth = frac * frac * (3 - 2 * frac);
+      const col = isWalking ? Math.floor((npc.stepPhase || 0) * 1.25) % numCols : 0;
       const stdCell = renderH * 1.06;
       ctx.save();
       if (facing === -1) ctx.scale(-1, 1);
-      ctx.globalAlpha = isWalking ? (1 - smooth * 0.55) : 1;
       ctx.drawImage(
         walkSheet,
-        colA * 256, 0, 256, 256,
+        col * 256, 0, 256, 256,
         -stdCell * 0.5, -stdCell * (244 / 256) + 4, stdCell, stdCell
       );
-      if (isWalking && smooth > 0.04) {
-        ctx.globalAlpha = smooth;
-        ctx.drawImage(
-          walkSheet,
-          colB * 256, 0, 256, 256,
-          -stdCell * 0.5, -stdCell * (244 / 256) + 4, stdCell, stdCell
-        );
-      }
       ctx.restore();
     } else {
       // Unified 4x4 360° directional walking sprite sheet (Row 0: Front, Row 1: 3/4, Row 2: Side, Row 3: Back)!
@@ -1825,18 +1812,19 @@ function drawInteriorHero(ctx, session, assets, player, time) {
     session.dirMode === "front" ? "Front" :
     session.dirMode === "3q" ? "3q" : "Side";
   const wearConformedCC = !isPetra && !isSocrates && dirSuffix === "Side" && player && player.wornArmor && player.wornArmor.durability > 0 && assets.sheets && assets.sheets.heroArmorSide;
-  const sheetKey = wearConformedCC ? "heroArmorSide" : `${prefix}${dirSuffix}`;
+  const useSocLeftInside = Boolean(isSocrates && dirSuffix === "Side" && session.facing === -1 && assets.sheets && assets.sheets.socratesSideLeft);
+  const sheetKey = wearConformedCC ? "heroArmorSide" : useSocLeftInside ? "socratesSideLeft" : `${prefix}${dirSuffix}`;
 
-  const walkCycle = (isSocrates && sheetKey !== "socratesSide") ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
+  const walkCycle = (isSocrates && sheetKey !== "socratesSide" && sheetKey !== "socratesSideLeft") ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
   const frame = session.moving
     ? walkCycle[Math.floor(session.runAnimTime) % walkCycle.length]
     : "idle";
-  // Front and Rear are symmetrical straight-on views (no flip); Side and 3/4 mirror cleanly left/right!
+  // Front and Rear are symmetrical straight-on views (no flip); socratesSideLeft already faces left showing his good arm!
   const drawFacing =
-    (session.dirMode === "back" || session.dirMode === "front") ? 1 :
+    (session.dirMode === "back" || session.dirMode === "front" || useSocLeftInside) ? 1 :
     (isSocrates && session.dirMode === "3q") ? -session.facing :
     session.facing;
-  const isHdSide = sheetKey === "heroSide" || sheetKey === "heroArmorSide" || sheetKey === "petraSide" || sheetKey === "socratesSide";
+  const isHdSide = sheetKey === "heroSide" || sheetKey === "heroArmorSide" || sheetKey === "petraSide" || sheetKey === "socratesSide" || sheetKey === "socratesSideLeft";
   const heroScale = isHdSide
     ? (isSocrates ? 0.488 : isPetra ? 0.468 : 0.465)
     : (isSocrates ? 0.60 : isPetra ? 0.59 : 0.58);
