@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=102";
-import { sound } from "./audio.js?v=102";
+import { RUN_CYCLE } from "./sprites.js?v=103";
+import { sound } from "./audio.js?v=103";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=102";
+} from "./level.js?v=103";
 
 const GRAVITY = 2150;
 
@@ -26,7 +26,10 @@ export const HERO_ROSTER = {
     name: "Captain Cockatoo",
     callsign: "CAPT. COCKATOO",
     sheet: "hero",
-    spriteScale: 0.56,
+    spriteScale: 0.555,
+    bodyW: 54,
+    bodyH: 132,
+    crouchTrim: 40,
     maxSpeed: 425,
     jumpVel: -775,
     doubleJumpVel: -695,
@@ -40,7 +43,10 @@ export const HERO_ROSTER = {
     name: "Petra",
     callsign: "PETRA",
     sheet: "petra",
-    spriteScale: 0.49,
+    spriteScale: 0.19,
+    bodyW: 34,
+    bodyH: 58,
+    crouchTrim: 18,
     maxHp: 8,
     maxSpeed: 465,
     jumpVel: -815,
@@ -57,7 +63,10 @@ export const HERO_ROSTER = {
     name: "Socrates",
     callsign: "SGT. SOCRATES",
     sheet: "socrates",
-    spriteScale: 0.49,
+    spriteScale: 0.43,
+    bodyW: 50,
+    bodyH: 104,
+    crouchTrim: 32,
     maxHp: 10,
     maxSpeed: 360,
     jumpVel: -765,
@@ -74,7 +83,10 @@ export const HERO_ROSTER = {
     name: "Betto",
     callsign: "BETTO",
     sheet: "hero",
-    spriteScale: 0.54,
+    spriteScale: 0.595,
+    bodyW: 48,
+    bodyH: 148,
+    crouchTrim: 44,
     maxHp: 8,
     maxSpeed: 495,
     jumpVel: -825,
@@ -101,13 +113,22 @@ export class Player {
   }
 
   setCharacter(characterId) {
+    const prevFootX = typeof this.x === "number" && typeof this.w === "number" ? this.x + this.w * 0.5 : null;
+    const prevFootY = typeof this.y === "number" && typeof this.h === "number" ? this.y + this.h : null;
     this.characterId = HERO_ROSTER[characterId] ? characterId : "cockatoo";
+    const prof = this.profile;
+    this.w = prof.bodyW || 52;
+    this.h = prof.bodyH || 116;
+    if (prevFootX !== null && prevFootY !== null) {
+      this.x = prevFootX - this.w * 0.5;
+      this.y = prevFootY - this.h;
+    }
   }
 
   tagSwapTo(newHeroId, fx) {
     if (!HERO_ROSTER[newHeroId] || newHeroId === this.characterId) return false;
     const hpRatio = this.maxHp > 0 ? this.hp / this.maxHp : 1;
-    this.characterId = newHeroId;
+    this.setCharacter(newHeroId);
     const prof = this.profile;
     this.maxHp = (prof.maxHp || 8) + (this.bonusMaxHp || 0);
     this.hp = Math.max(1, Math.min(this.maxHp, Math.round(hpRatio * this.maxHp)));
@@ -225,8 +246,9 @@ export class Player {
 
   get hitbox() {
     if (this.crouching) {
-      // Tactical low crouch hurtbox — duck cleanly right under high enemy shots!
-      return { x: this.x, y: this.y + 38, w: this.w, h: this.h - 38 };
+      // Tactical low crouch hurtbox — scaled to each hero's exact physique!
+      const trim = this.profile.crouchTrim || 36;
+      return { x: this.x, y: this.y + trim, w: this.w, h: Math.max(24, this.h - trim) };
     }
     return { x: this.x, y: this.y, w: this.w, h: this.h };
   }
@@ -270,11 +292,17 @@ export class Player {
     const isBetto = this.characterId === "betto";
     const effAim = this.crouching ? 0 : this.aimAngle;
     const worldAngle = this.facing === 1 ? effAim : Math.PI - effAim;
-    const pivotX = this.footX + this.facing * (this.crouching ? 24 : (isPetra ? 18 : isSocrates ? 18 : isBetto ? 22 : 26));
+    // Exact upper barrel bore heights measured directly from each hero's standing & crouching sprites
+    // so bullets ALWAYS emerge cleanly out of the upper gun barrel bore (never below the barrel!):
+    const pivotX = this.footX + this.facing * (this.crouching
+      ? (isPetra ? 15 : isSocrates ? 24 : 26)
+      : (isPetra ? 13 : isSocrates ? 22 : isBetto ? 26 : 28));
     const pivotY = this.crouching
-      ? this.footY - 58
-      : this.footY - (isPetra ? 80 : isSocrates ? 64 : isBetto ? 96 : 106);
-    const barrelLen = this.crouching ? 56 : (isPetra ? 62 : isSocrates ? 68 : isBetto ? 68 : 78);
+      ? this.footY - (isPetra ? 37 : isSocrates ? 96 : isBetto ? 93 : 110)
+      : this.footY - (isPetra ? 48 : isSocrates ? 114 : isBetto ? 140 : 124);
+    const barrelLen = this.crouching
+      ? (isPetra ? 24 : 58)
+      : (isPetra ? 26 : isSocrates ? 62 : isBetto ? 68 : 66);
     const barrelX = pivotX + Math.cos(worldAngle) * barrelLen;
     const barrelY = pivotY + Math.sin(worldAngle) * barrelLen;
     const baseDmg = (prof.bulletDamage || 1) + (this.bonusDamage || 0) + (this.hasGoldenCannon ? 2 : 0);
@@ -555,6 +583,25 @@ export class Player {
 
   takeDamage(amount, knockDir, fx) {
     if (this.invulnTimer > 0 || this.hp <= 0) return false;
+
+    // Fractional nibble/chip damage from tiny insect swarms (e.g. 100 tiny cockroaches: 5 nibbles = 1 HP pip, zero stun-lock!)
+    if (amount > 0 && amount < 1) {
+      if ((this.nibbleCooldown || 0) > 0) return false;
+      this.nibbleCooldown = 0.24;
+      this.nibbleAccum = (this.nibbleAccum || 0) + amount;
+      if (fx) fx.burstSparks(this.footX, this.footY - 14, 4, "#ffb74d");
+      if (this.nibbleAccum < 0.999) {
+        this.hurtTimer = Math.max(this.hurtTimer, 0.07);
+        if ((this._nibblePopupCd || 0) <= 0 && fx) {
+          this._nibblePopupCd = 0.95;
+          fx.addPopup(this.footX, this.y - 8, "🦗 SWARM NIBBLE!", "#ffd166", 12);
+        }
+        return false;
+      }
+      this.nibbleAccum = Math.max(0, this.nibbleAccum - 1);
+      amount = 1;
+    }
+
     // Energy Shield absorbs the hit completely!
     if (this.shieldCharges > 0) {
       this.shieldCharges--;
@@ -616,6 +663,8 @@ export class Player {
   update(dt, input, platforms, arenaBounds, fx, ladders = [], worldWidth = WORLD_WIDTH) {
     this.idleTime += dt;
     this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+    this.nibbleCooldown = Math.max(0, (this.nibbleCooldown || 0) - dt);
+    this._nibblePopupCd = Math.max(0, (this._nibblePopupCd || 0) - dt);
     this.passThroughTimer = Math.max(0, (this.passThroughTimer || 0) - dt);
     this.hurtTimer = Math.max(0, this.hurtTimer - dt);
     this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
@@ -1415,22 +1464,27 @@ export class Enemy {
       this.onGround = true; this.hp = 5; this.maxHp = 5; this.scoreValue = 440; this.speed = 116;
       this.runAnimTime = Math.random() * 4; this.punchTimer = 0; this.punchDuration = 0.46; this.punchCooldown = 0.75; this.jumpCooldown = 2.6;
       this.fireTimer = 1.5 + Math.random() * 0.9;
-    } else if (this.type === "roach") {
-      // Giant Rad-Roach: fast scuttling armored indoor pest!
-      this.w = 88;
-      this.h = 54;
+    } else if (this.type === "roach" || this.type === "ant" || this.type === "mantis" || this.type === "centipede" || this.type === "scorpion") {
+      // Multi-species 3D Pixar Indoor Mutant Bugs (supports 0.19x tiny 100-bug swarms up to 1.75x Giant Brood-Alphas!)
+      const baseW = this.type === "centipede" ? 116 : this.type === "scorpion" ? 96 : this.type === "mantis" ? 86 : this.type === "ant" ? 84 : 88;
+      const baseH = this.type === "mantis" ? 84 : this.type === "scorpion" ? 72 : this.type === "centipede" ? 56 : this.type === "ant" ? 52 : 54;
+      const baseHp = this.type === "scorpion" || this.type === "centipede" ? 3 : this.type === "mantis" ? 3 : 2;
+      const baseSpd = this.type === "mantis" ? 205 : this.type === "ant" ? 196 : this.type === "roach" ? 190 : this.type === "centipede" ? 168 : 152;
+      this.w = Math.max(16, Math.round(baseW));
+      this.h = Math.max(12, Math.round(baseH));
       this.groundY = spawn.y;
       this.y = spawn.y - this.h;
       this.onGround = true;
-      this.hp = 2;
-      this.maxHp = 2;
-      this.scoreValue = 220;
-      this.speed = 185;
+      this.hp = baseHp;
+      this.maxHp = baseHp;
+      this.scoreValue = this.type === "scorpion" || this.type === "mantis" ? 290 : this.type === "centipede" ? 270 : 210;
+      this.speed = baseSpd;
       this.runAnimTime = Math.random() * 5;
       this.punchTimer = 0;
-      this.punchDuration = 0.24;
+      this.punchDuration = 0.26;
       this.punchCooldown = 0.5;
-      this.jumpCooldown = 1.4;
+      this.jumpCooldown = this.type === "mantis" ? 0.95 : 1.45;
+      this.fireTimer = 1.4 + Math.random() * 0.9;
     } else if (this.type === "beetle") {
       // Giant Acid Beetle: heavy horned carapace that spits glowing corrosive acid globs!
       this.w = 96;
@@ -1491,6 +1545,42 @@ export class Enemy {
     this.glueStrugglePhase = 0;
     this.repulseVx = 0;
 
+    // Dynamic Bug Size Scaling & 100-Tiny-Cockroach Swarm Support!
+    const isIndoorBug =
+      this.type === "roach" || this.type === "ant" || this.type === "mantis" ||
+      this.type === "centipede" || this.type === "scorpion" || this.type === "beetle" ||
+      this.type === "wasp" || this.type === "spider";
+    this.bugScale = isIndoorBug ? (spawn.bugScale || 1.0) : 1.0;
+    this.isTinySwarm = Boolean(spawn.isTinySwarm);
+    this.contactDamage = this.isTinySwarm ? 0.20 : (this.bugScale < 0.65 ? 0.5 : 1);
+    if (isIndoorBug && Math.abs(this.bugScale - 1.0) > 0.03) {
+      this.w = Math.max(16, Math.round(this.w * this.bugScale));
+      this.h = Math.max(11, Math.round(this.h * this.bugScale));
+      if (this.type !== "wasp") {
+        this.y = (this.groundY || spawn.y) - this.h;
+      }
+      if (this.isTinySwarm) {
+        this.hp = 1;
+        this.maxHp = 1;
+        this.scoreValue = 18;
+        this.speed = Math.round(this.speed * (1.22 + Math.random() * 0.26));
+      } else if (this.bugScale < 0.72) {
+        this.hp = Math.max(1, Math.round(this.hp * 0.6));
+        this.maxHp = this.hp;
+        this.speed = Math.round(this.speed * 1.24);
+      } else if (this.bugScale > 1.32) {
+        this.hp = Math.round(this.hp * this.bugScale * 1.25);
+        this.maxHp = this.hp;
+        this.scoreValue = Math.round(this.scoreValue * 1.75);
+        this.speed = Math.round(this.speed * 0.9);
+      }
+    }
+    this.prevFacing = this.facing;
+    this.turnTimer = 0;
+    this.turnDuration = 0.22;
+    this.walkAnimTime = Math.random() * 6;
+    this.isRunning = false;
+
     // 3D Hallway Insect Ambush Modes: ceiling drop, back-wall crawl, or rear-flank ambush from behind!
     this.ambushMode = spawn.ambushMode || "floor";
     this.ambushState = "floor";
@@ -1498,7 +1588,10 @@ export class Enemy {
     this.flankTriggerX = spawn.flankTriggerX || 520;
     this.flankWaiting = false;
     this.wallTilt = 0;
-    if (this.type === "roach" || this.type === "beetle" || this.type === "spider") {
+    if (
+      this.type === "roach" || this.type === "ant" || this.type === "mantis" ||
+      this.type === "centipede" || this.type === "scorpion" || this.type === "beetle" || this.type === "spider"
+    ) {
       if (this.ambushMode === "ceiling") {
         this.ambushState = "ceiling";
         this.y = 76;
@@ -1571,6 +1664,12 @@ export class Enemy {
     fx.burstSparks(this.cx, this.cy, 12, this.freezeTimer > 0 ? "#8cf4ff" : "#ffb74d");
     if (this.hp <= 0) {
       this.dead = true;
+      if (this.isTinySwarm) {
+        // Lightweight 60fps crunch pop for 100-cockroach swarm kills (zero frame-drop or shake spam!)
+        if (fx) fx.burstSparks(this.cx, this.cy, 4, "#a8e05f");
+        sound.playHit(false);
+        return true;
+      }
       sound.playExplosion(false);
       fx.burstDebris(this.cx, this.cy, 16);
       fx.addShockwave(this.cx, this.cy, 58, "#ff9f2e");
@@ -1620,7 +1719,9 @@ export class Enemy {
     const isMelee =
       this.type === "riot" || this.type === "panther" || this.type === "spider" ||
       this.type === "catTrooper" || this.type === "brute" || this.type === "ferret" ||
-      this.type === "saboteur" || this.type === "roach" || this.type === "beetle" ||
+      this.type === "saboteur" || this.type === "roach" || this.type === "ant" ||
+      this.type === "mantis" || this.type === "centipede" || this.type === "scorpion" ||
+      this.type === "beetle" ||
       this.type === "mongrel" || this.type === "cricket" || this.type === "welderWasp" ||
       this.type === "toad" || this.type === "mole" || this.type === "chainWolf" ||
       this.type === "staticSpider" || this.type === "tireBruiser" || this.type === "riotLynx" ||
@@ -1764,6 +1865,7 @@ export class Enemy {
       this.type === "riot" || this.type === "panther" || this.type === "spider" ||
       this.type === "catTrooper" || this.type === "brute" || this.type === "ferret" ||
       this.type === "saboteur" || this.type === "scout" || this.type === "roach" ||
+      this.type === "ant" || this.type === "mantis" || this.type === "centipede" || this.type === "scorpion" ||
       this.type === "beetle" || this.type === "mongrel" || this.type === "cricket" ||
       this.type === "welderWasp" || this.type === "toad" || this.type === "mole" ||
       this.type === "buzzard" || this.type === "tortoise" || this.type === "staticSpider" ||
@@ -1774,6 +1876,7 @@ export class Enemy {
       this.punchTimer = Math.max(0, this.punchTimer - dt);
       this.punchCooldown = Math.max(0, this.punchCooldown - dt);
       this.jumpCooldown = Math.max(0, this.jumpCooldown - dt);
+      this.turnTimer = Math.max(0, (this.turnTimer || 0) - dt);
       if (typeof this.visualFacing !== "number") this.visualFacing = this.facing || -1;
       this.visualFacing += ((this.facing || -1) - this.visualFacing) * Math.min(1, dt * 14);
       if (Math.abs(this.visualFacing) < 0.15) this.visualFacing = (this.facing || -1) * 0.15;
@@ -2127,24 +2230,59 @@ export class Enemy {
             }
           }
 
-          // Giant Acid Beetle spits glowing green acid globs!
-          if (this.type === "beetle" && dist > 155 && dist < 520) {
+          // Giant Acid Beetle & Venom Rad-Scorpion fire corrosive globs / glowing cyan venom stingers!
+          if ((this.type === "beetle" || this.type === "scorpion") && dist > 145 && dist < 520) {
             this.fireTimer -= dt;
             if (this.fireTimer <= 0) {
-              this.fireTimer = 2.25;
-              const spd = 340;
+              this.fireTimer = this.type === "scorpion" ? 2.05 : 2.25;
+              const spd = this.type === "scorpion" ? 420 : 340;
               projectiles.push({
-                x: this.cx + this.facing * 36,
-                y: this.y + 24,
+                x: this.cx + this.facing * 32 * (this.bugScale || 1),
+                y: this.y + (this.type === "scorpion" ? 14 : 24) * (this.bugScale || 1),
                 vx: this.facing * spd,
-                vy: -150,
-                gravity: 460,
-                r: 10,
+                vy: this.type === "scorpion" ? Math.max(-65, Math.min(65, dy * 0.35)) : -150,
+                gravity: this.type === "scorpion" ? 0 : 460,
+                r: Math.max(6, Math.round(9 * Math.min(1.4, this.bugScale || 1))),
                 friendly: false,
-                life: 2.5,
-                color: "#7eff4d"
+                life: 2.4,
+                color: this.type === "scorpion" ? "#48f0d0" : "#7eff4d"
               });
               sound.playLaser();
+            }
+          }
+
+          // ALL Armed Street Villains carry real guns in their hands and fire mid-range shots from their gun barrels!
+          const isNewlyArmedStreetGunner =
+            this.type === "riot" || this.type === "catTrooper" || this.type === "panther" ||
+            this.type === "brute" || this.type === "ferret" || this.type === "mongrel" ||
+            this.type === "cricket" || this.type === "chainWolf" || this.type === "tireBruiser" ||
+            this.type === "riotLynx" || this.type === "greaseRat";
+          if (isNewlyArmedStreetGunner && dist > 150 && dist < 540) {
+            this.fireTimer -= dt;
+            if (this.fireTimer <= 0) {
+              const isHeavyChaingun = this.type === "brute" || this.type === "tireBruiser";
+              const isScattergun = this.type === "catTrooper";
+              const isPlasma = this.type === "panther" || this.type === "cricket";
+              this.fireTimer = (isHeavyChaingun ? 2.25 : 2.15) + Math.random() * 0.65;
+              this.punchTimer = 0.28;
+              const muzX = this.cx + this.facing * (isHeavyChaingun ? 52 : 40);
+              const muzY = this.y + Math.round(this.h * 0.48);
+              const shots = isScattergun ? [-36, 36] : isHeavyChaingun ? [-18, 18] : [0];
+              for (const vyOff of shots) {
+                projectiles.push({
+                  x: muzX,
+                  y: muzY,
+                  vx: this.facing * (isPlasma ? 470 : 440),
+                  vy: vyOff,
+                  r: isHeavyChaingun ? 8 : 7,
+                  friendly: false,
+                  isBolt: !isPlasma,
+                  life: 2.1,
+                  color: isPlasma ? "#5ceeff" : "#ffd166"
+                });
+              }
+              if (fx) fx.burstSparks(muzX, muzY, 8, isPlasma ? "#7eefff" : "#ffd166");
+              sound.playBlaster(false);
             }
           }
 
@@ -2189,13 +2327,25 @@ export class Enemy {
 
       this.x = Math.max(this.patrolMin - 28, Math.min(this.patrolMax - this.w + 28, this.x));
 
-      if (this.onGround && Math.abs(this.vx) > 35 && this.punchTimer <= 0) {
-        const animRate = this.type === "spider" || this.type === "roach" ? 11.5 : this.type === "panther" ? 10.5 : 8.5;
-        this.runAnimTime += dt * animRate * Math.min(1.4, Math.abs(this.vx) / 170);
+      // Trigger smooth 5-frame Turnaround Cycle whenever a street villain changes facing direction!
+      if (this.facing !== this.prevFacing) {
+        this.turnFromFacing = this.prevFacing;
+        this.prevFacing = this.facing;
+        this.turnTimer = this.turnDuration || 0.22;
+      }
+      this.isRunning = Boolean(inAggro && Math.abs(this.vx) > this.speed * 1.08);
+
+      if (this.onGround && Math.abs(this.vx) > 28 && this.punchTimer <= 0) {
+        const animRate = this.type === "spider" || this.type === "roach" || this.type === "ant" || this.type === "centipede" ? 13.5 : this.type === "panther" || this.type === "mantis" ? 11.5 : 9.5;
+        const stepDelta = dt * animRate * Math.min(1.55, Math.abs(this.vx) / 155);
+        this.runAnimTime += stepDelta;
+        this.walkAnimTime = (this.walkAnimTime || 0) + dt * 7.8 * Math.min(1.25, Math.abs(this.vx) / Math.max(60, this.speed));
       }
     } else if (this.type === "drone" || this.type === "wasp" || this.type === "tomcat" || this.type === "drillDrone" || this.type === "tinPigeon") {
       this.punchTimer = Math.max(0, (this.punchTimer || 0) - dt);
-      this.runAnimTime = (this.runAnimTime || 0) + dt * 7.5;
+      this.turnTimer = Math.max(0, (this.turnTimer || 0) - dt);
+      this.runAnimTime = (this.runAnimTime || 0) + dt * 8.5;
+      this.walkAnimTime = (this.walkAnimTime || 0) + dt * 6.5;
       if (Math.abs(this.vx) > this.speed + 20) {
         this.vx *= Math.pow(0.03, dt);
       } else {
@@ -2212,6 +2362,16 @@ export class Enemy {
 
       if (dist < (this.hordeMember ? 900 : 580)) {
         this.facing = Math.sign(dx) || this.facing;
+        this.isRunning = true;
+      } else {
+        this.isRunning = false;
+      }
+      if (this.facing !== this.prevFacing) {
+        this.turnFromFacing = this.prevFacing;
+        this.prevFacing = this.facing;
+        this.turnTimer = this.turnDuration || 0.22;
+      }
+      if (dist < (this.hordeMember ? 900 : 580)) {
         this.fireTimer -= dt;
         if (this.fireTimer <= 0) {
           if (this.type === "tomcat" || this.type === "tinPigeon") {

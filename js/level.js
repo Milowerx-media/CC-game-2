@@ -853,43 +853,122 @@ export function createHallwayFloorData(door, floorNum = 1, levelIdx = 0) {
   const hallW = 1960;
   const isTopFloor = floor >= maxFloors;
 
-  // Deterministic seed per building+floor so floors feel distinct & replayable
+  // Deterministic building + floor hash so most buildings have ONE dedicated bug species per floor,
+  // AND climbing stairs to different floors introduces brand-new bug species & dramatic size variations!
+  const doorHash = Math.abs(Math.round((door.x || 300) / 137) + (String(door.id || door.name || "").length * 7));
   const seedBase = Math.round(door.x || 300) + floor * 733 + levelIdx * 1999;
-  const insectPool = ["roach", "spider", "beetle", "wasp"];
-  const insectCount = 5 + floor * 2; // Floor 1: 7 bugs, Floor 2: 9 bugs, Floor 3: 11 bugs!
-  const enemySpawns = [];
 
-  for (let i = 0; i < insectCount; i++) {
-    const frac = (i + 0.55) / (insectCount + 0.35);
-    const ex = Math.round(350 + frac * (hallW - 600));
-    const type = insectPool[(seedBase + i * 3 + floor) % insectPool.length];
-    if (type === "wasp") {
-      enemySpawns.push({
-        type: "wasp",
-        x: ex,
-        y: 165 + ((seedBase + i * 53) % 190),
-        patrolMin: Math.max(220, ex - 240),
-        patrolMax: Math.min(hallW - 220, ex + 240),
-        ambushMode: i % 3 === 0 ? "ceiling" : "air"
-      });
-    } else {
-      // Dynamic 3D hallway bug ambushes: crawling across walls, dropping from ceiling rafters, or flanking from behind!
-      const modeRoll = (seedBase + i * 5) % 5;
+  const BUG_SPECIES_ROSTER = ["roach", "mantis", "ant", "centipede", "scorpion", "beetle", "wasp", "spider"];
+  const SPECIES_TITLES = {
+    roach: "RAD-COCKROACH",
+    mantis: "MUTANT PRAYING MANTIS",
+    ant: "CRIMSON FIRE-ANT",
+    centipede: "ARMORED CENTIPEDE",
+    scorpion: "VENOM RAD-SCORPION",
+    beetle: "ACID RHINO-BEETLE",
+    wasp: "STINGER BUZZ-WASP",
+    spider: "CLOCKWORK SPIDER"
+  };
+
+  // Pick one dedicated bug species for this building's ground floor, then rotate species on upper floors!
+  const buildingPrimaryIdx = (doorHash + levelIdx * 3) % BUG_SPECIES_ROSTER.length;
+  const floorSpeciesIdx = (buildingPrimaryIdx + (floor - 1) * 3) % BUG_SPECIES_ROSTER.length;
+  const primarySpecies = BUG_SPECIES_ROSTER[floorSpeciesIdx];
+  // ~88% of building floors are pure single-species nests so every building & floor feels genuinely fresh!
+  const isSingleSpeciesFloor = ((doorHash + floor + levelIdx) % 8) !== 7;
+
+  // Special Swarm Floor (~1 in 4 floors, or any roach/ant swarm roll, including early Level 1 buildings!):
+  // Spawns ~96-100 TINY fast-scuttling cockroaches (or micro fire-ants) that are tricky to hit & deal light nibble damage!
+  const isHundredRoachSwarm =
+    (primarySpecies === "roach" && ((doorHash + floor) % 2 === 0)) ||
+    (primarySpecies === "ant" && ((doorHash + floor) % 3 === 0)) ||
+    (levelIdx === 0 && floor === 1 && (doorHash % 3 === 0));
+
+  const enemySpawns = [];
+  let floorBannerLabel = "";
+
+  if (isHundredRoachSwarm) {
+    const swarmType = primarySpecies === "ant" ? "ant" : "roach";
+    const swarmCount = 96 + ((seedBase + floor) % 5); // 96..100 tiny scuttling bugs!
+    floorBannerLabel = `SWARM OF ${swarmCount} TINY ${swarmType === "ant" ? "FIRE-ANTS" : "COCKROACHES"}!`;
+    for (let i = 0; i < swarmCount; i++) {
+      const frac = (i + ((i * 7) % 11) * 0.08) / (swarmCount + 1);
+      const ex = Math.round(290 + Math.min(0.98, Math.max(0.02, frac)) * (hallW - 500));
+      // Micro sizes: 0.19x to 0.32x — tiny, darting, hard to hit with high shots, low chip damage!
+      const bugScale = Number((0.19 + ((seedBase + i * 17) % 14) * 0.01).toFixed(2));
+      const modeRoll = (seedBase + i * 7) % 10;
       const ambushMode =
-        modeRoll === 0 ? "ceiling" :
-        modeRoll === 1 ? "wallcrawl" :
-        modeRoll === 2 ? "flank" :
+        modeRoll === 0 || modeRoll === 1 ? "ceiling" :
+        modeRoll === 2 || modeRoll === 3 ? "wallcrawl" :
+        modeRoll === 4 ? "flank" :
         "floor";
       enemySpawns.push({
-        type,
-        x: ambushMode === "flank" ? Math.max(96, ex - 520) : ex,
+        type: swarmType,
+        isTinySwarm: true,
+        bugScale,
+        x: ambushMode === "flank" ? Math.max(92, ex - 480) : ex,
         y: GROUND_Y,
-        wallY: 225 + ((seedBase + i * 47) % 185),
-        flankTriggerX: Math.min(hallW - 320, Math.max(460, ex + 90)),
+        wallY: 205 + ((seedBase + i * 43) % 225),
+        flankTriggerX: Math.min(hallW - 280, Math.max(430, ex + 80)),
         ambushMode,
-        patrolMin: 160,
-        patrolMax: hallW - 180
+        patrolMin: 150,
+        patrolMax: hallW - 165
       });
+    }
+  } else {
+    // Distinct single-species floor with DRAMATICALLY VARIED SIZES (juvenile scouts, adult soldiers, towering Brood-Alpha!)
+    const insectCount = 8 + floor * 2; // Floor 1: 10, Floor 2: 12, Floor 3: 14
+    floorBannerLabel = isSingleSpeciesFloor
+      ? `${SPECIES_TITLES[primarySpecies]} NEST`
+      : `MIXED MUTANT HIVE`;
+
+    for (let i = 0; i < insectCount; i++) {
+      const frac = (i + 0.55) / (insectCount + 0.35);
+      const ex = Math.round(330 + frac * (hallW - 560));
+      const type = isSingleSpeciesFloor
+        ? primarySpecies
+        : BUG_SPECIES_ROSTER[(floorSpeciesIdx + (i % 2)) % BUG_SPECIES_ROSTER.length];
+
+      // Vary bug scale from nimble 0.52x juveniles up to 1.68x giant Brood-Mothers at the back of the floor!
+      const isBroodAlpha = (i === insectCount - 1) || (isTopFloor && i === Math.floor(insectCount * 0.55));
+      const sizeRoll = (seedBase + i * 11) % 5;
+      const bugScale = isBroodAlpha
+        ? Number((1.48 + (floor * 0.08)).toFixed(2))
+        : sizeRoll <= 1
+          ? Number((0.52 + sizeRoll * 0.10).toFixed(2))
+          : sizeRoll <= 3
+            ? Number((0.94 + (sizeRoll - 2) * 0.12).toFixed(2))
+            : 1.24;
+
+      if (type === "wasp") {
+        enemySpawns.push({
+          type: "wasp",
+          bugScale,
+          x: ex,
+          y: 165 + ((seedBase + i * 53) % 185),
+          patrolMin: Math.max(220, ex - 250),
+          patrolMax: Math.min(hallW - 220, ex + 250),
+          ambushMode: i % 3 === 0 ? "ceiling" : "air"
+        });
+      } else {
+        const modeRoll = isBroodAlpha ? 4 : ((seedBase + i * 5) % 5);
+        const ambushMode =
+          modeRoll === 0 ? "ceiling" :
+          modeRoll === 1 ? "wallcrawl" :
+          modeRoll === 2 ? "flank" :
+          "floor";
+        enemySpawns.push({
+          type,
+          bugScale,
+          x: ambushMode === "flank" ? Math.max(96, ex - 520) : ex,
+          y: GROUND_Y,
+          wallY: 220 + ((seedBase + i * 47) % 190),
+          flankTriggerX: Math.min(hallW - 320, Math.max(460, ex + 90)),
+          ambushMode,
+          patrolMin: 160,
+          patrolMax: hallW - 180
+        });
+      }
     }
   }
 
@@ -980,7 +1059,7 @@ export function createHallwayFloorData(door, floorNum = 1, levelIdx = 0) {
       theme: "hallway"
     },
     worldWidth: hallW,
-    zones: [{ startX: 0, name: `${door.name} // FLOOR ${floor} OF ${maxFloors} (GIANT INSECT NEST)` }],
+    zones: [{ startX: 0, name: `${door.name} // FLOOR ${floor} OF ${maxFloors} (${floorBannerLabel})` }],
     miniBossArena: { triggerX: 999999, left: 999999, right: 999999 },
     bossArena: { triggerX: 999999, left: 999999, right: 999999 },
     platforms: [{ x: -60, y: GROUND_Y, w: hallW + 120, h: 160, type: "street", oneWay: false }],
@@ -1265,16 +1344,6 @@ function buildLevel1Data() {
   const roofLadders = buildRooftopLadders(awnings, allDoors);
   const { safes, destructibles } = buildSecretSafesAndProps(WORLD_WIDTH, awnings, allDoors, mbArena1, bArena1);
 
-  // Exactly ONE 3D Perspective Street-Crossing Footbridge per level — lets you cross to the Opposite Side of the Street!
-  const crossBridge1 = {
-    id: "bridge_L1",
-    x: 2420,
-    w: 220,
-    y: GROUND_Y,
-    label: "CROSS TO SOUTH SIDE (REVERSE LANE)",
-    accent: "#ffd166"
-  };
-
   return {
     meta: CAMPAIGN_LEVELS[0],
     worldWidth: WORLD_WIDTH,
@@ -1282,7 +1351,6 @@ function buildLevel1Data() {
     hordeArena: hordeArena1,
     miniBossArena: mbArena1,
     bossArena: bArena1,
-    crossBridge: crossBridge1,
     platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
   };
 }
@@ -1554,16 +1622,6 @@ function buildChapterLevelData(levelIdx) {
   const roofLadders = buildRooftopLadders(awnings, allDoors);
   const { safes, destructibles } = buildSecretSafesAndProps(worldWidth, awnings, allDoors, mbArena, bossArena);
 
-  // Exactly ONE 3D Perspective Street-Crossing Footbridge per chapter!
-  const chapterBridge = {
-    id: `bridge_L${levelIdx + 1}`,
-    x: 2940,
-    w: 220,
-    y: GROUND_Y,
-    label: `CROSS ${meta.shortTitle.toUpperCase()} BRIDGE (OPPOSITE SIDE)`,
-    accent: meta.accent || "#ffd166"
-  };
-
   return {
     meta,
     worldWidth,
@@ -1571,123 +1629,7 @@ function buildChapterLevelData(levelIdx) {
     hordeArena,
     miniBossArena: mbArena,
     bossArena,
-    crossBridge: chapterBridge,
     platforms: [platforms[0], ...awnings], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
-  };
-}
-
-// === OPPOSITE-SIDE REVERSE STREET LANE (Played Right -> Left after crossing the 3D Footbridge!) ===
-export function createOppositeSideLevelData(levelIndex = 0, sourceBridge = null) {
-  const meta = CAMPAIGN_LEVELS[Math.max(0, Math.min(CAMPAIGN_LEVELS.length - 1, levelIndex))] || CAMPAIGN_LEVELS[0];
-  const oppW = 3600;
-  const streetPlatform = { x: -120, y: GROUND_Y, w: oppW + 240, h: 160, type: "street", oneWay: false };
-  const oppAwnings = [
-    { x: 640,  y: 356, w: 320, h: 18, type: "awning", oneWay: true, label: "South Side Canopy" },
-    { x: 1680, y: 340, w: 340, h: 18, type: "awning", oneWay: true, label: "Opposite Balcony" },
-    { x: 2620, y: 356, w: 320, h: 18, type: "awning", oneWay: true, label: "Far Side Awning" }
-  ];
-  const oppLadders = [
-    { x: 690, topY: 356, bottomY: GROUND_Y, w: 38 },
-    { x: 1730, topY: 340, bottomY: GROUND_Y, w: 38 },
-    { x: 2870, topY: 356, bottomY: GROUND_Y, w: 38 }
-  ];
-
-  const poolByLevel = [
-    ["mongrel", "riotLynx", "cricket", "buzzard", "welderWasp", "tomcat", "chainWolf"],
-    ["hazmatNewt", "toad", "pollenBeetle", "staticSpider", "tarantula", "drone", "greaseRat"],
-    ["riotLynx", "armadillo", "chainWolf", "buzzard", "tireBruiser", "tomcat", "cricket"],
-    ["welderWasp", "mole", "pipeBadger", "tarantula", "tortoise", "drone", "tireBruiser"],
-    ["pipeBadger", "riotLynx", "welderWasp", "tortoise", "tarantula", "tomcat", "armadillo"],
-    ["toad", "pollenBeetle", "hazmatNewt", "cricket", "staticSpider", "buzzard", "tortoise"],
-    ["riotLynx", "chainWolf", "pipeBadger", "welderWasp", "tireBruiser", "tomcat", "tarantula"]
-  ];
-  const pool = poolByLevel[levelIndex] || poolByLevel[0];
-  const enemySpawns = [
-    { type: pool[0], x: 2780, y: GROUND_Y, patrolMin: 2560, patrolMax: 3020 },
-    { type: pool[1], x: 2340, y: GROUND_Y, patrolMin: 2120, patrolMax: 2540 },
-    { type: pool[5] === "tomcat" ? "tomcat" : "drone", x: 2140, y: 245, patrolMin: 1860, patrolMax: 2460 },
-    { type: pool[2], x: 1820, y: GROUND_Y, patrolMin: 1600, patrolMax: 2040 },
-    { type: pool[3], x: 1360, y: GROUND_Y, patrolMin: 1140, patrolMax: 1580 },
-    { type: pool[4], x: 960,  y: GROUND_Y, patrolMin: 740,  patrolMax: 1180 },
-    { type: pool[6], x: 580,  y: GROUND_Y, patrolMin: 400,  patrolMax: 780 }
-  ];
-
-  const crates = [
-    { x: 2480, y: GROUND_Y - 46, w: 46, h: 46, loot: "shield" },
-    { x: 1160, y: GROUND_Y - 46, w: 46, h: 46, loot: "mega" }
-  ];
-  const explosiveBarrels = [
-    { x: 2220, y: GROUND_Y - 52, w: 36, h: 52 },
-    { x: 1240, y: GROUND_Y - 52, w: 36, h: 52 }
-  ];
-  const pickups = [
-    { x: 2780, y: 356, kind: "rapid" },
-    { x: 1850, y: 340, kind: "medkit" },
-    { x: 800,  y: 356, kind: "cell" },
-    { x: 460,  y: GROUND_Y, kind: "medkit" }
-  ];
-  const safes = [
-    {
-      id: `opp_safe_L${levelIndex}`,
-      x: 780,
-      y: GROUND_Y - 82,
-      w: 76,
-      h: 82,
-      cracked: false,
-      label: "OPPOSITE-SIDE SYNDICATE SAFE",
-      tierIdx: Math.min(3, 1 + Math.floor(levelIndex / 2))
-    }
-  ];
-
-  // Return bridges on BOTH ends of the opposite-side boulevard (entry on right + flank exit on far left!)
-  const returnBridges = [
-    {
-      id: `ret_bridge_entry_L${levelIndex}`,
-      x: oppW - 380,
-      w: 220,
-      y: GROUND_Y,
-      isReturnBridge: true,
-      returnOffset: 0,
-      label: "CROSS BACK TO MAIN STREET",
-      accent: "#5ceeff"
-    },
-    {
-      id: `ret_bridge_flank_L${levelIndex}`,
-      x: 160,
-      w: 220,
-      y: GROUND_Y,
-      isReturnBridge: true,
-      returnOffset: 780, // Crossing from the far-left exit bridge drops you cleanly further ahead on the main street!
-      label: "CROSS BACK (FLANK SHORTCUT!)",
-      accent: "#67e878"
-    }
-  ];
-
-  return {
-    meta,
-    isOppositeSide: true,
-    reverseDirection: true,
-    sourceBridge,
-    worldWidth: oppW,
-    zones: [{ startX: 0, name: `LEVEL ${meta.num} // OPPOSITE SIDE (WALK LEFT ←)`, title: "OPPOSITE SIDE" }],
-    hordeArena: null,
-    miniBossArena: { triggerX: 999999, left: 999999, right: 999999 },
-    bossArena: { triggerX: 999999, left: 999999, right: 999999 },
-    crossBridge: null,
-    returnBridges,
-    platforms: [streetPlatform, ...oppAwnings],
-    crates,
-    explosiveBarrels,
-    pickups,
-    hazards: [],
-    checkpoints: [],
-    enemySpawns,
-    props: [],
-    doors: [],
-    ladders: oppLadders,
-    townsfolk: [],
-    safes,
-    destructibles: []
   };
 }
 

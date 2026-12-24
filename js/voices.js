@@ -46,6 +46,7 @@ export const COMBAT_QUIPS = {
     ],
     hurt: [
       { id: "cockatoo_hurt_01", text: "Hey! Watch the crest—it takes two hours to style this!" },
+      { id: "cockatoo_hurt_01_alt", text: "Hey! Watch the crest—it takes two hours to style this!" },
       { id: "cockatoo_hurt_02", text: "Ow! Cheap shot, pal!" },
       { id: "cockatoo_hurt_03", text: "Okay, NOW you've officially ruined my mood!" },
       { id: "cockatoo_hurt_04", text: "Hey! That's dry-clean only!" },
@@ -81,6 +82,7 @@ export const COMBAT_QUIPS = {
     ],
     victory: [
       { id: "cockatoo_victory_01", text: "And THAT is how a cockatoo cleans up downtown!" },
+      { id: "cockatoo_victory_01_alt", text: "And THAT is how a cockatoo cleans up downtown!" },
       { id: "cockatoo_victory_02", text: "Another district liberated! Somebody get me a soda!" },
       { id: "cockatoo_victory_03", text: "Tell Caliban we're just getting started!" },
       { id: "cockatoo_victory_04", text: "Mission complete—and not a single crest feather out of place!" }
@@ -186,6 +188,7 @@ export const COMBAT_QUIPS = {
       { id: "petra_kill_02", text: "Boom! Put that in your syndicate report!" },
       { id: "petra_kill_03", text: "Nice try, scrap-heap—not even close!" },
       { id: "petra_kill_04", text: "Who's next? I'm just getting warmed up!" },
+      { id: "petra_kill_04_alt", text: "Who's next? I'm just getting warmed up!" },
       { id: "petra_kill_05", text: "Don't blink—you'll miss my best move!" },
       { id: "petra_kill_06", text: "Clean strike! Next!" },
       { id: "petra_kill_07", text: "Better luck in your next rebuild, tin-can!" },
@@ -340,9 +343,32 @@ export const COMBAT_QUIPS = {
   }
 };
 
-// Optional manifest of real recorded voice files in assets/voices/
-// Add filenames here (or drop .mp3/.wav matching any line ID!) once recorded with Gemini Voices!
-const RECORDED_CLIPS = new Set();
+// Manifest of real recorded studio voice MP3 files in assets/voices/
+const RECORDED_CLIPS = new Set([
+  // Captain Cockatoo (19 recorded takes!)
+  "cockatoo_start_01", "cockatoo_start_02",
+  "cockatoo_kill_01", "cockatoo_kill_02", "cockatoo_kill_03", "cockatoo_kill_04", "cockatoo_kill_05",
+  "cockatoo_combo_01", "cockatoo_combo_02",
+  "cockatoo_hurt_01", "cockatoo_hurt_01_alt", "cockatoo_hurt_02",
+  "cockatoo_powerup_01", "cockatoo_powerup_02",
+  "cockatoo_super_01", "cockatoo_miniboss_01", "cockatoo_boss_01",
+  "cockatoo_victory_01", "cockatoo_victory_01_alt",
+  // Agent Petra (18 recorded takes!)
+  "petra_start_01", "petra_start_02",
+  "petra_kill_01", "petra_kill_02", "petra_kill_03", "petra_kill_04", "petra_kill_04_alt", "petra_kill_05",
+  "petra_combo_01", "petra_combo_02",
+  "petra_hurt_01", "petra_hurt_02",
+  "petra_powerup_01", "petra_powerup_02",
+  "petra_super_01", "petra_miniboss_01", "petra_boss_01",
+  "petra_victory_01",
+  // Sergeant Socrates (16 recorded takes!)
+  "socrates_start_01", "socrates_start_02",
+  "socrates_kill_01", "socrates_kill_02", "socrates_kill_03", "socrates_kill_04", "socrates_kill_05",
+  "socrates_combo_01", "socrates_combo_02",
+  "socrates_hurt_01", "socrates_hurt_02",
+  "socrates_powerup_01", "socrates_powerup_02",
+  "socrates_super_01", "socrates_miniboss_01", "socrates_boss_01"
+]);
 
 class VoiceManager {
   constructor() {
@@ -475,9 +501,13 @@ class VoiceManager {
 
   sayCombatQuip(heroId, eventType, force = false) {
     const bank = COMBAT_QUIPS[heroId] || COMBAT_QUIPS.cockatoo;
-    const list = bank[eventType];
-    if (!list || list.length === 0) return;
+    const rawList = bank[eventType];
+    if (!rawList || rawList.length === 0) return;
     if (!force && this.cooldown > 0) return;
+
+    // Prefer real recorded studio voice takes whenever available for this hero & event!
+    const recordedPool = rawList.filter((ln) => RECORDED_CLIPS.has(ln.id));
+    const list = recordedPool.length > 0 ? recordedPool : rawList;
 
     // Avoid repeating the exact same line twice in a row
     const key = `${heroId}:${eventType}`;
@@ -489,7 +519,7 @@ class VoiceManager {
     this.lastPicked.set(key, idx);
 
     const line = list[idx];
-    const duration = Math.max(2.6, Math.min(4.4, 1.5 + line.text.length * 0.042));
+    const duration = Math.max(2.6, Math.min(5.2, 1.6 + line.text.length * 0.045));
     this.activeQuip = {
       id: line.id,
       text: line.text,
@@ -517,18 +547,29 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${lineId}.mp3`);
-      audio.volume = Math.max(0, Math.min(1, 0.92 * this.voiceVol * this.masterVol));
+      const audio = new Audio(`assets/voices/${lineId}.mp3?v=103`);
+      audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio;
       this.speakingSpeaker = speaker;
       this.speechActiveTimer = estSec;
+      audio.onloadedmetadata = () => {
+        if (this.currentAudio === audio && Number.isFinite(audio.duration) && audio.duration > 0.2) {
+          this.speechActiveTimer = audio.duration + 0.08;
+          if (this.activeQuip && this.activeQuip.id === lineId) {
+            const fullDur = Math.max(this.activeQuip.timer, audio.duration + 0.55);
+            this.activeQuip.timer = fullDur;
+            this.activeQuip.maxTimer = fullDur;
+          }
+          if (this.onSpeak) this.onSpeak(audio.duration + 0.25);
+        }
+      };
       audio.onended = () => {
-        if (this.speakingSpeaker === speaker) {
+        if (this.currentAudio === audio && this.speakingSpeaker === speaker) {
           this.speechActiveTimer = 0;
           this.speakingSpeaker = null;
         }
       };
-      if (this.onSpeak) this.onSpeak(3.4);
+      if (this.onSpeak) this.onSpeak(3.6);
       audio.play().catch(() => {});
       return;
     }

@@ -4,7 +4,7 @@ import {
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=102";
+} from "./level.js?v=103";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -1021,17 +1021,6 @@ export function renderGame(ctx, state) {
 
   // 15. Punch Arc Slashes, Shockwave Rings, World Particles & Popups
   drawWorldFX(ctx, fx);
-
-  // 15b. True 3D Perspective Curved Street-Crossing Bridge (1 per level + Return Bridges on Opposite Side!)
-  // Drawn right at the bottom foreground coming toward the viewer (matching the user's sketch!)
-  const bridgesToDraw = [];
-  if (level && level.crossBridge) bridgesToDraw.push(level.crossBridge);
-  if (level && Array.isArray(level.returnBridges)) bridgesToDraw.push(...level.returnBridges);
-  for (const br of bridgesToDraw) {
-    if (br.x + br.w < cameraX - 280 || br.x > cameraX + W + 280) continue;
-    const isNearBr = Boolean(nearBridge && nearBridge.id === br.id);
-    drawStreetCrossingBridge(ctx, br, time, isNearBr, isOppositeSide, bridgeWalk, assets, player);
-  }
 
   ctx.restore(); // End world space
 
@@ -3102,14 +3091,42 @@ function drawEnemy(ctx, assets, en, time) {
   ctx.save();
   const flash = en.hitFlash > 0;
 
-  if (en.type === "roach" || en.type === "beetle" || en.type === "wasp") {
+  if (
+    en.type === "roach" || en.type === "ant" || en.type === "mantis" ||
+    en.type === "centipede" || en.type === "scorpion" || en.type === "beetle" || en.type === "wasp"
+  ) {
     drawGiantInsect(ctx, assets, en, time, flash);
     ctx.restore();
     return;
   }
 
+  // Indoor Clockwork Spider (supports dynamic bugScale from tiny juveniles to giant brood-mothers!)
+  if (en.type === "spider") {
+    const bSc = en.bugScale || 1.0;
+    const footX = en.cx;
+    const footY = en.y + en.h;
+    if (en.onGround) {
+      ctx.fillStyle = "rgba(0,0,0,0.4)";
+      ctx.beginPath();
+      ctx.ellipse(footX, footY + 2, 38 * bSc, 6 * bSc, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const drawY = en.ambushState === "ceiling" ? en.y + 4 : footY + 3;
+    const cyc = ["run0", "run1", "run2", "run3"];
+    const fr = Math.abs(en.vx || 0) > 20 ? cyc[Math.floor(en.runAnimTime || 0) % 4] : "idle";
+    assets.drawSpriteFrame(ctx, "spider", fr, footX, drawY, {
+      facing: en.facing || -1,
+      scale: 0.48 * bSc,
+      scaleY: en.ambushState === "ceiling" ? -1 : 1,
+      rotation: en.ambushState === "wallcrawl" ? (en.wallTilt || 0.22) * en.facing : 0,
+      tintAlpha: flash ? 0.78 : 0
+    });
+    ctx.restore();
+    return;
+  }
+
   if (
-    en.type === "riot" || en.type === "panther" || en.type === "spider" ||
+    en.type === "riot" || en.type === "panther" ||
     en.type === "catTrooper" || en.type === "brute" || en.type === "ferret" ||
     en.type === "saboteur" || en.type === "scout" ||
     en.type === "mongrel" || en.type === "cricket" || en.type === "tomcat" ||
@@ -3149,16 +3166,13 @@ function drawEnemy(ctx, assets, en, time) {
       en.type === "armadillo" ? "henchArmadillo" :
       en.type === "tarantula" ? "henchTarantula" :
       en.type === "pipeBadger" ? "henchBadger2" : en.type;
+    // ALL 27 street villains standardized to 212px height in cell, scaled >= Petra (86px):
+    // Smallest agile thugs = 110px (0.52), medium gunners = 138px (0.65), elite gunners = 161px (0.76), heavy brutes = 191px (0.90)!
     const spriteScale =
-      en.type === "brute" || en.type === "toad" || en.type === "tortoise" || en.type === "tireBruiser" || en.type === "pipeBadger" ? 0.65 :
-      en.type === "welderWasp" || en.type === "chainWolf" || en.type === "buzzard" || en.type === "riotLynx" || en.type === "armadillo" ? 0.60 :
-      en.type === "cricket" || en.type === "mole" || en.type === "tomcat" || en.type === "tarantula" || en.type === "pollenBeetle" ? 0.58 :
-      en.type === "ferret" || en.type === "staticSpider" || en.type === "hazmatNewt" || en.type === "drillDrone" || en.type === "tinPigeon" ? 0.56 :
-      en.type === "saboteur" ? 0.55 :
-      en.type === "scout" || en.type === "mongrel" || en.type === "greaseRat" ? 0.54 :
-      en.type === "catTrooper" ? 0.5 :
-      en.type === "spider" ? 0.49 :
-      en.type === "panther" ? 0.44 : 0.45;
+      en.type === "brute" || en.type === "toad" || en.type === "tortoise" || en.type === "tireBruiser" || en.type === "pipeBadger" ? 0.90 :
+      en.type === "catTrooper" || en.type === "welderWasp" || en.type === "chainWolf" || en.type === "riotLynx" || en.type === "armadillo" ? 0.76 :
+      en.type === "saboteur" || en.type === "mongrel" || en.type === "pollenBeetle" || en.type === "tomcat" || en.type === "cricket" || en.type === "mole" || en.type === "buzzard" || en.type === "tarantula" || en.type === "panther" ? 0.65 :
+      0.52;
     const shadowRx =
       en.type === "brute" || en.type === "toad" || en.type === "tortoise" || en.type === "tireBruiser" || en.type === "pipeBadger" ? 48 :
       en.type === "catTrooper" || en.type === "welderWasp" || en.type === "riotLynx" ? 44 :
@@ -3194,55 +3208,53 @@ function drawEnemy(ctx, assets, en, time) {
     const drawY = en.ambushState === "ceiling" ? en.y + 4 : footY + 3;
     const glueShakeX = en.glueTimer > 0 ? Math.sin((en.glueStrugglePhase || time * 26)) * 4.5 : 0;
     const glueTilt = en.glueTimer > 0 ? Math.sin((en.glueStrugglePhase || time * 26) * 0.85) * 0.12 : 0;
-    const visFace = (typeof en.visualFacing === "number" && Math.abs(en.visualFacing) >= 0.14) ? en.visualFacing : en.facing;
-    const isMoving = Math.abs(en.vx || 0) > 28 && en.onGround;
+    const isMoving = Math.abs(en.vx || 0) > 24 && (en.onGround || en.type === "tomcat" || en.type === "drillDrone" || en.type === "tinPigeon");
     const isFlyingHench = en.type === "tomcat" || en.type === "drillDrone" || en.type === "tinPigeon";
-    // Wave-2 expression-sliced sheets have a random laughing front pose in run3; lock their walk to run0 with smooth procedural stride!
-    const isWave2Sheet =
-      en.type === "tireBruiser" || en.type === "pollenBeetle" || en.type === "riotLynx" ||
-      en.type === "drillDrone" || en.type === "hazmatNewt" || en.type === "greaseRat" ||
-      en.type === "tinPigeon" || en.type === "armadillo" || en.type === "tarantula" || en.type === "pipeBadger";
+    const isRunning = Boolean(en.isRunning && isMoving);
 
-    // Continuous 60fps in-between stride cadence: bounce, athletic forward lean, and rhythmic foot-plant squash & stretch!
-    const phase = (en.runAnimTime || 0) * Math.PI * 0.52;
+    const animClock = isRunning ? (en.runAnimTime || 0) : (en.walkAnimTime || en.runAnimTime || 0);
+    const phase = animClock * Math.PI * 0.52;
     const strideBob = isFlyingHench
-      ? Math.sin(time * 6.5 + en.id) * 5.5
+      ? Math.sin(time * 6.5 + en.id) * 5.0
       : isMoving
-        ? Math.abs(Math.sin(phase)) * (isWave2Sheet ? 7.5 : 4.2)
-        : Math.sin(time * 3.4 + en.id) * 1.4;
-    const strideSquashY = isMoving ? 1 - Math.cos(phase * 2) * (isWave2Sheet ? 0.045 : 0.025) : 1 + Math.sin(time * 3.4 + en.id) * 0.015;
-    const strideSquashX = isMoving ? 1 + Math.cos(phase * 2) * (isWave2Sheet ? 0.04 : 0.02) : 1;
-    const strideTilt = isMoving
-      ? en.facing * (0.045 + Math.sin(phase) * (isWave2Sheet ? 0.055 : 0.028))
-      : isFlyingHench
-        ? Math.max(-0.14, Math.min(0.14, (en.vx || 0) * 0.0005))
-        : 0;
+        ? Math.abs(Math.sin(phase)) * (isRunning ? 3.8 : 2.2)
+        : Math.sin(time * 3.4 + en.id) * 1.0;
 
     const drawOpts = {
-      facing: visFace,
+      facing: en.facing || -1,
       scale: spriteScale,
-      scaleX: strideSquashX,
-      scaleY: (en.ambushState === "ceiling" ? -1 : 1) * strideSquashY,
-      rotation: (en.ambushState === "wallcrawl" ? (en.wallTilt || 0.22) * en.facing : strideTilt) + glueTilt,
+      scaleX: 1,
+      scaleY: (en.ambushState === "ceiling" ? -1 : 1),
+      rotation: glueTilt,
       tintAlpha: flash ? 0.78 : 0
     };
 
     let drawn = false;
-    if (isWave2Sheet && en.punchTimer <= 0) {
-      // Smooth procedural walk/hover on clean combat-ready pose (zero jarring jump to laughing pose!)
-      drawn = assets.drawSpriteFrame(ctx, sheetKey, "run0", footX + glueShakeX, drawY - strideBob, drawOpts);
-    } else if (en.punchTimer <= 0 && (isMoving || isFlyingHench)) {
-      // Silky 60fps sub-frame optical in-betweening across the 4-frame run cycle!
-      const cycle = ["run0", "run1", "run2", "run3"];
-      const tPos = Math.max(0, en.runAnimTime || 0);
-      const idxA = Math.floor(tPos) % cycle.length;
-      const idxB = (idxA + 1) % cycle.length;
-      const frac = tPos - Math.floor(tPos);
-      // Cross-blend smoothly over the last 45% of each step for fluid in-betweening!
-      const blendT = frac > 0.55 ? (frac - 0.55) / 0.45 : 0;
-      drawn = assets.drawSpriteFrameBlended(ctx, sheetKey, cycle[idxA], cycle[idxB], blendT, footX + glueShakeX, drawY - strideBob, drawOpts);
+    if ((en.turnTimer || 0) > 0 && en.punchTimer <= 0) {
+      // Smooth 5-frame Turnaround Cycle (turn0 = 3/4 Right -> turn2 = Front Pivot -> turn4 = 3/4 Left)!
+      const turnFrames = ["turn0", "turn1", "turn2", "turn3", "turn4"];
+      const tProg = 1 - Math.max(0, Math.min(1, en.turnTimer / (en.turnDuration || 0.22)));
+      const tPos = en.facing === -1 ? (tProg * 4) : ((1 - tProg) * 4);
+      const tIdx = Math.max(0, Math.min(4, Math.round(tPos)));
+      drawn = assets.drawSpriteFrame(ctx, sheetKey, turnFrames[tIdx], footX + glueShakeX, drawY - strideBob * 0.5, {
+        ...drawOpts,
+        facing: 1
+      });
+    } else if (en.punchTimer > 0) {
+      // 4-Frame Gun Fire / Recoil / Attack Cycle!
+      const dur = en.punchDuration || 0.34;
+      const prog = Math.max(0, Math.min(0.999, 1 - en.punchTimer / dur));
+      const atkFrame = `atk${Math.min(3, Math.floor(prog * 4))}`;
+      drawn = assets.drawSpriteFrame(ctx, sheetKey, atkFrame, footX + glueShakeX, drawY, drawOpts);
+    } else if (isMoving || isFlyingHench) {
+      // Full 6-Frame Sprint RUN Cycle when chasing/aggro, or 6-Frame Patrol WALK Cycle when patrolling!
+      const cycle = isRunning
+        ? ["run0", "run1", "run2", "run3", "run4", "run5"]
+        : ["walk0", "walk1", "walk2", "walk3", "walk4", "walk5"];
+      const idx = Math.floor(Math.max(0, animClock)) % 6;
+      drawn = assets.drawSpriteFrame(ctx, sheetKey, cycle[idx], footX + glueShakeX, drawY - strideBob, drawOpts);
     } else {
-      drawn = assets.drawSpriteFrame(ctx, sheetKey, en.getSpriteFrame(), footX + glueShakeX, drawY - strideBob, drawOpts);
+      drawn = assets.drawSpriteFrame(ctx, sheetKey, "idle", footX + glueShakeX, drawY, drawOpts);
     }
     // Zero black-box fallback: if a henchman sheet is ever still decoding, fall back cleanly to an already-loaded villain sheet!
     if (!drawn) {
@@ -3605,12 +3617,19 @@ function drawSquadReliefAlly(ctx, assets, mate, time) {
   ctx.ellipse(mate.x, GROUND_Y + 2, 34, 8, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (isBetto && assets.npcWalk && assets.npcWalk.bluebird && assets.npcWalk.bluebird.complete) {
+  if (isBetto && assets.sheets && assets.sheets.bettoSide) {
+    const walkFrame = `f${Math.floor(time * 10) % 6}`;
+    assets.drawSpriteFrame(ctx, "bettoSide", walkFrame, mate.x, mate.y + 3 - bob, {
+      facing: f,
+      scale: 0.595 * 1.18,
+      rotation: f * 0.08
+    });
+  } else if (isBetto && assets.npcWalk && assets.npcWalk.bluebird && assets.npcWalk.bluebird.complete) {
     const bSheet = assets.npcWalk.bluebird;
     const cw = bSheet.naturalWidth / 4;
     const ch = bSheet.naturalHeight / 4;
     const col = Math.floor(time * 9) % 4;
-    const drawH = 206;
+    const drawH = 264;
     const drawW = drawH * (cw / ch);
     ctx.save();
     ctx.translate(mate.x, mate.y + 8 - bob);
@@ -3618,11 +3637,12 @@ function drawSquadReliefAlly(ctx, assets, mate, time) {
     ctx.drawImage(bSheet, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
     ctx.restore();
   } else {
-    const sheetKey = isSocrates ? "socratesSide" : isPetra ? "petraSide" : "heroSide";
-    const walkFrame = isSocrates ? `f${Math.floor(time * 9) % 5}` : `f${Math.floor(time * 10) % 6}`;
+    const useSocL = isSocrates && f === -1 && assets.sheets && assets.sheets.socratesSideLeft;
+    const sheetKey = useSocL ? "socratesSideLeft" : isSocrates ? "socratesSide" : isPetra ? "petraSide" : "heroSide";
+    const walkFrame = `f${Math.floor(time * 10) % 6}`;
     assets.drawSpriteFrame(ctx, sheetKey, walkFrame, mate.x, mate.y + 3 - bob, {
-      facing: f,
-      scale: isSocrates ? 0.68 : 0.60,
+      facing: useSocL ? 1 : f,
+      scale: (isSocrates ? 0.430 : isPetra ? 0.190 : 0.555) * 1.18,
       rotation: f * 0.08
     });
   }
@@ -5507,12 +5527,20 @@ function drawRescueAlly(ctx, assets, ally, time) {
     ctx.fill();
   }
 
-  if (ally.heroId === "betto" && assets.npcWalk && assets.npcWalk.bluebird && assets.npcWalk.bluebird.complete) {
+  if (ally.heroId === "betto" && assets.sheets && assets.sheets.bettoSide) {
+    const walkFrames = ["f0", "f1", "f2", "f3", "f4", "f5"];
+    const frame = ally.phase === "deliver" ? "idle" : walkFrames[Math.floor(time * 12) % walkFrames.length];
+    assets.drawSpriteFrame(ctx, "bettoSide", frame, ally.x, ally.y + 3, {
+      facing: ally.facing,
+      scale: 0.595 * 1.18,
+      rotation: ally.phase === "leave" ? ally.facing * 0.14 : 0
+    });
+  } else if (ally.heroId === "betto" && assets.npcWalk && assets.npcWalk.bluebird && assets.npcWalk.bluebird.complete) {
     const img = assets.npcWalk.bluebird;
     const cw = img.naturalWidth / 4;
     const ch = img.naturalHeight / 4;
     const col = ally.phase === "deliver" ? 0 : Math.floor(time * 10) % 4;
-    const drawH = 186;
+    const drawH = 264;
     const drawW = drawH * (cw / ch);
     ctx.save();
     ctx.translate(ally.x, ally.y + 10);
@@ -5521,15 +5549,17 @@ function drawRescueAlly(ctx, assets, ally, time) {
     ctx.drawImage(img, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
     ctx.restore();
   } else {
+    const useSocL = ally.heroId === "socrates" && ally.facing === -1 && assets.sheets && assets.sheets.socratesSideLeft;
     const sheetKey =
       ally.heroId === "petra" ? "petraSide" :
+      useSocL ? "socratesSideLeft" :
       ally.heroId === "socrates" ? "socratesSide" : "heroSide";
-    const scale = ally.heroId === "socrates" ? 0.62 : ally.heroId === "petra" ? 0.53 : 0.525;
-    const walkFrames = ally.heroId === "socrates" ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
+    const scale = (ally.heroId === "socrates" ? 0.430 : ally.heroId === "petra" ? 0.190 : 0.555) * 1.18;
+    const walkFrames = ["f0", "f1", "f2", "f3", "f4", "f5"];
     const frame = ally.phase === "deliver" ? "idle" : walkFrames[Math.floor(time * 12) % walkFrames.length];
 
     assets.drawSpriteFrame(ctx, sheetKey, frame, ally.x, ally.y + 3, {
-      facing: ally.facing,
+      facing: useSocL ? 1 : ally.facing,
       scale,
       rotation: ally.phase === "leave" ? ally.facing * 0.14 : 0
     });
@@ -5584,9 +5614,15 @@ function drawHeroSpeechBubble(ctx, player, quip, minVisTopY = 70) {
   const bw = Math.max(120, textW + 28);
   const bh = 22 + lines.length * 18 + 10;
 
-  // Raise speech bubble WELL ABOVE every hero's full head/crest (never covering any hero's face!)
+  // Raise speech bubble WELL ABOVE every hero's exact top-of-head height (Betto > Captain > Socrates > Petra!)
   const footY = player.footY ?? (player.y + 110);
-  const spriteTopY = footY - (player.crouching ? 176 : 238);
+  const hid = quip.heroId || player.characterId || "cockatoo";
+  const heroHeadH =
+    hid === "betto" ? (player.crouching ? 236 : 274) :
+    hid === "socrates" ? (player.crouching ? 168 : 186) :
+    hid === "petra" ? (player.crouching ? 82 : 94) :
+    (player.crouching ? 226 : 248);
+  const spriteTopY = footY - heroHeadH;
   let bx = player.footX - bw * 0.5;
   let by = spriteTopY - bh - 16;
   let shiftedSide = false;
@@ -5703,21 +5739,32 @@ function drawPlayer(ctx, assets, player, time) {
   // Heroic presence boost (+18%) so Captain Cockatoo & his Freedom Fighters stand tall & commanding!
   const HERO_SIZE_BOOST = 1.18;
   const heroVisFacing = (typeof player.visualFacing === "number" && Math.abs(player.visualFacing) >= 0.14) ? player.visualFacing : player.facing;
-  // Ground contact shadow
+  // Ground contact shadow (scaled cleanly to each hero's footprint — petite for Petra!)
   if (player.onGround) {
+    const shRx = player.characterId === "petra" ? 18 : player.characterId === "betto" ? 36 : 42;
+    const shRy = player.characterId === "petra" ? 5 : 9.5;
     ctx.fillStyle = "rgba(0, 0, 0, 0.44)";
     ctx.beginPath();
-    ctx.ellipse(player.footX, player.footY + 2, 40, 9.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(player.footX, player.footY + 2, shRx, shRy, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // Dash afterimages
   for (const img of player.afterimages) {
+    if (player.characterId === "betto" && assets.sheets && assets.sheets.bettoSide) {
+      assets.drawSpriteFrame(ctx, "bettoSide", "f1", img.x, img.y, {
+        facing: img.facing,
+        scale: 0.595 * HERO_SIZE_BOOST,
+        alpha: img.alpha * 0.65,
+        flash: true
+      });
+      continue;
+    }
     if (player.characterId === "betto" && assets.flashSheets && assets.flashSheets.bluebirdWalk) {
       const fSheet = assets.flashSheets.bluebirdWalk;
       const cw = fSheet.width / 4;
       const ch = fSheet.height / 4;
-      const drawH = Math.round(186 * HERO_SIZE_BOOST);
+      const drawH = Math.round(224 * HERO_SIZE_BOOST);
       const drawW = drawH * (cw / ch);
       ctx.save();
       ctx.globalAlpha = img.alpha * 0.55;
@@ -5729,10 +5776,15 @@ function drawPlayer(ctx, assets, player, time) {
     }
     const afterSheet = player.characterId === "socrates"
       ? (img.facing === -1 && assets.sheets.socratesSideLeft ? "socratesSideLeft" : assets.sheets.socratesSide ? "socratesSide" : prof.sheet)
-      : prof.sheet;
+      : player.characterId === "petra" && assets.sheets.petraSide ? "petraSide"
+      : assets.sheets.heroSide ? "heroSide" : prof.sheet;
     const afterFacing = (afterSheet === "socratesSideLeft") ? 1 : img.facing;
-    const afterScale = (player.characterId === "socrates" && assets.sheets.socratesSide ? 0.525 : prof.spriteScale) * HERO_SIZE_BOOST;
-    assets.drawSpriteFrame(ctx, afterSheet, player.characterId === "socrates" ? "f1" : img.frame, img.x, img.y, {
+    const afterScale = (
+      player.characterId === "socrates" ? 0.430 :
+      player.characterId === "petra" ? 0.190 :
+      0.555
+    ) * HERO_SIZE_BOOST;
+    assets.drawSpriteFrame(ctx, afterSheet, afterSheet.includes("Side") ? "f1" : img.frame, img.x, img.y, {
       facing: afterFacing,
       scale: afterScale,
       alpha: img.alpha * 0.65,
@@ -5781,7 +5833,7 @@ function drawPlayer(ctx, assets, player, time) {
       const cw = bSheet.naturalWidth / 4;
       const ch = bSheet.naturalHeight / 4;
       const col = Math.floor(Math.abs(player.climbAnimTime || 0) * 1.3) % 4;
-      const drawH = Math.round(186 * HERO_SIZE_BOOST);
+      const drawH = Math.round(224 * HERO_SIZE_BOOST);
       const drawW = drawH * (cw / ch);
       ctx.save();
       ctx.translate(player.footX, player.footY + 10);
@@ -5793,7 +5845,7 @@ function drawPlayer(ctx, assets, player, time) {
       const backKey = isSocrates ? "socratesBack" : isPetra ? "petraBack" : "heroBack";
       const backFrames = isSocrates ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
       const climbIdx = Math.floor(Math.abs(player.climbAnimTime || 0) * 1.45) % backFrames.length;
-      const backScale = (isSocrates ? 0.64 : isPetra ? 0.53 : 0.50) * HERO_SIZE_BOOST;
+      const backScale = (isSocrates ? 0.50 : isPetra ? 0.21 : 0.56) * HERO_SIZE_BOOST;
       if (assets.sheets && assets.sheets[backKey]) {
         usingLadderBackView = true;
         assets.drawSpriteFrame(ctx, backKey, backFrames[climbIdx], player.footX, player.footY + 4, {
@@ -5826,8 +5878,9 @@ function drawPlayer(ctx, assets, player, time) {
   } else if (activeCrouchImg) {
     usingCustomCrouchArt = true;
     const img = activeCrouchImg;
-    // Exact 1:1 volume-matched heights measured directly against standing sprites & street props:
-    const baseCrouchH = isSocrates ? 176 : isBetto ? 204 : isPetra ? 168 : 176;
+    // Exact 1:1 volume-matched crouch heights for the new hero size order:
+    // Betto (tallest: 270px) > Captain Cockatoo (largest: 245px) > Socrates (179px) > Petra (~1/3 Captain: 86px)!
+    const baseCrouchH = isSocrates ? 144 : isBetto ? 204 : isPetra ? 68 : 195;
     const drawH = Math.round(baseCrouchH * HERO_SIZE_BOOST);
     const drawW = (img.naturalWidth / img.naturalHeight) * drawH;
     const dir = player.facing || 1;
@@ -5842,10 +5895,10 @@ function drawPlayer(ctx, assets, player, time) {
       ctx.globalAlpha = 0.65;
       ctx.drawImage(assets.flashSheets[crouchImgKey], -drawW * anchorFracX + recoilX, -drawH, drawW, drawH);
     }
-    // Crisp low muzzle flash right at the crouched blaster/cannon barrel tip!
+    // Crisp low muzzle flash right at the crouched upper gun barrel bore!
     if (player.muzzleFlashTimer > 0) {
       const mX = useSocLeftCrouch ? (-drawW * anchorFracX + recoilX - 2) : (drawW * (1 - anchorFracX) + recoilX + 2);
-      const mY = isSocrates ? -drawH * 0.48 : isBetto ? -drawH * 0.47 : isPetra ? -drawH * 0.48 : -drawH * 0.37;
+      const mY = isSocrates ? -drawH * 0.59 : isBetto ? -drawH * 0.41 : isPetra ? -drawH * 0.53 : -drawH * 0.50;
       const isRapid = player.rapidTimer > 0;
       const isMega = player.megaTimer > 0;
       const col = isMega ? "#ffd166" : isSocrates ? "#ffb84d" : isRapid ? "#5ceeff" : "#7eefff";
@@ -5875,7 +5928,7 @@ function drawPlayer(ctx, assets, player, time) {
       const wBlend = isMoving ? (wPos - Math.floor(wPos)) : 0;
       const bettoOpts = {
         facing: heroVisFacing,
-        scale: 0.505 * HERO_SIZE_BOOST,
+        scale: 0.595 * HERO_SIZE_BOOST,
         scaleX: player.scaleX,
         scaleY: player.scaleY * breathY,
         rotation: rot + runLean,
@@ -5884,7 +5937,7 @@ function drawPlayer(ctx, assets, player, time) {
       if (isMoving) {
         assets.drawSpriteFrameBlended(ctx, "bettoSide", walkFrames[activeWalkFrame], walkFrames[nextIdx], wBlend, player.footX, player.footY + 4 - strideBob, bettoOpts);
       } else {
-        assets.drawSpriteFrame(ctx, "bettoSide", walkFrames[activeWalkFrame], player.footX, player.footY + 4, bettoOpts);
+        assets.drawSpriteFrame(ctx, "bettoSide", !player.onGround ? "f1" : "idle", player.footX, player.footY + 4, bettoOpts);
       }
     } else {
       const bSheet = assets.npcWalk && assets.npcWalk.bluebird;
@@ -5897,7 +5950,7 @@ function drawPlayer(ctx, assets, player, time) {
       if (bSheet && bSheet.complete && bSheet.naturalWidth > 0) {
         const cw = bSheet.naturalWidth / 4;
         const ch = bSheet.naturalHeight / 4;
-        const drawH = Math.round(186 * HERO_SIZE_BOOST);
+        const drawH = Math.round(224 * HERO_SIZE_BOOST);
         const drawW = drawH * (cw / ch);
         ctx.drawImage(bSheet, col * cw, 2 * ch, cw, ch, -drawW * 0.5, -drawH, drawW, drawH);
       }
@@ -5918,8 +5971,8 @@ function drawPlayer(ctx, assets, player, time) {
     let sheetKey = hasSide ? baseSideKey : "socrates";
     let sFrame = "idle";
     let socRot = rot;
-    // Socrates stands just as big and commanding as Captain Cockatoo!
-    let drawScale = hasSide ? 0.525 : prof.spriteScale * 1.05;
+    // Socrates stands shorter than Captain Cockatoo (Betto > Captain > Socrates > Petra)!
+    let drawScale = hasSide ? 0.430 : prof.spriteScale * 1.0;
     let extraScaleX = 1;
     if (hasSide && player.punchTimer <= 0) {
       usingBakedWeaponArt = true;
@@ -5927,6 +5980,7 @@ function drawPlayer(ctx, assets, player, time) {
 
     if (player.punchTimer > 0 && hasPunch && hasRocket) {
       // Seamless 2-stage Wind-Up Thrust -> Detach & Rocket Punch Launch sequence!
+      // Exact 1:1 height match: socrates_punch/rocket (211px) vs socrates_side (352px at 0.430) -> 0.430 * (352/211) = 0.718!
       const prog = 1 - Math.max(0, Math.min(1, player.punchTimer / 0.42));
       if (prog < 0.28) {
         sheetKey = "socratesPunch";
@@ -5938,7 +5992,7 @@ function drawPlayer(ctx, assets, player, time) {
         const idx = Math.min(4, Math.floor(rProg * 5));
         sFrame = walk5[idx];
       }
-      drawScale = 0.64;
+      drawScale = 0.718;
     } else if (player.punchTimer > 0) {
       sFrame = "f4";
       socRot += player.facing * 0.14;
@@ -5952,8 +6006,9 @@ function drawPlayer(ctx, assets, player, time) {
       sFrame = walk6[activeWalkFrame];
       socRot += player.facing * Math.min(0.07, sRatio * 0.045);
     } else {
-      activeWalkFrame = 1;
-      sFrame = player.shootTimer > 0 ? "f0" : "f1";
+      // Standing still: true upright planted standing stance (NOT mid-walk)!
+      activeWalkFrame = 6;
+      sFrame = "idle";
     }
 
     // SOCRATES BRASS PEG-LEG ROCKET THRUSTER FLAME PLUME!
@@ -6070,8 +6125,8 @@ function drawPlayer(ctx, assets, player, time) {
     const strideBob = useNewSideWalk ? Math.abs(Math.sin(player.runAnimTime * Math.PI * 0.65)) * (2.2 + spdRatio * 2.0) : 0;
     // Both Captain Cockatoo (and Armored variant!) AND Petra now use 2400x420 HD walk sheets physically holding their rifles in both hands!
     usingBakedWeaponArt = true;
-    // Captain Cockatoo normal side walking scaled -10% (0.555 -> 0.500) so standing/walking matches his knee-bent crouch proportionally!
-    const heroBaseScale = (isPetra ? 0.495 : 0.500) * HERO_SIZE_BOOST;
+    // Captain Cockatoo is the largest muscular hero (~245px); Petra is petite (~86px, ~1/3 Captain's size)!
+    const heroBaseScale = (isPetra ? 0.190 : 0.555) * HERO_SIZE_BOOST;
 
     // Smooth Forward-Walk Turnaround Pivot for Captain Cockatoo whenever turning Left <-> Right (NO horizontal mirror snap!)
     const turnSheetKey = !isPetra && (player.turnTimer || 0) > 0
@@ -6124,10 +6179,10 @@ function drawPlayer(ctx, assets, player, time) {
   if (!usingCustomCrouchArt && player.punchTimer <= 0 && !player.onLadder) {
     if (usingBakedWeaponArt && (player.bazookaAmmo || 0) <= 0) {
       const aimRot = player.crouching ? 0 : (player.visualAimAngle || 0);
-      const muzzleDx = isSocrates ? 96 : isPetra ? 88 : isBetto ? 76 : 83;
-      const muzzleDy = isSocrates ? 108 : isPetra ? 106 : isBetto ? 96 : 96;
+      const muzzleDx = isSocrates ? 82 : isPetra ? 39 : isBetto ? 94 : 94;
+      const muzzleDy = isSocrates ? 114 : isPetra ? 48 : isBetto ? 140 : 124;
       const bTipX = player.footX + player.facing * muzzleDx;
-      const bTipY = player.footY - muzzleDy + Math.sin(aimRot) * 26;
+      const bTipY = player.footY - muzzleDy + Math.sin(aimRot) * (isPetra ? 11 : 26);
       // Aim sightline when aiming UP at airborne foes or DOWN from rooftops!
       if (Math.abs(aimRot) > 0.18) {
         const wAng = player.facing === 1 ? aimRot : Math.PI - aimRot;
@@ -7393,11 +7448,12 @@ function drawGiantInsect(ctx, assets, en, time, flash) {
   // === REAL 3D PIXAR-STYLE GIANT MUTANT INSECTS (Rad-Roach, Radioactive Rhino-Beetle, Wasteland Buzz-Wasp!) ===
   const spriteImg = assets && assets.insects && assets.insects[en.type];
   if (spriteImg && spriteImg.complete && spriteImg.naturalWidth > 0) {
+    const bSc = en.bugScale || 1.0;
     const flashImg = assets.flashSheets && assets.flashSheets[`insect_${en.type}`];
     if (en.type === "wasp") {
-      // Hovering Giant 3D Pixar Buzz-Wasp with rapid wing-blur shimmer & aggressive swoop tilt!
-      const bob = Math.sin(time * 16 + cx * 0.02) * 7;
-      const drawW = 128;
+      // Hovering 3D Pixar Buzz-Wasp (supports varied sizes!) with rapid wing-blur shimmer & aggressive swoop tilt!
+      const bob = Math.sin(time * 16 + cx * 0.02) * 7 * bSc;
+      const drawW = 128 * bSc;
       const drawH = drawW * (spriteImg.naturalHeight / spriteImg.naturalWidth);
       ctx.save();
       ctx.translate(cx, en.cy + bob);
@@ -7407,7 +7463,7 @@ function drawGiantInsect(ctx, assets, en, time, flash) {
       // Subtle animated buzzing translucent wing shimmer behind the 3D wasp!
       ctx.fillStyle = `rgba(255, 244, 195, ${(0.18 + Math.abs(Math.sin(time * 60)) * 0.22).toFixed(2)})`;
       ctx.beginPath();
-      ctx.ellipse(-10, -drawH * 0.26, 36, 16, -0.35 + Math.sin(time * 68) * 0.24, 0, Math.PI * 2);
+      ctx.ellipse(-10 * bSc, -drawH * 0.26, 36 * bSc, 16 * bSc, -0.35 + Math.sin(time * 68) * 0.24, 0, Math.PI * 2);
       ctx.fill();
 
       if (frozen) ctx.filter = "hue-rotate(155deg) saturate(1.4) brightness(1.15)";
@@ -7419,36 +7475,43 @@ function drawGiantInsect(ctx, assets, en, time, flash) {
       }
       ctx.restore();
     } else {
-      // Ground-crawling 3D Pixar Giant Rad-Roach or Radioactive Armored Rhino-Beetle!
+      // Ground/wall/ceiling 3D Pixar Insects: Rad-Roach, Fire-Ant, Praying Mantis, Armored Centipede, Rad-Scorpion, Acid Rhino-Beetle!
+      // Scales cleanly from 0.19x tiny 100-cockroach swarms up to 1.75x towering Brood-Mothers!
       const isBeetle = en.type === "beetle";
-      const drawW = isBeetle ? 148 : 138;
+      const baseDrawW =
+        en.type === "centipede" ? 168 :
+        en.type === "beetle" ? 148 :
+        en.type === "scorpion" ? 144 :
+        en.type === "mantis" ? 132 :
+        en.type === "ant" ? 128 : 136;
+      const drawW = baseDrawW * bSc;
       const drawH = drawW * (spriteImg.naturalHeight / spriteImg.naturalWidth);
-      const strideBob = Math.abs(walk) * (isBeetle ? 3.5 : 4.5);
-      const rockTilt = walk * (isBeetle ? 0.045 : 0.06);
-      const squashX = 1 + walk * 0.035;
-      const squashY = 1 - Math.abs(walk) * 0.035;
+      const strideBob = Math.abs(walk) * (isBeetle ? 3.5 : 4.5) * Math.min(1.2, bSc);
+      const rockTilt = walk * (isBeetle ? 0.045 : 0.065);
+      const squashX = 1 + walk * 0.038;
+      const squashY = 1 - Math.abs(walk) * 0.038;
 
       // Ground or wall contact shadow
       if (en.onGround) {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.46)";
         ctx.beginPath();
-        ctx.ellipse(cx, footY + 3, drawW * 0.36, 9, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, footY + 2, Math.max(6, drawW * 0.36), Math.max(2.2, 8.5 * bSc), 0, 0, Math.PI * 2);
         ctx.fill();
       } else if (en.ambushState === "wallcrawl") {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
         ctx.beginPath();
-        ctx.ellipse(cx, en.cy + 14, drawW * 0.34, 15, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, en.cy + 14 * bSc, Math.max(5, drawW * 0.34), Math.max(3, 14 * bSc), 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Subtle eerie green radioactive glow around Rhino-Beetle!
-      if (isBeetle) {
-        const rg = ctx.createRadialGradient(cx, footY - drawH * 0.45, 8, cx, footY - drawH * 0.45, 64);
-        rg.addColorStop(0, "rgba(155, 255, 72, 0.28)");
+      // Subtle eerie green radioactive glow around Rhino-Beetle & Venom Scorpion!
+      if ((isBeetle || en.type === "scorpion") && !en.isTinySwarm) {
+        const rg = ctx.createRadialGradient(cx, footY - drawH * 0.45, 6 * bSc, cx, footY - drawH * 0.45, 62 * bSc);
+        rg.addColorStop(0, en.type === "scorpion" ? "rgba(72, 240, 208, 0.25)" : "rgba(155, 255, 72, 0.28)");
         rg.addColorStop(1, "rgba(120, 255, 50, 0)");
         ctx.fillStyle = rg;
         ctx.beginPath();
-        ctx.arc(cx, footY - drawH * 0.45, 64, 0, Math.PI * 2);
+        ctx.arc(cx, footY - drawH * 0.45, 62 * bSc, 0, Math.PI * 2);
         ctx.fill();
       }
 

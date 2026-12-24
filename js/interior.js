@@ -1,6 +1,6 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=102";
+import { sound } from "./audio.js?v=103";
 
 export const INTERIORS = {
   tavern: {
@@ -1782,7 +1782,7 @@ function drawInteriorHero(ctx, session, assets, player, time) {
         session.dirMode === "back" ? 3 : 2;
       const col = session.moving ? Math.floor(session.runAnimTime * 1.1) % 4 : 0;
       const drawFacing = (session.dirMode === "back" || session.dirMode === "front") ? 1 : session.facing;
-      const drawH = 216 * lim.scale;
+      const drawH = 258 * lim.scale;
       const drawW = drawH * (cw / ch);
       ctx.save();
       ctx.translate(session.px, session.py + 12);
@@ -1794,7 +1794,7 @@ function drawInteriorHero(ctx, session, assets, player, time) {
     }
     const stillImg = assets && assets.npcs && assets.npcs.bluebird;
     if (stillImg && stillImg.complete && stillImg.naturalWidth > 0) {
-      const drawH = 198 * lim.scale;
+      const drawH = 242 * lim.scale;
       const drawW = drawH * (stillImg.naturalWidth / stillImg.naturalHeight);
       ctx.save();
       ctx.translate(session.px, session.py + 6);
@@ -1826,8 +1826,8 @@ function drawInteriorHero(ctx, session, assets, player, time) {
     session.facing;
   const isHdSide = sheetKey === "heroSide" || sheetKey === "heroArmorSide" || sheetKey === "petraSide" || sheetKey === "socratesSide" || sheetKey === "socratesSideLeft";
   const heroScale = isHdSide
-    ? (isSocrates ? 0.488 : isPetra ? 0.468 : 0.465)
-    : (isSocrates ? 0.60 : isPetra ? 0.59 : 0.58);
+    ? (isSocrates ? 0.425 : isPetra ? 0.190 : 0.545)
+    : (isSocrates ? 0.51 : isPetra ? 0.23 : 0.66);
 
   const drawn = assets.drawSpriteFrame(ctx, sheetKey, frame, session.px, session.py + 6, {
     facing: drawFacing,

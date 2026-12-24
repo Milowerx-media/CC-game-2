@@ -1,7 +1,7 @@
-import { AssetStore } from "./sprites.js?v=102";
-import { sound } from "./audio.js?v=102";
-import { voices } from "./voices.js?v=102";
-import { LockpickMinigame } from "./lockpick.js?v=102";
+import { AssetStore } from "./sprites.js?v=103";
+import { sound } from "./audio.js?v=103";
+import { voices } from "./voices.js?v=103";
+import { LockpickMinigame } from "./lockpick.js?v=103";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -14,9 +14,8 @@ import {
   WORLD_WIDTH,
   ZONES,
   createHallwayFloorData,
-  createLevelData,
-  createOppositeSideLevelData
-} from "./level.js?v=102";
+  createLevelData
+} from "./level.js?v=103";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -34,9 +33,9 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=102";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=102";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=102";
+} from "./entities.js?v=103";
+import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=103";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=103";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -63,11 +62,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=102";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=102";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=102";
+} from "./economy.js?v=103";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=103";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=103";
 
-export const GAME_VERSION = "v1.1.02";
+export const GAME_VERSION = "v1.1.03";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -502,9 +501,6 @@ function syncTouchContextButtons() {
       if (state.nearSafe) {
         ui.touchBtnInteract.classList.remove("idle-dim");
         ui.touchBtnInteract.textContent = "🔓 PICK SAFE";
-      } else if (state.nearBridge) {
-        ui.touchBtnInteract.classList.remove("idle-dim");
-        ui.touchBtnInteract.textContent = state.nearBridge.isReturnBridge ? "🌉 RETURN" : "🌉 CROSS BRIDGE";
       } else if (state.nearDoor) {
         ui.touchBtnInteract.classList.remove("idle-dim");
         ui.touchBtnInteract.textContent = state.nearDoor.isStairsUp
@@ -1199,9 +1195,6 @@ function pollGamepad(dt = 1 / 60) {
         if (state.nearSafe) {
           rumbleGamepad(0.14, 0.2, 65);
           openSafeLockpick(state.nearSafe);
-        } else if (state.nearBridge) {
-          rumbleGamepad(0.14, 0.2, 60);
-          enterCrossBridge(state.nearBridge);
         } else if (state.nearDoor) {
           rumbleGamepad(0.12, 0.18, 55);
           enterBuilding(state.nearDoor);
@@ -3149,8 +3142,8 @@ function spawnCrateDrops(c, targetPickups) {
 }
 
 function spawnEnemyLootDrop(en) {
-  // Tight 14% enemy salvage drop rate so street combat stays lean & rewarding!
-  if (!state.level || !state.level.pickups || Math.random() > 0.14) return;
+  // Tight 14% enemy salvage drop rate (2.5% on tiny 100-cockroach swarm pests!) so combat stays lean & balanced!
+  if (!state.level || !state.level.pickups || Math.random() > (en && en.isTinySwarm ? 0.025 : 0.14)) return;
   const hasPurifier = Boolean(state.econ && state.econ.hasPurifier);
   const item = rollRandomScavengeItem(false);
   const base = 1 + Math.floor(Math.random() * 2);
@@ -4630,10 +4623,6 @@ window.addEventListener("keydown", (e) => {
     openSafeLockpick(state.nearSafe);
     return;
   }
-  if (!e.repeat && (e.code === "KeyY" || e.code === "KeyE") && state.nearBridge) {
-    enterCrossBridge(state.nearBridge);
-    return;
-  }
   if (!e.repeat && (e.code === "KeyY" || e.code === "KeyE") && state.nearDoor) {
     enterBuilding(state.nearDoor);
     return;
@@ -4892,7 +4881,7 @@ window.addEventListener("mousedown", (e) => {
   if (state.mode !== "playing") return;
   sound.unlock();
 
-  // Clicking directly on a nearby locked Syndicate Safe, 3D Footbridge, or Building Doorway opens/enters it cleanly!
+  // Clicking directly on a nearby locked Syndicate Safe or Building Doorway opens/enters it cleanly!
   if (e.button === 0 && state.level && state.player) {
     const pt = getCanvasPoint(e);
     if (state.level.safes) {
@@ -4904,14 +4893,6 @@ window.addEventListener("mousedown", (e) => {
           openSafeLockpick(sf);
           return;
         }
-      }
-    }
-    if (state.nearBridge) {
-      const br = state.nearBridge;
-      const screenX = br.x - state.cameraX;
-      if (pt.x >= screenX - 110 && pt.x <= screenX + br.w + 110 && pt.y >= GROUND_Y - 170 && pt.y <= 720) {
-        enterCrossBridge(br);
-        return;
       }
     }
     if (state.nearDoor) {
@@ -5263,8 +5244,6 @@ bindTouchAction(ui.touchBtnTrade, () => {
 bindTouchAction(ui.touchBtnInteract, () => {
   if (state.mode === "playing" && state.nearSafe) {
     openSafeLockpick(state.nearSafe);
-  } else if (state.mode === "playing" && state.nearBridge) {
-    enterCrossBridge(state.nearBridge);
   } else if (state.mode === "playing" && state.nearDoor) {
     enterBuilding(state.nearDoor);
   } else if (state.mode === "interior" && state.interior) {
@@ -5708,16 +5687,6 @@ if (ui.btnMute) {
 function updatePlaying(dt) {
   state.runTime += dt;
 
-  // Animated walk down the 3D perspective footbridge toward the camera!
-  if (state.bridgeWalk) {
-    state.bridgeWalk.t += dt;
-    fx.update(dt * 0.5);
-    if (state.bridgeWalk.t >= state.bridgeWalk.dur) {
-      finishCrossBridge(state.bridgeWalk.bridge);
-    }
-    return;
-  }
-
   // Hitstop freeze frames for juicy melee impacts
   if (state.doorWalk) {
     state.doorWalk.t += dt;
@@ -5979,19 +5948,6 @@ function updatePlaying(dt) {
         state.nearSafe = sf;
         break;
       }
-    }
-  }
-
-  // Detect nearby 3D perspective street-crossing bridge (1 per level + return bridges on opposite side!)
-  state.nearBridge = null;
-  const candidateBridges = [];
-  if (state.level.crossBridge) candidateBridges.push(state.level.crossBridge);
-  if (Array.isArray(state.level.returnBridges)) candidateBridges.push(...state.level.returnBridges);
-  for (const br of candidateBridges) {
-    const bcx = br.x + br.w * 0.5;
-    if (Math.abs(p.footX - bcx) <= br.w * 0.65 && Math.abs(p.footY - GROUND_Y) < 64) {
-      state.nearBridge = br;
-      break;
     }
   }
 
@@ -6863,8 +6819,9 @@ function updatePlaying(dt) {
     if (en.flankWaiting) continue;
 
     const enemyPunch = en.punchHitbox;
+    const enDmg = en.contactDamage || 1;
     if (enemyPunch && aabbOverlap(p.hitbox, enemyPunch)) {
-      if (p.takeDamage(1, en.facing, fx)) {
+      if (p.takeDamage(enDmg, en.facing, fx)) {
         state.combo = 0;
         syncHpHud();
         syncScoreHud();
@@ -6873,7 +6830,7 @@ function updatePlaying(dt) {
 
     if (en.freezeTimer <= 0 && en.stunTimer <= 0 && aabbOverlap(p.hitbox, en)) {
       const dir = p.footX < en.cx ? -1 : 1;
-      if (p.takeDamage(1, dir, fx)) {
+      if (p.takeDamage(enDmg, dir, fx)) {
         state.combo = 0;
         voices.sayCombatQuip(state.selectedHero, "hurt");
         syncHpHud();
