@@ -5,7 +5,7 @@ Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one w
 1. Read this file before changing anything.
 2. When you finish, add an entry to the log at the bottom: what changed, what is left.
 3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
-4. Change every `?v=169` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+4. Change every `?v=170` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
 
 The owner doesn't code. Explain changes in plain language.
 
@@ -66,6 +66,10 @@ The owner doesn't code. Explain changes in plain language.
 - Difficulty tuning after friends play it.
 
 ## Log
+
+### v2.1.01, Claude, Dec 25 2026
+
+- All 13 songs of **My American Dream** are in the jukebox (`dream_01` to `dream_13` in `assets/music/mile_zero/`). All three released Mile Zero albums are now complete: 32 songs.
 
 ### v2.1.00, Claude, Dec 25 2026
 

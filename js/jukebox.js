@@ -4,11 +4,24 @@
 //   { title: "Song Name", file: "song_name.mp3" },
 // The first song on each CD always plays. The rest unlock when the player finds that CD in the game.
 
-import { sound } from "./audio.js?v=169";
-import { DEV } from "./devmode.js?v=169";
+import { sound } from "./audio.js?v=170";
+import { DEV } from "./devmode.js?v=170";
 
 export const ALBUMS = [
   { id: "cd_american_dream", title: "MY AMERICAN DREAM", art: "american_dream", songs: [
+    { title: "Long Haul", file: "dream_01_long_haul.mp3" },
+    { title: "Desire", file: "dream_02_desire.mp3" },
+    { title: "Feed the Need", file: "dream_03_feed_the_need.mp3" },
+    { title: "Getting Around My Fortune's Backhand", file: "dream_04_getting_around_my_fortune_s_backhand.mp3" },
+    { title: "My American Dream", file: "dream_05_my_american_dream.mp3" },
+    { title: "Just No Going Home Again", file: "dream_06_just_no_going_home_again.mp3" },
+    { title: "You Let It Get Away", file: "dream_07_you_let_it_get_away.mp3" },
+    { title: "Walking Away", file: "dream_08_walking_away.mp3" },
+    { title: "RED", file: "dream_09_red.mp3" },
+    { title: "WHITE", file: "dream_10_white.mp3" },
+    { title: "BLUE", file: "dream_11_blue.mp3" },
+    { title: "Alive", file: "dream_12_alive.mp3" },
+    { title: "A Way to Win", file: "dream_13_a_way_to_win.mp3" },
   ] },
   { id: "cd_love_and_anger", title: "LOVE AND ANGER", art: "love_and_anger", songs: [
     { title: "Reminisce", file: "love_01_reminisce.mp3" },
@@ -75,7 +88,7 @@ export class Jukebox {
     const row = el("div", "juke-albums", box);
     ALBUMS.forEach((a, i) => {
       const b = el("button", `juke-album${i === this.album ? " on" : ""}`, row); b.type = "button";
-      if (a.art) { const im = el("img", "", b); im.src = `assets/albums/${a.art}.webp?v=169`; im.alt = a.title; } else el("div", "juke-note", b, "♫");
+      if (a.art) { const im = el("img", "", b); im.src = `assets/albums/${a.art}.webp?v=170`; im.alt = a.title; } else el("div", "juke-note", b, "♫");
       el("span", "", b, a.title);
       if (a.id !== "game") el("small", found.has(a.id) ? "got" : "", b, found.has(a.id) ? "CD FOUND" : "CD NOT FOUND");
       b.addEventListener("click", () => { this.album = i; this.row = 0; sound.playUiSelect(); this.draw(); });
@@ -103,7 +116,7 @@ export class Jukebox {
     if (!s) return;
     if (this.locked(a, i)) { sound.playDeflect(); return; }
     this.playing = { a: ai, i };
-    sound.jukePlay({ key: s.track || `mz_${s.file}`, url: s.file ? `assets/music/mile_zero/${s.file}?v=169` : null, onEnd: () => this.next() });
+    sound.jukePlay({ key: s.track || `mz_${s.file}`, url: s.file ? `assets/music/mile_zero/${s.file}?v=170` : null, onEnd: () => this.next() });
     if (this.open) this.draw();
   }
   next() { // plays through the album, then starts over
