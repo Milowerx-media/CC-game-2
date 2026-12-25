@@ -1,7 +1,7 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { HERO_SIZE } from "./entities.js?v=140";
-import { sound } from "./audio.js?v=140";
+import { HERO_SIZE } from "./entities.js?v=150";
+import { sound } from "./audio.js?v=150";
 
 export const INTERIORS = {
   tavern: {

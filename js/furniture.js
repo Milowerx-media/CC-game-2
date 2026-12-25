@@ -63,7 +63,7 @@ const THEMES = {
   ],
   park: [
     [[232, 402, 455, "Park Bench"], [1020, 1390, 382, "Stone Bridge"], [536, 624, 418, "Park Bench"]],
-    [[1036, 1130, 480, "Jeep Hood"], [1128, 1340, 430, "Jeep Roof"], [400, 520, 520, "Boulder"]],
+    [[1036, 1118, 488, "Jeep Hood"], [1128, 1340, 412, "Jeep Roof Rack"], [400, 520, 520, "Boulder"]],
     [[148, 240, 366, "Shelf Top"], [402, 494, 366, "Shelf Top"], [644, 768, 366, "Shelf Top"], [866, 1152, 497, "Checkout Counter"]],
     [[568, 720, 508, "Mine Cart"], [1140, 1390, 398, "Rock Ledge"]],
     [[1050, 1450, 470, "Rope Bridge"]]

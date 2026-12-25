@@ -5,7 +5,7 @@ Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one w
 1. Read this file before changing anything.
 2. When you finish, add an entry to the log at the bottom: what changed, what is left.
 3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
-4. Change every `?v=140` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+4. Change every `?v=150` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
 
 The owner doesn't code. Explain changes in plain language.
 
@@ -25,6 +25,8 @@ The owner doesn't code. Explain changes in plain language.
 | Hero health | `maxHp` in `HERO_ROSTER`, `js/entities.js` |
 | Cars and furniture you can stand on | `js/furniture.js`. Numbers are measured on the painted strips. If a `pano_*.jpg` is replaced, re-measure its row. |
 | Where shopkeepers stand | `PERCHES` in `js/interior.js` |
+| Doors you can enter | `drawRealDoor` in `js/renderer.js`, art `assets/door_*.webp`. Green door and lamp = shop, exit or stairs. Red boarded door = bug building. Placement: `fitDoors` in `js/level.js`. Levels 2 to 7 use a concrete shelter (`door_hut.webp`) because the paintings have no building at those spots. |
+| Hover bike art | `assets/sky/bikes.webp` (4 riders, top row faces right, bottom row left), `fire.webp` (8 frames), `jetpack.webp`, `tower1-3.webp`, `mist0-2.webp`. Measured spots are in `BIKE` at the top of the class in `js/skyrun.js`. |
 | Hover bike level (Level 8) | `js/skyrun.js`. Course: `buildCourse()`. Villains: `FOES`. Checkpoints: `CHECKPOINTS`. |
 | LEVEL COMPLETE screen and level title cards | `js/levelcuts.js`, styles `.cut-*` at the end of `style.css`, sounds `playCutSlam` and `playLevelFanfare` in `js/audio.js`. Card art: `assets/cards/level_1.webp` to `level_8.webp`. |
 | Developer mode and the bug log | `js/devmode.js`. Skip logic: `devSkipAhead` in `js/game.js`. When the owner sends `CC-bug-report.html`, it holds his notes, screenshots, positions and any errors. |
@@ -42,15 +44,24 @@ The owner doesn't code. Explain changes in plain language.
 
 ## Still to do
 
-- Socrates' back-view sheet (`socrates_back_sheet.png`) is a repair. The original had the top of his head cut off, so Claude rebuilt the crown from his own feathers and front-view tufts. His arms are still ragged. Needs a new sheet from the owner.
+- Socrates' walk sheets show a peg leg in frame 1 and two boots in frames 2 to 5 (that is how the owner's art came). Ask before changing.
+- The Level 8 title card was assembled by Claude from the owner's bike art. Swap in his if he paints one.
+
 - Coach Stripes (`maggie` in the code) and Grizzly say "Reactor Core", "Crater Plaza" and "Trading Post" style names from an older script. The first Grizzly clip was trimmed to "Well I'll be feathered!" because it went on to name a different shop.
-- The Level 8 title card is a stand-in Claude assembled from game art. The owner painted cards 1 to 7. Swap in his if he makes one.
-- The Level 6 background (`pano_park_1.jpg`) shows a real movie's park sign and logo. Replace before any public or paid release.
 - The upstairs "infested building" hallways have no furniture to climb yet.
 - Test on a real Android phone and with two real controllers.
 - Difficulty tuning after friends play it.
 
 ## Log
+
+### v1.5.00, Claude, Dec 24 2026
+- Level 8 rebuilt around the owner's bike and thruster-fire art. Skyscrapers you must pass in front of or behind (they go see-through when you're behind one), four parallax layers with mist between them, cannons fire from the nose, hold left to swing around and shoot behind you. Depth is shallower so bikes stay big.
+- Every Level 8 villain wears a jetpack. New: ferrets that attack from behind.
+- Level 8 boss is Emperor Caliban in his hover chair: bolt fan, burning lane, jetpack guards, and a ramming charge.
+- Story change to fit: Caliban now escapes at the end of Level 7 and is beaten for good in Level 8.
+- A real door on every place you can enter, including exits and stairs. Safes no longer sit in front of doors, and E picks whichever is closer.
+- Socrates: clean head and eye from the side (both directions and left crouch), new front, 3/4 and back sheets, all from the owner's design sheet.
+- Level 6 gate background replaced with the owner's version. Truck perches re-measured. Petra's line no longer names the movie.
 
 ### v1.4.00, Claude, Dec 24 2026
 - Developer mode (Settings): can't die, skip ahead, finish level, log bugs with a screenshot, save them as one report file. Developer runs don't go on the scoreboard.

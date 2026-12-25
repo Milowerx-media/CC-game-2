@@ -1,11 +1,11 @@
-import { AssetStore } from "./sprites.js?v=140";
-import { sound } from "./audio.js?v=140";
-import { voices } from "./voices.js?v=140";
-import { LockpickMinigame } from "./lockpick.js?v=140";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=140";
-import { SkyRun } from "./skyrun.js?v=140";
-import { LevelCuts } from "./levelcuts.js?v=140";
-import { DEV, DevTools } from "./devmode.js?v=140";
+import { AssetStore } from "./sprites.js?v=150";
+import { sound } from "./audio.js?v=150";
+import { voices } from "./voices.js?v=150";
+import { LockpickMinigame } from "./lockpick.js?v=150";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=150";
+import { SkyRun } from "./skyrun.js?v=150";
+import { LevelCuts } from "./levelcuts.js?v=150";
+import { DEV, DevTools } from "./devmode.js?v=150";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -19,7 +19,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=140";
+} from "./level.js?v=150";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -37,9 +37,9 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=140";
-import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame } from "./renderer.js?v=140";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=140";
+} from "./entities.js?v=150";
+import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame } from "./renderer.js?v=150";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=150";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -66,11 +66,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=140";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=140";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=140";
+} from "./economy.js?v=150";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=150";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=150";
 
-export const GAME_VERSION = "v1.4.00";
+export const GAME_VERSION = "v1.5.00";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -2218,7 +2218,7 @@ const skyHooks = {
     if (ui.bossTitle) ui.bossTitle.textContent = title;
     if (ui.bossBarFill) ui.bossBarFill.style.width = "100%";
     ui.bossHud.classList.remove("hidden");
-    showBanner("LEVEL 8 FINAL BOSS", "SPARKS-WELDER WASP: WATCH THE BURNING LANES!", 3);
+    showBanner("LEVEL 8 FINAL BOSS", "EMPEROR CALIBAN: WATCH THE BURNING LANES!", 3);
     voices.sayCombatQuip(state.selectedHero, "boss", true);
   },
   bossBar: (f) => {
@@ -2363,7 +2363,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
     state.levelIndex === 2 ? new GeneralFangBoss(state.level.bossArena, meta.bossHp || 68) :
     state.levelIndex === 3 ? new LordRatchetBoss(state.level.bossArena, meta.bossHp || 76) :
     state.levelIndex === 5 ? new MortarTortoiseBoss(state.level.bossArena, meta.bossHp || 165) :
-    new IronVultureBoss(state.level.bossArena, meta.bossHp || 38, { canEscape: state.levelIndex < 6 });
+    new IronVultureBoss(state.level.bossArena, meta.bossHp || 38, { canEscape: true }); // he only goes down for good in Level 8
   state.projectiles = [];
   state.shockwaves = [];
   state.bombs = [];
@@ -6218,6 +6218,11 @@ function updatePlaying(dt) {
         break;
       }
     }
+  }
+  // Both use the E button, so only the closer one answers.
+  if (state.nearDoor && state.nearSafe) {
+    const gap = (o) => Math.abs(p.footX - (o.x + o.w * 0.5));
+    if (gap(state.nearDoor) <= gap(state.nearSafe)) state.nearSafe = null; else state.nearDoor = null;
   }
 
   // Checkpoints

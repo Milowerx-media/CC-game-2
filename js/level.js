@@ -1,4 +1,4 @@
-import { buildFurniture, perchVillains } from "./furniture.js?v=140";
+import { buildFurniture, perchVillains } from "./furniture.js?v=150";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -295,7 +295,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "petra",
         speakerName: "AGENT PETRA",
         eyebrow: "TRACKING CALIBAN'S ESCAPE POD",
-        text: "His thrusters crashed right past the old Ruined Mall into the mutant Jurassic Park quarantine zone! Mortar-Back Tortoise is guarding the perimeter!"
+        text: "His thrusters crashed right past the old Ruined Mall into the mutant dinosaur quarantine zone! Mortar-Back Tortoise is guarding the perimeter!"
       },
       {
         speaker: "betto",
@@ -369,29 +369,29 @@ export const CAMPAIGN_LEVELS = [
     subtitle: "CALIBAN'S SUPREME STRONGHOLD",
     theme: "citadel",
     accent: "#ffd166",
-    problem: "Cornered at Ellay's fortified City Hall & Courthouse, Emperor Caliban deployed his elite RIOT-SHIELD LYNX guard and locked down the steps for one final winner-take-all battle!",
-    objective: "Breach the suburban barricades, fight through the ruined Courthouse, flank RIOT-SHIELD LYNX, and defeat EMPEROR CALIBAN once and for all!",
-    threatTag: "GRAND FINALE: RIOT-SHIELD LYNX & EMPEROR CALIBAN",
+    problem: "Cornered at Ellay's fortified City Hall & Courthouse, Emperor Caliban deployed his elite RIOT-SHIELD LYNX guard and locked down the steps!",
+    objective: "Breach the suburban barricades, fight through the ruined Courthouse, flank RIOT-SHIELD LYNX, and drive EMPEROR CALIBAN out of City Hall!",
+    threatTag: "SIEGE: RIOT-SHIELD LYNX & EMPEROR CALIBAN",
     miniBossName: "⚠ RIOT-SHIELD LYNX — SYNDICATE ELITE GUARD",
     miniBossBannerSub: "LEVEL 7 MID-BOSS // ARMORED CAR-DOOR SHIELD",
     miniBossBannerMain: "RIOT-SHIELD LYNX — FLANK OR BOMB HIS SHIELD!",
     miniBossHp: 158,
-    bossName: "⚠ EMPEROR CALIBAN — SUPREME CITADEL FINALE",
-    bossBannerSub: "GRAND FINALE // NO ESCAPE LEFT!",
-    bossBannerMain: "EMPEROR CALIBAN — END HIS REIGN FOREVER!",
+    bossName: "⚠ EMPEROR CALIBAN — SUPREME CITADEL SIEGE",
+    bossBannerSub: "SHOWDOWN ON THE CITY HALL STEPS",
+    bossBannerMain: "EMPEROR CALIBAN — KNOCK HIM OFF HIS THRONE!",
     bossHp: 195,
     introStory: [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 7 OF 8 // THE GRAND FINALE",
+        eyebrow: "LEVEL 7 OF 8 // THE SIEGE",
         text: "This is it, Feathered Freedom Fighters! Caliban's Hover-Throne thrusters are smoking — he's barricaded himself on the steps of Ellay City Hall with nowhere left to fly!"
       },
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "FINAL ORDERS — LIBERATE ELLAY!",
-        text: "Watch out for RIOT-SHIELD LYNX's steel car-door shield — jump behind him or blast him with Cryo & EMP bombs! Then bring down Emperor Caliban for good!"
+        text: "Watch out for RIOT-SHIELD LYNX's steel car-door shield — jump behind him or blast him with Cryo & EMP bombs! Then bring down Emperor Caliban!"
       },
       {
         speaker: "betto",
@@ -404,20 +404,20 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "CAMPAIGN VICTORY // ELLAY LIBERATED!",
-        text: "EMPEROR CALIBAN IS FINISHED! His Hover-Throne is scrap metal on the steps of City Hall — Ellay belongs to the people again!"
+        eyebrow: "LEVEL 7 COMPLETE // CITY HALL IS OURS!",
+        text: "City Hall is ours! But Caliban limped off on that Hover-Throne, trailing smoke over the skyline. He is NOT getting away this time!"
       },
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
         eyebrow: "HEROES OF ELLAY",
-        text: "Survivors are pouring out of The Rusty Tap, Metro Supply, Clinic & Chems, and the Grand Bazaar cheering our names. Seven districts liberated — we did it, team!"
+        text: "Survivors are pouring out of The Rusty Tap, Metro Supply, Clinic & Chems, and the Grand Bazaar cheering our names. Seven districts liberated, and one cat to go!"
       },
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "MISSION ACCOMPLISHED",
-        text: "Hmph... finest squad I ever marched with. Now somebody pour me a Rad-Tonic at The Rusty Tap — this old bird earned a vacation!"
+        eyebrow: "ONE LAST CHASE: LEVEL 8",
+        text: "There's a human garage under these steps, and something in it still has fuel. Who here can ride a bike?"
       }
     ]
   },
@@ -430,11 +430,11 @@ export const CAMPAIGN_LEVELS = [
     subtitle: "HOVER BIKES OVER THE RUINS",
     theme: "sky",
     accent: "#ff9f6b",
-    problem: "Caliban is beaten, but SPARKS-WELDER WASP grabbed the Syndicate's last fuel and is making a run for it over the rooftops with the whole air gang!",
-    objective: "Ride hover bikes across the skyline. Steer nearer and farther to dodge towers, water tanks and signs, then bring down the Wasp!",
-    threatTag: "THREAT: SPARKS-WELDER WASP & THE AIR GANG",
+    problem: "Caliban is making a run for it over the rooftops on what is left of his Hover-Throne, and every goon with a jetpack is covering his escape!",
+    objective: "Ride hover bikes across the skyline. Slip in front of the skyscrapers or behind them, blast the jetpack gang, and bring down EMPEROR CALIBAN for good!",
+    threatTag: "GRAND FINALE: EMPEROR CALIBAN & THE JETPACK GANG",
     miniBossName: "",
-    bossName: "⚠ SPARKS-WELDER WASP: QUEEN OF THE AIR GANG",
+    bossName: "⚠ EMPEROR CALIBAN: LAST FLIGHT OF THE HOVER-THRONE",
     introStory: [
       {
         speaker: "socrates",
@@ -446,7 +446,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "petra",
         speakerName: "AGENT PETRA",
         eyebrow: "HOW TO RIDE",
-        text: "Up and down on the stick moves you farther away or closer. Jump climbs, dash dives. If a building's in your lane, get out of its lane!"
+        text: "Up on the stick takes you behind the skyscrapers, down brings you in front. Jump climbs, dash dives. If one sneaks up behind you, hold left and swing around!"
       },
       {
         speaker: "betto",
@@ -459,8 +459,8 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 8 COMPLETE // SKIES CLEARED!",
-        text: "That's the last of the air gang. From up here you can see all of it. Whoever the humans were, they built big."
+        eyebrow: "CAMPAIGN VICTORY // ELLAY LIBERATED!",
+        text: "EMPEROR CALIBAN IS FINISHED! Ellay belongs to the people again. From up here you can see all of it. Whoever the humans were, they built big."
       },
       {
         speaker: "betto",
@@ -471,6 +471,30 @@ export const CAMPAIGN_LEVELS = [
     ]
   }
 ];
+
+// v1.5: a door you can see on every place you can enter. City doors sit in the painted doorways.
+// In the other levels the painting often has no building there, so the door gets its own shelter.
+// Safes and doors share the E button, so a safe never sits in front of a door.
+function clearDoorways(safes, doors) {
+  const gap = 190;
+  for (const sf of safes || []) {
+    for (let pass = 0; pass < 3; pass++) {
+      const c = sf.x + sf.w * 0.5, d = doors.find((q) => Math.abs(q.x + q.w * 0.5 - c) < gap - 1);
+      if (!d) break;
+      const dc = d.x + d.w * 0.5, side = pass === 0 ? (c >= dc ? 1 : -1) : 1;
+      sf.x = dc + side * gap - sf.w * 0.5;
+    }
+  }
+  return safes;
+}
+
+function fitDoors(doors, theme) {
+  for (const d of doors) {
+    if (theme) { d.hut = theme; d.doorBotY = 596; d.doorTopY = 596 - 166; }
+    else { const mid = Math.max(132, Math.min(168, d.doorBotY - d.doorTopY)); d.doorTopY = d.doorBotY - mid; }
+  }
+  return doors;
+}
 
 // Walkable upper building awnings, marquees & canopies aligned to the EXACT pixel of our people-sized 2880x720 HD panorama!
 // Panorama cycle width = 4 strips * 2610px stride = 10440px. Every cycle repeats these real architectural ledges!
@@ -666,6 +690,7 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
       onRoof: false,
       label: "Boulevard Vault"
     });
+    clearDoorways(safes, doors);
   }
   let roofSafeSeen = 0;
   for (const a of awnings) {
@@ -1397,6 +1422,7 @@ function buildLevel1Data() {
   const bArena1 = { triggerX: BOSS_TRIGGER_X, left: ARENA_LEFT, right: ARENA_RIGHT };
   const hordeArena1 = { triggerX: 4320, left: 3820, right: 5100, count: 25 };
   const allDoors = [...doors, ...buildInfestedBuildingDoors(WORLD_WIDTH, doors, mbArena1, bArena1, hordeArena1)];
+  fitDoors(allDoors);
   const roofLadders = buildRooftopLadders(awnings, allDoors);
   const furniture = buildFurniture("city", WORLD_WIDTH);
   perchVillains(furniture, enemySpawns, ["greaseRat", "scout", "riot", "ferret"], 1800, bArena1.left - 200);
@@ -1677,6 +1703,7 @@ function buildChapterLevelData(levelIdx) {
 
   const hordeArena = { triggerX: 3920, left: 3420, right: 4700, count: 25 };
   const allDoors = [...doors, ...buildThemeInfestedDoors(meta.theme, worldWidth, doors, mbArena, bossArena, hordeArena)];
+  fitDoors(allDoors, meta.theme);
   const roofLadders = buildRooftopLadders(awnings, allDoors);
   const furniture = buildFurniture(meta.theme, worldWidth);
   perchVillains(furniture, enemySpawns, [pickF(1), "scout", pickF(4)], 1400, bossArena.left - 200);
