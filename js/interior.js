@@ -1,6 +1,7 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { sound } from "./audio.js?v=103";
+import { HERO_SIZE } from "./entities.js?v=130";
+import { sound } from "./audio.js?v=130";
 
 export const INTERIORS = {
   tavern: {
@@ -890,6 +891,46 @@ function getPerspectiveLimits(wb, y) {
   };
 }
 
+// v1.2: this is a human room and our folk are small, so shopkeepers stand up on counters, shelves and stools.
+// x/y = where their feet rest on the painted furniture. talkX/talkY = the floor spot the hero talks from.
+const SHOP_FOLK_SIZE = 0.5;
+const PERCHES = {
+  bartender:      { x: 436, y: 442, talkX: 700, talkY: 552, r: 170 },
+  pip:            { x: 487, y: 512, talkX: 640, talkY: 612, r: 110 },
+  scavenger:      { x: 1040, y: 538, talkX: 905, talkY: 566, r: 120 },
+  bessie:         { x: 640, y: 412, talkX: 790, talkY: 528, r: 95 },
+  roxie:          { x: 610, y: 408, talkX: 618, talkY: 486, r: 135 },
+  chip:           { x: 372, y: 512, talkX: 440, talkY: 552, r: 115 },
+  echo:           { x: 722, y: 505, talkX: 722, talkY: 566, r: 110 },
+  squeaks:        { x: 486, y: 538, talkX: 486, talkY: 568, r: 100 },
+  barnaby:        { x: 655, y: 394, talkX: 662, talkY: 462, r: 175 },
+  maggie:         { x: 262, y: 414, talkX: 432, talkY: 552, r: 125 },
+  clinic_doc:     { x: 618, y: 407, talkX: 618, talkY: 486, r: 140 },
+  doc:            { x: 262, y: 478, talkX: 400, talkY: 558, r: 125 },
+  repair_bull:    { x: 540, y: 404, talkX: 532, talkY: 492, r: 150 },
+  repair_bolt:    { x: 838, y: 443, talkX: 790, talkY: 540, r: 120 },
+  repair_tusk:    { x: 326, y: 428, talkX: 360, talkY: 560, r: 118 },
+  armory_strider: { x: 640, y: 462, talkX: 640, talkY: 650, r: 130 },
+  armory_lion:    { x: 236, y: 484, talkX: 290, talkY: 560, r: 118 },
+  bazaar_lion:    { x: 640, y: 434, talkX: 640, talkY: 486, r: 145 }
+};
+
+for (const room of Object.values(INTERIORS)) {
+  for (const npc of room.npcs || []) {
+    const spot = PERCHES[npc.id];
+    npc.scale = (npc.scale || 0.88) * SHOP_FOLK_SIZE;
+    if (!spot) continue;
+    npc.x = spot.x; npc.y = spot.y;
+    npc.interactX = spot.talkX; npc.interactY = spot.talkY; npc.interactRadius = spot.r;
+    npc.stationaryBehindCounter = true; // stay put: it's a long way down
+    npc.behindCounter = false;
+    delete npc.requireBehindY;
+    // Draw in front of the counter they stand on, but behind a hero standing on the floor.
+    const over = (room.fgOverlays || []).find((o) => o.sortY >= spot.y);
+    npc.sortY = over ? over.sortY + 0.5 : spot.y;
+  }
+}
+
 export function resetInteriorGifts() {
   for (const tpl of Object.values(INTERIORS)) {
     for (const npc of tpl.npcs || []) {
@@ -1244,7 +1285,7 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
   const drawables = [];
   for (const npc of session.npcs) {
     drawables.push({
-      y: npc.y,
+      y: npc.sortY ?? npc.y,
       draw: () => drawNPC(ctx, assets, npc, session.nearNpc === npc, session.activeNpc === npc, time, inputProfile)
     });
   }
@@ -1757,6 +1798,14 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
 }
 
 function drawInteriorHero(ctx, session, assets, player, time) {
+  const s = HERO_SIZE[player.characterId] || 1;
+  ctx.save();
+  ctx.translate(session.px, session.py); ctx.scale(s, s); ctx.translate(-session.px, -session.py);
+  drawInteriorHeroArt(ctx, session, assets, player, time);
+  ctx.restore();
+}
+
+function drawInteriorHeroArt(ctx, session, assets, player, time) {
   const lim = getPerspectiveLimits(session.def.walkBounds, session.py);
   const isPetra = player.characterId === "petra";
   const isSocrates = player.characterId === "socrates";

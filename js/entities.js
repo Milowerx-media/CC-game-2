@@ -1,5 +1,5 @@
-import { RUN_CYCLE } from "./sprites.js?v=103";
-import { sound } from "./audio.js?v=103";
+import { RUN_CYCLE } from "./sprites.js?v=130";
+import { sound } from "./audio.js?v=130";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -7,7 +7,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=103";
+} from "./level.js?v=130";
 
 const GRAVITY = 2150;
 
@@ -20,6 +20,14 @@ export function aabbOverlap(a, b) {
   );
 }
 
+// v1.2: on-screen size of each hero relative to the original art (1 = original).
+// Petra was already the small size players liked, so she stays at 1; everyone else is half size.
+// Hitboxes, gun height and punch reach all follow this number automatically.
+export const HERO_SIZE = { cockatoo: 0.5, petra: 1, socrates: 0.5, betto: 0.5 };
+export const VILLAIN_SIZE = 0.5;   // street villains, half size
+export const GADGET_SIZE = 0.65;   // drones & turrets
+export const BUG_SIZE = 0.62;      // indoor insects
+
 export const HERO_ROSTER = {
   cockatoo: {
     id: "cockatoo",
@@ -27,9 +35,10 @@ export const HERO_ROSTER = {
     callsign: "CAPT. COCKATOO",
     sheet: "hero",
     spriteScale: 0.555,
-    bodyW: 54,
-    bodyH: 132,
-    crouchTrim: 40,
+    bodyW: 28,
+    bodyH: 66,
+    crouchTrim: 20,
+    maxHp: 4,
     maxSpeed: 425,
     jumpVel: -775,
     doubleJumpVel: -695,
@@ -47,7 +56,7 @@ export const HERO_ROSTER = {
     bodyW: 34,
     bodyH: 58,
     crouchTrim: 18,
-    maxHp: 8,
+    maxHp: 4,
     maxSpeed: 465,
     jumpVel: -815,
     doubleJumpVel: -725,
@@ -64,10 +73,10 @@ export const HERO_ROSTER = {
     callsign: "SGT. SOCRATES",
     sheet: "socrates",
     spriteScale: 0.43,
-    bodyW: 50,
-    bodyH: 104,
-    crouchTrim: 32,
-    maxHp: 10,
+    bodyW: 28,
+    bodyH: 54,
+    crouchTrim: 16,
+    maxHp: 5,
     maxSpeed: 360,
     jumpVel: -765,
     doubleJumpVel: -690,
@@ -84,10 +93,10 @@ export const HERO_ROSTER = {
     callsign: "BETTO",
     sheet: "hero",
     spriteScale: 0.595,
-    bodyW: 48,
-    bodyH: 148,
-    crouchTrim: 44,
-    maxHp: 8,
+    bodyW: 26,
+    bodyH: 74,
+    crouchTrim: 22,
+    maxHp: 4,
     maxSpeed: 495,
     jumpVel: -825,
     doubleJumpVel: -740,
@@ -106,6 +115,10 @@ export class Player {
     this.h = 108;
     this.characterId = characterId;
     this.reset(x, y, characterId);
+  }
+
+  get sz() {
+    return HERO_SIZE[this.characterId] || 1;
   }
 
   get profile() {
@@ -130,7 +143,7 @@ export class Player {
     const hpRatio = this.maxHp > 0 ? this.hp / this.maxHp : 1;
     this.setCharacter(newHeroId);
     const prof = this.profile;
-    this.maxHp = (prof.maxHp || 8) + (this.bonusMaxHp || 0);
+    this.maxHp = (prof.maxHp || 4) + (this.bonusMaxHp || 0);
     this.hp = Math.max(1, Math.min(this.maxHp, Math.round(hpRatio * this.maxHp)));
     this.isJetFlying = false;
     this.superBlitzTimer = 0;
@@ -139,8 +152,8 @@ export class Player {
     this.scaleY = 1.22;
     sound.playPowerup();
     if (fx) {
-      fx.addShockwave(this.footX, this.y + 52, 92, prof.bulletColor);
-      fx.burstFeathers(this.footX, this.y + 46, 16, prof.featherPalette);
+      fx.addShockwave(this.footX, this.y + 52 * this.sz, 92, prof.bulletColor);
+      fx.burstFeathers(this.footX, this.y + 46 * this.sz, 16, prof.featherPalette);
       fx.addPopup(this.footX, this.y - 24, `TAG IN: ${prof.name.toUpperCase()}!`, prof.bulletColor, 18);
     }
     return true;
@@ -158,7 +171,7 @@ export class Player {
     this.crouching = false;
 
     const prof = this.profile;
-    this.maxHp = (prof.maxHp || 8) + (this.bonusMaxHp || 0);
+    this.maxHp = (prof.maxHp || 4) + (this.bonusMaxHp || 0);
     this.hp = this.maxHp;
     this.invulnTimer = 0;
     this.hurtTimer = 0;
@@ -257,12 +270,12 @@ export class Player {
     const activeMin = 0.05;
     const activeMax = this.characterId === "socrates" ? 0.36 : 0.21;
     if (this.punchTimer <= activeMin || this.punchTimer > activeMax) return null;
-    const reach = this.characterId === "socrates" ? 88 : 74;
+    const reach = (this.characterId === "socrates" ? 88 : 74) * Math.max(0.68, this.sz * 0.68);
     return {
-      x: this.facing === 1 ? this.x + this.w - 6 : this.x - reach + 6,
-      y: this.y + 18,
+      x: this.facing === 1 ? this.x + this.w - 4 : this.x - reach + 4,
+      y: this.y + 18 * this.sz,
       w: reach,
-      h: 64
+      h: 64 * this.sz
     };
   }
 
@@ -294,15 +307,15 @@ export class Player {
     const worldAngle = this.facing === 1 ? effAim : Math.PI - effAim;
     // Exact upper barrel bore heights measured directly from each hero's standing & crouching sprites
     // so bullets ALWAYS emerge cleanly out of the upper gun barrel bore (never below the barrel!):
-    const pivotX = this.footX + this.facing * (this.crouching
+    const pivotX = this.footX + this.sz * this.facing * (this.crouching
       ? (isPetra ? 15 : isSocrates ? 24 : 26)
       : (isPetra ? 13 : isSocrates ? 22 : isBetto ? 26 : 28));
     const pivotY = this.crouching
-      ? this.footY - (isPetra ? 37 : isSocrates ? 96 : isBetto ? 93 : 110)
-      : this.footY - (isPetra ? 48 : isSocrates ? 114 : isBetto ? 140 : 124);
-    const barrelLen = this.crouching
+      ? this.footY - this.sz * (isPetra ? 37 : isSocrates ? 96 : isBetto ? 93 : 110)
+      : this.footY - this.sz * (isPetra ? 48 : isSocrates ? 114 : isBetto ? 140 : 124);
+    const barrelLen = this.sz * (this.crouching
       ? (isPetra ? 24 : 58)
-      : (isPetra ? 26 : isSocrates ? 62 : isBetto ? 68 : 66);
+      : (isPetra ? 26 : isSocrates ? 62 : isBetto ? 68 : 66));
     const barrelX = pivotX + Math.cos(worldAngle) * barrelLen;
     const barrelY = pivotY + Math.sin(worldAngle) * barrelLen;
     const baseDmg = (prof.bulletDamage || 1) + (this.bonusDamage || 0) + (this.hasGoldenCannon ? 2 : 0);
@@ -334,7 +347,7 @@ export class Player {
       this.scaleY = 1.12;
       sound.playExplosion(false);
       fx.burstSparks(barrelX, barrelY, 14, "#ffd166");
-      fx.burstDust(pivotX - this.facing * 26, pivotY, 8, "#d4c8b8"); // Bazooka rear backblast!
+      fx.burstDust(pivotX - this.facing * 26 * this.sz, pivotY, 8, "#d4c8b8"); // Bazooka rear backblast!
       fx.shake(5, 0.12);
       return true;
     }
@@ -381,7 +394,7 @@ export class Player {
         y: barrelY,
         vx: Math.cos(a) * speed,
         vy: Math.sin(a) * speed,
-        r: isSocrates ? (isMega ? 12 : 10) : (isMega ? 9 : 7),
+        r: isSocrates ? (isMega ? 10 : 7) : (isMega ? 8 : 5),
         friendly: true,
         isBullet: true,
         damage: dmg,
@@ -425,14 +438,14 @@ export class Player {
       this.vy = 0;
       this.scaleX = 1.32;
       this.scaleY = 0.8;
-      fx.addShockwave(this.footX, this.y + 52, 145, "#48f0d0");
-      fx.burstFeathers(this.footX, this.y + 46, 22, this.profile.featherPalette);
+      fx.addShockwave(this.footX, this.y + 52 * this.sz, 145, "#48f0d0");
+      fx.burstFeathers(this.footX, this.y + 46 * this.sz, 22, this.profile.featherPalette);
       for (let i = 0; i < 8; i++) {
         const localAng = 0.14 - (i / 7) * 1.45;
         const worldAng = this.facing === 1 ? localAng : Math.PI - localAng;
         projectiles.push({
-          x: this.footX + this.facing * 26,
-          y: this.y + 48,
+          x: this.footX + this.facing * 26 * this.sz,
+          y: this.y + 48 * this.sz,
           vx: Math.cos(worldAng) * 980,
           vy: Math.sin(worldAng) * 980,
           r: 10,
@@ -457,8 +470,8 @@ export class Player {
       this.vy = 0;
       this.scaleX = 1.3;
       this.scaleY = 0.82;
-      fx.addShockwave(this.footX, this.y + 52, 130, "#ff6ec7");
-      fx.burstFeathers(this.footX, this.y + 46, 18, this.profile.featherPalette);
+      fx.addShockwave(this.footX, this.y + 52 * this.sz, 130, "#ff6ec7");
+      fx.burstFeathers(this.footX, this.y + 46 * this.sz, 18, this.profile.featherPalette);
       return { sub: "PETRA SUPER MOVE", main: "PHANTOM BLADE BLITZ!" };
     }
 
@@ -467,14 +480,14 @@ export class Player {
       this.shootTimer = 0.65;
       this.muzzleFlashTimer = 0.09;
       this.gunRaise = 1;
-      fx.addShockwave(this.footX, this.y + 48, 120, "#ffb84d");
-      fx.burstSparks(this.footX + this.facing * 24, this.y + 20, 22, "#ffd166");
+      fx.addShockwave(this.footX, this.y + 48 * this.sz, 120, "#ffb84d");
+      fx.burstSparks(this.footX + this.facing * 24 * this.sz, this.y + 20 * this.sz, 22, "#ffd166");
       for (let i = 0; i < 5; i++) {
         const vx = this.facing * (240 + i * 155);
         const vy = -760 - i * 48;
         projectiles.push({
-          x: this.footX + this.facing * 22,
-          y: this.y + 18,
+          x: this.footX + this.facing * 22 * this.sz,
+          y: this.y + 18 * this.sz,
           vx,
           vy,
           gravity: 1120,
@@ -495,10 +508,10 @@ export class Player {
     this.shootTimer = 0.65;
     this.muzzleFlashTimer = 0.09;
     this.gunRaise = 1;
-    fx.addShockwave(this.footX, this.y + 52, 145, "#5ceeff");
-    fx.burstFeathers(this.footX, this.y + 46, 20, this.profile.featherPalette);
-    const originX = this.footX + this.facing * 32;
-    const originY = this.y + 48;
+    fx.addShockwave(this.footX, this.y + 52 * this.sz, 145, "#5ceeff");
+    fx.burstFeathers(this.footX, this.y + 46 * this.sz, 20, this.profile.featherPalette);
+    const originX = this.footX + this.facing * 32 * this.sz;
+    const originY = this.y + 48 * this.sz;
     for (let i = 0; i < 11; i++) {
       // Sweeps from slightly downward (-12°) all the way up into the sky (-96°) to obliterate ground + flying drones!
       const localAng = 0.16 - (i / 10) * 1.72;
@@ -537,15 +550,15 @@ export class Player {
     this.scaleY = isSocrates ? 0.94 : 0.91;
     sound.playPunchSwing();
     fx.addPunchArc(
-      this.footX + this.facing * 44,
-      this.y + 46,
+      this.footX + this.facing * 44 * this.sz,
+      this.y + 46 * this.sz,
       this.facing
     );
     // Socrates signature DETACH & ROCKET PUNCH LAUNCH — fires his flaming bionic fist forward!
     if (isSocrates && projectiles) {
       const dmg = this.megaTimer > 0 ? 6 : 3;
-      const launchX = this.footX + this.facing * 52;
-      const launchY = this.y + 52;
+      const launchX = this.footX + this.facing * 52 * this.sz;
+      const launchY = this.y + 52 * this.sz;
       projectiles.push({
         x: launchX,
         y: launchY,
@@ -577,7 +590,7 @@ export class Player {
     this.scaleX = 1.24;
     this.scaleY = 0.84;
     sound.playDash();
-    fx.burstDust(this.footX - this.facing * 14, this.footY - 24, 10, "#ffd166");
+    fx.burstDust(this.footX - this.facing * 14 * this.sz, this.footY - 24, 10, "#ffd166");
     return true;
   }
 
@@ -608,8 +621,8 @@ export class Player {
       this.invulnTimer = 0.85;
       this.vx = knockDir * 220;
       sound.playShieldBlock();
-      fx.addShockwave(this.footX, this.y + 48, 72, "#5ce06b");
-      fx.burstSparks(this.footX, this.y + 48, 16, "#8bf299");
+      fx.addShockwave(this.footX, this.y + 48 * this.sz, 72, "#5ce06b");
+      fx.burstSparks(this.footX, this.y + 48 * this.sz, 16, "#8bf299");
       fx.addPopup(this.footX, this.y - 12, this.shieldCharges > 0 ? "SHIELD BLOCK!" : "SHIELD BROKEN!", "#8bf299", 17);
       fx.shake(7, 0.16);
       return false;
@@ -622,7 +635,7 @@ export class Player {
       this.invulnTimer = 0.85;
       this.vx = knockDir * 235;
       sound.playShieldBlock();
-      fx.burstSparks(this.footX, this.y + 52, 16, arm.durability <= 1 ? "#ff6b57" : "#ffd166");
+      fx.burstSparks(this.footX, this.y + 52 * this.sz, 16, arm.durability <= 1 ? "#ff6b57" : "#ffd166");
       if (arm.durability > 0) {
         const low = arm.durability <= 2;
         const msg = arm.durability === 1
@@ -632,10 +645,10 @@ export class Player {
         fx.shake(6, 0.14);
       } else {
         // Durability reached 0 — the armor shatters and literally falls off onto the street!
-        fx.addShockwave(this.footX, this.y + 50, 86, "#ff6b57");
-        fx.burstSparks(this.footX, this.y + 50, 26, "#ffd166");
+        fx.addShockwave(this.footX, this.y + 50 * this.sz, 86, "#ff6b57");
+        fx.burstSparks(this.footX, this.y + 50 * this.sz, 26, "#ffd166");
         if (fx.addBrokenArmorDebris) {
-          fx.addBrokenArmorDebris(this.footX, this.y + 50, -knockDir, arm);
+          fx.addBrokenArmorDebris(this.footX, this.y + 50 * this.sz, -knockDir, arm);
         }
         fx.addPopup(this.footX, this.y - 18, `💥 ${arm.shortName} BROKE & FELL OFF!`, "#ff5c4d", 18);
         fx.shake(11, 0.24);
@@ -656,7 +669,7 @@ export class Player {
     this.scaleY = 1.15;
     sound.playPlayerHurt();
     fx.shake(12, 0.25);
-    fx.burstSparks(this.footX, this.y + 46, 14, "#ff5947");
+    fx.burstSparks(this.footX, this.y + 46 * this.sz, 14, "#ff5947");
     return true;
   }
 
@@ -865,7 +878,7 @@ export class Player {
         alpha: 0.72
       });
       if (Math.random() < 0.65) {
-        fx.burstSparks(this.footX, this.y + 52, 3, "#ff6ec7");
+        fx.burstSparks(this.footX, this.y + 52 * this.sz, 3, "#ff6ec7");
       }
     } else if (this.dashTimer > 0) {
       this.dashTimer -= dt;
@@ -945,7 +958,7 @@ export class Player {
       }
       // Blazing jet thruster sparks & exhaust smoke pouring out of his brass peg-leg!
       if (Math.random() < 0.85) {
-        const pegX = this.footX - this.facing * 8;
+        const pegX = this.footX - this.facing * 8 * this.sz;
         const pegY = this.footY + 4;
         fx.burstSparks(pegX, pegY, 2, Math.random() < 0.45 ? "#5ceeff" : "#ffae36");
         if (Math.random() < 0.45) fx.burstDust(pegX, pegY + 8, 1, "#d9c8b0");
@@ -1033,7 +1046,7 @@ export class Player {
 
     if (this.vy >= 0) {
       for (const p of platforms) {
-        const horiz = this.x + this.w - 8 > p.x && this.x + 8 < p.x + p.w;
+        const horiz = this.x + this.w - 5 > p.x && this.x + 5 < p.x + p.w;
         if (!horiz) continue;
         if (prevBottom <= p.y + 14 && this.y + this.h >= p.y) {
           this.y = p.y - this.h;
@@ -1064,7 +1077,7 @@ export class Player {
         } else {
           sound.playStep();
         }
-        fx.burstDust(this.footX - this.facing * 12, this.footY, 3, "#b9aea0");
+        fx.burstDust(this.footX - this.facing * 12 * this.sz, this.footY, 3, "#b9aea0");
       }
     } else {
       this.stepSoundFlag = -1;
@@ -1096,6 +1109,8 @@ export class Player {
 }
 
 let nextEntityId = 1;
+
+const MELEE_REACH = 0.6;
 
 export class Enemy {
   constructor(spawn) {
@@ -1551,6 +1566,15 @@ export class Enemy {
       this.type === "centipede" || this.type === "scorpion" || this.type === "beetle" ||
       this.type === "wasp" || this.type === "spider";
     this.bugScale = isIndoorBug ? (spawn.bugScale || 1.0) : 1.0;
+    // Half-size villains: shrink the body around its feet so it still stands on the ground.
+    this.sz = isIndoorBug ? 1 : (this.type === "drone" || this.type === "turret" ? GADGET_SIZE : VILLAIN_SIZE);
+    if (this.sz !== 1) {
+      const footX = this.x + this.w * 0.5, footY = this.y + this.h;
+      this.w = Math.round(this.w * this.sz);
+      this.h = Math.round(this.h * this.sz);
+      this.x = footX - this.w * 0.5;
+      this.y = footY - this.h;
+    }
     this.isTinySwarm = Boolean(spawn.isTinySwarm);
     this.contactDamage = this.isTinySwarm ? 0.20 : (this.bugScale < 0.65 ? 0.5 : 1);
     if (isIndoorBug && Math.abs(this.bugScale - 1.0) > 0.03) {
@@ -1574,6 +1598,13 @@ export class Enemy {
         this.scoreValue = Math.round(this.scoreValue * 1.75);
         this.speed = Math.round(this.speed * 0.9);
       }
+    }
+    if (isIndoorBug && !this.isTinySwarm) {
+      // Bugs shrink with everyone else (after their toughness has been worked out above).
+      this.bugScale *= BUG_SIZE;
+      this.w = Math.max(16, Math.round(this.w * BUG_SIZE));
+      this.h = Math.max(11, Math.round(this.h * BUG_SIZE));
+      if (this.type !== "wasp") this.y = (this.groundY || spawn.y) - this.h;
     }
     this.prevFacing = this.facing;
     this.turnTimer = 0;
@@ -1642,7 +1673,7 @@ export class Enemy {
       this.hitFlash = 0.08;
       this.vx = knockDir * 110;
       if (fx) {
-        fx.burstSparks(this.cx + this.facing * 24, this.cy - 4, 8, "#7df9ff");
+        fx.burstSparks(this.cx + this.facing * 24 * this.sz, this.cy - 4, 8, "#7df9ff");
         fx.addPopup(this.cx, this.y - 10, this.type === "riotLynx" ? "🛡 RIOT SHIELD!" : "🛡 HUBCAP BLOCK!", "#7df9ff", 12);
       }
       sound.playDeflect();
@@ -1738,11 +1769,12 @@ export class Enemy {
       this.type === "panther" || this.type === "staticSpider" ? 64 :
       this.type === "saboteur" ? 60 :
       this.type === "spider" ? 54 : 56;
+    const r = reach * MELEE_REACH;
     return {
-      x: this.facing === 1 ? this.x + this.w - 8 : this.x - reach + 8,
-      y: this.y + (this.type === "spider" ? 12 : 22),
-      w: reach,
-      h: this.type === "spider" ? 54 : 64
+      x: this.facing === 1 ? this.x + this.w - 4 : this.x - r + 4,
+      y: this.y + this.h * 0.18,
+      w: r,
+      h: this.h * 0.6
     };
   }
 
@@ -1788,8 +1820,9 @@ export class Enemy {
       if (this.type !== "drone" && this.type !== "wasp" && this.type !== "tomcat" && this.type !== "drillDrone" && this.type !== "tinPigeon" && this.type !== "turret") {
         this.vy = Math.min(900, this.vy + 1850 * dt);
         this.y += this.vy * dt;
-        if (this.y + this.h >= GROUND_Y) {
-          this.y = GROUND_Y - this.h;
+        const standY = this.groundY || GROUND_Y;
+        if (this.y + this.h >= standY) {
+          this.y = standY - this.h;
           this.vy = 0;
           this.onGround = true;
         }
@@ -1798,7 +1831,7 @@ export class Enemy {
     }
 
     const dx = player.footX - this.cx;
-    const dy = (player.y + 44) - this.cy;
+    const dy = player.cy - this.cy;
     const dist = Math.hypot(dx, dy);
 
     // 1. Rear-Flank Ambush Bug: bursts out from BEHIND the player once they advance deeper down the corridor!
@@ -1833,8 +1866,8 @@ export class Enemy {
         this.vy = 210;
         this.vx = Math.sign(dx || 1) * this.speed * 0.85;
         if (fx) {
-          fx.burstDust(this.cx, this.y + 12, 8, "#cbbba4");
-          fx.addPopup(this.cx, this.y + 38, "⚠ DROP AMBUSH!", "#ffd166", 12);
+          fx.burstDust(this.cx, this.y + 12 * this.sz, 8, "#cbbba4");
+          fx.addPopup(this.cx, this.y + 38 * this.sz, "⚠ DROP AMBUSH!", "#ffd166", 12);
         }
         sound.playPunchSwing();
       }
@@ -1925,8 +1958,8 @@ export class Enemy {
             this.fireTimer = 1.95 + Math.random() * 0.55;
             this.punchTimer = this.punchDuration || 0.40;
             projectiles.push({
-              x: this.cx + this.facing * 30,
-              y: this.y + 42,
+              x: this.cx + this.facing * 30 * this.sz,
+              y: this.y + 42 * this.sz,
               vx: this.facing * 490,
               vy: Math.max(-75, Math.min(75, dy * 0.45)),
               r: 7,
@@ -1938,7 +1971,7 @@ export class Enemy {
             sound.playPunchSwing();
           }
           // Close range melee strike (Badger Brute sledgehammer, Cricket vine whip, Chain Wolf chain lash, Mongrel lunge, etc.)
-        } else if (this.type !== "tortoise" && Math.abs(dx) < meleeDist && Math.abs(dy) < 88 && this.punchCooldown <= 0) {
+        } else if (this.type !== "tortoise" && Math.abs(dx) < meleeDist * MELEE_REACH && Math.abs(dy) < 52 && this.punchCooldown <= 0) {
           this.punchTimer = this.punchDuration || 0.28;
           this.punchCooldown =
             this.type === "brute" || this.type === "toad" ? 1.35 :
@@ -1951,15 +1984,15 @@ export class Enemy {
               this.facing
             );
             if (this.type === "brute" || this.type === "toad" || this.type === "mole") {
-              fx.addShockwave(this.cx + this.facing * 54, this.groundY - 4, 68, this.type === "toad" ? "#7eff4d" : "#ffae36");
-              fx.burstDust(this.cx + this.facing * 54, this.groundY, 10, "#cbbba4");
+              fx.addShockwave(this.cx + this.facing * 54 * this.sz, this.groundY - 4, 68, this.type === "toad" ? "#7eff4d" : "#ffae36");
+              fx.burstDust(this.cx + this.facing * 54 * this.sz, this.groundY, 10, "#cbbba4");
               fx.shake(6, 0.16);
             } else if (this.type === "cricket") {
-              fx.burstSparks(this.cx + this.facing * 72, this.y + 48, 10, "#67e878");
+              fx.burstSparks(this.cx + this.facing * 72 * this.sz, this.y + 48 * this.sz, 10, "#67e878");
             } else if (this.type === "chainWolf") {
-              fx.burstSparks(this.cx + this.facing * 74, this.y + 48, 12, "#ffae36");
+              fx.burstSparks(this.cx + this.facing * 74 * this.sz, this.y + 48 * this.sz, 12, "#ffae36");
             } else if (this.type === "panther" || this.type === "ferret" || this.type === "mongrel") {
-              fx.burstSparks(this.cx + this.facing * 42, this.y + 44, 7, "#ffd166");
+              fx.burstSparks(this.cx + this.facing * 42 * this.sz, this.y + 44 * this.sz, 7, "#ffd166");
             }
           }
           sound.playPunchSwing();
@@ -2002,8 +2035,8 @@ export class Enemy {
               this.punchTimer = this.punchDuration || 0.40;
               const flightT = Math.max(0.55, Math.min(1.08, Math.abs(dx) / 340));
               projectiles.push({
-                x: this.cx + this.facing * 24,
-                y: this.y + 38,
+                x: this.cx + this.facing * 24 * this.sz,
+                y: this.y + 38 * this.sz,
                 vx: dx / flightT,
                 vy: -440 - Math.random() * 65,
                 r: 14,
@@ -2028,8 +2061,8 @@ export class Enemy {
               this.punchTimer = this.punchDuration || 0.46;
               const flightT = Math.max(0.65, Math.min(1.15, Math.abs(dx) / 310));
               projectiles.push({
-                x: this.cx + this.facing * 28,
-                y: this.y + 22,
+                x: this.cx + this.facing * 28 * this.sz,
+                y: this.y + 22 * this.sz,
                 vx: dx / flightT,
                 vy: -480,
                 gravity: 880,
@@ -2052,8 +2085,8 @@ export class Enemy {
               this.punchTimer = this.punchDuration || 0.50;
               const flightT = Math.max(0.8, Math.min(1.3, Math.abs(dx) / 280));
               projectiles.push({
-                x: this.cx + this.facing * 12,
-                y: this.y + 10,
+                x: this.cx + this.facing * 12 * this.sz,
+                y: this.y + 10 * this.sz,
                 vx: dx / flightT,
                 vy: -620,
                 gravity: 960,
@@ -2064,7 +2097,7 @@ export class Enemy {
                 color: "#ff9f2e"
               });
               if (fx) {
-                fx.burstSparks(this.cx + this.facing * 12, this.y + 8, 12, "#ffd166");
+                fx.burstSparks(this.cx + this.facing * 12 * this.sz, this.y + 8 * this.sz, 12, "#ffd166");
                 fx.shake(5, 0.14);
               }
               sound.playExplosion(false);
@@ -2079,8 +2112,8 @@ export class Enemy {
               this.punchTimer = this.punchDuration || 0.46;
               for (let k = -1; k <= 1; k++) {
                 projectiles.push({
-                  x: this.cx + this.facing * 38,
-                  y: this.y + 48 + k * 8,
+                  x: this.cx + this.facing * 38 * this.sz,
+                  y: this.y + 48 * this.sz + k * 8,
                   vx: this.facing * (380 + k * 45),
                   vy: k * 42,
                   r: 10,
@@ -2090,7 +2123,7 @@ export class Enemy {
                   color: k === 0 ? "#5ceeff" : "#ff8c2e"
                 });
               }
-              if (fx) fx.burstSparks(this.cx + this.facing * 42, this.y + 48, 10, "#5ceeff");
+              if (fx) fx.burstSparks(this.cx + this.facing * 42 * this.sz, this.y + 48 * this.sz, 10, "#5ceeff");
               sound.playLaser();
             }
           }
@@ -2103,8 +2136,8 @@ export class Enemy {
               this.punchTimer = this.punchDuration || 0.42;
               for (let k = 0; k < 3; k++) {
                 projectiles.push({
-                  x: this.cx + this.facing * 34,
-                  y: this.y + 52,
+                  x: this.cx + this.facing * 34 * this.sz,
+                  y: this.y + 52 * this.sz,
                   vx: this.facing * (270 + k * 65),
                   vy: -260 - k * 55,
                   gravity: 760,
@@ -2115,7 +2148,7 @@ export class Enemy {
                   color: "#ff6b2b"
                 });
               }
-              if (fx) fx.burstSparks(this.cx + this.facing * 36, this.y + 52, 10, "#ffae36");
+              if (fx) fx.burstSparks(this.cx + this.facing * 36 * this.sz, this.y + 52 * this.sz, 10, "#ffae36");
               sound.playPunchSwing();
             }
           }
@@ -2128,8 +2161,8 @@ export class Enemy {
               this.punchTimer = this.punchDuration || 0.36;
               for (const vyOff of (this.type === "tarantula" ? [0] : [-45, 35])) {
                 projectiles.push({
-                  x: this.cx + this.facing * 30,
-                  y: this.y + 44,
+                  x: this.cx + this.facing * 30 * this.sz,
+                  y: this.y + 44 * this.sz,
                   vx: this.facing * 450,
                   vy: vyOff,
                   r: 9,
@@ -2139,7 +2172,7 @@ export class Enemy {
                   color: "#5ceeff"
                 });
               }
-              if (fx) fx.burstSparks(this.cx + this.facing * 30, this.y + 44, 10, "#7eefff");
+              if (fx) fx.burstSparks(this.cx + this.facing * 30 * this.sz, this.y + 44 * this.sz, 10, "#7eefff");
               sound.playLaser();
             }
           }
@@ -2153,7 +2186,7 @@ export class Enemy {
               for (let b = 0; b < 3; b++) {
                 projectiles.push({
                   x: this.cx + this.facing * (34 + b * 14),
-                  y: this.y + 52 + (b - 1) * 5,
+                  y: this.y + 52 * this.sz + (b - 1) * 5,
                   vx: this.facing * (500 + b * 25),
                   vy: (b - 1) * 18,
                   r: 7,
@@ -2173,8 +2206,8 @@ export class Enemy {
               this.punchTimer = this.punchDuration || 0.38;
               for (let b = 0; b < 2; b++) {
                 projectiles.push({
-                  x: this.cx + this.facing * 34,
-                  y: this.y + 46,
+                  x: this.cx + this.facing * 34 * this.sz,
+                  y: this.y + 46 * this.sz,
                   vx: this.facing * (360 + b * 60),
                   vy: -110 - b * 45,
                   gravity: 520,
@@ -2193,8 +2226,8 @@ export class Enemy {
               this.fireTimer = 2.3 + Math.random() * 0.5;
               this.punchTimer = this.punchDuration || 0.38;
               projectiles.push({
-                x: this.cx + this.facing * 26,
-                y: this.y + 38,
+                x: this.cx + this.facing * 26 * this.sz,
+                y: this.y + 38 * this.sz,
                 vx: this.facing * 320,
                 vy: -340,
                 gravity: 780,
@@ -2214,8 +2247,8 @@ export class Enemy {
               this.punchTimer = this.punchDuration || 0.46;
               for (const vyOff of [-40, 20]) {
                 projectiles.push({
-                  x: this.cx + this.facing * 42,
-                  y: this.y + 36,
+                  x: this.cx + this.facing * 42 * this.sz,
+                  y: this.y + 36 * this.sz,
                   vx: this.facing * 420,
                   vy: vyOff,
                   r: 12,
@@ -2225,7 +2258,7 @@ export class Enemy {
                   color: "#ff6b2b"
                 });
               }
-              if (fx) fx.burstSparks(this.cx + this.facing * 42, this.y + 36, 10, "#ff9f2e");
+              if (fx) fx.burstSparks(this.cx + this.facing * 42 * this.sz, this.y + 36 * this.sz, 10, "#ff9f2e");
               sound.playExplosion(false);
             }
           }
@@ -2237,7 +2270,7 @@ export class Enemy {
               this.fireTimer = this.type === "scorpion" ? 2.05 : 2.25;
               const spd = this.type === "scorpion" ? 420 : 340;
               projectiles.push({
-                x: this.cx + this.facing * 32 * (this.bugScale || 1),
+                x: this.cx + this.facing * 32 * this.sz * (this.bugScale || 1),
                 y: this.y + (this.type === "scorpion" ? 14 : 24) * (this.bugScale || 1),
                 vx: this.facing * spd,
                 vy: this.type === "scorpion" ? Math.max(-65, Math.min(65, dy * 0.35)) : -150,
@@ -2268,13 +2301,16 @@ export class Enemy {
               const muzX = this.cx + this.facing * (isHeavyChaingun ? 52 : 40);
               const muzY = this.y + Math.round(this.h * 0.48);
               const shots = isScattergun ? [-36, 36] : isHeavyChaingun ? [-18, 18] : [0];
-              for (const vyOff of shots) {
+              // Tilt the shot toward heroes standing on cars, counters or awnings so high ground is never a safe spot.
+              const aimVy = Math.max(-300, Math.min(200, (440 * (player.cy - muzY)) / Math.max(120, Math.abs(dx))));
+              for (const spread of shots) {
+                const vyOff = spread + (Math.abs(player.cy - muzY) > 34 ? aimVy : 0);
                 projectiles.push({
                   x: muzX,
                   y: muzY,
                   vx: this.facing * (isPlasma ? 470 : 440),
                   vy: vyOff,
-                  r: isHeavyChaingun ? 8 : 7,
+                  r: isHeavyChaingun ? 7 : 5,
                   friendly: false,
                   isBolt: !isPlasma,
                   life: 2.1,
@@ -2293,8 +2329,8 @@ export class Enemy {
               this.fireTimer = 2.4;
               this.punchTimer = 0.22;
               projectiles.push({
-                x: this.cx + this.facing * 32,
-                y: this.y + 28,
+                x: this.cx + this.facing * 32 * this.sz,
+                y: this.y + 28 * this.sz,
                 vx: this.facing * 390,
                 vy: 0,
                 r: 8,
@@ -2380,7 +2416,7 @@ export class Enemy {
             this.punchTimer = this.punchDuration || 0.40;
             const flightT = Math.max(0.55, Math.min(1.0, Math.abs(dx) / 360));
             projectiles.push({
-              x: this.cx + this.facing * 24,
+              x: this.cx + this.facing * 24 * this.sz,
               y: this.cy + 8,
               vx: dx / flightT,
               vy: -160,
@@ -2401,7 +2437,7 @@ export class Enemy {
             const speed = this.type === "wasp" || this.type === "drillDrone" ? 410 : 370;
             const safeDist = Math.max(1, dist);
             projectiles.push({
-              x: this.cx + this.facing * 20,
+              x: this.cx + this.facing * 20 * this.sz,
               y: this.cy + 6,
               vx: (dx / safeDist) * speed,
               vy: (dy / safeDist) * speed,
@@ -2421,8 +2457,8 @@ export class Enemy {
         if (this.fireTimer <= 0) {
           this.fireTimer = 1.95;
           projectiles.push({
-            x: this.cx + this.facing * 26,
-            y: this.y + 14,
+            x: this.cx + this.facing * 26 * this.sz,
+            y: this.y + 14 * this.sz,
             vx: this.facing * 430,
             vy: 0,
             r: 8,

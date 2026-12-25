@@ -1,0 +1,62 @@
+# HANDOFF: read this first
+
+Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one works at a time, always in this folder.
+
+1. Read this file before changing anything.
+2. When you finish, add an entry to the log at the bottom: what changed, what is left.
+3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
+4. Change every `?v=130` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+
+The owner doesn't code. Explain changes in plain language.
+
+## Decisions the owner made (do not undo)
+
+- **Everyone is half size.** Heroes felt too big and fights were too crowded. Petra kept her size because hers was the size he liked. Bosses stay huge on purpose.
+- **Half health:** 4 hits, Socrates 5. Dying fast is the point. Reference games: Broforce and Door Kickers.
+- **Humans are a legend.** They built this world, vanished, and nobody has ever seen one. The world is human-sized and the characters are small in it. Shopkeepers stand on counters, shelves and stools.
+- **Heroes jump in front of cars** and can stand on hoods and roofs.
+- **He likes safe puzzles** where you have to figure something out.
+
+## Where things are
+
+| Want to change | Go to |
+| --- | --- |
+| Character sizes | `HERO_SIZE`, `VILLAIN_SIZE`, `GADGET_SIZE`, `BUG_SIZE` at the top of `js/entities.js`. Hitboxes, gun height and reach follow. |
+| Hero health | `maxHp` in `HERO_ROSTER`, `js/entities.js` |
+| Cars and furniture you can stand on | `js/furniture.js`. Numbers are measured on the painted strips. If a `pano_*.jpg` is replaced, re-measure its row. |
+| Where shopkeepers stand | `PERCHES` in `js/interior.js` |
+| Hover bike level (Level 8) | `js/skyrun.js`. Course: `buildCourse()`. Villains: `FOES`. Checkpoints: `CHECKPOINTS`. |
+| LEVEL COMPLETE screen and level title cards | `js/levelcuts.js`, styles `.cut-*` at the end of `style.css`, sounds `playCutSlam` and `playLevelFanfare` in `js/audio.js`. Card art: `assets/cards/level_1.webp` to `level_8.webp`. |
+| Fuse box and code lock puzzles | `js/puzzles.js`. Which safe gets which: `SAFE_KINDS` in `js/game.js`. |
+
+## Traps
+
+- Drawing code in `drawPlayerArt` and `drawEnemy` uses the ORIGINAL full-size pixel numbers and the canvas is shrunk around it. Don't halve numbers in there.
+- In co-op, Player 1's controller is locked once Player 2 joins (`p1PadLocked` in `pollGamepad`). Removing that brings back the bug where any button on pad 2 took over Player 1.
+- With one controller in co-op, the pad is Player 2 and the keyboard is Player 1 (`isPadLentToPlayer2`).
+- Voice clips in `assets/voices` are leveled to -16 LUFS. Level new recordings the same way or they will be louder or quieter than the rest.
+- Level 8 has no `state.boss` or `state.miniBoss`. It runs `updateSky`, not `updatePlaying`.
+
+## Still to do
+
+- The Level 8 title card is a stand-in Claude assembled from game art. The owner painted cards 1 to 7. Swap in his if he makes one.
+- The Level 6 background (`pano_park_1.jpg`) shows a real movie's park sign and logo. Replace before any public or paid release.
+- The upstairs "infested building" hallways have no furniture to climb yet.
+- Test on a real Android phone and with two real controllers.
+- Difficulty tuning after friends play it.
+
+## Log
+
+### v1.3.00, Claude, Dec 24 2026
+- Hard cuts between levels, Broforce style: boss dies, LEVEL COMPLETE! slams in with a fanfare, score count-up and rank, then the next level's title card, then straight into play. The talking briefing is now optional between levels (Y on the title card). It still plays when a game starts from the title screen.
+- New back-view walk sheets for Captain and Petra (6 frames each), from the owner's art.
+- Fixed: SKIP TO ACTION did nothing from the keyboard (B and Esc). Fixed: a one-frame error when a boss died while shots were in the air.
+
+### v1.2.00, Claude, Dec 24 2026
+- Half-size characters, half health, smaller health packs.
+- Two-player fixed: controller mix-up, Player 2 punch crash, keyboard player unable to shoot with one pad, Player 2 shield pickup doing nothing, Player 2 immune to melee, bosses and hazards, villains ignoring Player 2.
+- Cars, counters, benches, shelves and more are solid in all 7 street levels. Some villains start on top of them, and gunmen aim up.
+- Shopkeepers moved onto counters and shelves. Human legend added to the Level 1 briefing.
+- New Level 8, Skyline Chase (hover bikes, 1 or 2 players).
+- New safe puzzles: fuse box and code lock. Neither uses bobby pins.
+- All 53 voice clips leveled to the same loudness.

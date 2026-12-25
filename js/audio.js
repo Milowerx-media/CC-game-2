@@ -342,6 +342,9 @@ class SoundEngine {
     } else if (mode === "story") {
       key = "wasteland";
       vol = 0.24;
+    } else if (mode === "levelcomplete") {
+      key = "action";
+      vol = 0.07; // out of the fanfare's way
     } else if (mode === "victory") {
       key = "action";
       vol = 0.36;
@@ -1145,6 +1148,41 @@ class SoundEngine {
     });
 
     this._playNoise(this.noisePink, t, 0.38, "bandpass", 650, 2600, 1.2, 0.3, 0.001, true);
+  }
+
+  // v1.3: heavy hit for words slamming onto the screen
+  playCutSlam(big = false) {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(big ? 150 : 190, t); o.frequency.exponentialRampToValueAtTime(big ? 34 : 52, t + 0.32);
+    g.gain.setValueAtTime(big ? 0.5 : 0.32, t); g.gain.exponentialRampToValueAtTime(0.001, t + (big ? 0.55 : 0.3));
+    o.connect(g).connect(this.sfxBus); o.start(t); o.stop(t + 0.6);
+    this._playNoise(this.noiseWhite, t, big ? 0.16 : 0.08, "highpass", 900, 300, 0.7, big ? 0.24 : 0.15, 0.001, big);
+  }
+
+  // v1.3: the LEVEL COMPLETE fanfare. Snare pickup, brass call, big held chord. About four seconds.
+  playLevelFanfare() {
+    if (this.muted || !this.ctx) return;
+    const t0 = this.ctx.currentTime + 0.05;
+    const brass = (f, at, dur, vol) => {
+      for (const [mul, type, k] of [[1, "sawtooth", 1], [1.004, "sawtooth", 0.7], [0.5, "triangle", 0.8]]) {
+        const o = this.ctx.createOscillator(), lp = this.ctx.createBiquadFilter(), g = this.ctx.createGain(), s = t0 + at;
+        o.type = type; o.frequency.value = f * mul;
+        lp.type = "lowpass"; lp.Q.value = 1.1; lp.frequency.setValueAtTime(500, s); lp.frequency.linearRampToValueAtTime(3000, s + 0.05); lp.frequency.linearRampToValueAtTime(1500, s + dur);
+        g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(vol * k, s + 0.025); g.gain.setValueAtTime(vol * k * 0.82, s + dur * 0.65); g.gain.exponentialRampToValueAtTime(0.0008, s + dur);
+        o.connect(lp).connect(g).connect(this.sfxBus); if (this.reverbSend) g.connect(this.reverbSend);
+        o.start(s); o.stop(s + dur + 0.05);
+      }
+    };
+    const snare = (at, v) => this._playNoise(this.noiseWhite, t0 + at, 0.09, "highpass", 1500, 900, 0.7, v, 0.001, true);
+    for (let i = 0; i < 5; i++) snare(i * 0.045, 0.05 + i * 0.022);
+    const G4 = 392, C5 = 523.25, E5 = 659.25, G5 = 783.99, A5 = 880, C6 = 1046.5;
+    brass(G4, 0.22, 0.14, 0.055); brass(G4, 0.36, 0.1, 0.05); brass(C5, 0.48, 0.24, 0.07); snare(0.22, 0.12); snare(0.48, 0.16);
+    brass(E5, 0.74, 0.13, 0.06); brass(C5, 0.88, 0.1, 0.05); brass(G5, 1.0, 0.36, 0.075); snare(0.74, 0.12); snare(1.0, 0.16);
+    [[220, 277.18, 440, A5], [246.94, 293.66, 392, G5]].forEach((ch, i) => ch.forEach((f) => brass(f, 1.42 + i * 0.3, 0.27, 0.036))); snare(1.42, 0.13); snare(1.72, 0.13);
+    for (let i = 0; i < 6; i++) snare(1.86 + i * 0.035, 0.05 + i * 0.015);
+    [130.81, 261.63, 329.63, 392, C5, E5, C6].forEach((f) => brass(f, 2.08, 1.9, 0.034)); snare(2.08, 0.24);
+    this._playNoise(this.noiseWhite, t0 + 2.08, 1.5, "highpass", 5200, 3600, 0.5, 0.075, 0.001, true); // cymbal
   }
 
   playVictory() {

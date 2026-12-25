@@ -1,7 +1,10 @@
-import { AssetStore } from "./sprites.js?v=103";
-import { sound } from "./audio.js?v=103";
-import { voices } from "./voices.js?v=103";
-import { LockpickMinigame } from "./lockpick.js?v=103";
+import { AssetStore } from "./sprites.js?v=130";
+import { sound } from "./audio.js?v=130";
+import { voices } from "./voices.js?v=130";
+import { LockpickMinigame } from "./lockpick.js?v=130";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=130";
+import { SkyRun } from "./skyrun.js?v=130";
+import { LevelCuts } from "./levelcuts.js?v=130";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -15,7 +18,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=103";
+} from "./level.js?v=130";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -33,9 +36,9 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=103";
-import { FXManager, computeCameraZoomTransform, isHazardActive, renderGame } from "./renderer.js?v=103";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=103";
+} from "./entities.js?v=130";
+import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame } from "./renderer.js?v=130";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=130";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -62,11 +65,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=103";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=103";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=103";
+} from "./economy.js?v=130";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=130";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=130";
 
-export const GAME_VERSION = "v1.1.03";
+export const GAME_VERSION = "v1.3.00";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -319,13 +322,25 @@ const lockpick = new LockpickMinigame({
   btnExit: ui.btnLockpickExit
 });
 
+// v1.2: safes come in three kinds, dealt out in turn: lockpick, fuse box, code lock.
+const safeDom = { overlay: ui.lockpickOverlay, canvas: ui.lockpickCanvas, tipText: ui.lockpickTipText, tierEl: ui.lockpickTier, clipsEl: ui.lockpickClips, btnTurn: ui.btnLockpickTurn, btnExit: ui.btnLockpickExit };
+const fusePuzzle = new FusePuzzle(safeDom);
+const codePuzzle = new CodePuzzle(safeDom);
+const LOCKPICK_BUTTON_TEXT = ui.btnLockpickTurn ? ui.btnLockpickTurn.textContent : "";
+const SAFE_KINDS = ["lock", "fuse", "code"];
+let nextSafeKind = 0;
+let safeGame = lockpick; // whichever one is open right now
+
 function openSafeLockpick(sf) {
   if (!sf || sf.cracked || state.mode !== "playing") return;
   if (state.doorWalk || state.hallTransition) return;
   if (state.horde && state.horde.active) return;
   if (!state.econ) state.econ = createEconomyState();
   const pinCount = getBobbyPinCount(state.econ);
-  if (pinCount <= 0) {
+  if (!sf.kind) sf.kind = SAFE_KINDS[nextSafeKind++ % SAFE_KINDS.length];
+  safeGame = sf.kind === "fuse" ? fusePuzzle : sf.kind === "code" ? codePuzzle : lockpick;
+  if (safeGame === lockpick && ui.btnLockpickTurn) ui.btnLockpickTurn.textContent = LOCKPICK_BUTTON_TEXT;
+  if (safeGame === lockpick && pinCount <= 0) {
     sound.playUiSelect();
     if (state.player) {
       fx.addPopup(state.player.cx, state.player.y - 26, "📌 NO BOBBY PINS! BUY OR SCAVENGE!", "#ff6b57", 17);
@@ -344,7 +359,7 @@ function openSafeLockpick(sf) {
   input.spaceJumpHeld = false;
   resetTouchInputs();
   setMode("lockpick");
-  lockpick.open(sf, {
+  safeGame.open(sf, {
     bobbyPins: pinCount,
     onBreakPin: () => {
       const rem = consumeBobbyPin(state.econ);
@@ -679,8 +694,15 @@ function isRealGameController(p) {
   return true;
 }
 
+// With one pad in a co-op game, the pad is Player 2's and Player 1 is on keyboard + mouse.
+function isPadLentToPlayer2() {
+  if (!state.coopEnabled || !state.player2 || !gamepadState.connected) return false;
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(isRealGameController) : [];
+  return pads.length === 1;
+}
+
 function isControllerAttached() {
-  return Boolean(gamepadState.connected);
+  return Boolean(gamepadState.connected) && !isPadLentToPlayer2();
 }
 
 function updateGamepadUI(connected, name = "") {
@@ -787,6 +809,9 @@ function clearGamepadInputs(autoPause = false) {
 
 window.addEventListener("gamepadconnected", (e) => {
   if (!isRealGameController(e.gamepad)) return;
+  // A second pad plugged in mid-game belongs to Player 2; don't hand it Player 1's hero.
+  const cur = gamepadState.activeIndex >= 0 && navigator.getGamepads ? navigator.getGamepads()[gamepadState.activeIndex] : null;
+  if (isRealGameController(cur) && cur.index !== e.gamepad.index) return;
   gamepadState.activeIndex = e.gamepad.index;
   gamepadState._nonStdRest = null;
   updateGamepadUI(true, e.gamepad.id || "Xbox Controller");
@@ -812,7 +837,9 @@ function pollGamepad(dt = 1 / 60) {
   for (const p of pads) {
     if (!isRealGameController(p)) continue;
     const anyPressed = p.buttons.some((b) => b && (b.pressed || b.value > 0.5));
-    if (anyPressed) {
+    // Once two pads are in a co-op game, Player 1 keeps their own pad no matter who presses what.
+    const p1PadLocked = Boolean((state.coopEnabled || state.player2) && gp && isRealGameController(gp));
+    if (anyPressed && !p1PadLocked) {
       gp = p;
       gamepadState.activeIndex = p.index;
       break;
@@ -838,16 +865,28 @@ function pollGamepad(dt = 1 / 60) {
     gamepadState._nonStdRest = null;
     updateGamepadUI(true, gp.id || "Xbox Controller");
   }
-  // Whenever a controller is attached, permanently keep PC Mouse Aim & Mouse Shoot OFF!
-  input.mouseAimActive = false;
-  input.mouseShoot = false;
+  // Whenever Player 1 is on a controller, keep PC Mouse Aim & Mouse Shoot OFF!
+  if (!isPadLentToPlayer2()) {
+    input.mouseAimActive = false;
+    input.mouseShoot = false;
+  }
 
   // If 2P Co-Op is ON with only 1 hardware controller during gameplay, assign that controller to P2 so P1 uses Keyboard+Mouse!
   const connectedPads = Array.from(pads).filter(isRealGameController);
   if (state.coopEnabled && state.mode === "playing" && connectedPads.length === 1) {
     input.gpLeft = false; input.gpRight = false; input.gpUp = false; input.gpDown = false;
     input.gpAimActive = false; input.gpShoot = false; input.gpJumpHeld = false; input.gpDashHeld = false;
-    pollPlayer2Gamepad(dt, connectedPads[0]);
+    // Start on the lone pad still pauses the game.
+    const lone = connectedPads[0];
+    const startDown = Boolean(lone.buttons[9] && lone.buttons[9].pressed);
+    if (state.player2 && startDown && !gamepadState.prevStart) {
+      gamepadState.prevStart = true;
+      pauseReturnMode = "playing";
+      setMode("paused");
+      return;
+    }
+    gamepadState.prevStart = startDown;
+    pollPlayer2Gamepad(dt, lone);
     return;
   }
 
@@ -985,6 +1024,11 @@ function pollGamepad(dt = 1 / 60) {
         startGame(false);
       }
     }
+  } else if (state.mode === "levelcomplete" || state.mode === "levelcard") {
+    if ((curA && !gamepadState.prevA) || (curStart && !gamepadState.prevStart)) cuts.press("go");
+    else if (curY && !gamepadState.prevY) cuts.press("briefing");
+    else if (curX && !gamepadState.prevX) cuts.press("replay");
+    else if (curB && !gamepadState.prevB) cuts.press("title");
   } else if (state.mode === "gameover" || state.mode === "victory") {
     const btns = state.mode === "gameover" ? getGameOverButtons() : getVictoryButtons();
     const navX = (input.gpRight || curDRight || input.gpDown || curDDown) ? 1 : (input.gpLeft || curDLeft || input.gpUp || curDUp) ? -1 : 0;
@@ -1112,7 +1156,10 @@ function pollGamepad(dt = 1 / 60) {
       setMode("title");
     }
   } else if (state.mode === "lockpick") {
-    lockpick.applyGamepad(axisX, rAxisX, rAxisY, curRT || curA, curB && !gamepadState.prevB, dt);
+    safeGame.applyGamepad(axisX, rAxisX, rAxisY, curRT || curA, curB && !gamepadState.prevB, dt, axisY, {
+      x: curDRight ? 1 : curDLeft ? -1 : 0,
+      y: curDDown ? 1 : curDUp ? -1 : 0
+    });
   } else if (state.mode === "settings") {
     const btns = getSettingsButtons();
     const navDir = (input.gpDown || curDDown || input.gpRight || curDRight) ? 1 : (input.gpUp || curDUp || input.gpLeft || curDLeft) ? -1 : 0;
@@ -1284,7 +1331,7 @@ function syncP2Hud() {
   if (ui.p2PadTag) {
     ui.p2PadTag.textContent = p2Gamepad.connected
       ? (p2Gamepad.isPlayStation ? "PS PAD" : "XBOX PAD")
-      : "PRESS PAD 2";
+      : "CONNECT A PAD";
   }
   if (ui.p2HpPips) {
     let html = "";
@@ -1305,12 +1352,12 @@ function spawnPlayer2(announce = true) {
   syncCoopToggleUI();
   const heroId = state.p2Hero && state.p2Hero !== state.selectedHero ? state.p2Hero : pickDistinctP2Hero(state.selectedHero);
   state.p2Hero = heroId;
-  const spawnX = Math.max(40, state.player.x - 68);
+  const spawnX = Math.max(40, state.player.x - 48);
   state.player2 = new Player(spawnX, state.player.footY || GROUND_Y, heroId);
   state.player2.coopReviveTimer = 0;
   state.player2.bonusDamage = state.player.bonusDamage || 0;
   state.player2.bonusMaxHp = state.player.bonusMaxHp || 0;
-  state.player2.maxHp = (state.player2.profile.maxHp || 8) + state.player2.bonusMaxHp;
+  state.player2.maxHp = (state.player2.profile.maxHp || 4) + state.player2.bonusMaxHp;
   state.player2.hp = state.player2.maxHp;
   state.player2.invulnTimer = 1.6;
   syncP2Hud();
@@ -1340,6 +1387,7 @@ function cycleP2Hero() {
 }
 
 function triggerP2SuperMove() {
+  if (state.sky) { state.skySuper2 = true; return; }
   const p2 = state.player2;
   if (!p2 || p2.coopReviveTimer > 0 || p2.superCharge < p2.maxSuper) return;
   p2.superCharge = 0;
@@ -1459,7 +1507,6 @@ function pollPlayer2Gamepad(dt = 1 / 60, forcedPad = null) {
         syncCapsHud();
       }
     }
-    if (cShoot && !p2Gamepad.prevShoot) { sound.unlock(); p2.tryShoot(state.projectiles, fx); }
   }
 
   p2Gamepad.prevA = cA; p2Gamepad.prevB = cB; p2Gamepad.prevX = cX; p2Gamepad.prevY = cY;
@@ -2047,6 +2094,7 @@ function hasEnemyCrowdingPlayer(radius = 185) {
 
 // === 360° ANTI-SWARM REPULSOR SHOCKWAVE BLAST ("GET BACK!" CROWD-BREAKER!) ===
 function triggerRepulsorBlast(showNotReady = false, forceFree = false) {
+  if (state.sky) return;
   const p = state.player;
   if (!p || state.mode !== "playing") return false;
   if (!forceFree) {
@@ -2135,12 +2183,82 @@ function triggerRepulsorBlast(showNotReady = false, forceFree = false) {
 }
 
 function triggerSuperMove() {
+  if (state.sky) { state.skySuper1 = true; return; }
   const res = state.player.trySuper(state.projectiles, fx);
   if (!res) return;
   showBanner(res.sub, res.main, 2.0);
   voices.sayCombatQuip(state.selectedHero, "super", true);
   rumbleGamepad(0.7, 0.75, 280);
   state.hitstop = 0.06;
+}
+
+// === LEVEL 8: HOVER BIKES (the level itself lives in skyrun.js) ===
+let skyRun = null;
+const skyHooks = {
+  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 8 // ${name}`; },
+  hp: () => { syncHpHud(); syncP2Hud(); syncPowerupHud(); },
+  rumble: (a, b, ms) => rumbleGamepad(a, b, ms),
+  quip: (kind) => voices.sayCombatQuip(state.selectedHero, kind, kind === "victory"),
+  banner: (sub, main, t) => showBanner(sub, main, t),
+  kill: (score, x, y) => { state.kills++; bumpCombo(); addScore(score, x, y); },
+  vial: (x, y) => { if (state.econ) state.econ.vials += 1; syncCapsHud(); sound.playPickup(false); addScore(50, x, y - 14, "+1 💧"); },
+  progress: (f) => { if (ui.progressFill) ui.progressFill.style.width = `${Math.max(0, Math.min(100, f * 100))}%`; },
+  checkpoint: (dist, name, idx) => {
+    state.checkpointX = dist;
+    skyHooks.zone(name);
+    sound.playCheckpoint();
+    showBanner("CHECKPOINT SAVED", name, 2.2);
+    triggerCampaignAutoSave("CHECKPOINT");
+  },
+  bossIntro: (title) => {
+    sound.setBossMode(true); sound.playBossRoar();
+    if (ui.bossTitle) ui.bossTitle.textContent = title;
+    if (ui.bossBarFill) ui.bossBarFill.style.width = "100%";
+    ui.bossHud.classList.remove("hidden");
+    showBanner("LEVEL 8 FINAL BOSS", "SPARKS-WELDER WASP: WATCH THE BURNING LANES!", 3);
+    voices.sayCombatQuip(state.selectedHero, "boss", true);
+  },
+  bossBar: (f) => {
+    if (f === null) { ui.bossHud.classList.add("hidden"); sound.setBossMode(false); syncMusicState(); }
+    else ui.bossBarFill.style.width = `${f * 100}%`;
+  },
+  gameOver: () => { sound.playExplosion(false); setMode("gameover"); },
+  victory: () => {
+    if (state.econ && !state.econ.completedLevels.includes(state.levelIndex)) { state.econ.completedLevels.push(state.levelIndex); saveWarpProgress(state.econ); }
+    showLevelComplete();
+  }
+};
+
+function updateSky(dt) {
+  state.runTime += dt;
+  if (state.bannerTimer > 0) { state.bannerTimer -= dt; if (state.bannerTimer <= 0) ui.banner.classList.add("hidden"); }
+  if (state.comboTimer > 0) { state.comboTimer -= dt; if (state.comboTimer <= 0) { state.combo = 0; syncScoreHud(); } }
+  const solo = !isPadLentToPlayer2();
+  const dead = (v) => (Math.abs(v || 0) > 0.28 ? -v : 0);
+  const p1 = {
+    left: input.left || input.gpLeft || input.touchLeft, right: input.right || input.gpRight || input.touchRight,
+    up: input.up || input.gpUp || input.touchUp, down: input.down || input.gpDown || input.touchDown,
+    climb: input.spaceJumpHeld || input.gpJumpHeld || input.touchJumpHeld, dive: input.dashHeld || input.gpDashHeld || input.touchDashHeld,
+    stickAlt: solo ? dead(input.gpAimY) : 0,
+    shoot: input.shoot || input.mouseShoot || input.gpShoot || input.touchShoot,
+    super: state.skySuper1
+  };
+  const p2 = {
+    left: p2Input.gpLeft, right: p2Input.gpRight, up: p2Input.gpUp, down: p2Input.gpDown,
+    climb: p2Input.gpJumpHeld, dive: p2Input.gpDashHeld, stickAlt: dead(p2Input.gpAimY), shoot: p2Input.gpShoot, super: state.skySuper2
+  };
+  state.skySuper1 = state.skySuper2 = false;
+  state.sky.update(dt, [p1, p2]);
+  const p = state.player;
+  if (ui.superFill) {
+    const pct = Math.max(0, Math.min(100, (p.superCharge / p.maxSuper) * 100));
+    ui.superFill.style.width = `${pct}%`;
+    if (ui.superRow) ui.superRow.classList.toggle("ready", pct >= 100);
+    if (ui.superReadyTag) ui.superReadyTag.classList.toggle("hidden", pct < 100);
+  }
+  if (state.player2) syncP2Hud();
+  syncPowerupHud();
+  voices.update(dt);
 }
 
 function buildFreshRun(fromCheckpoint = false, opts = {}) {
@@ -2275,6 +2393,8 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
       state.econ = createEconomyState();
       resetInteriorGifts();
       lockpick.resetForNewRun();
+      fusePuzzle.resetForNewRun();
+      codePuzzle.resetForNewRun();
     } else {
       // Advancing to next level: keep player's earned Vials/pack/upgrades & replenish merchant Vials!
       restockMerchantsForNewLevel(state.econ);
@@ -2325,7 +2445,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   state.player.wingDroneActive = Boolean(state.econ && state.econ.hasWingDrone);
   state.player.phoenixCore = Boolean(state.econ && state.econ.hasPhoenixCore);
   state.player.hasGoldenCannon = Boolean(state.econ && state.econ.goldenCannonUnlocked);
-  state.player.maxHp = (state.player.profile.maxHp || 8) + state.player.bonusMaxHp;
+  state.player.maxHp = (state.player.profile.maxHp || 4) + state.player.bonusMaxHp;
   state.player.hp = state.player.maxHp;
   state.player.coopReviveTimer = 0;
   // Spawn Player 2 automatically if 2P Co-Op is enabled OR a 2nd controller is already connected!
@@ -2346,6 +2466,14 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   if (ui.badgeValue) ui.badgeValue.textContent = `${state.badges}/5`;
   if (ui.zoneName && state.level.zones && state.level.zones[0]) {
     ui.zoneName.textContent = state.level.zones[0].name;
+  }
+  state.sky = null;
+  if (state.level.isSky) {
+    state.miniBoss = null;
+    state.cameraX = 0;
+    if (!skyRun) skyRun = new SkyRun({ state, fx, assets, hooks: skyHooks });
+    skyRun.reset(fromCheckpoint ? prevCheckpointX : 0);
+    state.sky = skyRun;
   }
 }
 
@@ -2445,7 +2573,7 @@ function syncHpHud() {
     const pip = document.createElement("div");
     pip.className = "hp-pip";
     if (i < state.player.hp) {
-      pip.classList.add(state.player.hp <= 2 ? "low" : "filled");
+      pip.classList.add(state.player.hp <= 1 ? "low" : "filled");
     }
     ui.hpPips.appendChild(pip);
   }
@@ -2764,8 +2892,57 @@ function syncPauseFocus() {
   });
 }
 
+// === HARD CUTS BETWEEN LEVELS (the look lives in levelcuts.js) ===
+const cuts = new LevelCuts(ui.titleOverlay.parentElement);
+if (document.fonts && document.fonts.load) document.fonts.load("400 40px CutHeadline").catch(() => {});
+
+function currentRank() {
+  return state.score >= 12000 ? "S" : state.score >= 7000 ? "A" : state.score >= 4000 ? "B" : "C";
+}
+
+function showLevelCard(onDone, onBriefing = null) {
+  const meta = CAMPAIGN_LEVELS[state.levelIndex];
+  setMode("levelcard");
+  cuts.card({ num: meta.num, title: meta.title, onDone, onBriefing });
+}
+
+function showLevelComplete(note = "") {
+  const meta = CAMPAIGN_LEVELS[state.levelIndex], next = CAMPAIGN_LEVELS[state.levelIndex + 1];
+  if (next) saveHighScore(); // the last level saves on the campaign victory screen
+  voices.stopSpeech();
+  ui.banner.classList.add("hidden"); state.bannerTimer = 0;
+  setMode("levelcomplete");
+  if (next) cuts.preload(next.num);
+  const beat = meta.outroStory && meta.outroStory[0];
+  cuts.complete({
+    num: meta.num, title: meta.title, rank: currentRank(), note,
+    line: beat ? { name: beat.speakerName, text: beat.text } : null,
+    nextLabel: next ? `LEVEL ${next.num} →  (A)` : "THE END →  (A)",
+    stats: [
+      ["SCORE", state.score],
+      ["SMASHED", state.kills],
+      ["BADGES", state.badges, (v) => `${Math.round(v)}/5`],
+      ["TIME", state.runTime, (v) => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, "0")}`]
+    ]
+  }, {
+    go: () => {
+      cuts.hide();
+      if (next) {
+        selectLevel(state.levelIndex + 1);
+        startGame(false, true);
+      } else {
+        // Last level: the full send-off, then the campaign victory screen.
+        openStoryCutscene(meta.outroStory, () => setMode("victory"), true);
+      }
+    },
+    replay: () => { cuts.hide(); startGame(false, true); },
+    title: () => { cuts.hide(); setMode("title"); }
+  });
+}
+
 function setMode(newMode) {
   state.mode = newMode;
+  if (newMode !== "levelcard" && newMode !== "levelcomplete") cuts.hide();
   ui.titleOverlay.classList.toggle("hidden", newMode !== "title");
   ui.pauseOverlay.classList.toggle("hidden", newMode !== "paused");
   ui.gameoverOverlay.classList.toggle("hidden", newMode !== "gameover");
@@ -2789,7 +2966,7 @@ function setMode(newMode) {
 
   const showHud = newMode === "playing" || newMode === "paused" || newMode === "interior" || newMode === "pipboy";
   ui.hud.classList.toggle("hidden", !showHud);
-  ui.controlsStrip.classList.toggle("hidden", newMode !== "playing");
+  ui.controlsStrip.classList.toggle("hidden", newMode !== "playing" || Boolean(state.sky));
   if (ui.dialogueBox && newMode !== "interior") {
     ui.dialogueBox.classList.add("hidden");
   }
@@ -2829,9 +3006,7 @@ function setMode(newMode) {
     const mins = Math.floor(state.runTime / 60);
     const secs = String(Math.floor(state.runTime % 60)).padStart(2, "0");
     ui.vicTime.textContent = `${mins}:${secs}`;
-    const rank =
-      state.score >= 12000 ? "S" : state.score >= 7000 ? "A" : state.score >= 4000 ? "B" : "C";
-    ui.vicRank.textContent = rank;
+    ui.vicRank.textContent = currentRank();
     if (ui.btnNextLevel) {
       ui.btnNextLevel.classList.toggle("hidden", !hasNext);
       if (hasNext) {
@@ -2864,11 +3039,11 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
       voices.sayCombatQuip(state.selectedHero, "start", true);
     }
   };
-  if (!fromCheckpoint && !skipBriefing && meta.introStory && meta.introStory.length > 0) {
-    openStoryCutscene(meta.introStory, launch, false);
-  } else {
-    launch();
-  }
+  const hasStory = Boolean(meta.introStory && meta.introStory.length > 0);
+  const briefing = () => openStoryCutscene(meta.introStory, launch, false);
+  if (fromCheckpoint) launch();
+  else if (hasStory && !skipBriefing) showLevelCard(briefing);
+  else showLevelCard(launch, hasStory ? briefing : null);
 }
 
 function syncCapsHud() {
@@ -2909,6 +3084,7 @@ function cycleBombType(dir = 1) {
 }
 
 function throwActiveBomb() {
+  if (state.sky) return; // no bombs from the saddle
   if (state.mode !== "playing" || !state.player) return;
   if (!state.econ) state.econ = createEconomyState();
   if (!state.econ.bombs) state.econ.bombs = { frag: 4, cryo: 3, emp: 3, napalm: 2, plasma: 2, glue: 3 };
@@ -3325,7 +3501,7 @@ function applyEconomyEffect(effect, label) {
     if (isPowerHp) {
       econ.bonusMaxHp = (econ.bonusMaxHp || 0) + 2;
       p.bonusMaxHp = econ.bonusMaxHp;
-      p.maxHp = (p.profile.maxHp || 8) + econ.bonusMaxHp;
+      p.maxHp = (p.profile.maxHp || 4) + econ.bonusMaxHp;
       p.hp = p.maxHp;
     }
     sound.playPowerup();
@@ -3343,7 +3519,7 @@ function applyEconomyEffect(effect, label) {
     if (effect === "upgrade_nano_plating") econ.nanoPlatingTier = (econ.nanoPlatingTier || 0) + 1;
     econ.bonusMaxHp = (econ.bonusMaxHp || 0) + 2;
     p.bonusMaxHp = econ.bonusMaxHp;
-    p.maxHp = (p.profile.maxHp || 8) + econ.bonusMaxHp;
+    p.maxHp = (p.profile.maxHp || 4) + econ.bonusMaxHp;
     p.hp = p.maxHp;
     sound.playPowerup();
   } else if (effect === "upgrade_plasma_core") {
@@ -3519,8 +3695,8 @@ function renderPhoneStatsTab() {
   const clearedCount = clearedList.length;
   const curDist = ELLAY_DISTRICTS[state.levelIndex] || ELLAY_DISTRICTS[0];
 
-  const hpCur = p ? p.hp : 8;
-  const hpMax = p ? p.maxHp : 8;
+  const hpCur = p ? p.hp : 4;
+  const hpMax = p ? p.maxHp : 4;
   const hpRatio = Math.max(0, Math.min(1, hpCur / Math.max(1, hpMax)));
   const filledSegs = Math.round(hpRatio * 16);
   const segHtml = Array.from({ length: 16 }, (_, i) => `<span class="${i < filledSegs ? "filled" : ""}"></span>`).join("");
@@ -4365,7 +4541,7 @@ window.addEventListener("blur", () => {
   input.spaceJumpHeld = false;
   input.mouseMid = false;
   resetTouchInputs();
-  lockpick.resetInputs();
+  safeGame.resetInputs();
 });
 
 window.addEventListener("keydown", (e) => {
@@ -4378,7 +4554,7 @@ window.addEventListener("keydown", (e) => {
 
   // Handle Lockpick keys BEFORE global Escape/Tab/I so ESC always exits lockpicking cleanly!
   if (state.mode === "lockpick") {
-    lockpick.handleKeyDown(e.code);
+    if (safeGame === lockpick || !e.repeat) safeGame.handleKeyDown(e.code);
     return;
   }
 
@@ -4445,6 +4621,21 @@ window.addEventListener("keydown", (e) => {
         startGame(false);
       }
     }
+    return;
+  }
+
+  // The general Escape handler further down used to swallow this, so SKIP never worked from the keyboard.
+  if (state.mode === "story" && !e.repeat && (e.code === "Escape" || e.code === "KeyB")) {
+    finishStoryCutscene();
+    return;
+  }
+
+  if (state.mode === "levelcomplete" || state.mode === "levelcard") {
+    if (e.repeat) return;
+    if (e.code === "Space" || e.code === "Enter" || e.code === "KeyE") cuts.press("go");
+    else if (e.code === "KeyY") cuts.press("briefing");
+    else if (e.code === "KeyX") cuts.press("replay");
+    else if (e.code === "KeyB" || e.code === "Escape") cuts.press("title");
     return;
   }
 
@@ -4723,7 +4914,7 @@ window.addEventListener("keydown", (e) => {
 
 window.addEventListener("keyup", (e) => {
   if (state.mode === "lockpick") {
-    lockpick.handleKeyUp(e.code);
+    safeGame.handleKeyUp(e.code);
     return;
   }
   if (e.code === "KeyA" || e.code === "ArrowLeft") input.left = false;
@@ -4805,8 +4996,8 @@ function handleInteriorTapAt(pt) {
   }
   // Tapped directly on an NPC? Walk over / talk!
   for (const npc of ses.npcs) {
-    const hitW = npc.behindCounter ? 92 : 68;
-    const hitTop = npc.y - (npc.behindCounter ? 190 : 215);
+    const hitW = 58;
+    const hitTop = npc.y - 150;
     const hitBot = npc.y + 32;
     if (Math.abs(pt.x - npc.x) <= hitW && pt.y >= hitTop && pt.y <= hitBot) {
       const ix = npc.interactX ?? npc.x;
@@ -5738,7 +5929,7 @@ function updatePlaying(dt) {
     }
   }
   const mDx = input.mouseWorldX - p.footX;
-  const mDy = input.mouseWorldY - (p.footY - 88);
+  const mDy = input.mouseWorldY - (p.footY - (p.characterId === "petra" ? 48 : 60));
   const mLen = Math.max(1, Math.hypot(mDx, mDy));
 
   const moveInput = controllerMode
@@ -5789,10 +5980,15 @@ function updatePlaying(dt) {
         ? { left: hArena.left, right: hArena.right }
         : null;
 
+  const p1Down = p.coopReviveTimer > 0;
+  if (p1Down) {
+    for (const k of ["left", "right", "up", "down", "jumpHeld", "dashHeld", "aimActive", "mouseAim"]) moveInput[k] = false;
+    p.jumpBufferTimer = 0; p.dashTimer = 0; p.punchTimer = 0; p.invulnTimer = Math.max(p.invulnTimer, 0.2);
+  }
   p.update(dt, moveInput, lvl.platforms, activeArenaBounds, fx, lvl.ladders, lvlWorldW);
 
   // Continuous rapid-fire while holding Xbox RT / RB (or Left Mouse Click / F when no controller is attached)!
-  if ((!controllerMode && (input.mouseShoot || input.shoot)) || input.gpShoot || input.touchShoot) {
+  if (!p1Down && ((!controllerMode && (input.mouseShoot || input.shoot)) || input.gpShoot || input.touchShoot)) {
     if (p.tryShoot(state.projectiles, fx) && input.gpShoot) {
       rumbleGamepad(0.1, 0.2, 45);
     }
@@ -6204,20 +6400,14 @@ function updatePlaying(dt) {
     syncContinueSaveUI();
     showSaveToast(`💾 CAMPAIGN SAVED • LVL ${nextIdx + 1} READY`);
 
-    window.setTimeout(() => {
-      if (state.mode !== "playing") return;
-      const afterOutro = () => {
-        setMode("victory");
-        if (justUnlockedWarp) {
-          showBanner("⚡ WARP-BEACON INSTALLED!", "PRESS [M] ON YOUR PHONE TO TELEPORT ACROSS ELLAY!", 3.2);
-        }
-      };
-      if (lvlMeta.outroStory && lvlMeta.outroStory.length > 0) {
-        openStoryCutscene(lvlMeta.outroStory, afterOutro, true);
-      } else {
-        afterOutro();
-      }
-    }, 2350);
+    const endedLevel = state.level;
+    const endLevel = () => {
+      // Paused or on the phone when the timer ran out? Wait, then cut.
+      if (state.level !== endedLevel || state.mode === "title" || state.mode === "gameover") return;
+      if (state.mode !== "playing") { window.setTimeout(endLevel, 250); return; }
+      showLevelComplete(justUnlockedWarp ? "⚡ NEW: WARP-BEACON! Press M on your phone to teleport around Ellay." : "");
+    };
+    window.setTimeout(endLevel, 2350);
   };
 
   // Chain-Reaction Explosive Fuel Barrel Detonator!
@@ -6288,7 +6478,7 @@ function updatePlaying(dt) {
     const cy = sf.y + sf.h * 0.5;
     sound.playDeflect();
     fx.burstSparks(cx, cy, 8, "#ffd166");
-    fx.addPopup(cx, sf.y - 10, "🔒 LOCKPICK [Y / CLICK]", "#ffd166", 12);
+    fx.addPopup(cx, sf.y - 10, "🔒 CRACK IT [Y / CLICK]", "#ffd166", 12);
   };
 
   // Interactive Destructible Street Props: Hydrant Water Geysers, Exploding Gas Pumps & Shocking Neon Signs!
@@ -6702,10 +6892,10 @@ function updatePlaying(dt) {
         voices.sayCombatQuip(state.selectedHero, "powerup");
         rumbleGamepad(0.42, 0.55, 160);
       } else if (pk.kind === "medkit") {
-        p.hp = Math.min(p.maxHp, p.hp + 3);
+        p.hp = Math.min(p.maxHp, p.hp + 2);
         syncHpHud();
         sound.playPickup(true);
-        fx.addPopup(pk.x, pk.y - 18, "+3 HEALTH PACK!", "#67e878", 19);
+        fx.addPopup(pk.x, pk.y - 18, "+2 HEALTH PACK!", "#67e878", 19);
         fx.burstSparks(pk.x, pk.y, 12, "#67e878");
       } else if (pk.kind === "rapid") {
         p.rapidTimer = 12;
@@ -6815,7 +7005,12 @@ function updatePlaying(dt) {
   for (const en of state.enemies) {
     if (en.dead) continue;
     if (!en.flankWaiting && !en.hordeMember && Math.abs(en.x - p.x) > 1350) continue;
-    en.update(dt, p, state.projectiles, fx);
+    // Go after whichever hero is closest and still standing.
+    const mate = state.player2;
+    const mateUp = mate && mate.hp > 0 && !(mate.coopReviveTimer > 0);
+    const p1Up = p.hp > 0 && !(p.coopReviveTimer > 0);
+    const target = mateUp && (!p1Up || Math.abs(mate.footX - en.cx) < Math.abs(p.footX - en.cx)) ? mate : p;
+    en.update(dt, target, state.projectiles, fx);
     if (en.flankWaiting) continue;
 
     const enemyPunch = en.punchHitbox;
@@ -7102,7 +7297,7 @@ function updatePlaying(dt) {
   // === SERGEANT SOCRATES RATINI-BOSS BAZOOKA & BOMB DROP ASSIST! ===
   // When fighting Ratini's giant Titan Mech, Socrates charges in with a Heavy Bazooka (10 rockets), extra Bombs & a Med-Pack!
   const inRatiniFight = Boolean(state.miniBossLocked && state.miniBoss && !state.miniBoss.dead && !state.miniBoss.isInIntro);
-  if (inRatiniFight && !state.ratiniAssistUsed && !state.rescueAlly && p.hp > 0 && (p.hp <= 5 || state.miniBoss.hp <= state.miniBoss.maxHp * 0.85)) {
+  if (inRatiniFight && !state.ratiniAssistUsed && !state.rescueAlly && p.hp > 0 && (p.hp <= 2 || state.miniBoss.hp <= state.miniBoss.maxHp * 0.85)) {
     state.ratiniAssistUsed = true;
     const allyId = state.selectedHero === "socrates" ? "cockatoo" : "socrates";
     const allyName = HERO_ROSTER[allyId]?.name?.toUpperCase() || "SERGEANT SOCRATES";
@@ -7130,7 +7325,7 @@ function updatePlaying(dt) {
 
   // === ONCE-PER-RUN FEATHERED FREEDOM FIGHTER RESCUE ASSIST ===
   // When player drops to critical health (<= 2 HP), another playable hero swoops in with a Health Pack!
-  if (!state.rescueUsed && !state.rescueAlly && p.hp > 0 && p.hp <= 2) {
+  if (!state.rescueUsed && !state.rescueAlly && p.hp > 0 && p.hp <= 1) {
     state.rescueUsed = true;
     const others = ["cockatoo", "petra", "socrates", "betto"].filter((id) => id !== state.selectedHero);
     const allyId = others[Math.floor(Math.random() * others.length)];
@@ -7226,7 +7421,7 @@ function updatePlaying(dt) {
       betto: "Teamwork makes the beak work! Catch this supply drop!"
     };
     const dropLabels = {
-      medkit: "+3 HEALTH PACK DROPPED!",
+      medkit: "+2 HEALTH PACK DROPPED!",
       bazooka: "🚀 BAZOOKA + PLASMA & GLUE BOMBS!",
       flamethrower: "🔥 FLAMETHROWER SUPPLY DROP!"
     };
@@ -7471,6 +7666,7 @@ function updatePlaying(dt) {
   // Update Projectiles
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const pr = state.projectiles[i];
+    if (!pr) continue; // beating a boss clears enemy shots mid-loop, so the list can get shorter
 
     // Special TNT Dynamite physics: arcs through air, lands & sizzles on the street with warning ring, then explodes!
     if (pr.isDynamite && !pr.friendly) {
@@ -7552,7 +7748,7 @@ function updatePlaying(dt) {
 
     const prBox = { x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 };
     if (!pr.friendly) {
-      if (aabbOverlap(p.hitbox, prBox)) {
+      if (p.hp > 0 && aabbOverlap(p.hitbox, prBox)) {
         state.projectiles.splice(i, 1);
         if (p.takeDamage(1, Math.sign(pr.vx) || -1, fx)) {
           state.combo = 0;
@@ -7660,14 +7856,14 @@ function updatePlaying(dt) {
             const killed = en.damage(dmg, Math.sign(pr.vx) || p.facing, fx);
             if (killed) {
               state.kills++;
-              if (!pr.piercing) p.addSuper(14);
+              if (!pr.piercing) (pr.fromP2 && state.player2 ? state.player2 : p).addSuper(14);
               bumpCombo();
               addScore(en.scoreValue, en.cx, en.y - 12);
               spawnEnemyLootDrop(en);
               voices.sayCombatQuip(state.selectedHero, state.combo >= 3 ? "combo" : "kill");
               rumbleGamepad(0.45, 0.35, 110);
             } else {
-              if (!pr.piercing) p.addSuper(6);
+              if (!pr.piercing) (pr.fromP2 && state.player2 ? state.player2 : p).addSuper(6);
               fx.addPopup(en.cx, en.y - 12, "HIT!", "#7df9ff", 14);
             }
             if (!pr.piercing) {
@@ -7684,7 +7880,7 @@ function updatePlaying(dt) {
         } else {
           if (pr.hitIds) pr.hitIds.add(state.miniBoss.id);
           const killed = state.miniBoss.damage(dmg, fx);
-          if (!pr.piercing) p.addSuper(6);
+          if (!pr.piercing) (pr.fromP2 && state.player2 ? state.player2 : p).addSuper(6);
           bumpCombo();
           addScore(killed ? 1500 : 85, state.miniBoss.cx, state.miniBoss.y - 14, killed ? "SCRAPPED!" : "HIT!");
           if (killed) handleMiniBossDefeated();
@@ -7698,7 +7894,7 @@ function updatePlaying(dt) {
         } else {
           if (pr.hitIds) pr.hitIds.add(state.boss.id);
           const killed = state.boss.damage(dmg, fx);
-          if (!pr.piercing) p.addSuper(6);
+          if (!pr.piercing) (pr.fromP2 && state.player2 ? state.player2 : p).addSuper(6);
           bumpCombo();
           addScore(
             killed ? 2500 : pr.isBullet ? 90 : 250,
@@ -7730,7 +7926,7 @@ function updatePlaying(dt) {
         const fastRevived = p2.coopReviveProgress >= 1;
         p2.coopReviveTimer = 0;
         p2.coopReviveProgress = 0;
-        p2.hp = Math.max(4, Math.ceil(p2.maxHp * (fastRevived ? 0.85 : 0.6)));
+        p2.hp = Math.max(2, Math.ceil(p2.maxHp * (fastRevived ? 0.85 : 0.6)));
         p2.invulnTimer = 2.4;
         sound.playPowerup();
         fx.addShockwave(p2.footX, p2.y + 52, 115, fastRevived ? "#53eb8e" : "#ffd166");
@@ -7757,9 +7953,9 @@ function updatePlaying(dt) {
         aimY: p2Input.gpAimY
       };
       p2.update(dt, p2MoveInput, lvl.platforms, p2ArenaBounds, fx, lvl.ladders, lvlWorldW);
-      if (p2Input.gpShoot) {
-        p2.tryShoot(state.projectiles, fx);
-      }
+      const shotsBefore = state.projectiles.length;
+      if (p2Input.gpShoot) p2.tryShoot(state.projectiles, fx);
+      for (let si = shotsBefore; si < state.projectiles.length; si++) state.projectiles[si].fromP2 = true;
 
       // Gentle camera rubber-band: if P2 falls behind the camera edge, feather-warp right beside P1!
       if (p2.x < state.cameraX - 72 || p2.x > state.cameraX + 1340) {
@@ -7777,11 +7973,11 @@ function updatePlaying(dt) {
           pk.collected = true;
           sound.playPowerup();
           if (pk.kind === "medkit") {
-            p2.hp = Math.min(p2.maxHp, p2.hp + 3);
+            p2.hp = Math.min(p2.maxHp, p2.hp + 2);
             if (p.hp > 0 && p.hp < p.maxHp) { p.hp = Math.min(p.maxHp, p.hp + 1); syncHpHud(); }
-            fx.addPopup(p2.footX, p2.y - 24, "P2 +3 HP (TEAM +1)", "#53eb8e", 14);
+            fx.addPopup(p2.footX, p2.y - 24, "P2 +2 HP (TEAM +1)", "#53eb8e", 14);
           } else if (pk.kind === "shield") {
-            p2.shield = Math.min(2, (p2.shield || 0) + 1);
+            p2.shieldCharges = Math.min(3, (p2.shieldCharges || 0) + 2);
             fx.addPopup(p2.footX, p2.y - 24, "P2 SHIELD!", "#5ceeff", 14);
           } else if (pk.kind === "rapid") {
             p2.rapidTimer = 12;
@@ -7830,9 +8026,9 @@ function updatePlaying(dt) {
           if (aabbOverlap(p2Punch, eb)) detonateBarrel(eb);
         }
         for (const en of state.enemies) {
-          if (en.dead || en.flankWaiting || p2.punchHitSet.has(en.id)) continue;
+          if (en.dead || en.flankWaiting || p2.punchHitIds.has(en.id)) continue;
           if (aabbOverlap(p2Punch, en)) {
-            p2.punchHitSet.add(en.id);
+            p2.punchHitIds.add(en.id);
             const killed = en.damage(p2Dmg, p2.facing, fx);
             p2.addSuper(killed ? 16 : 8);
             if (killed) {
@@ -7843,16 +8039,16 @@ function updatePlaying(dt) {
             }
           }
         }
-        if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead && !p2.punchHitSet.has(state.miniBoss.id) && aabbOverlap(p2Punch, state.miniBoss)) {
-          p2.punchHitSet.add(state.miniBoss.id);
+        if (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead && !p2.punchHitIds.has(state.miniBoss.id) && aabbOverlap(p2Punch, state.miniBoss)) {
+          p2.punchHitIds.add(state.miniBoss.id);
           const killed = state.miniBoss.damage(p2Dmg, fx);
           p2.addSuper(10);
           bumpCombo();
           addScore(killed ? 1500 : 100, state.miniBoss.cx, state.miniBoss.y - 14, killed ? "P2 SCRAPPED!" : "P2 HIT!");
           if (killed) handleMiniBossDefeated();
         }
-        if (state.boss && state.boss.active && !state.boss.dead && !p2.punchHitSet.has(state.boss.id) && aabbOverlap(p2Punch, state.boss)) {
-          p2.punchHitSet.add(state.boss.id);
+        if (state.boss && state.boss.active && !state.boss.dead && !p2.punchHitIds.has(state.boss.id) && aabbOverlap(p2Punch, state.boss)) {
+          p2.punchHitIds.add(state.boss.id);
           const killed = state.boss.damage(p2Dmg, fx);
           p2.addSuper(10);
           bumpCombo();
@@ -7866,9 +8062,27 @@ function updatePlaying(dt) {
         for (const en of state.enemies) {
           if (en.dead || en.flankWaiting || en.freezeTimer > 0 || en.stunTimer > 0) continue;
           if (aabbOverlap(p2.hitbox, en)) {
-            p2.takeDamage(1, p2.footX < en.cx ? -1 : 1, fx);
+            p2.takeDamage(en.contactDamage || 1, p2.footX < en.cx ? -1 : 1, fx);
             break;
           }
+          const swing = en.punchHitbox;
+          if (swing && aabbOverlap(p2.hitbox, swing)) {
+            p2.takeDamage(en.contactDamage || 1, en.facing, fx);
+            break;
+          }
+        }
+        for (const big of [state.miniBoss, state.boss]) {
+          if (!big || !big.active || big.dead || big.isInIntro || big.submerged) continue;
+          const core = { x: big.x + big.w * 0.28, y: big.y + 40, w: big.w * 0.44, h: big.h - 70 };
+          const slipping = p2.dashTimer > 0 || p2.crouching || !p2.onGround;
+          if (!slipping && aabbOverlap(p2.hitbox, core)) p2.takeDamage(1, p2.footX < big.cx ? -1 : 1, fx);
+        }
+        for (const sw of state.shockwaves) {
+          if (aabbOverlap(p2.hitbox, sw)) { p2.takeDamage(1, Math.sign(sw.vx) || 1, fx); break; }
+        }
+        for (const hz of lvl.hazards || []) {
+          if (!isHazardActive(hz, state.time).active) continue;
+          if (aabbOverlap(p2.hitbox, { x: hz.x + 6, y: hz.y - 96, w: hz.w - 12, h: 92 })) p2.takeDamage(1, 1, fx);
         }
         for (let pi = state.projectiles.length - 1; pi >= 0; pi--) {
           const pr = state.projectiles[pi];
@@ -7881,6 +8095,9 @@ function updatePlaying(dt) {
           }
         }
       }
+
+      // Fell off the world: put P2 back beside P1.
+      if (p2.y > 760) { p2.x = p.x; p2.y = p.y - 20; p2.vx = 0; p2.vy = 0; p2.invulnTimer = 1.2; }
 
       // P2 downed -> drops interactive Revive Circle (stand near 1.8s for instant 85% HP + +250, or 9s auto-revive)!
       if (p2.hp <= 0) {
@@ -7908,7 +8125,7 @@ function updatePlaying(dt) {
       const fastRevived = p.coopReviveProgress >= 1;
       p.coopReviveTimer = 0;
       p.coopReviveProgress = 0;
-      p.hp = Math.max(4, Math.ceil(p.maxHp * (fastRevived ? 0.85 : 0.6)));
+      p.hp = Math.max(2, Math.ceil(p.maxHp * (fastRevived ? 0.85 : 0.6)));
       p.invulnTimer = 2.4;
       sound.playPowerup();
       fx.addShockwave(p.footX, p.y + 52, 115, fastRevived ? "#53eb8e" : "#5ceeff");
@@ -7924,7 +8141,7 @@ function updatePlaying(dt) {
       // Phoenix Auto-Revive Money-Sink Core saves the run & blasts all surrounding enemies back!
       p.phoenixCore = false;
       if (state.econ) state.econ.hasPhoenixCore = false;
-      p.hp = Math.max(4, Math.ceil(p.maxHp * 0.7));
+      p.hp = Math.max(2, Math.ceil(p.maxHp * 0.7));
       p.invulnTimer = 2.2;
       sound.playVictory();
       triggerRepulsorBlast(false, true);
@@ -8022,11 +8239,11 @@ function frameLoop(ts) {
           }
         }
       } else {
-        updatePlaying(dt);
+        if (state.sky) updateSky(dt); else updatePlaying(dt);
       }
     } else if (state.mode === "lockpick") {
-      lockpick.update(dt);
-      lockpick.render(state.time);
+      safeGame.update(dt);
+      if (safeGame.active) safeGame.render(state.time);
     } else if (state.mode === "interior" && state.interior) {
       if (state.bannerTimer > 0) {
         state.bannerTimer -= dt;
@@ -8057,6 +8274,8 @@ function frameLoop(ts) {
       const curBeat = state.storyQueue && state.storyQueue[state.storyIdx];
       renderStorySquadAnimated(curBeat ? curBeat.speaker : "cockatoo", state.time);
       fx.update(dt * 0.35);
+    } else if (state.mode === "levelcomplete" || state.mode === "levelcard") {
+      cuts.update(dt);
     } else {
       fx.update(dt * 0.35);
     }
@@ -8067,6 +8286,8 @@ function frameLoop(ts) {
       if (state.interior.activeNpc && ui.dlgPortrait) {
         renderDialoguePortrait(ui.dlgPortrait, state.interior.activeNpc, assets, state.time);
       }
+    } else if (state.level && state.sky) {
+      state.sky.render(ctx, state.time, drawWorldFX, getActiveInputProfile());
     } else if (state.level) {
       renderGame(ctx, {
         assets,
@@ -8087,6 +8308,7 @@ function frameLoop(ts) {
         fx,
         arenaLocked: state.arenaLocked,
         miniBossLocked: state.miniBossLocked,
+        horde: state.horde,
         mouseGuide: {
           active: Boolean(state.mode === "playing" && !isControllerAttached() && input.mouseAimActive && !input.gpAimActive && !touchUiEnabled),
           screenX: input.mouseScreenX,

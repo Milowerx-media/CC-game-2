@@ -1,3 +1,4 @@
+import { buildFurniture, perchVillains } from "./furniture.js?v=130";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -47,7 +48,13 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 1 OF 7 // THE CRISIS",
+        eyebrow: "THE LEGEND",
+        text: "They say giants built this city. Humans. Nobody's ever seen one, but somebody left behind doors we can't reach and chairs we have to climb."
+      },
+      {
+        speaker: "cockatoo",
+        speakerName: "CAPTAIN COCKATOO",
+        eyebrow: "LEVEL 1 OF 8 // THE CRISIS",
         text: "Caliban's Syndicate bombed Sector 07 into rubble. Hostile gangs own the streets — time to clean house!"
       },
       {
@@ -114,7 +121,7 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "LEVEL 2 OF 7 // THE CRISIS",
+        eyebrow: "LEVEL 2 OF 8 // THE CRISIS",
         text: "Disaster down in the Under-City Metro! Caliban's mutant warlord SLUDGE GATOR burst the cooling mains to flood the tunnels with glowing radioactive ooze!"
       },
       {
@@ -163,7 +170,7 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "betto",
         speakerName: "BETTO",
-        eyebrow: "LEVEL 3 OF 7 // THE CRISIS",
+        eyebrow: "LEVEL 3 OF 8 // THE CRISIS",
         text: "Midnight hurricane at Scrap Harbor! Caliban's ruthless cyber-tiger GENERAL FANG has locked down the piers with jetpack squads and naval flare airstrikes!"
       },
       {
@@ -212,7 +219,7 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "LEVEL 4 OF 7 // THE CRISIS",
+        eyebrow: "LEVEL 4 OF 8 // THE CRISIS",
         text: "That scheming grease-rat LORD RATCHET stole my old Feather-Corps Foundry and bolted himself into a giant brass Steam & Tesla Exo-Suit! Time to pull his plug!"
       },
       {
@@ -261,7 +268,7 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 5 OF 7 // SKY-FORTRESS ASSAULT",
+        eyebrow: "LEVEL 5 OF 8 // SKY-FORTRESS ASSAULT",
         text: "Ten thousand feet above Avian City! Emperor Caliban is charging a second fission cannon aboard his Ironclad Dreadnought—and every drone, turret, and Shadow Cat left in the Syndicate is standing on this flight deck!"
       },
       {
@@ -322,7 +329,7 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "LEVEL 6 OF 7 // THE TIME-WARP RIFT",
+        eyebrow: "LEVEL 6 OF 8 // THE TIME-WARP RIFT",
         text: "Caliban activated a pre-war Chronos Rift to buy himself time! The whole botanical park and abandoned mall are swarming with Syndicate mutants!"
       },
       {
@@ -377,7 +384,7 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 7 OF 7 // THE GRAND FINALE",
+        eyebrow: "LEVEL 7 OF 8 // THE GRAND FINALE",
         text: "This is it, Feathered Freedom Fighters! Caliban's Hover-Throne thrusters are smoking — he's barricaded himself on the steps of Ellay City Hall with nowhere left to fly!"
       },
       {
@@ -411,6 +418,55 @@ export const CAMPAIGN_LEVELS = [
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "MISSION ACCOMPLISHED",
         text: "Hmph... finest squad I ever marched with. Now somebody pour me a Rad-Tonic at The Rusty Tap — this old bird earned a vacation!"
+      }
+    ]
+  },
+  {
+    id: 7,
+    num: 8,
+    code: "LEVEL 8",
+    title: "SKYLINE CHASE",
+    shortTitle: "Skyline Chase",
+    subtitle: "HOVER BIKES OVER THE RUINS",
+    theme: "sky",
+    accent: "#ff9f6b",
+    problem: "Caliban is beaten, but SPARKS-WELDER WASP grabbed the Syndicate's last fuel and is making a run for it over the rooftops with the whole air gang!",
+    objective: "Ride hover bikes across the skyline. Steer nearer and farther to dodge towers, water tanks and signs, then bring down the Wasp!",
+    threatTag: "THREAT: SPARKS-WELDER WASP & THE AIR GANG",
+    miniBossName: "",
+    bossName: "⚠ SPARKS-WELDER WASP: QUEEN OF THE AIR GANG",
+    introStory: [
+      {
+        speaker: "socrates",
+        speakerName: "SERGEANT SOCRATES",
+        eyebrow: "LEVEL 8 OF 8 // ONE LAST RIDE",
+        text: "Found these hover bikes in a human garage. Been sitting there since before anybody's great-grandmother hatched. They still run!"
+      },
+      {
+        speaker: "petra",
+        speakerName: "AGENT PETRA",
+        eyebrow: "HOW TO RIDE",
+        text: "Up and down on the stick moves you farther away or closer. Jump climbs, dash dives. If a building's in your lane, get out of its lane!"
+      },
+      {
+        speaker: "betto",
+        speakerName: "BETTO",
+        eyebrow: "BETTO'S FLYING WISDOM",
+        text: "I'm a bird, riding a bike, that flies. Nobody say anything. I'm having the best day of my life."
+      }
+    ],
+    outroStory: [
+      {
+        speaker: "cockatoo",
+        speakerName: "CAPTAIN COCKATOO",
+        eyebrow: "LEVEL 8 COMPLETE // SKIES CLEARED!",
+        text: "That's the last of the air gang. From up here you can see all of it. Whoever the humans were, they built big."
+      },
+      {
+        speaker: "betto",
+        speakerName: "BETTO",
+        eyebrow: "ELLAY IS FREE",
+        text: "You think they're ever coming back? Because I scratched one of their bikes."
       }
     ]
   }
@@ -1342,6 +1398,8 @@ function buildLevel1Data() {
   const hordeArena1 = { triggerX: 4320, left: 3820, right: 5100, count: 25 };
   const allDoors = [...doors, ...buildInfestedBuildingDoors(WORLD_WIDTH, doors, mbArena1, bArena1, hordeArena1)];
   const roofLadders = buildRooftopLadders(awnings, allDoors);
+  const furniture = buildFurniture("city", WORLD_WIDTH);
+  perchVillains(furniture, enemySpawns, ["greaseRat", "scout", "riot", "ferret"], 1800, bArena1.left - 200);
   const { safes, destructibles } = buildSecretSafesAndProps(WORLD_WIDTH, awnings, allDoors, mbArena1, bArena1);
 
   return {
@@ -1351,7 +1409,7 @@ function buildLevel1Data() {
     hordeArena: hordeArena1,
     miniBossArena: mbArena1,
     bossArena: bArena1,
-    platforms, crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
+    platforms: [...platforms, ...furniture], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
   };
 }
 
@@ -1620,6 +1678,8 @@ function buildChapterLevelData(levelIdx) {
   const hordeArena = { triggerX: 3920, left: 3420, right: 4700, count: 25 };
   const allDoors = [...doors, ...buildThemeInfestedDoors(meta.theme, worldWidth, doors, mbArena, bossArena, hordeArena)];
   const roofLadders = buildRooftopLadders(awnings, allDoors);
+  const furniture = buildFurniture(meta.theme, worldWidth);
+  perchVillains(furniture, enemySpawns, [pickF(1), "scout", pickF(4)], 1400, bossArena.left - 200);
   const { safes, destructibles } = buildSecretSafesAndProps(worldWidth, awnings, allDoors, mbArena, bossArena);
 
   return {
@@ -1629,11 +1689,25 @@ function buildChapterLevelData(levelIdx) {
     hordeArena,
     miniBossArena: mbArena,
     bossArena,
-    platforms: [platforms[0], ...awnings], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
+    platforms: [platforms[0], ...awnings, ...furniture], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
+  };
+}
+
+// The hover bike level is run by skyrun.js; this is just the paperwork the rest of the game expects to find.
+function buildSkyLevelData(levelIdx) {
+  const far = { triggerX: 9e9, left: 9e9, right: 9e9 };
+  return {
+    isSky: true, meta: CAMPAIGN_LEVELS[levelIdx], worldWidth: 16800,
+    zones: [{ startX: 0, name: "LEVEL 8 // ROOFTOP ROW", title: "ROOFTOP ROW" }],
+    miniBossArena: far, bossArena: far, hordeArena: null,
+    platforms: [{ x: -120, y: GROUND_Y, w: 17040, h: 160, type: "street", oneWay: false }],
+    crates: [], explosiveBarrels: [], pickups: [], hazards: [], checkpoints: [], enemySpawns: [], props: [],
+    doors: [], ladders: [], townsfolk: [], safes: [], destructibles: []
   };
 }
 
 export function createLevelData(levelIndex = 0) {
+  if (CAMPAIGN_LEVELS[levelIndex] && CAMPAIGN_LEVELS[levelIndex].theme === "sky") return buildSkyLevelData(levelIndex);
   if (levelIndex <= 0) return buildLevel1Data();
   return buildChapterLevelData(Math.min(CAMPAIGN_LEVELS.length - 1, levelIndex));
 }

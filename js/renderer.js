@@ -1,10 +1,11 @@
+import { HERO_SIZE } from "./entities.js?v=130";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=103";
+} from "./level.js?v=130";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -752,6 +753,9 @@ export function renderGame(ctx, state) {
     drawPlatform(ctx, p, time);
   }
 
+  // 4a. Parked cars sit BEHIND the characters now, so heroes hop up in front of them onto the hood and roof.
+  if (hasPanoStrips) drawPanoramaForegroundVehicles(ctx, assets, cameraX, W, theme);
+
   // 4b. Climbable Industrial Steel Ladders
   if (level.ladders) {
     for (const l of level.ladders) {
@@ -897,7 +901,7 @@ export function renderGame(ctx, state) {
   const drawCoopTag = (hero, label, color, reviveTimer = 0) => {
     ctx.save();
     const tx = hero.footX;
-    const ty = hero.y - 36;
+    const ty = hero.footY - ({ petra: 104, socrates: 112, betto: 154 }[hero.characterId] || 146);
     ctx.fillStyle = "rgba(8, 12, 18, 0.88)";
     ctx.strokeStyle = color;
     ctx.lineWidth = 1.6;
@@ -997,11 +1001,6 @@ export function renderGame(ctx, state) {
     }
   }
 
-  // 13b. Real Foreground Road Vehicle Overlays (Supply & Trade pickup truck, police cruiser, fire truck, vans!)
-  // Drawn right in front of street characters so heroes & townsfolk walk naturally BEHIND parked vehicles in the road!
-  if (hasPanoStrips) {
-    drawPanoramaForegroundVehicles(ctx, assets, cameraX, W, theme);
-  }
 
   if (showSpeechBubbles && activeQuip && activeQuip.text) {
     // Compute visible top Y in world coordinates so speech bubbles ALWAYS hover above the hero's head even at 1.92x phone zoom!
@@ -1035,7 +1034,7 @@ export function renderGame(ctx, state) {
 
   // 18. Crisp PC/Mac 360° Mouse Tactical Aim Crosshair & Sightline (hidden automatically on Controller/Touch!)
   if (mouseGuide && mouseGuide.active) {
-    drawMouseGuide(ctx, mouseGuide, player.footX - cameraX, (player.footY - 92), activeZoomT);
+    drawMouseGuide(ctx, mouseGuide, player.footX - cameraX, (player.footY - (player.characterId === "petra" ? 48 : 60)), activeZoomT);
   }
 
   ctx.restore();
@@ -3125,6 +3124,14 @@ function drawEnemy(ctx, assets, en, time) {
     return;
   }
 
+  const real = { x: en.x, y: en.y, w: en.w, h: en.h };
+  const sz = en.sz || 1;
+  if (sz !== 1) {
+    const fx = en.cx, fy = en.y + en.h;
+    ctx.translate(fx, fy); ctx.scale(sz, sz); ctx.translate(-fx, -fy);
+    en.w = real.w / sz; en.h = real.h / sz; en.x = fx - en.w * 0.5; en.y = fy - en.h;
+  }
+
   if (
     en.type === "riot" || en.type === "panther" ||
     en.type === "catTrooper" || en.type === "brute" || en.type === "ferret" ||
@@ -3353,13 +3360,14 @@ function drawEnemy(ctx, assets, en, time) {
     ctx.fill();
   }
 
+  Object.assign(en, real);
   ctx.restore();
 
   if (en.hp < en.maxHp && en.hp > 0) {
     ctx.fillStyle = "rgba(0,0,0,0.65)";
-    ctx.fillRect(en.x + 6, en.y - 12, en.w - 12, 6);
+    ctx.fillRect(en.cx - 16, en.y - 12, 32, 5);
     ctx.fillStyle = "#ff5436";
-    ctx.fillRect(en.x + 7, en.y - 11, (en.w - 14) * (en.hp / en.maxHp), 4);
+    ctx.fillRect(en.cx - 15, en.y - 11, 30 * (en.hp / en.maxHp), 3);
   }
 
   // Visual Tactical Bomb Status Effects on Enemies (Cryo Ice Block, EMP Lightning Stun, Napalm Flames!)
@@ -3603,6 +3611,15 @@ function drawBossDefeatSequence(ctx, assets, seq, time) {
 
 // === FULL 3-TEAMMATE SQUAD RELIEF ALLY RENDERER (Runs/Flies in during Final Bosses!) ===
 function drawSquadReliefAlly(ctx, assets, mate, time) {
+  if (!mate) return;
+  const s = HERO_SIZE[mate.heroId] || 1;
+  withPointSize(ctx, mate.x, mate.y, s, () => drawSquadReliefAllyArt(ctx, assets, mate, time));
+  if ("mate" === "ally" && mate.line) {
+    drawHeroSpeechBubble(ctx, { footX: mate.x, footY: mate.y, y: mate.y - 60, facing: mate.facing || 1 }, { text: mate.line, heroId: mate.heroId, timer: 1.5, maxTimer: 2.0 });
+  }
+}
+
+function drawSquadReliefAllyArt(ctx, assets, mate, time) {
   if (!mate) return;
   ctx.save();
   const isSocrates = mate.heroId === "socrates";
@@ -5381,7 +5398,7 @@ function drawOutdoorTownsfolk(ctx, assets, folk, time) {
   const isWalking = folk.aiState === "walk";
   const isChatting = folk.chatTimer > 0;
   const facing = folk.facing || 1;
-  const s = folk.scale || 1.0;
+  const s = (folk.scale || 1.0) * TOWNSFOLK_SIZE;
 
   // Ground shadow right on the sidewalk behind the main combat lane
   ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
@@ -5509,6 +5526,15 @@ function drawOutdoorTownsfolk(ctx, assets, folk, time) {
 }
 
 function drawRescueAlly(ctx, assets, ally, time) {
+  if (!ally) return;
+  const s = HERO_SIZE[ally.heroId] || 1;
+  withPointSize(ctx, ally.x, ally.y, s, () => drawRescueAllyArt(ctx, assets, ally, time));
+  if ("ally" === "ally" && ally.line) {
+    drawHeroSpeechBubble(ctx, { footX: ally.x, footY: ally.y, y: ally.y - 60, facing: ally.facing || 1 }, { text: ally.line, heroId: ally.heroId, timer: 1.5, maxTimer: 2.0 });
+  }
+}
+
+function drawRescueAllyArt(ctx, assets, ally, time) {
   ctx.save();
   // Heroic golden-green spotlight aura around swooping Freedom Fighter ally!
   const aura = ctx.createRadialGradient(ally.x, ally.y - 54, 10, ally.x, ally.y - 54, 86);
@@ -5565,8 +5591,8 @@ function drawRescueAlly(ctx, assets, ally, time) {
     });
   }
 
-  // Floating ally rescue speech bubble!
-  if (ally.line) {
+  // Floating ally rescue speech bubble is drawn full-size by the caller so it stays readable.
+  if (false) {
     const fakePlayer = { footX: ally.x, footY: ally.y, y: ally.y - 108, facing: ally.facing || 1 };
     drawHeroSpeechBubble(ctx, fakePlayer, {
       text: ally.line,
@@ -5622,7 +5648,7 @@ function drawHeroSpeechBubble(ctx, player, quip, minVisTopY = 70) {
     hid === "socrates" ? (player.crouching ? 168 : 186) :
     hid === "petra" ? (player.crouching ? 82 : 94) :
     (player.crouching ? 226 : 248);
-  const spriteTopY = footY - heroHeadH;
+  const spriteTopY = footY - heroHeadH * (HERO_SIZE[hid] || 1);
   let bx = player.footX - bw * 0.5;
   let by = spriteTopY - bh - 16;
   let shiftedSide = false;
@@ -5697,7 +5723,8 @@ function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
   const frameCount = isSoc ? 5 : 6;
   const frameIdx = Math.floor(time * 13) % frameCount;
   const frameName = `f${frameIdx}`;
-  const spriteScale = (isSoc ? 0.58 : isPetra ? 0.50 : 0.495) * depthScale;
+  const bodySize = HERO_SIZE[charId] || 1;
+  const spriteScale = (isSoc ? 0.50 * bodySize : isPetra ? 0.23 : 0.60 * bodySize) * depthScale;
 
   ctx.save();
   // Ground shadow shrinking as the hero walks up to the shop doorway threshold
@@ -5711,7 +5738,7 @@ function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
     const cw = img.naturalWidth / 4;
     const ch = img.naturalHeight / 4;
     const col = Math.floor(time * 10) % 4;
-    const drawH = 186 * depthScale;
+    const drawH = 262 * bodySize * depthScale;
     const drawW = drawH * (cw / ch);
     ctx.globalAlpha = fadeAlpha;
     ctx.drawImage(img, col * cw, 3 * ch, cw, ch, curX - drawW * 0.5, curY - drawH + 8, drawW, drawH);
@@ -5734,7 +5761,43 @@ function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
   ctx.restore();
 }
 
-function drawPlayer(ctx, assets, player, time) {
+// v1.2: draws a body at its on-screen size. The art code below still thinks in the original
+// full-size pixels, so we hand it full-size numbers and shrink the canvas around the feet.
+function withBodySize(ctx, body, s, draw) {
+  if (s === 1) return draw();
+  const { x, y, w, h } = body;
+  const fx = x + w * 0.5, fy = y + h;
+  body.w = w / s; body.h = h / s;
+  body.x = fx - body.w * 0.5; body.y = fy - body.h;
+  ctx.save();
+  ctx.translate(fx, fy); ctx.scale(s, s); ctx.translate(-fx, -fy);
+  try { draw(); } finally {
+    ctx.restore();
+    body.x = x; body.y = y; body.w = w; body.h = h;
+  }
+}
+
+function withPointSize(ctx, x, y, s, draw) {
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-x, -y);
+  try { draw(); } finally { ctx.restore(); }
+}
+
+export const TOWNSFOLK_SIZE = 0.62;
+
+export function drawPlayer(ctx, assets, player, time) {
+  const s = HERO_SIZE[player.characterId] || 1;
+  // Dash ghosts store world positions, so squeeze their spacing to match the shrunken canvas.
+  const ghosts = player.afterimages;
+  if (s !== 1 && ghosts.length) {
+    const fx = player.footX, fy = player.footY;
+    player.afterimages = ghosts.map((g) => ({ ...g, x: fx + (g.x - fx) / s, y: fy + (g.y - fy) / s }));
+  }
+  try { withBodySize(ctx, player, s, () => drawPlayerArt(ctx, assets, player, time)); }
+  finally { player.afterimages = ghosts; }
+}
+
+function drawPlayerArt(ctx, assets, player, time) {
   const prof = player.profile;
   // Heroic presence boost (+18%) so Captain Cockatoo & his Freedom Fighters stand tall & commanding!
   const HERO_SIZE_BOOST = 1.18;
@@ -7343,7 +7406,7 @@ function drawProjectile(ctx, assets, pr, time = 0) {
   ctx.restore();
 }
 
-function drawWorldFX(ctx, fx) {
+export function drawWorldFX(ctx, fx) {
   // Punch impact slash arcs
   for (const s of fx.slashes) {
     const t = s.life / s.maxLife;

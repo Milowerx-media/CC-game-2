@@ -4497,3 +4497,47 @@ kbd {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* ===== v1.3: hard cuts between levels (js/levelcuts.js) ===== */
+@font-face { font-family: "CutHeadline"; src: url("assets/fonts/anton.woff2") format("woff2"); font-display: block; }
+.cut-screen { position: absolute; inset: 0; z-index: 60; overflow: hidden; background: #0b0a0c; box-shadow: 0 0 0 40px #0b0a0c; container-type: size; cursor: pointer; user-select: none; }
+.cut-screen.hidden { display: none; }
+.cut-bg, .cut-card-back { position: absolute; inset: -4%; background-size: cover; background-position: center; filter: blur(9px) brightness(0.52) saturate(1.2); }
+.cut-card-back { filter: blur(22px) brightness(0.4); }
+.cut-rays { position: absolute; left: 50%; top: 50%; width: 220cqmax; height: 220cqmax; margin: -110cqmax; opacity: 0.34; background: repeating-conic-gradient(rgba(255, 196, 84, 0.75) 0 9deg, rgba(255, 120, 40, 0) 9deg 18deg); -webkit-mask: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.5) 22%, transparent 48%); mask: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.5) 22%, transparent 48%); animation: cutSpin 46s linear infinite; }
+@keyframes cutSpin { to { transform: rotate(360deg); } }
+.cut-feathers { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2cqh 3cqw; text-align: center; }
+.cut-sub { font: 900 3.1cqh Inter, system-ui, sans-serif; letter-spacing: 0.28em; color: #ffe2a8; text-shadow: 0 2px 0 #3a1408; }
+.cut-slam { font-family: "CutHeadline", Impact, "Arial Narrow", sans-serif; font-weight: 400; line-height: 1.16; letter-spacing: 0.015em; color: transparent; background: linear-gradient(180deg, #fff6cf 4%, #ffd35c 34%, #f08a24 56%, #b63c12 60%, #ffb347 96%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0.5cqh 0 #4a1606) drop-shadow(0 1.1cqh 0 rgba(0, 0, 0, 0.6)); opacity: 0; transform: scale(3.4); }
+.cut-slam.on { opacity: 1; transform: none; animation: cutSlam 0.16s cubic-bezier(0.6, 0, 1, 0.7); }
+.cut-slam-1 { font-size: min(17cqh, 14cqw); }
+.cut-slam-2 { font-size: min(25cqh, 17cqw); }
+@keyframes cutSlam { from { opacity: 0; transform: scale(3.4) rotate(-3deg); } to { opacity: 1; transform: scale(1); } }
+.cut-screen.shake { animation: cutShake 0.24s linear; }
+@keyframes cutShake { 20% { transform: translate(-9px, 7px); } 40% { transform: translate(8px, -6px); } 60% { transform: translate(-5px, 4px); } 80% { transform: translate(3px, -2px); } }
+.cut-stats { display: flex; gap: 1.4cqw; margin-top: 2.4cqh; }
+.cut-stat { min-width: 14cqw; padding: 1.2cqh 1.4cqw; background: rgba(14, 10, 10, 0.78); border: 2px solid #ffb347; border-radius: 0.8cqh; opacity: 0; transform: translateY(3cqh); }
+.cut-stat.on { opacity: 1; transform: none; transition: transform 0.12s ease-out; }
+.cut-stat span { display: block; font: 800 max(9px, 1.9cqh) Inter, system-ui, sans-serif; letter-spacing: 0.1em; color: #ffd9a0; }
+.cut-stat strong { font: 900 4.6cqh "JetBrains Mono", monospace; color: #fff; }
+.cut-rank { position: absolute; right: 7cqw; top: 9cqh; width: 25cqh; height: 25cqh; display: grid; place-items: center; font: 400 15cqh "CutHeadline", Impact, sans-serif; line-height: 1; color: #ffd35c; border: 1.1cqh solid currentColor; border-radius: 50%; background: rgba(20, 10, 8, 0.72); text-shadow: 0 0.5cqh 0 #000; opacity: 0; transform: rotate(-14deg) scale(3); }
+.cut-rank.on { opacity: 1; transform: rotate(-14deg); animation: cutStamp 0.15s cubic-bezier(0.6, 0, 1, 0.7); }
+@keyframes cutStamp { from { opacity: 0; transform: rotate(10deg) scale(3); } to { opacity: 1; transform: rotate(-14deg) scale(1); } }
+.cut-rank small { position: absolute; bottom: 1.4cqh; font: 900 2cqh Inter, sans-serif; letter-spacing: 0.2em; }
+.cut-rank.rank-A { color: #8bf299; } .cut-rank.rank-B { color: #7edcff; } .cut-rank.rank-C { color: #e3d5c5; }
+.cut-foot { margin-top: 2.4cqh; opacity: 0; pointer-events: none; max-width: 84cqw; }
+.cut-foot.on { opacity: 1; pointer-events: auto; }
+.cut-line { font: 600 max(12px, 2.7cqh)/1.35 Inter, system-ui, sans-serif; color: #fff; text-shadow: 0 2px 4px #000; }
+.cut-line b { color: #7edcff; margin-right: 0.6em; }
+.cut-note { margin-top: 1cqh; font: 800 max(11px, 2.4cqh) Inter, system-ui, sans-serif; color: #ffd35c; text-shadow: 0 2px 4px #000; }
+.cut-btns, .cut-card-bar { display: flex; gap: 1.2cqw; justify-content: center; margin-top: 2cqh; }
+.cut-btns button, .cut-card-bar button { cursor: pointer; min-height: 38px; padding: 1.3cqh 2cqw; font: 900 max(12px, 2.3cqh) Inter, system-ui, sans-serif; letter-spacing: 0.04em; white-space: pre; color: #fff; background: rgba(18, 16, 20, 0.88); border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 0.9cqh; }
+.cut-btns button.primary, .cut-card-bar button:first-child { color: #2a1004; background: linear-gradient(180deg, #ffe07d, #ff9f2e); border-color: #fff0c2; }
+.cut-card-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; animation: cutPunch 3.6s cubic-bezier(0.05, 0.9, 0.2, 1); }
+@keyframes cutPunch { from { transform: scale(1.16); } 6% { transform: scale(1.035); } to { transform: scale(1); } }
+.cut-card-bar { position: absolute; left: 0; right: 0; bottom: 2.4cqh; }
+.cut-flash { position: absolute; inset: 0; background: #fff; pointer-events: none; animation: cutFlash 0.3s ease-out forwards; }
+@keyframes cutFlash { from { opacity: 1; } to { opacity: 0; } }
+@container (max-aspect-ratio: 1/1) { .cut-stats { flex-wrap: wrap; justify-content: center; } .cut-stat { min-width: 36cqw; } .cut-rank { top: 9.5cqh; right: 3cqw; width: 10cqh; height: 10cqh; font-size: 5.6cqh; border-width: 0.6cqh; } .cut-rank small { font-size: 1.2cqh; bottom: 0.7cqh; } .cut-btns { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .cut-rays, .cut-screen.shake, .cut-card-img { animation: none; } .cut-flash { display: none; } .cut-slam.on, .cut-rank.on { animation: none; } }
