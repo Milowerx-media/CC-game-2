@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=150";
-import { devCheatDeath } from "./devmode.js?v=150";
-import { sound } from "./audio.js?v=150";
+import { RUN_CYCLE } from "./sprites.js?v=160";
+import { devCheatDeath } from "./devmode.js?v=160";
+import { sound } from "./audio.js?v=160";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -8,7 +8,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=150";
+} from "./level.js?v=160";
 
 const GRAVITY = 2150;
 
@@ -272,12 +272,10 @@ export class Player {
     const activeMax = this.characterId === "socrates" ? 0.36 : 0.21;
     if (this.punchTimer <= activeMin || this.punchTimer > activeMax) return null;
     const reach = (this.characterId === "socrates" ? 88 : 74) * Math.max(0.68, this.sz * 0.68);
-    return {
-      x: this.facing === 1 ? this.x + this.w - 4 : this.x - reach + 4,
-      y: this.y + 18 * this.sz,
-      w: reach,
-      h: 64 * this.sz
-    };
+    // Ducking: sweep the floor on both sides, for bugs swarming your feet.
+    if (this.crouching) return { x: this.footX - reach - 14, y: this.footY - 44, w: (reach + 14) * 2, h: 52 };
+    const top = this.y + 18 * this.sz; // all the way down to the feet, so small bugs get hit too
+    return { x: this.facing === 1 ? this.x + this.w - 4 : this.x - reach + 4, y: top, w: reach, h: this.footY + 6 - top };
   }
 
   queueJump() {
@@ -304,7 +302,7 @@ export class Player {
     const isPetra = this.characterId === "petra";
     const isSocrates = this.characterId === "socrates";
     const isBetto = this.characterId === "betto";
-    const effAim = this.crouching ? 0 : this.aimAngle;
+    const effAim = this.crouching ? Math.max(0, this.aimAngle) : this.aimAngle;
     const worldAngle = this.facing === 1 ? effAim : Math.PI - effAim;
     // Exact upper barrel bore heights measured directly from each hero's standing & crouching sprites
     // so bullets ALWAYS emerge cleanly out of the upper gun barrel bore (never below the barrel!):
@@ -660,7 +658,7 @@ export class Player {
     }
 
     this.hp = Math.max(0, this.hp - amount);
-    devCheatDeath(this, fx);
+    devCheatDeath(this, fx, amount);
     this.invulnTimer = 1.15;
     this.hurtTimer = 0.26;
     this.dashTimer = 0;
@@ -743,7 +741,7 @@ export class Player {
           this.facing = ax >= 0 ? 1 : -1;
         }
         const localX = Math.max(0.001, Math.abs(ax));
-        const maxDown = (onHighPerch || !this.onGround) ? 1.25 : 0.34;
+        const maxDown = 1.4; // you can always shoot at the floor
         targetAim = Math.max(-Math.PI / 2, Math.min(maxDown, Math.atan2(ay, localX)));
       } else {
         // Pure Xbox / PlayStation Twin-Stick Aim: generous 0.32 horizontal threshold so aiming up never flips you backward!
@@ -751,7 +749,7 @@ export class Player {
           this.facing = ax >= 0 ? 1 : -1;
         }
         const localX = Math.max(0, ax * this.facing);
-        const maxDown = (onHighPerch || !this.onGround) ? 1.15 : 0.18;
+        const maxDown = 1.4;
         targetAim = Math.max(-Math.PI / 2, Math.min(maxDown, Math.atan2(ay, localX)));
       }
     } else if (input.aimUp) {
@@ -761,6 +759,9 @@ export class Player {
     } else if (input.down && !this.onLadder && (onHighPerch || !this.onGround)) {
       // Standing on a roof/awning or jumping — aim diagonally/steeply downward to blast enemies on the street below!
       targetAim = rawMoveDir !== 0 ? 0.58 : 0.88;
+    } else if (wantCrouch && input.floorTarget) {
+      const gunY = this.footY - this.sz * (this.characterId === "petra" ? 37 : 100);
+      targetAim = Math.max(0, Math.min(1.4, Math.atan2(input.floorTarget.y - gunY, Math.max(6, Math.abs(input.floorTarget.x - this.footX) - 10))));
     }
     this.aimAngle = targetAim;
     this.visualAimAngle += (targetAim - this.visualAimAngle) * Math.min(1, dt * 22);

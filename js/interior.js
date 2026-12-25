@@ -1,7 +1,7 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { HERO_SIZE } from "./entities.js?v=150";
-import { sound } from "./audio.js?v=150";
+import { HERO_SIZE } from "./entities.js?v=160";
+import { sound } from "./audio.js?v=160";
 
 export const INTERIORS = {
   tavern: {
@@ -498,7 +498,7 @@ export const INTERIORS = {
             return {
               lines: [
                 "Sergeant Socrates! Your Orbital Brass Mortar lit up the entire railyard like the Fourth of July!",
-                "The Feathered Freedom Fighters are rallying behind you. Give Mecha-Caliban a salute he'll never forget!"
+                "The Feathered Freedom Fighters are rallying behind you. Give Ratini a salute he'll never forget!"
               ],
               clips: ["stripes_railyard", "stripes_salute"],
               reward: null
@@ -906,12 +906,12 @@ const PERCHES = {
   pip:            { x: 487, y: 512, talkX: 640, talkY: 612, r: 110 },
   scavenger:      { x: 1040, y: 538, talkX: 905, talkY: 566, r: 120 },
   bessie:         { x: 640, y: 412, talkX: 790, talkY: 528, r: 95 },
-  roxie:          { x: 610, y: 408, talkX: 618, talkY: 486, r: 135 },
+  roxie:          { x: 560, y: 506, talkX: 648, talkY: 520, r: 150, size: 0.53 }, // on the floor, a bit taller than the Captain
   chip:           { x: 372, y: 512, talkX: 440, talkY: 552, r: 115 },
   echo:           { x: 722, y: 505, talkX: 722, talkY: 566, r: 110 },
   squeaks:        { x: 486, y: 538, talkX: 486, talkY: 568, r: 100 },
   barnaby:        { x: 655, y: 394, talkX: 662, talkY: 462, r: 175 },
-  maggie:         { x: 262, y: 414, talkX: 432, talkY: 552, r: 125 },
+  maggie:         { x: 876, y: 552, talkX: 796, talkY: 590, r: 120, size: 0.54 }, // on the pallet in the Bazaar
   clinic_doc:     { x: 618, y: 407, talkX: 618, talkY: 486, r: 140 },
   doc:            { x: 262, y: 478, talkX: 400, talkY: 558, r: 125 },
   repair_bull:    { x: 540, y: 404, talkX: 532, talkY: 492, r: 150 },
@@ -922,11 +922,16 @@ const PERCHES = {
   bazaar_lion:    { x: 640, y: 434, talkX: 640, talkY: 486, r: 145 }
 };
 
+// Coach Stripes was in a room no level leads to. He hangs out at the Bazaar now.
+INTERIORS.bazaar.npcs.push(...INTERIORS.outpost.npcs.filter((n) => n.id === "maggie"));
+INTERIORS.outpost.npcs = INTERIORS.outpost.npcs.filter((n) => n.id !== "maggie");
+
 for (const room of Object.values(INTERIORS)) {
   for (const npc of room.npcs || []) {
     const spot = PERCHES[npc.id];
     npc.scale = (npc.scale || 0.88) * SHOP_FOLK_SIZE;
     if (!spot) continue;
+    if (spot.size) npc.scale = spot.size;
     npc.x = spot.x; npc.y = spot.y;
     npc.interactX = spot.talkX; npc.interactY = spot.talkY; npc.interactRadius = spot.r;
     npc.stationaryBehindCounter = true; // stay put: it's a long way down

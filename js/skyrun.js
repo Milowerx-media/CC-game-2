@@ -7,8 +7,8 @@
 // Everything (riders, villains, bullets, buildings) has the same three numbers, so a hit only counts
 // when all three line up. project() turns them into a spot and a size on screen.
 
-import { sound } from "./audio.js?v=150";
-import { HERO_SIZE } from "./entities.js?v=150";
+import { sound } from "./audio.js?v=160";
+import { HERO_SIZE } from "./entities.js?v=160";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -44,7 +44,7 @@ function loadArt() {
   artAsked = true;
   for (const n of ["bank", "cinema", "library", "school", "hospital", "police", "radio", "factory", "warehouse", "watertank", "sunset", "tower1", "tower2", "tower3", "mist0", "mist1", "mist2", "bikes", "fire", "jetpack"]) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=150`;
+    img.src = `assets/sky/${n}.webp?v=160`;
     ART[n] = img;
   }
 }
@@ -92,8 +92,8 @@ function drawFire(ctx, mood, t, len) {
 const LANES = [0.1, 0.5, 0.9];
 const BUILDINGS = ["bank", "cinema", "library", "school", "hospital", "police", "warehouse", "factory", "radio"];
 
-function buildCourse() {
-  const r = seeded(20261224);
+function courseKit(seed) {
+  const r = seeded(seed);
   const obs = [], foes = [], gifts = [];
   const pick = (a) => a[Math.floor(r() * a.length)];
   const building = (d, lane, w = 300 + r() * 90) => obs.push({ kind: "building", art: pick(BUILDINGS), d, z: LANES[lane], dz: 0.17, w });
@@ -109,6 +109,16 @@ function buildCourse() {
   const trail = (d, lane, alt, n = 5) => { for (let i = 0; i < n; i++) gifts.push({ kind: "vial", d: d + i * 95, z: LANES[lane], alt }); };
   const foe = (kind, d, lane, alt) => foes.push({ kind, d, z: LANES[lane], alt });
   const other = (...taken) => pick([0, 1, 2].filter((l) => !taken.includes(l)));
+  const done = () => {
+    const byD = (a, b) => a.d - b.d;
+    for (const o of obs) if (o.kind === "building") o.h0 = 0;
+    return { obs: obs.sort(byD), foes: foes.sort(byD), gifts: gifts.sort(byD) };
+  };
+  return { r, gifts, pick, building, scraper, tower, pole, water, board, freeway, lowWall, trail, foe, other, done };
+}
+
+function buildCourse() {
+  const { r, gifts, pick, building, scraper, tower, pole, water, board, freeway, lowWall, trail, foe, other, done } = courseKit(20261224);
 
   // Section 1: one thing at a time, so the depth controls make sense before they matter.
   let d = 2300, n = 0;
@@ -153,12 +163,52 @@ function buildCourse() {
   for (const [at, kind] of [[9000, "medkit"], [15200, "rapid"], [19000, "medkit"], [22400, "rapid"], [25600, "medkit"], [27600, "shield"], [30200, "rapid"], [33800, "medkit"], [37400, "medkit"], [41000, "shield"], [SKY_LENGTH - 700, "medkit"], [SKY_LENGTH - 500, "rapid"]]) {
     gifts.push({ kind, d: at, z: 0.5, alt: 210 });
   }
-  const byD = (a, b) => a.d - b.d;
-  for (const o of obs) {
-    if (o.kind !== "building") continue;
-    o.h0 = 0;
+  return done();
+}
+
+// ---------------------------------------------------------------- flights between levels
+// After a level is cleared the squad rides to the next one. Key = number of the level they are flying to.
+//   length: how far (about 480 a second)   gap: distance between obstacles   mix: what stands in the way
+//   gang: who attacks   tint: color wash over the whole picture   line: what somebody says on the radio
+export const FLIGHTS = {
+  2: { length: 17500, gap: 1250, mix: ["scraper", "pole", "scraper", "building"], gang: ["pigeon", "grease"], foes: 0.6, chase: 0, tint: "#ffe2c4", rain: 0, haze: 0,
+       who: "socrates", line: "Found these hover bikes in a human garage. Been sitting there since before anybody's great-grandmother hatched. They still run!" },
+  3: { length: 18500, gap: 1120, mix: ["scraper", "water", "tower", "freeway"], gang: ["pigeon", "tomcat", "grease"], foes: 0.8, chase: 1, tint: "#6f86c8", rain: 1, haze: 0.2,
+       who: "petra", line: "Storm over the harbor. Stay off the water towers, and don't fly under anything you can't see the end of." },
+  4: { length: 19500, gap: 1060, mix: ["water", "scraper", "pole", "canyon", "tower"], gang: ["tire", "grease", "pigeon"], foes: 0.9, chase: 1, tint: "#e2a45c", rain: 0, haze: 0.45,
+       who: "betto", line: "Is that smoke or clouds? Never mind. I already breathed it." },
+  5: { length: 20500, gap: 1500, mix: ["scraper", "tower"], gang: ["wolf", "tomcat", "pigeon", "tire"], foes: 1.8, chase: 2, tint: "#c79ad6", rain: 0, haze: 0.7,
+       who: "cockatoo", line: "There it is. Caliban's Sky-Fortress. He knows we're coming, so let's not keep him waiting." },
+  6: { length: 20500, gap: 1020, mix: ["scraper", "lowWall", "canyon", "board", "building"], gang: ["wolf", "tomcat", "grease"], foes: 1, chase: 2, tint: "#a9cf98", rain: 0, haze: 0.35,
+       who: "petra", line: "His escape pod left a trail right over the park. And something down there just roared." },
+  7: { length: 22000, gap: 960, mix: ["canyon", "scraper", "freeway", "gate", "lowWall"], gang: ["tire", "wolf", "tomcat", "pigeon"], foes: 1.2, chase: 3, tint: "#ff9d78", rain: 0, haze: 0.1,
+       who: "socrates", line: "City Hall, dead ahead. He's thrown every jetpack he's got left at us. Good. Saves us looking for 'em." }
+};
+
+function buildFlightCourse(num) {
+  const f = FLIGHTS[num], k = courseKit(9000 + num * 77), { r, pick, scraper, trail, foe } = k;
+  const end = f.length - 1500;
+  let n = 0;
+  for (let d = 2000; d < end; d += f.gap, n++) {
+    const what = f.mix[n % f.mix.length], lane = n === 0 ? 1 : Math.floor(r() * 3), free = lane === 1 ? pick([0, 2]) : k.other(lane);
+    if (what === "canyon") { scraper(d - 120, 1); scraper(d + 500, free); trail(d - 260, 2 - free, 150, 7); d += 260; }
+    else if (what === "gate") { [0, 1, 2].filter((l) => l !== lane).forEach((l, i) => scraper(d + i * 110, l)); trail(d - 150, lane, 130 + r() * 150); }
+    else if (what === "freeway") { k.freeway(d); trail(d - 180, 1, 90); }
+    else if (what === "lowWall") { k.lowWall(d); trail(d - 120, 1, 270, 4); }
+    else { k[what](d, lane); trail(d - 150, free, 110 + r() * 170); }
+    let want = f.foes + r() * 0.6 - 0.3;
+    for (let q = 0; want > 0.35 && (n > 0 || num > 2); q++, want--) foe(pick(f.gang), d + 430 + q * 260, Math.floor(r() * 3), 80 + r() * 230);
   }
-  return { obs: obs.sort(byD), foes: foes.sort(byD), gifts: gifts.sort(byD) };
+  for (let c = 0; c < f.chase; c++) foe("ferret", (end * (c + 1)) / (f.chase + 1) + 300, Math.floor(r() * 3), 130 + r() * 110);
+  k.gifts.push({ kind: "rapid", d: f.length * 0.3, z: 0.5, alt: 210 }, { kind: "medkit", d: f.length * 0.52, z: 0.5, alt: 210 }, { kind: "shield", d: f.length * 0.76, z: 0.5, alt: 210 });
+  return k.done();
+}
+
+// What kind of ride this is. Level 8 has seven stretches and a boss; a flight has a halfway mark and an arrival.
+const LEVEL8 = { flight: 0, length: SKY_LENGTH, stops: CHECKPOINTS, names: SECTION_NAMES, boss: BOSS_SECTION, look: { tint: null, rain: 0, haze: 0 } };
+function flightPlan(num) {
+  const f = FLIGHTS[num];
+  return { flight: num, length: f.length, stops: [0, f.length * 0.5], names: ["", "HALFWAY THERE"], boss: -1, look: f, who: f.who, line: f.line };
 }
 
 // Everybody up here wears a jetpack. drift = flies past, hold = hangs back and shoots, chase = comes from behind.
@@ -183,30 +233,36 @@ export class SkyRun {
   constructor(env) {
     loadArt();
     this.env = env; // { state, fx, assets, hooks }
-    this.course = buildCourse();
+    this.courses = {};
     this.reset(0);
   }
 
-  reset(dist) {
+  // flight = number of the level to fly to, or 0 for Level 8 itself
+  reset(dist, flight = 0) {
+    const plan = this.plan = flight ? flightPlan(flight) : LEVEL8;
+    this.course = this.courses[flight] || (this.courses[flight] = flight ? buildFlightCourse(flight) : buildCourse());
     let cp = 0;
-    CHECKPOINTS.forEach((c, i) => { if (dist >= c) cp = i; });
+    plan.stops.forEach((c, i) => { if (dist >= c) cp = i; });
     this.section = cp;
-    this.dist = CHECKPOINTS[cp];
+    this.dist = plan.stops[cp];
+    this.won = false;
     this.t = 0;
     this.speed = 300;
     this.obs = []; this.foes = []; this.gifts = []; this.shots = [];
-    const skip = (list) => list.findIndex((o) => o.d > this.dist + 900);
-    this.iO = Math.max(0, skip(this.course.obs)); if (cp === BOSS_SECTION) this.iO = this.course.obs.length;
-    this.iF = Math.max(0, skip(this.course.foes)); if (cp === BOSS_SECTION) this.iF = this.course.foes.length;
-    this.iG = Math.max(0, skip(this.course.gifts)); if (cp === BOSS_SECTION) this.iG = this.course.gifts.length;
+    const skip = (list) => { const i = list.findIndex((o) => o.d > this.dist + 900); return i < 0 ? list.length : i; };
+    this.iO = Math.max(0, skip(this.course.obs)); if (cp === plan.boss) this.iO = this.course.obs.length;
+    this.iF = Math.max(0, skip(this.course.foes)); if (cp === plan.boss) this.iF = this.course.foes.length;
+    this.iG = Math.max(0, skip(this.course.gifts)); if (cp === plan.boss) this.iG = this.course.gifts.length;
     this.riders = [];
     this.boss = null;
     this.done = false;
     this.outro = 0;
-    this.hintT = cp === 0 ? 10 : 0;
-    this.env.hooks.zone(SECTION_NAMES[cp]);
+    this.hintT = cp === 0 && (!flight || flight === 2) ? 10 : 0; // teach the controls on the first ride
+    this.radioT = plan.line && cp === 0 ? 7.5 : 0;
+    this.near = this.near || null;
+    if (!flight) this.env.hooks.zone(plan.names[cp]);
     this.syncRiders();
-    if (cp === BOSS_SECTION) this.startBoss();
+    if (cp === plan.boss) this.startBoss();
   }
 
   syncRiders() {
@@ -221,12 +277,21 @@ export class SkyRun {
 
   // Developer mode: jump to just before the next checkpoint so it triggers normally.
   devNextSection() {
-    const next = CHECKPOINTS[this.section + 1];
-    if (next === undefined) return;
+    const next = this.plan.stops[this.section + 1];
+    if (next === undefined) { if (this.plan.flight) this.dist = this.plan.length; return; }
     this.dist = Math.max(this.dist, next - 200);
     this.obs = []; this.foes = []; this.shots = [];
     const skip = (list) => { const i = list.findIndex((o) => o.d > next + 700); return i < 0 ? list.length : i; };
     this.iO = Math.max(this.iO, skip(this.course.obs)); this.iF = Math.max(this.iF, skip(this.course.foes)); this.iG = Math.max(this.iG, skip(this.course.gifts));
+  }
+
+  // End of a flight: the coast is clear, everybody guns it off the right side of the screen.
+  arrive() {
+    if (this.done) return;
+    this.done = true; this.outro = 2.1; this.shots = []; this.foes = [];
+    this.obs = this.obs.filter((o) => o.x < 900);
+    this.riders.forEach((r) => { if (r.down > 0) { r.down = 0; r.x = 240; r.alt = 200; } r.p.hp = Math.max(1, r.p.hp); r.p.invulnTimer = 0; r.face = 1; r.back = 0; });
+    this.env.hooks.arriving(this.plan.flight);
   }
 
   upRiders() { return this.riders.filter((r) => r.down <= 0); }
@@ -334,27 +399,29 @@ export class SkyRun {
   update(dt, inputs) {
     const { state, fx, hooks } = this.env;
     this.t += dt;
-    this.hintT = Math.max(0, this.hintT - dt);
+    this.radioT = Math.max(0, this.radioT - dt);
+    if (this.radioT <= 0) this.hintT = Math.max(0, this.hintT - dt);
     this.syncRiders();
     fx.update(dt);
     if (state.hitstop > 0) { state.hitstop -= dt; return; }
 
     const lead = this.upRiders()[0];
-    const target = (this.dist >= SKY_LENGTH ? 430 : 430 + 130 * clamp(this.dist / SKY_LENGTH, 0, 1)) * (lead && lead.face < 0 ? 0.55 : 1);
+    const target = (this.plan.flight ? 470 + this.plan.flight * 8 : this.dist >= SKY_LENGTH ? 430 : 430 + 130 * clamp(this.dist / SKY_LENGTH, 0, 1)) * (lead && lead.face < 0 ? 0.55 : 1);
     this.speed = lerp(this.speed, target, Math.min(1, dt * 0.8));
     const roll = this.speed * dt;
     this.dist += roll;
 
     // checkpoints
-    const next = CHECKPOINTS[this.section + 1];
+    const plan = this.plan, next = plan.stops[this.section + 1];
     if (next !== undefined && this.dist >= next) {
       this.section++;
-      hooks.checkpoint(next, SECTION_NAMES[this.section], this.section);
+      if (plan.flight) hooks.halfway(next); else hooks.checkpoint(next, plan.names[this.section], this.section);
       for (const r of this.riders) if (r.p.hp > 0) r.p.hp = Math.min(r.p.maxHp, r.p.hp + 1);
       hooks.hp();
-      if (this.section === BOSS_SECTION && !this.boss) this.startBoss();
+      if (this.section === plan.boss && !this.boss) this.startBoss();
     }
-    hooks.progress(this.dist / SKY_LENGTH);
+    hooks.progress(this.dist / plan.length);
+    if (plan.flight && !this.done && this.dist >= plan.length) this.arrive();
 
     // spawn from the course
     const { course } = this;
@@ -441,6 +508,10 @@ export class SkyRun {
     if (this.done) {
       this.outro -= dt;
       const b = this.boss;
+      if (!b) {
+        if (this.outro <= 0 && !this.won) { this.won = true; hooks.arrived(this.plan.flight); }
+        return;
+      }
       b.alt -= 150 * dt; b.x += 60 * dt; b.spin = (b.spin || 0) + dt * 5;
       const at = project(b.x, b.alt, b.z);
       if (Math.random() < 0.6) fx.burstSparks(at.x, at.y - 70, 4, "#ffae36");
@@ -467,7 +538,10 @@ export class SkyRun {
     r.face = r.back > 0.22 ? -1 : 1;
     r.turn += clamp(r.face - r.turn, -dt * 9, dt * 9);
     r.muzzle = Math.max(0, (r.muzzle || 0) - dt);
-    r.x = clamp(r.x + r.vx * dt, 250, 900);
+    if (this.done && this.plan.flight) { r.vx = lerp(r.vx, 1150, Math.min(1, dt * 2.2)); r.turn = 1; r.x += r.vx * dt; r.alt = lerp(r.alt, 230, Math.min(1, dt * 2)); return; }
+    const start = 340 - this.riders.indexOf(r) * 60;
+    if (this.plan.flight && this.t < 1.3) r.x = lerp(-260, start, 1 - (1 - this.t / 1.3) ** 3); // roar in from the left
+    else r.x = clamp(r.x + r.vx * dt, 250, 900);
     r.alt = clamp(r.alt + r.va * dt, ALT_MIN, ALT_MAX);
     r.z = clamp(r.z + r.vz * dt, 0, 1);
     if (inp.shoot) this.shoot(r);
@@ -649,6 +723,7 @@ export class SkyRun {
       ctx.translate((Math.random() - 0.5) * m * 2, (Math.random() - 0.5) * m * 2);
     }
     this.drawSky(ctx, time);
+    this.wash(ctx, 0.9);
 
     const items = [];
     for (const o of this.obs) if (o.x < 1900 && o.x > -700) items.push({ z: o.kind === "freeway" ? 1.05 : o.z, draw: () => this.drawObstacle(ctx, o, time) });
@@ -663,9 +738,11 @@ export class SkyRun {
     for (const it of items) it.draw();
 
     this.drawForeground(ctx);
+    this.drawWeather(ctx, time);
     drawFX(ctx, fx);
     this.drawWarnings(ctx, time);
-    if (this.hintT > 0) this.drawHint(ctx, inputKind);
+    if (this.radioT > 0) this.drawRadio(ctx);
+    else if (this.hintT > 0) this.drawHint(ctx, inputKind);
     ctx.restore();
   }
 
@@ -726,6 +803,44 @@ export class SkyRun {
       if (x < W) ctx.drawImage(this.near[i % 3], x, 604 + (i * 31 % 4) * 16, 560, 280);
     }
     mist(ctx, 1, this.dist * 2.1, 600, 170, 0.6);
+  }
+
+  wash(ctx, amount) {
+    const tint = this.plan.look.tint;
+    if (!tint) return;
+    ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = amount; ctx.fillStyle = tint; ctx.fillRect(-20, -20, W + 40, H + 40);
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  }
+
+  // Each flight gets its own light and weather so no two rides look the same.
+  drawWeather(ctx, time) {
+    const k = this.plan.look;
+    if (k.haze) for (let i = 0; i < 2; i++) mist(ctx, i + 1, this.dist * (0.9 + i * 0.5), 250 + i * 170, 330, k.haze * 0.55);
+    this.wash(ctx, 0.28); // just enough to sit the bikes in the same light
+    if (k.rain) {
+      const flash = Math.max(0, Math.sin(time * 0.9) * Math.sin(time * 2.3) * Math.sin(time * 13) - 0.72);
+      if (flash > 0) { ctx.fillStyle = `rgba(214,226,255,${flash * 1.5})`; ctx.fillRect(-20, -20, W + 40, H + 40); }
+      ctx.strokeStyle = "rgba(200,220,255,0.34)"; ctx.lineWidth = 1.4; ctx.beginPath();
+      for (let i = 0; i < 90; i++) {
+        const sp = 900 + (i % 7) * 130, y = (i * 97 + time * sp) % 800 - 40, x = (((i * 173 - time * (620 + (i % 5) * 90)) % 1400) + 1400) % 1400 - 40;
+        ctx.moveTo(x, y); ctx.lineTo(x - 15, y + 24);
+      }
+      ctx.stroke();
+    }
+  }
+
+  drawRadio(ctx) {
+    const { line, who } = this.plan, name = { cockatoo: "CAPT. COCKATOO", petra: "AGENT PETRA", socrates: "SGT. SOCRATES", betto: "BETTO" }[who];
+    ctx.globalAlpha = Math.min(1, this.radioT, (7.5 - this.radioT) * 3 + 0.01);
+    ctx.font = "600 18px Inter, sans-serif";
+    const rows = [""];
+    for (const w of line.split(" ")) { const t = `${rows[rows.length - 1]} ${w}`.trim(); if (ctx.measureText(t).width > 700) rows.push(w); else rows[rows.length - 1] = t; }
+    const h = 44 + rows.length * 25, y = 690 - h;
+    ctx.fillStyle = "rgba(10,14,20,0.86)"; ctx.beginPath(); ctx.roundRect(W / 2 - 385, y, 770, h, 12); ctx.fill();
+    ctx.strokeStyle = "#5ceeff"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = "left"; ctx.fillStyle = "#5ceeff"; ctx.font = "900 13px Inter, sans-serif"; ctx.fillText(name, W / 2 - 362, y + 25);
+    ctx.fillStyle = "#fff"; ctx.font = "600 18px Inter, sans-serif"; rows.forEach((t, i) => ctx.fillText(t, W / 2 - 362, y + 50 + i * 25));
+    ctx.globalAlpha = 1;
   }
 
   shadow(ctx, x, z, w, alpha = 0.34) {

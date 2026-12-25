@@ -1635,7 +1635,7 @@ export const ELLAY_DISTRICTS = [
     color: "#ff9f2e",
     icon: "city",
     shops: "Rusty Tap • Metro Supply • County Clinic • Scrap Garage",
-    threat: "Ratini Titan Mech & Hover-Throne Caliban"
+    threat: "Ratini's Titan Mech"
   },
   {
     levelIndex: 1,

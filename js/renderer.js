@@ -1,11 +1,11 @@
-import { HERO_SIZE } from "./entities.js?v=150";
+import { HERO_SIZE } from "./entities.js?v=160";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=150";
+} from "./level.js?v=160";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2027,47 +2027,72 @@ function drawFireHazard(ctx, hz, time) {
 }
 
 // Every place you can walk into has one of these doors. Green lamp = shop, red lamp = bug-infested building.
-// Where the painting has no building behind the spot, the door comes with its own concrete shelter.
+// Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=150`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=160`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
-const HUT_TINT = { subway: "rgba(24,84,74,0.34)", docks: "rgba(26,36,84,0.46)", factory: "rgba(150,88,24,0.30)", skyfortress: "rgba(96,30,84,0.40)", park: "rgba(40,66,34,0.30)", citadel: "rgba(48,46,40,0.22)" };
-const hutCache = new Map();
-function hutFor(theme) {
-  const img = doorArt("door_hut");
+const MOUND_TINT = { subway: "rgba(24,84,74,0.36)", docks: "rgba(26,36,84,0.50)", factory: "rgba(150,88,24,0.32)", skyfortress: "rgba(84,40,78,0.18)", park: "rgba(40,66,34,0.26)", citadel: "rgba(48,46,40,0.18)" };
+const moundCache = new Map();
+function moundFor(n, theme) {
+  const img = doorArt(`door_mound${n}`), key = `${n}|${theme}`;
   if (!img) return null;
-  let c = hutCache.get(theme);
+  let c = moundCache.get(key);
   if (!c) {
     c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
     const g = c.getContext("2d");
-    g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = HUT_TINT[theme] || "rgba(0,0,0,0)"; g.fillRect(0, 0, c.width, c.height);
-    hutCache.set(theme, c);
+    g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = MOUND_TINT[theme] || "rgba(0,0,0,0)"; g.fillRect(0, 0, c.width, c.height);
+    moundCache.set(key, c);
   }
   return c;
 }
 
 function drawRealDoor(ctx, d, isNear, time) {
-  const bugs = Boolean(d.isDungeon), cx = d.x + d.w * 0.5, base = d.doorBotY, h = base - d.doorTopY, w = h * 0.6;
-  const leaf = doorArt(bugs ? "door_bugs" : "door_shop"), lamp = doorArt(bugs ? "door_lamp_red" : "door_lamp_green"), hut = d.hut && hutFor(d.hut);
-  if (hut) {
-    const hs = h / 352, hw = hut.width * hs, hh = hut.height * hs;
-    ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(cx + 10, base, hw * 0.56, 13, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.drawImage(hut, cx - hw * (190 / 420), base - hh, hw, hh);
+  const bugs = Boolean(d.isDungeon), w = d.w, cx = d.x + w * 0.5, base = d.doorBotY, h = base - d.doorTopY;
+  const lamp = doorArt(bugs ? "door_lamp_red" : "door_lamp_green");
+  if (d.jamb === "mound") {
+    const pile = moundFor(d.mound, d.theme), k = h / 344; // the art's dug-out opening is 216 x 344, 22 px above its bottom edge
+    if (pile) {
+      ctx.fillStyle = "rgba(0,0,0,0.34)"; ctx.beginPath(); ctx.ellipse(cx, base + 4, 236, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(pile, cx - pile.width * k * 0.5, base - (pile.height - 22) * k, pile.width * k, pile.height * k);
+    }
   }
-  // light on the ground and the wall, so it reads from across the street
-  const rgb = bugs ? "255,64,48" : "120,255,130", pulse = (isNear ? 0.42 : 0.26) + Math.sin(time * (bugs ? 5 : 2)) * 0.05;
-  const lampY = d.doorTopY - 12, glow = ctx.createRadialGradient(cx, lampY, 4, cx, lampY + 20, 120);
+  const leaf = d.jamb === "painted" ? null : d.jamb === "bay" ? doorArt("door_bay") : doorArt(bugs ? "door_bugs" : "door_shop");
+  if (leaf) ctx.drawImage(leaf, d.x, d.doorTopY, w, h);
+  // light over the door and on the ground, so it reads from across the street
+  const rgb = bugs ? "255,64,48" : "120,255,130", pulse = (isNear ? 0.38 : 0.22) + Math.sin(time * (bugs ? 5 : 2)) * 0.05, reach = Math.min(110, 46 + w * 0.6);
+  const lampY = d.doorTopY - 12, glow = ctx.createRadialGradient(cx, lampY, 4, cx, lampY + 14, reach);
   glow.addColorStop(0, `rgba(${rgb},${pulse})`); glow.addColorStop(1, `rgba(${rgb},0)`);
-  ctx.fillStyle = glow; ctx.fillRect(cx - 120, lampY - 110, 240, 250);
-  if (leaf) ctx.drawImage(leaf, cx - w * 0.5, d.doorTopY, w, h);
-  const spill = ctx.createRadialGradient(cx, base + 6, 4, cx, base + 6, 84);
-  spill.addColorStop(0, bugs ? "rgba(255,70,50,0.32)" : "rgba(255,196,96,0.42)"); spill.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.save(); ctx.translate(0, (base + 6) * 0.76); ctx.scale(1, 0.24); ctx.fillStyle = spill; ctx.fillRect(cx - 84, base - 78, 168, 168); ctx.restore();
-  if (lamp) ctx.drawImage(lamp, cx - 18, d.doorTopY - 26, 36, 28);
-  if (isNear) { ctx.strokeStyle = d.accent; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.6 + Math.sin(time * 7) * 0.3; ctx.strokeRect(cx - w * 0.5 - 3, d.doorTopY - 3, w + 6, h + 3); ctx.globalAlpha = 1; }
+  ctx.fillStyle = glow; ctx.fillRect(cx - reach, lampY - reach, reach * 2, reach * 2.2);
+  const spill = ctx.createRadialGradient(cx, base + 6, 4, cx, base + 6, reach * 0.8);
+  spill.addColorStop(0, bugs ? "rgba(255,70,50,0.30)" : "rgba(255,196,96,0.38)"); spill.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.save(); ctx.translate(0, (base + 6) * 0.78); ctx.scale(1, 0.22); ctx.fillStyle = spill; ctx.fillRect(cx - reach, base - reach, reach * 2, reach * 2.2); ctx.restore();
+  const lw = Math.max(22, Math.min(36, w * 0.4));
+  if (lamp) ctx.drawImage(lamp, cx - lw * 0.5, d.doorTopY - lw * 0.72, lw, lw * 0.78);
+  if (isNear) { ctx.strokeStyle = d.accent; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.6 + Math.sin(time * 7) * 0.3; ctx.strokeRect(d.x - 2, d.doorTopY - 2, w + 4, h + 2); ctx.globalAlpha = 1; }
+}
+
+// Inside a bug building the way out is on a side wall, seen at an angle: exit on the left wall, stairs on the right.
+const ROOM_EDGES = { lounge: [96, 626], candystore: [44, 650], toystore: [0, 690] }; // some room paintings don't fill the screen
+function drawSideWallDoor(ctx, d, hallW, hallKey, isNear, time) {
+  const img = doorArt("door_sidewall"), right = d.x > hallW * 0.5, [top, bot] = ROOM_EDGES[hallKey] || [0, 720];
+  if (!img) return;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, top, hallW, bot - top); ctx.clip();
+  if (right) { ctx.translate(hallW, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(img, 0, 0, 252, 720);
+  const pulse = 0.3 + Math.sin(time * 2) * 0.06, g = ctx.createRadialGradient(131, 330, 4, 131, 346, 96);
+  g.addColorStop(0, `rgba(120,255,130,${isNear ? pulse + 0.18 : pulse})`); g.addColorStop(1, "rgba(120,255,130,0)");
+  ctx.fillStyle = g; ctx.fillRect(20, 236, 226, 214);
+  const lamp = doorArt("door_lamp_green");
+  if (lamp) ctx.drawImage(lamp, 116, 318, 30, 25);
+  if (isNear) { // follows the slant of the door
+    ctx.strokeStyle = d.accent; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.6 + Math.sin(time * 7) * 0.3;
+    ctx.beginPath(); ctx.moveTo(82, 344); ctx.lineTo(173, 353); ctx.lineTo(173, 604); ctx.lineTo(82, 636); ctx.closePath(); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  ctx.restore();
 }
 
 function drawEnterableBuilding(ctx, assets, d, isNear, time) {
@@ -3560,38 +3585,26 @@ function drawBossDefeatSequence(ctx, assets, seq, time) {
   ctx.globalAlpha = alpha;
 
   if (seq.style === "ratini_flee") {
-    // 1) Smoking shattered scrap-mech hull breaking apart on the street!
-    const mx = seq.mechX;
-    const my = GROUND_Y;
-    ctx.fillStyle = "rgba(28, 30, 36, 0.85)";
-    ctx.beginPath();
-    ctx.ellipse(mx, my - 10, 110, 26, 0, 0, Math.PI * 2);
-    ctx.fill();
-    for (let p = 0; p < 5; p++) {
-      const a = seq.t * 2.6 + p * 1.25;
-      const px = mx + Math.cos(a) * (40 + seq.t * 90);
-      const py = my - 35 - Math.abs(Math.sin(a)) * 65 + seq.t * 18;
-      ctx.fillStyle = p % 2 === 0 ? "#8a4b2a" : "#4b5563";
-      ctx.save();
-      ctx.translate(px, py);
-      ctx.rotate(seq.t * 6 + p);
-      ctx.fillRect(-16, -8, 32, 16);
-      ctx.restore();
+    // 1) The mech shudders, then topples over backwards and lies there smoking (Ratini's seat is empty once he has jumped)
+    const out = seq.t > 0.4, fall = Math.max(0, Math.min(1, (seq.t - 0.55) / 0.8)), back = -seq.facing, shell = doorArt("ratini_mech_empty");
+    ctx.save();
+    ctx.translate(seq.mechX + (seq.t < 0.55 ? Math.sin(seq.t * 90) * 5 : 0) + back * 26, GROUND_Y + 6 - Math.sin(fall * Math.PI * 0.5) * 34 * fall);
+    ctx.rotate(back * fall * fall * 1.5);
+    if (out && shell) { ctx.scale(seq.facing * 1.68, 1.68); ctx.drawImage(shell, -110 - 26 * back * seq.facing / 1.68, -272); }
+    else assets.drawSpriteFrame(ctx, "ratiniMech", "f0", -26 * back, 0, { facing: seq.facing, scale: 1.68, tintAlpha: Math.floor(seq.t * 20) % 2 ? 0.6 : 0 });
+    ctx.restore();
+    if (fall >= 1) for (let i = 0; i < 6; i++) {
+      const k = (seq.t * 0.7 + i / 6) % 1;
+      ctx.fillStyle = `rgba(38,42,48,${(1 - k) * 0.5})`;
+      ctx.beginPath(); ctx.arc(seq.mechX + back * (90 + i * 45) + Math.sin(seq.t * 3 + i) * 10, GROUND_Y - 60 - k * 150, 14 + k * 36, 0, 7); ctx.fill();
     }
-    // 2) Tiny panicking Ratini popped out of his broken mech, turning & sprinting off-screen!
-    const bob = Math.abs(Math.sin(seq.t * 20)) * 12;
-    const ratImg = assets && assets.sheets && assets.sheets.rat;
-    if (ratImg && ratImg.complete) {
-      assets.drawSpriteFrame(ctx, "rat", "run1", seq.x, GROUND_Y + 2 - bob, {
-        facing: 1,
-        scale: 0.44,
-        rotation: 0.16
-      });
-    } else {
-      ctx.fillStyle = "#8a7a6a";
-      ctx.beginPath();
-      ctx.arc(seq.x, GROUND_Y - 38 - bob, 22, 0, Math.PI * 2);
-      ctx.fill();
+    // 2) Ratini leaps out of the cockpit, lands and runs for it
+    if (out) {
+      const j = Math.min(1, (seq.t - 0.4) / 0.8), x0 = seq.mechX, air = j < 1;
+      const rx = air ? x0 + (seq.landX - x0) * j : seq.x, ry = GROUND_Y + 2 - (air ? 235 * (1 - j) + Math.sin(j * Math.PI) * 130 : 0);
+      ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(rx, GROUND_Y + 3, 38, 8, 0, 0, 7); ctx.fill();
+      assets.drawSpriteFrame(ctx, "rat", air ? "run2" : seq.t < 1.3 ? "walk1" : `run${Math.floor(seq.t * 15) % 6}`, rx, ry, { facing: 1, scale: 0.8, rotation: air ? 0.16 : 0.05 });
+      seq.sayX = rx; seq.sayY = ry - 176;
     }
   } else if (seq.style === "wasp_flyaway" || seq.style === "flee_run") {
     const img = seq.imgKey && assets ? assets[seq.imgKey] : null;
@@ -3634,9 +3647,9 @@ function drawBossDefeatSequence(ctx, assets, seq, time) {
   }
 
   // Villain defeat comic speech bubble!
-  if (seq.line && seq.t < 2.2) {
-    const bx = seq.x;
-    const by = Math.max(92, (seq.y || GROUND_Y) - 185);
+  if (seq.line && (seq.style === "ratini_flee" ? seq.t > 0.5 : seq.t < 2.2)) {
+    const bx = seq.sayX || seq.x;
+    const by = Math.max(92, seq.sayY || (seq.y || GROUND_Y) - 185);
     ctx.font = "900 12px 'JetBrains Mono', monospace";
     const bw = Math.min(340, Math.max(180, ctx.measureText(seq.line).width + 24));
     ctx.fillStyle = "rgba(18, 12, 22, 0.92)";
@@ -3915,6 +3928,7 @@ function drawMiniBoss(ctx, assets, mb, time) {
     const tilt = rushing ? mb.facing * 0.065 : mb.state === "stunned" ? -mb.facing * 0.05 : 0;
     const breatheY = walking ? 1 : 1 + Math.sin(time * 5.2) * 0.014;
     const breatheX = walking ? 1 : 1 - Math.sin(time * 5.2) * 0.01;
+    doorArt("ratini_mech_empty"); // have the empty cockpit ready for when he bails out
 
     // Billowing multi-puff dark industrial exhaust smoke rising continuously from Ratini's rear stack!
     const smokeBaseX = footX - mb.facing * 124;
@@ -5202,7 +5216,7 @@ function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
   if (img && img.complete && img.naturalWidth > 0) {
     // Normalize attack pose draw heights when weapons/arms raise above head so EVERY boss keeps 100% consistent body size across poses!
     const poseHeightBoost = useAtk
-      ? (isTarantula ? 1.12 : isBruiser ? 1.14 : isToad ? 1.16 : isLynx ? 1.12 : 1.04)
+      ? (isTarantula ? 1.28 : isBruiser ? 1.2 : isToad ? 1.28 : isLynx ? 1.2 : isTortoise ? 1 : 1.04) // measured head, belt and boots: these poses are drawn smaller
       : 1.0;
     const drawH = Math.round((isWasp ? 290 : isTortoise ? 316 : 302) * poseHeightBoost);
     const frameW = useWasp4Pose ? img.naturalWidth / 4 : img.naturalWidth;
@@ -5905,8 +5919,11 @@ function drawPlayerArt(ctx, assets, player, time) {
   }
 
   // Invulnerability blink
-  if (player.invulnTimer > 0 && Math.floor(time * 22) % 2 === 0 && player.dashTimer <= 0) {
-    return;
+  // Just been hit: shimmer, but never vanish. You should always be able to find yourself.
+  if (player.invulnTimer > 0 && player.dashTimer <= 0) {
+    const gy = player.footY - 74, a = 0.2 + 0.16 * Math.sin(time * 26), glow = ctx.createRadialGradient(player.footX, gy, 10, player.footX, gy, 104);
+    glow.addColorStop(0, `rgba(255,255,255,${a})`); glow.addColorStop(0.7, `rgba(150,230,255,${a * 0.8})`); glow.addColorStop(1, "rgba(150,230,255,0)");
+    ctx.fillStyle = glow; ctx.fillRect(player.footX - 104, gy - 104, 208, 208);
   }
 
   const frame = player.getSpriteFrame();
@@ -7983,8 +8000,8 @@ function drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor) 
     const isNear = nearDoor === d;
     const pulse = 0.65 + Math.sin(time * 5.2) * 0.35;
     const cx = d.x + d.w * 0.5;
-    drawRealDoor(ctx, { x: d.x, w: d.w, doorTopY: 446, doorBotY: 612, accent: d.accent }, isNear, time);
-    const signY = 446 - 58;
+    drawSideWallDoor(ctx, d, hallW, hallKey, isNear, time);
+    const signY = 278;
 
     ctx.fillStyle = isNear ? "rgba(8, 12, 18, 0.94)" : "rgba(8, 12, 18, 0.76)";
     ctx.strokeStyle = isNear ? d.accent : "rgba(255,255,255,0.34)";

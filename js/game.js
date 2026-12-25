@@ -1,11 +1,11 @@
-import { AssetStore } from "./sprites.js?v=150";
-import { sound } from "./audio.js?v=150";
-import { voices } from "./voices.js?v=150";
-import { LockpickMinigame } from "./lockpick.js?v=150";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=150";
-import { SkyRun } from "./skyrun.js?v=150";
-import { LevelCuts } from "./levelcuts.js?v=150";
-import { DEV, DevTools } from "./devmode.js?v=150";
+import { AssetStore } from "./sprites.js?v=160";
+import { sound } from "./audio.js?v=160";
+import { voices } from "./voices.js?v=160";
+import { LockpickMinigame } from "./lockpick.js?v=160";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=160";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=160";
+import { LevelCuts } from "./levelcuts.js?v=160";
+import { DEV, DevTools } from "./devmode.js?v=160";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -19,7 +19,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=150";
+} from "./level.js?v=160";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -37,9 +37,9 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=150";
-import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame } from "./renderer.js?v=150";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=150";
+} from "./entities.js?v=160";
+import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame } from "./renderer.js?v=160";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=160";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -66,11 +66,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=150";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=150";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=150";
+} from "./economy.js?v=160";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=160";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=160";
 
-export const GAME_VERSION = "v1.5.00";
+export const GAME_VERSION = "v1.6.00";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -607,13 +607,13 @@ function syncControlsStrip() {
   if (!ui.controlsStrip) return;
   if (gamepadState.connected && gamepadState.isPlayStation) {
     ui.controlsStrip.innerHTML =
-      "<span><b>L-STICK</b> Move</span><span><b>R-STICK</b> 360° Aim</span><span><b>R2/R1</b> Shoot</span><span><b>L2</b> Bomb</span><span><b>○ / R3</b> 360° Repulsor</span><span><b>✕</b> Jump</span><span><b>△</b> Door/SUPER</span>";
+      "<span><b>L-STICK</b> Move</span><span><b>R-STICK</b> 360° Aim</span><span><b>R2/R1</b> Shoot</span><span><b>L2</b> Bomb</span><span><b>□</b> Punch</span><span><b>○ / R3</b> 360° Repulsor</span><span><b>✕</b> Jump</span><span><b>△</b> Door/SUPER</span>";
   } else if (gamepadState.connected) {
     ui.controlsStrip.innerHTML =
-      "<span><b>L-STICK</b> Move</span><span><b>R-STICK</b> 360° Aim</span><span><b>RT/RB</b> Shoot</span><span><b>LT</b> Bomb</span><span><b>B / R3</b> 360° Repulsor</span><span><b>A</b> Jump</span><span><b>Y</b> Door/SUPER</span>";
+      "<span><b>L-STICK</b> Move</span><span><b>R-STICK</b> 360° Aim</span><span><b>RT/RB</b> Shoot</span><span><b>LT</b> Bomb</span><span><b>X</b> Punch</span><span><b>B / R3</b> 360° Repulsor</span><span><b>A</b> Jump</span><span><b>Y</b> Door/SUPER</span>";
   } else {
     ui.controlsStrip.innerHTML =
-      "<span><b>WASD</b> Move/Climb</span><span><b>SPACE</b> Jump</span><span><b>MOUSE + L-CLICK</b> Aim &amp; Shoot</span><span><b>R-CLICK</b> Bomb</span><span><b>WHEEL / Q</b> Swap Bomb</span><span><b>C / SHIFT</b> 360° Repulsor</span><span><b>E</b> Door/Safe</span>";
+      "<span><b>WASD</b> Move/Climb</span><span><b>SPACE</b> Jump</span><span><b>MOUSE + L-CLICK</b> Aim &amp; Shoot</span><span><b>R-CLICK</b> Bomb</span><span><b>WHEEL / Q</b> Swap Bomb</span><span><b>X</b> Punch</span><span><b>C / SHIFT</b> 360° Repulsor</span><span><b>E</b> Door/Safe</span>";
   }
 }
 
@@ -1526,6 +1526,7 @@ const state = {
   storyOnDone: null,
   nearDoor: null,
   nearSafe: null,
+  flight: null, // { num, dist } while riding to the next level
   nearBridge: null,
   doorWalk: null,
   bridgeWalk: null,
@@ -1583,7 +1584,7 @@ function loadHighScores() {
 }
 
 function saveHighScore() {
-  if (state.score <= 0 || DEV.on) return; // developer runs never go on the scoreboard
+  if (state.score <= 0 || DEV.on || state.flight) return; // developer runs never go on the scoreboard
   const list = loadHighScores();
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
   const mins = Math.floor(state.runTime / 60);
@@ -2226,11 +2227,46 @@ const skyHooks = {
     else ui.bossBarFill.style.width = `${f * 100}%`;
   },
   gameOver: () => { sound.playExplosion(false); setMode("gameover"); },
+  // flights between levels
+  halfway: (dist) => { state.flight.dist = dist; sound.playCheckpoint(); showBanner("CHECKPOINT", "HALFWAY THERE", 1.8); },
+  arriving: (num) => { sound.playVictory(); showBanner("NOW ARRIVING", CAMPAIGN_LEVELS[num - 1].title, 2.4); },
+  arrived: () => {
+    state.flight = null; state.sky = null;
+    startGame(false, true);
+    saveCampaignProgress(state); // keep the water vials picked up on the way
+  },
   victory: () => {
     if (state.econ && !state.econ.completedLevels.includes(state.levelIndex)) { state.econ.completedLevels.push(state.levelIndex); saveWarpProgress(state.econ); }
     showLevelComplete();
   }
 };
+
+// The ride to the next level. The old level stays loaded behind it; the new one is built on arrival.
+function startFlight(num, dist = 0) {
+  state.flight = { num, dist };
+  state.levelIndex = num - 1;
+  if (!skyRun) skyRun = new SkyRun({ state, fx, assets, hooks: skyHooks });
+  state.miniBoss = null; state.interior = null; state.enemies = []; state.projectiles = []; state.shockwaves = []; state.bossDefeats = [];
+  state.arenaLocked = state.miniBossLocked = false;
+  if (state.horde) state.horde.active = false;
+  state.score = 0; state.kills = 0; state.combo = 0; state.comboTimer = 0; state.cameraX = 0; state.hitstop = 0;
+  state.checkpointX = 140; state.checkpointY = GROUND_Y;
+  const p = state.player;
+  p.setCharacter(state.selectedHero);
+  p.onLadder = p.crouching = false; p.coopReviveTimer = 0;
+  p.maxHp = (p.profile.maxHp || 4) + (p.bonusMaxHp || 0); p.hp = p.maxHp; p.invulnTimer = 1.6;
+  if (state.coopEnabled || p2Gamepad.connected) spawnPlayer2(false); else state.player2 = null;
+  skyRun.reset(dist, num);
+  state.sky = skyRun;
+  sound.setBossMode(false); sound.setInteriorMode(false);
+  ui.bossHud.classList.add("hidden");
+  syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
+  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = "IN FLIGHT";
+  if (ui.zoneName) ui.zoneName.textContent = `NEXT STOP // ${CAMPAIGN_LEVELS[num - 1].title}`;
+  setMode("playing");
+  showBanner("NEXT STOP", CAMPAIGN_LEVELS[num - 1].title, 2.6);
+  if (!dist) voices.speakLine(`flight_${num}`, FLIGHTS[num].line, FLIGHTS[num].who);
+}
 
 function updateSky(dt) {
   state.runTime += dt;
@@ -2359,6 +2395,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
     state.levelIndex === 6 ? new RiotLynxMiniBoss(state.level.miniBossArena, meta.miniBossHp || 158) :
     new RatiniMiniBoss(state.level.miniBossArena, meta.miniBossHp || 165);
   state.boss =
+    state.levelIndex === 0 ? { active: false, dead: true, x: 99999, y: 0, w: 1, h: 1, cx: 99999, cy: 0 } : // Ratini is the boss of Level 1
     state.levelIndex === 1 ? new SludgeGatorBoss(state.level.bossArena, meta.bossHp || 62) :
     state.levelIndex === 2 ? new GeneralFangBoss(state.level.bossArena, meta.bossHp || 68) :
     state.levelIndex === 3 ? new LordRatchetBoss(state.level.bossArena, meta.bossHp || 76) :
@@ -2471,6 +2508,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
     ui.zoneName.textContent = state.level.zones[0].name;
   }
   state.sky = null;
+  state.flight = null;
   if (state.level.isSky) {
     state.miniBoss = null;
     state.cameraX = 0;
@@ -2909,14 +2947,17 @@ const devTools = new DevTools(ui.titleOverlay.parentElement, {
     const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0], p = state.player;
     const spot = state.sky ? `distance ${Math.round(state.sky.dist)}` : state.interior ? `inside ${state.interior.def.name}` : p ? `x ${Math.round(p.x)}` : "";
     return {
-      where: `Level ${meta.num} ${meta.title} | ${ui.zoneName ? ui.zoneName.textContent : ""} | ${spot} | ${state.selectedHero}${state.player2 ? ` + ${state.p2Hero || "P2"} (2 players)` : ""}`,
+      where: `${state.flight ? "Flight to level" : "Level"} ${meta.num} ${meta.title} | ${ui.zoneName ? ui.zoneName.textContent : ""} | ${spot} | ${state.selectedHero}${state.player2 ? ` + ${state.p2Hero || "P2"} (2 players)` : ""}`,
       detail: `${GAME_VERSION} | screen: ${state.mode} | armor ${p ? `${p.hp}/${p.maxHp}` : "?"} | ${getActiveInputProfile()} | ${window.innerWidth}x${window.innerHeight} | ${navigator.userAgent}`
     };
   },
   freeze() { devPrevMode = state.mode; state.mode = "devnote"; resetTouchInputs(); for (const k of ["left", "right", "up", "down", "shoot"]) input[k] = false; },
   unfreeze() { state.mode = devPrevMode; lastTs = performance.now(); },
   skip: () => devSkipAhead(),
-  finish: () => { if (state.mode === "playing") showLevelComplete("DEV: LEVEL SKIPPED"); }
+  finish: () => {
+    if (state.mode !== "playing") return;
+    if (state.flight) state.sky.arrive(); else showLevelComplete("DEV: LEVEL SKIPPED");
+  }
 });
 
 function devSkipAhead() {
@@ -2927,14 +2968,14 @@ function devSkipAhead() {
     return;
   }
   const lvl = state.level, p = state.player, mb = lvl.miniBossArena, b = lvl.bossArena, h = lvl.hordeArena;
-  if (!b || b.triggerX > 900000) { showBanner("DEV", "LEAVE THIS BUILDING FIRST, THEN SKIP", 1.8); return; }
+  if (lvl.isHallway || !b) { showBanner("DEV", "LEAVE THIS BUILDING FIRST, THEN SKIP", 1.8); return; }
   if (state.arenaLocked) { if (state.boss.active && !state.boss.dead) { state.boss.hp = 1; showBanner("DEV", "BOSS IS ONE HIT FROM DONE", 1.6); } return; }
   if (state.miniBossLocked) { if (state.miniBoss && !state.miniBoss.dead) { state.miniBoss.hp = 1; showBanner("DEV", "MINI-BOSS IS ONE HIT FROM DONE", 1.6); } return; }
   if (state.horde && state.horde.active) { showBanner("DEV", "CLEAR THE HORDE FIRST", 1.6); return; }
   const stops = [];
   if (h && state.horde && !state.horde.cleared) stops.push(h.triggerX - 180);
   if (mb && state.miniBoss && !state.miniBoss.dead) stops.push(mb.triggerX - 180);
-  stops.push(b.triggerX - 180);
+  if (b.triggerX < 900000) stops.push(b.triggerX - 180);
   const next = stops.filter((x) => x > p.x + 40).sort((x, y) => x - y)[0];
   const x = Math.min(p.x + 2200, next === undefined ? p.x + 400 : next);
   for (const body of [p, state.player2]) {
@@ -2965,7 +3006,7 @@ function showLevelComplete(note = "") {
   cuts.complete({
     num: meta.num, title: meta.title, rank: currentRank(), note,
     line: beat ? { name: beat.speakerName, text: beat.text } : null,
-    nextLabel: next ? `LEVEL ${next.num} →  (A)` : "THE END →  (A)",
+    nextLabel: next ? `${FLIGHTS[next.num] ? "FLY TO LEVEL" : "LEVEL"} ${next.num} →  (A)` : "THE END →  (A)",
     stats: [
       ["SCORE", state.score],
       ["SMASHED", state.kills],
@@ -2977,7 +3018,8 @@ function showLevelComplete(note = "") {
       cuts.hide();
       if (next) {
         selectLevel(state.levelIndex + 1);
-        startGame(false, true);
+        // Fly there. (Level 8 is a hover bike level already, so it starts right away.)
+        if (FLIGHTS[next.num]) startFlight(next.num); else startGame(false, true);
       } else {
         // Last level: the full send-off, then the campaign victory screen.
         openStoryCutscene(meta.outroStory, () => setMode("victory"), true);
@@ -3073,6 +3115,8 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
     if (ui.btnStart) ui.btnStart.textContent = "LOADING... STARTING SOON";
     return;
   }
+  // Knocked out on the way to a level? Get back on the bike.
+  if (fromCheckpoint && state.flight) { startFlight(state.flight.num, state.flight.dist); return; }
   buildFreshRun(fromCheckpoint);
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
   syncLevelPreview();
@@ -4448,6 +4492,19 @@ function exitBuilding() {
   setMode("playing");
 }
 
+// Shopkeepers with a recorded voice say hello when you walk up, so you hear them even if you go straight to trading.
+function greetFromShopkeeper(ses) {
+  const npc = ses.nearNpc;
+  ses.greeted = ses.greeted || new Set();
+  if (!npc || ses.activeNpc || ses.greeted.has(npc.id)) return;
+  ses.greeted.add(npc.id);
+  const data = npc.getDialogue(state.selectedHero, npc.giftGiven);
+  if (!data.clips) return;
+  npc.greetClip = data.clips[0];
+  npc.talkGestureTimer = 1.9;
+  voices.speakLine(data.clips[0], data.lines[0], npc.id);
+}
+
 function openDialogue(npc) {
   if (!state.interior || !npc) return;
   const data = npc.getDialogue(state.selectedHero, npc.giftGiven);
@@ -4501,7 +4558,9 @@ function renderDialogueUI() {
 
   // Speak NPC line via recorded clip or toggleable TTS!
   const lineId = (data.clips && data.clips[idx]) || `npc_${npc.id}_${state.selectedHero}_${idx}`;
-  voices.speakNpcLine(lineId, data.lines[idx], npc.id);
+  // Already in the middle of saying it? Let them finish instead of starting over.
+  if (!(idx === 0 && npc.greetClip === lineId && voices.isSpeakerTalking(npc.id))) voices.speakNpcLine(lineId, data.lines[idx], npc.id);
+  npc.greetClip = null;
 
   if (isLast && data.reward && !npc.giftGiven) {
     ui.dlgRewardBtn.textContent = data.reward.label;
@@ -4931,6 +4990,7 @@ window.addEventListener("keydown", (e) => {
       }
     }
     if (e.code === "KeyJ" || e.code === "KeyZ" || e.code === "KeyX" || e.code === "Enter") {
+      sound.unlock();
       state.player.tryPunch(fx, state.projectiles);
     }
     // Dedicated 360° "GET BACK!" Repulsor Shockwave Blast on [C]!
@@ -5934,6 +5994,17 @@ if (ui.btnMute) {
   });
 }
 
+// Ducking with no aim stick or mouse: point the gun at the nearest low critter in front, so the small ones can be shot.
+function floorTargetFor(body) {
+  let best = null, dist = 480;
+  for (const en of state.enemies) {
+    if (en.dead || en.flankWaiting || en.y < body.y + body.h * 0.3 || en.y > body.footY) continue;
+    const ahead = (en.cx - body.footX) * body.facing;
+    if (ahead > 14 && ahead < dist) { dist = ahead; best = en; }
+  }
+  return best && { x: best.cx, y: best.cy };
+}
+
 // === UPDATE LOOP ===
 function updatePlaying(dt) {
   state.runTime += dt;
@@ -6045,6 +6116,7 @@ function updatePlaying(dt) {
     for (const k of ["left", "right", "up", "down", "jumpHeld", "dashHeld", "aimActive", "mouseAim"]) moveInput[k] = false;
     p.jumpBufferTimer = 0; p.dashTimer = 0; p.punchTimer = 0; p.invulnTimer = Math.max(p.invulnTimer, 0.2);
   }
+  moveInput.floorTarget = moveInput.down ? floorTargetFor(p) : null;
   p.update(dt, moveInput, lvl.platforms, activeArenaBounds, fx, lvl.ladders, lvlWorldW);
 
   // Continuous rapid-fire while holding Xbox RT / RB (or Left Mouse Click / F when no controller is attached)!
@@ -6108,7 +6180,7 @@ function updatePlaying(dt) {
   // Fell into a chasm!
   if (p.y > 760) {
     if (p.hp > 1 || DEV.on) {
-      p.hp = Math.max(1, p.hp - 1);
+      if (!DEV.on) p.hp -= 1;
       syncHpHud();
       sound.playPlayerHurt();
       p.x = state.checkpointX;
@@ -6369,20 +6441,20 @@ function updatePlaying(dt) {
     const kind = bObj.bossKind || "";
     const bx = bObj.cx || (bObj.x + (bObj.w || 220) * 0.5);
     const by = GROUND_Y;
+    if (bObj instanceof RatiniMiniBoss) {
+      // Ratini bails out of the mech as it topples, and runs off to fight another day.
+      sound.playExplosion(true);
+      fx.shake(16, 0.42);
+      state.bossDefeats.push({ style: "ratini_flee", x: bx, y: by, mechX: bx, facing: bObj.facing || -1, landX: Math.min(bx + 190, bObj.arenaLeft + 880), line: "Eek! My mech! You haven't seen the last of me!", t: 0, life: 5.2 });
+      return;
+    }
     let cfg = {
       style: "crash_fall",
       imgKey: "calibanHoverChair",
       drawH: 295,
       line: "NO!! MY EMPIRE!!"
     };
-    if (!kind && bObj.isMiniBoss) {
-      cfg = {
-        style: "ratini_flee",
-        imgKey: null,
-        drawH: 280,
-        line: "Eek! My mech! I'm outta here!"
-      };
-    } else if (kind === "wasp") {
+    if (kind === "wasp") {
       cfg = { style: "wasp_flyaway", imgKey: "bossWasp", drawH: 265, line: "Mayday! My torch is toast!" };
     } else if (kind === "ratchet") {
       cfg = { style: "flee_run", imgKey: "bossRatchet", drawH: 275, line: "My gears!! I'll rebuild bigger!" };
@@ -6419,7 +6491,7 @@ function updatePlaying(dt) {
       x: bx,
       y: cfg.style === "wasp_flyaway" ? Math.min(by - 90, bObj.cy || by - 120) : by,
       mechX: bx,
-      vx: cfg.style === "wasp_flyaway" ? 290 : (cfg.style === "ratini_flee" || cfg.style === "flee_run") ? 360 : 0,
+      vx: cfg.style === "wasp_flyaway" ? 290 : cfg.style === "flee_run" ? 360 : 0,
       vy: cfg.style === "wasp_flyaway" ? -245 : 0,
       t: 0,
       life: 2.85,
@@ -6427,13 +6499,13 @@ function updatePlaying(dt) {
     });
   };
 
-  const handleBossDefeated = () => {
+  const handleBossDefeated = (foe = state.boss) => {
     state.kills++;
     state.arenaLocked = false;
-    if (state.boss && !state.boss.escaped) {
-      spawnBossDefeatSequence(state.boss);
+    if (foe && !foe.escaped) {
+      spawnBossDefeatSequence(foe);
       const rawBossTitle = ((lvlMeta && lvlMeta.bossName) || "SYNDICATE WARLORD").replace(/^⚠\s*/, "");
-      showBanner("🏆 BOSS DEFEATED!", `${rawBossTitle} TOPPLED — +2500!`, 2.6);
+      showBanner("🏆 BOSS DEFEATED!", foe === state.miniBoss ? "RATINI'S MECH IS SCRAP, BUT HE'S GETTING AWAY! +1500!" : `${rawBossTitle} TOPPLED — +2500!`, 2.6);
     }
     // Purge lingering hostile projectiles & shockwaves and grant brief victory invulnerability so post-boss deaths can never cancel Victory!
     state.projectiles = state.projectiles.filter((pr) => pr.friendly);
@@ -6472,7 +6544,7 @@ function updatePlaying(dt) {
       if (state.mode !== "playing") { window.setTimeout(endLevel, 250); return; }
       showLevelComplete(justUnlockedWarp ? "⚡ NEW: WARP-BEACON! Press M on your phone to teleport around Ellay." : "");
     };
-    window.setTimeout(endLevel, 2350);
+    window.setTimeout(endLevel, foe === state.miniBoss ? 4300 : 2350); // long enough to watch Ratini run for it
   };
 
   // Chain-Reaction Explosive Fuel Barrel Detonator!
@@ -6726,6 +6798,11 @@ function updatePlaying(dt) {
   }
 
   const handleMiniBossDefeated = () => {
+    if (state.miniBoss instanceof RatiniMiniBoss) { // Level 1 ends with Ratini: LEVEL COMPLETE, then the hover bikes
+      state.miniBossLocked = false;
+      handleBossDefeated(state.miniBoss);
+      return;
+    }
     state.kills++;
     state.miniBossLocked = false;
     if (state.miniBoss) {
@@ -6744,7 +6821,7 @@ function updatePlaying(dt) {
       { x: state.miniBoss.cx + 38, y: GROUND_Y, kind: "mega" }
     );
     const rawMbName = ((lvlMeta && lvlMeta.miniBossName) || "SYNDICATE LIEUTENANT").replace(/^⚠\s*/, "").split("—")[0].trim();
-    const mbLabel = state.levelIndex === 0 ? "RATINI'S SCRAP-MECH SHATTERED — HE'S RUNNING AWAY! +1500!" : `${rawMbName} DEFEATED — +1500!`;
+    const mbLabel = `${rawMbName} DEFEATED — +1500!`;
     showBanner("BLOCKADE SMASHED!", mbLabel, 2.8);
     rumbleGamepad(0.75, 0.75, 320);
   };
@@ -7591,12 +7668,23 @@ function updatePlaying(dt) {
     const seq = state.bossDefeats[di];
     seq.t += dt;
     seq.life -= dt;
-    if (seq.style === "ratini_flee" || seq.style === "flee_run") {
+    if (seq.style === "ratini_flee") {
+      if (seq.t < 0.4 && Math.random() < 0.6) fx.burstSparks(seq.mechX + (Math.random() - 0.5) * 160, GROUND_Y - 120 - Math.random() * 200, 5, "#ffae36");
+      if (seq.t > 0.4 && !seq.jumped) { seq.jumped = true; sound.playExplosion(false); fx.addShockwave(seq.mechX, GROUND_Y - 260, 110, "#ffd166"); }
+      if (seq.t > 1.2 && !seq.landed) { seq.landed = true; fx.burstDust(seq.landX, GROUND_Y, 10, "#d8cfc2"); }
+      if (seq.t > 1.35 && !seq.crashed) {
+        seq.crashed = true;
+        const hx = seq.mechX + seq.facing * -170; // it goes over on its back
+        sound.playExplosion(true); fx.shake(20, 0.5);
+        fx.burstDust(hx, GROUND_Y, 34, "#d8cfc2"); fx.addShockwave(hx, GROUND_Y - 20, 200, "#ffae36");
+        fx.burstDebris(hx, GROUND_Y - 40, 40, ["#7a5436", "#d9a234", "#4a535e", "#ff7b1a"]);
+      }
+      if (seq.crashed && Math.random() < 0.3) fx.burstSparks(seq.mechX - seq.facing * (60 + Math.random() * 220), GROUND_Y - 40, 3, "#ff9f2e");
+      if (seq.t > 1.3) { seq.x += 390 * dt; if (Math.random() < 0.3) fx.burstDust(seq.x - 20, GROUND_Y, 2, "#d8cfc2"); }
+      else seq.x = seq.landX;
+    } else if (seq.style === "flee_run") {
       seq.x += seq.vx * dt;
       if (Math.random() < 0.35) fx.burstDust(seq.x - 16, GROUND_Y, 2, "#d8cfc2");
-      if (seq.style === "ratini_flee" && Math.random() < 0.28) {
-        fx.burstSparks(seq.mechX + (Math.random() - 0.5) * 90, GROUND_Y - 26, 3, "#ff9f2e");
-      }
     } else if (seq.style === "wasp_flyaway") {
       seq.x += seq.vx * dt;
       seq.y += seq.vy * dt;
@@ -8017,6 +8105,7 @@ function updatePlaying(dt) {
         aimX: p2Input.gpAimX,
         aimY: p2Input.gpAimY
       };
+      p2MoveInput.floorTarget = p2MoveInput.down ? floorTargetFor(p2) : null;
       p2.update(dt, p2MoveInput, lvl.platforms, p2ArenaBounds, fx, lvl.ladders, lvlWorldW);
       const shotsBefore = state.projectiles.length;
       if (p2Input.gpShoot) p2.tryShoot(state.projectiles, fx);
@@ -8320,6 +8409,7 @@ function frameLoop(ts) {
         y: Math.max(-1, Math.min(1, ((input.down || input.gpDown || input.gpDDown ? 1 : 0) - (input.up || input.gpUp || input.gpDUp ? 1 : 0)) + input.touchStickY))
       };
       updateInterior(dt, state.interior, moveVec, state.player);
+      greetFromShopkeeper(state.interior);
       // Auto-exit smoothly if player walks onto the glowing exit mat while pressing Down (never during dialogue or entry grace!)
       if (
         state.interior.nearExit &&

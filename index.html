@@ -22,10 +22,10 @@
   <meta name="twitter:image" content="https://milowerx-media.github.io/CC-game-2/assets/og_team_share.jpg?v=81" />
   <link rel="icon" type="image/png" href="assets/app_icon.png?v=81" />
   <link rel="apple-touch-icon" href="assets/app_icon.png?v=81" />
-  <link rel="manifest" href="manifest.json?v=150" />
+  <link rel="manifest" href="manifest.json?v=160" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="style.css?v=150" />
+  <link rel="stylesheet" href="style.css?v=160" />
 </head>
 <body>
   <div id="game-shell">
@@ -122,7 +122,7 @@
 
     <!-- Boss Health Bar -->
     <div id="boss-hud" class="hidden">
-      <div id="boss-title" class="boss-title">⚠ MECHA-CALIBAN MK-IV — CYBERNETIC WARLORD</div>
+      <div id="boss-title" class="boss-title">⚠ BOSS</div>
       <div class="boss-bar-track">
         <div id="boss-bar-fill" class="boss-bar-fill"></div>
       </div>
@@ -142,7 +142,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">SECTOR 07 // POST-NUCLEAR METRO</div>
-          <span id="title-version" class="version-pill">v1.5.00</span>
+          <span id="title-version" class="version-pill">v1.6.00</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -224,7 +224,7 @@
             <div class="ctrl ctrl-highlight"><kbd>Right Click</kbd><span>Throw Bomb</span></div>
             <div class="ctrl"><kbd>Wheel ↑↓</kbd> / <kbd>Q</kbd><span>Swap Bomb Type</span></div>
             <div class="ctrl"><kbd>Mid Click</kbd><span>360° Repulsor Blast</span></div>
-            <div class="ctrl"><kbd>X</kbd> / <kbd>J</kbd><span>Talon Punch</span></div>
+            <div class="ctrl"><kbd>X</kbd> / <kbd>J</kbd><span>Punch (duck + punch = floor sweep)</span></div>
           </div>
 
           <div class="controls-col">
@@ -232,7 +232,7 @@
             <div class="ctrl"><kbd class="xb">L-Stick</kbd> / <kbd class="xb">R-Stick</kbd><span>Move &amp; 360° Aim</span></div>
             <div class="ctrl"><kbd class="xb xb-a">A / ✕</kbd><span>Jump ×2 / Talk</span></div>
             <div class="ctrl ctrl-highlight"><kbd class="xb">RT / R2</kbd><span>Shoot (LT / L2 = Bomb)</span></div>
-            <div class="ctrl"><kbd class="xb xb-x">X / □</kbd><span>Talon Punch</span></div>
+            <div class="ctrl"><kbd class="xb xb-x">X / □</kbd><span>Punch (duck + punch = floor sweep)</span></div>
             <div class="ctrl ctrl-highlight"><kbd class="xb xb-b">B / ○</kbd> / <kbd class="xb">R3</kbd><span>Repulsor / Dash</span></div>
             <div class="ctrl"><kbd class="xb xb-y">Y / △</kbd><span>Enter Door / Super</span></div>
           </div>
@@ -322,7 +322,7 @@
             <span id="set-touch-val" class="settings-pill off">AUTO</span>
           </button>
           <button id="set-dev" class="settings-row" type="button">
-            <span class="settings-label">🛠 DEVELOPER MODE <small>Can't die, skip ahead, log bugs with a screenshot</small></span>
+            <span class="settings-label">🛠 DEVELOPER MODE <small>Life never drops, skip ahead, log bugs with a screenshot</small></span>
             <span id="set-dev-val" class="settings-pill off">OFF</span>
           </button>
           <button id="set-fullscreen" class="settings-row" type="button">
@@ -711,14 +711,15 @@
       <span><b>SPACE</b> Jump</span>
       <span><b>MOUSE + L-CLICK</b> Aim &amp; Shoot</span>
       <span><b>R-CLICK</b> Bomb</span>
+      <span><b>X</b> Punch</span>
       <span><b>C / SHIFT</b> 360° Repulsor</span>
       <span><b>E</b> Door/Safe</span>
       <span><b>I / M</b> Phone &amp; Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v1.5.00</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v1.6.00</div>
   </div>
 
-  <script type="module" src="js/game.js?v=150"></script>
+  <script type="module" src="js/game.js?v=160"></script>
 </body>
 </html>

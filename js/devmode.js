@@ -7,10 +7,14 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retur
 
 export const DEV = { on: load(ON_KEY, false) === true, saves: 0 };
 
-// Called by Player.takeDamage: hits still land, but the hit that would kill refills the armor instead.
-export function devCheatDeath(body, fx) {
-  if (!DEV.on || body.hp > 0) return;
+// Called by Player.takeDamage. Hits still flash and knock you back, but life stays full.
+// It quietly keeps count of the hits, so the DEATHS number shows how often a real player would have died.
+export function devCheatDeath(body, fx, amount = 1) {
+  if (!DEV.on) return;
   body.hp = body.maxHp;
+  body.devHurt = (body.devHurt || 0) + amount;
+  if (body.devHurt < body.maxHp) return;
+  body.devHurt = 0;
   DEV.saves++;
   if (fx) fx.addPopup(body.footX, body.y - 26, `DEV: WOULD HAVE DIED (${DEV.saves})`, "#5ceeff", 15);
 }

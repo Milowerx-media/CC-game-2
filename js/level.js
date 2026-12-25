@@ -1,4 +1,4 @@
-import { buildFurniture, perchVillains } from "./furniture.js?v=150";
+import { buildFurniture, perchVillains } from "./furniture.js?v=160";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -33,16 +33,16 @@ export const CAMPAIGN_LEVELS = [
     subtitle: "POST-NUCLEAR DOWNTOWN",
     theme: "city",
     accent: "#ff9f2e",
-    problem: "Caliban's Syndicate detonated a solar-fission bomb in downtown Sector 07 and sealed the boulevard with Ratini's Scrap-Mech and Mecha-Caliban MK-IV!",
-    objective: "Fight east through the ruins, resupply inside The Rusty Tap, Metro Supply, Clinic & Chems, and Scrap & Repair, break Ratini's blockade, and topple Mecha-Caliban!",
-    threatTag: "THREAT: GIANT RATINI MECH & MECHA-CALIBAN MK-IV",
+    problem: "Caliban's Syndicate detonated a solar-fission bomb in downtown Sector 07 and put Ratini and his giant Scrap-Mech in charge of the boulevard!",
+    objective: "Fight east through the ruins, resupply inside The Rusty Tap, Metro Supply, Clinic & Chems, and Scrap & Repair, and scrap Ratini's Titan Mech at the end of the road!",
+    threatTag: "THREAT: RATINI'S GIANT SCRAP-MECH",
     miniBossName: "⚠ RATINI — COLOSSAL TITAN SCRAP-MECH",
-    miniBossBannerSub: "LEVEL 1 TITAN BOSS",
+    miniBossBannerSub: "LEVEL 1 FINAL BOSS",
     miniBossBannerMain: "COLOSSAL RATINI MECH — FLY OVER WITH SOCRATES'S PEG-JET!",
     miniBossHp: 105,
-    bossName: "⚠ EMPEROR CALIBAN — FLYING HOVER-THRONE",
-    bossBannerSub: "LEVEL 1 FINAL BOSS // AIRBORNE WARLORD",
-    bossBannerMain: "EMPEROR CALIBAN — HOVER-THRONE!",
+    bossName: "⚠ RATINI — COLOSSAL TITAN SCRAP-MECH",
+    bossBannerSub: "LEVEL 1 FINAL BOSS",
+    bossBannerMain: "COLOSSAL RATINI MECH!",
     bossHp: 110,
     introStory: [
       {
@@ -67,7 +67,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "MISSION ORDERS",
-        text: "Scrap Ratini's giant Mech, then shoot Emperor Caliban's flying Hover-Throne out of the sky! Move out!"
+        text: "Fight your way down the boulevard and scrap Ratini's giant Mech! Move out!"
       },
       {
         speaker: "betto",
@@ -81,7 +81,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "petra",
         speakerName: "AGENT PETRA",
         eyebrow: "LEVEL 1 COMPLETE",
-        text: "Caliban escaped down into the Flooded Subways beneath Ellay — we've got his coordinates locked!"
+        text: "Ratini ran off to the Flooded Subways beneath Ellay. That's where Caliban's Syndicate is digging in!"
       },
       {
         speaker: "socrates",
@@ -417,7 +417,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "ONE LAST CHASE: LEVEL 8",
-        text: "There's a human garage under these steps, and something in it still has fuel. Who here can ride a bike?"
+        text: "Back on the bikes! One more ride, and nobody lets go until that throne hits the ground."
       }
     ]
   },
@@ -440,13 +440,13 @@ export const CAMPAIGN_LEVELS = [
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "LEVEL 8 OF 8 // ONE LAST RIDE",
-        text: "Found these hover bikes in a human garage. Been sitting there since before anybody's great-grandmother hatched. They still run!"
+        text: "That's his throne up ahead, smoking like a cheap cigar. These old human bikes have one more chase in 'em. Finish this!"
       },
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
         eyebrow: "HOW TO RIDE",
-        text: "Up on the stick takes you behind the skyscrapers, down brings you in front. Jump climbs, dash dives. If one sneaks up behind you, hold left and swing around!"
+        text: "You know how this goes. Up on the stick takes you behind the skyscrapers, down brings you in front. Jump climbs, dash dives. If one sneaks up behind you, hold left and swing around!"
       },
       {
         speaker: "betto",
@@ -472,8 +472,22 @@ export const CAMPAIGN_LEVELS = [
   }
 ];
 
-// v1.5: a door you can see on every place you can enter. City doors sit in the painted doorways.
-// In the other levels the painting often has no building there, so the door gets its own shelter.
+// A door you can see on every place you can enter, and never one floating in mid-air.
+//   leaf    = hung in a doorway that is painted in the background (numbers measured on the painting)
+//   bay     = garage opening closed with a shutter that has a door in it
+//   painted = the painted door already is the door (fire station)
+//   mound   = nothing there to hang a door on, so the locals dug a shop into a pile of rubble
+function fitDoors(doors, theme) {
+  let n = 0;
+  for (const d of doors) {
+    if (!theme && d.jamb && d.jamb !== "mound") continue;
+    const c = d.x + d.w * 0.5;
+    d.jamb = "mound"; d.mound = (n++ % 3) + 1; d.theme = theme || "city";
+    d.w = 108; d.x = c - 54; d.doorBotY = 598; d.doorTopY = 598 - 172;
+  }
+  return doors;
+}
+
 // Safes and doors share the E button, so a safe never sits in front of a door.
 function clearDoorways(safes, doors) {
   const gap = 190;
@@ -486,14 +500,6 @@ function clearDoorways(safes, doors) {
     }
   }
   return safes;
-}
-
-function fitDoors(doors, theme) {
-  for (const d of doors) {
-    if (theme) { d.hut = theme; d.doorBotY = 596; d.doorTopY = 596 - 166; }
-    else { const mid = Math.max(132, Math.min(168, d.doorBotY - d.doorTopY)); d.doorTopY = d.doorBotY - mid; }
-  }
-  return doors;
 }
 
 // Walkable upper building awnings, marquees & canopies aligned to the EXACT pixel of our people-sized 2880x720 HD panorama!
@@ -816,16 +822,16 @@ function buildSecretSafesAndProps(worldWidth, awnings, doors = [], mbArena = nul
 // becomes a multi-floor side-scrolling hallway overrun ONLY by Giant Insects!
 // ONLY placed strictly in front of 100% unobstructed, real painted building doorways measured from pano_0..3!
 const INFESTED_BUILDING_TEMPLATES = [
-  { x: 965,  w: 90,  doorTopY: 406, doorBotY: 540, name: "OCTANE GAS MART",        sign: "GAS MART",       accent: "#5ceeff", floors: 2, wallTop: "#223438", wallBot: "#172427", trim: "#48b8c9", floorCol: "#353c40" },
-  { x: 2662, w: 74,  doorTopY: 408, doorBotY: 560, name: "OLD ELLAY BAKERY",       sign: "BAKERY HALL",    accent: "#ffd166", floors: 2, wallTop: "#3b3024", wallBot: "#261f18", trim: "#d4a652", floorCol: "#40372e" },
-  { x: 3592, w: 58,  doorTopY: 438, doorBotY: 568, name: "MOBILE TECH CORRIDORS",  sign: "TECH HALLS",     accent: "#7eefff", floors: 3, wallTop: "#1f2a38", wallBot: "#141b26", trim: "#4db8e8", floorCol: "#2b323d" },
-  { x: 3905, w: 85,  doorTopY: 420, doorBotY: 568, name: "OLD ELLAY BANK VAULT",   sign: "OLD BANK",       accent: "#ffd166", floors: 3, wallTop: "#332e26", wallBot: "#1f1c17", trim: "#d9b452", floorCol: "#38332c" },
-  { x: 4238, w: 154, doorTopY: 434, doorBotY: 582, name: "ROXY CINEMA BACKSTAGE",  sign: "ROXY CINEMA",    accent: "#ff5c8a", floors: 3, wallTop: "#3d1c28", wallBot: "#241017", trim: "#e04c7a", floorCol: "#38222a" },
+  { x: 999, w: 40, doorTopY: 428, doorBotY: 533, jamb: "leaf", name: "OCTANE GAS MART",        sign: "GAS MART",       accent: "#5ceeff", floors: 2, wallTop: "#223438", wallBot: "#172427", trim: "#48b8c9", floorCol: "#353c40" },
+  { x: 2691, w: 108, doorTopY: 424, doorBotY: 596, jamb: "mound", name: "OLD ELLAY BAKERY",       sign: "BAKERY HALL",    accent: "#ffd166", floors: 2, wallTop: "#3b3024", wallBot: "#261f18", trim: "#d4a652", floorCol: "#40372e" },
+  { x: 3594, w: 49, doorTopY: 438, doorBotY: 556, jamb: "leaf", name: "MOBILE TECH CORRIDORS",  sign: "TECH HALLS",     accent: "#7eefff", floors: 3, wallTop: "#1f2a38", wallBot: "#141b26", trim: "#4db8e8", floorCol: "#2b323d" },
+  { x: 3910, w: 68, doorTopY: 422, doorBotY: 537, jamb: "leaf", name: "OLD ELLAY BANK VAULT",   sign: "OLD BANK",       accent: "#ffd166", floors: 3, wallTop: "#332e26", wallBot: "#1f1c17", trim: "#d9b452", floorCol: "#38332c" },
+  { x: 4360, w: 41, doorTopY: 448, doorBotY: 555, jamb: "leaf", name: "ROXY CINEMA BACKSTAGE",  sign: "ROXY CINEMA",    accent: "#ff5c8a", floors: 3, wallTop: "#3d1c28", wallBot: "#241017", trim: "#e04c7a", floorCol: "#38222a" },
   { x: 4722, w: 90,  doorTopY: 370, doorBotY: 568, name: "PUBLIC LIBRARY STACKS",  sign: "LIBRARY HALLS",  accent: "#8ee67e", floors: 3, wallTop: "#2c3028", wallBot: "#1a1e18", trim: "#84b86b", floorCol: "#333830" },
-  { x: 5535, w: 90,  doorTopY: 368, doorBotY: 562, name: "HILLSIDE SCHOOL HALLS",  sign: "SCHOOL HALLS",   accent: "#f4b942", floors: 3, wallTop: "#362f24", wallBot: "#201c15", trim: "#d4a23b", floorCol: "#383228" },
-  { x: 6102, w: 82,  doorTopY: 382, doorBotY: 560, name: "SUNRISE RETIREMENT",     sign: "SUNRISE HOME",   accent: "#6ee0c8", floors: 3, wallTop: "#253636", wallBot: "#182424", trim: "#58b8a6", floorCol: "#353d3d" },
-  { x: 7082, w: 84,  doorTopY: 398, doorBotY: 552, name: "PRECINCT #7 CELLS",      sign: "POLICE HALLS",   accent: "#5fa8ff", floors: 3, wallTop: "#1f2b3a", wallBot: "#131a24", trim: "#5fa8ff", floorCol: "#28303b" },
-  { x: 7406, w: 114, doorTopY: 380, doorBotY: 558, name: "FIRE STATION #7 BAYS",   sign: "FIRE STATION",   accent: "#ff5c4d", floors: 3, wallTop: "#3d2220", wallBot: "#261413", trim: "#d94b3d", floorCol: "#383434" }
+  { x: 5566, w: 62, doorTopY: 382, doorBotY: 460, jamb: "leaf", name: "HILLSIDE SCHOOL HALLS",  sign: "SCHOOL HALLS",   accent: "#f4b942", floors: 3, wallTop: "#362f24", wallBot: "#201c15", trim: "#d4a23b", floorCol: "#383228" },
+  { x: 6130, w: 48, doorTopY: 383, doorBotY: 453, jamb: "leaf", name: "SUNRISE RETIREMENT",     sign: "SUNRISE HOME",   accent: "#6ee0c8", floors: 3, wallTop: "#253636", wallBot: "#182424", trim: "#58b8a6", floorCol: "#353d3d" },
+  { x: 7101, w: 62, doorTopY: 360, doorBotY: 485, jamb: "leaf", name: "PRECINCT #7 CELLS",      sign: "POLICE HALLS",   accent: "#5fa8ff", floors: 3, wallTop: "#1f2b3a", wallBot: "#131a24", trim: "#5fa8ff", floorCol: "#28303b" },
+  { x: 7407, w: 117, doorTopY: 362, doorBotY: 538, jamb: "painted", name: "FIRE STATION #7 BAYS",   sign: "FIRE STATION",   accent: "#ff5c4d", floors: 3, wallTop: "#3d2220", wallBot: "#261413", trim: "#d94b3d", floorCol: "#383434" }
 ];
 
 // Real doorway templates for Levels 2-5 custom 5-strip 1680x720 panoramas (THEME_PANO_CYCLE_W = 7700px)!
@@ -881,6 +887,7 @@ function buildThemeInfestedDoors(theme, worldWidth, existingDoors = [], mbArena 
         h: 345,
         doorTopY: tpl.doorTopY,
         doorBotY: tpl.doorBotY,
+        jamb: tpl.jamb,
         name: tpl.name,
         sign: tpl.sign,
         accent: tpl.accent,
@@ -916,6 +923,7 @@ function buildInfestedBuildingDoors(worldWidth, existingDoors = [], mbArena = nu
         h: 345,
         doorTopY: tpl.doorTopY,
         doorBotY: tpl.doorBotY,
+        jamb: tpl.jamb,
         name: tpl.name,
         sign: tpl.sign,
         accent: tpl.accent,
@@ -1266,6 +1274,11 @@ function buildLevel1Data() {
     { type: "drone", x: 6810, y: 260, patrolMin: 6660, patrolMax: 7020 },
     { type: "chainWolf", x: 7140, y: GROUND_Y, patrolMin: 6980, patrolMax: 7340 },
     { type: "drone", x: 7360, y: 255, patrolMin: 7220, patrolMax: 7520 },
+    // Where Ratini used to stand
+    { type: "greaseRat", x: 7930, y: GROUND_Y, patrolMin: 7780, patrolMax: 8120 },
+    { type: "riotLynx", x: 8300, y: GROUND_Y, patrolMin: 8140, patrolMax: 8480 },
+    { type: "tinPigeon", x: 8560, y: 250, patrolMin: 8380, patrolMax: 8760 },
+    { type: "tireBruiser", x: 8820, y: GROUND_Y, patrolMin: 8660, patrolMax: 9000 },
     // Scrapyard Freight Line: Mixed Syndicate platoons
     { type: "saboteur", x: 9690, y: GROUND_Y, patrolMin: 9520, patrolMax: 9920 },
     { type: "tomcat", x: 9840, y: 235, patrolMin: 9620, patrolMax: 10060 },
@@ -1304,7 +1317,7 @@ function buildLevel1Data() {
     { type: "sign", x: 5560, y: GROUND_Y, text: "RAILYARD" },
     { type: "barrel", x: 5710, y: GROUND_Y },
     { type: "lamp", x: 6490, y: GROUND_Y, tilt: -0.24 },
-    { type: "sign", x: 7580, y: GROUND_Y, text: "RATINI YARD" },
+    { type: "sign", x: 15190, y: GROUND_Y, text: "RATINI YARD" },
     { type: "barrel", x: 7670, y: GROUND_Y },
     { type: "barrel", x: 8850, y: GROUND_Y },
     { type: "sign", x: 9170, y: GROUND_Y, text: "FREIGHT LINE" },
@@ -1324,12 +1337,12 @@ function buildLevel1Data() {
   //   Strip 3 (7830):  Warehouse & Storage (9213)
   //   Cycle 1 Strip 1 (10440 + 3105 = 13545): Grand Bazaar!
   const doors = [
-    { id: "repair", x: 1232, y: GROUND_Y, w: 226, h: 350, doorTopY: 310, doorBotY: 552, name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36", integratedBackdrop: true },
-    { id: "supply", x: 1824, y: GROUND_Y, w: 92,  h: 350, doorTopY: 404, doorBotY: 554, name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff", integratedBackdrop: true },
-    { id: "tavern", x: 3108, y: GROUND_Y, w: 138, h: 350, doorTopY: 400, doorBotY: 572, name: "THE RUSTY TAP // CAFE BAR", sign: "THE RUSTY TAP", accent: "#ff9f2e", integratedBackdrop: true },
-    { id: "clinic", x: 6616, y: GROUND_Y, w: 140, h: 355, doorTopY: 424, doorBotY: 552, name: "COUNTY HOSPITAL // CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878", integratedBackdrop: true },
-    { id: "armory", x: 9218, y: GROUND_Y, w: 147, h: 352, doorTopY: 338, doorBotY: 516, name: "WAREHOUSE ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a", integratedBackdrop: true },
-    { id: "bazaar", x: 13548, y: GROUND_Y, w: 138, h: 350, doorTopY: 400, doorBotY: 572, name: "ELLAY GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8", integratedBackdrop: true }
+    { id: "repair", x: 1283, y: GROUND_Y, w: 157, h: 350, doorTopY: 312, doorBotY: 512, jamb: "bay", name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36", integratedBackdrop: true },
+    { id: "supply", x: 1850, y: GROUND_Y, w: 66, h: 350, doorTopY: 414, doorBotY: 543, jamb: "leaf", name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff", integratedBackdrop: true },
+    { id: "tavern", x: 3140, y: GROUND_Y, w: 89, h: 350, doorTopY: 402, doorBotY: 560, jamb: "leaf", name: "THE RUSTY TAP // CAFE BAR", sign: "THE RUSTY TAP", accent: "#ff9f2e", integratedBackdrop: true },
+    { id: "clinic", x: 6660, y: GROUND_Y, w: 62, h: 350, doorTopY: 423, doorBotY: 520, jamb: "leaf", name: "COUNTY HOSPITAL // CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878", integratedBackdrop: true },
+    { id: "armory", x: 9221, y: GROUND_Y, w: 129, h: 350, doorTopY: 336, doorBotY: 499, jamb: "bay", name: "WAREHOUSE ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a", integratedBackdrop: true },
+    { id: "bazaar", x: 13580, y: GROUND_Y, w: 89, h: 350, doorTopY: 402, doorBotY: 560, jamb: "leaf", name: "ELLAY GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8", integratedBackdrop: true }
   ];
 
   const ladders = [
@@ -1387,19 +1400,19 @@ function buildLevel1Data() {
       id: "out_tiger", sprite: "tiger", name: "COACH STRIPES", x: 7020, y: GROUND_Y,
       minX: 6810, maxX: 7350, facing: -1, scale: 1.10, accent: "#ff9f2e", speed: 62,
       aiState: "walk", aiTimer: 1.9, stepPhase: 1.8, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Hustle up, champ — Ratini's yard is next!", "Tag-swap your squad with LB or Tab!", "Bring home the win for Ellay!"]
+      lines: ["Hustle up, champ! Ratini's yard is at the end of the road!", "Tag-swap your squad with LB or Tab!", "Bring home the win for Ellay!"]
     },
     {
       id: "out_bull", sprite: "bull", name: "BRUTUS", x: 9060, y: GROUND_Y,
       minX: 8920, maxX: 9190, facing: 1, scale: 1.12, accent: "#ffd166", speed: 46,
       aiState: "walk", aiTimer: 2.1, stepPhase: 0.9, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["Stock up on Cryo & EMP bombs at the Armory!", "Walk right into the Warehouse bay!", "Mecha-Caliban's waiting down the boulevard!"]
+      lines: ["Stock up on Cryo & EMP bombs at the Armory!", "Walk right into the Warehouse bay!", "Ratini's waiting at the end of the boulevard!"]
     },
     {
       id: "out_bluebird", sprite: "bluebird", name: "STRIDER", x: 13820, y: GROUND_Y,
       minX: 13720, maxX: 14080, facing: -1, scale: 1.12, accent: "#5ceeff", speed: 58,
       aiState: "walk", aiTimer: 1.6, stepPhase: 2.5, chatTimer: 0, chatCooldown: 0, activeLine: "",
-      lines: ["SQUAWK! Grand Bazaar's open right here!", "Save that Super Move for Mecha-Caliban!", "All of Ellay's behind you!"]
+      lines: ["SQUAWK! Grand Bazaar's open right here!", "Save that Super Move for Ratini's mech!", "All of Ellay's behind you!"]
     }
   ];
 
@@ -1418,7 +1431,8 @@ function buildLevel1Data() {
   // Keep EVERY outdoor townsfolk's feet planted solidly on GROUND_Y (zero floating above the street!)
   for (const f of townsfolk) f.y = GROUND_Y;
 
-  const mbArena1 = { triggerX: MINIBOSS_TRIGGER_X, left: MINIBOSS_ARENA_LEFT, right: MINIBOSS_ARENA_RIGHT };
+  // Ratini is the one and only boss of Level 1, waiting at the end of the street. Beat him and the level is over.
+  const mbArena1 = { triggerX: BOSS_TRIGGER_X, left: ARENA_LEFT, right: ARENA_RIGHT };
   const bArena1 = { triggerX: BOSS_TRIGGER_X, left: ARENA_LEFT, right: ARENA_RIGHT };
   const hordeArena1 = { triggerX: 4320, left: 3820, right: 5100, count: 25 };
   const allDoors = [...doors, ...buildInfestedBuildingDoors(WORLD_WIDTH, doors, mbArena1, bArena1, hordeArena1)];
@@ -1434,7 +1448,7 @@ function buildLevel1Data() {
     zones: ZONES,
     hordeArena: hordeArena1,
     miniBossArena: mbArena1,
-    bossArena: bArena1,
+    bossArena: { triggerX: 999999, left: 999999, right: 999999 },
     platforms: [...platforms, ...furniture], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
   };
 }

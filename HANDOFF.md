@@ -5,7 +5,7 @@ Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one w
 1. Read this file before changing anything.
 2. When you finish, add an entry to the log at the bottom: what changed, what is left.
 3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
-4. Change every `?v=150` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+4. Change every `?v=160` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
 
 The owner doesn't code. Explain changes in plain language.
 
@@ -25,7 +25,9 @@ The owner doesn't code. Explain changes in plain language.
 | Hero health | `maxHp` in `HERO_ROSTER`, `js/entities.js` |
 | Cars and furniture you can stand on | `js/furniture.js`. Numbers are measured on the painted strips. If a `pano_*.jpg` is replaced, re-measure its row. |
 | Where shopkeepers stand | `PERCHES` in `js/interior.js` |
-| Doors you can enter | `drawRealDoor` in `js/renderer.js`, art `assets/door_*.webp`. Green door and lamp = shop, exit or stairs. Red boarded door = bug building. Placement: `fitDoors` in `js/level.js`. Levels 2 to 7 use a concrete shelter (`door_hut.webp`) because the paintings have no building at those spots. |
+| Doors you can enter | `drawRealDoor` in `js/renderer.js`, art `assets/door_*.webp`. Green = shop, red boarded = bug building. Level 1 doors hang in doorways painted in the street art: exact numbers are in the door lists in `js/level.js` (`jamb`). Where nothing is painted, `fitDoors` uses a rubble mound (`door_mound1` to `3`). Inside bug buildings the exit and stairs are on angled side walls (`drawSideWallDoor`). |
+| Hover bike flights between levels | `FLIGHTS` in `js/skyrun.js`, started by `startFlight` in `js/game.js` |
+| Ratini's getaway (end of Level 1) | `ratini_flee` in `js/game.js` and `drawBossDefeatSequence` in `js/renderer.js`, art `assets/ratini_mech_empty.webp` |
 | Hover bike art | `assets/sky/bikes.webp` (4 riders, top row faces right, bottom row left), `fire.webp` (8 frames), `jetpack.webp`, `tower1-3.webp`, `mist0-2.webp`. Measured spots are in `BIKE` at the top of the class in `js/skyrun.js`. |
 | Hover bike level (Level 8) | `js/skyrun.js`. Course: `buildCourse()`. Villains: `FOES`. Checkpoints: `CHECKPOINTS`. |
 | LEVEL COMPLETE screen and level title cards | `js/levelcuts.js`, styles `.cut-*` at the end of `style.css`, sounds `playCutSlam` and `playLevelFanfare` in `js/audio.js`. Card art: `assets/cards/level_1.webp` to `level_8.webp`. |
@@ -53,6 +55,16 @@ The owner doesn't code. Explain changes in plain language.
 - Difficulty tuning after friends play it.
 
 ## Log
+
+### v1.6.00, Claude, Dec 24 2026
+- Hover bike flight to the next level after every LEVEL COMPLETE (Levels 1 to 6), each with its own course and weather. Level 7 still leads straight into Level 8.
+- Doors only where a doorway is painted. Everywhere else the shop is dug into a rubble mound. Interior exits and stairs are 3/4 doors on side walls.
+- Level 1 has one boss: Ratini, at the end of the street. When his mech topples he jumps out and runs away. Caliban is no longer in Level 1.
+- You can shoot at the floor (mouse, right stick, or duck and fire). Punch (X on keyboard, X or square on a pad) now reaches the floor. Duck and punch sweeps both sides.
+- Heroes shimmer after a hit instead of blinking out.
+- Bosses with an arms-up pose (tarantula, bulldog, toad, lynx, tortoise) keep the same size in every pose.
+- Roxie stands on the floor and is a little taller than the Captain. Coach Stripes moved to the Grand Bazaar (he was in a room no level uses). Recorded shopkeepers say hello when you walk up.
+- Developer mode: life never drops. DEATHS counts how often a real player would have died.
 
 ### v1.5.00, Claude, Dec 24 2026
 - Level 8 rebuilt around the owner's bike and thruster-fire art. Skyscrapers you must pass in front of or behind (they go see-through when you're behind one), four parallax layers with mist between them, cannons fire from the nose, hold left to swing around and shoot behind you. Depth is shallower so bikes stay big.
