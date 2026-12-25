@@ -1,11 +1,12 @@
-import { HERO_SIZE } from "./entities.js?v=163";
+import { talkOpen } from "./beaks.js?v=164";
+import { HERO_SIZE } from "./entities.js?v=164";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=163";
+} from "./level.js?v=164";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2022,7 +2023,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=163`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=164`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -3642,7 +3643,7 @@ function drawBossDefeatSequence(ctx, assets, seq, time) {
   }
 
   // Villain defeat comic speech bubble!
-  if (seq.line && (seq.style === "ratini_flee" ? seq.t > 0.5 : seq.t < 2.2)) {
+  if (assets.wordBalloons && seq.line && (seq.style === "ratini_flee" ? seq.t > 0.5 : seq.t < 2.2)) {
     const bx = seq.sayX || seq.x;
     const by = Math.max(92, seq.sayY || (seq.y || GROUND_Y) - 185);
     ctx.font = "900 12px 'JetBrains Mono', monospace";
@@ -3666,7 +3667,9 @@ function drawBossDefeatSequence(ctx, assets, seq, time) {
 function drawSquadReliefAlly(ctx, assets, mate, time) {
   if (!mate) return;
   const s = HERO_SIZE[mate.heroId] || 1;
+  assets.talk = isTalking(mate.heroId) ? talkOpen(time) : 0;
   withPointSize(ctx, mate.x, mate.y, s, () => drawSquadReliefAllyArt(ctx, assets, mate, time));
+  assets.talk = 0;
   if ("mate" === "ally" && mate.line) {
     drawHeroSpeechBubble(ctx, { footX: mate.x, footY: mate.y, y: mate.y - 60, facing: mate.facing || 1 }, { text: mate.line, heroId: mate.heroId, timer: 1.5, maxTimer: 2.0 });
   }
@@ -5582,8 +5585,10 @@ function drawOutdoorTownsfolk(ctx, assets, folk, time) {
 function drawRescueAlly(ctx, assets, ally, time) {
   if (!ally) return;
   const s = HERO_SIZE[ally.heroId] || 1;
+  assets.talk = isTalking(ally.heroId) ? talkOpen(time) : 0;
   withPointSize(ctx, ally.x, ally.y, s, () => drawRescueAllyArt(ctx, assets, ally, time));
-  if ("ally" === "ally" && ally.line) {
+  assets.talk = 0;
+  if (assets.wordBalloons && ally.line) {
     drawHeroSpeechBubble(ctx, { footX: ally.x, footY: ally.y, y: ally.y - 60, facing: ally.facing || 1 }, { text: ally.line, heroId: ally.heroId, timer: 1.5, maxTimer: 2.0 });
   }
 }
@@ -5843,6 +5848,10 @@ function withPointSize(ctx, x, y, s, draw) {
 
 export const TOWNSFOLK_SIZE = 0.62;
 
+// Who is talking right now? game.js tells us, and that hero's beak moves.
+let isTalking = () => false;
+export function setTalkCheck(fn) { isTalking = fn; }
+
 export function drawPlayer(ctx, assets, player, time) {
   const s = HERO_SIZE[player.characterId] || 1;
   // Dash ghosts store world positions, so squeeze their spacing to match the shrunken canvas.
@@ -5851,8 +5860,9 @@ export function drawPlayer(ctx, assets, player, time) {
     const fx = player.footX, fy = player.footY;
     player.afterimages = ghosts.map((g) => ({ ...g, x: fx + (g.x - fx) / s, y: fy + (g.y - fy) / s }));
   }
+  assets.talk = isTalking(player.characterId) ? talkOpen(time) : 0;
   try { withBodySize(ctx, player, s, () => drawPlayerArt(ctx, assets, player, time)); }
-  finally { player.afterimages = ghosts; }
+  finally { player.afterimages = ghosts; assets.talk = 0; }
 }
 
 function drawPlayerArt(ctx, assets, player, time) {
@@ -6290,7 +6300,7 @@ function drawPlayerArt(ctx, assets, player, time) {
     }
   } else if (player.punchTimer > 0 && punchArt) {
     // The punch, matched to the size of the walk art, with the arm at full stretch
-    const k = (isPetra ? 0.19 * 1.13 : 0.555 * 1.28) * HERO_SIZE_BOOST * 0.5, ax = isPetra ? 268 : 212, ay = isPetra ? 652 : 572;
+    const k = (isPetra ? 0.19 * 1.096 : 0.555 * 1.28) * HERO_SIZE_BOOST * 0.5, ax = isPetra ? 268 : 212, ay = isPetra ? 652 : 572;
     ctx.save();
     ctx.translate(player.footX, player.footY + 4);
     ctx.scale(player.facing * k * player.scaleX, k * player.scaleY);

@@ -1,11 +1,11 @@
-import { AssetStore } from "./sprites.js?v=163";
-import { sound } from "./audio.js?v=163";
-import { voices } from "./voices.js?v=163";
-import { LockpickMinigame } from "./lockpick.js?v=163";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=163";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=163";
-import { LevelCuts } from "./levelcuts.js?v=163";
-import { DEV, DevTools } from "./devmode.js?v=163";
+import { AssetStore } from "./sprites.js?v=164";
+import { sound } from "./audio.js?v=164";
+import { voices } from "./voices.js?v=164";
+import { LockpickMinigame } from "./lockpick.js?v=164";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=164";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=164";
+import { LevelCuts } from "./levelcuts.js?v=164";
+import { DEV, DevTools } from "./devmode.js?v=164";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -19,7 +19,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=163";
+} from "./level.js?v=164";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -37,10 +37,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=163";
-import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame } from "./renderer.js?v=163";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=163";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=163";
+} from "./entities.js?v=164";
+import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=164";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=164";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=164";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -67,11 +67,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=163";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=163";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=163";
+} from "./economy.js?v=164";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=164";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=164";
 
-export const GAME_VERSION = "v1.7.00";
+export const GAME_VERSION = "v1.8.00";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -2090,6 +2090,7 @@ function syncMusicState() {
 }
 
 voices.onSpeak = (sec) => sound.duckForSpeech(sec);
+setTalkCheck((id) => voices.isSpeakerTalking(id));
 
 function hasEnemyCrowdingPlayer(radius = 185) {
   const p = state.player;
@@ -2253,7 +2254,7 @@ const skyHooks = {
 function startFlight(num, dist = 0) {
   state.flight = { num, dist };
   state.levelIndex = num - 1;
-  if (!skyRun) skyRun = new SkyRun({ state, fx, assets, hooks: skyHooks });
+  if (!skyRun) skyRun = new SkyRun({ state, fx, assets, hooks: skyHooks, talking: (id) => voices.isSpeakerTalking(id), captions: () => gameSettings.speechBubbles || voices.muted || !voices.ttsEnabled });
   state.miniBoss = null; state.interior = null; state.enemies = []; state.projectiles = []; state.shockwaves = []; state.bossDefeats = [];
   state.arenaLocked = state.miniBossLocked = false;
   if (state.horde) state.horde.active = false;
@@ -2522,7 +2523,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   if (state.level.isSky) {
     state.miniBoss = null;
     state.cameraX = 0;
-    if (!skyRun) skyRun = new SkyRun({ state, fx, assets, hooks: skyHooks });
+    if (!skyRun) skyRun = new SkyRun({ state, fx, assets, hooks: skyHooks, talking: (id) => voices.isSpeakerTalking(id), captions: () => gameSettings.speechBubbles || voices.muted || !voices.ttsEnabled });
     skyRun.reset(fromCheckpoint ? prevCheckpointX : 0);
     state.sky = skyRun;
   }
@@ -2709,18 +2710,27 @@ const gameSettings = (() => {
   try {
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
     return {
-      speechBubbles: saved.speechBubbles !== false,
+      speechBubbles: saved.wordBalloons === true, // off unless somebody turns them on: beaks move instead
       crisp4k: saved.crisp4k !== false
     };
   } catch {
-    return { speechBubbles: true, crisp4k: true };
+    return { speechBubbles: false, crisp4k: true };
   }
 })();
 
 function saveGameSettings() {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(gameSettings));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...gameSettings, wordBalloons: gameSettings.speechBubbles }));
   } catch { /* ignore */ }
+}
+
+// If the picture can't keep up, drop to standard resolution by itself instead of stuttering. Checked while playing.
+let slowMachine = false, slowTime = 0, frameAvg = 16;
+function watchFrameRate(ms) {
+  if (slowMachine || state.mode !== "playing" || ms > 250) { slowTime = 0; return; } // a pause or a tab switch is not a slow frame
+  frameAvg += (ms - frameAvg) * 0.05;
+  slowTime = frameAvg > 23 ? slowTime + ms : 0;
+  if (slowTime > 1500) { slowMachine = true; syncCanvasResolution(); }
 }
 
 // True HiDPI / 4K TV Crisp Backing Buffer (scales up to 2.0x = 2560x1440 QHD while keeping 1280x720 logical space!)
@@ -2730,7 +2740,7 @@ function syncCanvasResolution() {
   const dpr = typeof window !== "undefined" ? (window.devicePixelRatio || 1) : 1;
   // On 4K TVs / Retina Macs / Desktops in Ultra Crisp mode, use 2.0x (2560x1440) when dpr >= 1.5, or 1.5x (1920x1080) on 1x monitors!
   // On coarse-touch mobile devices, cap at 1.5x (1920x1080) to keep 60fps silky smooth & battery cool.
-  const targetScale = gameSettings.crisp4k
+  const targetScale = gameSettings.crisp4k && !slowMachine
     ? (isTouchPhone ? Math.min(1.5, Math.max(1.25, dpr)) : Math.min(2.0, Math.max(1.5, dpr)))
     : 1.0;
   const nextW = Math.round(1280 * targetScale);
@@ -6489,6 +6499,7 @@ function updatePlaying(dt) {
       sound.playExplosion(true);
       fx.shake(16, 0.42);
       state.bossDefeats.push({ style: "ratini_flee", x: bx, y: by, mechX: bx, facing: bObj.facing || -1, landX: Math.min(bx + 190, bObj.arenaLeft + 880), line: "Eek! My mech! You haven't seen the last of me!", t: 0, life: 5.2 });
+      voices.speakLine("defeat_ratini", "Eek! My mech! You haven't seen the last of me!", "ratini"); // said out loud, no balloon
       return;
     }
     let cfg = {
@@ -6526,6 +6537,7 @@ function updatePlaying(dt) {
     fx.burstDebris(bx, by - 95, 34, ["#ff5c4d", "#ffae36", "#ffd166", "#4b5563", "#8a4b2a"]);
     fx.shake(16, 0.42);
 
+    voices.speakLine(`defeat_${kind || "caliban"}`, cfg.line, "villain"); // said out loud, no balloon
     state.bossDefeats.push({
       style: cfg.style,
       imgKey: cfg.imgKey,
@@ -8411,6 +8423,8 @@ let lastTs = performance.now();
 function frameLoop(ts) {
   try {
     const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    watchFrameRate(ts - lastTs);
+    assets.wordBalloons = gameSettings.speechBubbles;
     lastTs = ts;
     state.time += dt;
 

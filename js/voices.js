@@ -549,7 +549,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${lineId}.mp3?v=163`);
+      const audio = new Audio(`assets/voices/${lineId}.mp3?v=164`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio;
       this.speakingSpeaker = speaker;
@@ -649,6 +649,10 @@ class VoiceManager {
       case "sarge":
       case "wrench":
         return { pitch: 0.76, rate: 0.96, female: false };
+      case "ratini":
+        return { pitch: 1.55, rate: 1.22, female: false };
+      case "villain":
+        return { pitch: 0.5, rate: 0.94, female: false };
       case "bolt":
         return { pitch: 0.92, rate: 1.08, female: false };
       case "betto":

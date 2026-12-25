@@ -5,7 +5,7 @@ Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one w
 1. Read this file before changing anything.
 2. When you finish, add an entry to the log at the bottom: what changed, what is left.
 3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
-4. Change every `?v=163` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+4. Change every `?v=164` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
 
 The owner doesn't code. Explain changes in plain language.
 
@@ -31,10 +31,11 @@ The owner doesn't code. Explain changes in plain language.
 | Jukebox and Mile Zero CDs | `js/jukebox.js` (how to add a song is at the top), covers in `assets/albums/` |
 | Hover bike flights between levels | `FLIGHTS` in `js/skyrun.js`, started by `startFlight` in `js/game.js` |
 | Ratini's getaway (end of Level 1) | `ratini_flee` in `js/game.js` and `drawBossDefeatSequence` in `js/renderer.js`, art `assets/ratini_mech_empty.webp` |
-| Hover bike art | `assets/sky/bikes.webp` (4 riders, top row faces right, bottom row left), `fire.webp` (8 frames), `jetpack.webp`, `tower1-3.webp`, `mist0-2.webp`. Measured spots are in `BIKE` at the top of the class in `js/skyrun.js`. |
+| Hover bike art | `assets/sky/bikes.webp` (4 riders, top row faces right, bottom row left), `fire.webp` (8 frames), `jetpack.webp`, `tower1-3.webp`. `ride_<hero>.webp` is the 6-frame wind loop, `turn_<hero>.webp` the turnaround (three quarter, front, three quarter), sizes in `TURN`. Backgrounds `bg_*.webp` tile sideways (`LAYERS`), obstacles are `ob_*.webp`, bosses on hover disks `v_*.webp`. Measured spots are in `BIKE` at the top of the class in `js/skyrun.js`. |
 | Hover bike level (Level 8) | `js/skyrun.js`. Course: `buildCourse()`. Villains: `FOES`. Checkpoints: `CHECKPOINTS`. |
 | LEVEL COMPLETE screen and level title cards | `js/levelcuts.js`, styles `.cut-*` at the end of `style.css`, sounds `playCutSlam` and `playLevelFanfare` in `js/audio.js`. Card art: `assets/cards/level_1.webp` to `level_8.webp`. |
 | Developer mode and the bug log | `js/devmode.js`. Skip logic: `devSkipAhead` in `js/game.js`. When the owner sends `CC-bug-report.html`, it holds his notes, screenshots, positions and any errors. |
+| Talking beaks | `js/beaks.js`. Beak positions are measured per frame on each side-on hero sheet. Replace a sheet and that row must be measured again. |
 | Shopkeeper voices | `clips` lists next to the `lines` in `js/interior.js`, clip names registered in `js/voices.js`. Subtitles match what the recordings say, so change both together. |
 | Size of heroes seen from behind | `BACK_VIEW_SCALE` in `js/renderer.js` (doors, ladders) and `heroScale` in `js/interior.js` (shops) |
 | Fuse box and code lock puzzles | `js/puzzles.js`. Which safe gets which: `SAFE_KINDS` in `js/game.js`. |
@@ -58,6 +59,14 @@ The owner doesn't code. Explain changes in plain language.
 - Difficulty tuning after friends play it.
 
 ## Log
+
+### v1.8.00, Claude, Dec 24 2026
+
+- **Hover bikes rebuilt with the owner's art from Gemini:** painted sky, far city, near city and rooftops, clouds between them, water tower, billboard, chimney and steeple obstacles, wind-blown riders, explosions. Turning around now swings through the three quarter and front views.
+- **Not sluggish any more:** the full-screen tint passes, glow shadows and brightness filter are gone (tints are baked once per flight). Drawing a flight takes about half as long at the same resolution. If a machine still can't keep up, the picture drops to standard resolution by itself (`watchFrameRate` in `js/game.js`). Bikes also accelerate and steer much faster.
+- **Bosses you beat come back on hover disks** about two thirds of the way through each flight (`boss` in `FLIGHTS`, stats in `FOES`), and all through Level 8.
+- **No more word balloons.** Beaks open and close while a hero's line plays, on foot and on the bikes. Hero Speech Bubbles in Settings brings the balloons back and is off by default. Bosses say their defeat line out loud. The flight radio text only shows when voices are off. Shop dialogue boxes and townsfolk tips keep their text, because the tips have no recordings.
+- Petra's punch is 3 percent smaller.
 
 ### v1.7.00, Claude, Dec 24 2026
 - Jukebox in The Rusty Tap with songs by the owner's band, Mile Zero: `js/jukebox.js`, mp3s in `assets/music/mile_zero/`. Songs keep playing after you leave, except in boss fights. "Hope and Nightmares" is unreleased: never put it in the game or on GitHub.

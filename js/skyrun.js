@@ -7,8 +7,9 @@
 // Everything (riders, villains, bullets, buildings) has the same three numbers, so a hit only counts
 // when all three line up. project() turns them into a spot and a size on screen.
 
-import { sound } from "./audio.js?v=163";
-import { HERO_SIZE } from "./entities.js?v=163";
+import { sound } from "./audio.js?v=164";
+import { HERO_SIZE } from "./entities.js?v=164";
+import { flapRider, talkOpen } from "./beaks.js?v=164";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -42,9 +43,13 @@ let artAsked = false;
 function loadArt() {
   if (artAsked) return;
   artAsked = true;
-  for (const n of ["bank", "cinema", "library", "school", "hospital", "police", "radio", "factory", "warehouse", "watertank", "sunset", "tower1", "tower2", "tower3", "mist0", "mist1", "mist2", "bikes", "fire", "jetpack"]) {
+  const names = ["bank", "cinema", "library", "school", "hospital", "police", "radio", "factory", "warehouse", "tower1", "tower2", "tower3", "bikes", "fire", "jetpack",
+    "bg_sky", "bg_far", "bg_mid", "bg_roofs", "cloud_warm", "cloud_lavender", "cloud_wisp", "ob_water", "ob_board", "ob_stack", "ob_steeple", "boom",
+    "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto", "turn_cockatoo", "turn_petra", "turn_socrates", "turn_betto",
+    "v_ratini", "v_blade", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx"];
+  for (const n of names) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=163`;
+    img.src = `assets/sky/${n}.webp?v=164`;
     ART[n] = img;
   }
 }
@@ -70,14 +75,66 @@ function hazed(name, color, amount) {
   return c;
 }
 
-// Misty cloud banks. The pictures tile left to right, so a layer never runs out.
-function mist(ctx, i, scroll, y, h, alpha) {
-  const img = ART[`mist${i}`];
-  if (!ok(img)) return;
-  const w = Math.round(h * img.naturalWidth / img.naturalHeight);
-  ctx.globalAlpha = alpha;
-  for (let x = -(((scroll % w) + w) % w); x < W; x += w) ctx.drawImage(img, x, y, w + 1, h);
+// Backgrounds: four painted strips (sky, far city, near city, rooftops) that tile left to right, with puffy clouds between them.
+// Each flight's light is painted into its own copies once, at the start, so the picture costs four draws a frame.
+const LAYERS = [["bg_sky", 0.03, 0, 0.8], ["bg_far", 0.1, -5, 0.75], ["bg_mid", 0.3, 15, 0.7], ["bg_roofs", 0.72, 26, 0.6]]; // art, scroll speed, y, how much of the tint it takes
+const tinted = { key: null, imgs: [] };
+function layerArt(tint) {
+  if (LAYERS.some(([n]) => !ok(ART[n]))) return null;
+  const key = tint || "plain";
+  if (tinted.key !== key) {
+    tinted.key = key;
+    tinted.imgs = LAYERS.map(([n, , , amt], i) => {
+      const img = ART[n];
+      if (!tint) return img;
+      const c = tinted.imgs[i] && tinted.imgs[i].getContext ? tinted.imgs[i] : document.createElement("canvas");
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g = c.getContext("2d");
+      g.drawImage(img, 0, 0); g.globalCompositeOperation = "multiply"; g.globalAlpha = amt; g.fillStyle = tint; g.fillRect(0, 0, c.width, c.height);
+      g.globalAlpha = 1; g.globalCompositeOperation = "destination-in"; g.drawImage(img, 0, 0);
+      return c;
+    });
+  }
+  return tinted.imgs;
+}
+function strip(ctx, img, scroll, y) {
+  const w = 2560, x0 = -(((scroll % w) + w) % w);
+  for (let x = x0; x < W; x += w) ctx.drawImage(img, x, y, w + 1, H);
+}
+// Clouds drift between the layers. [art, scroll speed, drift, y, width, alpha, spacing]
+const CLOUDS = [
+  [["cloud_lavender", 0.06, 6, 96, 520, 0.8, 640], ["cloud_warm", 0.075, 8, 190, 430, 0.75, 780]],
+  [["cloud_warm", 0.17, 10, 250, 460, 0.6, 700]],
+  [["cloud_lavender", 0.45, 14, 330, 560, 0.5, 820], ["cloud_wisp", 0.5, 12, 420, 520, 0.45, 760]],
+  [["cloud_wisp", 1.35, 30, 40, 760, 0.2, 1500], ["cloud_warm", 1.5, 26, 560, 700, 0.18, 1700]]
+];
+function clouds(ctx, plane, dist, time, more = 0) {
+  for (const [n, par, drift, y, w, a, gap] of CLOUDS[plane]) {
+    if (!ok(ART[n])) continue;
+    const step = gap * (1 - more * 0.35), count = Math.ceil((W + w) / step) + 1, span = count * step, h = w * 0.4;
+    ctx.globalAlpha = Math.min(1, a * (1 + more * 0.5));
+    for (let i = 0; i < count; i++) {
+      const x = (((i * step + (i * 173 % 7) * 31 - dist * par - time * drift) % span) + span) % span - w;
+      if (x < W) ctx.drawImage(ART[n], x, y + (i * 57 % 5) * 17, w, h);
+    }
+  }
   ctx.globalAlpha = 1;
+}
+
+// Glowing bolts, drawn once and reused. (Canvas shadows every frame are what made shooting stutter.)
+const bolts = new Map();
+function bolt(color, good) {
+  const key = color + good;
+  let c = bolts.get(key);
+  if (!c) {
+    c = document.createElement("canvas"); c.width = 160; c.height = 64;
+    const g = c.getContext("2d"), len = good ? 34 : 10;
+    g.translate(80, 32); g.shadowColor = color; g.shadowBlur = 16; g.fillStyle = color;
+    g.beginPath(); g.ellipse(0, 0, (len + 3) * 1.6, (good ? 5 : 9) * 1.6, 0, 0, 7); g.fill();
+    g.shadowBlur = 0; g.fillStyle = "#fff"; g.beginPath(); g.ellipse(0, 0, len * 0.96, good ? 3.5 : 7.2, 0, 0, 7); g.fill();
+    bolts.set(key, c);
+  }
+  return c;
 }
 
 // The owner's thruster fire: 8 frames, nozzle on the left edge. Loops for cruising, boosting and braking.
@@ -100,10 +157,11 @@ function courseKit(seed) {
   // Skyscrapers are taller than the bikes can fly. The only way past is in front or behind.
   let ns = 0;
   const scraper = (d, lane, w = 270 + r() * 60) => obs.push({ kind: "scraper", art: `tower${(ns++ % 3) + 1}`, flip: r() < 0.5, d, z: LANES[lane], dz: 0.2, w, h0: 0, h1: 590 + r() * 120 });
-  const tower = (d, lane) => obs.push({ kind: "tower", d, z: LANES[lane], dz: 0.09, w: 46, h0: 0, h1: 560 });
+  const tower = (d, lane) => obs.push({ kind: "prop", art: "ob_steeple", d, z: LANES[lane], dz: 0.13, w: 120, h0: 0, h1: 520 });
+  const stack = (d, lane) => obs.push({ kind: "prop", art: "ob_stack", d, z: LANES[lane], dz: 0.16, w: 250, h0: 0, h1: 300, mix: 1 });
   const pole = (d, lane) => obs.push({ kind: "pole", d, z: LANES[lane], dz: 0.08, w: 16, h0: 0, h1: 330 + r() * 90 });
-  const water = (d, lane) => obs.push({ kind: "water", d, z: LANES[lane], dz: 0.15, w: 150, h0: 168, h1: 330 });
-  const board = (d, lane) => obs.push({ kind: "board", d, z: LANES[lane], dz: 0.09, w: 210, h0: 130, h1: 280 });
+  const water = (d, lane) => obs.push({ kind: "prop", art: "ob_water", d, z: LANES[lane], dz: 0.15, w: 150, h0: 0, h1: 340 });
+  const board = (d, lane) => obs.push({ kind: "prop", art: "ob_board", d, z: LANES[lane], dz: 0.12, w: 250, h0: 0, h1: 330 });
   const freeway = (d) => obs.push({ kind: "freeway", d, z: 0.5, dz: 0.7, w: 210, h0: 262, h1: 338 });
   const lowWall = (d) => LANES.forEach((z) => obs.push({ kind: "building", art: pick(["school", "police", "warehouse", "library"]), d, z, dz: 0.2, w: 330, top: 176 }));
   const trail = (d, lane, alt, n = 5) => { for (let i = 0; i < n; i++) gifts.push({ kind: "vial", d: d + i * 95, z: LANES[lane], alt }); };
@@ -114,17 +172,18 @@ function courseKit(seed) {
     for (const o of obs) if (o.kind === "building") o.h0 = 0;
     return { obs: obs.sort(byD), foes: foes.sort(byD), gifts: gifts.sort(byD) };
   };
-  return { r, gifts, pick, building, scraper, tower, pole, water, board, freeway, lowWall, trail, foe, other, done };
+  return { r, gifts, pick, building, scraper, tower, stack, pole, water, board, freeway, lowWall, trail, foe, other, done };
 }
 
 function buildCourse() {
-  const { r, gifts, pick, building, scraper, tower, pole, water, board, freeway, lowWall, trail, foe, other, done } = courseKit(20261224);
+  const { r, gifts, pick, building, scraper, tower, pole, water, board, stack, freeway, lowWall, trail, foe, other, done } = courseKit(20261224);
 
+  const swap = { pole: stack }; // the first stretch uses the painted chimneys too
   // Section 1: one thing at a time, so the depth controls make sense before they matter.
   let d = 2300, n = 0;
   while (d < 13600) {
     const m = n++, lane = m < 2 ? 1 : Math.floor(r() * 3), roll = r();
-    if (m < 2 || m % 2 === 0) scraper(d, lane); else if (roll < 0.35) building(d, lane); else if (roll < 0.7) pole(d, lane); else water(d, lane);
+    if (m < 2 || m % 2 === 0) scraper(d, lane); else if (roll < 0.3) building(d, lane); else if (roll < 0.6) swap.pole(d, lane); else water(d, lane);
     trail(d - 150, lane === 1 ? (m % 2 ? 0 : 2) : other(lane), 110 + r() * 150);
     if (d > 3600) foe(pick(["pigeon", "grease"]), d + 480, Math.floor(r() * 3), 90 + r() * 220);
     if (m === 5 || m === 9) foe("ferret", d + 620, 1, 150);
@@ -163,6 +222,7 @@ function buildCourse() {
   for (const [at, kind] of [[9000, "medkit"], [15200, "rapid"], [19000, "medkit"], [22400, "rapid"], [25600, "medkit"], [27600, "shield"], [30200, "rapid"], [33800, "medkit"], [37400, "medkit"], [41000, "shield"], [SKY_LENGTH - 700, "medkit"], [SKY_LENGTH - 500, "rapid"]]) {
     gifts.push({ kind, d: at, z: 0.5, alt: 210 });
   }
+  [["ratini", 11800], ["gator", 18200], ["ratchet", 24600], ["fang", 31800], ["grizz", 35400], ["lynx", 39200]].forEach(([k, at], i) => foe(k, at, i % 3, 150)); // the whole Syndicate turns out
   return done();
 }
 
@@ -171,17 +231,17 @@ function buildCourse() {
 //   length: how far (about 480 a second)   gap: distance between obstacles   mix: what stands in the way
 //   gang: who attacks   tint: color wash over the whole picture   line: what somebody says on the radio
 export const FLIGHTS = {
-  2: { length: 17500, gap: 1250, mix: ["scraper", "pole", "scraper", "building"], gang: ["pigeon", "grease"], foes: 0.6, chase: 0, tint: "#ffe2c4", rain: 0, haze: 0,
+  2: { length: 17500, gap: 1250, boss: "ratini", mix: ["scraper", "water", "board", "stack"], gang: ["pigeon", "grease"], foes: 0.6, chase: 0, tint: "#ffe2c4", rain: 0, haze: 0,
        who: "socrates", line: "Found these hover bikes in a human garage. Been sitting there since before anybody's great-grandmother hatched. They still run!" },
-  3: { length: 18500, gap: 1120, mix: ["scraper", "water", "tower", "freeway"], gang: ["pigeon", "tomcat", "grease"], foes: 0.8, chase: 1, tint: "#6f86c8", rain: 1, haze: 0.2,
+  3: { length: 18500, gap: 1120, boss: "gator", mix: ["scraper", "water", "tower", "freeway", "board"], gang: ["pigeon", "tomcat", "grease"], foes: 0.8, chase: 1, tint: "#6f86c8", rain: 1, haze: 0.2,
        who: "petra", line: "Storm over the harbor. Stay off the water towers, and don't fly under anything you can't see the end of." },
-  4: { length: 19500, gap: 1060, mix: ["water", "scraper", "pole", "canyon", "tower"], gang: ["tire", "grease", "pigeon"], foes: 0.9, chase: 1, tint: "#e2a45c", rain: 0, haze: 0.45,
+  4: { length: 19500, gap: 1060, boss: "fang", mix: ["stack", "scraper", "water", "canyon", "tower"], gang: ["tire", "grease", "pigeon"], foes: 0.9, chase: 1, tint: "#e2a45c", rain: 0, haze: 0.45,
        who: "betto", line: "Is that smoke or clouds? Never mind. I already breathed it." },
-  5: { length: 20500, gap: 1500, mix: ["scraper", "tower"], gang: ["wolf", "tomcat", "pigeon", "tire"], foes: 1.8, chase: 2, tint: "#c79ad6", rain: 0, haze: 0.7,
+  5: { length: 20500, gap: 1500, boss: "ratchet", mix: ["scraper", "tower", "stack"], gang: ["wolf", "tomcat", "pigeon", "tire"], foes: 1.8, chase: 2, tint: "#c79ad6", rain: 0, haze: 0.7,
        who: "cockatoo", line: "There it is. Caliban's Sky-Fortress. He knows we're coming, so let's not keep him waiting." },
-  6: { length: 20500, gap: 1020, mix: ["scraper", "lowWall", "canyon", "board", "building"], gang: ["wolf", "tomcat", "grease"], foes: 1, chase: 2, tint: "#a9cf98", rain: 0, haze: 0.35,
+  6: { length: 20500, gap: 1020, boss: "grizz", mix: ["scraper", "lowWall", "canyon", "board", "water"], gang: ["wolf", "tomcat", "grease"], foes: 1, chase: 2, tint: "#a9cf98", rain: 0, haze: 0.35,
        who: "petra", line: "His escape pod left a trail right over the park. And something down there just roared." },
-  7: { length: 22000, gap: 960, mix: ["canyon", "scraper", "freeway", "gate", "lowWall"], gang: ["tire", "wolf", "tomcat", "pigeon"], foes: 1.2, chase: 3, tint: "#ff9d78", rain: 0, haze: 0.1,
+  7: { length: 22000, gap: 960, boss: "tortoise", mix: ["canyon", "stack", "freeway", "gate", "tower"], gang: ["tire", "wolf", "tomcat", "pigeon"], foes: 1.2, chase: 3, tint: "#ff9d78", rain: 0, haze: 0.1,
        who: "socrates", line: "City Hall, dead ahead. He's thrown every jetpack he's got left at us. Good. Saves us looking for 'em." }
 };
 
@@ -200,6 +260,7 @@ function buildFlightCourse(num) {
     for (let q = 0; want > 0.35 && (n > 0 || num > 2); q++, want--) foe(pick(f.gang), d + 430 + q * 260, Math.floor(r() * 3), 80 + r() * 230);
   }
   for (let c = 0; c < f.chase; c++) foe("ferret", (end * (c + 1)) / (f.chase + 1) + 300, Math.floor(r() * 3), 130 + r() * 110);
+  foe(f.boss, f.length * 0.62, 1, 150); // somebody you know, back for more
   k.gifts.push({ kind: "rapid", d: f.length * 0.3, z: 0.5, alt: 210 }, { kind: "medkit", d: f.length * 0.52, z: 0.5, alt: 210 }, { kind: "shield", d: f.length * 0.76, z: 0.5, alt: 210 });
   return k.done();
 }
@@ -218,7 +279,15 @@ const FOES = {
   wolf:   { sheet: "henchWolf", hp: 2, score: 300, speed: 430, fire: 0, wave: 12, ram: true },
   tomcat: { sheet: "henchTomcat", hp: 2, score: 320, hold: 960, fire: 1.5 },
   tire:   { sheet: "henchTire", hp: 4, score: 450, hold: 900, fire: 2.1, spread: true, size: 1.15 },
-  ferret: { sheet: "henchFerret", hp: 2, score: 380, chase: 96, fire: 1.6 }
+  ferret: { sheet: "henchFerret", hp: 2, score: 380, chase: 96, fire: 1.6 },
+  // The big names ride hover disks. `tall` = height on screen. They take a beating and hang around until you win.
+  ratini:   { art: "v_ratini", name: "RATINI", hp: 14, score: 1500, hold: 930, fire: 1.5, tall: 176, blade: true },
+  gator:    { art: "v_gator", name: "SLUDGE GATOR", hp: 15, score: 1500, hold: 940, fire: 1.7, tall: 160, spread: true },
+  fang:     { art: "v_fang", name: "GENERAL FANG", hp: 15, score: 1500, hold: 930, fire: 1.05, tall: 164 },
+  ratchet:  { art: "v_ratchet", name: "LORD RATCHET", hp: 18, score: 1500, hold: 940, fire: 1.6, tall: 178, spread: true },
+  grizz:    { art: "v_grizz", name: "OVERLORD GRIZZ", hp: 18, score: 1500, hold: 930, fire: 1.3, tall: 170 },
+  tortoise: { art: "v_tortoise", name: "MORTAR-BACK TORTOISE", hp: 20, score: 1500, hold: 950, fire: 1.5, tall: 162, spread: true },
+  lynx:     { art: "v_lynx", name: "RIOT-SHIELD LYNX", hp: 18, score: 1500, hold: 930, fire: 1.2, tall: 164 }
 };
 const FOE_SCALE = 0.52;
 
@@ -226,6 +295,7 @@ const FOE_SCALE = 0.52;
 // Spots are fractions of the cell, measured on the picture.
 const BIKE = { col: { cockatoo: 0, petra: 1, socrates: 2, betto: 3 }, cw: 560, ch: 372, w: 250, right: { tail: 0.118, nose: 0.955 }, left: { tail: 0.864, nose: 0.028 }, tailY: 0.805, noseY: 0.72 };
 BIKE.h = BIKE.w * BIKE.ch / BIKE.cw;
+const TURN = { cw: 330, ch: 400, k: { cockatoo: 0.626, petra: 0.597, socrates: 0.633, betto: 0.618 } }; // turn_*.webp: three views, and the size that matches the side view
 const NOSE_X = 112, NOSE_ALT = BIKE.h * (1 - BIKE.noseY) - 3;
 const BODY = { half: 62, low: 0, high: 72, mid: 46 }; // what can get hit: the machine, not the feathers
 
@@ -248,7 +318,7 @@ export class SkyRun {
     this.won = false;
     this.t = 0;
     this.speed = 300;
-    this.obs = []; this.foes = []; this.gifts = []; this.shots = [];
+    this.obs = []; this.foes = []; this.gifts = []; this.shots = []; this.booms = [];
     const skip = (list) => { const i = list.findIndex((o) => o.d > this.dist + 900); return i < 0 ? list.length : i; };
     this.iO = Math.max(0, skip(this.course.obs)); if (cp === plan.boss) this.iO = this.course.obs.length;
     this.iF = Math.max(0, skip(this.course.foes)); if (cp === plan.boss) this.iF = this.course.foes.length;
@@ -259,7 +329,6 @@ export class SkyRun {
     this.outro = 0;
     this.hintT = cp === 0 && (!flight || flight === 2) ? 10 : 0; // teach the controls on the first ride
     this.radioT = plan.line && cp === 0 ? 7.5 : 0;
-    this.near = this.near || null;
     if (!flight) this.env.hooks.zone(plan.names[cp]);
     this.syncRiders();
     if (cp === plan.boss) this.startBoss();
@@ -357,7 +426,10 @@ export class SkyRun {
     sound.playExplosion(false);
     fx.addShockwave(at.x, at.y - 48, 84 * at.s, "#ff9f2e");
     fx.burstDebris(at.x, at.y - 48, 16);
-    fx.shake(5, 0.12);
+    const big = Boolean(FOES[e.kind].art);
+    this.booms.push({ x: e.x, alt: e.alt + 50 + big * 40, z: e.z, at: this.env.state.time, big });
+    fx.shake(big ? 16 : 5, big ? 0.4 : 0.12);
+    if (big) hooks.banner(FOES[e.kind].name, "KNOCKED OUT OF THE SKY!", 1.8);
     hooks.kill(FOES[e.kind].score, at.x, at.y - 70);
     if (r) r.p.addSuper(12);
   }
@@ -406,7 +478,7 @@ export class SkyRun {
     if (state.hitstop > 0) { state.hitstop -= dt; return; }
 
     const lead = this.upRiders()[0];
-    const target = (this.plan.flight ? 470 + this.plan.flight * 8 : this.dist >= SKY_LENGTH ? 430 : 430 + 130 * clamp(this.dist / SKY_LENGTH, 0, 1)) * (lead && lead.face < 0 ? 0.55 : 1);
+    const target = (this.plan.flight ? 540 + this.plan.flight * 8 : this.dist >= SKY_LENGTH ? 430 : 500 + 130 * clamp(this.dist / SKY_LENGTH, 0, 1)) * (lead && lead.face < 0 ? 0.55 : 1);
     this.speed = lerp(this.speed, target, Math.min(1, dt * 0.8));
     const roll = this.speed * dt;
     this.dist += roll;
@@ -530,13 +602,13 @@ export class SkyRun {
     const az = (inp.up ? 1 : 0) - (inp.down ? 1 : 0);
     let aa = (inp.climb ? 1 : 0) - (inp.dive ? 1 : 0);
     if (Math.abs(inp.stickAlt || 0) > 0.28) aa = inp.stickAlt;
-    r.vx = lerp(r.vx, ax * 440 * quick, Math.min(1, dt * 9));
-    r.va = lerp(r.va, aa * 430 * quick, Math.min(1, dt * 8));
-    r.vz = lerp(r.vz, az * 1.5 * quick, Math.min(1, dt * 9));
+    r.vx = lerp(r.vx, ax * 610 * quick, Math.min(1, dt * 15)); // quick on the stick: bikes answer right away
+    r.va = lerp(r.va, aa * 600 * quick, Math.min(1, dt * 15));
+    r.vz = lerp(r.vz, az * 2.5 * quick, Math.min(1, dt * 14));
     // Hold back long enough and the bike swings around to shoot what's behind you.
     r.back = ax < 0 ? r.back + dt : ax > 0 ? 0 : Math.max(0, Math.min(0.5, r.back) - dt * 1.6);
     r.face = r.back > 0.22 ? -1 : 1;
-    r.turn += clamp(r.face - r.turn, -dt * 9, dt * 9);
+    r.turn += clamp(r.face - r.turn, -dt * 6.5, dt * 6.5); // about a third of a second to swing around, through the front view
     r.muzzle = Math.max(0, (r.muzzle || 0) - dt);
     if (this.done && this.plan.flight) { r.vx = lerp(r.vx, 1150, Math.min(1, dt * 2.2)); r.turn = 1; r.x += r.vx * dt; r.alt = lerp(r.alt, 230, Math.min(1, dt * 2)); return; }
     const start = 340 - this.riders.indexOf(r) * 60;
@@ -550,7 +622,8 @@ export class SkyRun {
 
   spawnFoe(o) {
     const def = FOES[o.kind];
-    this.foes.push({ ...o, x: def.chase ? -220 : 1440, hp: def.hp, t: Math.random() * 6, fire: 0.9 + Math.random(), base: o.alt, flash: 0, stay: 7 });
+    this.foes.push({ ...o, x: def.chase ? -220 : 1440, hp: def.hp, t: Math.random() * 6, fire: 0.9 + Math.random(), base: o.alt, flash: 0, stay: def.art ? 26 : 7, maxHp: def.hp });
+    if (def.art) { this.env.hooks.banner("LOOK WHO IT IS", def.name, 2); sound.playBossRoar(); }
   }
 
   fireAt(e, speed, spread = 0) {
@@ -581,7 +654,13 @@ export class SkyRun {
       e.alt = e.base + Math.sin(e.t * (def.wave > 40 ? 2.6 : 1.8)) * def.wave;
       if (def.ram && r && e.x > r.x) { e.z += clamp(r.z - e.z, -0.5 * dt, 0.5 * dt); e.base += clamp(r.alt - e.base, -150 * dt, 150 * dt); }
     }
-    e.alt = clamp(e.alt, 10, 430);
+    // Give everybody elbow room, and a boss even more, so nobody hides behind anybody.
+    if (!def.art) for (const o of this.foes) {
+      if (o === e || o.hp <= 0) continue;
+      const big = FOES[o.kind].art, rx = big ? 170 : 90, ra = big ? 190 : 95, dx = e.x - o.x, da = e.alt - o.alt - (big ? 40 : 0);
+      if (Math.abs(dx) < rx && Math.abs(da) < ra) { e.x += (dx >= 0 ? 1 : -1) * dt * (big ? 150 : 60); e.alt += (da >= 0 ? 1 : -1) * dt * (big ? 170 : 80); }
+    }
+    e.alt = clamp(e.alt, 10, def.art ? 300 : 430);
     if (def.fire && e.x < 1230 && (def.chase ? e.x > 20 : e.x > 420)) {
       e.fire -= dt;
       if (e.fire <= 0) { e.fire = def.fire + Math.random() * 0.7; e.atk = 0.3; for (const v of def.spread ? [-120, 0, 120] : [0]) this.fireAt(e, def.spread ? 440 : 520, v); sound.playLaser(); }
@@ -676,7 +755,7 @@ export class SkyRun {
         let best = null, bd = 420;
         const seek = this.boss && this.boss.hp > 0 && this.boss.intro <= 0 ? [...this.foes, { ...this.boss, big: true }] : this.foes;
         for (const e of seek) {
-          const tall = e.big ? 150 : 78, ahead = (e.x - s.x) * Math.sign(s.vx);
+          const tall = e.big ? 150 : e.maxHp > 9 ? 110 : 78, ahead = (e.x - s.x) * Math.sign(s.vx);
           if (ahead < -20 || Math.abs(e.alt + (e.big ? 80 : 48) - s.alt) > tall) continue;
           if (ahead < bd) { bd = ahead; best = e; }
         }
@@ -695,7 +774,8 @@ export class SkyRun {
       if (s.life <= 0) continue;
       if (s.good) {
         for (const e of this.foes) {
-          if (e.hp > 0 && Math.abs(e.x - s.x) < 50 && Math.abs(e.alt + 48 - s.alt) < 56 && Math.abs(e.z - s.z) < 0.2) { this.hitFoe(e, s.dmg, s.r); s.life = 0; break; }
+          const big = FOES[e.kind].art ? 1 : 0;
+          if (e.hp > 0 && Math.abs(e.x - s.x) < 50 + big * 16 && Math.abs(e.alt + 48 + big * 34 - s.alt) < 56 + big * 34 && Math.abs(e.z - s.z) < 0.2) { this.hitFoe(e, s.dmg, s.r); s.life = 0; break; }
         }
         const b = this.boss;
         if (s.life > 0 && b && b.hp > 0 && b.intro <= 0 && Math.abs(b.x - s.x) < 92 && s.alt > b.alt - 14 && s.alt < b.alt + 205 && Math.abs(b.z - s.z) < 0.24) {
@@ -723,7 +803,6 @@ export class SkyRun {
       ctx.translate((Math.random() - 0.5) * m * 2, (Math.random() - 0.5) * m * 2);
     }
     this.drawSky(ctx, time);
-    this.wash(ctx, 0.9);
 
     const items = [];
     for (const o of this.obs) if (o.x < 1900 && o.x > -700) items.push({ z: o.kind === "freeway" ? 1.05 : o.z, draw: () => this.drawObstacle(ctx, o, time) });
@@ -732,91 +811,43 @@ export class SkyRun {
     if (this.boss) items.push({ z: this.boss.z, draw: () => this.drawBossArt(ctx, this.boss, time) });
     this.riders.forEach((r, i) => { if (r.down <= 0) items.push({ z: r.z - 0.001, draw: () => this.drawRider(ctx, r, i, time) }); });
     for (const s of this.shots) items.push({ z: s.z, draw: () => this.drawShot(ctx, s) });
+    this.booms = this.booms.filter((b) => time - b.at < 0.5);
+    for (const b of this.booms) items.push({ z: b.z - 0.01, draw: () => this.drawBoom(ctx, b, time) });
     if (this.boss && this.boss.ram && this.boss.ram.t < this.boss.ram.warn) items.push({ z: this.boss.ram.z + 0.1, draw: () => this.drawRamLane(ctx, this.boss, time) });
     if (this.boss && this.boss.beam) for (const z of this.boss.beam.lanes) items.push({ z: z - 0.002, draw: () => this.drawBeam(ctx, this.boss, z, time) });
     items.sort((a, b) => b.z - a.z);
     for (const it of items) it.draw();
 
-    this.drawForeground(ctx);
+    this.drawForeground(ctx, time);
     this.drawWeather(ctx, time);
     drawFX(ctx, fx);
     this.drawWarnings(ctx, time);
-    if (this.radioT > 0) this.drawRadio(ctx);
+    if (this.radioT > 0) { if (!this.env.captions || this.env.captions()) this.drawRadio(ctx); } // text only when the line can't be heard
     else if (this.hintT > 0) this.drawHint(ctx, inputKind);
     ctx.restore();
   }
 
-  // Parallax, back to front, with mist between every layer:
-  //   1 sunset and far ruins   2 distant skyscrapers   3 near skyscrapers and rooftops   (you)   4 foreground
+  // Parallax, back to front, with clouds between every layer. The art is the owner's.
   drawSky(ctx, time) {
-    ctx.fillStyle = "#c98f6a"; ctx.fillRect(0, 0, W, H);
-    if (ok(ART.sunset)) {
-      const w = 1700, off = (this.dist * 0.018) % (w * 2);
-      for (const [k, flip] of [[0, false], [1, true], [2, false]]) {
-        const x = k * w - off;
-        if (x > W || x < -w) continue;
-        ctx.save(); ctx.translate(x + (flip ? w : 0), -150); ctx.scale(flip ? -1 : 1, 1); ctx.drawImage(ART.sunset, 0, 0, w, 900); ctx.restore();
-      }
-    }
-    const towers = (count, par, size, gap, topY, sway, haze, amt, seed) => {
-      const span = count * gap, start = this.dist * par;
-      for (let i = 0; i < count; i++) {
-        const q = (i * 37 + seed * 13) % 10, x = ((i * gap + q * gap * 0.045 - start) % span + span) % span - gap;
-        if (x > W + 20) continue;
-        const img = hazed(`tower${((i * 5 + seed) % 3) + 1}`, haze, amt);
-        if (!img) continue;
-        const w = size * (0.8 + q * 0.05), h = w * img.height / img.width;
-        ctx.drawImage(img, x, topY + ((i * 29 + seed * 7) % 10) * sway, w, h);
-      }
-    };
-    mist(ctx, 0, this.dist * 0.04 + time * 5, 330, 230, 0.75);
-    towers(11, 0.09, 105, 178, 205, 21, "#d39a76", 0.68, 1);
-    mist(ctx, 1, this.dist * 0.14 + time * 8, 360, 270, 0.85);
-    towers(9, 0.27, 190, 296, 190, 27, "#b98270", 0.56, 4);
-    mist(ctx, 2, this.dist * 0.4 + time * 10, 420, 280, 0.8);
-    // the rooftops you're skimming over
-    const names = ["warehouse", "police", "library", "school", "bank", "radio", "hospital", "cinema"], gap = 455, span = names.length * gap;
-    names.forEach((n, i) => {
-      const x = ((i * gap - this.dist * 0.72) % span + span) % span - gap, img = x < W + 60 && hazed(n, "#5a4048", 0.62);
-      if (img) { const w = 470 * (0.85 + ((i * 37 + 2) % 10) * 0.035), h = w * img.height / img.width; ctx.drawImage(img, x, 950 - h * (0.62 + ((i * 13 + 2) % 7) * 0.05), w, h); }
+    const imgs = layerArt(this.plan.look.tint), more = this.plan.look.haze || 0;
+    if (!imgs) { ctx.fillStyle = "#c98f6a"; ctx.fillRect(0, 0, W, H); return; }
+    LAYERS.forEach(([, par, y], i) => {
+      strip(ctx, imgs[i], this.dist * par, i ? y : 0);
+      if (i < 3) clouds(ctx, i, this.dist, time, more);
     });
-    const g = ctx.createLinearGradient(0, 470, 0, H);
-    g.addColorStop(0, "rgba(60,38,48,0)"); g.addColorStop(1, "rgba(44,28,40,0.5)");
-    ctx.fillStyle = g; ctx.fillRect(0, 470, W, 250);
-    mist(ctx, 0, this.dist * 0.85, 560, 190, 0.55);
   }
 
-  // Layer 4: dark, out-of-focus wreckage whipping past the camera. Kept low so it never hides a bike.
-  drawForeground(ctx) {
-    if (!this.near) {
-      if (!ok(ART.tower1) || !ok(ART.tower3)) return;
-      this.near = ["tower1", "tower3", "tower2"].map((n) => {
-        const c = document.createElement("canvas"); c.width = 420; c.height = 210;
-        const g = c.getContext("2d"); g.filter = "blur(3px)"; g.drawImage(ART[n], 16, 14, 388, 1146);
-        g.filter = "none"; g.globalCompositeOperation = "source-atop"; g.globalAlpha = 0.86; g.fillStyle = "#1d131d"; g.fillRect(0, 0, 420, 210);
-        return c;
-      });
-    }
-    const gap = 760, span = gap * 6;
-    for (let i = 0; i < 6; i++) {
-      const x = ((i * gap + (i * 53 % 7) * 40 - this.dist * 1.75) % span + span) % span - 700;
-      if (x < W) ctx.drawImage(this.near[i % 3], x, 604 + (i * 31 % 4) * 16, 560, 280);
-    }
-    mist(ctx, 1, this.dist * 2.1, 600, 170, 0.6);
-  }
+  drawForeground(ctx, time) { clouds(ctx, 3, this.dist, time, this.plan.look.haze || 0); }
 
-  wash(ctx, amount) {
-    const tint = this.plan.look.tint;
-    if (!tint) return;
-    ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = amount; ctx.fillStyle = tint; ctx.fillRect(-20, -20, W + 40, H + 40);
-    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  drawBoom(ctx, b, time) {
+    const t = (time - b.at) / 0.5, at = project(b.x, b.alt, b.z), w = (120 + 190 * Math.sqrt(t)) * at.s * (b.big ? 1.7 : 1);
+    if (!ok(ART.boom)) return;
+    ctx.globalAlpha = Math.min(1, (1 - t) * 1.8); ctx.drawImage(ART.boom, at.x - w / 2, at.y - w / 2, w, w); ctx.globalAlpha = 1;
   }
 
   // Each flight gets its own light and weather so no two rides look the same.
   drawWeather(ctx, time) {
     const k = this.plan.look;
-    if (k.haze) for (let i = 0; i < 2; i++) mist(ctx, i + 1, this.dist * (0.9 + i * 0.5), 250 + i * 170, 330, k.haze * 0.55);
-    this.wash(ctx, 0.28); // just enough to sit the bikes in the same light
     if (k.rain) {
       const flash = Math.max(0, Math.sin(time * 0.9) * Math.sin(time * 2.3) * Math.sin(time * 13) - 0.72);
       if (flash > 0) { ctx.fillStyle = `rgba(214,226,255,${flash * 1.5})`; ctx.fillRect(-20, -20, W + 40, H + 40); }
@@ -862,7 +893,7 @@ export class SkyRun {
     }
     ctx.translate(at.x, at.y); ctx.scale(s, s);
     if (o.kind === "scraper") {
-      const img = o.z > 0.7 ? hazed(o.art, "#b98672", 0.16) : ART[o.art];
+      const img = o.z > 0.7 ? hazed(o.art, "#94718a", 0.24) : hazed(o.art, "#7d5a72", 0.12);
       if (img && (img.width || ok(img))) {
         // See-through while it's between you and the camera, so you never lose your bike behind it.
         const hides = this.riders.some((r) => r.down <= 0 && r.z > o.z && Math.abs(r.x - o.x) < o.w * 0.5 + 150);
@@ -872,7 +903,7 @@ export class SkyRun {
         const h = o.w * (img.naturalHeight || img.height) / (img.naturalWidth || img.width);
         ctx.drawImage(img, -o.w * 0.5, -o.h1, o.w, h);
         const fog = ctx.createLinearGradient(0, -60, 0, 130);
-        fog.addColorStop(0, "rgba(80,54,60,0)"); fog.addColorStop(1, "rgba(80,54,60,0.8)");
+        fog.addColorStop(0, "rgba(72,52,68,0)"); fog.addColorStop(1, "rgba(72,52,68,0.85)");
         ctx.fillStyle = fog; ctx.fillRect(-o.w * 0.5, -60, o.w, Math.max(0, h - o.h1 + 60));
         ctx.globalAlpha = 1;
       }
@@ -888,7 +919,15 @@ export class SkyRun {
         fog.addColorStop(0, "rgba(70,46,54,0)"); fog.addColorStop(1, "rgba(70,46,54,0.85)");
         ctx.fillStyle = fog; ctx.fillRect(-w * 0.5, -40, w, 240);
       }
-    } else if (o.kind === "tower") this.drawTower(ctx, o, time);
+    } else if (o.kind === "prop") {
+      const img = o.z > 0.7 ? hazed(o.art, "#8f7088", 0.24) : ART[o.art];
+      if (img && (img.width || ok(img))) {
+        const hides = this.riders.some((r) => r.down <= 0 && r.z > o.z && Math.abs(r.x - o.x) < o.w * 0.5 + 130);
+        o.fade = lerp(o.fade === undefined ? 1 : o.fade, hides ? 0.42 : 1, 0.16);
+        const h = o.h1 + 170, w = h * (img.naturalWidth || img.width) / (img.naturalHeight || img.height);
+        ctx.globalAlpha = o.fade; ctx.drawImage(img, -w * 0.5, -o.h1 - 14, w, h); ctx.globalAlpha = 1;
+      }
+    }
     else if (o.kind === "pole") {
       const g = ctx.createLinearGradient(-6, 0, 6, 0); g.addColorStop(0, "#6e6a66"); g.addColorStop(0.4, "#d8d3ca"); g.addColorStop(1, "#4c4845");
       ctx.fillStyle = g; ctx.fillRect(-5, -o.h1, 10, o.h1 + 160);
@@ -898,37 +937,9 @@ export class SkyRun {
         const x = -6 - k * 9, wy = Math.sin(time * 7 - k * 0.55) * (2 + k * 0.7), torn = k > 8 ? (k - 8) * 7 : 0;
         ctx.fillStyle = k % 2 ? "#9c4a36" : "#a9543e"; ctx.fillRect(x - 9, -o.h1 + 12 + wy, 10, 62 - torn);
       }
-    } else if (o.kind === "water") {
-      ctx.strokeStyle = "#5a4a40"; ctx.lineWidth = 7;
-      for (const [a, b] of [[-46, -62], [46, 62], [-16, -22], [16, 22]]) { ctx.beginPath(); ctx.moveTo(a, -o.h0 - 14); ctx.lineTo(b, 150); ctx.stroke(); }
-      ctx.lineWidth = 3; ctx.strokeStyle = "#6f5c4e";
-      for (let y = -o.h0; y < 60; y += 74) { ctx.beginPath(); ctx.moveTo(-50, y); ctx.lineTo(56, y + 74); ctx.moveTo(50, y); ctx.lineTo(-56, y + 74); ctx.stroke(); }
-      if (ok(ART.watertank)) ctx.drawImage(ART.watertank, -o.w * 0.5 - 6, -o.h1 - 6, o.w + 12, o.h1 - o.h0 + 14);
-    } else if (o.kind === "board") {
-      ctx.fillStyle = "#4b403a"; ctx.fillRect(-70, -o.h0, 12, o.h0 + 150); ctx.fillRect(58, -o.h0, 12, o.h0 + 150);
-      ctx.fillStyle = "#2e2926"; ctx.fillRect(-o.w * 0.5, -o.h1, o.w, o.h1 - o.h0);
-      ctx.fillStyle = "#c9b48f"; ctx.fillRect(-o.w * 0.5 + 8, -o.h1 + 8, o.w - 16, o.h1 - o.h0 - 16);
-      ctx.fillStyle = "#7b3b2a"; ctx.font = "900 25px Inter, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("HUMANS:", 0, -o.h0 - 88); ctx.font = "900 20px Inter, sans-serif"; ctx.fillText("MYTH OR FACT?", 0, -o.h0 - 58);
-      ctx.fillStyle = "#2e2926"; ctx.beginPath(); ctx.moveTo(o.w * 0.5 - 8, -o.h0 - 8); ctx.lineTo(o.w * 0.5 - 60, -o.h0 - 8); ctx.lineTo(o.w * 0.5 - 8, -o.h0 - 54); ctx.fill();
     }
     ctx.restore();
     if (o.kind === "freeway") this.drawFreeway(ctx, o);
-  }
-
-  drawTower(ctx, o, time) {
-    const h = o.h1, half = (y) => 9 + (y / h) * 26; // y measured down from the top
-    ctx.lineCap = "round";
-    for (let y = 0; y < h + 130; y += 46) {
-      const a = half(y), b = half(y + 46), red = Math.floor(y / 138) % 2 === 0;
-      ctx.strokeStyle = red ? "#8d3b2b" : "#b9ada0"; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(-a, -h + y); ctx.lineTo(-b, -h + y + 46); ctx.moveTo(a, -h + y); ctx.lineTo(b, -h + y + 46); ctx.stroke();
-      ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-a, -h + y); ctx.lineTo(b, -h + y + 46); ctx.moveTo(a, -h + y); ctx.lineTo(-b, -h + y + 46); ctx.moveTo(-a, -h + y); ctx.lineTo(a, -h + y); ctx.stroke();
-    }
-    ctx.fillStyle = "#cfc6ba"; ctx.beginPath(); ctx.ellipse(-22, -h + 120, 9, 20, 0.2, 0, 7); ctx.ellipse(24, -h + 190, 9, 18, -0.2, 0, 7); ctx.fill();
-    const on = Math.sin(time * 6) > 0;
-    ctx.fillStyle = on ? "#ff4a36" : "#7a2018"; ctx.beginPath(); ctx.arc(0, -h - 8, 7, 0, 7); ctx.fill();
-    if (on) { ctx.fillStyle = "rgba(255,74,54,0.28)"; ctx.beginPath(); ctx.arc(0, -h - 8, 22, 0, 7); ctx.fill(); }
   }
 
   drawFreeway(ctx, o) {
@@ -955,17 +966,29 @@ export class SkyRun {
     if (p.invulnTimer > 0 && Math.floor(time * 18) % 2 === 0) ctx.globalAlpha = 0.45;
     ctx.save();
     ctx.translate(at.x, at.y); ctx.scale(at.s, at.s);
-    const face = r.turn >= 0 ? 1 : -1, spot = face > 0 ? BIKE.right : BIKE.left, squeeze = Math.max(0.16, Math.abs(r.turn));
-    ctx.translate(0, -BIKE.h * 0.4); ctx.rotate(clamp(-r.va * 0.00045, -0.2, 0.2) * face + clamp(r.vx * 0.00012, -0.05, 0.05)); ctx.translate(0, BIKE.h * 0.4);
-    ctx.scale(squeeze, 1);
-    // jet fire goes behind the machine
-    ctx.save();
-    ctx.translate(BIKE.w * (spot.tail - 0.5) + face * 4, -BIKE.h * (1 - BIKE.tailY));
-    ctx.scale(-face, 1);
-    const mood = face < 0 ? "brake" : r.vx > 120 ? "boost" : "cruise";
-    drawFire(ctx, mood, time + i * 0.37, mood === "boost" ? 168 : mood === "brake" ? 88 : 128);
-    ctx.restore();
-    if (ok(ART.bikes)) ctx.drawImage(ART.bikes, (BIKE.col[p.characterId] || 0) * BIKE.cw, face > 0 ? 0 : BIKE.ch, BIKE.cw, BIKE.ch, -BIKE.w * 0.5, -BIKE.h, BIKE.w, BIKE.h);
+    const face = r.turn >= 0 ? 1 : -1, spot = face > 0 ? BIKE.right : BIKE.left, id = BIKE.col[p.characterId] === undefined ? "cockatoo" : p.characterId, col = BIKE.col[id];
+    ctx.translate(0, -BIKE.h * 0.4); ctx.rotate(clamp(-r.va * 0.00034, -0.2, 0.2) * face + clamp(r.vx * 0.00009, -0.05, 0.05)); ctx.translate(0, BIKE.h * 0.4);
+    const turning = Math.abs(r.turn) < 0.78 && ok(ART[`turn_${id}`]);
+    if (turning) { // swinging around: three quarter view, straight at you, three quarter view the other way
+      const f = r.turn > 0.26 ? 0 : r.turn < -0.26 ? 2 : 1, k = TURN.k[id], cw = TURN.cw * k, ch = TURN.ch * k;
+      ctx.drawImage(ART[`turn_${id}`], f * TURN.cw, 0, TURN.cw, TURN.ch, -cw * 0.5, -ch + 10, cw, ch);
+    } else {
+      // jet fire goes behind the machine
+      ctx.save();
+      ctx.translate(BIKE.w * (spot.tail - 0.5) + face * 4, -BIKE.h * (1 - BIKE.tailY));
+      ctx.scale(-face, 1);
+      const mood = face < 0 ? "brake" : r.vx > 160 ? "boost" : "cruise";
+      drawFire(ctx, mood, time + i * 0.37, mood === "boost" ? 168 : mood === "brake" ? 88 : 128);
+      ctx.restore();
+      const wind = face > 0 && ART[`ride_${id}`];
+      if (ok(wind)) {
+        const sx = (Math.floor(time * 12 + i * 2) % 6) * BIKE.cw;
+        ctx.drawImage(wind, sx, 0, BIKE.cw, BIKE.ch, -BIKE.w * 0.5, -BIKE.h, BIKE.w, BIKE.h);
+        if (this.env.talking && this.env.talking(p.characterId)) {
+          ctx.save(); ctx.translate(-BIKE.w * 0.5, -BIKE.h); ctx.scale(BIKE.w / BIKE.cw, BIKE.h / BIKE.ch); flapRider(ctx, wind, col, sx, talkOpen(time)); ctx.restore();
+        }
+      } else if (ok(ART.bikes)) ctx.drawImage(ART.bikes, col * BIKE.cw, face > 0 ? 0 : BIKE.ch, BIKE.cw, BIKE.ch, -BIKE.w * 0.5, -BIKE.h, BIKE.w, BIKE.h);
+    }
     if (r.muzzle > 0) {
       ctx.save(); ctx.translate(BIKE.w * (spot.nose - 0.5) - face * 5, -BIKE.h * (1 - BIKE.noseY)); ctx.scale(face, 1);
       if (ok(ART.fire)) ctx.drawImage(ART.fire, 0, 0, FIRE.w, FIRE.h, 0, -30, 120, 60);
@@ -983,6 +1006,7 @@ export class SkyRun {
   }
 
   drawFoe(ctx, e, time) {
+    if (FOES[e.kind].art) { this.drawHeavy(ctx, e, time); return; }
     const def = FOES[e.kind], { assets } = this.env, at = project(e.x, e.alt, e.z), dir = def.chase ? 1 : -1, k = at.s * (def.size || 1);
     this.shadow(ctx, e.x, e.z, 38);
     ctx.save();
@@ -992,6 +1016,26 @@ export class SkyRun {
     ctx.save(); ctx.translate(-25, -26); ctx.rotate(Math.PI / 2 + 0.12); drawFire(ctx, def.ram ? "boost" : "cruise", e.t, def.ram ? 108 : 78); ctx.restore();
     if (ok(ART.jetpack)) ctx.drawImage(ART.jetpack, -48, -84, 42, 61);
     assets.drawSpriteFrame(ctx, def.sheet, e.atk > 0 ? "atk1" : `run${Math.floor(e.t * 3) % 2 ? 2 : 3}`, 0, 0, { facing: 1, scale: FOE_SCALE, tintAlpha: e.flash > 0 ? 0.8 : 0 });
+    ctx.restore();
+  }
+
+  // One of the bosses on a hover disk, with the thruster fire pointing down.
+  drawHeavy(ctx, e, time) {
+    const def = FOES[e.kind], at = project(e.x, e.alt, e.z), img = ART[def.art];
+    this.shadow(ctx, e.x, e.z, 70, 0.4);
+    if (!ok(img)) return;
+    const h = def.tall, w = h * img.naturalWidth / img.naturalHeight, r = Math.max(56, w * 0.46);
+    ctx.save();
+    ctx.translate(at.x + (e.flash > 0 ? Math.sin(time * 90) * 3 : 0), at.y); ctx.scale(at.s, at.s); ctx.rotate(Math.sin(e.t * 1.7) * 0.03);
+    ctx.save(); ctx.translate(0, 10); ctx.rotate(Math.PI / 2); drawFire(ctx, "cruise", time, 92); ctx.restore();
+    const g = ctx.createLinearGradient(-r, 0, r, 0); g.addColorStop(0, "#3c4654"); g.addColorStop(0.45, "#c4d0dc"); g.addColorStop(1, "#465160");
+    ctx.fillStyle = "#1d232c"; ctx.beginPath(); ctx.ellipse(0, 7, r, r * 0.2, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ff9d3c"; ctx.beginPath(); ctx.ellipse(0, 5, r * 0.98, r * 0.19, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.19, 0, 0, 7); ctx.fill();
+    ctx.drawImage(img, -w * 0.5, -h + 7, w, h);
+    if (def.blade && ok(ART.v_blade)) { ctx.save(); ctx.translate(w * (0.215 - 0.5), -h + 7 + h * 0.525); ctx.rotate(time * 14); ctx.drawImage(ART.v_blade, -w * 0.21, -w * 0.21, w * 0.42, w * 0.42); ctx.restore(); }
+    if (e.flash > 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.5; ctx.drawImage(img, -w * 0.5, -h + 7, w, h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; }
+    ctx.fillStyle = "rgba(8,10,16,0.8)"; ctx.fillRect(-46, -h - 12, 92, 8); ctx.fillStyle = "#ff5a3c"; ctx.fillRect(-45, -h - 11, 90 * Math.max(0, e.hp / e.maxHp), 6);
     ctx.restore();
   }
 
@@ -1006,8 +1050,8 @@ export class SkyRun {
     ctx.rotate((b.spin || 0) + Math.sin(time * 2) * 0.03 + (b.ram && !charging && !b.ram.back ? -0.16 : 0));
     ctx.scale(-1, 1); // the art faces right; he faces you
     ctx.save(); ctx.translate(-w * 0.42, h * 0.33); ctx.scale(-1, 1); drawFire(ctx, b.ram ? "boost" : "cruise", time, b.ram ? 190 : 120); ctx.restore();
-    if (b.flash > 0) ctx.filter = "brightness(1.7)";
     ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h);
+    if (b.flash > 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.5; ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h); }
     ctx.restore();
   }
 
@@ -1041,13 +1085,10 @@ export class SkyRun {
   }
 
   drawShot(ctx, s) {
-    const at = project(s.x, s.alt, s.z), len = s.good ? 34 : 10;
+    const at = project(s.x, s.alt, s.z);
     if (!s.good) this.shadow(ctx, s.x, s.z, 11, 0.3);
-    ctx.save();
-    ctx.shadowColor = s.color; ctx.shadowBlur = 12;
-    ctx.fillStyle = s.color; ctx.beginPath(); ctx.ellipse(at.x, at.y, (len + 3) * at.s, (s.good ? 5 : 9) * at.s, 0, 0, 7); ctx.fill();
-    ctx.shadowBlur = 0; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(at.x, at.y, len * 0.6 * at.s, (s.good ? 2.2 : 4.5) * at.s, 0, 0, 7); ctx.fill();
-    ctx.restore();
+    const w = 100 * at.s, h = 40 * at.s;
+    ctx.drawImage(bolt(s.color, Boolean(s.good)), at.x - w / 2, at.y - h / 2, w, h);
   }
 
   drawGift(ctx, g, time) {
