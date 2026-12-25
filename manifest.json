@@ -1,7 +1,7 @@
 {
   "name": "Captain Cockatoo and the Feathered Freedom Fighters",
   "short_name": "Capt. Cockatoo",
-  "description": "5-level post-nuclear side-scrolling action adventure starring Captain Cockatoo, Petra, Sergeant Socrates & Betto!",
+  "description": "8-level post-nuclear side-scrolling action adventure starring Captain Cockatoo, Petra, Sergeant Socrates & Betto!",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "landscape",

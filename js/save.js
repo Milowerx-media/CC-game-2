@@ -25,6 +25,18 @@ export function quitDesktopApp() {
   return false;
 }
 
+// Anything that survives JSON (numbers, flags, text, lists). Drops functions and pictures.
+function plain(obj) {
+  const out = {};
+  for (const [k, v] of Object.entries(obj || {})) {
+    if (typeof v === "function" || v === undefined) continue;
+    if (typeof v === "number" && !Number.isFinite(v)) continue;
+    if (v && typeof v === "object" && !Array.isArray(v)) continue; // the known objects are written out below
+    out[k] = v;
+  }
+  return out;
+}
+
 export function serializeCampaignState(state) {
   if (!state) return null;
   const econ = state.econ || {};
@@ -32,7 +44,9 @@ export function serializeCampaignState(state) {
   return {
     schema: SAVE_SCHEMA_VERSION,
     savedAt: Date.now(),
-    levelIndex: Math.max(0, Math.min(6, Number(state.levelIndex) || 0)),
+    levelIndex: Math.max(0, Math.min(7, Number(state.levelIndex) || 0)),
+    stage: state.saveStage || (state.flight && state.flight.climb ? "climb" : ""),
+    climbFloor: state.flight && state.flight.climb ? Math.max(0, Number(state.flight.dist) || 0) : 0,
     selectedHero: state.selectedHero || "cockatoo",
     checkpointX: Math.max(120, Math.round(Number(state.checkpointX) || 160)),
     checkpointY: Math.round(Number(state.checkpointY) || 560),
@@ -42,10 +56,11 @@ export function serializeCampaignState(state) {
     badges: Math.max(0, Math.min(5, Math.round(Number(state.badges) || 0))),
     runTime: Math.max(0, Math.round(Number(state.runTime) || 0)),
     econ: {
+      ...plain(econ), // every upgrade, including ones added later
       vials: Math.max(0, Math.round(Number(econ.vials) || 0)),
       items: Array.isArray(econ.items) ? econ.items.map((it) => ({ ...it })) : [],
       equippedArmor: econ.equippedArmor ? { ...econ.equippedArmor } : null,
-      bombs: econ.bombs ? { ...econ.bombs } : { frag: 4, cryo: 3, emp: 3, napalm: 2 },
+      bombs: econ.bombs ? { ...econ.bombs } : { frag: 2, cryo: 1, emp: 1, napalm: 1, plasma: 1, glue: 2 },
       activeBomb: econ.activeBomb || "frag",
       purchases: econ.purchases ? { ...econ.purchases } : {},
       bonusDamage: Number(econ.bonusDamage) || 0,

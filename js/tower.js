@@ -2,8 +2,8 @@
 // Caliban broke the transmitter at Radio Free Wasteland into seven parts and gave one to each boss. Every part you win back clears up a voice in the static.
 // This file holds the parts, what the voice says, and the three painted scenes: the tower at night, the helicopter rescue and the closing card.
 // The dialogue is in js/briefing.js with everything else the squad says.
-import { sound } from "./audio.js?v=174";
-import { drawPose, loadPose } from "./poses.js?v=174";
+import { sound } from "./audio.js?v=301";
+import { drawPose, loadPose } from "./poses.js?v=301";
 
 // Level 1 to 7. art = a picture in assets/items for now. When the owner paints the real parts, change the art here and nothing else.
 export const PARTS = [
@@ -20,13 +20,14 @@ export const partOf = (levelIndex) => PARTS[levelIndex] ? { ...PARTS[levelIndex]
 // What crackles out of the radio halfway through a level (Level 2 to 7).
 export const WHISPERS = { 1: "...hello...?", 2: "...anybody...?", 3: "...out there...?", 4: "...if you can hear this...", 5: "...say something...", 6: "...calling for so long..." };
 
-// The owner's helicopter art. Put the pictures in assets/story/ and fill these in. Until then a dark shape is drawn.
-// side = facing right, no rotor. hub = where the rotor sits on the side picture, as a fraction of its width and height.
-export const CHOPPER = { side: null, rotor: null, front: null, hub: [0.45, 0.06], width: 560 };
+// The helicopter (made with Gemini). side = facing right, front = facing left, both without blades. rotor = the blades alone.
+// hub, tail, light = where the rotor, tail rotor and search light sit, as a fraction of the picture's width and height.
+export const CHOPPER = { side: "assets/story/chopper_side.webp", rotor: "assets/story/chopper_rotor.webp", front: "assets/story/chopper_front.webp", width: 780,
+  hub: [0.56, 0.04], tail: [0.069, 0.215], light: [0.943, 0.864], frontHub: [0.525, 0.044], frontTail: [0.975, 0.225] };
 
 const pics = new Map();
 export function art(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=174`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=301`; pics.set(src, i); }
   const i = pics.get(src); return i.complete && i.naturalWidth ? i : null;
 }
 const itemPic = (n) => art(`assets/items/${n}.png`);
@@ -190,10 +191,11 @@ export class StoryScene {
       const sp = b.step < 5 ? 330 + i * 40 : 60, y = 900 - ((time * sp + i * 210) % 1300), w = 340 + (i % 3) * 170; ctx.globalAlpha = 0.5; ctx.drawImage(c, ((i * 397) % 1400) - 200, y, w, w * c.naturalHeight / c.naturalWidth);
     }
     ctx.globalAlpha = 1;
+    if (b.step === 4) { this.closeUp(ctx, t, time); ctx.restore(); return; }
     const come = b.step < 3 ? 0 : b.step === 3 ? ease(t / 3.2) : 1, gone = b.step >= 7 ? ease((t - 0.8) / 2.6) : 0;
-    const hx = 1500 - come * 760 + gone * 900, hy = -140 + come * 330 + Math.sin(time * 1.7) * 9 - gone * 260;
+    const hx = 1760 - come * 900 + gone * 1100, hy = -190 + come * 365 + Math.sin(time * 1.7) * 9 - gone * 260;
     if (come > 0) this.chopper(ctx, hx, hy, time, b.step >= 3 && b.step < 7);
-    if (b.step >= 7) [["socrates", 120, "20"], ["cockatoo", 40, "10"], ["petra", -30, "16"], ["betto", -95, "11"]].forEach(([id, dx, n], i) => { const k = ease((t - i * 0.12) / 0.35); drawPose(ctx, id, n, hx + dx, hy + 92 + (1 - k) * 160 + dx * 0.05, 0.36, -1); }); // all aboard
+    if (b.step >= 7) [["socrates", 96, "20"], ["cockatoo", 34, "10"], ["petra", -30, "16"], ["betto", -92, "11"]].forEach(([id, dx, n], i) => { const k = ease((t - i * 0.12) / 0.35); drawPose(ctx, id, n, hx - 30 + dx, hy + 118 + (1 - k) * 190 + dx * 0.05, 0.4, -1); }); // all aboard
     // a slab of the flight deck
     const drop = b.step >= 7 ? ease(t / 2.2) * 620 : Math.sin(time * 1.3) * 7;
     ctx.save(); ctx.translate(640, 556 + drop); ctx.rotate(-0.055 + Math.sin(time * 0.9) * 0.012 - (b.step >= 7 ? t * 0.08 : 0));
@@ -213,31 +215,39 @@ export class StoryScene {
   }
 
   chopper(ctx, x, y, time, beam) {
+    const img = art(CHOPPER.side), w = CHOPPER.width; if (!img) return;
+    const h = w * img.naturalHeight / img.naturalWidth, at = ([fx, fy]) => [(fx - 0.5) * w, (fy - 0.5) * h];
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.05 + Math.sin(time * 1.1) * 0.015); ctx.scale(-1, 1);
     if (beam) { // search light on the squad
-      ctx.save(); ctx.globalCompositeOperation = "lighter"; const g = ctx.createLinearGradient(110, 70, 330, 470); g.addColorStop(0, "rgba(200,240,255,0.6)"); g.addColorStop(1, "rgba(200,240,255,0.03)"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(150, 62); ctx.lineTo(172, 58); ctx.lineTo(620, 400); ctx.lineTo(180, 470); ctx.fill(); ctx.restore();
+      const [lx, ly] = at(CHOPPER.light);
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; const g = ctx.createLinearGradient(lx, ly, lx + 190, ly + 300); g.addColorStop(0, "rgba(255,240,200,0.42)"); g.addColorStop(1, "rgba(255,240,200,0.02)"); ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(lx + 4, ly - 14); ctx.lineTo(lx + 440, ly + 240); ctx.lineTo(lx + 40, ly + 330); ctx.lineTo(lx - 6, ly + 14); ctx.fill(); ctx.restore();
     }
-    const side = CHOPPER.side && art(CHOPPER.side), rotor = CHOPPER.rotor && art(CHOPPER.rotor), spin = Math.sin(time * 34);
-    if (side) {
-      const w = CHOPPER.width, h = w * side.naturalHeight / side.naturalWidth; ctx.drawImage(side, -w / 2, -h / 2, w, h);
-      ctx.translate((CHOPPER.hub[0] - 0.5) * w, (CHOPPER.hub[1] - 0.5) * h);
-      if (rotor) { const rw = w * 1.15; ctx.scale(Math.max(0.12, Math.abs(spin)), 1); ctx.drawImage(rotor, -rw / 2, -rw * rotor.naturalHeight / rotor.naturalWidth / 2, rw, rw * rotor.naturalHeight / rotor.naturalWidth); }
-      ctx.restore(); return;
-    }
-    // stand-in: a dark shape against the sunset, twin fans, no pilot
-    const body = ctx.createLinearGradient(0, -80, 0, 90); body.addColorStop(0, "#3b3d57"); body.addColorStop(0.45, "#1d1f31"); body.addColorStop(1, "#0f101b");
-    ctx.fillStyle = body; ctx.strokeStyle = "rgba(255,190,130,0.75)"; ctx.lineWidth = 2.5; ctx.lineJoin = "round";
-    ctx.beginPath(); ctx.moveTo(-70, -34); ctx.lineTo(-300, -30); ctx.lineTo(-338, -100); ctx.lineTo(-366, -100); ctx.lineTo(-346, -14); ctx.lineTo(-90, 34); ctx.lineTo(-70, 62); ctx.lineTo(130, 66); ctx.quadraticCurveTo(208, 56, 222, 22); ctx.quadraticCurveTo(200, -22, 130, -50); ctx.lineTo(60, -62); ctx.lineTo(-20, -64); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#0a0b14"; ctx.beginPath(); ctx.roundRect(-46, -36, 96, 84, 8); ctx.fill(); ctx.fillStyle = "rgba(255,190,110,0.35)"; ctx.fillRect(-40, -30, 84, 72); // open door
-    const gl = ctx.createLinearGradient(90, -40, 210, 30); gl.addColorStop(0, "#9fe8ff"); gl.addColorStop(1, "#2a6a86"); ctx.fillStyle = gl; ctx.beginPath(); ctx.moveTo(84, -44); ctx.lineTo(128, -40); ctx.quadraticCurveTo(190, -20, 208, 14); ctx.lineTo(96, 14); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#0f101b"; ctx.fillRect(116, -14, 12, 28); ctx.beginPath(); ctx.roundRect(108, -30, 28, 22, 6); ctx.fill(); // the empty seat
-    ctx.strokeStyle = "#14152a"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-60, 92); ctx.lineTo(150, 92); ctx.quadraticCurveTo(172, 90, 178, 78); ctx.moveTo(-20, 64); ctx.lineTo(-30, 92); ctx.moveTo(90, 64); ctx.lineTo(98, 92); ctx.stroke();
-    ctx.fillStyle = "#14152a"; ctx.fillRect(10, -88, 16, 28);
-    ctx.fillStyle = "rgba(20,22,40,0.28)"; ctx.beginPath(); ctx.ellipse(18, -90, 330, 13, 0, 0, 7); ctx.fill();
-    ctx.strokeStyle = "rgba(20,22,40,0.85)"; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(18 - 330 * spin, -90); ctx.lineTo(18 + 330 * spin, -90); ctx.stroke();
-    ctx.lineWidth = 5; const s2 = time * 40; ctx.beginPath(); ctx.moveTo(-352 + Math.cos(s2) * 40, -92 + Math.sin(s2) * 40); ctx.lineTo(-352 - Math.cos(s2) * 40, -92 - Math.sin(s2) * 40); ctx.stroke();
-    if (Math.sin(time * 6) > 0) { ctx.fillStyle = "#ff4a3a"; ctx.beginPath(); ctx.arc(-352, -104, 6, 0, 7); ctx.fill(); }
-    ctx.fillStyle = "#eafaff"; ctx.beginPath(); ctx.arc(160, 62, 8, 0, 7); ctx.fill();
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    this.blades(ctx, ...at(CHOPPER.hub), w * 1.22, time); this.tailBlades(ctx, ...at(CHOPPER.tail), w * 0.085, time);
+    ctx.restore();
+  }
+
+  // Spinning blades: a blurred disc, with the painted blades flickering through it.
+  blades(ctx, x, y, w, time) {
+    const img = art(CHOPPER.rotor); ctx.save(); ctx.translate(x, y);
+    const g = ctx.createRadialGradient(0, 0, w * 0.05, 0, 0, w * 0.5); g.addColorStop(0, "rgba(40,42,38,0.42)"); g.addColorStop(0.85, "rgba(60,62,56,0.24)"); g.addColorStop(0.97, "rgba(214,110,60,0.4)"); g.addColorStop(1, "rgba(60,62,56,0)");
+    ctx.save(); ctx.scale(1, 0.085); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, w * 0.5, 0, 7); ctx.fill(); ctx.restore();
+    if (img) { const h = w * img.naturalHeight / img.naturalWidth; for (let i = 0; i < 2; i++) { const k = Math.cos(time * 23 + i * 1.1); ctx.save(); ctx.globalAlpha = i ? 0.28 : 0.6; ctx.scale(Math.sign(k) * Math.max(0.3, Math.abs(k)), 1); ctx.drawImage(img, -w / 2, -h * 0.28, w, h); ctx.restore(); } }
+    ctx.restore();
+  }
+  tailBlades(ctx, x, y, r, time) {
+    ctx.save(); ctx.translate(x, y); ctx.fillStyle = "rgba(50,52,46,0.3)"; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.8, r, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(45,46,40,0.75)"; ctx.lineWidth = r * 0.12; for (let i = 0; i < 2; i++) { const a = time * 41 + i * Math.PI / 2; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.8, Math.sin(a) * r); ctx.lineTo(-Math.cos(a) * r * 0.8, -Math.sin(a) * r); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  // Close-up: nobody in the cockpit.
+  closeUp(ctx, t, time) {
+    const img = art(CHOPPER.front); if (!img) return;
+    const w = 1160 + t * 26, h = w * img.naturalHeight / img.naturalWidth, x = 700 - t * 5, y = 330 + Math.sin(time * 1.7) * 8;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(time * 1.1) * 0.012); ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    this.blades(ctx, (CHOPPER.frontHub[0] - 0.5) * w, (CHOPPER.frontHub[1] - 0.5) * h, w * 1.2, time); this.tailBlades(ctx, (CHOPPER.frontTail[0] - 0.5) * w, (CHOPPER.frontTail[1] - 0.5) * h, w * 0.07, time);
     ctx.restore();
   }
 

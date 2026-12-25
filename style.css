@@ -4591,6 +4591,37 @@ kbd {
 .brief-btns button { font: 800 14px/1 Inter, system-ui, sans-serif; color: #fff; background: rgba(10, 14, 20, 0.78); border: 2px solid rgba(255, 255, 255, 0.28); border-radius: 8px; padding: 11px 14px; min-height: 42px; cursor: pointer; }
 .brief-btns button:hover, .brief-btns button:focus-visible, .brief-btns button.gp-focused { border-color: #ffc845; background: #5a3a08; outline: none; }
 
+/* === PHONE PASS: finger-sized buttons, nothing cut off === */
+.stat-portrait-box canvas { object-fit: contain; }
+.vol-slider-row.settings-focused { outline: 2px solid #ffd166; outline-offset: 3px; border-radius: 8px; }
+@media (pointer: coarse) {
+  .phone-nav-btn, .phone-exit-btn, .phone-sellall-btn { min-height: 34px; min-width: 44px; }
+  .pip-tab { min-height: 32px; min-width: 42px; }
+  .lvl-pill { min-height: 31px; }
+  .map-hud-btn { min-height: 30px; min-width: 34px; }
+  .vol-slider { box-sizing: content-box; padding: 9px 0; background-clip: content-box; width: calc(100% - 2px); }
+  .touch-controls { opacity: 0.86; }
+}
+@media (pointer: coarse) and (max-height: 480px) and (orientation: landscape) {
+  .phone-col-inspector .phone-art-stage { height: 46px; min-height: 0; }
+  .phone-col-inspector { overflow-y: auto; }
+  .phone-col-inspector .phone-action-row { position: sticky; bottom: 0; z-index: 2; background: #07131f; padding-top: 4px; }
+  .phone-act-btn { min-height: 34px; }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .phone-items-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .phone-items-layout > * { min-width: 0; }
+  .phone-action-row { flex-wrap: wrap; }
+  .phone-action-row .phone-act-btn { min-width: 0; flex: 1 1 40%; }
+  .phone-subbar { flex-wrap: wrap; }
+  .mobile-rotate-tip { top: 118px; left: 8px; transform: none; }
+  .rotate-fs-btn { min-height: 30px; }
+}
+@media (pointer: coarse) and (max-height: 480px) and (orientation: landscape) {
+  .phone-action-row .phone-act-btn { font-size: 8.5px; line-height: 1.15; padding: 3px 4px; }
+  .banner .banner-main { font-size: 21px; line-height: 1.15; }
+}
+
 /* Combo heat: the badge and the screen edges warm up as the streak grows */
 .combo-track { width: 100%; min-width: 44px; height: 4px; margin-top: 3px; border-radius: 2px; background: rgba(0, 0, 0, 0.45); overflow: hidden; }
 #combo-time { display: block; height: 100%; background: #fff; transform-origin: left; }
