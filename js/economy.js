@@ -1,4 +1,4 @@
-import { TUNE } from "./feel.js?v=172";
+import { TUNE } from "./feel.js?v=300";
 // Feather-Phone Wasteland Economy: Water Vials (💧), 40 Distinct Scavengeable Items,
 // Tailor-Made Merchant Inventories, and Ellay City Warp-Beacon Progress!
 
@@ -1726,7 +1726,7 @@ export const ELLAY_DISTRICTS = [
   }
 ];
 
-const PROGRESS_STORAGE_KEY = "cc_game_ellay_warp_v1";
+const PROGRESS_STORAGE_KEY = "cc_story_ellay_warp_v1";
 
 export function loadWarpProgress() {
   try {

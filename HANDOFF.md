@@ -1,5 +1,27 @@
 # HANDOFF: read this first
 
+> **THIS IS THE STORY EDITION, "THE RADIO TOWER". It is a separate copy.** The original game (v2.2.00) is in the CC-game-2 folder and on GitHub. Do NOT upload this copy to that repo until the owner says he is happy with it. Then it goes up as the successor. It keeps its own saves.
+
+## The story
+
+Caliban broke the transmitter at Radio Free Wasteland (the tower painted in the first street) into seven parts, one per boss. Every part you win clears up a voice in the static. After Level 7 he grabs the finished transmitter, which is why Level 8 is a chase. At the end the Captain broadcasts, Ellay lights up, and a human answers. **The human is heard and never seen.** That is the setup for the next game. Caliban heard the voice first and wants to keep the humans away: "You'd be PETS again!"
+
+| Want to change | Go to |
+| --- | --- |
+| The seven parts, their names and art | `PARTS` at the top of `js/tower.js` |
+| What the squad, Blackpaw, the voice and Vespera say | `js/briefing.js` |
+| The tower at night, the rescue, the closing card | `StoryScene` in `js/tower.js` |
+| The helicopter art | `CHOPPER` in `js/tower.js`. A dark shape stands in until the owner's art comes. |
+| The song in the ending | `music:` in the `end` lines of `js/briefing.js` ("Silver Lining") |
+| The part a boss drops | `partItem` in `handleBossDefeated`, `js/game.js` |
+
+### Planned next, in this order (owner's ideas)
+
+1. **Helicopter art**, then maybe a stretch where it flies the squad toward Level 6.
+2. **Boat chase** across Scrap Harbor, instead of the bike flight to Level 3. Reuse `js/skyrun.js`.
+3. **Sunken battleship** level: the third part (Aerial Wire) is in the wreck. Swimming with a breathing mask, air bubbles refill the tank, mutant fish, starfish, dolphins and an orca boss, and a drowning scene for each hero.
+4. **Ten new villains** from the owner's art pack: Dr. Futenstein, Duchess Clawdia, Sir Barkington, Don Coo, Muck-Tooth, The Rusted Hound, Vespera Vermin, Boomer Badger, Madame Slink, Alderman Squeaks. Only Vespera is used so far (Caliban's radio host, on the war room screen). The sheets have one drawing per direction, so a walk cycle and an attack pose are still needed, with no background.
+
 Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one works at a time, always in this folder.
 
 1. Read this file before changing anything.

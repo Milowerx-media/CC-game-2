@@ -1,7 +1,7 @@
 // Steam-Cloud-Ready Persistent Campaign Save & Desktop Bridge Adapter
 // Mirrors clean JSON between localStorage (Web/iOS/Android) and window.steamBridge / window.electronAPI (Steam PC/Mac/Deck).
 
-const CAMPAIGN_SAVE_KEY = "cc_game_campaign_save_v1";
+const CAMPAIGN_SAVE_KEY = "cc_story_campaign_save_v1" /* its own save, so it never touches the original game */;
 export const SAVE_SCHEMA_VERSION = 1;
 
 export function isDesktopApp() {

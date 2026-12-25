@@ -554,7 +554,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${lineId}.mp3?v=172`);
+      const audio = new Audio(`assets/voices/${lineId}.mp3?v=300`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio;
       this.speakingSpeaker = speaker;
@@ -656,6 +656,10 @@ class VoiceManager {
         return { pitch: 0.76, rate: 0.96, female: false };
       case "blackpaw":
         return { pitch: 0.2, rate: 0.8, female: false, deep: true }; // a big bulldog: low and slow
+      case "vespera":
+        return { pitch: 1.35, rate: 0.95, female: true };
+      case "human": // the voice on the radio: tired, warm, a long way off
+        return { pitch: 0.95, rate: 0.82, female: true };
       case "ratini":
         return { pitch: 1.55, rate: 1.22, female: false };
       case "villain":

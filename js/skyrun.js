@@ -5,9 +5,9 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { sound } from "./audio.js?v=172";
-import { HERO_SIZE } from "./entities.js?v=172";
-import { flapRider, talkOpen } from "./beaks.js?v=172";
+import { sound } from "./audio.js?v=300";
+import { HERO_SIZE } from "./entities.js?v=300";
+import { flapRider, talkOpen } from "./beaks.js?v=300";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -47,7 +47,7 @@ function loadArt() {
     "v_ratini", "v_blade", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "v_hobart", "v_pinfeather"];
   for (const n of names) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=172`;
+    img.src = `assets/sky/${n}.webp?v=300`;
     ART[n] = img;
   }
 }
@@ -463,6 +463,7 @@ export class SkyRun {
     b.hp = Math.max(0, b.hp - dmg); b.flash = 0.08;
     if (r) r.p.addSuper(2.5);
     hooks.bossBar(b.hp / b.maxHp);
+    if (b.hp < b.maxHp * 0.5 && !b.said && hooks.say) { b.said = true; hooks.say("caliban_half", "You want them back? You'd be PETS again! All of you!", "villain"); }
     if (b.hp > 0) return;
     const at = project(b.x, b.alt, b.z);
     sound.playExplosion(true); sound.playVictory();
@@ -668,6 +669,7 @@ export class SkyRun {
     const b = this.boss, { fx } = this.env;
     if (b.hp <= 0) return;
     b.t += dt; b.flash = Math.max(0, b.flash - dt); b.atk = Math.max(0, (b.atk || 0) - dt);
+    if (b.intro > 0 && b.intro < 0.4 && !b.hi && this.env.hooks.say) { b.hi = true; this.env.hooks.say("caliban_intro", "This is MY city! They left it, and I'm keeping it!", "villain"); }
     if (b.intro > 0) { b.intro -= dt; b.x = lerp(b.x, 1030, Math.min(1, dt * 2.4)); return; }
     const rage = b.hp < b.maxHp * 0.45;
     const r = this.nearestRider(b);

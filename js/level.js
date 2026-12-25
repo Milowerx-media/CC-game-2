@@ -1,4 +1,4 @@
-import { buildFurniture, perchVillains } from "./furniture.js?v=172";
+import { buildFurniture, perchVillains } from "./furniture.js?v=300";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -49,7 +49,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "petra",
         speakerName: "AGENT PETRA",
         eyebrow: "LEVEL 1 COMPLETE",
-        text: "Ratini ran off to the Flooded Subways beneath Ellay. That's where Caliban's Syndicate is digging in!"
+        text: "One tower part down, six to go! Ratini ran for the Flooded Subways, and that's where the next one is."
       },
       {
         speaker: "socrates",
@@ -90,7 +90,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
         eyebrow: "LEVEL 2 COMPLETE // SLUDGE GATOR SUNK!",
-        text: "Sludge Gator's tanks are busted and the underground shelters are safe! Wait — intercepted radar shows GENERAL FANG fortifying Midnight Harbor Docks!"
+        text: "The shelters are safe and the tower's got power! Next part's at the harbor, with GENERAL FANG."
       }
     ]
   },
@@ -119,7 +119,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
         eyebrow: "LEVEL 3 COMPLETE // GENERAL FANG ROUTED!",
-        text: "General Fang's grounded! And look at his dispatch codes — LORD RATCHET hijacked my old Feather-Corps Foundry to crank out a clockwork robot army! Level 4 is personal!"
+        text: "We got the wire! And LORD RATCHET has the next part in MY old foundry. This one's personal!"
       }
     ]
   },
@@ -148,7 +148,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "petra",
         speakerName: "AGENT PETRA",
         eyebrow: "LEVEL 4 COMPLETE // LORD RATCHET SCRAPPED!",
-        text: "Lord Ratchet's clockwork suit is toast! Next stop, Caliban's Sky-Fortress. Did anybody else just hear an explosion?"
+        text: "Four parts! Halfway there and then some. Did anybody else just hear an explosion?"
       }
     ]
   },
@@ -177,7 +177,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
         eyebrow: "LEVEL 5 CLEARED // SKY-FORTRESS DOWN!",
-        text: "BOOM! Emperor Caliban's Sky-Fortress is going down in flames — wait, he just ejected in his escape pod toward the Overgrown Time-Warp!"
+        text: "We got the part, and the whole fortress is going down! Wait. We're still ON it!"
       },
       {
         speaker: "petra",
@@ -218,7 +218,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
         eyebrow: "LEVEL 6 COMPLETE // ARTILLERY SILENCED!",
-        text: "Mortar-Back Tortoise is flipped on his back — and the road straight to CITY HALL CITADEL is wide open!"
+        text: "Six parts! One more, and whoever's out there finally gets an answer."
       },
       {
         speaker: "socrates",
@@ -253,7 +253,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
         eyebrow: "LEVEL 7 COMPLETE // CITY HALL IS OURS!",
-        text: "City Hall is ours! But Caliban limped off on that Hover-Throne, trailing smoke over the skyline. He is NOT getting away this time!"
+        text: "That's all seven! Let's get this home and make that call."
       },
       {
         speaker: "petra",
@@ -288,7 +288,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
         eyebrow: "CAMPAIGN VICTORY // ELLAY LIBERATED!",
-        text: "EMPEROR CALIBAN IS FINISHED! Ellay belongs to the people again. From up here you can see all of it. Whoever the humans were, they built big."
+        text: "Caliban's finished, and the transmitter's safe. Let's go home. Somebody's waiting for a call."
       },
       {
         speaker: "betto",

@@ -1,15 +1,16 @@
-import { Climb } from "./climb.js?v=172";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=172";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=172";
-import { AssetStore } from "./sprites.js?v=172";
-import { sound } from "./audio.js?v=172";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=172";
-import { voices } from "./voices.js?v=172";
-import { LockpickMinigame } from "./lockpick.js?v=172";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=172";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=172";
-import { LevelCuts } from "./levelcuts.js?v=172";
-import { DEV, DevTools } from "./devmode.js?v=172";
+import { Climb } from "./climb.js?v=300";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=300";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=300";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=300";
+import { AssetStore } from "./sprites.js?v=300";
+import { sound } from "./audio.js?v=300";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=300";
+import { voices } from "./voices.js?v=300";
+import { LockpickMinigame } from "./lockpick.js?v=300";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=300";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=300";
+import { LevelCuts } from "./levelcuts.js?v=300";
+import { DEV, DevTools } from "./devmode.js?v=300";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -23,7 +24,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=172";
+} from "./level.js?v=300";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -41,10 +42,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=172";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=172";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=172";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=172";
+} from "./entities.js?v=300";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=300";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=300";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=300";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -71,11 +72,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=172";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=172";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=172";
+} from "./economy.js?v=300";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=300";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=300";
 
-export const GAME_VERSION = "v2.2.00";
+export const GAME_VERSION = "v3 STORY PREVIEW 1";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -1934,7 +1935,9 @@ function renderStoryBeat() {
   const isLast = state.storyIdx >= state.storyQueue.length - 1;
   if (ui.btnStoryNext) ui.btnStoryNext.textContent = isLast ? (state.storyNum === "end" ? "THE END (A / SPACE)" : "MOVE OUT! (A / SPACE)") : "NEXT (A / SPACE)";
   briefingScene.beat(beat);
-  voices.speakLine(`brief_${state.storyNum}_${state.storyIdx + 1}`, beat.text, beat.who);
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=300`, onEnd: () => sound.jukeStop() });
+  if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
+  if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
 
 function advanceStoryBeat() {
@@ -1948,6 +1951,7 @@ function advanceStoryBeat() {
 
 function finishStoryCutscene() {
   voices.stopSpeech();
+  if (state.storyNum === "end") sound.jukeStop();
   const cb = state.storyOnDone;
   state.storyOnDone = null;
   if (cb) cb();
@@ -2157,6 +2161,7 @@ const skyHooks = {
     showBanner("LEVEL 8 FINAL BOSS", "EMPEROR CALIBAN: CLIMB OR DIVE PAST HIS FLAMES!", 3);
     voices.sayCombatQuip(state.selectedHero, "boss", true);
   },
+  say: (id, text, who) => voices.speakLine(id, text, who),
   bossBar: (f) => {
     if (f === null) { ui.bossHud.classList.add("hidden"); sound.setBossMode(false); syncMusicState(); }
     else ui.bossBarFill.style.width = `${f * 100}%`;
@@ -3004,7 +3009,7 @@ function showLevelComplete(note = "") {
   const best = DEV.on ? { before: 0, isBest: false } : recordBest(meta.num, state.score);
   const bestLine = best.isBest ? (best.before ? `NEW BEST! Old best: ${best.before.toLocaleString("en-US")}` : "First score on the board!") : best.before ? `Best: ${best.before.toLocaleString("en-US")}` : "";
   cuts.complete({
-    num: meta.num, title: meta.title, rank, note: [`RANK ${rank}: +${prize} 💧`, bestLine, note].filter(Boolean).join("  •  "),
+    part: partOf(state.levelIndex), num: meta.num, title: meta.title, rank, note: [`RANK ${rank}: +${prize} 💧`, bestLine, note].filter(Boolean).join("  •  "),
     line: beat ? { name: beat.speakerName, text: beat.text } : null,
     nextLabel: next ? `${FLIGHTS[next.num] ? "FLY TO LEVEL" : "LEVEL"} ${next.num} →  (A)` : "THE END →  (A)",
     stats: [
@@ -3022,6 +3027,7 @@ function showLevelComplete(note = "") {
         selectLevel(state.levelIndex + 1);
         // Blackpaw explains the next job, then everybody flies there. (Level 8 is a hover bike level already, so it starts right away.)
         if (next.num === 5) openBriefing("climb", () => startClimb()); // first you have to get up to the bikes
+        else if (next.num === 6) openBriefing("rescue", () => openBriefing(6, () => startFlight(6))); // the Sky-Fortress is falling, and something comes to get them
         else openBriefing(next.num, () => { if (FLIGHTS[next.num]) startFlight(next.num); else startGame(false, true); });
       } else {
         // Last level: the full send-off, then the campaign victory screen.
@@ -3424,6 +3430,15 @@ function dropHotLoot(x) {
   const p = state.player, dir = x >= p.footX ? 1 : -1;
   const L = state.arenaLocked || state.miniBossLocked || state.level.isHallway || (state.horde && state.horde.active) ? 0 : 70 * dir;
   state.level.pickups.push({ x: x + L, y: GROUND_Y, kind: "hot", life: TUNE.hotLootTime });
+}
+
+function grabPart(pk) {
+  const { num, name, got } = pk.part;
+  pk.gotAt = state.time;
+  sound.playInstall(); sound.playVictory(); sound.playStatic(2, num / 7);
+  fx.addShockwave(pk.x, pk.y - 30, 170, "#ffc845"); fx.addShockwave(pk.x, pk.y - 30, 90, "#ffffff"); fx.burstSparks(pk.x, pk.y - 30, 40, "#ffd166");
+  showBanner(`RADIO TOWER PART ${num} OF ${PARTS.length}`, `${name}: ${got}!`, 3.2);
+  rumbleGamepad(0.5, 0.7, 300);
 }
 
 function grabHotLoot(pk) {
@@ -6391,6 +6406,16 @@ function updatePlaying(dt) {
       fx.addShockwave(cp.x, cp.y - 80, 90, "#5ce06b");
       showBanner("CHECKPOINT SAVED", cp.label, 2.2);
       triggerCampaignAutoSave("CHECKPOINT");
+      if (cp.id === 2 && WHISPERS[state.levelIndex]) state.whisper = 2.6; // the pocket radio wakes up
+    }
+  }
+  if (state.whisper > 0 && !(state.horde && state.horde.active)) {
+    state.whisper -= dt;
+    if (state.whisper <= 0) {
+      const line = WHISPERS[state.levelIndex];
+      sound.playStatic(2.6, state.levelIndex / 7);
+      voices.speakLine(`whisper_${state.levelIndex + 1}`, line, "human");
+      fx.addPopup(Math.max(state.cameraX + 200, p.footX), p.y - 46, `📻 ${line}`, "#7eefff", 22);
     }
   }
 
@@ -6624,11 +6649,23 @@ function updatePlaying(dt) {
     syncContinueSaveUI();
     showSaveToast(`💾 CAMPAIGN SAVED • LVL ${nextIdx + 1} READY`);
 
+    // The boss drops a piece of the radio tower. The level ends once somebody has picked it up.
+    const part = foe && partOf(state.levelIndex);
+    let partItem = null;
+    if (part) {
+      const arena = foe === state.miniBoss ? state.level.miniBossArena : state.level.bossArena;
+      partItem = { x: Math.max(arena.left + 160, Math.min(arena.right - 160, foe.cx || p.footX + 200)), y: GROUND_Y, kind: "part", part, fall: 0.9 };
+      state.level.pickups.push(partItem);
+      for (const hero of [p, state.player2]) if (hero) hero.invulnTimer = Math.max(hero.invulnTimer, 60);
+    }
+    const dropped = state.time;
     const endedLevel = state.level;
     const endLevel = () => {
       // Paused or on the phone when the timer ran out? Wait, then cut.
       if (state.level !== endedLevel || state.mode === "title" || state.mode === "gameover") return;
       if (state.mode !== "playing") { window.setTimeout(endLevel, 250); return; }
+      if (partItem && !partItem.collected && state.time - dropped > 16) { partItem.collected = true; grabPart(partItem); } // nobody went for it, so it comes along anyway
+      if (partItem && (!partItem.collected || state.time - partItem.gotAt < 2.6)) { window.setTimeout(endLevel, 200); return; }
       showLevelComplete(justUnlockedWarp ? "⚡ NEW: WARP-BEACON! Press M on your phone to teleport around Ellay." : "");
     };
     window.setTimeout(endLevel, foe === state.miniBoss ? 4300 : 2350); // long enough to watch Ratini run for it
@@ -7110,11 +7147,14 @@ function updatePlaying(dt) {
   // Collect Grounded Pickups (Street Ground & Walkable Building Awnings!)
   for (const pk of state.level.pickups) {
     if (pk.collected) continue;
+    if (pk.kind === "part" && pk.fall > 0) { pk.fall -= dt; if (pk.fall <= 0) { sound.playLand(); fx.burstDust(pk.x, pk.y, 16, "#d8cfc2"); fx.shake(6, 0.15); } continue; }
     if (pk.kind === "hot" && (pk.life -= dt) <= 0) { pk.collected = true; fx.burstSparks(pk.x, pk.y - 16, 10, "#8a8f98"); continue; }
     const pkBox = { x: pk.x - 24, y: pk.y - 46, w: 48, h: 50 };
     if (aabbOverlap(p.hitbox, pkBox)) {
       pk.collected = true;
-      if (pk.kind === "hot") {
+      if (pk.kind === "part") {
+        grabPart(pk);
+      } else if (pk.kind === "hot") {
         grabHotLoot(pk);
       } else if (pk.kind === "bazooka") {
         p.bazookaAmmo = (p.bazookaAmmo || 0) + 10;
@@ -8237,12 +8277,14 @@ function updatePlaying(dt) {
 
       // P2 Shared Ground Pickups (Medkits heal P2 + +1 Team-Share HP for P1; Vials/Loot/Badges shared!)
       for (const pk of lvl.pickups) {
-        if (pk.collected) continue;
+        if (pk.collected || pk.fall > 0) continue;
         const pkBox = { x: pk.x - 22, y: pk.y - 34, w: 44, h: 38 };
         if (aabbOverlap(p2.hitbox, pkBox)) {
           pk.collected = true;
           sound.playPowerup();
-          if (pk.kind === "hot") {
+          if (pk.kind === "part") {
+            grabPart(pk);
+          } else if (pk.kind === "hot") {
             grabHotLoot(pk);
           } else if (pk.kind === "medkit") {
             p2.hp = Math.min(p2.maxHp, p2.hp + 2);

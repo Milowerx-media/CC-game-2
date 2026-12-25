@@ -3,12 +3,12 @@
 //   LEVEL CARD:     hard cut to the next level's painted title card -> straight into the action.
 // The art is assets/cards/level_1.webp to level_8.webp (16:9). Swap a file to change a card.
 
-import { sound } from "./audio.js?v=172";
+import { sound } from "./audio.js?v=300";
 
 const CARD_SECONDS = 3.4;
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const commas = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-const cardArt = (num) => `assets/cards/level_${num}.webp?v=172`;
+const cardArt = (num) => `assets/cards/level_${num}.webp?v=300`;
 
 export class LevelCuts {
   constructor(parent) {
@@ -44,6 +44,10 @@ export class LevelCuts {
     this.cells = info.stats.map(([label, value, format]) => { const c = el("div", "cut-stat", row); el("span", "", c, label); const b = el("strong", "", c, format ? format(0) : "0"); return { c, b, value, format, shown: -1 }; });
     this.stamp = el("div", `cut-rank rank-${info.rank}`, r, info.rank);
     el("small", "", this.stamp, "RANK");
+    if (info.part) { // the radio tower part you just won
+      this.part = el("div", "cut-part", r); const im = el("img", "", this.part); im.src = `assets/items/${info.part.art}.png?v=300`; im.alt = info.part.name;
+      el("b", "", this.part, info.part.name); el("small", "", this.part, `TOWER PART ${info.part.num} OF 7`);
+    } else this.part = null;
     this.foot = el("div", "cut-foot", box);
     if (info.line) { const q = el("div", "cut-line", this.foot); el("b", "", q, info.line.name); el("span", "", q, info.line.text); }
     if (info.note) el("div", "cut-note", this.foot, info.note);
@@ -103,6 +107,7 @@ export class LevelCuts {
       const v = cell.value * (1 - Math.pow(1 - f, 2)), text = cell.format ? cell.format(v) : commas(v);
       if (f > 0 && text !== cell.shown) { cell.b.textContent = text; cell.shown = text; if (f < 1 && Math.floor(this.t * 22) !== this.tick) { this.tick = Math.floor(this.t * 22); sound.playPickup(false); } }
     });
+    this.once("part", 1.9, () => { if (this.part) this.part.classList.add("on"); });
     this.once("rank", 2.45, () => slam(this.stamp, true));
     this.once("foot", 2.65, () => { this.foot.classList.add("on"); this.armed = true; });
     this.drawFeathers(dt);

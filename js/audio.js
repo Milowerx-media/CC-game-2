@@ -1098,6 +1098,26 @@ class SoundEngine {
       o.connect(g).connect(this.sfxBus); o.start(t + at); o.stop(t + at + len + 0.02);
     }
   }
+  // Radio static with somebody talking under it. clear: 0 = nothing but noise, 1 = nearly clean.
+  playStatic(len, clear = 0) {
+    if (this.muted || !this.ctx || !this.noiseWhite) return;
+    const t = this.ctx.currentTime, src = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain(), v = 0.16 - clear * 0.11;
+    src.buffer = this.noiseWhite; src.loop = true; f.type = "bandpass"; f.frequency.value = 1700; f.Q.value = 0.7;
+    g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(v, t + 0.06);
+    for (let k = 0.15; k < len - 0.2; k += 0.11) g.gain.setValueAtTime(v * (0.35 + Math.random() * 0.9), t + k);
+    g.gain.linearRampToValueAtTime(0.001, t + len); src.connect(f).connect(g).connect(this.sfxBus); src.start(t); src.stop(t + len + 0.05);
+    this._tones("sine", [[1240, 0, 0.09, 0.05], [2100, 0.05, 0.06, 0.03]], 1.4);
+  }
+  playInstall() { this.playShieldBlock(); this._tones("triangle", [[392, 0.18, 0.2, 0.12], [523, 0.32, 0.2, 0.12], [784, 0.46, 0.5, 0.13]]); }
+  playPowerUp() { this._tones("sawtooth", [[60, 0, 2.6, 0.12]], 3.2); this._tones("triangle", [[262, 1.4, 1.6, 0.1], [392, 1.7, 1.6, 0.1], [523, 2.0, 1.8, 0.1]]); }
+  // Helicopter blades: thump thump thump, coming closer.
+  playRotor(len) {
+    if (this.muted || !this.ctx || !this.noisePink) return;
+    const t = this.ctx.currentTime, src = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    src.buffer = this.noisePink; src.loop = true; f.type = "lowpass"; f.frequency.value = 340; g.gain.setValueAtTime(0.001, t);
+    for (let k = 0; k < len; k += 0.105) { const v = 0.75 * Math.min(1, k / 2.5 + 0.1) * Math.min(1, (len - k) / 1.5); g.gain.setValueAtTime(Math.max(0.001, v), t + k); g.gain.exponentialRampToValueAtTime(Math.max(0.0008, v * 0.12), t + k + 0.095); }
+    src.connect(f).connect(g).connect(this.sfxBus); src.start(t); src.stop(t + len + 0.1);
+  }
   playWarning() { this._tones("square", [[620, 0, 0.09, 0.07], [620, 0.13, 0.12, 0.08]]); }
   playOpening() { this._tones("triangle", [[784, 0, 0.12, 0.13], [1175, 0.09, 0.2, 0.13]]); }
   playShieldBreak() { this._tones("sawtooth", [[900, 0, 0.18, 0.1], [1340, 0.02, 0.22, 0.07], [210, 0, 0.26, 0.2]], 0.45); this.playCrateBreak(); }

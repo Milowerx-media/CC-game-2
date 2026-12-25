@@ -5,6 +5,7 @@
 // face = which way the character looks in the drawing: 1 right, -1 left. drawPose() flips him if you ask for the other way.
 const POSE = {
   cockatoo: {
+    "02": { f: "point_rally_command", face: 1 }, "04": { f: "sharp_salute", face: -1 }, "11": { f: "startled_jump_back", face: 1 }, "15": { f: "arms_wide_welcome", face: 1 },
     "01": { f: "hands_on_hips_smile", face: 1 }, "03": { f: "arms_crossed_smirk", face: 1, line: [[89, 95], [92, 100], [96, 99.5], [101, 103.5], [106, 107]], chin: [100, 113] },
     "10": { f: "fist_pump_grin", face: -1 }, "12": { f: "shrug_sheepish", face: 1, line: [[121, 99.5], [125.4, 104], [132.7, 108], [140, 108.5], [142.5, 105]], chin: [135, 117] },
     "16": { f: "scan_horizon_squint", face: 1, line: [[134, 99], [140.4, 99], [148.8, 104.5], [152, 111]], chin: [144, 118] },
@@ -12,16 +13,19 @@ const POSE = {
     "20": { f: "battle_ready_stance", face: -1, line: [[86, 109], [88.5, 105.5], [91.2, 102.3], [97.5, 99], [104, 96]], chin: [96.5, 114.4] }
   },
   petra: {
+    "08": { f: "warm_reassuring_smile", face: 1 }, "12": { f: "surprised_gasp_back", face: 1 },
     "01": { f: "hands_on_hips_smirk", face: -1 }, "02": { f: "arms_crossed_eyebrow", face: -1 }, "05": { f: "wink_wait_for_it", face: -1, line: [[59, 119.5], [66, 121.3], [73, 119.3], [79, 116.7], [84, 115.5]], chin: [71, 125] },
     "07": { f: "chin_analyze_clue", face: 1 }, "16": { f: "victorious_fist_pump", face: -1 }, "17": { f: "elegant_shrug_wry", face: 1, line: [[86, 113.7], [92, 116], [100, 115.2], [106, 113.3], [111, 112]], chin: [102, 120.5] },
     "18": { f: "beckon_daring_smirk", face: -1, line: [[81, 125], [88, 126.3], [95, 121.5], [102, 111.5]], chin: [89, 130] }
   },
   socrates: {
+    "14": { f: "alert_glance_shoulder", face: 1 }, "18": { f: "surprised_double_take", face: 1 },
     "01": { f: "arms_crossed_frown", face: 1 }, "05": { f: "eyes_closed_disapprove", face: 1 }, "06": { f: "eyebrow_raise_skeptic", face: 1, line: [[137.4, 72.5], [142.9, 70.3], [148, 72.6], [152, 70]], chin: [145.4, 84.6] },
     "10": { f: "hands_on_belt_proud", face: 1, line: [[137.6, 65.6], [142.4, 64.6], [148.7, 68], [153.6, 66.3]], chin: [145.6, 78.8] }, "11": { f: "flex_robot_arm", face: 1 },
     "17": { f: "dismissive_wave", face: 1, line: [[132.4, 66], [138.3, 64], [144.5, 64], [149.5, 65]], chin: [141, 75.2] }, "20": { f: "arms_folded_approve", face: 1 }
   },
   betto: {
+    "08": { f: "rub_hands_gleeful", face: 1 }, "11": { f: "panicked_jump_squawk", face: 1 },
     "02": { f: "arms_crossed_smug", face: 1, line: [[71, 69], [78.4, 75.5], [86.8, 80], [96, 80], [106.6, 76.4], [115, 70]], chin: [94, 88] }, "06": { f: "curious_lean_forward", face: 1 }, "07": { f: "victory_hop_cheer", face: -1 },
     "09": { f: "mock_salute_grin", face: -1, line: [[73, 75.5], [82.2, 79.5], [94.7, 79.6], [107.2, 73.5], [116.6, 67]], chin: [94.7, 90] },
     "13": { f: "tiptoe_sneak_nervous", face: 1, line: [[189, 84], [196, 80], [204.6, 80.3], [215, 83.5], [225.5, 85]], chin: [208.8, 92.8] },
@@ -34,7 +38,7 @@ const pics = new Map();
 export function loadPose(who, n) {
   const key = who + n, p = POSE[who] && POSE[who][n];
   if (!p) return null;
-  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=172`; pics.set(key, i); }
+  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=300`; pics.set(key, i); }
   const i = pics.get(key);
   return i.complete && i.naturalWidth ? i : null;
 }

@@ -1,7 +1,7 @@
 // How the game FEELS. Every number worth tweaking is in TUNE. Times are in seconds.
 // Used by js/entities.js (villains), js/game.js (combo, loot, bosses, score) and js/renderer.js (warnings).
 
-import { sound } from "./audio.js?v=172";
+import { sound } from "./audio.js?v=300";
 
 export const TUNE = {
   // Warnings before an attack
@@ -177,7 +177,7 @@ export function drawHotLootRing(ctx, pk, time) {
 }
 
 // === Best score for each level ===
-const BEST_KEY = "cc_level_best_v1";
+const BEST_KEY = "cc_story_level_best_v1";
 export function recordBest(level, score) {
   let all = {};
   try { all = JSON.parse(localStorage.getItem(BEST_KEY)) || {}; } catch {}

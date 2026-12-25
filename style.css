@@ -4602,3 +4602,11 @@ kbd {
 #heat-glow[data-heat="1"] { opacity: 0.14; }
 #heat-glow[data-heat="2"] { opacity: 0.28; }
 #heat-glow[data-heat="3"] { opacity: 0.45; }
+
+/* The radio tower part on the LEVEL COMPLETE screen, across from the rank */
+.cut-part { position: absolute; left: 4.5cqw; top: 9cqh; width: 30cqh; display: flex; flex-direction: column; align-items: center; opacity: 0; transform: scale(2.2) rotate(8deg); }
+.cut-part.on { opacity: 1; transform: rotate(-3deg); transition: transform 0.18s cubic-bezier(0.6, 0, 1, 0.7), opacity 0.1s; }
+.cut-part img { width: 19cqh; height: 19cqh; object-fit: contain; filter: drop-shadow(0 0 2.4cqh rgba(255, 200, 70, 0.95)); }
+.cut-part b { font: 900 2.7cqh Inter, sans-serif; color: #ffd35c; text-shadow: 0 2px 5px #000; }
+.cut-part small { font: 800 1.9cqh Inter, sans-serif; letter-spacing: 0.1em; color: #fff; text-shadow: 0 2px 5px #000; }
+@container (max-aspect-ratio: 1/1) { .cut-part { width: 16cqh; left: 3cqw; top: 9.5cqh; } .cut-part img { width: 9cqh; height: 9cqh; } .cut-part b { font-size: 1.7cqh; } .cut-part small { font-size: 1.2cqh; } }
