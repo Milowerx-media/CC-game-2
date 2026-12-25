@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=161";
-import { devCheatDeath } from "./devmode.js?v=161";
-import { sound } from "./audio.js?v=161";
+import { RUN_CYCLE } from "./sprites.js?v=162";
+import { devCheatDeath } from "./devmode.js?v=162";
+import { sound } from "./audio.js?v=162";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -8,7 +8,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=161";
+} from "./level.js?v=162";
 
 const GRAVITY = 2150;
 

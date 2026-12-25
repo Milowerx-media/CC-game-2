@@ -1,11 +1,11 @@
-import { AssetStore } from "./sprites.js?v=161";
-import { sound } from "./audio.js?v=161";
-import { voices } from "./voices.js?v=161";
-import { LockpickMinigame } from "./lockpick.js?v=161";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=161";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=161";
-import { LevelCuts } from "./levelcuts.js?v=161";
-import { DEV, DevTools } from "./devmode.js?v=161";
+import { AssetStore } from "./sprites.js?v=162";
+import { sound } from "./audio.js?v=162";
+import { voices } from "./voices.js?v=162";
+import { LockpickMinigame } from "./lockpick.js?v=162";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=162";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=162";
+import { LevelCuts } from "./levelcuts.js?v=162";
+import { DEV, DevTools } from "./devmode.js?v=162";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -19,7 +19,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=161";
+} from "./level.js?v=162";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -37,9 +37,9 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=161";
-import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame } from "./renderer.js?v=161";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=161";
+} from "./entities.js?v=162";
+import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame } from "./renderer.js?v=162";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=162";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -66,11 +66,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=161";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=161";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=161";
+} from "./economy.js?v=162";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=162";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=162";
 
-export const GAME_VERSION = "v1.6.01";
+export const GAME_VERSION = "v1.6.02";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 

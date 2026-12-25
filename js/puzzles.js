@@ -4,7 +4,7 @@
 // Both have the same methods as LockpickMinigame, so game.js can treat all three alike.
 // No timers and no bobby pins: these are for thinking. Every clue has a shape AND a color.
 
-import { sound } from "./audio.js?v=161";
+import { sound } from "./audio.js?v=162";
 
 class SafePuzzle {
   constructor(dom) {
@@ -196,7 +196,9 @@ export class FusePuzzle extends SafePuzzle {
 
   render(time) {
     if (!this.active) return;
-    const cv = this.dom.canvas, ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+    const cv = this.dom.canvas, ctx = cv.getContext("2d");
+    if (cv.width !== 640) { cv.width = 640; cv.height = 390; } // the painted lock uses a double-size canvas
+    const W = cv.width, H = cv.height;
     this.backdrop(ctx, W, H);
     const { s, x0, y0 } = this.grid(W, H), won = this.wonT > 0;
     const glow = 0.75 + Math.sin(time * 10) * 0.25;
@@ -288,7 +290,9 @@ export class CodePuzzle extends SafePuzzle {
 
   render(time) {
     if (!this.active) return;
-    const cv = this.dom.canvas, ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+    const cv = this.dom.canvas, ctx = cv.getContext("2d");
+    if (cv.width !== 640) { cv.width = 640; cv.height = 390; } // the painted lock uses a double-size canvas
+    const W = cv.width, H = cv.height;
     this.backdrop(ctx, W, H);
     ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
     ctx.fillStyle = "#cfd6dd"; ctx.font = "900 15px Inter, sans-serif"; ctx.fillText("YOUR CODE", 150, 74);

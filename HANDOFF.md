@@ -5,7 +5,7 @@ Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one w
 1. Read this file before changing anything.
 2. When you finish, add an entry to the log at the bottom: what changed, what is left.
 3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
-4. Change every `?v=161` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+4. Change every `?v=162` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
 
 The owner doesn't code. Explain changes in plain language.
 
@@ -27,6 +27,7 @@ The owner doesn't code. Explain changes in plain language.
 | Where shopkeepers stand | `PERCHES` in `js/interior.js` |
 | Doors you can enter | `drawRealDoor` in `js/renderer.js`, art `assets/door_*.webp`. Green = shop, red boarded = bug building. Level 1 doors hang in doorways painted in the street art: exact numbers are in the door lists in `js/level.js` (`jamb`). Where nothing is painted, `fitDoors` uses a rubble mound (`door_mound1` to `3`). Inside bug buildings the exit and stairs are on angled side walls (`drawSideWallDoor`). |
 | Covers on the background seams | `SEAM_COVERS` in `js/renderer.js` (one letter per seam), art `assets/seam_*.webp` |
+| Lockpick screen | `js/lockpick.js`, art `assets/lock_plate.webp`, `lock_pin.webp`, `lock_driver.webp`. Positions are at the top of the file. |
 | Hover bike flights between levels | `FLIGHTS` in `js/skyrun.js`, started by `startFlight` in `js/game.js` |
 | Ratini's getaway (end of Level 1) | `ratini_flee` in `js/game.js` and `drawBossDefeatSequence` in `js/renderer.js`, art `assets/ratini_mech_empty.webp` |
 | Hover bike art | `assets/sky/bikes.webp` (4 riders, top row faces right, bottom row left), `fire.webp` (8 frames), `jetpack.webp`, `tower1-3.webp`, `mist0-2.webp`. Measured spots are in `BIKE` at the top of the class in `js/skyrun.js`. |
@@ -56,6 +57,10 @@ The owner doesn't code. Explain changes in plain language.
 - Difficulty tuning after friends play it.
 
 ## Log
+
+### v1.6.02, Claude, Dec 24 2026
+- Lockpick screen uses the owner's painted lock, pin and screwdriver. The center disc turns with the tools in it, with shadows, and the pin snaps in two when it breaks. Same rules and difficulty as before.
+- The TURN LOCK button named the wrong key (D moves the pin). It now says Space.
 
 ### v1.6.01, Claude, Dec 24 2026
 - FIXED: heroes, villains and bosses vanishing. The flamethrower and repulsor pickups each had one `ctx.restore()` too many, which threw away the camera, so everything drawn after them landed off screen. Every `ctx.save()` needs exactly one `ctx.restore()`. `reView()` in the main render function is now a safety net.
