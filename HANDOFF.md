@@ -5,7 +5,7 @@ Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one w
 1. Read this file before changing anything.
 2. When you finish, add an entry to the log at the bottom: what changed, what is left.
 3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
-4. Change every `?v=168` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+4. Change every `?v=169` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
 
 The owner doesn't code. Explain changes in plain language.
 
@@ -17,6 +17,7 @@ The owner doesn't code. Explain changes in plain language.
 - **Heroes jump in front of cars** and can stand on hoods and roofs.
 - **Hover bikes fly on one plane.** Everyone is at the same depth. Buildings are background scenery only: nobody dodges them and nothing hits them.
 - **General Blackpaw is a good guy, all about honor.** The art packs file him under the Syndicate, but he is the team's commander and never a traitor.
+- **Hooks can only be grabbed while they swing toward you** (The Climb). `canGrab` and `coming` in `js/climb.js`. Don't loosen it.
 - **He likes safe puzzles** where you have to figure something out.
 
 ## Where things are
@@ -40,6 +41,7 @@ The owner doesn't code. Explain changes in plain language.
 | Blackpaw's briefings | `js/briefing.js`: every line, who says it, and the war room scene. Art `assets/briefing/war_room.webp`. Recording script: `VOICE_LINES_BRIEFINGS.txt`. |
 | Dr. Pinfeather and Hobart | `js/syndicate.js` (behaviour and drawing), art `assets/boss_pinfeather_*.webp`, `boss_hobart_*.webp` |
 | Acting poses for cutscenes | art `assets/poses/`, drawing and mouth positions `js/poses.js` (`drawPose`) |
+| The Climb (vertical level between 4 and 5) | `js/climb.js`. Layout lists at the top, hook feel in the constants at the end of the class (`SWING`, `REACH`, `CHAIN`, `TURN_GRACE`). Started by `startClimb` in `js/game.js`. |
 | Talking beaks | `js/beaks.js`. Beak positions are measured per frame on each side-on hero sheet. Replace a sheet and that row must be measured again. |
 | Shopkeeper voices | `clips` lists next to the `lines` in `js/interior.js`, clip names registered in `js/voices.js`. Subtitles match what the recordings say, so change both together. |
 | Size of heroes seen from behind | `BACK_VIEW_SCALE` in `js/renderer.js` (doors, ladders) and `heroScale` in `js/interior.js` (shops) |
@@ -64,6 +66,15 @@ The owner doesn't code. Explain changes in plain language.
 - Difficulty tuning after friends play it.
 
 ## Log
+
+### v2.1.00, Claude, Dec 25 2026
+
+- **The Climb**, a vertical level after Level 4. Six floors: ladders and rolling barrels, planks that fall, a windy beam (hold down to brace), swinging hooks, a crane ride with welder wasps, and the roof with a Mile Zero CD and the hover bikes. Every floor is a checkpoint. Works for all four heroes and two players. It is on the level select as LVL 4½.
+- **Hooks:** a hook glows yellow when it is coming your way and looks dull when it is not. Letting go keeps your swing speed. Neighbouring hooks swing opposite each other so the next one comes to meet you. Hook to hook without landing builds a combo, and swinging into a villain kicks him away.
+- Dr. Pinfeather blows up the floors below (noise and dust only) and the tower falls when you reach the bikes.
+- Order now: Level 4, Blackpaw, The Climb, Blackpaw, flight, Level 5.
+- Ideas the owner has been offered but has not picked yet: outrunning the collapse, a wrecking ball to ride, Pinfeather taunting from windows, a lightning storm at the top.
+- Art that would help: each hero hanging by one arm, painted scaffolding, ladder, beam and hook. Those are drawn in code for now.
 
 ### v2.0.01, Claude, Dec 25 2026
 

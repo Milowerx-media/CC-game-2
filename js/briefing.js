@@ -4,9 +4,9 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: a line's id is brief_<level>_<line>, counting from 1, like brief_1_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=168";
-import { talkOpen } from "./beaks.js?v=168";
-import { drawPose, loadPose } from "./poses.js?v=168";
+import { sound } from "./audio.js?v=169";
+import { talkOpen } from "./beaks.js?v=169";
+import { drawPose, loadPose } from "./poses.js?v=169";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -40,13 +40,21 @@ export const BRIEFINGS = {
     B("Socrates, you may want to sit down for this. LORD RATCHET stole your old foundry and bolted himself into a steam suit.", "ratchet"),
     S("That's MY foundry! I'm going to take him apart and label the pieces!", "10"),
     B("Jump his saw blades and stay clear of the lightning. TIRE-ROLLER BRUISER is working the floor, so keep your toes in.", "bruiser"),
-    B("There's a Sky-Elevator at the far end. It goes straight up to Caliban's airship. That's our way in."),
+    B("There's a Sky-Elevator at the far end. It goes straight up to the hover bikes. That's our way to Caliban's airship."),
     T("Safety tip: molten lava is just spicy soup you can only drink zero times!", "15"),
     ALL("LET'S BREAK SOME GEARS!")
   ],
+  climb: [
+    B("Change of plan. DR. PINFEATHER got to the Sky-Elevator before we did. It's in about nine thousand pieces.", "pinfeather"),
+    B("The hover bikes are on the roof of that tower, and the only way up is to climb. He's wired the building, so don't stop to enjoy the view.", "pinfeather"),
+    B("You'll see hooks on chains. Grab one when it's swinging toward you, never when it's swinging away. Then let go and catch the next."),
+    S("I have a peg leg, a bad knee and a fear of heights. Let's go.", "06"),
+    T("I'm a bird! I could just fly up there! Wait. No I can't.", "09"),
+    ALL("GOING UP!")
+  ],
   5: [
     B("There she is. Caliban's Sky-Fortress, ten thousand feet up, with a second bomb on board. OVERLORD GRIZZ has the flight deck.", "grizz"),
-    B("And here's a new problem. DR. PINFEATHER. Loves dynamite, hates everybody. He's wired the whole bridge to blow.", "pinfeather"),
+    B("And DR. PINFEATHER got there ahead of us. Loves dynamite, hates everybody. He's wired the whole bridge to blow.", "pinfeather"),
     B("When the floor lights up under you, don't be standing on it. Shut him down before he shuts us down.", "pinfeather"),
     P("Short fuse, big mouth. My favorite kind of target.", "05"),
     T("Falling ten thousand feet doesn't hurt at all. It's the stopping!", "19"),
@@ -85,6 +93,7 @@ export const BRIEFINGS = {
   ]
 };
 
+const CLIMB_PIC = "assets/cards/the_climb.webp";
 const TARGETS = {
   ratini: ["RATINI", "assets/sky/v_ratini.webp"], tarantula: ["CABLE-WHIP TARANTULA", "assets/boss_tarantula_idle.png"], gator: ["SLUDGE GATOR", "assets/boss_gator_idle.png"],
   wasp: ["SPARKS-WELDER WASP", "assets/boss_wasp_idle.png"], fang: ["GENERAL FANG", "assets/boss_fang_idle.png"], bruiser: ["TIRE-ROLLER BRUISER", "assets/boss_bruiser_idle.png"],
@@ -102,7 +111,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=168`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=169`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -122,7 +131,7 @@ export class Briefing {
     for (const b of BRIEFINGS[num] || []) if (b.show) pic(TARGETS[b.show][1]);
     for (const h of SQUAD) for (const n of [...h.idle, h.cheer]) loadPose(h.id, n);
     for (const b of BRIEFINGS[num] || []) if (b.pose) loadPose(b.who, b.pose);
-    if (num !== "end") pic(`assets/cards/level_${num}.webp`);
+    if (num !== "end") pic(num === "climb" ? CLIMB_PIC : `assets/cards/level_${num}.webp`);
   }
 
   beat(b) {
@@ -175,7 +184,7 @@ export class Briefing {
     ctx.fillStyle = sh; ctx.fillRect(0, 470, W, 250);
     if (cheer) this.shout(ctx, b.text); else this.caption(ctx, b);
     ctx.textAlign = "left"; ctx.font = "900 15px Inter, sans-serif"; ctx.fillStyle = "#ffc845";
-    ctx.fillText(this.num === "end" ? "WAR ROOM // MISSION COMPLETE" : `WAR ROOM // LEVEL ${this.num} BRIEFING`, 34, 38);
+    ctx.fillText(this.num === "end" ? "WAR ROOM // MISSION COMPLETE" : this.num === "climb" ? "WAR ROOM // THE CLIMB" : `WAR ROOM // LEVEL ${this.num} BRIEFING`, 34, 38);
     const f = Math.max(0, 1 - this.t / 0.45); if (f > 0) { ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
   }
 
@@ -204,7 +213,7 @@ export class Briefing {
     ctx.fillStyle = "#06222b"; ctx.fillRect(x, y, w, h);
     let label = "ELLAY";
     if (side === "left") {
-      const img = pic(this.num === "end" ? "assets/cards/level_8.webp" : `assets/cards/level_${this.num}.webp`);
+      const img = pic(this.num === "climb" ? CLIMB_PIC : this.num === "end" ? "assets/cards/level_8.webp" : `assets/cards/level_${this.num}.webp`);
       if (img) { const s = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (1.03 + Math.sin(time * 0.4) * 0.03); ctx.drawImage(img, x + w / 2 - img.naturalWidth * s / 2, y + h / 2 - img.naturalHeight * s / 2, img.naturalWidth * s, img.naturalHeight * s); }
       label = this.num === "end" ? "ELLAY: LIBERATED" : "";
     } else {

@@ -1,13 +1,14 @@
-import { Briefing, BRIEFINGS } from "./briefing.js?v=168";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=168";
-import { AssetStore } from "./sprites.js?v=168";
-import { sound } from "./audio.js?v=168";
-import { voices } from "./voices.js?v=168";
-import { LockpickMinigame } from "./lockpick.js?v=168";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=168";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=168";
-import { LevelCuts } from "./levelcuts.js?v=168";
-import { DEV, DevTools } from "./devmode.js?v=168";
+import { Climb } from "./climb.js?v=169";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=169";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=169";
+import { AssetStore } from "./sprites.js?v=169";
+import { sound } from "./audio.js?v=169";
+import { voices } from "./voices.js?v=169";
+import { LockpickMinigame } from "./lockpick.js?v=169";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=169";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=169";
+import { LevelCuts } from "./levelcuts.js?v=169";
+import { DEV, DevTools } from "./devmode.js?v=169";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -21,7 +22,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=168";
+} from "./level.js?v=169";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -39,10 +40,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=168";
-import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=168";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=168";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=168";
+} from "./entities.js?v=169";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=169";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=169";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=169";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -69,11 +70,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=168";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=168";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=168";
+} from "./economy.js?v=169";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=169";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=169";
 
-export const GAME_VERSION = "v2.0.01";
+export const GAME_VERSION = "v2.1.00";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -681,7 +682,7 @@ function syncTitleGamepadFocus() {
     const map = { cockatoo: ui.selectCockatoo, petra: ui.selectPetra, socrates: ui.selectSocrates, betto: ui.selectBetto };
     if (map[state.selectedHero]) map[state.selectedHero].classList.add("gp-focused");
   } else if (gamepadState.titleRow === 1) {
-    const pill = lvlPills.find((el) => Number(el.dataset.level) === state.levelIndex);
+    const pill = lvlPills.find((el) => Number(el.dataset.level) === state.levelIndex && Boolean(el.dataset.climb) === Boolean(state.pickClimb));
     if (pill) pill.classList.add("gp-focused");
   } else {
     const btn = actBtns[gamepadState.titleBtnIdx % Math.max(1, actBtns.length)];
@@ -1652,7 +1653,8 @@ function syncLevelPreview() {
   }
 }
 
-function selectLevel(idx, autoHero = true) {
+function selectLevel(idx, autoHero = true, climb = false) {
+  state.pickClimb = climb; // the vertical level that sits between 4 and 5
   state.levelIndex = Math.max(0, Math.min(CAMPAIGN_LEVELS.length - 1, idx));
   if (autoHero && LEVEL_AUTO_HERO[state.levelIndex]) {
     state.selectedHero = LEVEL_AUTO_HERO[state.levelIndex];
@@ -1663,7 +1665,7 @@ function selectLevel(idx, autoHero = true) {
   }
   if (ui.levelSelect) {
     ui.levelSelect.querySelectorAll(".lvl-pill").forEach((el) => {
-      el.classList.toggle("selected", Number(el.dataset.level) === state.levelIndex);
+      el.classList.toggle("selected", Number(el.dataset.level) === state.levelIndex && Boolean(el.dataset.climb) === Boolean(state.pickClimb));
     });
   }
   syncLevelPreview();
@@ -2170,11 +2172,8 @@ const skyHooks = {
   }
 };
 
-// The ride to the next level. The old level stays loaded behind it; the new one is built on arrival.
-function startFlight(num, dist = 0) {
-  state.flight = { num, dist };
-  state.levelIndex = num - 1;
-  if (!skyRun) skyRun = new SkyRun({ state, fx, assets, hooks: skyHooks, talking: (id) => voices.isSpeakerTalking(id), captions: () => gameSettings.speechBubbles || voices.muted || !voices.ttsEnabled });
+// Shared setup for the rides between levels: clears the old level away and heals everybody.
+function prepareRide() {
   state.miniBoss = null; state.interior = null; state.enemies = []; state.projectiles = []; state.shockwaves = []; state.bossDefeats = [];
   state.arenaLocked = state.miniBossLocked = false;
   if (state.horde) state.horde.active = false;
@@ -2185,6 +2184,44 @@ function startFlight(num, dist = 0) {
   p.onLadder = p.crouching = false; p.coopReviveTimer = 0;
   p.maxHp = (p.profile.maxHp || 4) + (p.bonusMaxHp || 0); p.hp = p.maxHp; p.invulnTimer = 1.6;
   if (state.coopEnabled || p2Gamepad.connected) spawnPlayer2(false); else state.player2 = null;
+}
+
+// The Climb (js/climb.js): the vertical level between Level 4 and the flight to the Sky-Fortress. floor = where to start after a knockout.
+let climbRun = null;
+const PINFEATHER_LINES = { 1: "Mind the gap! Hee hee hee!", 2: "Going up? I'm going BOOM!", 3: "I took out the stairs! And the lobby! And the plumbing!", 4: "Hold still! I'm trying to blow you up!" };
+const climbHooks = {
+  ...skyHooks,
+  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `THE CLIMB // ${name}`; },
+  points: (n, x, y) => addScore(n, x, y),
+  cd: (x, y) => {
+    const def = rollMileZeroCd(1); if (!def) return;
+    if (!state.econ) state.econ = createEconomyState();
+    addLootItem(state.econ, def, 1); celebrateCd(def); state.econ.vials += 25; syncCapsHud(); fx.addPopup(x, y, `${def.name} (+25 💧)`, "#ffd166", 16);
+  },
+  topped: () => { sound.playVictory(); showBanner("SHE'S COMING DOWN!", "EVERYBODY ON THE BIKES!", 2.6); voices.speakLine("climb_boom", "Ka-boom! Oh, I love my job!", "ratini"); },
+  climbed: () => { state.flight = null; state.sky = null; saveCampaignProgress(state); openBriefing(5, () => startFlight(5)); }
+};
+function startClimb(floor = 0) {
+  state.flight = { num: 5, dist: floor, climb: true };
+  state.levelIndex = 4;
+  prepareRide();
+  if (!climbRun) climbRun = new Climb({ state, fx, assets, hooks: climbHooks, drawPlayer, onFloor: (i) => { state.flight.dist = i; if (PINFEATHER_LINES[i]) voices.speakLine(`climb_${i}`, PINFEATHER_LINES[i], "ratini"); } });
+  climbRun.reset(floor);
+  state.sky = climbRun;
+  sound.setBossMode(false); sound.setInteriorMode(false);
+  ui.bossHud.classList.add("hidden");
+  syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
+  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = "THE CLIMB";
+  setMode("playing");
+  showBanner("THE CLIMB", "GET TO THE BIKES ON THE ROOF!", 2.6);
+}
+
+// The ride to the next level. The old level stays loaded behind it; the new one is built on arrival.
+function startFlight(num, dist = 0) {
+  state.flight = { num, dist };
+  state.levelIndex = num - 1;
+  if (!skyRun) skyRun = new SkyRun({ state, fx, assets, hooks: skyHooks, talking: (id) => voices.isSpeakerTalking(id), captions: () => gameSettings.speechBubbles || voices.muted || !voices.ttsEnabled });
+  prepareRide();
   skyRun.reset(dist, num);
   state.sky = skyRun;
   sound.setBossMode(false); sound.setInteriorMode(false);
@@ -2209,11 +2246,13 @@ function updateSky(dt) {
     climb: input.spaceJumpHeld || input.gpJumpHeld || input.touchJumpHeld, dive: input.dashHeld || input.gpDashHeld || input.touchDashHeld,
     stickAlt: solo ? dead(input.gpAimY) : 0,
     shoot: input.shoot || input.mouseShoot || input.gpShoot || input.touchShoot,
-    super: state.skySuper1
+    super: state.skySuper1,
+    aim: !isControllerAttached() && input.mouseAimActive && (input.mouseShoot || input.shoot) ? { x: input.mouseWorldX - (state.cameraX || 0), y: input.mouseWorldY } : null,
+    stick: solo && Math.hypot(input.gpAimX || 0, input.gpAimY || 0) > 0.4 ? { x: input.gpAimX, y: input.gpAimY } : null
   };
   const p2 = {
     left: p2Input.gpLeft, right: p2Input.gpRight, up: p2Input.gpUp, down: p2Input.gpDown,
-    climb: p2Input.gpJumpHeld, dive: p2Input.gpDashHeld, stickAlt: dead(p2Input.gpAimY), shoot: p2Input.gpShoot, super: state.skySuper2
+    climb: p2Input.gpJumpHeld, dive: p2Input.gpDashHeld, stickAlt: dead(p2Input.gpAimY), shoot: p2Input.gpShoot, super: state.skySuper2, stick: Math.hypot(p2Input.gpAimX || 0, p2Input.gpAimY || 0) > 0.4 ? { x: p2Input.gpAimX, y: p2Input.gpAimY } : null
   };
   state.skySuper1 = state.skySuper2 = false;
   state.sky.update(dt, [p1, p2]);
@@ -2889,7 +2928,7 @@ const devTools = new DevTools(ui.titleOverlay.parentElement, {
     const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0], p = state.player;
     const spot = state.sky ? `distance ${Math.round(state.sky.dist)}` : state.interior ? `inside ${state.interior.def.name}` : p ? `x ${Math.round(p.x)}` : "";
     return {
-      where: `${state.flight ? "Flight to level" : "Level"} ${meta.num} ${meta.title} | ${ui.zoneName ? ui.zoneName.textContent : ""} | ${spot} | ${state.selectedHero}${state.player2 ? ` + ${state.p2Hero || "P2"} (2 players)` : ""}`,
+      where: `${state.flight && state.flight.climb ? "The Climb, before level" : state.flight ? "Flight to level" : "Level"} ${meta.num} ${meta.title} | ${ui.zoneName ? ui.zoneName.textContent : ""} | ${spot} | ${state.selectedHero}${state.player2 ? ` + ${state.p2Hero || "P2"} (2 players)` : ""}`,
       detail: `${GAME_VERSION} | screen: ${state.mode} | armor ${p ? `${p.hp}/${p.maxHp}` : "?"} | ${getActiveInputProfile()} | ${window.innerWidth}x${window.innerHeight} | ${navigator.userAgent}`
     };
   },
@@ -2961,7 +3000,8 @@ function showLevelComplete(note = "") {
       if (next) {
         selectLevel(state.levelIndex + 1);
         // Blackpaw explains the next job, then everybody flies there. (Level 8 is a hover bike level already, so it starts right away.)
-        openBriefing(next.num, () => { if (FLIGHTS[next.num]) startFlight(next.num); else startGame(false, true); });
+        if (next.num === 5) openBriefing("climb", () => startClimb()); // first you have to get up to the bikes
+        else openBriefing(next.num, () => { if (FLIGHTS[next.num]) startFlight(next.num); else startGame(false, true); });
       } else {
         // Last level: the full send-off, then the campaign victory screen.
         openBriefing("end", () => setMode("victory"));
@@ -3060,8 +3100,11 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
     return;
   }
   // Knocked out on the way to a level? Get back on the bike.
+  if (fromCheckpoint && state.flight && state.flight.climb) { startClimb(state.flight.dist); return; }
   if (fromCheckpoint && state.flight) { startFlight(state.flight.num, state.flight.dist); return; }
+  if (!fromCheckpoint && state.flight && state.flight.climb && (state.mode === "paused" || state.mode === "gameover")) { startClimb(0); return; } // RESTART RUN inside the climb
   buildFreshRun(fromCheckpoint);
+  if (!fromCheckpoint && state.pickClimb) { openBriefing("climb", () => startClimb()); return; }
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
   syncLevelPreview();
   const launch = () => {
@@ -5590,7 +5633,7 @@ if (ui.btnStorySkip) ui.btnStorySkip.addEventListener("click", () => finishStory
 if (ui.storyOverlay) ui.storyOverlay.addEventListener("click", (e) => { if (!e.target.closest("button")) advanceStoryBeat(); }); // tap anywhere for the next line
 if (ui.levelSelect) {
   ui.levelSelect.querySelectorAll(".lvl-pill").forEach((btn) => {
-    btn.addEventListener("click", () => selectLevel(Number(btn.dataset.level)));
+    btn.addEventListener("click", () => selectLevel(Number(btn.dataset.level), true, Boolean(btn.dataset.climb)));
   });
 }
 if (ui.btnNextLevel) {

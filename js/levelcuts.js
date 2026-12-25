@@ -3,12 +3,12 @@
 //   LEVEL CARD:     hard cut to the next level's painted title card -> straight into the action.
 // The art is assets/cards/level_1.webp to level_8.webp (16:9). Swap a file to change a card.
 
-import { sound } from "./audio.js?v=168";
+import { sound } from "./audio.js?v=169";
 
 const CARD_SECONDS = 3.4;
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const commas = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-const cardArt = (num) => `assets/cards/level_${num}.webp?v=168`;
+const cardArt = (num) => `assets/cards/level_${num}.webp?v=169`;
 
 export class LevelCuts {
   constructor(parent) {

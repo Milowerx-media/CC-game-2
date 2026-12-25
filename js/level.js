@@ -1,4 +1,4 @@
-import { buildFurniture, perchVillains } from "./furniture.js?v=168";
+import { buildFurniture, perchVillains } from "./furniture.js?v=169";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -148,7 +148,7 @@ export const CAMPAIGN_LEVELS = [
         speaker: "petra",
         speakerName: "AGENT PETRA",
         eyebrow: "LEVEL 4 COMPLETE // LORD RATCHET SCRAPPED!",
-        text: "Lord Ratchet's clockwork suit is toast and the Sky-Elevator is locking onto Caliban's Sky-Fortress! Watch out — OVERLORD GRIZZ is guarding the flight deck!"
+        text: "Lord Ratchet's clockwork suit is toast! Next stop, Caliban's Sky-Fortress. Did anybody else just hear an explosion?"
       }
     ]
   },

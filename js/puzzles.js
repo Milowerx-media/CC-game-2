@@ -4,7 +4,7 @@
 // Both have the same methods as LockpickMinigame, so game.js can treat all three alike.
 // No timers and no bobby pins: these are for thinking. Every clue has a shape AND a color.
 
-import { sound } from "./audio.js?v=168";
+import { sound } from "./audio.js?v=169";
 
 class SafePuzzle {
   constructor(dom) {

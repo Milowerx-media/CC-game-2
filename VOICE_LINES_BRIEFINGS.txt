@@ -30,13 +30,21 @@ LEVEL 4
 brief_4_1.mp3   General Blackpaw: Socrates, you may want to sit down for this. LORD RATCHET stole your old foundry and bolted himself into a steam suit.
 brief_4_2.mp3   Sgt. Socrates: That's MY foundry! I'm going to take him apart and label the pieces!
 brief_4_3.mp3   General Blackpaw: Jump his saw blades and stay clear of the lightning. TIRE-ROLLER BRUISER is working the floor, so keep your toes in.
-brief_4_4.mp3   General Blackpaw: There's a Sky-Elevator at the far end. It goes straight up to Caliban's airship. That's our way in.
+brief_4_4.mp3   General Blackpaw: There's a Sky-Elevator at the far end. It goes straight up to the hover bikes. That's our way to Caliban's airship.
 brief_4_5.mp3   Betto: Safety tip: molten lava is just spicy soup you can only drink zero times!
 brief_4_6.mp3   Everybody (shout): LET'S BREAK SOME GEARS!
 
+THE CLIMB (after Level 4)
+brief_climb_1.mp3   General Blackpaw: Change of plan. DR. PINFEATHER got to the Sky-Elevator before we did. It's in about nine thousand pieces.
+brief_climb_2.mp3   General Blackpaw: The hover bikes are on the roof of that tower, and the only way up is to climb. He's wired the building, so don't stop to enjoy the view.
+brief_climb_3.mp3   General Blackpaw: You'll see hooks on chains. Grab one when it's swinging toward you, never when it's swinging away. Then let go and catch the next.
+brief_climb_4.mp3   Sgt. Socrates: I have a peg leg, a bad knee and a fear of heights. Let's go.
+brief_climb_5.mp3   Betto: I'm a bird! I could just fly up there! Wait. No I can't.
+brief_climb_6.mp3   Everybody (shout): GOING UP!
+
 LEVEL 5
 brief_5_1.mp3   General Blackpaw: There she is. Caliban's Sky-Fortress, ten thousand feet up, with a second bomb on board. OVERLORD GRIZZ has the flight deck.
-brief_5_2.mp3   General Blackpaw: And here's a new problem. DR. PINFEATHER. Loves dynamite, hates everybody. He's wired the whole bridge to blow.
+brief_5_2.mp3   General Blackpaw: And DR. PINFEATHER got there ahead of us. Loves dynamite, hates everybody. He's wired the whole bridge to blow.
 brief_5_3.mp3   General Blackpaw: When the floor lights up under you, don't be standing on it. Shut him down before he shuts us down.
 brief_5_4.mp3   Agent Petra: Short fuse, big mouth. My favorite kind of target.
 brief_5_5.mp3   Betto: Falling ten thousand feet doesn't hurt at all. It's the stopping!
@@ -72,3 +80,10 @@ brief_end_2.mp3   Captain Cockatoo: From up here you can see all of it. Whoever 
 brief_end_3.mp3   Betto: You think they're ever coming back? Because I scratched one of their bikes.
 brief_end_4.mp3   General Blackpaw: Let them send me the bill. You fought with honor, every one of you. Now get back here. Drinks are on me.
 brief_end_5.mp3   Everybody (shout): WE KICKED ASS!
+
+DR. PINFEATHER, DURING THE CLIMB
+climb_1.mp3   Dr. Pinfeather: Mind the gap! Hee hee hee!
+climb_2.mp3   Dr. Pinfeather: Going up? I'm going BOOM!
+climb_3.mp3   Dr. Pinfeather: I took out the stairs! And the lobby! And the plumbing!
+climb_4.mp3   Dr. Pinfeather: Hold still! I'm trying to blow you up!
+climb_boom.mp3   Dr. Pinfeather: Ka-boom! Oh, I love my job!
