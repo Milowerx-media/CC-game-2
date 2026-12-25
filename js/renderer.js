@@ -1,11 +1,11 @@
-import { HERO_SIZE } from "./entities.js?v=160";
+import { HERO_SIZE } from "./entities.js?v=161";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=160";
+} from "./level.js?v=161";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -280,70 +280,55 @@ export const THEME_PANO_W = 1680;
 export const THEME_PANO_OVERLAP = 140;
 export const THEME_PANO_STEP = THEME_PANO_W - THEME_PANO_OVERLAP; // 1540px (full 5-strip cycle = 7700px!)
 
-function getFeatheredThemePanoStrip(img) {
-  if (!img || !img.width) return img;
-  let cached = _featheredExteriorCache.get(img);
-  if (cached) return cached;
-
-  // Preserve full crisp HD resolution (up to 4096px safe mobile GPU limit) so 50" 4K TVs stay razor-sharp!
-  const natW = Math.min(4096, Math.max(THEME_PANO_W, img.naturalWidth || img.width || THEME_PANO_W));
-  const natH = Math.min(2048, Math.max(720, img.naturalHeight || img.height || 720));
-  const c = document.createElement("canvas");
-  c.width = natW;
-  c.height = natH;
+// The left edge of each painting dissolves over the one before it. Only that edge is copied (not the whole painting):
+// the old full-size copies froze the game for a moment the first time you walked into each area, and ate graphics memory.
+// The dissolve is kept narrow so the pillar standing on the seam hides all of it.
+const SEAM_BLEND = 84;
+const _seamEdgeCache = new WeakMap();
+function seamEdge(img, stripW, overlap) {
+  let c = _seamEdgeCache.get(img);
+  if (c) return c;
+  const k = img.naturalHeight / 720;
+  c = document.createElement("canvas"); c.width = Math.ceil(overlap * k); c.height = img.naturalHeight;
   const g = c.getContext("2d");
-  g.imageSmoothingEnabled = true;
-  g.imageSmoothingQuality = "high";
-  g.drawImage(img, 0, 0, natW, natH);
-
-  const maskGrad = g.createLinearGradient(0, 0, natW, 0);
-  const blendFrac = THEME_PANO_OVERLAP / THEME_PANO_W;
-  const steps = 16;
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const ease = 0.5 - 0.5 * Math.cos(Math.PI * t);
-    maskGrad.addColorStop(t * blendFrac, `rgba(0,0,0,${ease.toFixed(4)})`);
-  }
-  maskGrad.addColorStop(1, "rgba(0,0,0,1)");
-  g.globalCompositeOperation = "destination-in";
-  g.fillStyle = maskGrad;
-  g.fillRect(0, 0, natW, natH);
-
-  _featheredExteriorCache.set(img, c);
+  g.drawImage(img, 0, 0, img.naturalWidth * overlap / stripW, img.naturalHeight, 0, 0, c.width, c.height);
+  const mask = g.createLinearGradient(0, 0, c.width, 0), a = 0.5 - SEAM_BLEND / overlap / 2;
+  mask.addColorStop(0, "rgba(0,0,0,0)");
+  for (let i = 0; i <= 8; i++) mask.addColorStop(a + (1 - 2 * a) * i / 8, `rgba(0,0,0,${(0.5 - 0.5 * Math.cos(Math.PI * i / 8)).toFixed(3)})`);
+  g.globalCompositeOperation = "destination-in"; g.fillStyle = mask; g.fillRect(0, 0, c.width, c.height);
+  _seamEdgeCache.set(img, c);
   return c;
 }
 
-function getFeatheredPanoStrip(img) {
-  if (!img || !img.width) return img;
-  let cached = _featheredExteriorCache.get(img);
-  if (cached) return cached;
+function drawStrip(ctx, img, dx, stripW, overlap) {
+  const cut = img.naturalWidth * overlap / stripW;
+  ctx.drawImage(seamEdge(img, stripW, overlap), dx, 0, overlap + 1, 720);
+  ctx.drawImage(img, cut, 0, img.naturalWidth - cut, img.naturalHeight, dx + overlap, 0, stripW - overlap, 720);
+}
 
-  // Preserve native 4K-sliced strip detail (4096x1024) instead of downsampling back to 720p!
-  const natW = Math.min(4096, Math.max(PANO_STRIP_W, img.naturalWidth || img.width || PANO_STRIP_W));
-  const natH = Math.min(2048, Math.max(720, img.naturalHeight || img.height || 720));
-  const c = document.createElement("canvas");
-  c.width = natW;
-  c.height = natH;
-  const g = c.getContext("2d");
-  g.imageSmoothingEnabled = true;
-  g.imageSmoothingQuality = "high";
-  g.drawImage(img, 0, 0, natW, natH);
+// Get every painting of the level ready before you start running, so no area change has to wait for one.
+let _warmed = null;
+function warmStrips(ctx, imgs, stripW, overlap) {
+  if (_warmed === imgs || !imgs.length || imgs.some((i) => !i || !i.complete || !i.naturalWidth)) return;
+  _warmed = imgs;
+  for (const img of imgs) { seamEdge(img, stripW, overlap); ctx.drawImage(img, 0, 0, 1, 1); }
+}
 
-  const maskGrad = g.createLinearGradient(0, 0, natW, 0);
-  const blendFrac = PANO_OVERLAP / PANO_STRIP_W;
-  const steps = 16;
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const ease = 0.5 - 0.5 * Math.cos(Math.PI * t);
-    maskGrad.addColorStop(t * blendFrac, `rgba(0,0,0,${ease.toFixed(4)})`);
+// Something solid stands on every seam between two paintings: a freeway pillar, brick stack, rock column or old tree,
+// with rubble or tires at its foot. One letter per seam, in strip order: C concrete, B brick, R rock, T tree.
+const SEAM_COVERS = { city: "CCBC", subway: "RRRCR", docks: "BCTBC", factory: "BCCBC", skyfortress: "TTCBC", park: "TCRRT", citadel: "CCBBC" };
+const SEAM_ART = { C: "seam_concrete", B: "seam_brick", R: "seam_rock", T: "seam_trunk" };
+const SEAM_TINT = { subway: "rgba(24,84,74,0.30)", docks: "rgba(26,36,84,0.50)", factory: "rgba(150,88,24,0.26)", skyfortress: "rgba(84,40,78,0.22)", park: "rgba(20,30,16,0.36)", citadel: "rgba(48,46,40,0.12)" };
+function drawSeamCovers(ctx, theme, step, overlap, camX, W, doors) {
+  const plan = SEAM_COVERS[theme] || SEAM_COVERS.city;
+  for (let n = Math.max(1, Math.floor((camX - 260) / step)); n * step < camX + W + 260; n++) {
+    const cx = n * step + overlap * 0.5, post = tintedArt(SEAM_ART[plan[(n - 1) % plan.length]], SEAM_TINT[theme]), foot = tintedArt(`seam_base${(n % 3) + 1}`, SEAM_TINT[theme]);
+    if (post) ctx.drawImage(post, cx - 126, -20, 252, 616);
+    if (foot && !(doors || []).some((d) => Math.abs(d.x + d.w * 0.5 - cx) < 230)) {
+      ctx.fillStyle = "rgba(0,0,0,0.32)"; ctx.beginPath(); ctx.ellipse(cx, 602, 200, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(foot, cx - 200, 604 - 222, 400, 230);
+    }
   }
-  maskGrad.addColorStop(1, "rgba(0,0,0,1)");
-  g.globalCompositeOperation = "destination-in";
-  g.fillStyle = maskGrad;
-  g.fillRect(0, 0, natW, natH);
-
-  _featheredExteriorCache.set(img, c);
-  return c;
 }
 
 // Real Vision-cutout foreground road vehicles extracted 1:1 from 2880x720 pano_0..3.jpg so heroes, townsfolk (like Ace the Hawk!)
@@ -502,6 +487,10 @@ export function renderGame(ctx, state) {
   // === WORLD SPACE (1.0x — CITY BUILDINGS, DOORS, CARS & CHARACTERS ALL LOCKED TOGETHER!) ===
   ctx.save();
   ctx.translate(-cameraX, 0);
+  // Safety net: if any drawing routine leaves the canvas in the wrong place, the next group of things still lands on screen.
+  // (An extra ctx.restore() in the flamethrower pickup used to throw every hero and villain off screen.)
+  const worldView = ctx.getTransform();
+  const reView = () => { ctx.setTransform(worldView); ctx.globalAlpha = 1; };
 
   // 2. SEAMLESS 1.0x STITCHED HD CITY PANORAMA BOULEVARD (or Multi-Floor Infested Hallway Corridor!)
   const isOppositeSide = Boolean(level && level.isOppositeSide);
@@ -526,13 +515,11 @@ export function renderGame(ctx, state) {
         const raw = themePanos[idx % stripCount] || fallbackImg;
         if (!raw || !raw.complete || raw.naturalWidth === 0) continue;
         const dx = idx * THEME_PANO_STEP;
-        if (idx === 0) {
-          ctx.drawImage(raw, -32, 0, THEME_PANO_W + 32, 720);
-        } else {
-          const feathered = getFeatheredThemePanoStrip(raw);
-          ctx.drawImage(feathered, dx, 0, THEME_PANO_W, 720);
-        }
+        if (idx === 0) ctx.drawImage(raw, -32, 0, THEME_PANO_W + 32, 720);
+        else drawStrip(ctx, raw, dx, THEME_PANO_W, THEME_PANO_OVERLAP);
       }
+      warmStrips(ctx, themePanos, THEME_PANO_W, THEME_PANO_OVERLAP);
+      drawSeamCovers(ctx, theme, THEME_PANO_STEP, THEME_PANO_OVERLAP, panoCamX, W, level.doors);
     } else if (hasPanoStrips) {
       const panos = assets.panoStrips;
       const startIdx = Math.max(0, Math.floor((panoCamX - PANO_OVERLAP - 48) / PANO_STRIP_STEP));
@@ -541,13 +528,11 @@ export function renderGame(ctx, state) {
         const img = panos[idx % panos.length];
         if (!img) continue;
         const dx = idx * PANO_STRIP_STEP;
-        if (idx === 0) {
-          ctx.drawImage(img, -32, 0, PANO_STRIP_W + 32, 720);
-        } else {
-          const feathered = getFeatheredPanoStrip(img);
-          ctx.drawImage(feathered, dx, 0, PANO_STRIP_W, 720);
-        }
+        if (idx === 0) ctx.drawImage(img, -32, 0, PANO_STRIP_W + 32, 720);
+        else drawStrip(ctx, img, dx, PANO_STRIP_W, PANO_OVERLAP);
       }
+      warmStrips(ctx, panos, PANO_STRIP_W, PANO_OVERLAP);
+      drawSeamCovers(ctx, "city", PANO_STRIP_STEP, PANO_OVERLAP, panoCamX, W, level.doors);
     } else {
       const seq = THEME_LANDMARK_SEQUENCES[theme] || THEME_LANDMARK_SEQUENCES.city;
       const startIdx = Math.max(0, Math.floor((panoCamX - STREET_OVERLAP - 48) / STREET_TILE_STEP));
@@ -808,6 +793,7 @@ export function renderGame(ctx, state) {
     if (pk.collected) continue;
     if (pk.x < cameraX - 60 || pk.x > cameraX + W + 60) continue;
     drawPickup(ctx, pk, time, assets);
+    reView();
   }
 
   // 8b. Friendly Outdoor Incidental Townsfolk strolling along safe building sidewalks!
@@ -818,6 +804,7 @@ export function renderGame(ctx, state) {
     }
   }
 
+  reView();
   // 9. Enemies
   for (const en of enemies) {
     if (en.dead) continue;
@@ -825,6 +812,7 @@ export function renderGame(ctx, state) {
     drawEnemy(ctx, assets, en, time);
   }
 
+  reView();
   // 10a. Mid-Level Mini-Boss (Ratini in Armored Scrap-Mech & Chapter Mid-Bosses!)
   if (miniBoss && !miniBoss.dead && miniBoss.active && miniBoss.x < cameraX + W + 280) {
     ctx.save();
@@ -858,6 +846,7 @@ export function renderGame(ctx, state) {
     }
   }
 
+  reView();
   // 10d. Full 3-Teammate Squad Relief Drop-In during tough Final Boss fights!
   if (squadRelief && squadRelief.length > 0) {
     for (const mate of squadRelief) {
@@ -882,6 +871,7 @@ export function renderGame(ctx, state) {
     drawArenaBarrier(ctx, bA.right - 6, time);
   }
 
+  reView();
   // 12. Boss Ground Shockwaves
   for (const sw of shockwaves) {
     drawGroundShockwave(ctx, sw, time);
@@ -894,6 +884,7 @@ export function renderGame(ctx, state) {
     }
   }
 
+  reView();
   // 13. Player Afterimages + Hero Sprite(s) (1P or 2P Local Co-Op!) + Rescue Ally Cameo!
   if (rescueAlly) {
     drawRescueAlly(ctx, assets, rescueAlly, time);
@@ -1008,6 +999,7 @@ export function renderGame(ctx, state) {
     drawHeroSpeechBubble(ctx, player, activeQuip, visTopY);
   }
 
+  reView();
   // 14. Projectiles & Spinning Thrown Bombs!
   for (const pr of projectiles) {
     drawProjectile(ctx, assets, pr, time);
@@ -2030,21 +2022,21 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=160`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=161`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
 const MOUND_TINT = { subway: "rgba(24,84,74,0.36)", docks: "rgba(26,36,84,0.50)", factory: "rgba(150,88,24,0.32)", skyfortress: "rgba(84,40,78,0.18)", park: "rgba(40,66,34,0.26)", citadel: "rgba(48,46,40,0.18)" };
-const moundCache = new Map();
-function moundFor(n, theme) {
-  const img = doorArt(`door_mound${n}`), key = `${n}|${theme}`;
-  if (!img) return null;
-  let c = moundCache.get(key);
+const tintCache = new Map();
+function tintedArt(name, tint) {
+  const img = doorArt(name), key = `${name}|${tint}`;
+  if (!img || !tint) return img;
+  let c = tintCache.get(key);
   if (!c) {
     c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
     const g = c.getContext("2d");
-    g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = MOUND_TINT[theme] || "rgba(0,0,0,0)"; g.fillRect(0, 0, c.width, c.height);
-    moundCache.set(key, c);
+    g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = tint; g.fillRect(0, 0, c.width, c.height);
+    tintCache.set(key, c);
   }
   return c;
 }
@@ -2053,7 +2045,7 @@ function drawRealDoor(ctx, d, isNear, time) {
   const bugs = Boolean(d.isDungeon), w = d.w, cx = d.x + w * 0.5, base = d.doorBotY, h = base - d.doorTopY;
   const lamp = doorArt(bugs ? "door_lamp_red" : "door_lamp_green");
   if (d.jamb === "mound") {
-    const pile = moundFor(d.mound, d.theme), k = h / 344; // the art's dug-out opening is 216 x 344, 22 px above its bottom edge
+    const pile = tintedArt(`door_mound${d.mound}`, MOUND_TINT[d.theme]), k = h / 344; // the art's dug-out opening is 216 x 344, 22 px above its bottom edge
     if (pile) {
       ctx.fillStyle = "rgba(0,0,0,0.34)"; ctx.beginPath(); ctx.ellipse(cx, base + 4, 236, 13, 0, 0, Math.PI * 2); ctx.fill();
       ctx.drawImage(pile, cx - pile.width * k * 0.5, base - (pile.height - 22) * k, pile.width * k, pile.height * k);
@@ -2536,7 +2528,6 @@ function drawPickup(ctx, pk, time, assets) {
     ctx.stroke();
     ctx.fillStyle = "#ffd166";
     ctx.fillText(lbl, pk.x, cy - 28);
-    ctx.restore();
     return;
   } else if (pk.kind === "repulsor") {
     // 360° Repulsor Shock-Core Pickup (+3 Instant Anti-Swarm Repulsor Blasts!)
@@ -2571,7 +2562,6 @@ function drawPickup(ctx, pk, time, assets) {
     ctx.stroke();
     ctx.fillStyle = "#9ef7ff";
     ctx.fillText(lbl, pk.x, cy - 26);
-    ctx.restore();
     return;
   } else if (pk.kind === "loot") {
     const artKey = (pk.itemDef && (pk.itemDef.art || pk.itemDef.id)) || "scrap_crate";

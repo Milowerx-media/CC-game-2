@@ -7,8 +7,8 @@
 // Everything (riders, villains, bullets, buildings) has the same three numbers, so a hit only counts
 // when all three line up. project() turns them into a spot and a size on screen.
 
-import { sound } from "./audio.js?v=160";
-import { HERO_SIZE } from "./entities.js?v=160";
+import { sound } from "./audio.js?v=161";
+import { HERO_SIZE } from "./entities.js?v=161";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -44,7 +44,7 @@ function loadArt() {
   artAsked = true;
   for (const n of ["bank", "cinema", "library", "school", "hospital", "police", "radio", "factory", "warehouse", "watertank", "sunset", "tower1", "tower2", "tower3", "mist0", "mist1", "mist2", "bikes", "fire", "jetpack"]) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=160`;
+    img.src = `assets/sky/${n}.webp?v=161`;
     ART[n] = img;
   }
 }
