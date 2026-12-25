@@ -7,8 +7,8 @@
 // Everything (riders, villains, bullets, buildings) has the same three numbers, so a hit only counts
 // when all three line up. project() turns them into a spot and a size on screen.
 
-import { sound } from "./audio.js?v=130";
-import { HERO_SIZE } from "./entities.js?v=130";
+import { sound } from "./audio.js?v=140";
+import { HERO_SIZE } from "./entities.js?v=140";
 
 const W = 1280, H = 720;
 const ALT_MIN = 34, ALT_MAX = 470;
@@ -43,7 +43,7 @@ function loadArt() {
   artAsked = true;
   for (const n of ["bank", "cinema", "library", "school", "hospital", "police", "radio", "factory", "warehouse", "watertank", "sunset"]) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=130`;
+    img.src = `assets/sky/${n}.webp?v=140`;
     ART[n] = img;
   }
 }
@@ -212,6 +212,16 @@ export class SkyRun {
       if (!r) this.riders[i] = { p, x: 300 - i * 110, alt: 190 + i * 70, z: 0.5 - i * 0.3, vx: 0, va: 0, vz: 0, down: 0, cd: 0, flash: 0 };
       else r.p = p;
     });
+  }
+
+  // Developer mode: jump to just before the next checkpoint so it triggers normally.
+  devNextSection() {
+    const next = CHECKPOINTS[this.section + 1];
+    if (next === undefined) return;
+    this.dist = Math.max(this.dist, next - 200);
+    this.obs = []; this.foes = []; this.shots = [];
+    const skip = (list) => { const i = list.findIndex((o) => o.d > next + 700); return i < 0 ? list.length : i; };
+    this.iO = Math.max(this.iO, skip(this.course.obs)); this.iF = Math.max(this.iF, skip(this.course.foes)); this.iG = Math.max(this.iG, skip(this.course.gifts));
   }
 
   upRiders() { return this.riders.filter((r) => r.down <= 0); }

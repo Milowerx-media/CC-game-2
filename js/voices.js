@@ -367,7 +367,9 @@ const RECORDED_CLIPS = new Set([
   "socrates_combo_01", "socrates_combo_02",
   "socrates_hurt_01", "socrates_hurt_02",
   "socrates_powerup_01", "socrates_powerup_02",
-  "socrates_super_01", "socrates_miniboss_01", "socrates_boss_01"
+  "socrates_super_01", "socrates_miniboss_01", "socrates_boss_01",
+  // Shopkeepers (which line plays when: the "clips" lists in js/interior.js)
+  "grizzly_caliban", "grizzly_hello", "grizzly_hello_socrates", "grizzly_news", "grizzly_sharp_betto", "grizzly_sharp_cockatoo", "grizzly_sharp_petra", "grizzly_sharp_socrates", "grizzly_shelves", "grizzly_tonic", "roxie_gift", "roxie_luck", "roxie_luck_cockatoo", "roxie_patrols", "roxie_welcome", "roxie_welcome_cockatoo", "stripes_news", "stripes_railyard", "stripes_reactor", "stripes_salute"
 ]);
 
 class VoiceManager {
@@ -547,7 +549,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${lineId}.mp3?v=130`);
+      const audio = new Audio(`assets/voices/${lineId}.mp3?v=140`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio;
       this.speakingSpeaker = speaker;

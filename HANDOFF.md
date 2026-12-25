@@ -5,7 +5,7 @@ Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one w
 1. Read this file before changing anything.
 2. When you finish, add an entry to the log at the bottom: what changed, what is left.
 3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
-4. Change every `?v=130` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+4. Change every `?v=140` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
 
 The owner doesn't code. Explain changes in plain language.
 
@@ -27,6 +27,9 @@ The owner doesn't code. Explain changes in plain language.
 | Where shopkeepers stand | `PERCHES` in `js/interior.js` |
 | Hover bike level (Level 8) | `js/skyrun.js`. Course: `buildCourse()`. Villains: `FOES`. Checkpoints: `CHECKPOINTS`. |
 | LEVEL COMPLETE screen and level title cards | `js/levelcuts.js`, styles `.cut-*` at the end of `style.css`, sounds `playCutSlam` and `playLevelFanfare` in `js/audio.js`. Card art: `assets/cards/level_1.webp` to `level_8.webp`. |
+| Developer mode and the bug log | `js/devmode.js`. Skip logic: `devSkipAhead` in `js/game.js`. When the owner sends `CC-bug-report.html`, it holds his notes, screenshots, positions and any errors. |
+| Shopkeeper voices | `clips` lists next to the `lines` in `js/interior.js`, clip names registered in `js/voices.js`. Subtitles match what the recordings say, so change both together. |
+| Size of heroes seen from behind | `BACK_VIEW_SCALE` in `js/renderer.js` (doors, ladders) and `heroScale` in `js/interior.js` (shops) |
 | Fuse box and code lock puzzles | `js/puzzles.js`. Which safe gets which: `SAFE_KINDS` in `js/game.js`. |
 
 ## Traps
@@ -39,6 +42,8 @@ The owner doesn't code. Explain changes in plain language.
 
 ## Still to do
 
+- Socrates' back-view sheet (`socrates_back_sheet.png`) is a repair. The original had the top of his head cut off, so Claude rebuilt the crown from his own feathers and front-view tufts. His arms are still ragged. Needs a new sheet from the owner.
+- Coach Stripes (`maggie` in the code) and Grizzly say "Reactor Core", "Crater Plaza" and "Trading Post" style names from an older script. The first Grizzly clip was trimmed to "Well I'll be feathered!" because it went on to name a different shop.
 - The Level 8 title card is a stand-in Claude assembled from game art. The owner painted cards 1 to 7. Swap in his if he makes one.
 - The Level 6 background (`pano_park_1.jpg`) shows a real movie's park sign and logo. Replace before any public or paid release.
 - The upstairs "infested building" hallways have no furniture to climb yet.
@@ -46,6 +51,14 @@ The owner doesn't code. Explain changes in plain language.
 - Difficulty tuning after friends play it.
 
 ## Log
+
+### v1.4.00, Claude, Dec 24 2026
+- Developer mode (Settings): can't die, skip ahead, finish level, log bugs with a screenshot, save them as one report file. Developer runs don't go on the scoreboard.
+- Heroes no longer shrink when seen from behind on doors and ladders. Socrates was worst (57 percent of his size). He was also too small in shops from the front and back.
+- Socrates' missing head top repaired as a stopgap.
+- Real voices for Grizzly, Roxie and Coach Stripes (20 clips from 18 recordings).
+- Shopkeepers no longer call Betto "Captain Cockatoo".
+- Sharper Level 5 title card from the owner.
 
 ### v1.3.00, Claude, Dec 24 2026
 - Hard cuts between levels, Broforce style: boss dies, LEVEL COMPLETE! slams in with a fanfare, score count-up and rank, then the next level's title card, then straight into play. The talking briefing is now optional between levels (Y on the title card). It still plays when a game starts from the title screen.

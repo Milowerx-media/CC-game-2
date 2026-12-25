@@ -1,11 +1,11 @@
-import { HERO_SIZE } from "./entities.js?v=130";
+import { HERO_SIZE } from "./entities.js?v=140";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=130";
+} from "./level.js?v=140";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -5704,6 +5704,10 @@ function drawHeroSpeechBubble(ctx, player, quip, minVisTopY = 70) {
   ctx.restore();
 }
 
+// The back-view sheets are drawn smaller than the side-view sheets, so each needs its own scale to
+// come out the same height on screen. If a *_back_sheet.png is replaced: side height x side scale x 1.18 / back height.
+const BACK_VIEW_SCALE = { cockatoo: 0.80, petra: 0.278, socrates: 0.82 };
+
 function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
   const d = doorWalk.door;
   const p = Math.min(1, Math.max(0, doorWalk.t / doorWalk.duration));
@@ -5724,7 +5728,7 @@ function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
   const frameIdx = Math.floor(time * 13) % frameCount;
   const frameName = `f${frameIdx}`;
   const bodySize = HERO_SIZE[charId] || 1;
-  const spriteScale = (isSoc ? 0.50 * bodySize : isPetra ? 0.23 : 0.60 * bodySize) * depthScale;
+  const spriteScale = (isSoc ? BACK_VIEW_SCALE.socrates * bodySize : isPetra ? BACK_VIEW_SCALE.petra : BACK_VIEW_SCALE.cockatoo * bodySize) * depthScale;
 
   ctx.save();
   // Ground shadow shrinking as the hero walks up to the shop doorway threshold
@@ -5738,7 +5742,7 @@ function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
     const cw = img.naturalWidth / 4;
     const ch = img.naturalHeight / 4;
     const col = Math.floor(time * 10) % 4;
-    const drawH = 262 * bodySize * depthScale;
+    const drawH = 298 * bodySize * depthScale;
     const drawW = drawH * (cw / ch);
     ctx.globalAlpha = fadeAlpha;
     ctx.drawImage(img, col * cw, 3 * ch, cw, ch, curX - drawW * 0.5, curY - drawH + 8, drawW, drawH);
@@ -5896,7 +5900,7 @@ function drawPlayerArt(ctx, assets, player, time) {
       const cw = bSheet.naturalWidth / 4;
       const ch = bSheet.naturalHeight / 4;
       const col = Math.floor(Math.abs(player.climbAnimTime || 0) * 1.3) % 4;
-      const drawH = Math.round(224 * HERO_SIZE_BOOST);
+      const drawH = 298;
       const drawW = drawH * (cw / ch);
       ctx.save();
       ctx.translate(player.footX, player.footY + 10);
@@ -5908,7 +5912,7 @@ function drawPlayerArt(ctx, assets, player, time) {
       const backKey = isSocrates ? "socratesBack" : isPetra ? "petraBack" : "heroBack";
       const backFrames = isSocrates ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
       const climbIdx = Math.floor(Math.abs(player.climbAnimTime || 0) * 1.45) % backFrames.length;
-      const backScale = (isSocrates ? 0.50 : isPetra ? 0.21 : 0.56) * HERO_SIZE_BOOST;
+      const backScale = isSocrates ? BACK_VIEW_SCALE.socrates : isPetra ? BACK_VIEW_SCALE.petra : BACK_VIEW_SCALE.cockatoo;
       if (assets.sheets && assets.sheets[backKey]) {
         usingLadderBackView = true;
         assets.drawSpriteFrame(ctx, backKey, backFrames[climbIdx], player.footX, player.footY + 4, {

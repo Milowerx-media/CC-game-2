@@ -1,7 +1,7 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { HERO_SIZE } from "./entities.js?v=130";
-import { sound } from "./audio.js?v=130";
+import { HERO_SIZE } from "./entities.js?v=140";
+import { sound } from "./audio.js?v=140";
 
 export const INTERIORS = {
   tavern: {
@@ -57,24 +57,27 @@ export const INTERIORS = {
         talked: false,
         giftGiven: false,
         getDialogue(heroId, giftGiven) {
-          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Sergeant Socrates" : "Captain Cockatoo";
+          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Sergeant Socrates" : heroId === "betto" ? "Betto" : "Captain Cockatoo";
           if (!giftGiven) {
             return {
               lines: [
                 heroId === "socrates"
-                  ? "Well I'll be feathered... Sergeant Socrates! Pull up a stool at The Rusty Tap — still grumbling on that brass peg-leg, eh?"
-                  : `Well I'll be feathered... ${heroName}! Welcome to The Rusty Tap.`,
+                  ? "Well I'll be feathered, Sergeant Socrates! I thought you retired after the Feather-Corps siege. Still grumbling on that brass peg-leg, huh?"
+                  : "Well I'll be feathered!",
                 "Caliban dropped the big one on Sector 07 and turned downtown into rubble. Ratini's thugs, Caliban's Enforcers, and Clockwork Spiders own the streets now.",
-                "Here — on the house from behind the bar. Drink this Rad-Tonic to restore full armor and activate an Energy Shield!"
+                "There you go, on the house, from behind the counter. Drink this Rad-Tonic to restore full armor and activate an Energy Shield."
               ],
+              clips: [heroId === "socrates" ? "grizzly_hello_socrates" : "grizzly_hello", "grizzly_news", "grizzly_tonic"],
               reward: { type: "heal_shield", label: "DRINK RAD-TONIC (FULL HP + SHIELD)" }
             };
           }
           return {
             lines: [
-              `Stay sharp out there, ${heroName}. My stools and jukebox are always open if you need a breather.`,
-              "Caliban's holed up in Crater Citadel at the end of the boulevard. Give him a knuckle sandwich for me!"
+              `Stay sharp out there, ${heroId === "socrates" ? "Sergeant" : heroName}.`,
+              "My shelves are always open if you need a breather.",
+              "Caliban's holed up in the Crater Plaza, past the Fallout Overpass. Give him a knuckle sandwich for me!"
             ],
+            clips: [`grizzly_sharp_${heroId}`, "grizzly_shelves", "grizzly_caliban"],
             reward: null
           };
         }
@@ -250,21 +253,23 @@ export const INTERIORS = {
         talked: false,
         giftGiven: false,
         getDialogue(heroId, giftGiven) {
-          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Socrates" : "Captain Cockatoo";
+          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Socrates" : heroId === "betto" ? "Betto" : "Captain Cockatoo";
           if (!giftGiven) {
             return {
               lines: [
-                `Welcome to Metro Supply & Trade, ${heroName}! You made it past the downtown gauntlet!`,
+                `Welcome to Metro Supply & Trade${heroId === "cockatoo" ? ", Captain Cockatoo" : ""}! You made it past the downtown gauntlet!`,
                 "My terminal picked up heavy Caliban Enforcer patrols, Ratini bruisers, and Spider-Beetles all across the Fallout Overpass ahead.",
                 "Here — fresh off the weapon rack. Take this Super Power Cell and an armor recharge on the house!"
               ],
+              clips: [heroId === "cockatoo" ? "roxie_welcome_cockatoo" : "roxie_welcome", "roxie_patrols", "roxie_gift"],
               reward: { type: "mega", label: "CLAIM 2× SUPER POWER + SHIELD" }
             };
           }
           return {
             lines: [
-              `Good luck crossing the Fallout Overpass, ${heroName}! Don't miss the Brick Safehouse in Subway Plaza if you need Doc Featherstone.`
+              `Good luck crossing the Fallout Overpass${heroId === "cockatoo" ? ", Captain" : ""}! Don't miss the Brick Safehouse in Subway Plaza if you need Doc Featherstone!`
             ],
+            clips: [heroId === "cockatoo" ? "roxie_luck_cockatoo" : "roxie_luck"],
             reward: null
           };
         }
@@ -455,7 +460,7 @@ export const INTERIORS = {
         talked: false,
         giftGiven: false,
         getDialogue(heroId, giftGiven) {
-          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Sergeant Socrates" : "Captain Cockatoo";
+          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Sergeant Socrates" : heroId === "betto" ? "Betto" : "Captain Cockatoo";
           if (!giftGiven) {
             return {
               lines: [
@@ -492,17 +497,19 @@ export const INTERIORS = {
           if (heroId === "socrates") {
             return {
               lines: [
-                "Sergeant Socrates! Your Orbital Brass Mortar lit up the entire railyard like championship fireworks!",
-                "Keep your head in the game and give Caliban a salute he'll never forget!"
+                "Sergeant Socrates! Your Orbital Brass Mortar lit up the entire railyard like the Fourth of July!",
+                "The Feathered Freedom Fighters are rallying behind you. Give Mecha-Caliban a salute he'll never forget!"
               ],
+              clips: ["stripes_railyard", "stripes_salute"],
               reward: null
             };
           }
           return {
             lines: [
-              "Alright, champs! Everyone in the underground shelters just heard the news — the Feathered Freedom Fighters broke Ratini's blockade!",
-              "Push through the Reactor Core, tag-swap your squad with LB or Tab, and bring home the victory!"
+              "Everyone in the underground shelters just heard the news. The Feathered Freedom Fighters broke Ratini's blockade!",
+              "Push through the Reactor Core and bring peace back to Sector 07!"
             ],
+            clips: ["stripes_news", "stripes_reactor"],
             reward: null
           };
         }
@@ -551,7 +558,7 @@ export const INTERIORS = {
         talked: false,
         giftGiven: false,
         getDialogue(heroId, giftGiven) {
-          const heroName = heroId === "petra" ? "Agent Petra" : heroId === "socrates" ? "Sergeant Socrates" : "Captain Cockatoo";
+          const heroName = heroId === "petra" ? "Agent Petra" : heroId === "socrates" ? "Sergeant Socrates" : heroId === "betto" ? "Betto" : "Captain Cockatoo";
           if (!giftGiven) {
             return {
               lines: [
@@ -641,7 +648,7 @@ export const INTERIORS = {
         talked: false,
         giftGiven: false,
         getDialogue(heroId, giftGiven) {
-          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Sergeant Socrates" : "Captain Cockatoo";
+          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Sergeant Socrates" : heroId === "betto" ? "Betto" : "Captain Cockatoo";
           if (!giftGiven) {
             return {
               lines: [
@@ -860,7 +867,7 @@ export const INTERIORS = {
         talked: false,
         giftGiven: false,
         getDialogue(heroId, giftGiven) {
-          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Sergeant Socrates" : "Captain Cockatoo";
+          const heroName = heroId === "petra" ? "Petra" : heroId === "socrates" ? "Sergeant Socrates" : heroId === "betto" ? "Betto" : "Captain Cockatoo";
           if (!giftGiven) {
             return {
               lines: [
@@ -1876,7 +1883,7 @@ function drawInteriorHeroArt(ctx, session, assets, player, time) {
   const isHdSide = sheetKey === "heroSide" || sheetKey === "heroArmorSide" || sheetKey === "petraSide" || sheetKey === "socratesSide" || sheetKey === "socratesSideLeft";
   const heroScale = isHdSide
     ? (isSocrates ? 0.425 : isPetra ? 0.190 : 0.545)
-    : (isSocrates ? 0.51 : isPetra ? 0.23 : 0.66);
+    : (isSocrates ? 0.69 : isPetra ? 0.23 : 0.66); // matched to the side view's height
 
   const drawn = assets.drawSpriteFrame(ctx, sheetKey, frame, session.px, session.py + 6, {
     facing: drawFacing,

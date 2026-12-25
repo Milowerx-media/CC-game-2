@@ -1,10 +1,11 @@
-import { AssetStore } from "./sprites.js?v=130";
-import { sound } from "./audio.js?v=130";
-import { voices } from "./voices.js?v=130";
-import { LockpickMinigame } from "./lockpick.js?v=130";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=130";
-import { SkyRun } from "./skyrun.js?v=130";
-import { LevelCuts } from "./levelcuts.js?v=130";
+import { AssetStore } from "./sprites.js?v=140";
+import { sound } from "./audio.js?v=140";
+import { voices } from "./voices.js?v=140";
+import { LockpickMinigame } from "./lockpick.js?v=140";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=140";
+import { SkyRun } from "./skyrun.js?v=140";
+import { LevelCuts } from "./levelcuts.js?v=140";
+import { DEV, DevTools } from "./devmode.js?v=140";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -18,7 +19,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=130";
+} from "./level.js?v=140";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -36,9 +37,9 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=130";
-import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame } from "./renderer.js?v=130";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=130";
+} from "./entities.js?v=140";
+import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame } from "./renderer.js?v=140";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=140";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -65,11 +66,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=130";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=130";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=130";
+} from "./economy.js?v=140";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=140";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=140";
 
-export const GAME_VERSION = "v1.3.00";
+export const GAME_VERSION = "v1.4.00";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -144,6 +145,8 @@ const ui = {
   setZoomVal: document.getElementById("set-zoom-val"),
   setTouch: document.getElementById("set-touch"),
   setTouchVal: document.getElementById("set-touch-val"),
+  setDev: document.getElementById("set-dev"),
+  setDevVal: document.getElementById("set-dev-val"),
   setFullscreen: document.getElementById("set-fullscreen"),
   setFullscreenVal: document.getElementById("set-fullscreen-val"),
   btnSettingsHud: document.getElementById("btn-settings-hud"),
@@ -1580,7 +1583,7 @@ function loadHighScores() {
 }
 
 function saveHighScore() {
-  if (state.score <= 0) return;
+  if (state.score <= 0 || DEV.on) return; // developer runs never go on the scoreboard
   const list = loadHighScores();
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
   const mins = Math.floor(state.runTime / 60);
@@ -2809,6 +2812,7 @@ function getSettingsButtons() {
     ui.setZoom,
     ui.setTouch,
     ui.setFullscreen,
+    ui.setDev,
     ui.btnSettingsClose,
     ui.btnClearSave && !ui.btnClearSave.classList.contains("hidden") ? ui.btnClearSave : null
   ].filter(Boolean);
@@ -2847,6 +2851,7 @@ function syncSettingsUI() {
   setPill(ui.setVoicesVal, voices.ttsEnabled);
   setPill(ui.setMusicVal, !sound.musicMuted);
   setPill(ui.setSfxVal, !sound.sfxMuted && !sound.muted);
+  setPill(ui.setDevVal, DEV.on);
   setPill(ui.setZoomVal, state.mobileZoom, "ON (CLOSE)", "WIDE (1×)");
   setPill(ui.setTouchVal, touchUiEnabled, "ON", "OFF");
   const fsSupported = Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
@@ -2895,6 +2900,49 @@ function syncPauseFocus() {
 // === HARD CUTS BETWEEN LEVELS (the look lives in levelcuts.js) ===
 const cuts = new LevelCuts(ui.titleOverlay.parentElement);
 if (document.fonts && document.fonts.load) document.fonts.load("400 40px CutHeadline").catch(() => {});
+
+// === DEVELOPER MODE (buttons and bug log live in devmode.js) ===
+let devPrevMode = "playing";
+const devTools = new DevTools(ui.titleOverlay.parentElement, {
+  canvas,
+  describe() {
+    const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0], p = state.player;
+    const spot = state.sky ? `distance ${Math.round(state.sky.dist)}` : state.interior ? `inside ${state.interior.def.name}` : p ? `x ${Math.round(p.x)}` : "";
+    return {
+      where: `Level ${meta.num} ${meta.title} | ${ui.zoneName ? ui.zoneName.textContent : ""} | ${spot} | ${state.selectedHero}${state.player2 ? ` + ${state.p2Hero || "P2"} (2 players)` : ""}`,
+      detail: `${GAME_VERSION} | screen: ${state.mode} | armor ${p ? `${p.hp}/${p.maxHp}` : "?"} | ${getActiveInputProfile()} | ${window.innerWidth}x${window.innerHeight} | ${navigator.userAgent}`
+    };
+  },
+  freeze() { devPrevMode = state.mode; state.mode = "devnote"; resetTouchInputs(); for (const k of ["left", "right", "up", "down", "shoot"]) input[k] = false; },
+  unfreeze() { state.mode = devPrevMode; lastTs = performance.now(); },
+  skip: () => devSkipAhead(),
+  finish: () => { if (state.mode === "playing") showLevelComplete("DEV: LEVEL SKIPPED"); }
+});
+
+function devSkipAhead() {
+  if (state.mode !== "playing" || !state.level) return;
+  if (state.sky) {
+    if (state.sky.boss) state.sky.boss.hp = Math.min(state.sky.boss.hp, 1);
+    else state.sky.devNextSection();
+    return;
+  }
+  const lvl = state.level, p = state.player, mb = lvl.miniBossArena, b = lvl.bossArena, h = lvl.hordeArena;
+  if (!b || b.triggerX > 900000) { showBanner("DEV", "LEAVE THIS BUILDING FIRST, THEN SKIP", 1.8); return; }
+  if (state.arenaLocked) { if (state.boss.active && !state.boss.dead) { state.boss.hp = 1; showBanner("DEV", "BOSS IS ONE HIT FROM DONE", 1.6); } return; }
+  if (state.miniBossLocked) { if (state.miniBoss && !state.miniBoss.dead) { state.miniBoss.hp = 1; showBanner("DEV", "MINI-BOSS IS ONE HIT FROM DONE", 1.6); } return; }
+  if (state.horde && state.horde.active) { showBanner("DEV", "CLEAR THE HORDE FIRST", 1.6); return; }
+  const stops = [];
+  if (h && state.horde && !state.horde.cleared) stops.push(h.triggerX - 180);
+  if (mb && state.miniBoss && !state.miniBoss.dead) stops.push(mb.triggerX - 180);
+  stops.push(b.triggerX - 180);
+  const next = stops.filter((x) => x > p.x + 40).sort((x, y) => x - y)[0];
+  const x = Math.min(p.x + 2200, next === undefined ? p.x + 400 : next);
+  for (const body of [p, state.player2]) {
+    if (!body) continue;
+    body.x = x - (body === p ? 0 : 60); body.y = 300; body.vx = 0; body.vy = 0; body.onLadder = false; body.invulnTimer = Math.max(body.invulnTimer, 1.5);
+  }
+  state.cameraX = Math.max(0, x - 420);
+}
 
 function currentRank() {
   return state.score >= 12000 ? "S" : state.score >= 7000 ? "A" : state.score >= 4000 ? "B" : "C";
@@ -4452,7 +4500,7 @@ function renderDialogueUI() {
   }
 
   // Speak NPC line via recorded clip or toggleable TTS!
-  const lineId = `npc_${npc.id}_${state.selectedHero}_${idx}`;
+  const lineId = (data.clips && data.clips[idx]) || `npc_${npc.id}_${state.selectedHero}_${idx}`;
   voices.speakNpcLine(lineId, data.lines[idx], npc.id);
 
   if (isLast && data.reward && !npc.giftGiven) {
@@ -4545,6 +4593,11 @@ window.addEventListener("blur", () => {
 });
 
 window.addEventListener("keydown", (e) => {
+  if (state.mode === "devnote") return; // typing a bug note
+  if (DEV.on && !e.repeat && !e.metaKey && !e.ctrlKey) {
+    if (e.code === "KeyL" && state.mode !== "title") { e.preventDefault(); devTools.openNote(); return; }
+    if (e.code === "KeyO" && state.mode === "playing") { devSkipAhead(); return; }
+  }
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Tab"].includes(e.code)) {
     e.preventDefault();
   }
@@ -5582,6 +5635,13 @@ if (ui.setCrisp) {
   });
 }
 if (ui.btnSettingsClose) ui.btnSettingsClose.addEventListener("click", () => closeSettings());
+if (ui.setDev) {
+  ui.setDev.addEventListener("click", () => {
+    devTools.setOn(!DEV.on);
+    syncSettingsUI();
+    sound.playUiSelect();
+  });
+}
 if (ui.setBubbles) {
   ui.setBubbles.addEventListener("click", () => {
     gameSettings.speechBubbles = !gameSettings.speechBubbles;
@@ -6047,8 +6107,8 @@ function updatePlaying(dt) {
 
   // Fell into a chasm!
   if (p.y > 760) {
-    if (p.hp > 1) {
-      p.hp -= 1;
+    if (p.hp > 1 || DEV.on) {
+      p.hp = Math.max(1, p.hp - 1);
       syncHpHud();
       sound.playPlayerHurt();
       p.x = state.checkpointX;
@@ -8213,8 +8273,9 @@ function frameLoop(ts) {
     lastTs = ts;
     state.time += dt;
 
+    devTools.sync(state.mode);
     try {
-      pollGamepad(dt);
+      if (state.mode !== "devnote") pollGamepad(dt);
     } catch (gpErr) {
       console.error("Gamepad poll error:", gpErr);
     }
