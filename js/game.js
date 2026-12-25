@@ -1,11 +1,11 @@
-import { AssetStore } from "./sprites.js?v=164";
-import { sound } from "./audio.js?v=164";
-import { voices } from "./voices.js?v=164";
-import { LockpickMinigame } from "./lockpick.js?v=164";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=164";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=164";
-import { LevelCuts } from "./levelcuts.js?v=164";
-import { DEV, DevTools } from "./devmode.js?v=164";
+import { AssetStore } from "./sprites.js?v=166";
+import { sound } from "./audio.js?v=166";
+import { voices } from "./voices.js?v=166";
+import { LockpickMinigame } from "./lockpick.js?v=166";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=166";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=166";
+import { LevelCuts } from "./levelcuts.js?v=166";
+import { DEV, DevTools } from "./devmode.js?v=166";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -19,7 +19,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=164";
+} from "./level.js?v=166";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -37,10 +37,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=164";
-import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=164";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=164";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=164";
+} from "./entities.js?v=166";
+import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=166";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=166";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=166";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -67,11 +67,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=164";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=164";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=164";
+} from "./economy.js?v=166";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=166";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=166";
 
-export const GAME_VERSION = "v1.8.00";
+export const GAME_VERSION = "v1.9.00";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -2228,7 +2228,7 @@ const skyHooks = {
     if (ui.bossTitle) ui.bossTitle.textContent = title;
     if (ui.bossBarFill) ui.bossBarFill.style.width = "100%";
     ui.bossHud.classList.remove("hidden");
-    showBanner("LEVEL 8 FINAL BOSS", "EMPEROR CALIBAN: WATCH THE BURNING LANES!", 3);
+    showBanner("LEVEL 8 FINAL BOSS", "EMPEROR CALIBAN: CLIMB OR DIVE PAST HIS FLAMES!", 3);
     voices.sayCombatQuip(state.selectedHero, "boss", true);
   },
   bossBar: (f) => {

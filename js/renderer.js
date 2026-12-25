@@ -1,12 +1,12 @@
-import { talkOpen } from "./beaks.js?v=164";
-import { HERO_SIZE } from "./entities.js?v=164";
+import { talkOpen } from "./beaks.js?v=166";
+import { HERO_SIZE } from "./entities.js?v=166";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=164";
+} from "./level.js?v=166";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2023,7 +2023,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=164`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=166`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -5946,7 +5946,7 @@ function drawPlayerArt(ctx, assets, player, time) {
   const isPetra = player.characterId === "petra";
   const isSocrates = player.characterId === "socrates";
   const isBetto = player.characterId === "betto";
-  const punchArt = isPetra ? doorArt("petra_punch") : isSocrates || isBetto ? null : doorArt("hero_punch");
+  const punchArt = isPetra ? doorArt("petra_punch") : isSocrates ? null : doorArt(isBetto ? "betto_punch" : "hero_punch");
   const hasConformedArmor = Boolean(!isPetra && !isSocrates && !isBetto && player.wornArmor && player.wornArmor.durability > 0 && assets.sheets && assets.sheets.heroArmorSide);
   const sideSheetKey = isPetra ? "petraSide" : (hasConformedArmor ? "heroArmorSide" : "heroSide");
   const hasSideSheet = Boolean(!isSocrates && !isBetto && assets.sheets && assets.sheets[sideSheetKey]);
@@ -6046,6 +6046,14 @@ function drawPlayerArt(ctx, assets, player, time) {
       ctx.arc(mX, mY, 24, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.restore();
+  } else if (isBetto && player.punchTimer > 0 && punchArt) {
+    // Betto's punch: wind up, arm out, impact, then the arm stays out. Three cells of 640, sized so his head matches his walk.
+    const t = player.punchTimer, cell = t > 0.41 ? 0 : t > 0.37 ? 1 : t > 0.1 ? 2 : 1, k = 0.486;
+    ctx.save();
+    ctx.translate(player.footX, player.footY + 4);
+    ctx.scale(player.facing * k * player.scaleX, k * player.scaleY);
+    ctx.drawImage(punchArt, cell * 640, 0, 640, 640, -306, cell === 2 ? -584 : -590, 640, 640);
     ctx.restore();
   } else if (isBetto) {
     // Playable Betto using his brand-new ultra-crisp 6-frame HD Nano Banana side-walk sheet (holding plasma rifle, zero jaggies!)

@@ -1,4 +1,4 @@
-import { buildFurniture, perchVillains } from "./furniture.js?v=164";
+import { buildFurniture, perchVillains } from "./furniture.js?v=166";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -431,7 +431,7 @@ export const CAMPAIGN_LEVELS = [
     theme: "sky",
     accent: "#ff9f6b",
     problem: "Caliban is making a run for it over the rooftops on what is left of his Hover-Throne, and every goon with a jetpack is covering his escape!",
-    objective: "Ride hover bikes across the skyline. Slip in front of the skyscrapers or behind them, blast the jetpack gang, and bring down EMPEROR CALIBAN for good!",
+    objective: "Ride hover bikes across the skyline. Weave through the jetpack gang, blast them out of the sky, and bring down EMPEROR CALIBAN for good!",
     threatTag: "GRAND FINALE: EMPEROR CALIBAN & THE JETPACK GANG",
     miniBossName: "",
     bossName: "⚠ EMPEROR CALIBAN: LAST FLIGHT OF THE HOVER-THRONE",

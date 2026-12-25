@@ -5,7 +5,7 @@ Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one w
 1. Read this file before changing anything.
 2. When you finish, add an entry to the log at the bottom: what changed, what is left.
 3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
-4. Change every `?v=164` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+4. Change every `?v=166` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
 
 The owner doesn't code. Explain changes in plain language.
 
@@ -15,6 +15,7 @@ The owner doesn't code. Explain changes in plain language.
 - **Half health:** 4 hits, Socrates 5. Dying fast is the point. Reference games: Broforce and Door Kickers.
 - **Humans are a legend.** They built this world, vanished, and nobody has ever seen one. The world is human-sized and the characters are small in it. Shopkeepers stand on counters, shelves and stools.
 - **Heroes jump in front of cars** and can stand on hoods and roofs.
+- **Hover bikes fly on one plane.** Everyone is at the same depth. Buildings are background scenery only: nobody dodges them and nothing hits them.
 - **He likes safe puzzles** where you have to figure something out.
 
 ## Where things are
@@ -59,6 +60,13 @@ The owner doesn't code. Explain changes in plain language.
 - Difficulty tuning after friends play it.
 
 ## Log
+
+### v1.9.00, Claude, Dec 24 2026
+
+- **No more depth in the hover bike flights** (owner's call). Bikes, villains, shots and pickups share one plane. Up and down climb and dive; jump and dash still do too. Buildings scroll by as two rows of parallax scenery (`drawScenery`), no collisions.
+- With no buildings to dodge the flights were nearly empty, so villains now come in waves (`wave` in `courseKit`), take more hits, shoot sooner and can't be killed off screen. Bosses on disks have about twice the health. To tune: `foes` in `FLIGHTS`, `hp` and `fire` in `FOES`.
+- Caliban's flame jet burns one of three heights (`BANDS`) instead of a lane, and he charges at your height.
+- Betto has his own punch, from the owner's drawings: `assets/betto_punch.webp` (wind up, arm out, impact), drawn in `drawPlayerArt` in `js/renderer.js`. The left-facing drawings were mirror images, so the game flips the right-facing ones.
 
 ### v1.8.00, Claude, Dec 24 2026
 
