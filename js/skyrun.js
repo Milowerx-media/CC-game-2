@@ -5,9 +5,9 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { sound } from "./audio.js?v=171";
-import { HERO_SIZE } from "./entities.js?v=171";
-import { flapRider, talkOpen } from "./beaks.js?v=171";
+import { sound } from "./audio.js?v=172";
+import { HERO_SIZE } from "./entities.js?v=172";
+import { flapRider, talkOpen } from "./beaks.js?v=172";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -47,7 +47,7 @@ function loadArt() {
     "v_ratini", "v_blade", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "v_hobart", "v_pinfeather"];
   for (const n of names) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=171`;
+    img.src = `assets/sky/${n}.webp?v=172`;
     ART[n] = img;
   }
 }

@@ -1,13 +1,14 @@
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=171";
-import { talkOpen } from "./beaks.js?v=171";
-import { HERO_SIZE } from "./entities.js?v=171";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=172";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=172";
+import { talkOpen } from "./beaks.js?v=172";
+import { HERO_SIZE } from "./entities.js?v=172";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=171";
+} from "./level.js?v=172";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -774,6 +775,7 @@ export function renderGame(ctx, state) {
       if (b.exploded) continue;
       if (b.x + b.w < cameraX - 80 || b.x > cameraX + W + 80) continue;
       drawExplosiveBarrel(ctx, assets, b, time);
+      drawBlastHint(ctx, b, 165 * (player.blastCore ? TUNE.blastCore : 1), enemies, time);
     }
   }
   // 7b. Secret Armored Syndicate Safes (Clickable to Pick Lock!) & Interactive Destructible Street Props
@@ -787,6 +789,7 @@ export function renderGame(ctx, state) {
     for (const prop of level.destructibles) {
       if (prop.x + prop.w < cameraX - 110 || prop.x > cameraX + W + 110) continue;
       drawDestructibleProp(ctx, assets, prop, time);
+      if (prop.kind === "gaspump" && !prop.broken) drawBlastHint(ctx, prop, 195 * (player.blastCore ? TUNE.blastCore : 1), enemies, time);
     }
   }
 
@@ -1012,6 +1015,12 @@ export function renderGame(ctx, state) {
       drawThrownBomb(ctx, assets, b, time);
     }
   }
+
+  // 14b. Warnings before attacks, and openings after big boss moves
+  const viewL = cameraX - activeZoomT.tx / activeZoomT.zoom;
+  drawEnemyWarnings(ctx, enemies, time, viewL, viewL + W / activeZoomT.zoom);
+  drawBossWarnings(ctx, miniBoss, time);
+  drawBossWarnings(ctx, boss, time);
 
   // 15. Punch Arc Slashes, Shockwave Rings, World Particles & Popups
   drawWorldFX(ctx, fx);
@@ -2025,7 +2034,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=171`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=172`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2583,6 +2592,9 @@ function drawPickup(ctx, pk, time, assets) {
     if (drawPaintedItem(artKey, col, 46, label)) return;
   } else if (pk.kind === "medkit") {
     if (drawPaintedItem("medkit_pack", "#5ce06b", 46, "MEDKIT")) return;
+  } else if (pk.kind === "hot") { // rare loot that vanishes: grab it quick
+    drawHotLootRing(ctx, pk, time);
+    if (drawPaintedItem("fusion_cell", "#ffb52e", 44, `GRAB IT! +${TUNE.hotLootVials}`)) return;
   } else if (pk.kind === "rapid") {
     if (drawPaintedItem("plasma_barrel", "#5ceeff", 48, "TRIPLE BLASTER")) return;
   } else if (pk.kind === "shield") {
@@ -3338,8 +3350,8 @@ function drawEnemy(ctx, assets, en, time) {
     }
     // Subtle cyan shield-guard shimmer in front of Junkyard Mongrel & Riot-Shield Lynx!
     if ((en.type === "mongrel" || en.type === "riotLynx") && en.shieldUp) {
-      ctx.strokeStyle = "rgba(125, 249, 255, 0.72)";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = en.shieldHp === 1 ? "rgba(255, 190, 90, 0.9)" : "rgba(125, 249, 255, 0.85)"; // orange once it is cracked
+      ctx.lineWidth = en.type === "riotLynx" ? 6 : 3;
       ctx.beginPath();
       ctx.arc(footX + en.facing * 26, en.cy - 4, 24, en.facing > 0 ? -1.1 : Math.PI - 1.1, en.facing > 0 ? 1.1 : Math.PI + 1.1);
       ctx.stroke();

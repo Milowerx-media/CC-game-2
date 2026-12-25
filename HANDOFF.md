@@ -5,7 +5,7 @@ Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one w
 1. Read this file before changing anything.
 2. When you finish, add an entry to the log at the bottom: what changed, what is left.
 3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
-4. Change every `?v=171` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+4. Change every `?v=172` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
 
 The owner doesn't code. Explain changes in plain language.
 
@@ -20,10 +20,24 @@ The owner doesn't code. Explain changes in plain language.
 - **Hooks can only be grabbed while they swing toward you** (The Climb). `canGrab` and `coming` in `js/climb.js`. Don't loosen it.
 - **He likes safe puzzles** where you have to figure something out.
 
+## The goal: sell this game (prime directive from the owner)
+
+He wants to sell it on Steam, Android and wherever else he can, at the lowest possible cost, without losing money. Think about that with every change and steer him the right way in plain language. Don't lecture.
+
+- Voices and art in the final build need commercial rights. Voices made on Fish Audio's free plan are for personal use only.
+- The computer voice (browser speech) is a stand-in. It sounds different on every machine, so the paid version should use recordings.
+- Size: about 250 MB, of which 103 MB is music. Keep new art as webp and new voices as small mono mp3.
+- This repo is public, so the whole game and the songs can be downloaded for free. Make it private before the paid version is finished.
+- No paid services at run time. The game should run with no server.
+- `steam-wrapper/` is the desktop version. Its version number is behind the game's.
+
 ## Where things are
 
 | Want to change | Go to |
 | --- | --- |
+| **How it feels**: attack warnings, boss openings, combo heat, vanishing loot, freeze frames, shields, snipers, swoops, big upgrades, rank prizes | `TUNE` at the top of `js/feel.js`. Every number is there with a note. |
+| What each crew does | `update` and `think` in the Enemy class, `js/entities.js`. Shield: `riotLynx`. Sniper: `scout`. Swooper: `drillDrone`. Gunners that keep their distance: `holdRange`. |
+| Hero lines still to record | `VOICE_LINES_HEROES.txt` (briefings are in `VOICE_LINES_BRIEFINGS.txt`). Add recorded names to `RECORDED_CLIPS` in `js/voices.js`. |
 | Character sizes | `HERO_SIZE`, `VILLAIN_SIZE`, `GADGET_SIZE`, `BUG_SIZE` at the top of `js/entities.js`. Hitboxes, gun height and reach follow. |
 | Hero health | `maxHp` in `HERO_ROSTER`, `js/entities.js` |
 | Cars and furniture you can stand on | `js/furniture.js`. Numbers are measured on the painted strips. If a `pano_*.jpg` is replaced, re-measure its row. |
@@ -66,6 +80,22 @@ The owner doesn't code. Explain changes in plain language.
 - Difficulty tuning after friends play it.
 
 ## Log
+
+### v2.2.00, Claude, Dec 25 2026
+
+- **Every attack has a warning.** Villains flash a yellow "!" for 0.25 seconds, bosses hold the pose with a red "!" for 0.5. Nobody shoots from off screen. `Enemy.update` wraps `think`, and `runBoss` wraps every boss's own `update`, so new villains and bosses get this without extra code.
+- **Openings:** dodge a big boss move and he is dizzy for 1.1 seconds and takes double damage. Bosses have 15 percent more health to balance it.
+- **Combo heat** at x3, x6 and x10: more loot, warmer screen edges, rising notes. Getting hit still ends it. It waits while you are in a shop or at a safe.
+- **Rare loot that vanishes** after 4 seconds, worth 8 vials.
+- **Freeze frames** on explosions and shield breaks, never on ordinary shots.
+- **Crews:** riot shields stop bullets from the front (two punches, a blast, or jumping behind him), rat scouts are snipers with a red sight line, drill drones swoop, gunners keep their distance. Mixed into Levels 1 to 7.
+- **Big upgrades** in shops: Piercing Rounds, Twin Boost, Big Boom Core. Two per run.
+- **Barrels** show a ring when villains are in the blast, pay a bonus for two or more, and sometimes drop a vial. Gas pumps drop loot.
+- **Score screen** adds best combo, hits taken, best score for that level, and vials for your rank.
+- FIXED: CONTINUE used to lose paid upgrades (drone, revive core, repulsor, golden cannon, relics).
+- **General Blackpaw's computer voice** is much lower and slower. His 29 lines still need recording.
+- Hero lines: goes through every recorded line before repeating one.
+- The owner turned down: damage numbers, a shop before every boss, more health for Socrates.
 
 ### v2.1.02, Claude, Dec 25 2026
 

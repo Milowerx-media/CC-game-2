@@ -1,3 +1,4 @@
+import { TUNE } from "./feel.js?v=172";
 // Feather-Phone Wasteland Economy: Water Vials (💧), 40 Distinct Scavengeable Items,
 // Tailor-Made Merchant Inventories, and Ellay City Warp-Beacon Progress!
 
@@ -1819,6 +1820,7 @@ export function createEconomyState() {
     repulsorTier: 0,
     hasWingDrone: false,
     hasPhoenixCore: false,
+    mods: [], // big upgrades owned this run: "pierce", "dash", "blast" (at most TUNE.upgradeSlots)
     hasPurifier: false,
     discoveredRelics: [],
     goldenCannonUnlocked: false,
@@ -2026,6 +2028,20 @@ export function getMerchantStock(econ, merchantId = "grizzly") {
         desc: "Military-grade accelerator coils! Permanently increases primary blaster damage across ALL Freedom Fighters for the entire campaign!",
         effect: "upgrade_plasma_core"
       });
+    }
+
+    // Big upgrades that change how you play. Only a couple fit in one run, so it is a real choice.
+    const mods = econ.mods || [];
+    if (mods.length < TUNE.upgradeSlots) {
+      const slot = `BIG UPGRADE ${mods.length + 1} OF ${TUNE.upgradeSlots}`;
+      const big = [
+        ["pierce", ["strider", "roxie", "sparks", "mane"], "🎯 PIERCING ROUNDS", 70, "weapons", "plasma_barrel", ["#5ceeff", "#ffd166", "#1f3247"], "SHOTS GO THROUGH 3 VILLAINS", "Your shots punch through two villains and hit a third. Riot shields still stop them."],
+        ["dash", ["grizzly", "doc", "barnaby", "bolt"], "💨 TWIN BOOST", 60, "tech", "super_battery", ["#8bf299", "#5ceeff", "#1b3b2b"], "DASH TWICE IN A ROW", "A second booster. Dash, then dash again right away, even in mid-air."],
+        ["blast", ["brutus", "roxie", "mane", "bolt"], "🧨 BIG BOOM CORE", 65, "tech", "fusion_cell", ["#ff7b1a", "#ffd166", "#4a1d0e"], "EXPLOSIONS REACH 35% FARTHER", "Bombs, barrels, gas pumps and rockets all blow up bigger. Your own only, not theirs."]
+      ];
+      for (const [id, who, name, price, category, art, colors, stat, desc] of big) {
+        if (who.includes(key) && !mods.includes(id)) sinks.unshift({ id: `mod_${id}`, name, category, rarity: "epic", art, colors, price, weight: 0, stat, desc: `${slot}. ${desc}`, effect: `mod_${id}` });
+      }
     }
 
     // 5. Titan Nano-Plating MK I-V (Escalating permanent Max Armor HP money sink!)

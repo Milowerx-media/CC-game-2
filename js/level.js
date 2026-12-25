@@ -1,4 +1,4 @@
-import { buildFurniture, perchVillains } from "./furniture.js?v=171";
+import { buildFurniture, perchVillains } from "./furniture.js?v=172";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -1103,9 +1103,9 @@ function buildLevel1Data() {
     { type: "mongrel", x: 6820, y: GROUND_Y, patrolMin: 6680, patrolMax: 7020 },
     { type: "drone", x: 6810, y: 260, patrolMin: 6660, patrolMax: 7020 },
     { type: "chainWolf", x: 7140, y: GROUND_Y, patrolMin: 6980, patrolMax: 7340 },
-    { type: "drone", x: 7360, y: 255, patrolMin: 7220, patrolMax: 7520 },
+    { type: "drillDrone", x: 7360, y: 255, patrolMin: 7220, patrolMax: 7520 },
     // Where Ratini used to stand
-    { type: "greaseRat", x: 7930, y: GROUND_Y, patrolMin: 7780, patrolMax: 8120 },
+    { type: "scout", x: 7930, y: GROUND_Y, patrolMin: 7780, patrolMax: 8120 },
     { type: "riotLynx", x: 8300, y: GROUND_Y, patrolMin: 8140, patrolMax: 8480 },
     { type: "tinPigeon", x: 8560, y: 250, patrolMin: 8380, patrolMax: 8760 },
     { type: "tireBruiser", x: 8820, y: GROUND_Y, patrolMin: 8660, patrolMax: 9000 },
@@ -1118,7 +1118,7 @@ function buildLevel1Data() {
     { type: "drone", x: 10810, y: 245, patrolMin: 10640, patrolMax: 11020 },
     { type: "toad", x: 11075, y: GROUND_Y, patrolMin: 10920, patrolMax: 11260 },
     { type: "cricket", x: 11380, y: GROUND_Y, patrolMin: 11220, patrolMax: 11560 },
-    { type: "drone", x: 11650, y: 250, patrolMin: 11480, patrolMax: 11880 },
+    { type: "drillDrone", x: 11650, y: 250, patrolMin: 11480, patrolMax: 11880 },
     { type: "welderWasp", x: 11970, y: GROUND_Y, patrolMin: 11820, patrolMax: 12180 },
     // Reactor Core & Crater Citadel Approach: All-Star Elite Syndicate Guard!
     { type: "tortoise", x: 12560, y: GROUND_Y, patrolMin: 12340, patrolMax: 12740 },
@@ -1425,12 +1425,12 @@ function buildChapterLevelData(levelIdx) {
 
   // Level-flavored Syndicate faction squads featuring all 20 Wave 1 + Wave 2 3D henchmen across Chapters 2-5!
   const rosterByLevel = {
-    1: ["hazmatNewt", "toad", "pollenBeetle", "staticSpider", "mongrel", "greaseRat", "tarantula"],      // L2 Flooded Subways
-    2: ["riotLynx", "armadillo", "chainWolf", "tortoise", "tireBruiser", "buzzard", "cricket"],          // L3 Midnight Docks
-    3: ["welderWasp", "mole", "greaseRat", "pipeBadger", "tarantula", "tortoise", "tireBruiser"],        // L4 Clockwork Foundry
-    4: ["pipeBadger", "riotLynx", "armadillo", "welderWasp", "tortoise", "tarantula", "tireBruiser"],    // L5 Sky-Fortress
-    5: ["toad", "pollenBeetle", "hazmatNewt", "cricket", "staticSpider", "tortoise", "buzzard"],         // L6 Overgrown Time-Warp
-    6: ["riotLynx", "chainWolf", "pipeBadger", "welderWasp", "tireBruiser", "armadillo", "tarantula"]    // L7 City Hall Citadel Siege
+    1: ["hazmatNewt", "toad", "pollenBeetle", "staticSpider", "mongrel", "scout", "tarantula"],          // L2 Flooded Subways
+    2: ["riotLynx", "armadillo", "chainWolf", "tortoise", "tireBruiser", "buzzard", "scout"],            // L3 Midnight Docks
+    3: ["welderWasp", "mole", "riotLynx", "pipeBadger", "tarantula", "tortoise", "tireBruiser"],        // L4 Clockwork Foundry
+    4: ["pipeBadger", "riotLynx", "armadillo", "welderWasp", "tortoise", "tarantula", "scout"],          // L5 Sky-Fortress
+    5: ["toad", "pollenBeetle", "hazmatNewt", "scout", "staticSpider", "tortoise", "buzzard"],         // L6 Overgrown Time-Warp
+    6: ["riotLynx", "chainWolf", "pipeBadger", "welderWasp", "scout", "armadillo", "tarantula"]    // L7 City Hall Citadel Siege
   };
   const rPool = rosterByLevel[levelIdx] || rosterByLevel[1];
   const pickF = (i) => rPool[i % rPool.length];
@@ -1439,7 +1439,7 @@ function buildChapterLevelData(levelIdx) {
     { type: pickF(1), x: 980, y: GROUND_Y, patrolMin: 820, patrolMax: 1150 },
     { type: levelIdx >= 2 ? "tomcat" : "drone", x: 1060, y: 245, patrolMin: 820, patrolMax: 1280 },
     { type: pickF(2), x: 1560, y: GROUND_Y, patrolMin: 1420, patrolMax: 1740 },
-    { type: "drone", x: 2150, y: 245, patrolMin: 1940, patrolMax: 2420 },
+    { type: "drillDrone", x: 2150, y: 245, patrolMin: 1940, patrolMax: 2420 },
     { type: pickF(3), x: 2960, y: GROUND_Y, patrolMin: 2740, patrolMax: 3180 },
     { type: pickF(4), x: 3320, y: GROUND_Y, patrolMin: 3170, patrolMax: 3480 },
     { type: pickF(5), x: 3560, y: GROUND_Y, patrolMin: 3380, patrolMax: 3760 },
@@ -1453,7 +1453,7 @@ function buildChapterLevelData(levelIdx) {
     { type: "tomcat", x: 8140, y: 230, patrolMin: 7920, patrolMax: 8420 },
     { type: pickF(2), x: 8340, y: GROUND_Y, patrolMin: 8140, patrolMax: 8560 },
     { type: "turret", x: 8560, y: 510 },
-    { type: "drone", x: 9240, y: 225, patrolMin: 9020, patrolMax: 9520 },
+    { type: "drillDrone", x: 9240, y: 225, patrolMin: 9020, patrolMax: 9520 },
     { type: pickF(3), x: 9550, y: GROUND_Y, patrolMin: 9420, patrolMax: 9700 },
     { type: pickF(4), x: 9860, y: GROUND_Y, patrolMin: 9720, patrolMax: 10020 },
     { type: pickF(5), x: 10240, y: GROUND_Y, patrolMin: 10080, patrolMax: 10460 },

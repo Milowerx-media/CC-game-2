@@ -1,14 +1,15 @@
-import { Climb } from "./climb.js?v=171";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=171";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=171";
-import { AssetStore } from "./sprites.js?v=171";
-import { sound } from "./audio.js?v=171";
-import { voices } from "./voices.js?v=171";
-import { LockpickMinigame } from "./lockpick.js?v=171";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=171";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=171";
-import { LevelCuts } from "./levelcuts.js?v=171";
-import { DEV, DevTools } from "./devmode.js?v=171";
+import { Climb } from "./climb.js?v=172";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=172";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=172";
+import { AssetStore } from "./sprites.js?v=172";
+import { sound } from "./audio.js?v=172";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=172";
+import { voices } from "./voices.js?v=172";
+import { LockpickMinigame } from "./lockpick.js?v=172";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=172";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=172";
+import { LevelCuts } from "./levelcuts.js?v=172";
+import { DEV, DevTools } from "./devmode.js?v=172";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -22,7 +23,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=171";
+} from "./level.js?v=172";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -40,10 +41,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=171";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=171";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=171";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=171";
+} from "./entities.js?v=172";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=172";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=172";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=172";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -70,11 +71,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=171";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=171";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=171";
+} from "./economy.js?v=172";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=172";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=172";
 
-export const GAME_VERSION = "v2.1.02";
+export const GAME_VERSION = "v2.2.00";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -98,6 +99,9 @@ const ui = {
   scoreValue: document.getElementById("score-value"),
   comboBadge: document.getElementById("combo-badge"),
   comboValue: document.getElementById("combo-value"),
+  comboSub: document.getElementById("combo-sub"),
+  comboTime: document.getElementById("combo-time"),
+  heatGlow: document.getElementById("heat-glow"),
   powerupHud: document.getElementById("powerup-hud"),
   bossHud: document.getElementById("boss-hud"),
   bossTitle: document.getElementById("boss-title"),
@@ -2238,6 +2242,7 @@ function updateSky(dt) {
   state.runTime += dt;
   if (state.bannerTimer > 0) { state.bannerTimer -= dt; if (state.bannerTimer <= 0) ui.banner.classList.add("hidden"); }
   if (state.comboTimer > 0) { state.comboTimer -= dt; if (state.comboTimer <= 0) { state.combo = 0; syncScoreHud(); } }
+  if (state.combo >= 2) ui.comboTime.style.transform = `scaleX(${Math.max(0, Math.min(1, state.comboTimer / TUNE.comboTime))})`;
   const solo = !isPadLentToPlayer2();
   const dead = (v) => (Math.abs(v || 0) > 0.28 ? -v : 0);
   const p1 = {
@@ -2373,6 +2378,8 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
     state.levelIndex === 5 ? new MortarTortoiseBoss(state.level.bossArena, meta.bossHp || 165) :
     state.levelIndex === 6 ? new HobartBoss(state.level.bossArena, meta.bossHp || 190) :
     new IronVultureBoss(state.level.bossArena, meta.bossHp || 38, { canEscape: true }); // he only goes down for good in Level 8
+  armBoss(state.miniBoss); armBoss(state.boss);
+  if (!fromCheckpoint || state.hitsAtStart === undefined) state.hitsAtStart = HITS.n;
   state.projectiles = [];
   state.shockwaves = [];
   state.bombs = [];
@@ -2575,7 +2582,7 @@ function addScore(base, x, y, label = null) {
 
 function bumpCombo() {
   state.combo++;
-  state.comboTimer = 3.2;
+  state.comboTimer = TUNE.comboTime;
   if (state.combo > state.maxCombo) state.maxCombo = state.combo;
   syncScoreHud();
 }
@@ -2599,6 +2606,13 @@ function syncScoreHud() {
     ui.comboValue.textContent = `x${state.combo}`;
   } else {
     ui.comboBadge.classList.add("hidden");
+  }
+  const heat = heatOf(state.combo);
+  if (heat !== state.heat) {
+    if (heat > (state.heat || 0) && state.player && !state.sky) fx.addPopup(Math.max((state.cameraX || 0) + 210, state.player.footX), state.player.y - 40, ["", "HEATING UP! MORE LOOT!", "ON FIRE! EVEN MORE LOOT!", "BLAZING! MOST LOOT!"][heat], "#ffae36", 18 + heat * 2);
+    state.heat = heat;
+    ui.comboBadge.dataset.heat = ui.heatGlow.dataset.heat = heat;
+    ui.comboSub.textContent = heat ? `HEAT ${heat}` : "COMBO";
   }
 }
 
@@ -2795,6 +2809,7 @@ function continueSavedCampaign() {
   state.runTime = saved.runTime || 0;
 
   buildFreshRun(true, { preserveRunStats: true });
+  state.hitsAtStart = HITS.n;
   // Restore badges, kills, maxCombo & runTime cleanly on resumed checkpoint
   state.kills = saved.kills || 0;
   state.maxCombo = saved.maxCombo || 1;
@@ -2984,13 +2999,19 @@ function showLevelComplete(note = "") {
   setMode("levelcomplete");
   if (next) cuts.preload(next.num);
   const beat = meta.outroStory && meta.outroStory[0];
+  const rank = currentRank(), prize = TUNE.rankVials[rank] || 0;
+  if (state.econ) { state.econ.vials += prize; syncCapsHud(); }
+  const best = DEV.on ? { before: 0, isBest: false } : recordBest(meta.num, state.score);
+  const bestLine = best.isBest ? (best.before ? `NEW BEST! Old best: ${best.before.toLocaleString("en-US")}` : "First score on the board!") : best.before ? `Best: ${best.before.toLocaleString("en-US")}` : "";
   cuts.complete({
-    num: meta.num, title: meta.title, rank: currentRank(), note,
+    num: meta.num, title: meta.title, rank, note: [`RANK ${rank}: +${prize} 💧`, bestLine, note].filter(Boolean).join("  •  "),
     line: beat ? { name: beat.speakerName, text: beat.text } : null,
     nextLabel: next ? `${FLIGHTS[next.num] ? "FLY TO LEVEL" : "LEVEL"} ${next.num} →  (A)` : "THE END →  (A)",
     stats: [
       ["SCORE", state.score],
       ["SMASHED", state.kills],
+      ["BEST COMBO", state.maxCombo, (v) => `x${Math.round(v)}`],
+      ["HITS TAKEN", Math.max(0, HITS.n - (state.hitsAtStart || 0)), (v) => (v < 0.5 ? "NONE!" : `${Math.round(v)}`)],
       ["BADGES", state.badges, (v) => `${Math.round(v)}/5`],
       ["TIME", state.runTime, (v) => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, "0")}`]
     ]
@@ -3013,7 +3034,9 @@ function showLevelComplete(note = "") {
 }
 
 function setMode(newMode) {
+  if (newMode === "playing" && state.mode !== "playing" && state.combo > 0) state.comboTimer = Math.max(state.comboTimer, TUNE.comboGrace);
   state.mode = newMode;
+  ui.heatGlow.classList.toggle("hidden", newMode !== "playing");
   if (newMode !== "levelcard" && newMode !== "levelcomplete") cuts.hide();
   if (newMode !== "jukebox") jukebox.hide();
   if (newMode === "title") jukebox.playing = null;
@@ -3396,12 +3419,34 @@ function spawnCrateDrops(c, targetPickups) {
   }
 }
 
+// Rare loot worth running for. It lands a bit ahead of the player and is gone in a few seconds.
+function dropHotLoot(x) {
+  const p = state.player, dir = x >= p.footX ? 1 : -1;
+  const L = state.arenaLocked || state.miniBossLocked || state.level.isHallway || (state.horde && state.horde.active) ? 0 : 70 * dir;
+  state.level.pickups.push({ x: x + L, y: GROUND_Y, kind: "hot", life: TUNE.hotLootTime });
+}
+
+function grabHotLoot(pk) {
+  if (!state.econ) state.econ = createEconomyState();
+  state.econ.vials += TUNE.hotLootVials;
+  syncCapsHud();
+  sound.playPickup(true); sound.playOpening();
+  fx.addShockwave(pk.x, pk.y - 16, 70, "#ffb52e"); fx.burstSparks(pk.x, pk.y - 16, 18, "#ffd166");
+  addScore(250, pk.x, pk.y - 26, `GOT IT! +${TUNE.hotLootVials} 💧`);
+}
+
 function spawnEnemyLootDrop(en) {
   // Tight 14% enemy salvage drop rate (2.5% on tiny 100-cockroach swarm pests!) so combat stays lean & balanced!
-  if (!state.level || !state.level.pickups || Math.random() > (en && en.isTinySwarm ? 0.025 : 0.14)) return;
+  if (!state.level || !state.level.pickups) return;
+  const heat = heatOf(state.combo);
+  if (!en.isTinySwarm) {
+    if (state.combo >= 2) sound.playStreak(state.combo);
+    if (Math.random() < TUNE.hotLootChance + heat * TUNE.hotLootPerHeat) dropHotLoot(en.cx);
+  }
+  if (Math.random() > (en.isTinySwarm ? 0.025 : TUNE.lootChance + heat * TUNE.lootPerHeat)) return;
   const hasPurifier = Boolean(state.econ && state.econ.hasPurifier);
   const item = rollRandomScavengeItem(false);
-  const base = 1 + Math.floor(Math.random() * 2);
+  const base = 1 + heat + Math.floor(Math.random() * 2);
   state.level.pickups.push({
     x: en.cx,
     y: GROUND_Y,
@@ -3612,6 +3657,11 @@ function applyEconomyEffect(effect, label) {
     p.repulsorCharges = (p.repulsorCharges || 0) + 2;
     p.repulsorCooldown = 0;
     sound.playPowerup();
+  } else if (typeof effect === "string" && effect.startsWith("mod_")) {
+    const mod = effect.slice(4);
+    econ.mods = econ.mods || [];
+    if (!econ.mods.includes(mod)) econ.mods.push(mod);
+    sound.playVictory();
   } else if (effect === "unlock_wing_drone") {
     econ.hasWingDrone = true;
     p.wingDroneActive = true;
@@ -6038,6 +6088,8 @@ function updatePlaying(dt) {
     return;
   }
 
+  const freeze = takeFreeze();
+  if (freeze && state.time - (state.lastFreeze || -9) > TUNE.freezeGap) { state.lastFreeze = state.time; state.hitstop = Math.max(state.hitstop, freeze); }
   if (state.hitstop > 0) {
     state.hitstop -= dt;
     fx.update(dt * 0.25);
@@ -6060,6 +6112,15 @@ function updatePlaying(dt) {
   }
 
   const p = state.player;
+  if (state.combo >= 2) ui.comboTime.style.transform = `scaleX(${Math.max(0, Math.min(1, state.comboTimer / TUNE.comboTime))})`;
+  const mods = (state.econ && state.econ.mods) || [];
+  for (const hero of [p, state.player2]) if (hero) { hero.pierce = mods.includes("pierce"); hero.twinDash = mods.includes("dash"); hero.blastCore = mods.includes("blast"); }
+  const boomSize = p.blastCore ? TUNE.blastCore : 1;
+  { // villains only attack when you can see them
+    const zoom = getActiveCameraZoom(), zt = computeCameraZoomTransform(zoom, p.footX - state.cameraX, 1280, 720, p.footY - 96);
+    const left = state.cameraX - zt.tx / zt.zoom;
+    Enemy.view = { left, right: left + 1280 / zt.zoom };
+  }
   const controllerMode = isControllerAttached();
   if (controllerMode) {
     input.mouseAimActive = false;
@@ -6574,12 +6635,30 @@ function updatePlaying(dt) {
   };
 
   // Chain-Reaction Explosive Fuel Barrel Detonator!
+  // Several villains in one bang (chain reactions included) pays a bonus.
+  let boomDepth = 0;
+  const countBoom = (x, y, blow) => {
+    const before = state.kills;
+    boomDepth++; blow(); boomDepth--;
+    askFreeze(TUNE.freezeBlast);
+    const n = state.kills - before;
+    if (boomDepth === 0 && n >= 2) {
+      addScore(TUNE.multiBoomPoints, x, y - 90, n > 2 ? `${n} IN ONE BOOM!` : "DOUBLE BOOM!");
+      dropHotLoot(x);
+    }
+  };
   const detonateBarrel = (b) => {
-    if (!b || b.exploded) return;
+    if (b && !b.exploded) countBoom(b.x + b.w * 0.5, b.y, () => blowBarrel(b));
+  };
+  const explodeGasPump = (prop) => {
+    if (prop && !prop.broken) countBoom(prop.x + prop.w * 0.5, prop.y, () => blowGasPump(prop));
+  };
+  const blowBarrel = (b) => {
     b.exploded = true;
+    if (Math.random() < TUNE.barrelVials) lvl.pickups.push({ x: b.x + b.w * 0.5, y: GROUND_Y, kind: "cell" });
     const bx = b.x + b.w * 0.5;
     const by = b.y + b.h * 0.5;
-    const rad = 165;
+    const rad = 165 * boomSize;
     sound.playExplosion(true);
     fx.addShockwave(bx, by, rad, "#ff5436");
     fx.burstDebris(bx, by, 28, ["#e0312b", "#ffae36", "#ffd166", "#2b2f38"]);
@@ -6645,13 +6724,13 @@ function updatePlaying(dt) {
   };
 
   // Interactive Destructible Street Props: Hydrant Water Geysers, Exploding Gas Pumps & Shocking Neon Signs!
-  const explodeGasPump = (prop) => {
-    if (!prop || prop.broken) return;
+  const blowGasPump = (prop) => {
     prop.broken = true;
+    lvl.pickups.push({ x: prop.x + prop.w * 0.5, y: GROUND_Y, kind: "loot", bonusVials: TUNE.pumpVials, itemDef: rollRandomScavengeItem(false), lootColor: "#ffb52e" });
     prop.igniting = false;
     const gx = prop.x + prop.w * 0.5;
     const gy = prop.y + prop.h * 0.5;
-    const rad = 195;
+    const rad = 195 * boomSize;
     sound.playExplosion(true);
     fx.addShockwave(gx, gy, rad, "#ff5436");
     fx.addShockwave(gx, gy, rad * 0.65, "#ffd166");
@@ -6984,7 +7063,7 @@ function updatePlaying(dt) {
       if (en.dead || en.flankWaiting || p.punchHitIds.has(en.id)) continue;
       if (aabbOverlap(punchBox, en)) {
         p.punchHitIds.add(en.id);
-        const killed = en.damage(punchDmg, p.facing, fx);
+        const killed = en.damage(punchDmg, p.facing, fx, "punch");
         state.hitstop = killed ? 0.055 : 0.04;
         rumbleGamepad(killed ? 0.55 : 0.3, 0.45, killed ? 130 : 80);
         if (killed) {
@@ -7031,10 +7110,13 @@ function updatePlaying(dt) {
   // Collect Grounded Pickups (Street Ground & Walkable Building Awnings!)
   for (const pk of state.level.pickups) {
     if (pk.collected) continue;
+    if (pk.kind === "hot" && (pk.life -= dt) <= 0) { pk.collected = true; fx.burstSparks(pk.x, pk.y - 16, 10, "#8a8f98"); continue; }
     const pkBox = { x: pk.x - 24, y: pk.y - 46, w: 48, h: 50 };
     if (aabbOverlap(p.hitbox, pkBox)) {
       pk.collected = true;
-      if (pk.kind === "bazooka") {
+      if (pk.kind === "hot") {
+        grabHotLoot(pk);
+      } else if (pk.kind === "bazooka") {
         p.bazookaAmmo = (p.bazookaAmmo || 0) + 10;
         if (!state.econ) state.econ = createEconomyState();
         if (!state.econ.bombs) state.econ.bombs = { frag: 0, cryo: 0, emp: 0, napalm: 0, plasma: 0, glue: 0 };
@@ -7208,7 +7290,8 @@ function updatePlaying(dt) {
   // Update Thrown Tactical Bombs — MASSIVE RADIATING BLAST WAVE (+55% reach, triple concentric shockwaves, harms everyone in scope!)
   const detonateBomb = (b) => {
     const def = BOMB_CATALOG[b.type] || BOMB_CATALOG.frag;
-    const rad = Math.round((def.radius || 165) * 1.55);
+    const rad = Math.round((def.radius || 165) * 1.55 * boomSize);
+    askFreeze(TUNE.freezeBlast);
     sound.playExplosion(true);
     fx.addShockwave(b.x, b.y, rad * 0.55, "#ffffff");
     fx.addShockwave(b.x, b.y, rad * 0.95, def.color);
@@ -7439,7 +7522,7 @@ function updatePlaying(dt) {
         fx.addPopup(mb.cx, mb.y - 18, "💥 BROKE FREE!", "#ffe066", 20);
       }
     } else {
-      mb.update(dt, p, state.projectiles, state.shockwaves, fx);
+      runBoss(mb, dt, p, state.projectiles, state.shockwaves, fx, HITS.n);
     }
     ui.bossBarFill.style.width = `${(mb.hp / mb.maxHp) * 100}%`;
     if (!mb.isInIntro) {
@@ -7747,7 +7830,7 @@ function updatePlaying(dt) {
         fx.addPopup(state.boss.cx, state.boss.y - 18, "💥 BROKE FREE!", "#ffe066", 20);
       }
     } else {
-      state.boss.update(dt, p, state.projectiles, state.shockwaves, fx);
+      runBoss(state.boss, dt, p, state.projectiles, state.shockwaves, fx, HITS.n);
     }
     ui.bossBarFill.style.width = `${(state.boss.hp / state.boss.maxHp) * 100}%`;
     if (state.boss.state === "escaping" && ui.bossTitle) {
@@ -7802,7 +7885,8 @@ function updatePlaying(dt) {
   }
 
   const detonateMortar = (pr) => {
-    const rad = pr.blastRadius || 130;
+    const rad = (pr.blastRadius || 130) * boomSize;
+    askFreeze(TUNE.freezeBlast);
     sound.playExplosion(true);
     fx.addShockwave(pr.x, pr.y, rad, "#ffb84d");
     fx.burstDebris(pr.x, pr.y, 18, ["#ffb84d", "#ffd166", "#ff6b2b", "#4a515c"]);
@@ -8035,7 +8119,9 @@ function updatePlaying(dt) {
             if (pr.setsBurn) {
               en.applyStatus("burn", 3.5);
             }
-            const killed = en.damage(dmg, Math.sign(pr.vx) || p.facing, fx);
+            en.blockedShot = false;
+            const killed = en.damage(dmg, Math.sign(pr.vx) || p.facing, fx, pr.isRocketFist ? "punch" : pr.piercing ? undefined : "bullet");
+            if (en.blockedShot) { hit = true; break; }
             if (killed) {
               state.kills++;
               if (!pr.piercing) (pr.fromP2 && state.player2 ? state.player2 : p).addSuper(14);
@@ -8048,6 +8134,7 @@ function updatePlaying(dt) {
               if (!pr.piercing) (pr.fromP2 && state.player2 ? state.player2 : p).addSuper(6);
               fx.addPopup(en.cx, en.y - 12, "HIT!", "#7df9ff", 14);
             }
+            if (pr.pierceLeft > 0) { pr.pierceLeft--; continue; }
             if (!pr.piercing) {
               hit = true;
               break;
@@ -8155,7 +8242,9 @@ function updatePlaying(dt) {
         if (aabbOverlap(p2.hitbox, pkBox)) {
           pk.collected = true;
           sound.playPowerup();
-          if (pk.kind === "medkit") {
+          if (pk.kind === "hot") {
+            grabHotLoot(pk);
+          } else if (pk.kind === "medkit") {
             p2.hp = Math.min(p2.maxHp, p2.hp + 2);
             if (p.hp > 0 && p.hp < p.maxHp) { p.hp = Math.min(p.maxHp, p.hp + 1); syncHpHud(); }
             fx.addPopup(p2.footX, p2.y - 24, "P2 +2 HP (TEAM +1)", "#53eb8e", 14);
@@ -8213,7 +8302,7 @@ function updatePlaying(dt) {
           if (en.dead || en.flankWaiting || p2.punchHitIds.has(en.id)) continue;
           if (aabbOverlap(p2Punch, en)) {
             p2.punchHitIds.add(en.id);
-            const killed = en.damage(p2Dmg, p2.facing, fx);
+            const killed = en.damage(p2Dmg, p2.facing, fx, "punch");
             p2.addSuper(killed ? 16 : 8);
             if (killed) {
               state.kills++;

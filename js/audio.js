@@ -1087,6 +1087,23 @@ class SoundEngine {
     });
   }
 
+  // Short tones for the warnings and rewards in js/feel.js. notes: [Hz, start, length, volume]
+  _tones(type, notes, slide = 1) {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    for (const [hz, at, len, vol] of notes) {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain(), f = this._vary(hz, 0.015);
+      o.type = type; o.frequency.setValueAtTime(f, t + at); if (slide !== 1) o.frequency.exponentialRampToValueAtTime(f * slide, t + at + len);
+      g.gain.setValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(0.001, t + at + len);
+      o.connect(g).connect(this.sfxBus); o.start(t + at); o.stop(t + at + len + 0.02);
+    }
+  }
+  playWarning() { this._tones("square", [[620, 0, 0.09, 0.07], [620, 0.13, 0.12, 0.08]]); }
+  playOpening() { this._tones("triangle", [[784, 0, 0.12, 0.13], [1175, 0.09, 0.2, 0.13]]); }
+  playShieldBreak() { this._tones("sawtooth", [[900, 0, 0.18, 0.1], [1340, 0.02, 0.22, 0.07], [210, 0, 0.26, 0.2]], 0.45); this.playCrateBreak(); }
+  // One note higher for every kill in the streak, up a cheerful scale.
+  playStreak(n) { const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; this._tones("triangle", [[440 * Math.pow(2, scale[Math.min(scale.length - 1, n - 2)] / 12), 0.04, 0.17, 0.11]]); }
+
   playCheckpoint() {
     if (this.muted || !this.ctx) return;
     const t = this.ctx.currentTime;

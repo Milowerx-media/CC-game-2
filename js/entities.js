@@ -1,6 +1,7 @@
-import { RUN_CYCLE } from "./sprites.js?v=171";
-import { devCheatDeath } from "./devmode.js?v=171";
-import { sound } from "./audio.js?v=171";
+import { RUN_CYCLE } from "./sprites.js?v=172";
+import { devCheatDeath } from "./devmode.js?v=172";
+import { sound } from "./audio.js?v=172";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=172";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -8,7 +9,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=171";
+} from "./level.js?v=172";
 
 const GRAVITY = 2150;
 
@@ -289,6 +290,16 @@ export class Player {
   }
 
   tryShoot(projectiles, fx) {
+    const first = projectiles.length, fired = this.fireWeapon(projectiles, fx);
+    // Piercing Rounds: ordinary shots go through two villains and hit a third.
+    if (this.pierce) for (let i = first; i < projectiles.length; i++) {
+      const pr = projectiles[i];
+      if (pr.friendly && !pr.isMortar && !pr.piercing) { pr.pierceLeft = 2; pr.hitIds = pr.hitIds || new Set(); }
+    }
+    return fired;
+  }
+
+  fireWeapon(projectiles, fx) {
     if (this.shootCooldown > 0 || this.hurtTimer > 0.12) return false;
     const prof = this.profile;
     const isRapid = this.rapidTimer > 0;
@@ -580,7 +591,11 @@ export class Player {
   }
 
   tryDash(fx) {
-    if (this.dashCooldown > 0 || this.dashTimer > 0) return false;
+    if (this.dashTimer > 0) return false;
+    if (this.dashCooldown > 0) { // Twin Boost: one more dash straight away
+      if (!this.twinDash || !this.dashSpare) return false;
+      this.dashSpare = false;
+    }
     this.dashTimer = 0.16;
     this.dashCooldown = this.dashMaxCooldown;
     this.invulnTimer = Math.max(this.invulnTimer, 0.2);
@@ -594,6 +609,12 @@ export class Player {
   }
 
   takeDamage(amount, knockDir, fx) {
+    const hurt = this.absorbHit(amount, knockDir, fx);
+    if (hurt && amount >= 1) HITS.n++;
+    return hurt;
+  }
+
+  absorbHit(amount, knockDir, fx) {
     if (this.invulnTimer > 0 || this.hp <= 0) return false;
 
     // Fractional nibble/chip damage from tiny insect swarms (e.g. 100 tiny cockroaches: 5 nibbles = 1 HP pip, zero stun-lock!)
@@ -682,6 +703,7 @@ export class Player {
     this.hurtTimer = Math.max(0, this.hurtTimer - dt);
     this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
     this.dashCooldown = Math.max(0, this.dashCooldown - dt);
+    if (this.dashCooldown <= 0) this.dashSpare = true;
     this.punchCooldown = Math.max(0, this.punchCooldown - dt);
     this.punchTimer = Math.max(0, this.punchTimer - dt);
     this.rocketPunchTimer = Math.max(0, this.rocketPunchTimer - dt);
@@ -1440,7 +1462,7 @@ export class Enemy {
       this.w = 74; this.h = 116; this.groundY = spawn.y; this.y = spawn.y - this.h;
       this.onGround = true; this.hp = 4; this.maxHp = 4; this.scoreValue = 395; this.speed = 148;
       this.runAnimTime = Math.random() * 4; this.punchTimer = 0; this.punchDuration = 0.38; this.punchCooldown = 0.6; this.jumpCooldown = 1.8;
-      this.shieldUp = false; this.shieldCycle = Math.random() * 3;
+      this.shieldUp = false; this.shieldHp = TUNE.shieldPunches; this.turning = 0;
     } else if (this.type === "drillDrone") {
       // Wave 2: Drill-Stinger Drone — buzzing airborne hard-hat drill bee!
       this.w = 68; this.h = 92; this.baseY = spawn.y;
@@ -1547,6 +1569,12 @@ export class Enemy {
       this.maxHp = 2;
       this.scoreValue = 250;
     }
+    // Warnings before attacks (see update below and drawEnemyWarnings in feel.js)
+    this.warnTime = this.type === "scout" ? TUNE.sniperWarn : this.type === "drillDrone" ? TUNE.swoopWarn : TUNE.henchWarn;
+    this.warnLeft = 0;
+    this.swing = false;
+    this.aim = null;
+    this.dive = null;
     // Optional Horde Rush override: snappier action-movie HP & relentless pursuit!
     if (spawn.hordeMember) {
       this.hordeMember = true;
@@ -1669,15 +1697,47 @@ export class Enemy {
     return this.y + this.h * 0.5;
   }
 
-  damage(amount, knockDir, fx) {
+  breakShield(fx) {
+    this.shieldHp = 0; this.shieldUp = false; this.hitFlash = 0.16;
+    this.applyStatus("stun", 1.3);
+    sound.playShieldBreak(); askFreeze(TUNE.freezeBreak);
+    if (fx) {
+      fx.burstDebris(this.cx + this.facing * 20, this.cy, 20, ["#8fa3ad", "#c0392b", "#7df9ff", "#4a535e"]);
+      fx.addShockwave(this.cx, this.cy, 90, "#7df9ff"); fx.shake(9, 0.18);
+      fx.addPopup(this.cx, this.y - 14, "SHIELD BROKEN!", "#8bf299", 18);
+    }
+  }
+
+  // src: "bullet", "punch", or nothing for blasts and everything else
+  damage(amount, knockDir, fx, src) {
     if (this.flankWaiting) return false;
-    // Junkyard Mongrel & Riot-Shield Lynx block frontal chip shots when holding up their shields!
-    if ((this.type === "mongrel" || this.type === "riotLynx") && this.shieldUp && this.freezeTimer <= 0 && this.stunTimer <= 0 && amount <= 2 && Math.sign(knockDir) === -this.facing) {
+    // Riot-Shield Lynx: bullets bounce off the front. Punch it, blast it, jump behind him, or hit him while he attacks.
+    if (this.shieldHp > 0) {
+      const front = this.shieldUp && this.freezeTimer <= 0 && this.stunTimer <= 0 && Math.sign(knockDir) === -this.facing;
+      if (front && src === "bullet") {
+        this.hitFlash = 0.06; this.blockedShot = true;
+        if (fx) {
+          fx.burstSparks(this.cx + this.facing * 24 * this.sz, this.cy - 4, 7, "#7df9ff");
+          if (!(this.tipAt > this.animTime)) { this.tipAt = this.animTime + 1.1; fx.addPopup(this.cx, this.y - 12, "BLOCKED! PUNCH IT!", "#7df9ff", 14); }
+        }
+        sound.playDeflect();
+        return false;
+      }
+      if (front && src === "punch") {
+        this.shieldHp -= amount; this.vx = knockDir * 150;
+        if (this.shieldHp <= 0) this.breakShield(fx);
+        else { this.hitFlash = 0.1; sound.playShieldBlock(); if (fx) { fx.burstSparks(this.cx + this.facing * 22, this.cy, 12, "#ffd166"); fx.addPopup(this.cx, this.y - 12, "CRACKED!", "#ffd166", 16); } }
+        return false;
+      }
+      if (!src && amount >= 3) this.breakShield(fx);
+    }
+    // Junkyard Mongrel blocks frontal chip shots now and then with a hubcap
+    if (this.type === "mongrel" && this.shieldUp && this.freezeTimer <= 0 && this.stunTimer <= 0 && amount <= 2 && Math.sign(knockDir) === -this.facing) {
       this.hitFlash = 0.08;
       this.vx = knockDir * 110;
       if (fx) {
         fx.burstSparks(this.cx + this.facing * 24 * this.sz, this.cy - 4, 8, "#7df9ff");
-        fx.addPopup(this.cx, this.y - 10, this.type === "riotLynx" ? "🛡 RIOT SHIELD!" : "🛡 HUBCAP BLOCK!", "#7df9ff", 12);
+        fx.addPopup(this.cx, this.y - 10, "🛡 HUBCAP BLOCK!", "#7df9ff", 12);
       }
       sound.playDeflect();
       return false;
@@ -1781,7 +1841,88 @@ export class Enemy {
     };
   }
 
+  // The moment a swing lands, after the wind-up.
+  strike(fx) {
+    this.vx = this.facing * (this.type === "ferret" || this.type === "panther" || this.type === "mongrel" || this.type === "chainWolf" ? 265 : this.type === "brute" || this.type === "toad" ? 145 : 195);
+    if (fx) {
+      fx.addPunchArc(
+        this.cx + this.facing * (this.type === "cricket" || this.type === "chainWolf" ? 72 : this.type === "brute" ? 52 : this.type === "ferret" ? 44 : 36),
+        this.y + (this.type === "spider" ? 30 : 46),
+        this.facing
+      );
+      if (this.type === "brute" || this.type === "toad" || this.type === "mole") {
+        fx.addShockwave(this.cx + this.facing * 54 * this.sz, this.groundY - 4, 68, this.type === "toad" ? "#7eff4d" : "#ffae36");
+        fx.burstDust(this.cx + this.facing * 54 * this.sz, this.groundY, 10, "#cbbba4");
+        fx.shake(6, 0.16);
+      } else if (this.type === "cricket") {
+        fx.burstSparks(this.cx + this.facing * 72 * this.sz, this.y + 48 * this.sz, 10, "#67e878");
+      } else if (this.type === "chainWolf") {
+        fx.burstSparks(this.cx + this.facing * 74 * this.sz, this.y + 48 * this.sz, 12, "#ffae36");
+      } else if (this.type === "panther" || this.type === "ferret" || this.type === "mongrel") {
+        fx.burstSparks(this.cx + this.facing * 42 * this.sz, this.y + 44 * this.sz, 7, "#ffd166");
+      }
+    }
+    sound.playPunchSwing();
+  }
+
+  // Drill-Stinger Drone: swoops down at where you were, then back up.
+  startDive(player, fx) {
+    this.fireTimer = 2.4 + Math.random() * 0.6;
+    this.punchTimer = this.punchDuration || 0.36;
+    this.dive = { t: 0, x: this.x, y: this.y, dx: (this.markX || player.cx) - this.cx, dy: (this.markY || player.cy) - this.cy };
+    this.vx = 0;
+    sound.playDash();
+  }
+  flyDive(dt, fx) {
+    const d = this.dive; d.t += dt / TUNE.swoopTime;
+    if (d.t >= 1) { this.x = d.x; this.baseY = d.y; this.animTime = 0; this.y = d.y; this.dive = null; return; }
+    const down = Math.sin(d.t * Math.PI);
+    this.x = d.x + d.dx * down + Math.sign(d.dx || 1) * 46 * Math.sin(d.t * Math.PI * 2);
+    this.y = d.y + d.dy * down;
+    this.facing = (Math.sign(d.dx) || 1) * (d.t < 0.62 ? 1 : -1);
+    if (fx && Math.random() < 0.5) fx.burstSparks(this.cx, this.cy, 1, "#ffd166");
+  }
+
+  // Everything a villain does goes through here, so every attack gets a warning first.
   update(dt, player, projectiles, fx) {
+    const view = Enemy.view, warn = this.warnTime, face = this.facing;
+    // Nobody shoots from off screen.
+    if ((this.x + this.w < view.left || this.x > view.right) && this.fireTimer < warn + 0.06) this.fireTimer = warn + 0.06;
+    const before = this.fireTimer, resting = !(this.punchTimer > 0);
+    this.think(dt, player, projectiles, fx);
+    if (this.dead) { this.warnLeft = 0; return; }
+
+    const counting = this.fireTimer < before, fired = this.fireTimer > before;
+    if ((!counting && this.fireTimer < warn) || this.fireTimer <= 0) this.fireTimer = warn; // always a full warning
+    this.warnLeft = counting && this.fireTimer < warn ? this.fireTimer : 0;
+
+    // A swing starts with a wind-up; the hit comes when punchTimer runs down to 0.24.
+    if (resting && this.punchTimer > 0 && !fired && !this.dive) { this.swing = true; this.punchTimer = 0.24 + TUNE.henchWarn; }
+    if (this.swing) {
+      if (this.punchTimer <= 0) this.swing = false;
+      else if (this.punchTimer <= 0.24) { this.swing = false; this.strike(fx); }
+      else this.warnLeft = Math.max(this.warnLeft, (this.punchTimer - 0.24) * (warn / TUNE.henchWarn));
+    }
+
+    if (this.type === "scout") {
+      if (this.warnLeft > TUNE.sniperLock) {
+        const x = this.cx + this.facing * 30 * this.sz, y = this.y + 42 * this.sz, dx = player.footX - x;
+        const tilt = Math.max(-0.95, Math.min(0.95, Math.atan2(player.cy - y, Math.max(40, Math.abs(dx)))));
+        this.aim = { x, y, angle: this.facing > 0 ? tilt : Math.PI - tilt };
+      } else if (this.warnLeft <= 0) this.aim = null;
+    } else if (this.type === "drillDrone" && this.warnLeft > 0.12) {
+      this.markX = this.cx + Math.max(-460, Math.min(460, player.footX - this.cx)); this.markY = player.cy;
+    } else if (this.shieldHp > 0) {
+      // He needs a moment to turn, so jumping behind him works.
+      if (this.facing !== face && this.stunTimer <= 0) {
+        this.turning += dt;
+        if (this.turning < TUNE.shieldTurn) { this.facing = this.prevFacing = face; this.turnTimer = 0; this.fireTimer = Math.max(this.fireTimer, warn); this.warnLeft = 0; }
+        else this.turning = 0;
+      } else this.turning = 0;
+    }
+  }
+
+  think(dt, player, projectiles, fx) {
     this.animTime += dt;
     this.hitFlash = Math.max(0, this.hitFlash - dt);
 
@@ -1920,10 +2061,10 @@ export class Enemy {
       // Junkyard Mongrel & Riot-Shield Lynx periodically raise their metal shields!
       if (this.type === "mongrel" || this.type === "riotLynx") {
         this.shieldCycle = (this.shieldCycle || 0) + dt;
-        this.shieldUp = this.punchTimer <= 0 && (this.shieldCycle % 3.2) < (this.type === "riotLynx" ? 1.4 : 1.25);
+        this.shieldUp = this.punchTimer <= 0 && (this.type === "riotLynx" ? this.shieldHp > 0 : (this.shieldCycle % 3.2) < 1.25);
       }
 
-      const aggroRange = this.hordeMember ? 1400 : (
+      const aggroRange = this.hordeMember ? 1400 : this.type === "scout" ? TUNE.sniperRange : (
         this.type === "tortoise" || this.type === "toad" || this.type === "buzzard" || this.type === "armadillo" || this.type === "pipeBadger" ? 620 :
         this.type === "scout" || this.type === "welderWasp" || this.type === "staticSpider" || this.type === "hazmatNewt" || this.type === "pollenBeetle" ? 580 :
         this.type === "saboteur" || this.type === "mole" ? 540 :
@@ -1957,19 +2098,20 @@ export class Enemy {
           } else {
             this.vx *= Math.pow(0.05, dt);
           }
-          if (this.fireTimer <= 0 && dist < 560) {
-            this.fireTimer = 1.95 + Math.random() * 0.55;
+          if (this.warnLeft > 0) this.vx = 0; // he stands still to aim
+          if (this.fireTimer <= 0 && dist < TUNE.sniperRange && this.aim) {
+            this.fireTimer = 2.5 + Math.random() * 0.6;
             this.punchTimer = this.punchDuration || 0.40;
             projectiles.push({
-              x: this.cx + this.facing * 30 * this.sz,
-              y: this.y + 42 * this.sz,
-              vx: this.facing * 490,
-              vy: Math.max(-75, Math.min(75, dy * 0.45)),
+              x: this.aim.x,
+              y: this.aim.y,
+              vx: Math.cos(this.aim.angle) * TUNE.sniperSpeed,
+              vy: Math.sin(this.aim.angle) * TUNE.sniperSpeed,
               r: 7,
               friendly: false,
               isBolt: true,
-              life: 2.2,
-              color: "#ffd166"
+              life: 1.8,
+              color: "#ff5a3c"
             });
             sound.playPunchSwing();
           }
@@ -1979,26 +2121,6 @@ export class Enemy {
           this.punchCooldown =
             this.type === "brute" || this.type === "toad" ? 1.35 :
             this.type === "ferret" || this.type === "panther" || this.type === "mongrel" || this.type === "chainWolf" ? 0.85 : 1.05;
-          this.vx = this.facing * (this.type === "ferret" || this.type === "panther" || this.type === "mongrel" || this.type === "chainWolf" ? 265 : this.type === "brute" || this.type === "toad" ? 145 : 195);
-          if (fx) {
-            fx.addPunchArc(
-              this.cx + this.facing * (this.type === "cricket" || this.type === "chainWolf" ? 72 : this.type === "brute" ? 52 : this.type === "ferret" ? 44 : 36),
-              this.y + (this.type === "spider" ? 30 : 46),
-              this.facing
-            );
-            if (this.type === "brute" || this.type === "toad" || this.type === "mole") {
-              fx.addShockwave(this.cx + this.facing * 54 * this.sz, this.groundY - 4, 68, this.type === "toad" ? "#7eff4d" : "#ffae36");
-              fx.burstDust(this.cx + this.facing * 54 * this.sz, this.groundY, 10, "#cbbba4");
-              fx.shake(6, 0.16);
-            } else if (this.type === "cricket") {
-              fx.burstSparks(this.cx + this.facing * 72 * this.sz, this.y + 48 * this.sz, 10, "#67e878");
-            } else if (this.type === "chainWolf") {
-              fx.burstSparks(this.cx + this.facing * 74 * this.sz, this.y + 48 * this.sz, 12, "#ffae36");
-            } else if (this.type === "panther" || this.type === "ferret" || this.type === "mongrel") {
-              fx.burstSparks(this.cx + this.facing * 42 * this.sz, this.y + 44 * this.sz, 7, "#ffd166");
-            }
-          }
-          sound.playPunchSwing();
         } else {
           const chaseMult =
             this.type === "panther" || this.type === "chainWolf" ? 1.65 :
@@ -2010,13 +2132,14 @@ export class Enemy {
             this.type === "spider" ? 1.5 : 1.55;
           this.vx = this.facing * (this.speed * chaseMult);
           // Mortar-Back Tortoise holds artillery range instead of charging face-first!
-          if (this.type === "tortoise" && Math.abs(dx) < 280) {
-            this.vx *= 0.2;
+          const holdAt = TUNE.holdRange[this.type];
+          if (holdAt && Math.abs(dx) < holdAt) {
+            this.vx = Math.abs(dx) < 160 ? -this.facing * this.speed * 0.8 : 0; // stand and shoot, back off if you get close
           }
 
           // Acrobatic leaps for Panther, Ferret, Cricket, Chain Wolf, Mongrel & Spring-Sneaker Static Spider!
           if (
-            this.type !== "brute" && this.type !== "saboteur" && this.type !== "toad" &&
+            !holdAt && this.type !== "brute" && this.type !== "saboteur" && this.type !== "toad" &&
             this.type !== "tortoise" && this.type !== "welderWasp" && this.type !== "mole" && this.type !== "buzzard" &&
             this.onGround && this.jumpCooldown <= 0 && Math.abs(dx) > 120 && Math.abs(dx) < 380
           ) {
@@ -2385,6 +2508,7 @@ export class Enemy {
       this.turnTimer = Math.max(0, (this.turnTimer || 0) - dt);
       this.runAnimTime = (this.runAnimTime || 0) + dt * 8.5;
       this.walkAnimTime = (this.walkAnimTime || 0) + dt * 6.5;
+      if (this.dive) { this.flyDive(dt, fx); return; }
       if (Math.abs(this.vx) > this.speed + 20) {
         this.vx *= Math.pow(0.03, dt);
       } else {
@@ -2413,7 +2537,9 @@ export class Enemy {
       if (dist < (this.hordeMember ? 900 : 580)) {
         this.fireTimer -= dt;
         if (this.fireTimer <= 0) {
-          if (this.type === "tomcat" || this.type === "tinPigeon") {
+          if (this.type === "drillDrone") {
+            this.startDive(player, fx);
+          } else if (this.type === "tomcat" || this.type === "tinPigeon") {
             // Jetpack Tomcat & Tin-Wing Pigeon lob arcing incendiary / scrap bombs down from the sky!
             this.fireTimer = 2.3 + Math.random() * 0.5;
             this.punchTimer = this.punchDuration || 0.40;
@@ -2475,6 +2601,9 @@ export class Enemy {
     }
   }
 }
+
+// What the camera can see, set every frame by js/game.js
+Enemy.view = { left: -1e9, right: 1e9 };
 
 // === EMPEROR CALIBAN — FLYING HOVER-THRONE FINAL BOSS ===
 // Hovers & swoops dynamically across the sky with twin rear thrusters and fires golden plasma blasts

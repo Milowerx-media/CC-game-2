@@ -22,14 +22,15 @@
   <meta name="twitter:image" content="https://milowerx-media.github.io/CC-game-2/assets/og_team_share.jpg?v=81" />
   <link rel="icon" type="image/png" href="assets/app_icon.png?v=81" />
   <link rel="apple-touch-icon" href="assets/app_icon.png?v=81" />
-  <link rel="manifest" href="manifest.json?v=171" />
+  <link rel="manifest" href="manifest.json?v=172" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="style.css?v=171" />
+  <link rel="stylesheet" href="style.css?v=172" />
 </head>
 <body>
   <div id="game-shell">
     <canvas id="game-canvas" width="1280" height="720"></canvas>
+    <div id="heat-glow" class="hidden" data-heat="0"></div>
 
     <!-- Tactical In-Game HUD -->
     <div id="hud" class="hidden">
@@ -108,7 +109,8 @@
         </div>
         <div id="combo-badge" class="combo-badge hidden">
           <span id="combo-value">x2</span>
-          <span class="combo-sub">COMBO</span>
+          <span id="combo-sub" class="combo-sub">COMBO</span>
+          <span class="combo-track"><span id="combo-time"></span></span>
         </div>
         <div class="hud-actions">
           <button id="btn-settings-hud" class="icon-btn gear-btn" type="button" title="Settings (Speech Bubbles, Voices, Music, SFX, Zoom, Touch, Fullscreen)">⚙</button>
@@ -142,7 +144,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">SECTOR 07 // POST-NUCLEAR METRO</div>
-          <span id="title-version" class="version-pill">v2.1.02</span>
+          <span id="title-version" class="version-pill">v2.2.00</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -670,9 +672,9 @@
       <span><b>I / M</b> Phone &amp; Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v2.1.02</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v2.2.00</div>
   </div>
 
-  <script type="module" src="js/game.js?v=171"></script>
+  <script type="module" src="js/game.js?v=172"></script>
 </body>
 </html>

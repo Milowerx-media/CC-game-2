@@ -3,12 +3,12 @@
 //   LEVEL CARD:     hard cut to the next level's painted title card -> straight into the action.
 // The art is assets/cards/level_1.webp to level_8.webp (16:9). Swap a file to change a card.
 
-import { sound } from "./audio.js?v=171";
+import { sound } from "./audio.js?v=172";
 
 const CARD_SECONDS = 3.4;
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const commas = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-const cardArt = (num) => `assets/cards/level_${num}.webp?v=171`;
+const cardArt = (num) => `assets/cards/level_${num}.webp?v=172`;
 
 export class LevelCuts {
   constructor(parent) {
@@ -98,7 +98,7 @@ export class LevelCuts {
     this.once("l1", 0.22, () => slam(this.l1, false));
     this.once("l2", 0.62, () => slam(this.l2, true));
     this.cells.forEach((cell, i) => {
-      const at = 1.05 + i * 0.3, f = Math.max(0, Math.min(1, (this.t - at) / 0.42));
+      const at = 1.05 + i * 0.22, f = Math.max(0, Math.min(1, (this.t - at) / 0.42));
       this.once(`s${i}`, at, () => cell.c.classList.add("on"));
       const v = cell.value * (1 - Math.pow(1 - f, 2)), text = cell.format ? cell.format(v) : commas(v);
       if (f > 0 && text !== cell.shown) { cell.b.textContent = text; cell.shown = text; if (f < 1 && Math.floor(this.t * 22) !== this.tick) { this.tick = Math.floor(this.t * 22); sound.playPickup(false); } }

@@ -378,6 +378,7 @@ class VoiceManager {
     this.muted = false;
     this.cooldown = 0;
     this.lastPicked = new Map();
+    this.bags = new Map();
     this.activeQuip = null; // { text, heroId, timer, maxTimer }
     this.currentAudio = null;
     this.voices = [];
@@ -512,12 +513,16 @@ class VoiceManager {
     const list = recordedPool.length > 0 ? recordedPool : rawList;
 
     // Avoid repeating the exact same line twice in a row
+    // and go through every line before any of them comes back.
     const key = `${heroId}:${eventType}`;
-    const lastIdx = this.lastPicked.get(key) ?? -1;
-    let idx = Math.floor(Math.random() * list.length);
-    if (list.length > 1 && idx === lastIdx) {
-      idx = (idx + 1) % list.length;
+    let bag = this.bags.get(key);
+    if (!bag || !bag.length) {
+      bag = list.map((_, i) => i);
+      for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+      if (bag.length > 1 && bag[bag.length - 1] === this.lastPicked.get(key)) bag.reverse();
+      this.bags.set(key, bag);
     }
+    const idx = bag.pop();
     this.lastPicked.set(key, idx);
 
     const line = list[idx];
@@ -549,7 +554,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${lineId}.mp3?v=171`);
+      const audio = new Audio(`assets/voices/${lineId}.mp3?v=172`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio;
       this.speakingSpeaker = speaker;
@@ -606,7 +611,7 @@ class VoiceManager {
           utter.pitch = profile.pitch;
           utter.rate = profile.rate;
           utter.volume = Math.max(0, Math.min(1, 0.78 * this.voiceVol * this.masterVol));
-          const chosen = this._pickVoice(profile.female);
+          const chosen = this._pickVoice(profile.female, profile.deep);
           if (chosen) utter.voice = chosen;
           const startedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
           utter.onend = () => {
@@ -650,7 +655,7 @@ class VoiceManager {
       case "wrench":
         return { pitch: 0.76, rate: 0.96, female: false };
       case "blackpaw":
-        return { pitch: 0.62, rate: 1.0, female: false };
+        return { pitch: 0.2, rate: 0.8, female: false, deep: true }; // a big bulldog: low and slow
       case "ratini":
         return { pitch: 1.55, rate: 1.22, female: false };
       case "villain":
@@ -664,13 +669,18 @@ class VoiceManager {
     }
   }
 
-  _pickVoice(preferFemale) {
+  _pickVoice(preferFemale, deep = false) {
     const en = this.voices.filter((v) => /^en/i.test(v.lang));
     if (!en.length) return null;
     const femaleHints = /samantha|victoria|karen|moira|tessa|ava|allison|susan|zoe|aria|jenny/i;
     const maleHints = /daniel|alex|tom|aaron|oliver|fred|arthur|evan|nathan|guy/i;
-    const good = en.filter((v) => !/compact|novelty|whisper|trinoids|zarvox|cellos|bells|boing|bubbles/i.test(v.name));
+    const good = en.filter((v) => !/compact|novelty|whisper|trinoids|zarvox|cellos|bells|boing|bubbles|albert|junior|jester|superstar|organ|wobble|good news|bad news|bahh|fred|kathy|grandma|flo\b|sandy|shelley/i.test(v.name));
     const pool = good.length ? good : en;
+    if (deep) { // the lowest, most solid voice this computer has
+      for (const hint of [/rocko/i, /reed/i, /daniel/i, /ralph/i, /\bguy\b|christopher|davis/i, /google uk english male/i, /\bmale/i]) {
+        const v = pool.find((x) => hint.test(x.name) && !/female/i.test(x.name)); if (v) return v;
+      }
+    }
     const match = pool.find((v) => (preferFemale ? femaleHints.test(v.name) : maleHints.test(v.name)));
     return match || pool[0];
   }
