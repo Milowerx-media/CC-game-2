@@ -5,7 +5,7 @@ Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one w
 1. Read this file before changing anything.
 2. When you finish, add an entry to the log at the bottom: what changed, what is left.
 3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
-4. Change every `?v=170` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+4. Change every `?v=171` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
 
 The owner doesn't code. Explain changes in plain language.
 
@@ -66,6 +66,11 @@ The owner doesn't code. Explain changes in plain language.
 - Difficulty tuning after friends play it.
 
 ## Log
+
+### v2.1.02, Claude, Dec 25 2026
+
+- **A jukebox in every trading room:** Supply, Clinic, Repair, Armory, Bazaar and Bunker, plus the one already painted in The Rusty Tap. They are the bar's own jukebox, cut out, sized and lit per room (`assets/jukebox/`), and stand flat against the back wall because the art only faces front. Don't put one on an angled side wall. Positions: `jukebox:` in each room in `js/interior.js`.
+- `VOICE_LINES_BRIEFINGS.txt` is now grouped by character. Same 64 lines and file names.
 
 ### v2.1.01, Claude, Dec 25 2026
 

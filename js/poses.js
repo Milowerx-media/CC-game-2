@@ -34,7 +34,7 @@ const pics = new Map();
 export function loadPose(who, n) {
   const key = who + n, p = POSE[who] && POSE[who][n];
   if (!p) return null;
-  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=170`; pics.set(key, i); }
+  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=171`; pics.set(key, i); }
   const i = pics.get(key);
   return i.complete && i.naturalWidth ? i : null;
 }

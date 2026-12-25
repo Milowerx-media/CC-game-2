@@ -1,7 +1,7 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { HERO_SIZE } from "./entities.js?v=170";
-import { sound } from "./audio.js?v=170";
+import { HERO_SIZE } from "./entities.js?v=171";
+import { sound } from "./audio.js?v=171";
 
 export const INTERIORS = {
   tavern: {
@@ -225,6 +225,7 @@ export const INTERIORS = {
       scaleAtTop: 0.9,
       scaleAtBottom: 1.5
     },
+    jukebox: { art: "supply", ix: 716, iy: 364, iw: 98.67, ih: 134.67, x: 765, y: 431, w: 64, h: 100, standX: 765, standY: 500, r: 55 },
     spawn: { x: 640, y: 638 },
     exitZone: { x: 545, y: 636, w: 190, h: 48 },
     fgOverlays: [
@@ -340,6 +341,7 @@ export const INTERIORS = {
       scaleAtTop: 1.08,
       scaleAtBottom: 1.32
     },
+    jukebox: { art: "hideout", ix: 266.67, iy: 453.33, iw: 97.33, ih: 132, x: 315, y: 519, w: 63, h: 97, standX: 315, standY: 542, r: 60, lift: 32 },
     spawn: { x: 970, y: 580 },
     exitZone: { x: 965, y: 558, w: 155, h: 52 },
     sunbeams: [],
@@ -535,6 +537,7 @@ export const INTERIORS = {
       scaleAtTop: 0.88,
       scaleAtBottom: 1.48
     },
+    jukebox: { art: "clinic", ix: 706, iy: 358.67, iw: 98, ih: 133.33, x: 755, y: 425, w: 63, h: 99, standX: 755, standY: 494, r: 55 },
     spawn: { x: 560, y: 638 },
     exitZone: { x: 465, y: 636, w: 190, h: 48 },
     fgOverlays: [
@@ -622,6 +625,7 @@ export const INTERIORS = {
       scaleAtTop: 0.88,
       scaleAtBottom: 1.48
     },
+    jukebox: { art: "repair", ix: 662.67, iy: 350, iw: 91.33, ih: 122.67, x: 708, y: 411, w: 57, h: 88, standX: 712, standY: 488, r: 55 },
     spawn: { x: 590, y: 638 },
     exitZone: { x: 495, y: 636, w: 190, h: 48 },
     fgOverlays: [
@@ -755,6 +759,7 @@ export const INTERIORS = {
     fgOverlays: [
       { artKey: "fgArmoryDesk", sortY: 616 }
     ],
+    jukebox: { art: "armory", ix: 850, iy: 370, iw: 98, ih: 133.33, x: 899, y: 437, w: 63, h: 99, standX: 915, standY: 516, r: 62, via: { x: 940, y: 600 } },
     spawn: { x: 640, y: 652 },
     exitZone: { x: 545, y: 640, w: 190, h: 46 },
     sunbeams: [],
@@ -841,6 +846,7 @@ export const INTERIORS = {
       scaleAtTop: 0.84,
       scaleAtBottom: 1.48
     },
+    jukebox: { art: "bazaar", ix: 638, iy: 404, iw: 72, ih: 93.33, x: 674, y: 451, w: 37, h: 59, standX: 692, standY: 490, r: 40, labelX: 50 },
     spawn: { x: 640, y: 638 },
     exitZone: { x: 545, y: 636, w: 190, h: 48 },
     fgOverlays: [
@@ -1118,8 +1124,10 @@ export function updateInterior(dt, session, moveVec, player) {
     const clampedX = Math.max(clampedLim.minX, Math.min(clampedLim.maxX, session.targetX));
     session.targetX = clampedX;
     session.targetY = clampedY;
-    const dx = session.targetX - session.px;
-    const dy = session.targetY - session.py;
+    // Tapped a jukebox behind the big desk? Clear the end of the desk first, then go up.
+    const jk = session.def.jukebox, round = jk && jk.via && session.targetX === jk.standX && session.targetY === jk.standY && session.py > jk.via.y && session.px < jk.via.x - 4;
+    const dx = (round ? jk.via.x + 12 : session.targetX) - session.px;
+    const dy = round ? 0 : session.targetY - session.py;
     const d = Math.hypot(dx, dy);
     if (d > 10) {
       vx = dx / d;
@@ -1274,16 +1282,20 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
   const ex = def.exitZone;
   const exPulse = 0.72 + Math.sin(time * 5.5) * 0.22;
   const jb = def.jukebox;
-  if (jb) {
-    const glow = ctx.createRadialGradient(jb.x, jb.y, 10, jb.x, jb.y, 120), a = (session.nearJukebox ? 0.42 : 0.2) + Math.sin(time * 3) * 0.06;
+  const drawJuke = () => {
+    const jr = jb.art ? jb.h * 0.95 : 120;
+    const im = jb.art && assets.jukeboxArt && assets.jukeboxArt[jb.art];
+    if (im) ctx.drawImage(im, jb.ix, jb.iy, jb.iw, jb.ih);
+    const glow = ctx.createRadialGradient(jb.x, jb.y, 10, jb.x, jb.y, jr), a = ((session.nearJukebox ? 0.42 : 0.2) + Math.sin(time * 3) * 0.06) * (jb.art ? 0.5 : 1);
     glow.addColorStop(0, `rgba(255,150,60,${a})`); glow.addColorStop(1, "rgba(255,150,60,0)");
-    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = glow; ctx.fillRect(jb.x - 120, jb.y - 120, 240, 240); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = glow; ctx.fillRect(jb.x - jr, jb.y - jr, jr * 2, jr * 2); ctx.restore();
     const label = session.nearJukebox ? (inputProfile === "touch" ? "TAP: PLAY A SONG" : inputProfile === "playstation" ? "✕  PLAY A SONG" : inputProfile === "xbox" ? "A  PLAY A SONG" : "E  PLAY A SONG") : "♫ JUKEBOX";
     ctx.save(); ctx.font = "900 12px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    const w = ctx.measureText(label).width + 22, y = jb.y - jb.h * 0.5 - 18;
+    const w = ctx.measureText(label).width + 22, y = jb.y - jb.h * 0.5 - 18 - (jb.lift || 0);
     ctx.fillStyle = "rgba(16,10,8,0.9)"; ctx.strokeStyle = session.nearJukebox ? "#ffd166" : "rgba(255,209,102,0.5)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(jb.x - w / 2, y - 12, w, 24, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#ffe6a3"; ctx.fillText(label, jb.x, y + 1); ctx.restore();
-  }
+    const lx = jb.x + (jb.labelX || 0); ctx.beginPath(); ctx.roundRect(lx - w / 2, y - 12, w, 24, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#ffe6a3"; ctx.fillText(label, lx, y + 1); ctx.restore();
+  };
+  if (jb && !jb.art) drawJuke(); // painted into the bar room
   ctx.fillStyle = session.nearExit ? "rgba(92, 224, 107, 0.34)" : "rgba(18, 22, 28, 0.74)";
   ctx.strokeStyle = session.nearExit ? "#67e878" : def.accentColor;
   ctx.lineWidth = 2.5;
@@ -1330,6 +1342,7 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
       });
     }
   }
+  if (jb && jb.art) drawables.push({ y: 471, draw: drawJuke }); // against the back wall: in front of the counter, behind heroes
   drawables.sort((a, b) => a.y - b.y);
   for (const d of drawables) d.draw();
 

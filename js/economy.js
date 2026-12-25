@@ -229,19 +229,19 @@ export const SCAVENGE_LOOT_TABLE = [
     id: "cd_american_dream", name: "MILE ZERO: MY AMERICAN DREAM", category: "relic", rarity: "legendary", cd: true,
     art: "cd_american_dream", colors: ["#c4564a", "#7fd6b4", "#1d2f57"],
     sellValue: 150, weight: 0.1,
-    desc: "A real Mile Zero CD, still in its case. Unlocks the whole album on the jukebox at The Rusty Tap."
+    desc: "A real Mile Zero CD, still in its case. Unlocks the whole album on every jukebox."
   },
   {
     id: "cd_love_and_anger", name: "MILE ZERO: LOVE AND ANGER", category: "relic", rarity: "legendary", cd: true,
     art: "cd_love_and_anger", colors: ["#d3202c", "#dfe4e8", "#2a2d31"],
     sellValue: 150, weight: 0.1,
-    desc: "A mint Mile Zero CD. Unlocks the whole album on the jukebox at The Rusty Tap."
+    desc: "A mint Mile Zero CD. Unlocks the whole album on every jukebox."
   },
   {
     id: "cd_the_distance", name: "MILE ZERO: THE DISTANCE", category: "relic", rarity: "legendary", cd: true,
     art: "cd_the_distance", colors: ["#ff7a2e", "#ffd23c", "#3c4a22"],
     sellValue: 150, weight: 0.1,
-    desc: "A sun-faded Mile Zero CD that still plays. Unlocks the whole album on the jukebox at The Rusty Tap."
+    desc: "A sun-faded Mile Zero CD that still plays. Unlocks the whole album on every jukebox."
   },
 
   // === SALVAGED WEAPON MODS (3 items — sell for high Water Vials OR install!) ===
