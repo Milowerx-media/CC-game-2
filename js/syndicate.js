@@ -1,12 +1,12 @@
 // Two bosses drawn by the owner: DR. PINFEATHER (Level 5) and HOBART (Level 7). Behaviour and drawing are both in this file.
 // Every attack gives a warning first, and every fight has an opening: Pinfeather gets winded, Hobart gets dazed when he hits a wall.
-import { sound } from "./audio.js?v=172";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=172";
+import { sound } from "./audio.js?v=174";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=174";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pics = {};
 export function bossPic(name) {
-  if (!pics[name]) { pics[name] = new Image(); pics[name].src = `assets/${name}.webp?v=172`; }
+  if (!pics[name]) { pics[name] = new Image(); pics[name].src = `assets/${name}.webp?v=174`; }
   return pics[name].complete && pics[name].naturalWidth ? pics[name] : null;
 }
 

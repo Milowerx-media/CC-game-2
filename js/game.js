@@ -1,16 +1,16 @@
-import { Climb } from "./climb.js?v=172";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=172";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=172";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=172";
-import { AssetStore } from "./sprites.js?v=172";
-import { sound } from "./audio.js?v=172";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=172";
-import { voices } from "./voices.js?v=172";
-import { LockpickMinigame } from "./lockpick.js?v=172";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=172";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=172";
-import { LevelCuts } from "./levelcuts.js?v=172";
-import { DEV, DevTools } from "./devmode.js?v=172";
+import { Climb } from "./climb.js?v=174";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=174";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=174";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=174";
+import { AssetStore } from "./sprites.js?v=174";
+import { sound } from "./audio.js?v=174";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=174";
+import { voices } from "./voices.js?v=174";
+import { LockpickMinigame } from "./lockpick.js?v=174";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=174";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=174";
+import { LevelCuts } from "./levelcuts.js?v=174";
+import { DEV, DevTools } from "./devmode.js?v=174";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -24,7 +24,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=172";
+} from "./level.js?v=174";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -42,10 +42,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=172";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=172";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=172";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=172";
+} from "./entities.js?v=174";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=174";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=174";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=174";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -72,9 +72,9 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=172";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=172";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=172";
+} from "./economy.js?v=174";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=174";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=174";
 
 export const GAME_VERSION = "v3 STORY PREVIEW 1";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
@@ -1935,7 +1935,7 @@ function renderStoryBeat() {
   const isLast = state.storyIdx >= state.storyQueue.length - 1;
   if (ui.btnStoryNext) ui.btnStoryNext.textContent = isLast ? (state.storyNum === "end" ? "THE END (A / SPACE)" : "MOVE OUT! (A / SPACE)") : "NEXT (A / SPACE)";
   briefingScene.beat(beat);
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=172`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=174`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
