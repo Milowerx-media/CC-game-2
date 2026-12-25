@@ -1,11 +1,13 @@
-import { AssetStore } from "./sprites.js?v=166";
-import { sound } from "./audio.js?v=166";
-import { voices } from "./voices.js?v=166";
-import { LockpickMinigame } from "./lockpick.js?v=166";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=166";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=166";
-import { LevelCuts } from "./levelcuts.js?v=166";
-import { DEV, DevTools } from "./devmode.js?v=166";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=167";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=167";
+import { AssetStore } from "./sprites.js?v=167";
+import { sound } from "./audio.js?v=167";
+import { voices } from "./voices.js?v=167";
+import { LockpickMinigame } from "./lockpick.js?v=167";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=167";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=167";
+import { LevelCuts } from "./levelcuts.js?v=167";
+import { DEV, DevTools } from "./devmode.js?v=167";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -19,7 +21,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=166";
+} from "./level.js?v=167";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -37,10 +39,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=166";
-import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=166";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=166";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=166";
+} from "./entities.js?v=167";
+import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=167";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=167";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=167";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -67,11 +69,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=166";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=166";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=166";
+} from "./economy.js?v=167";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=167";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=167";
 
-export const GAME_VERSION = "v1.9.00";
+export const GAME_VERSION = "v2.0.00";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -1903,84 +1905,17 @@ function drawAnimatedHeroFaceCanvas(canvasEl, heroId, isSpeaking, time) {
   return true;
 }
 
-function renderStorySquadAnimated(activeSpeakerId, time = 0) {
-  const heroes = ["cockatoo", "petra", "socrates", "betto"];
-  for (const hId of heroes) {
-    const cEl = ui.storyFaces && ui.storyFaces[hId];
-    if (cEl) {
-      const activelySpeaking = (hId === activeSpeakerId) && voices.isSpeakerTalking(hId);
-      drawAnimatedHeroFaceCanvas(cEl, hId, activelySpeaking, time);
-      const card = cEl.closest(".story-squad-card");
-      if (card) card.classList.toggle("speaking", activelySpeaking);
-    }
-  }
-}
-
-function drawStoryPortrait(speakerId) {
-  renderStorySquadAnimated(speakerId, state.time || 0);
-  if (!ui.storyPortrait) return;
-  if (drawStudioPortraitToCanvas(ui.storyPortrait, speakerId)) return;
-  const g = ui.storyPortrait.getContext("2d");
-  const W = ui.storyPortrait.width;
-  const H = ui.storyPortrait.height;
-  g.clearRect(0, 0, W, H);
-  if (speakerId === "betto") {
-    const bWalk = assets.npcWalk && assets.npcWalk.bluebird;
-    const bStill = assets.npcs && assets.npcs.bluebird;
-    if (bWalk && bWalk.complete && bWalk.naturalWidth > 0) {
-      const cw = bWalk.naturalWidth / 4;
-      const ch = bWalk.naturalHeight / 4;
-      const drawH = H * 1.04;
-      const drawW = drawH * (cw / ch);
-      g.drawImage(bWalk, 0, 1 * ch, cw, ch, W * 0.5 - drawW * 0.5, H - drawH + 8, drawW, drawH);
-      return;
-    }
-    if (bStill && bStill.complete && bStill.naturalWidth > 0) {
-      const drawH = H * 0.96;
-      const drawW = drawH * (bStill.naturalWidth / bStill.naturalHeight);
-      g.drawImage(bStill, W * 0.5 - drawW * 0.5, H - drawH, drawW, drawH);
-      return;
-    }
-  }
-  const sheet =
-    speakerId === "petra" ? "petra3q" :
-    speakerId === "socrates" ? "socrates3q" : "hero3q";
-  const sc = speakerId === "socrates" ? 0.68 : 0.56;
-  const ok = assets.drawSpriteFrame(g, sheet, "idle", W * 0.5, H - 6, { facing: 1, scale: sc });
-  if (!ok) {
-    const fb = speakerId === "petra" ? "petra" : speakerId === "socrates" ? "socrates" : "hero";
-    assets.drawSpriteFrame(g, fb, "idle", W * 0.5, H - 6, { facing: 1, scale: sc * 0.9 });
-  }
-}
-
-function openStoryCutscene(beats, onDone, isOutro = false) {
-  if (!beats || beats.length === 0) {
-    if (onDone) onDone();
-    return;
-  }
-  const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
-  if (ui.storyLevelBadge) {
-    ui.storyLevelBadge.textContent = isOutro
-      ? `LEVEL ${meta.num} CLEARED`
-      : `LEVEL ${meta.num} OF ${CAMPAIGN_LEVELS.length}`;
-    ui.storyLevelBadge.style.background = `linear-gradient(135deg, ${meta.accent}, #ff5436)`;
-  }
-  if (ui.storyLevelTitle) {
-    ui.storyLevelTitle.textContent = meta.title;
-  }
-  if (ui.storyDossier) {
-    ui.storyDossier.classList.toggle("hidden", isOutro);
-  }
-  if (ui.storyProblem) {
-    ui.storyProblem.textContent = meta.problem || "";
-  }
-  if (ui.storyObjective) {
-    ui.storyObjective.textContent = meta.objective || "";
-  }
+// General Blackpaw in the war room (js/briefing.js). num = level he is explaining, or "end" for the finale.
+let briefingScene = null;
+function openBriefing(num, onDone) {
+  const beats = BRIEFINGS[num];
+  if (!beats || !beats.length) { onDone(); return; }
+  if (!briefingScene) briefingScene = new Briefing(document.getElementById("brief-canvas"));
+  briefingScene.open(num);
   state.storyQueue = beats;
   state.storyIdx = 0;
   state.storyOnDone = onDone;
-  state.storyIsOutro = isOutro;
+  state.storyNum = num;
   gamepadState.storyFocusIdx = 0;
   setMode("story");
   renderStoryBeat();
@@ -1989,26 +1924,11 @@ function openStoryCutscene(beats, onDone, isOutro = false) {
 
 function renderStoryBeat() {
   const beat = state.storyQueue[state.storyIdx];
-  if (!beat) {
-    finishStoryCutscene();
-    return;
-  }
-  const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
-  if (ui.storyStepCounter) {
-    ui.storyStepCounter.textContent = `${state.storyIsOutro ? "DEBRIEF" : "BRIEFING"} ${state.storyIdx + 1} / ${state.storyQueue.length}`;
-  }
-  if (ui.storyEyebrow) ui.storyEyebrow.textContent = beat.eyebrow;
-  if (ui.storySpeaker) ui.storySpeaker.textContent = beat.speakerName;
-  if (ui.storyText) ui.storyText.textContent = beat.text;
+  if (!beat) { finishStoryCutscene(); return; }
   const isLast = state.storyIdx >= state.storyQueue.length - 1;
-  if (ui.btnStoryNext) {
-    ui.btnStoryNext.textContent = isLast
-      ? (state.storyIsOutro ? "CONTINUE → (A / SPACE)" : `START LEVEL ${meta.num}! (A / SPACE)`)
-      : "NEXT (A / SPACE)";
-  }
-  sound.playTalkBlip(beat.speaker === "socrates" ? 0.78 : beat.speaker === "petra" ? 1.2 : 1.0);
-  voices.speakLine(`story_${state.levelIndex}_${state.storyIdx}`, beat.text, beat.speaker);
-  drawStoryPortrait(beat.speaker);
+  if (ui.btnStoryNext) ui.btnStoryNext.textContent = isLast ? (state.storyNum === "end" ? "THE END (A / SPACE)" : "MOVE OUT! (A / SPACE)") : "NEXT (A / SPACE)";
+  briefingScene.beat(beat);
+  voices.speakLine(`brief_${state.storyNum}_${state.storyIdx + 1}`, beat.text, beat.who);
 }
 
 function advanceStoryBeat() {
@@ -2410,7 +2330,9 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
     state.levelIndex === 1 ? new SludgeGatorBoss(state.level.bossArena, meta.bossHp || 62) :
     state.levelIndex === 2 ? new GeneralFangBoss(state.level.bossArena, meta.bossHp || 68) :
     state.levelIndex === 3 ? new LordRatchetBoss(state.level.bossArena, meta.bossHp || 76) :
+    state.levelIndex === 4 ? new DrPinfeatherBoss(state.level.bossArena, meta.bossHp || 165) :
     state.levelIndex === 5 ? new MortarTortoiseBoss(state.level.bossArena, meta.bossHp || 165) :
+    state.levelIndex === 6 ? new HobartBoss(state.level.bossArena, meta.bossHp || 190) :
     new IronVultureBoss(state.level.bossArena, meta.bossHp || 38, { canEscape: true }); // he only goes down for good in Level 8
   state.projectiles = [];
   state.shockwaves = [];
@@ -3038,11 +2960,11 @@ function showLevelComplete(note = "") {
       cuts.hide();
       if (next) {
         selectLevel(state.levelIndex + 1);
-        // Fly there. (Level 8 is a hover bike level already, so it starts right away.)
-        if (FLIGHTS[next.num]) startFlight(next.num); else startGame(false, true);
+        // Blackpaw explains the next job, then everybody flies there. (Level 8 is a hover bike level already, so it starts right away.)
+        openBriefing(next.num, () => { if (FLIGHTS[next.num]) startFlight(next.num); else startGame(false, true); });
       } else {
         // Last level: the full send-off, then the campaign victory screen.
-        openStoryCutscene(meta.outroStory, () => setMode("victory"), true);
+        openBriefing("end", () => setMode("victory"));
       }
     },
     replay: () => { cuts.hide(); startGame(false, true); },
@@ -3153,8 +3075,8 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
       voices.sayCombatQuip(state.selectedHero, "start", true);
     }
   };
-  const hasStory = Boolean(meta.introStory && meta.introStory.length > 0);
-  const briefing = () => openStoryCutscene(meta.introStory, launch, false);
+  const hasStory = Boolean(BRIEFINGS[meta.num]);
+  const briefing = () => openBriefing(meta.num, launch);
   if (fromCheckpoint) launch();
   else if (hasStory && !skipBriefing) showLevelCard(briefing);
   else showLevelCard(launch, hasStory ? briefing : null);
@@ -5665,6 +5587,7 @@ if (ui.btnHighscores) ui.btnHighscores.addEventListener("click", () => setMode("
 if (ui.btnScoresClose) ui.btnScoresClose.addEventListener("click", () => setMode("title"));
 if (ui.btnStoryNext) ui.btnStoryNext.addEventListener("click", () => advanceStoryBeat());
 if (ui.btnStorySkip) ui.btnStorySkip.addEventListener("click", () => finishStoryCutscene());
+if (ui.storyOverlay) ui.storyOverlay.addEventListener("click", (e) => { if (!e.target.closest("button")) advanceStoryBeat(); }); // tap anywhere for the next line
 if (ui.levelSelect) {
   ui.levelSelect.querySelectorAll(".lvl-pill").forEach((btn) => {
     btn.addEventListener("click", () => selectLevel(Number(btn.dataset.level)));
@@ -6530,6 +6453,11 @@ function updatePlaying(dt) {
       cfg = { style: "crash_fall", imgKey: "bossLynx", drawH: 285, line: "My shield... shattered!" };
     }
 
+    if (kind === "pinfeather" || kind === "hobart") {
+      assets.bossPinfeather = bossPic("boss_pinfeather_idle"); assets.bossHobart = bossPic("boss_hobart_idle");
+      cfg = kind === "hobart" ? { style: "crash_fall", imgKey: "bossHobart", drawH: 282, line: "Nobody... beats... Hobart..." } : { style: "crash_fall", imgKey: "bossPinfeather", drawH: 204, line: "I may have used too much dynamite!" };
+    }
+
     // Immediate celebratory explosion burst + flying armor plates!
     sound.playExplosion(true);
     fx.addShockwave(bx, by - 95, 195, "#ffae36");
@@ -6537,7 +6465,7 @@ function updatePlaying(dt) {
     fx.burstDebris(bx, by - 95, 34, ["#ff5c4d", "#ffae36", "#ffd166", "#4b5563", "#8a4b2a"]);
     fx.shake(16, 0.42);
 
-    voices.speakLine(`defeat_${kind || "caliban"}`, cfg.line, "villain"); // said out loud, no balloon
+    voices.speakLine(`defeat_${kind || "caliban"}`, cfg.line, kind === "pinfeather" ? "ratini" : "villain"); // said out loud, no balloon
     state.bossDefeats.push({
       style: cfg.style,
       imgKey: cfg.imgKey,
@@ -8489,7 +8417,12 @@ function frameLoop(ts) {
       // Tick active voice timer so mouths animate ONLY while speaking and close cleanly once the line finishes!
       voices.update(dt);
       const curBeat = state.storyQueue && state.storyQueue[state.storyIdx];
-      renderStorySquadAnimated(curBeat ? curBeat.speaker : "cockatoo", state.time);
+      if (curBeat && briefingScene) {
+        const talking = voices.isSpeakerTalking(curBeat.who);
+        briefingScene.update(dt, talking);
+        briefingScene.draw(assets, state.time, talking);
+        if (briefingScene.done(talking)) advanceStoryBeat(); // plays by itself, or press to hurry it along
+      }
       fx.update(dt * 0.35);
     } else if (state.mode === "levelcomplete" || state.mode === "levelcard") {
       cuts.update(dt);

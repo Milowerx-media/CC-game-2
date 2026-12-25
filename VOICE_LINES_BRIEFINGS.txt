@@ -1,0 +1,74 @@
+CAPTAIN COCKATOO: WAR ROOM LINES TO RECORD
+
+Save each line as an mp3 with the name shown. Send them over and they replace the computer voice.
+
+LEVEL 1
+brief_1_1.mp3   General Blackpaw: Squad, eyes on me. General Blackpaw here. Caliban's Syndicate just bombed downtown Ellay to rubble, and they think nobody's coming to stop them.
+brief_1_2.mp3   General Blackpaw: RATINI is running the boulevard for him from inside a giant scrap mech. Push east, take back the street, and turn that mech into a parking problem.
+brief_1_3.mp3   General Blackpaw: Shops are open if you need gear, and any Syndicate safe you crack is yours. Stay sharp. You can't take many hits out there.
+brief_1_4.mp3   Captain Cockatoo: They say giants built this city. Nobody's ever seen one. But somebody has to look after the place!
+brief_1_5.mp3   Betto: Remember, team: if you stand behind a wall, the bad guys can't see you. And neither can you!
+brief_1_6.mp3   Everybody (shout): LET'S GO KICK SOME ASS!
+
+LEVEL 2
+brief_2_1.mp3   General Blackpaw: Nice work up top. Ratini ran for the subways, and SLUDGE GATOR burst the cooling mains down there. The whole metro is glowing.
+brief_2_2.mp3   General Blackpaw: CABLE-WHIP TARANTULA is waiting halfway in. Get past that whip, then go after Gator's toxic tanks.
+brief_2_3.mp3   General Blackpaw: The Grand Bazaar is still trading underground, so stock up. And nobody drink the water.
+brief_2_4.mp3   Agent Petra: Flooded, radioactive and full of reptiles. I've been on worse dates.
+brief_2_5.mp3   Betto: What if I already drank the water?
+brief_2_6.mp3   Everybody (shout): SEE YA LATER, ALLIGATOR!
+
+LEVEL 3
+brief_3_1.mp3   General Blackpaw: There's a storm over Scrap Harbor, and GENERAL FANG picked tonight to lock down the piers. That tiger does not bluff.
+brief_3_2.mp3   General Blackpaw: When you see red flares, move your tail. That's an airstrike. And watch the cranes for SPARKS-WELDER WASP.
+brief_3_3.mp3   General Blackpaw: The Dockside Rusty Tap is warm, dry and open. Gear up there, then go sink him.
+brief_3_4.mp3   Captain Cockatoo: They've got a general. We've got a general. I like ours better.
+brief_3_5.mp3   Sgt. Socrates: Never did like cats. Never did like boats. Tonight I get both.
+brief_3_6.mp3   Everybody (shout): LET'S SINK THAT TIGER!
+
+LEVEL 4
+brief_4_1.mp3   General Blackpaw: Socrates, you may want to sit down for this. LORD RATCHET stole your old foundry and bolted himself into a steam suit.
+brief_4_2.mp3   Sgt. Socrates: That's MY foundry! I'm going to take him apart and label the pieces!
+brief_4_3.mp3   General Blackpaw: Jump his saw blades and stay clear of the lightning. TIRE-ROLLER BRUISER is working the floor, so keep your toes in.
+brief_4_4.mp3   General Blackpaw: There's a Sky-Elevator at the far end. It goes straight up to Caliban's airship. That's our way in.
+brief_4_5.mp3   Betto: Safety tip: molten lava is just spicy soup you can only drink zero times!
+brief_4_6.mp3   Everybody (shout): LET'S BREAK SOME GEARS!
+
+LEVEL 5
+brief_5_1.mp3   General Blackpaw: There she is. Caliban's Sky-Fortress, ten thousand feet up, with a second bomb on board. OVERLORD GRIZZ has the flight deck.
+brief_5_2.mp3   General Blackpaw: And here's a new problem. DR. PINFEATHER. Loves dynamite, hates everybody. He's wired the whole bridge to blow.
+brief_5_3.mp3   General Blackpaw: When the floor lights up under you, don't be standing on it. Shut him down before he shuts us down.
+brief_5_4.mp3   Agent Petra: Short fuse, big mouth. My favorite kind of target.
+brief_5_5.mp3   Betto: Falling ten thousand feet doesn't hurt at all. It's the stopping!
+brief_5_6.mp3   Everybody (shout): WE'LL KICK HIS ASS OUT OF THE SKY!
+
+LEVEL 6
+brief_6_1.mp3   General Blackpaw: Good news: the fortress is down. Bad news: Caliban bailed out in an escape pod and landed in the old botanical park.
+brief_6_2.mp3   General Blackpaw: He opened some kind of time rift in there. Mutants, dinosaurs, and BARREL-CHUCKER TOAD in the middle of it all.
+brief_6_3.mp3   General Blackpaw: MORTAR-BACK TORTOISE is holding the far gate. When he starts shelling, keep moving and don't stop.
+brief_6_4.mp3   Sgt. Socrates: Dinosaurs. Big, loud and related to us. Every family's got a few.
+brief_6_5.mp3   Betto: Never race a turtle uphill! Unless you have legs!
+brief_6_6.mp3   Everybody (shout): TIME TO MAKE 'EM EXTINCT!
+
+LEVEL 7
+brief_7_1.mp3   General Blackpaw: This is the big one. Caliban is holed up in City Hall and he's running out of places to hide. RIOT-SHIELD LYNX is on the gate.
+brief_7_2.mp3   General Blackpaw: Don't waste shots on that shield. Get behind him, or use a bomb.
+brief_7_3.mp3   General Blackpaw: On the steps you'll meet HOBART, Caliban's personal muscle. When he jumps, get out from under his shadow. When he charges, make him hit the wall.
+brief_7_4.mp3   Agent Petra: Purple tights? Oh, this is going to be fun.
+brief_7_5.mp3   Captain Cockatoo: He's big. We're mad. I like our odds.
+brief_7_6.mp3   Everybody (shout): CITY HALL IS OURS!
+
+LEVEL 8
+brief_8_1.mp3   General Blackpaw: Hobart's down, but Caliban slipped out the back on his Hover-Throne. He's running for it over the rooftops.
+brief_8_2.mp3   General Blackpaw: Every goon with a jetpack is covering him. Climb, dive, keep firing. If one gets behind you, hold back and swing around.
+brief_8_3.mp3   General Blackpaw: When that throne lights up, find the gap in the flames. This ends today. Now go get him, and come home in one piece.
+brief_8_4.mp3   Betto: I'm a bird, riding a bike, that flies. This is the best day of my life.
+brief_8_5.mp3   Captain Cockatoo: For Ellay! For everybody who ever hid under a table from that cat!
+brief_8_6.mp3   Everybody (shout): LET'S GO KICK HIS ASS!
+
+FINALE (after Level 8)
+brief_end_1.mp3   General Blackpaw: Command to squad. The throne is down. Caliban is finished. Ellay is free.
+brief_end_2.mp3   Captain Cockatoo: From up here you can see all of it. Whoever the humans were, they built big.
+brief_end_3.mp3   Betto: You think they're ever coming back? Because I scratched one of their bikes.
+brief_end_4.mp3   General Blackpaw: Let them send me the bill. Outstanding work, all of you. Now get back here. Drinks are on me.
+brief_end_5.mp3   Everybody (shout): WE KICKED ASS!

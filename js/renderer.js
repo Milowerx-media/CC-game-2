@@ -1,12 +1,13 @@
-import { talkOpen } from "./beaks.js?v=166";
-import { HERO_SIZE } from "./entities.js?v=166";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=167";
+import { talkOpen } from "./beaks.js?v=167";
+import { HERO_SIZE } from "./entities.js?v=167";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=166";
+} from "./level.js?v=167";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -875,6 +876,7 @@ export function renderGame(ctx, state) {
   reView();
   // 12. Boss Ground Shockwaves
   for (const sw of shockwaves) {
+    if (sw.hidden) continue; // the blast is drawn by its own boss
     drawGroundShockwave(ctx, sw, time);
   }
 
@@ -2023,7 +2025,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=166`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=167`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -4292,6 +4294,10 @@ function drawBoss(ctx, assets, boss, time) {
   if (!Number.isFinite(boss.cx) || !Number.isFinite(boss.cy)) return;
   if (boss.bossKind === "gator") {
     drawSludgeGatorBoss(ctx, assets, boss, time);
+    return;
+  }
+  if (boss.bossKind === "pinfeather" || boss.bossKind === "hobart") {
+    drawSyndicateBoss(ctx, boss, time);
     return;
   }
   if (boss.bossKind === "fang") {
@@ -7057,6 +7063,7 @@ function drawHeroBlaster(ctx, assets, player, time, activeWalkFrame = -1) {
 }
 
 function drawProjectile(ctx, assets, pr, time = 0) {
+  if (pr.isSteelFeather) { drawSteelFeather(ctx, pr); return; }
   ctx.save();
   if (pr.isFlameJet) {
     // Expanding Volumetric 3D Flamethrower Cone Fireball!

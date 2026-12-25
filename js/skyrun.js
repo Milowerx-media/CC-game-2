@@ -5,9 +5,9 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { sound } from "./audio.js?v=166";
-import { HERO_SIZE } from "./entities.js?v=166";
-import { flapRider, talkOpen } from "./beaks.js?v=166";
+import { sound } from "./audio.js?v=167";
+import { HERO_SIZE } from "./entities.js?v=167";
+import { flapRider, talkOpen } from "./beaks.js?v=167";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -44,10 +44,10 @@ function loadArt() {
   const names = ["bank", "cinema", "library", "school", "hospital", "police", "radio", "factory", "warehouse", "tower1", "tower2", "tower3", "bikes", "fire", "jetpack",
     "bg_sky", "bg_far", "bg_mid", "bg_roofs", "cloud_warm", "cloud_lavender", "cloud_wisp", "ob_water", "ob_board", "ob_stack", "ob_steeple", "boom",
     "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto", "turn_cockatoo", "turn_petra", "turn_socrates", "turn_betto",
-    "v_ratini", "v_blade", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx"];
+    "v_ratini", "v_blade", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "v_hobart", "v_pinfeather"];
   for (const n of names) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=166`;
+    img.src = `assets/sky/${n}.webp?v=167`;
     ART[n] = img;
   }
 }
@@ -241,7 +241,7 @@ function buildCourse() {
   for (const [at, kind] of [[9000, "medkit"], [15200, "rapid"], [19000, "medkit"], [22400, "rapid"], [25600, "medkit"], [27600, "shield"], [30200, "rapid"], [33800, "medkit"], [37400, "medkit"], [41000, "shield"], [SKY_LENGTH - 700, "medkit"], [SKY_LENGTH - 500, "rapid"]]) {
     gifts.push({ kind, d: at, z: 0.5, alt: 210 });
   }
-  [["ratini", 11800], ["gator", 18200], ["ratchet", 24600], ["fang", 31800], ["grizz", 35400], ["lynx", 39200]].forEach(([k, at], i) => foe(k, at, i % 3, 150)); // the whole Syndicate turns out
+  [["ratini", 11800], ["gator", 18200], ["ratchet", 24600], ["fang", 31800], ["grizz", 35400], ["pinfeather", 38200], ["hobart", 41200]].forEach(([k, at], i) => foe(k, at, i % 3, 150)); // the whole Syndicate turns out
   return done();
 }
 
@@ -307,7 +307,9 @@ const FOES = {
   ratchet:  { art: "v_ratchet", name: "LORD RATCHET", hp: 40, score: 1500, hold: 940, fire: 1.6, tall: 178, spread: true },
   grizz:    { art: "v_grizz", name: "OVERLORD GRIZZ", hp: 42, score: 1500, hold: 930, fire: 1.3, tall: 170 },
   tortoise: { art: "v_tortoise", name: "MORTAR-BACK TORTOISE", hp: 46, score: 1500, hold: 950, fire: 1.5, tall: 162, spread: true },
-  lynx:     { art: "v_lynx", name: "RIOT-SHIELD LYNX", hp: 42, score: 1500, hold: 930, fire: 1.2, tall: 164 }
+  lynx:     { art: "v_lynx", name: "RIOT-SHIELD LYNX", hp: 42, score: 1500, hold: 930, fire: 1.2, tall: 164 },
+  pinfeather: { art: "v_pinfeather", name: "DR. PINFEATHER", hp: 38, score: 1500, hold: 950, fire: 1.3, tall: 150, spread: true },
+  hobart:   { art: "v_hobart", name: "HOBART", hp: 50, score: 1500, hold: 920, fire: 1.0, tall: 178 }
 };
 const FOE_SCALE = 0.52;
 

@@ -1,4 +1,4 @@
-import { buildFurniture, perchVillains } from "./furniture.js?v=166";
+import { buildFurniture, perchVillains } from "./furniture.js?v=167";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -44,38 +44,6 @@ export const CAMPAIGN_LEVELS = [
     bossBannerSub: "LEVEL 1 FINAL BOSS",
     bossBannerMain: "COLOSSAL RATINI MECH!",
     bossHp: 110,
-    introStory: [
-      {
-        speaker: "cockatoo",
-        speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "THE LEGEND",
-        text: "They say giants built this city. Humans. Nobody's ever seen one, but somebody left behind doors we can't reach and chairs we have to climb."
-      },
-      {
-        speaker: "cockatoo",
-        speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 1 OF 8 // THE CRISIS",
-        text: "Caliban's Syndicate bombed Sector 07 into rubble. Hostile gangs own the streets — time to clean house!"
-      },
-      {
-        speaker: "petra",
-        speakerName: "AGENT PETRA",
-        eyebrow: "SHOPS & SAFES",
-        text: "Step inside shops for gear and trade, or raid infested buildings and crack Syndicate Safes for big loot!"
-      },
-      {
-        speaker: "socrates",
-        speakerName: "SERGEANT SOCRATES",
-        eyebrow: "MISSION ORDERS",
-        text: "Fight your way down the boulevard and scrap Ratini's giant Mech! Move out!"
-      },
-      {
-        speaker: "betto",
-        speakerName: "BETTO",
-        eyebrow: "BETTO'S FIELD WISDOM",
-        text: "Remember, team: if you stand behind a wall, the bad guys can't see you — and neither can you! Let's go!"
-      }
-    ],
     outroStory: [
       {
         speaker: "petra",
@@ -117,26 +85,6 @@ export const CAMPAIGN_LEVELS = [
     bossBannerSub: "LEVEL 2 FINAL BOSS // RADIOACTIVE SURGE",
     bossBannerMain: "SLUDGE GATOR — WATCH THE TOXIC WAVES!",
     bossHp: 130,
-    introStory: [
-      {
-        speaker: "petra",
-        speakerName: "AGENT PETRA",
-        eyebrow: "LEVEL 2 OF 8 // THE CRISIS",
-        text: "Disaster down in the Under-City Metro! Caliban's mutant warlord SLUDGE GATOR burst the cooling mains to flood the tunnels with glowing radioactive ooze!"
-      },
-      {
-        speaker: "socrates",
-        speakerName: "SERGEANT SOCRATES",
-        eyebrow: "LEVEL 2 MISSION ORDERS",
-        text: "Stock up at the Underground Grand Bazaar and Subway Armory, scrap Ratini's Tunnel Crusher, and blast Sludge Gator's pressurized toxic tanks!"
-      },
-      {
-        speaker: "betto",
-        speakerName: "BETTO",
-        eyebrow: "BETTO'S SUBWAY WISDOM",
-        text: "Remember, team: if you miss your train in an abandoned subway, wait twenty years and still no train comes! Watch the glowing puddles!"
-      }
-    ],
     outroStory: [
       {
         speaker: "cockatoo",
@@ -166,26 +114,6 @@ export const CAMPAIGN_LEVELS = [
     bossBannerSub: "LEVEL 3 FINAL BOSS // NAVAL AIRSTRIKE COMMANDER",
     bossBannerMain: "GENERAL FANG — DODGE THE AIRSTRIKE FLARES!",
     bossHp: 140,
-    introStory: [
-      {
-        speaker: "betto",
-        speakerName: "BETTO",
-        eyebrow: "LEVEL 3 OF 8 // THE CRISIS",
-        text: "Midnight hurricane at Scrap Harbor! Caliban's ruthless cyber-tiger GENERAL FANG has locked down the piers with jetpack squads and naval flare airstrikes!"
-      },
-      {
-        speaker: "cockatoo",
-        speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 3 MISSION ORDERS",
-        text: "Hit the Dockside Rusty Tap and Harbor Armory for gear — then watch the skies when General Fang fires those red airstrike flares and stay clear of his Plasma Claw!"
-      },
-      {
-        speaker: "betto",
-        speakerName: "BETTO",
-        eyebrow: "BETTO'S HARBOR WISDOM",
-        text: "Ancient sailor secret: boats float on top of the water because the bottom of the water is already taken! Let's sink Fang's fleet!"
-      }
-    ],
     outroStory: [
       {
         speaker: "socrates",
@@ -215,26 +143,6 @@ export const CAMPAIGN_LEVELS = [
     bossBannerSub: "LEVEL 4 FINAL BOSS // BUZZSAW & TESLA OVERDRIVE",
     bossBannerMain: "LORD RATCHET — JUMP THE SPINNING SAW-GEARS!",
     bossHp: 155,
-    introStory: [
-      {
-        speaker: "socrates",
-        speakerName: "SERGEANT SOCRATES",
-        eyebrow: "LEVEL 4 OF 8 // THE CRISIS",
-        text: "That scheming grease-rat LORD RATCHET stole my old Feather-Corps Foundry and bolted himself into a giant brass Steam & Tesla Exo-Suit! Time to pull his plug!"
-      },
-      {
-        speaker: "cockatoo",
-        speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 4 MISSION ORDERS",
-        text: "Patch up at the Foundry Safehouse and Clinic, watch out for Lord Ratchet's bouncing brass saw-gears and Tesla lightning sweeps, then ride the Sky-Elevator up to Caliban!"
-      },
-      {
-        speaker: "betto",
-        speakerName: "BETTO",
-        eyebrow: "BETTO'S FOUNDRY WISDOM",
-        text: "Safety tip: molten lava is just spicy soup you can only drink zero times! Watch your toes on the conveyor belts!"
-      }
-    ],
     outroStory: [
       {
         speaker: "petra",
@@ -254,36 +162,16 @@ export const CAMPAIGN_LEVELS = [
     theme: "skyfortress",
     accent: "#ff5c7a",
     problem: "Emperor Caliban launched his Sky-Fortress above the storm clouds with cyber-bear juggernaut OVERLORD GRIZZ guarding the flight deck ahead of Caliban's Command Bridge!",
-    objective: "Storm the flight deck, gear up at the Airship Armory & Bazaar, survive OVERLORD GRIZZ's twin-piston bull charges, and topple EMPEROR CALIBAN!",
-    threatTag: "FINAL BOSSES: OVERLORD GRIZZ & EMPEROR CALIBAN",
+    objective: "Storm the flight deck, gear up at the Airship Armory & Bazaar, survive OVERLORD GRIZZ's twin-piston bull charges, and shut down DR. PINFEATHER before he blows up the bridge!",
+    threatTag: "FINAL BOSSES: OVERLORD GRIZZ & DR. PINFEATHER",
     miniBossName: "⚠ OVERLORD GRIZZ — CYBER-BEAR JUGGERNAUT",
     miniBossBannerSub: "LEVEL 5 MID-BOSS // DIESEL BULL-CHARGE",
     miniBossBannerMain: "OVERLORD GRIZZ — DODGE THE BATTERING CHARGE!",
     miniBossHp: 135,
-    bossName: "⚠ EMPEROR CALIBAN — SKY-FORTRESS OVERDRIVE",
-    bossBannerSub: "FINAL BATTLE // COMMAND BRIDGE SHOWDOWN",
-    bossBannerMain: "EMPEROR CALIBAN — FINAL SHOWDOWN!",
-    bossHp: 175,
-    introStory: [
-      {
-        speaker: "cockatoo",
-        speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 5 OF 8 // SKY-FORTRESS ASSAULT",
-        text: "Ten thousand feet above Avian City! Emperor Caliban is charging a second fission cannon aboard his Ironclad Dreadnought—and every drone, turret, and Shadow Cat left in the Syndicate is standing on this flight deck!"
-      },
-      {
-        speaker: "socrates",
-        speakerName: "SERGEANT SOCRATES",
-        eyebrow: "FINAL MISSION ORDERS",
-        text: "Raid the Airship Armory & Ammo and the Stowaway Bazaar hidden below deck, swap heroes on the fly with LB / TAB, unleash your Super Moves, and tear Emperor Caliban's Final Exo-Titan down to bolts! For Avian City!"
-      },
-      {
-        speaker: "betto",
-        speakerName: "BETTO",
-        eyebrow: "BETTO'S SKY WISDOM",
-        text: "Remember: falling ten thousand feet doesn't hurt at all — it's the ground stopping you at the end that gets ya! Hang on tight!"
-      }
-    ],
+    bossName: "⚠ DR. PINFEATHER",
+    bossBannerSub: "LEVEL 5 FINAL BOSS // THE BRIDGE IS RIGGED",
+    bossBannerMain: "DR. PINFEATHER: STAY OFF THE GLOWING FLOOR!",
+    bossHp: 150,
     outroStory: [
       {
         speaker: "cockatoo",
@@ -325,26 +213,6 @@ export const CAMPAIGN_LEVELS = [
     bossBannerSub: "LEVEL 6 FINAL BOSS // HEAVY SHELL MORTARS",
     bossBannerMain: "MORTAR-BACK TORTOISE — WATCH THE SKY SHELLS!",
     bossHp: 165,
-    introStory: [
-      {
-        speaker: "petra",
-        speakerName: "AGENT PETRA",
-        eyebrow: "LEVEL 6 OF 8 // THE TIME-WARP RIFT",
-        text: "Caliban activated a pre-war Chronos Rift to buy himself time! The whole botanical park and abandoned mall are swarming with Syndicate mutants!"
-      },
-      {
-        speaker: "socrates",
-        speakerName: "SERGEANT SOCRATES",
-        eyebrow: "LEVEL 6 MISSION ORDERS",
-        text: "Watch out for BARREL-CHUCKER TOAD's glowing waste drums and MORTAR-BACK TORTOISE's heavy shell-cannon! Break through the park and corner Caliban at City Hall!"
-      },
-      {
-        speaker: "betto",
-        speakerName: "BETTO",
-        eyebrow: "BETTO'S TIME-WARP WISDOM",
-        text: "If you travel back in time and meet yourself, don't lend yourself money — you already know that guy won't pay you back!"
-      }
-    ],
     outroStory: [
       {
         speaker: "cockatoo",
@@ -370,36 +238,16 @@ export const CAMPAIGN_LEVELS = [
     theme: "citadel",
     accent: "#ffd166",
     problem: "Cornered at Ellay's fortified City Hall & Courthouse, Emperor Caliban deployed his elite RIOT-SHIELD LYNX guard and locked down the steps!",
-    objective: "Breach the suburban barricades, fight through the ruined Courthouse, flank RIOT-SHIELD LYNX, and drive EMPEROR CALIBAN out of City Hall!",
-    threatTag: "SIEGE: RIOT-SHIELD LYNX & EMPEROR CALIBAN",
+    objective: "Breach the suburban barricades, fight through the ruined Courthouse, flank RIOT-SHIELD LYNX, and take down HOBART on the City Hall steps!",
+    threatTag: "SIEGE: RIOT-SHIELD LYNX & HOBART",
     miniBossName: "⚠ RIOT-SHIELD LYNX — SYNDICATE ELITE GUARD",
     miniBossBannerSub: "LEVEL 7 MID-BOSS // ARMORED CAR-DOOR SHIELD",
     miniBossBannerMain: "RIOT-SHIELD LYNX — FLANK OR BOMB HIS SHIELD!",
     miniBossHp: 158,
-    bossName: "⚠ EMPEROR CALIBAN — SUPREME CITADEL SIEGE",
-    bossBannerSub: "SHOWDOWN ON THE CITY HALL STEPS",
-    bossBannerMain: "EMPEROR CALIBAN — KNOCK HIM OFF HIS THRONE!",
-    bossHp: 195,
-    introStory: [
-      {
-        speaker: "cockatoo",
-        speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 7 OF 8 // THE SIEGE",
-        text: "This is it, Feathered Freedom Fighters! Caliban's Hover-Throne thrusters are smoking — he's barricaded himself on the steps of Ellay City Hall with nowhere left to fly!"
-      },
-      {
-        speaker: "socrates",
-        speakerName: "SERGEANT SOCRATES",
-        eyebrow: "FINAL ORDERS — LIBERATE ELLAY!",
-        text: "Watch out for RIOT-SHIELD LYNX's steel car-door shield — jump behind him or blast him with Cryo & EMP bombs! Then bring down Emperor Caliban!"
-      },
-      {
-        speaker: "betto",
-        speakerName: "BETTO",
-        eyebrow: "BETTO'S FINAL WISDOM",
-        text: "If you defeat the final boss, the game can't defeat you! Let's save Ellay!"
-      }
-    ],
+    bossName: "⚠ HOBART",
+    bossBannerSub: "LEVEL 7 FINAL BOSS // SHOWDOWN ON THE STEPS",
+    bossBannerMain: "HOBART: WATCH HIS SHADOW!",
+    bossHp: 165,
     outroStory: [
       {
         speaker: "cockatoo",
@@ -435,26 +283,6 @@ export const CAMPAIGN_LEVELS = [
     threatTag: "GRAND FINALE: EMPEROR CALIBAN & THE JETPACK GANG",
     miniBossName: "",
     bossName: "⚠ EMPEROR CALIBAN: LAST FLIGHT OF THE HOVER-THRONE",
-    introStory: [
-      {
-        speaker: "socrates",
-        speakerName: "SERGEANT SOCRATES",
-        eyebrow: "LEVEL 8 OF 8 // ONE LAST RIDE",
-        text: "That's his throne up ahead, smoking like a cheap cigar. These old human bikes have one more chase in 'em. Finish this!"
-      },
-      {
-        speaker: "petra",
-        speakerName: "AGENT PETRA",
-        eyebrow: "HOW TO RIDE",
-        text: "You know how this goes. Up on the stick takes you behind the skyscrapers, down brings you in front. Jump climbs, dash dives. If one sneaks up behind you, hold left and swing around!"
-      },
-      {
-        speaker: "betto",
-        speakerName: "BETTO",
-        eyebrow: "BETTO'S FLYING WISDOM",
-        text: "I'm a bird, riding a bike, that flies. Nobody say anything. I'm having the best day of my life."
-      }
-    ],
     outroStory: [
       {
         speaker: "cockatoo",

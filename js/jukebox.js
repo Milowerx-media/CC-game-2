@@ -4,8 +4,8 @@
 //   { title: "Song Name", file: "song_name.mp3" },
 // The first song on each CD always plays. The rest unlock when the player finds that CD in the game.
 
-import { sound } from "./audio.js?v=166";
-import { DEV } from "./devmode.js?v=166";
+import { sound } from "./audio.js?v=167";
+import { DEV } from "./devmode.js?v=167";
 
 export const ALBUMS = [
   { id: "cd_american_dream", title: "MY AMERICAN DREAM", art: "american_dream", songs: [
@@ -75,7 +75,7 @@ export class Jukebox {
     const row = el("div", "juke-albums", box);
     ALBUMS.forEach((a, i) => {
       const b = el("button", `juke-album${i === this.album ? " on" : ""}`, row); b.type = "button";
-      if (a.art) { const im = el("img", "", b); im.src = `assets/albums/${a.art}.webp?v=166`; im.alt = a.title; } else el("div", "juke-note", b, "♫");
+      if (a.art) { const im = el("img", "", b); im.src = `assets/albums/${a.art}.webp?v=167`; im.alt = a.title; } else el("div", "juke-note", b, "♫");
       el("span", "", b, a.title);
       if (a.id !== "game") el("small", found.has(a.id) ? "got" : "", b, found.has(a.id) ? "CD FOUND" : "CD NOT FOUND");
       b.addEventListener("click", () => { this.album = i; this.row = 0; sound.playUiSelect(); this.draw(); });
@@ -103,7 +103,7 @@ export class Jukebox {
     if (!s) return;
     if (this.locked(a, i)) { sound.playDeflect(); return; }
     this.playing = { a: ai, i };
-    sound.jukePlay({ key: s.track || `mz_${s.file}`, url: s.file ? `assets/music/mile_zero/${s.file}?v=166` : null, onEnd: () => this.next() });
+    sound.jukePlay({ key: s.track || `mz_${s.file}`, url: s.file ? `assets/music/mile_zero/${s.file}?v=167` : null, onEnd: () => this.next() });
     if (this.open) this.draw();
   }
   next() { // plays through the album, then starts over

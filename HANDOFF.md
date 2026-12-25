@@ -5,7 +5,7 @@ Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one w
 1. Read this file before changing anything.
 2. When you finish, add an entry to the log at the bottom: what changed, what is left.
 3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
-4. Change every `?v=166` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+4. Change every `?v=167` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
 
 The owner doesn't code. Explain changes in plain language.
 
@@ -36,6 +36,8 @@ The owner doesn't code. Explain changes in plain language.
 | Hover bike level (Level 8) | `js/skyrun.js`. Course: `buildCourse()`. Villains: `FOES`. Checkpoints: `CHECKPOINTS`. |
 | LEVEL COMPLETE screen and level title cards | `js/levelcuts.js`, styles `.cut-*` at the end of `style.css`, sounds `playCutSlam` and `playLevelFanfare` in `js/audio.js`. Card art: `assets/cards/level_1.webp` to `level_8.webp`. |
 | Developer mode and the bug log | `js/devmode.js`. Skip logic: `devSkipAhead` in `js/game.js`. When the owner sends `CC-bug-report.html`, it holds his notes, screenshots, positions and any errors. |
+| Blackpaw's briefings | `js/briefing.js`: every line, who says it, and the war room scene. Art `assets/briefing/war_room.webp`. Recording script: `VOICE_LINES_BRIEFINGS.txt`. |
+| Dr. Pinfeather and Hobart | `js/syndicate.js` (behaviour and drawing), art `assets/boss_pinfeather_*.webp`, `boss_hobart_*.webp` |
 | Talking beaks | `js/beaks.js`. Beak positions are measured per frame on each side-on hero sheet. Replace a sheet and that row must be measured again. |
 | Shopkeeper voices | `clips` lists next to the `lines` in `js/interior.js`, clip names registered in `js/voices.js`. Subtitles match what the recordings say, so change both together. |
 | Size of heroes seen from behind | `BACK_VIEW_SCALE` in `js/renderer.js` (doors, ladders) and `heroScale` in `js/interior.js` (shops) |
@@ -60,6 +62,16 @@ The owner doesn't code. Explain changes in plain language.
 - Difficulty tuning after friends play it.
 
 ## Log
+
+### v2.0.00, Claude, Dec 24 2026
+
+- **General Blackpaw explains every level** in the war room, and the squad answers with a cheer. It plays before Level 1, then after every LEVEL COMPLETE before the bikes take off, and once more after Caliban falls. Plays by itself, any press moves it along, B or Esc skips. Beaks and Blackpaw's jaw move while they talk. The old briefing cards are gone.
+- **Two new bosses from the owner's art.** DR. PINFEATHER is the final boss of Level 5: dynamite throws, a rigged floor, and a run that drops sticks. HOBART is the final boss of Level 7: jumps on you, charges, throws steel feathers. Both get dazed and take extra damage then. They replace the two earlier fights with Caliban, who is now only fought in Level 8. Both also show up on hover disks in Level 8.
+- **60 acting poses for cutscenes** are ready in `assets/poses/<character>/` (cut again from the full sheets, because some single files had clipped hands or bits of the next pose). Four are used in the two boss fights (`POSES` in `js/syndicate.js`). The rest are waiting for cutscenes:
+  - `blackpaw`: 01_hands_behind_back, 02_arms_crossed_smirk, 03_hand_on_chin, 04_glance_over_shoulder, 05_adjust_lapel, 06_dismissive_wave, 07_calm_negotiation, 08_one_finger_point, 09_hands_in_pockets, 10_slow_cold_nod, 11_check_watch, 12_pinch_snout, 13_palm_down_settle, 14_cold_point_offscreen, 15_look_down_nose, 16_side_eye_glare, 17_sarcastic_slow_clap, 18_smooth_collar, 19_mid_exit_dismiss, 20_steepled_fingers
+  - `hobart`: 01_crack_knuckles_sneer, 02_fist_into_palm, 03_accusing_finger_scowl, 04_lean_forward_glare, 05_arms_crossed_bitter, 06_flex_muscles_angry, 07_thumb_across_throat, 08_sneer_tilt_down, 09_point_down_shouting, 10_clenched_fists_rage, 11_stride_glare_shoulder, 12_mocking_slow_clap, 13_rub_jaw_grimace, 14_dismissive_curled_lip, 15_hands_on_hips_laugh, 16_watching_you_point, 17_cocked_fist_grin, 18_hunched_brooding, 19_stomp_boot_angry, 20_tap_gauntlet_spikes
+  - `pinfeather`: 01_rub_hands_grin, 02_clutch_head_delight, 03_belly_laugh_wide, 04_whisper_conspiratorial, 05_wild_idea_point_up, 06_goblin_crouch_peek, 07_wave_arms_frantic, 08_hunched_claw_twitch, 09_jump_cheer_fists, 10_off_balance_giggle_tongue, 11_squint_suspicious_close, 12_tap_temple_madly, 13_hands_behind_head_innocent, 14_fake_shock_clutch_chest, 15_shush_crazy_grin, 16_double_point_snarl, 17_tiptoes_eager_chin, 18_shrug_vacant_stare, 19_tiptoe_sneak_curled, 20_facepalm_spinning_eyes
+- `IronVultureBoss` (Caliban on foot) is still in `js/entities.js` but nothing uses it.
 
 ### v1.9.00, Claude, Dec 24 2026
 

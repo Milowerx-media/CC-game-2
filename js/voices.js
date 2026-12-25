@@ -544,12 +544,12 @@ class VoiceManager {
       this.speakingSpeaker = null;
       return;
     }
-    const estSec = Math.max(1.35, Math.min(4.5, 0.55 + (text ? text.length : 20) * 0.048));
+    const estSec = Math.max(1.35, Math.min(12, 0.55 + (text ? text.length : 20) * 0.048));
 
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${lineId}.mp3?v=166`);
+      const audio = new Audio(`assets/voices/${lineId}.mp3?v=167`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio;
       this.speakingSpeaker = speaker;
@@ -649,6 +649,8 @@ class VoiceManager {
       case "sarge":
       case "wrench":
         return { pitch: 0.76, rate: 0.96, female: false };
+      case "blackpaw":
+        return { pitch: 0.62, rate: 1.0, female: false };
       case "ratini":
         return { pitch: 1.55, rate: 1.22, female: false };
       case "villain":

@@ -22,10 +22,10 @@
   <meta name="twitter:image" content="https://milowerx-media.github.io/CC-game-2/assets/og_team_share.jpg?v=81" />
   <link rel="icon" type="image/png" href="assets/app_icon.png?v=81" />
   <link rel="apple-touch-icon" href="assets/app_icon.png?v=81" />
-  <link rel="manifest" href="manifest.json?v=166" />
+  <link rel="manifest" href="manifest.json?v=167" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="style.css?v=166" />
+  <link rel="stylesheet" href="style.css?v=167" />
 </head>
 <body>
   <div id="game-shell">
@@ -142,7 +142,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">SECTOR 07 // POST-NUCLEAR METRO</div>
-          <span id="title-version" class="version-pill">v1.9.00</span>
+          <span id="title-version" class="version-pill">v2.0.00</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -379,58 +379,10 @@
 
     <!-- Full-Screen Mission Cutscreen Explaining Each Level's Problem -->
     <div id="story-overlay" class="overlay hidden">
-      <div class="overlay-card story-card">
-        <div class="story-banner">
-          <div class="story-banner-left">
-            <span id="story-level-badge" class="story-level-badge">LEVEL 1 OF 8</span>
-            <h2 id="story-level-title" class="story-level-title">ASHES OF SECTOR 07</h2>
-          </div>
-          <div id="story-step-counter" class="story-step-counter">BRIEFING 1 / 3</div>
-        </div>
-
-        <div id="story-dossier" class="story-dossier">
-          <div class="dossier-box dossier-problem">
-            <div class="dossier-label">⚠ THE PROBLEM</div>
-            <div id="story-problem" class="dossier-text"></div>
-          </div>
-          <div class="dossier-box dossier-objective">
-            <div class="dossier-label">🎯 MISSION OBJECTIVE</div>
-            <div id="story-objective" class="dossier-text"></div>
-          </div>
-        </div>
-
-        <div class="story-layout">
-          <div id="story-squad-row" class="story-squad-row">
-            <div class="story-squad-card" data-hero="cockatoo">
-              <canvas id="story-face-cockatoo" width="132" height="146"></canvas>
-              <span>CAPT. COCKATOO</span>
-            </div>
-            <div class="story-squad-card" data-hero="petra">
-              <canvas id="story-face-petra" width="132" height="146"></canvas>
-              <span>AGENT PETRA</span>
-            </div>
-            <div class="story-squad-card" data-hero="socrates">
-              <canvas id="story-face-socrates" width="132" height="146"></canvas>
-              <span>SGT. SOCRATES</span>
-            </div>
-            <div class="story-squad-card" data-hero="betto">
-              <canvas id="story-face-betto" width="132" height="146"></canvas>
-              <span>BETTO</span>
-            </div>
-          </div>
-          <div class="story-portrait-frame hidden">
-            <canvas id="story-portrait" width="180" height="200"></canvas>
-          </div>
-          <div class="story-content">
-            <div id="story-eyebrow" class="eyebrow">LEVEL 1 OF 8 // THE CRISIS</div>
-            <div id="story-speaker" class="story-speaker">CAPTAIN COCKATOO</div>
-            <p id="story-text" class="story-text"></p>
-            <div class="story-actions">
-              <button id="btn-story-next" class="primary-btn" type="button">CONTINUE (A / SPACE)</button>
-              <button id="btn-story-skip" class="secondary-btn" type="button">SKIP TO ACTION (B)</button>
-            </div>
-          </div>
-        </div>
+      <canvas id="brief-canvas" width="1280" height="720" aria-label="General Blackpaw's briefing"></canvas>
+      <div class="brief-btns">
+        <button id="btn-story-next" type="button">NEXT (A / SPACE)</button>
+        <button id="btn-story-skip" type="button">SKIP (B)</button>
       </div>
     </div>
 
@@ -717,9 +669,9 @@
       <span><b>I / M</b> Phone &amp; Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v1.9.00</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v2.0.00</div>
   </div>
 
-  <script type="module" src="js/game.js?v=166"></script>
+  <script type="module" src="js/game.js?v=167"></script>
 </body>
 </html>

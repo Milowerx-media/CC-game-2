@@ -4,7 +4,7 @@
 //   - Mouse + Keyboard: Move Mouse (or ←/→) rotates Paperclip • Hold W / D / Space (or TURN LOCK btn) turns Screwdriver • Esc exits
 //   - Mobile / Touch: Drag directly across the lock to rotate Paperclip • Press & hold TURN LOCK button to turn Screwdriver
 
-import { sound } from "./audio.js?v=166";
+import { sound } from "./audio.js?v=167";
 
 const TIER_CONFIG = [
   { label: "NOVICE LOCK", sweetHalf: 28, nearBand: 54, wearRate: 0.58, bonusVials: 16, score: 450 },
@@ -15,7 +15,7 @@ const TIER_CONFIG = [
 
 // Art from the owner: lock_plate (wood, rings and lock face), lock_pin and lock_driver (no background).
 // The turning disc is a circle taken out of lock_plate. All numbers are on the 640 x 390 lock screen.
-const loadArt = (name) => { const img = new Image(); img.src = `assets/${name}.webp?v=166`; return img; };
+const loadArt = (name) => { const img = new Image(); img.src = `assets/${name}.webp?v=167`; return img; };
 const LOCK_ART = { plate: loadArt("lock_plate"), pin: loadArt("lock_pin"), driver: loadArt("lock_driver") };
 const ready = (img) => img.complete && img.naturalWidth > 0;
 const DISC = { x: 318.8, y: 209.9, r: 68, px: -3.5, pw: 647 };
