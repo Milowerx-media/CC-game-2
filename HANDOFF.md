@@ -5,7 +5,7 @@ Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one w
 1. Read this file before changing anything.
 2. When you finish, add an entry to the log at the bottom: what changed, what is left.
 3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
-4. Change every `?v=172` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+4. Change every `?v=174` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
 
 The owner doesn't code. Explain changes in plain language.
 
@@ -45,6 +45,7 @@ He wants to sell it on Steam, Android and wherever else he can, at the lowest po
 | Doors you can enter | `drawRealDoor` in `js/renderer.js`, art `assets/door_*.webp`. Green = shop, red boarded = bug building. Level 1 doors hang in doorways painted in the street art: exact numbers are in the door lists in `js/level.js` (`jamb`). Where nothing is painted, `fitDoors` uses a rubble mound (`door_mound1` to `3`). Inside bug buildings the exit and stairs are on angled side walls (`drawSideWallDoor`). |
 | Covers on the background seams | `SEAM_COVERS` in `js/renderer.js` (one letter per seam), art `assets/seam_*.webp` |
 | Lockpick screen | `js/lockpick.js`, art `assets/lock_plate.webp`, `lock_pin.webp`, `lock_driver.webp`. Positions are at the top of the file. |
+| Small web copies of the art | `tools/make_web_art.py` writes `assets/web/` and `js/webart.js` |
 | Jukebox and Mile Zero CDs | `js/jukebox.js` (how to add a song is at the top), covers in `assets/albums/` |
 | Hover bike flights between levels | `FLIGHTS` in `js/skyrun.js`, started by `startFlight` in `js/game.js` |
 | Ratini's getaway (end of Level 1) | `ratini_flee` in `js/game.js` and `drawBossDefeatSequence` in `js/renderer.js`, art `assets/ratini_mech_empty.webp` |
@@ -80,6 +81,20 @@ He wants to sell it on Steam, Android and wherever else he can, at the lowest po
 - Difficulty tuning after friends play it.
 
 ## Log
+
+### v2.3.00, Claude, Dec 25 2026: release QC pass, merged with v2.2.00
+
+Bots played full campaigns on keyboard, controller and touch, alone and in co-op, plus random button mashing in every menu. Fixed 45 problems. The ones to know about:
+
+- **Bosses:** a boss killed by a super move left the arena locked forever. `updatePlaying` now ends the fight whenever a boss is dead, whatever killed him. Keep that check.
+- **Memory:** hit-flash copies of sheets are made on demand (`_flashFor` in `js/sprites.js`), sounds unplug themselves when done (`_tidyAfterSounds` in `js/audio.js`), and only this level's and the next level's street paintings are kept.
+- **Input:** the last device touched wins (`lastDevice`, `noteDevice`). Mouse, keys, controller and touch all work at any time. Touch and keys-only players get auto-aim (`nearestVillain`).
+- **Co-op:** a second controller joins by pressing A. It no longer joins by itself or takes over Player 1.
+- **Saves:** all upgrades, Level 8 and The Climb are saved. After a boss dies (`state.levelCleared`) nothing may save over the next level.
+- **Phones:** switching apps pauses, Back steps back one screen, the screen stays on, key hints like "(A / SPACE)" are hidden (`syncButtonHints`).
+- **Art on the live site:** big PNGs have small WebP copies in `assets/web/`. Playing locally always uses the PNGs. After replacing a PNG run `python3 tools/make_web_art.py`, or the live site keeps showing the old picture.
+- **Rank:** S = no knockouts in under 4 minutes, A = no knockouts, B = one or two, C = more. Combo multiplier stops at x8.
+- Two knockouts at the same spot: you restart with a shield and a full super (`helpingHand`).
 
 ### v2.2.00, Claude, Dec 25 2026
 

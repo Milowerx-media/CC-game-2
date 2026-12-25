@@ -1,14 +1,14 @@
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=172";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=172";
-import { talkOpen } from "./beaks.js?v=172";
-import { HERO_SIZE } from "./entities.js?v=172";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=174";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=174";
+import { talkOpen } from "./beaks.js?v=174";
+import { HERO_SIZE } from "./entities.js?v=174";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=172";
+} from "./level.js?v=174";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -312,7 +312,7 @@ function drawStrip(ctx, img, dx, stripW, overlap) {
 // Get every painting of the level ready before you start running, so no area change has to wait for one.
 let _warmed = null;
 function warmStrips(ctx, imgs, stripW, overlap) {
-  if (_warmed === imgs || !imgs.length || imgs.some((i) => !i || !i.complete || !i.naturalWidth)) return;
+  if (_warmed === imgs || !imgs.length || Array.from(imgs).some((i) => !i || !i.complete || !i.naturalWidth)) return; // Array.from: some() skips pictures that haven't arrived
   _warmed = imgs;
   for (const img of imgs) { seamEdge(img, stripW, overlap); ctx.drawImage(img, 0, 0, 1, 1); }
 }
@@ -2034,7 +2034,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=172`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=174`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -3684,9 +3684,6 @@ function drawSquadReliefAlly(ctx, assets, mate, time) {
   assets.talk = isTalking(mate.heroId) ? talkOpen(time) : 0;
   withPointSize(ctx, mate.x, mate.y, s, () => drawSquadReliefAllyArt(ctx, assets, mate, time));
   assets.talk = 0;
-  if ("mate" === "ally" && mate.line) {
-    drawHeroSpeechBubble(ctx, { footX: mate.x, footY: mate.y, y: mate.y - 60, facing: mate.facing || 1 }, { text: mate.line, heroId: mate.heroId, timer: 1.5, maxTimer: 2.0 });
-  }
 }
 
 function drawSquadReliefAllyArt(ctx, assets, mate, time) {

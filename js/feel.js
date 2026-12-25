@@ -1,7 +1,7 @@
 // How the game FEELS. Every number worth tweaking is in TUNE. Times are in seconds.
 // Used by js/entities.js (villains), js/game.js (combo, loot, bosses, score) and js/renderer.js (warnings).
 
-import { sound } from "./audio.js?v=172";
+import { sound } from "./audio.js?v=174";
 
 export const TUNE = {
   // Warnings before an attack

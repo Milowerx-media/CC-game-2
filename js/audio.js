@@ -154,6 +154,46 @@ class SoundEngine {
     this.noiseWhite = this._makeWhiteNoise(2.0);
     this.noisePink = this._makePinkNoise(2.0);
     this.distortionCurve = this._makeSoftClipCurve(28);
+    this._tidyAfterSounds(ctx);
+  }
+
+  // Every sound is a little chain of parts plugged into the mixer. Browsers don't reliably throw the parts away while they
+  // are still plugged in, so memory crept up with every shot. When a sound's last source ends, unplug its whole chain.
+  _tidyAfterSounds(ctx) {
+    const keep = new Set([this.master, this.sfxBus, this.musicBus, this.reverbSend, ctx.destination]);
+    const info = new WeakMap(); // part -> { outs, live: sources still feeding it }
+    const track = (node) => {
+      const it = { outs: [], live: 0 }; info.set(node, it);
+      const plug = node.connect;
+      node.connect = function (to, ...rest) { it.outs.push(to); return plug.call(node, to, ...rest); };
+      return node;
+    };
+    const downstream = (node, seen = new Set()) => {
+      const it = info.get(node);
+      if (it) for (const o of it.outs) if (!keep.has(o) && info.has(o) && !seen.has(o)) { seen.add(o); downstream(o, seen); }
+      return seen;
+    };
+    for (const make of ["createGain", "createBiquadFilter", "createWaveShaper", "createStereoPanner", "createDelay"]) {
+      if (typeof ctx[make] !== "function") continue;
+      const orig = ctx[make].bind(ctx);
+      ctx[make] = (...a) => track(orig(...a));
+    }
+    for (const make of ["createOscillator", "createBufferSource"]) {
+      const orig = ctx[make].bind(ctx);
+      ctx[make] = (...a) => {
+        const src = track(orig(...a)), start = src.start;
+        src.start = (...b) => {
+          const chain = downstream(src);
+          for (const n of chain) info.get(n).live++;
+          src.addEventListener("ended", () => {
+            try { src.disconnect(); } catch { /* already unplugged */ }
+            for (const n of chain) { const it = info.get(n); if (it && --it.live <= 0) { try { n.disconnect(); } catch { /* fine */ } it.outs.length = 0; } }
+          }, { once: true });
+          return start.apply(src, b);
+        };
+        return src;
+      };
+    }
   }
 
   _makeWhiteNoise(seconds) {

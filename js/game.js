@@ -1,15 +1,15 @@
-import { Climb } from "./climb.js?v=172";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=172";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=172";
-import { AssetStore } from "./sprites.js?v=172";
-import { sound } from "./audio.js?v=172";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=172";
-import { voices } from "./voices.js?v=172";
-import { LockpickMinigame } from "./lockpick.js?v=172";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=172";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=172";
-import { LevelCuts } from "./levelcuts.js?v=172";
-import { DEV, DevTools } from "./devmode.js?v=172";
+import { Climb } from "./climb.js?v=174";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=174";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=174";
+import { AssetStore } from "./sprites.js?v=174";
+import { sound } from "./audio.js?v=174";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=174";
+import { voices } from "./voices.js?v=174";
+import { LockpickMinigame } from "./lockpick.js?v=174";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=174";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=174";
+import { LevelCuts } from "./levelcuts.js?v=174";
+import { DEV, DevTools } from "./devmode.js?v=174";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -23,7 +23,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=172";
+} from "./level.js?v=174";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -41,10 +41,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=172";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=172";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=172";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=172";
+} from "./entities.js?v=174";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=174";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=174";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=174";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -71,11 +71,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=172";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=172";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=172";
+} from "./economy.js?v=174";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=174";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=174";
 
-export const GAME_VERSION = "v2.2.00";
+export const GAME_VERSION = "v2.3.00";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -337,6 +337,7 @@ const lockpick = new LockpickMinigame({
 const safeDom = { overlay: ui.lockpickOverlay, canvas: ui.lockpickCanvas, tipText: ui.lockpickTipText, tierEl: ui.lockpickTier, clipsEl: ui.lockpickClips, btnTurn: ui.btnLockpickTurn, btnExit: ui.btnLockpickExit };
 const fusePuzzle = new FusePuzzle(safeDom);
 const codePuzzle = new CodePuzzle(safeDom);
+window.setTimeout(() => { state.lockpick = lockpick; }, 0); // so the save file can see how many locks were picked
 const LOCKPICK_BUTTON_TEXT = ui.btnLockpickTurn ? ui.btnLockpickTurn.textContent : "";
 const SAFE_KINDS = ["lock", "fuse", "code"];
 let nextSafeKind = 0;
@@ -344,7 +345,7 @@ let safeGame = lockpick; // whichever one is open right now
 
 function openSafeLockpick(sf) {
   if (!sf || sf.cracked || state.mode !== "playing") return;
-  if (state.doorWalk || state.hallTransition) return;
+  if (state.doorWalk || state.hallTransition || state.levelCleared) return;
   if (state.horde && state.horde.active) return;
   if (!state.econ) state.econ = createEconomyState();
   const pinCount = getBobbyPinCount(state.econ);
@@ -510,7 +511,7 @@ function syncTouchControlsVisibility() {
   const isPlaying = state.mode === "playing";
   const combatEls = [ui.touchBtnShoot, ui.touchBtnJump, ui.touchBtnPunch, ui.touchBtnBomb, ui.touchBtnBombSwap, ui.touchBtnDash, ui.touchBtnSuper, ui.touchBtnSwap];
   for (const el of combatEls) {
-    if (el) el.classList.toggle("hidden", !isPlaying);
+    if (el) el.classList.toggle("hidden", !isPlaying || (Boolean(state.sky) && el !== ui.touchBtnShoot && el !== ui.touchBtnJump && el !== ui.touchBtnDash && el !== ui.touchBtnSuper)); // no punching or shopping in mid-air
   }
   if (ui.mobileRotateTip) {
     const isPortraitPhone = touchUiEnabled && window.innerHeight > window.innerWidth && window.innerWidth <= 760;
@@ -523,7 +524,8 @@ function syncTouchContextButtons() {
   if (!touchUiEnabled || !ui.touchControls) return;
   if (state.mode === "playing") {
     if (ui.touchBtnTrade) ui.touchBtnTrade.classList.add("hidden");
-    if (ui.touchBtnInteract) {
+    if (ui.touchBtnInteract && state.sky) ui.touchBtnInteract.classList.add("hidden");
+    else if (ui.touchBtnInteract) {
       ui.touchBtnInteract.classList.remove("hidden");
       ui.touchBtnInteract.classList.toggle("safe-mode", Boolean(state.nearSafe));
       if (state.nearSafe) {
@@ -618,10 +620,11 @@ function syncEndOverlayFocus() {
 
 function syncControlsStrip() {
   if (!ui.controlsStrip) return;
-  if (gamepadState.connected && gamepadState.isPlayStation) {
+  const padInUse = gamepadState.connected && lastDevice === "pad";
+  if (padInUse && gamepadState.isPlayStation) {
     ui.controlsStrip.innerHTML =
       "<span><b>L-STICK</b> Move</span><span><b>R-STICK</b> 360° Aim</span><span><b>R2/R1</b> Shoot</span><span><b>L2</b> Bomb</span><span><b>□</b> Punch</span><span><b>○ / R3</b> 360° Repulsor</span><span><b>✕</b> Jump</span><span><b>△</b> Door/SUPER</span>";
-  } else if (gamepadState.connected) {
+  } else if (padInUse) {
     ui.controlsStrip.innerHTML =
       "<span><b>L-STICK</b> Move</span><span><b>R-STICK</b> 360° Aim</span><span><b>RT/RB</b> Shoot</span><span><b>LT</b> Bomb</span><span><b>X</b> Punch</span><span><b>B / R3</b> 360° Repulsor</span><span><b>A</b> Jump</span><span><b>Y</b> Door/SUPER</span>";
   } else {
@@ -717,8 +720,42 @@ function isPadLentToPlayer2() {
   return pads.length === 1;
 }
 
+// Whatever the player touched last (controller, keyboard and mouse, or screen) is what the game listens to for aiming and shows prompts for.
+let lastDevice = touchUiEnabled ? "touch" : "keyboard";
+function noteDevice(kind) {
+  if (lastDevice === kind) return;
+  lastDevice = kind;
+  if (kind === "pad") {
+    input.mouseAimActive = false; input.mouseShoot = false;
+    if (touchUiEnabled) { touchUiEnabled = false; resetTouchInputs(); syncTouchControlsVisibility(); } // a tap brings the touch buttons back
+  }
+  syncControlsStrip();
+  syncButtonHints();
+}
+
+// "NEXT (A / SPACE)" means nothing on a phone, so touch players just see "NEXT".
+const KEY_HINT = /\s*[\[(](?:A|B|X|Y|V|ESC|R-STICK)(?:\s*\/[^)\]]*)?[\])]|^ESC \/ B — /g;
+function syncButtonHints(root = document) {
+  const touch = lastDevice === "touch";
+  root.querySelectorAll("#game-shell button").forEach((b) => {
+    if (b.children.length) return;
+    const now = b.textContent;
+    if (touch && now !== b._short) {
+      const short = now.replace(KEY_HINT, "").trim();
+      if (short !== now) { b._full = now; b._short = short; b.textContent = short; }
+    } else if (!touch && b._full && now === b._short) { b.textContent = b._full; b._short = null; }
+  });
+}
+let hintsDue = false;
+new MutationObserver((list) => {
+  if (hintsDue || lastDevice !== "touch" || !list.some((m) => m.target.closest ? m.target.closest("button") || (m.addedNodes.length && !m.target.closest("#hud")) : true)) return;
+  hintsDue = true;
+  window.setTimeout(() => { hintsDue = false; syncButtonHints(); }, 0);
+}).observe(document.getElementById("game-shell"), { subtree: true, childList: true });
+if (lastDevice === "touch") syncButtonHints();
+
 function isControllerAttached() {
-  return Boolean(gamepadState.connected) && !isPadLentToPlayer2();
+  return Boolean(gamepadState.connected) && lastDevice === "pad" && !isPadLentToPlayer2();
 }
 
 function updateGamepadUI(connected, name = "") {
@@ -745,18 +782,18 @@ function updateGamepadUI(connected, name = "") {
   if (ui.superReadyTag) {
     ui.superReadyTag.textContent = isPS ? "READY [△ / R]" : "READY [Y / R]";
   }
-  if (connected && touchUiEnabled && Math.min(window.innerWidth, window.innerHeight) >= 600) {
-    // Auto-hide touch overlay on Steam Deck / large tablets when a hardware gamepad is active
-    touchUiEnabled = false;
-    resetTouchInputs();
-    syncTouchControlsVisibility();
+  if (connected && !wasConnected) noteDevice("pad");
+  if (!connected && wasConnected) {
+    const phone = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    noteDevice(phone ? "touch" : "keyboard");
+    if (phone) { touchUiEnabled = true; syncTouchControlsVisibility(); }
   }
   syncControlsStrip();
   if (connected && state.mode === "title") syncTitleGamepadFocus();
   if (wasConnected !== connected && state.mode === "playing") {
     showBanner(
       connected ? `🎮 ${isPS ? "PLAYSTATION" : "XBOX"} CONTROLLER DETECTED` : "⌨️🖱️ KEYBOARD + MOUSE ACTIVE",
-      connected ? "PURE CONTROLLER MODE ACTIVE — PC MOUSE AIM DISABLED" : "CONTROLLER UNPLUGGED — WASD + MOUSE AIM ENABLED",
+      connected ? "KEYBOARD AND MOUSE STILL WORK TOO" : "CONTROLLER UNPLUGGED",
       2.2
     );
   }
@@ -833,7 +870,10 @@ window.addEventListener("gamepadconnected", (e) => {
   updateGamepadUI(true, e.gamepad.id || "Xbox Controller");
 });
 
-window.addEventListener("gamepaddisconnected", () => {
+window.addEventListener("gamepaddisconnected", (e) => {
+  const lost = e.gamepad ? e.gamepad.index : -1;
+  const inUse = (lost === gamepadState.activeIndex && lastDevice === "pad") || (state.player2 && lost === p2Gamepad.index);
+  if (inUse && state.mode === "playing") clearGamepadInputs(true);
   const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(isRealGameController) : [];
   if (pads.length === 0) {
     gamepadState.activeIndex = -1;
@@ -853,8 +893,8 @@ function pollGamepad(dt = 1 / 60) {
   for (const p of pads) {
     if (!isRealGameController(p)) continue;
     const anyPressed = p.buttons.some((b) => b && (b.pressed || b.value > 0.5));
-    // Once two pads are in a co-op game, Player 1 keeps their own pad no matter who presses what.
-    const p1PadLocked = Boolean((state.coopEnabled || state.player2) && gp && isRealGameController(gp));
+    // Once Player 1 has used a pad in a game, it stays theirs. Buttons on another pad bring in Player 2 instead of taking over.
+    const p1PadLocked = Boolean(gp && ((state.coopEnabled || state.player2) || (state.mode !== "title" && gamepadState.usedIndex === gp.index)));
     if (anyPressed && !p1PadLocked) {
       gp = p;
       gamepadState.activeIndex = p.index;
@@ -881,8 +921,9 @@ function pollGamepad(dt = 1 / 60) {
     gamepadState._nonStdRest = null;
     updateGamepadUI(true, gp.id || "Xbox Controller");
   }
+  if (gp.buttons.some((b) => b && b.pressed) || Math.hypot(gp.axes[0] || 0, gp.axes[1] || 0) > 0.5) { noteDevice("pad"); gamepadState.usedIndex = gp.index; }
   // Whenever Player 1 is on a controller, keep PC Mouse Aim & Mouse Shoot OFF!
-  if (!isPadLentToPlayer2()) {
+  if (isControllerAttached()) {
     input.mouseAimActive = false;
     input.mouseShoot = false;
   }
@@ -1021,7 +1062,7 @@ function pollGamepad(dt = 1 / 60) {
         const idx = heroOrder.indexOf(state.selectedHero);
         selectHero(heroOrder[(idx + navX + heroOrder.length) % heroOrder.length]);
       } else if (gamepadState.titleRow === 1) {
-        selectLevel((state.levelIndex + navX + CAMPAIGN_LEVELS.length) % CAMPAIGN_LEVELS.length);
+        stepLevelPick(navX);
       } else if (actBtns.length > 0) {
         gamepadState.titleBtnIdx = (gamepadState.titleBtnIdx + navX + actBtns.length) % actBtns.length;
         sound.playUiSelect();
@@ -1054,7 +1095,7 @@ function pollGamepad(dt = 1 / 60) {
       sound.playUiSelect();
     }
     gamepadState.prevNavDir = navX;
-    if ((curA && !gamepadState.prevA) || (curStart && !gamepadState.prevStart)) {
+    if (!justArrived() && ((curA && !gamepadState.prevA) || (curStart && !gamepadState.prevStart))) {
       if (btns[endOverlayFocusIdx]) btns[endOverlayFocusIdx].click();
       else if (state.mode === "victory" && state.levelIndex < CAMPAIGN_LEVELS.length - 1) {
         selectLevel(state.levelIndex + 1);
@@ -1168,7 +1209,7 @@ function pollGamepad(dt = 1 / 60) {
     gamepadState.prevPipLT = trigL;
     gamepadState.prevPipRT = trigR;
   } else if (state.mode === "scores") {
-    if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB)) {
+    if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB) || (curStart && !gamepadState.prevStart)) {
       setMode("title");
     }
   } else if (state.mode === "jukebox") {
@@ -1181,7 +1222,10 @@ function pollGamepad(dt = 1 / 60) {
   } else if (state.mode === "settings") {
     const btns = getSettingsButtons();
     const navDir = (input.gpDown || curDDown || input.gpRight || curDRight) ? 1 : (input.gpUp || curDUp || input.gpLeft || curDLeft) ? -1 : 0;
-    if (navDir !== 0 && navDir !== gamepadState.prevNavDir && btns.length > 0) {
+    const slide = (input.gpRight || curDRight) ? 1 : (input.gpLeft || curDLeft) ? -1 : 0;
+    if (slide !== 0 && navDir !== gamepadState.prevNavDir && nudgeSettingsSlider(slide)) {
+      // volume changed
+    } else if (navDir !== 0 && navDir !== gamepadState.prevNavDir && btns.length > 0) {
       settingsFocusIdx = (settingsFocusIdx + navDir + btns.length) % btns.length;
       syncSettingsFocus();
       sound.playUiSelect();
@@ -1473,6 +1517,10 @@ function pollPlayer2Gamepad(dt = 1 / 60, forcedPad = null) {
   const cA = b(0), cB = b(1), cX = b(2), cY = b(3), cSwap = b(4), cRB = b(5), cStart = b(9);
   const cShoot = rt || cRB;
 
+  if (!state.player2 && state.mode === "playing" && state.runTime > 3.2 && state.runTime < 60 && state.p2HintRun !== state.runId) {
+    state.p2HintRun = state.runId; // told once per run
+    showBanner("SECOND CONTROLLER READY", `PLAYER 2: PRESS ${p2Gamepad.isPlayStation ? "✕" : "A"} TO JOIN`, 2.6);
+  }
   // Seamless Drop-In Co-Op: Press A/✕, Start, or Shoot on Controller 2 anytime during gameplay or title!
   if (!state.player2 && (state.mode === "playing" || state.mode === "title")) {
     if ((cA && !p2Gamepad.prevA) || (cStart && !p2Gamepad.prevStart) || (cShoot && !p2Gamepad.prevShoot)) {
@@ -1482,6 +1530,7 @@ function pollPlayer2Gamepad(dt = 1 / 60, forcedPad = null) {
         sound.playUiSelect();
       } else {
         spawnPlayer2(true);
+        p2Gamepad.joinedAt = performance.now();
       }
     }
   }
@@ -1500,6 +1549,10 @@ function pollPlayer2Gamepad(dt = 1 / 60, forcedPad = null) {
   p2Input.gpJumpHeld = cA;
   p2Input.gpDashHeld = cB;
 
+  if (state.player2 && !forcedPad && cStart && !p2Gamepad.prevStart && !(p2Gamepad.joinedAt > performance.now() - 400)) {
+    if (state.mode === "playing") { pauseReturnMode = "playing"; setMode("paused"); }
+    else if (state.mode === "paused") setMode(pauseReturnMode || "playing");
+  }
   if (state.mode === "playing" && state.player2 && state.player2.coopReviveTimer <= 0) {
     const p2 = state.player2;
     if (cA && !p2Gamepad.prevA) { sound.unlock(); p2.queueJump(); }
@@ -1592,7 +1645,8 @@ const state = {
 function loadHighScores() {
   try {
     const raw = localStorage.getItem("ff_highscores_v1");
-    return raw ? JSON.parse(raw) : [];
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list.filter((e) => e && Number.isFinite(e.score)) : [];
   } catch {
     return [];
   }
@@ -1600,11 +1654,14 @@ function loadHighScores() {
 
 function saveHighScore() {
   if (state.score <= 0 || DEV.on || state.flight) return; // developer runs never go on the scoreboard
-  const list = loadHighScores();
+  const all = loadHighScores(), mine = all.find((e) => e.run && e.run === state.runId);
+  if (mine && mine.score >= state.score) return; // dying five times is not five entries
+  const list = all.filter((e) => e !== mine);
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
   const mins = Math.floor(state.runTime / 60);
   const secs = String(Math.floor(state.runTime % 60)).padStart(2, "0");
   list.push({
+    run: state.runId,
     score: state.score,
     hero: HERO_ROSTER[state.selectedHero]?.name || "Captain Cockatoo",
     chapter: meta.code,
@@ -1677,6 +1734,15 @@ function selectLevel(idx, autoHero = true, climb = false) {
   syncTitleGamepadFocus();
   sound.unlock();
   sound.playUiSelect();
+}
+
+// Left / right along the level buttons, The Climb included.
+function stepLevelPick(dir) {
+  const pills = ui.levelSelect ? Array.from(ui.levelSelect.querySelectorAll(".lvl-pill")) : [];
+  if (!pills.length) return;
+  const at = Math.max(0, pills.findIndex((el) => Number(el.dataset.level) === state.levelIndex && Boolean(el.dataset.climb) === Boolean(state.pickClimb)));
+  const el = pills[(at + dir + pills.length) % pills.length];
+  selectLevel(Number(el.dataset.level), true, Boolean(el.dataset.climb));
 }
 
 function cycleTagTeamHero() {
@@ -2018,6 +2084,22 @@ function syncMusicState() {
 voices.onSpeak = (sec) => sound.duckForSpeech(sec);
 setTalkCheck((id) => voices.isSpeakerTalking(id));
 
+let lastMouseMove = -1e9;
+// Closest living villain on screen; bugs, thugs, mini-bosses and bosses all count.
+function nearestVillain(p) {
+  let best = null, bestD = 640;
+  const look = (o) => {
+    if (!o || o.dead || o.flankWaiting || o.submerged || !Number.isFinite(o.cx)) return;
+    const sx = o.cx - state.cameraX;
+    if (sx < -10 || sx > 1290) return;
+    const d = Math.hypot(o.cx - p.footX, o.cy - (p.footY - 56));
+    if (d < bestD) { bestD = d; best = o; }
+  };
+  for (const en of state.enemies || []) look(en);
+  for (const b of [state.miniBoss, state.boss]) if (b && b.active) { if (b.isInIntro) continue; const d = bestD; bestD = Math.max(bestD, 1000); look(b); if (best !== b) bestD = d; }
+  return best;
+}
+
 function hasEnemyCrowdingPlayer(radius = 185) {
   const p = state.player;
   if (!p || !state.enemies) return false;
@@ -2181,13 +2263,14 @@ function prepareRide() {
   state.miniBoss = null; state.interior = null; state.enemies = []; state.projectiles = []; state.shockwaves = []; state.bossDefeats = [];
   state.arenaLocked = state.miniBossLocked = false;
   if (state.horde) state.horde.active = false;
+  state.levelCleared = false; state.streetSnapshot = null; state.hallTransition = null; state.hallFade = 0; state.doorWalk = null; state.bombs = []; state.firePools = [];
   state.score = 0; state.kills = 0; state.combo = 0; state.comboTimer = 0; state.cameraX = 0; state.hitstop = 0;
   state.checkpointX = 140; state.checkpointY = GROUND_Y;
   const p = state.player;
   p.setCharacter(state.selectedHero);
   p.onLadder = p.crouching = false; p.coopReviveTimer = 0;
   p.maxHp = (p.profile.maxHp || 4) + (p.bonusMaxHp || 0); p.hp = p.maxHp; p.invulnTimer = 1.6;
-  if (state.coopEnabled || p2Gamepad.connected) spawnPlayer2(false); else state.player2 = null;
+  if (state.coopEnabled) spawnPlayer2(false); else state.player2 = null;
 }
 
 // The Climb (js/climb.js): the vertical level between Level 4 and the flight to the Sky-Fortress. floor = where to start after a knockout.
@@ -2209,7 +2292,7 @@ function startClimb(floor = 0) {
   state.flight = { num: 5, dist: floor, climb: true };
   state.levelIndex = 4;
   prepareRide();
-  if (!climbRun) climbRun = new Climb({ state, fx, assets, hooks: climbHooks, drawPlayer, onFloor: (i) => { state.flight.dist = i; if (PINFEATHER_LINES[i]) voices.speakLine(`climb_${i}`, PINFEATHER_LINES[i], "ratini"); } });
+  if (!climbRun) climbRun = new Climb({ state, fx, assets, hooks: climbHooks, drawPlayer, onFloor: (i) => { state.flight.dist = i; if (i) triggerCampaignAutoSave("CHECKPOINT"); if (PINFEATHER_LINES[i]) voices.speakLine(`climb_${i}`, PINFEATHER_LINES[i], "ratini"); } });
   climbRun.reset(floor);
   state.sky = climbRun;
   sound.setBossMode(false); sound.setInteriorMode(false);
@@ -2284,6 +2367,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   if (assets && assets.ensureThemePanorama && meta.theme && meta.theme !== "city") {
     assets.ensureThemePanorama(meta.theme);
   }
+  if (assets && assets.keepThemes) assets.keepThemes([meta.theme, (CAMPAIGN_LEVELS[state.levelIndex + 1] || {}).theme]);
   // Scatter ONLY 3 curated scavengeable items mid-to-late level (zero loot clutter in the opening blocks x < 2800!)
   const streetSpan = (state.level.worldWidth || WORLD_WIDTH) - 1400;
   for (let s = 0; s < 3; s++) {
@@ -2386,6 +2470,9 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   state.firePools = [];
   state.arenaLocked = false;
   state.miniBossLocked = false;
+  state.levelCleared = false;
+  state.saveStage = "";
+  if (!fromCheckpoint && !preserveRunStats) state.runId = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`; // one scoreboard line per run
   state.horde = {
     active: false,
     cleared: Boolean(fromCheckpoint && state.level && state.level.hordeArena && prevCheckpointX > state.level.hordeArena.right),
@@ -2407,6 +2494,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
     state.rescueUsed = false;
     state.ratiniAssistUsed = false;
     state.badges = 0;
+    state.knockouts = 0;
     const isFreshCampaignStart = state.mode === "title" || state.mode === "gameover" || state.mode === "paused";
     if (!state.econ || isFreshCampaignStart) {
       state.econ = createEconomyState();
@@ -2467,8 +2555,8 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   state.player.maxHp = (state.player.profile.maxHp || 4) + state.player.bonusMaxHp;
   state.player.hp = state.player.maxHp;
   state.player.coopReviveTimer = 0;
-  // Spawn Player 2 automatically if 2P Co-Op is enabled OR a 2nd controller is already connected!
-  if (state.coopEnabled || p2Gamepad.connected) {
+  // Player 2 is in once co-op is on (a second controller turns it on by pressing A, RT or Start).
+  if (state.coopEnabled) {
     spawnPlayer2(false);
   } else {
     state.player2 = null;
@@ -2573,7 +2661,7 @@ function showBanner(sub, main, duration = 2.4) {
 }
 
 function addScore(base, x, y, label = null) {
-  const mult = Math.max(1, state.combo);
+  const mult = Math.max(1, Math.min(8, state.combo)); // capped, or one long combo is worth more than the whole level
   const gained = base * mult;
   state.score += gained;
   fx.addPopup(x, y, label || `+${gained}`, mult >= 3 ? "#ffae36" : "#ffd166", mult >= 3 ? 21 : 17);
@@ -2758,7 +2846,7 @@ function syncContinueSaveUI() {
 }
 
 function triggerCampaignAutoSave(label = "") {
-  if (!state || !state.player) return;
+  if (!state || !state.player || state.levelCleared) return; // the next level is already saved
   if (saveCampaignProgress(state)) {
     syncContinueSaveUI();
     showSaveToast(label ? `💾 SAVED • ${label}` : "💾 PROGRESS SAVED");
@@ -2796,10 +2884,7 @@ function continueSavedCampaign() {
   } else {
     state.econ = freshEcon;
   }
-  if (saved.lockpick && state.lockpick) {
-    state.lockpick.picksSolvedCount = saved.lockpick.picksSolvedCount || 0;
-    state.lockpick.paperclips = saved.lockpick.paperclips || 8;
-  }
+  if (saved.lockpick) lockpick.picksSolvedCount = saved.lockpick.picksSolvedCount || 0;
   state.checkpointX = saved.checkpointX || 120;
   state.checkpointY = saved.checkpointY || GROUND_Y;
   state.score = saved.score || 0;
@@ -2824,20 +2909,27 @@ function continueSavedCampaign() {
   syncHpHud();
   syncScoreHud();
   syncCapsHud();
+  if (saved.stage === "climb") { startClimb(Math.max(0, Math.min(5, saved.climbFloor || 0))); return; }
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
-  setMode("playing");
-  showBanner(`💾 CAMPAIGN RESUMED // LEVEL ${meta.num}`, `${meta.title} — ${state.econ.vials}💧 VIALS RESTORED`, 2.8);
-  voices.sayCombatQuip(state.selectedHero, "start", true);
+  whenStreetReady(meta.theme, () => {
+    setMode("playing");
+    showBanner(`💾 CAMPAIGN RESUMED // LEVEL ${meta.num}`, `${meta.title} — ${state.econ.vials}💧 VIALS RESTORED`, 2.8);
+    voices.sayCombatQuip(state.selectedHero, "start", true);
+  });
 }
 
 function getActiveInputProfile() {
-  if (gamepadState.connected) return gamepadState.isPlayStation ? "playstation" : "xbox";
+  if (gamepadState.connected && lastDevice === "pad") return gamepadState.isPlayStation ? "playstation" : "xbox";
   if (touchUiEnabled) return "touch";
   return "keyboard";
 }
 
 function getSettingsButtons() {
   return [
+    ui.volMaster,
+    ui.volMusic,
+    ui.volSfx,
+    ui.volVoices,
     ui.setCrisp,
     ui.setBubbles,
     ui.setVoices,
@@ -2845,11 +2937,21 @@ function getSettingsButtons() {
     ui.setSfx,
     ui.setZoom,
     ui.setTouch,
-    ui.setFullscreen,
+    ui.setFullscreen && !ui.setFullscreen.classList.contains("hidden") ? ui.setFullscreen : null,
     ui.setDev,
     ui.btnSettingsClose,
     ui.btnClearSave && !ui.btnClearSave.classList.contains("hidden") ? ui.btnClearSave : null
   ].filter(Boolean);
+}
+
+// Left / right on a volume slider changes it. Returns false when the focus is not on a slider.
+function nudgeSettingsSlider(dir) {
+  const el = getSettingsButtons()[settingsFocusIdx];
+  if (!el || el.type !== "range") return false;
+  el.value = String(Math.max(0, Math.min(100, Number(el.value) + dir * 10)));
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  sound.playUiSelect();
+  return true;
 }
 
 function syncSettingsFocus() {
@@ -2858,7 +2960,8 @@ function syncSettingsFocus() {
   settingsFocusIdx = ((settingsFocusIdx % btns.length) + btns.length) % btns.length;
   btns.forEach((btn, i) => {
     const on = state.mode === "settings" && i === settingsFocusIdx;
-    btn.classList.toggle("settings-focused", on);
+    (btn.type === "range" ? btn.closest(".vol-slider-row") || btn : btn).classList.toggle("settings-focused", on);
+    if (on && btn.scrollIntoView) btn.scrollIntoView({ block: "nearest" });
     btn.classList.toggle("pause-focused", on && btn === ui.btnSettingsClose);
   });
 }
@@ -2982,7 +3085,9 @@ function devSkipAhead() {
 }
 
 function currentRank() {
-  return state.score >= 12000 ? "S" : state.score >= 7000 ? "A" : state.score >= 4000 ? "B" : "C";
+  // Score alone gave everybody an S. Now: S = no knockouts and quick, A = no knockouts, B = one or two, C = more.
+  const kos = state.knockouts || 0;
+  return kos === 0 ? (state.runTime <= 240 ? "S" : "A") : kos <= 2 ? "B" : "C";
 }
 
 function showLevelCard(onDone, onBriefing = null) {
@@ -3033,9 +3138,14 @@ function showLevelComplete(note = "") {
   });
 }
 
+let modeSince = -1e9;
+const justArrived = () => performance.now() - modeSince < 650; // someone mashing buttons should not hit the next screen's button
+
 function setMode(newMode) {
   if (newMode === "playing" && state.mode !== "playing" && state.combo > 0) state.comboTimer = Math.max(state.comboTimer, TUNE.comboGrace);
+  if (state.mode !== newMode) modeSince = performance.now();
   state.mode = newMode;
+  if (newMode !== "title") { armBackButton(); keepScreenOn(); } else if (screenLock) screenLock.release().catch(() => {});
   ui.heatGlow.classList.toggle("hidden", newMode !== "playing");
   if (newMode !== "levelcard" && newMode !== "levelcomplete") cuts.hide();
   if (newMode !== "jukebox") jukebox.hide();
@@ -3079,6 +3189,7 @@ function setMode(newMode) {
   if (newMode === "scores") {
     renderHighScoresList();
   } else if (newMode === "gameover") {
+    state.knockouts = (state.knockouts || 0) + 1;
     saveHighScore();
     ui.goScore.textContent = state.score;
     ui.goKills.textContent = state.kills;
@@ -3115,6 +3226,31 @@ function setMode(newMode) {
   }
 }
 
+// Knocked out twice or more at the same spot? Restart with a shield and a full super, so nobody gets stuck on one wave.
+function helpingHand() {
+  const spot = `${state.levelIndex}|${state.flight ? `${state.flight.climb ? "c" : "f"}${state.flight.dist}` : state.checkpointX}`;
+  state.sameSpot = state.lastSpot === spot ? (state.sameSpot || 1) + 1 : 1;
+  state.lastSpot = spot;
+  if (state.sameSpot < 2) return;
+  for (const b of [state.player, state.player2]) if (b) { b.shieldCharges = Math.max(b.shieldCharges || 0, Math.min(3, state.sameSpot)); b.superCharge = b.maxSuper; }
+  syncPowerupHud();
+}
+
+// Slow connection: hold on the title card until the villains and this street's paintings are here, but never forever.
+function whenStreetReady(theme, go) {
+  if (assets.themeReady(theme)) { go(); return; }
+  const at = performance.now(), run = state.level;
+  voices.stopSpeech();
+  setMode("levelcard");
+  cuts.hide();
+  showBanner("ONE MOMENT", "LOADING THE STREET...", 60);
+  const look = () => {
+    if (state.level !== run || state.mode !== "levelcard") return; // went back to the menu meanwhile
+    if (assets.themeReady(theme) || performance.now() - at > 45000) { ui.banner.classList.add("hidden"); go(); } else window.setTimeout(look, 150);
+  };
+  look();
+}
+
 function startGame(fromCheckpoint = false, skipBriefing = false) {
   sound.unlock();
   if (!assets.ready) {
@@ -3123,18 +3259,20 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
     return;
   }
   // Knocked out on the way to a level? Get back on the bike.
-  if (fromCheckpoint && state.flight && state.flight.climb) { startClimb(state.flight.dist); return; }
-  if (fromCheckpoint && state.flight) { startFlight(state.flight.num, state.flight.dist); return; }
+  if (fromCheckpoint && state.flight && state.flight.climb) { startClimb(state.flight.dist); helpingHand(); return; }
+  if (fromCheckpoint && state.flight) { startFlight(state.flight.num, state.flight.dist); helpingHand(); return; }
   if (!fromCheckpoint && state.flight && state.flight.climb && (state.mode === "paused" || state.mode === "gameover")) { startClimb(0); return; } // RESTART RUN inside the climb
   buildFreshRun(fromCheckpoint);
+  if (fromCheckpoint) helpingHand();
   if (!fromCheckpoint && state.pickClimb) { openBriefing("climb", () => startClimb()); return; }
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
   syncLevelPreview();
-  const launch = () => {
+  const launch = (waited = false) => {
+    if (waited !== true) { whenStreetReady(meta.theme, () => launch(true)); return; }
     setMode("playing");
     showBanner(
       `LEVEL ${meta.num} OF ${CAMPAIGN_LEVELS.length} // ${meta.title}`,
-      fromCheckpoint ? "REDEPLOYED AT BEACON" : `${meta.subtitle} — TAB / LB TO SWAP HEROES!`,
+      fromCheckpoint ? "REDEPLOYED AT BEACON" : `${meta.subtitle} — ${{ touch: "TAP HERO", keyboard: "PRESS TAB", xbox: "PRESS LB", playstation: "PRESS L1" }[getActiveInputProfile()]} TO SWAP!`,
       2.8
     );
     if (!fromCheckpoint) {
@@ -3142,10 +3280,10 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
     }
   };
   const hasStory = Boolean(BRIEFINGS[meta.num]);
-  const briefing = () => openBriefing(meta.num, launch);
+  const briefing = () => openBriefing(meta.num, () => launch());
   if (fromCheckpoint) launch();
   else if (hasStory && !skipBriefing) showLevelCard(briefing);
-  else showLevelCard(launch, hasStory ? briefing : null);
+  else showLevelCard(() => launch(), hasStory ? briefing : null);
 }
 
 function syncCapsHud() {
@@ -4363,124 +4501,10 @@ function finishEnterBuilding(door) {
   showBanner("ENTERING BUILDING", door.name, 1.8);
 }
 
-function enterCrossBridge(bridge) {
-  if (!bridge || state.doorWalk || state.bridgeWalk || state.hallTransition) return;
-  if (state.horde && state.horde.active) return;
-  if (state.miniBossLocked || state.arenaLocked) return;
-  input.left = false;
-  input.right = false;
-  input.up = false;
-  input.down = false;
-  input.shoot = false;
-  input.mouseLeft = false;
-  input.mouseRight = false;
-  input.mouseShoot = false;
-  input.spaceJumpHeld = false;
-  resetTouchInputs();
-  sound.playDoorEnter();
-  state.bridgeWalk = { bridge, t: 0, dur: 0.42 };
-}
-
-function finishCrossBridge(bridge) {
-  state.bridgeWalk = null;
-  if (!bridge) return;
-  if (bridge.isReturnBridge) {
-    if (!state.streetSnapshot) return;
-    sound.playDoorExit();
-    const extraOffset = bridge.returnOffset || 0;
-    startHallFadeTransition(() => {
-      const snap = state.streetSnapshot;
-      state.streetSnapshot = null;
-      state.level = snap.level;
-      state.enemies = snap.enemies;
-      state.miniBoss = snap.miniBoss;
-      state.boss = snap.boss;
-      state.arenaLocked = snap.arenaLocked;
-      state.miniBossLocked = snap.miniBossLocked;
-      state.projectiles = [];
-      state.shockwaves = [];
-      state.bombs = [];
-      state.firePools = [];
-      const maxStreetX = (state.level.worldWidth || WORLD_WIDTH) - 1800;
-      const destX = Math.max(160, Math.min(maxStreetX, snap.returnX + extraOffset));
-      state.player.x = destX - state.player.w * 0.5;
-      state.player.y = GROUND_Y - state.player.h;
-      state.player.vx = 0;
-      state.player.vy = 0;
-      state.player.facing = 1;
-      state.cameraX = Math.max(0, Math.min((state.level.worldWidth || WORLD_WIDTH) - 1280, destX - 460));
-      if (ui.zoneName && snap.zoneText) ui.zoneName.textContent = snap.zoneText;
-      sound.setBossMode(false);
-      syncMusicState();
-      showBanner(
-        extraOffset > 0 ? "🌉 FLANKED BACK TO MAIN STREET!" : "🌉 BACK ON MAIN BOULEVARD",
-        extraOffset > 0 ? "YOU CROSSED THE OPPOSITE SIDE & ADVANCED PAST THE LINE!" : "PUSH EAST TOWARD THE NEXT OBJECTIVE!",
-        2.5
-      );
-      triggerCampaignAutoSave("BRIDGE CROSSED");
-    });
-    return;
-  }
-
-  if (!state.streetSnapshot) {
-    state.streetSnapshot = {
-      level: state.level,
-      enemies: state.enemies,
-      miniBoss: state.miniBoss,
-      boss: state.boss,
-      arenaLocked: state.arenaLocked,
-      miniBossLocked: state.miniBossLocked,
-      returnX: bridge.x + bridge.w * 0.5,
-      zoneText: ui.zoneName ? ui.zoneName.textContent : ""
-    };
-  }
-  const cacheKey = `opp_L${state.levelIndex}_${bridge.id}`;
-  startHallFadeTransition(() => {
-    let entry = state.hallFloorsCache[cacheKey];
-    if (!entry) {
-      const oppLevel = createOppositeSideLevelData(state.levelIndex, bridge);
-      const oppEnemies = oppLevel.enemySpawns.map((s) => new Enemy(s));
-      entry = { level: oppLevel, enemies: oppEnemies };
-      state.hallFloorsCache[cacheKey] = entry;
-    }
-    state.level = entry.level;
-    state.enemies = entry.enemies;
-    state.miniBoss = null;
-    state.boss = { active: false, dead: true, x: 99999, y: 0, w: 1, h: 1, cx: 99999, cy: 0 };
-    state.projectiles = [];
-    state.shockwaves = [];
-    state.bombs = [];
-    state.firePools = [];
-    state.arenaLocked = false;
-    state.miniBossLocked = false;
-    if (ui.hordePill) ui.hordePill.classList.add("hidden");
-    const oppW = state.level.worldWidth || 3600;
-    state.player.x = oppW - 310;
-    state.player.y = GROUND_Y - state.player.h;
-    state.player.vx = 0;
-    state.player.vy = 0;
-    state.player.onLadder = false;
-    state.player.activeLadder = null;
-    state.player.crouching = false;
-    state.player.facing = -1;
-    state.player.visualFacing = -1;
-    state.cameraX = Math.max(0, oppW - 1280);
-    if (ui.zoneName) ui.zoneName.textContent = `LEVEL ${state.levelIndex + 1} // OPPOSITE SIDE (WALK LEFT ←)`;
-    sound.setBossMode(false);
-    sound.setInteriorMode(false);
-    syncMusicState();
-    showBanner(
-      "🌉 OPPOSITE SIDE OF THE STREET!",
-      "FIGHT RIGHT → LEFT FOR SECRET SAFE & FLANK BRIDGE SHORTCUT!",
-      2.8
-    );
-  });
-}
-
 function enterBuilding(door) {
   if (state.doorWalk || state.hallTransition) return;
   if (state.horde && state.horde.active) return;
-  if (state.miniBossLocked || state.arenaLocked) return;
+  if (state.miniBossLocked || state.arenaLocked || state.levelCleared) return;
   input.left = false;
   input.right = false;
   input.up = false;
@@ -4715,6 +4739,9 @@ window.addEventListener("blur", () => {
 
 window.addEventListener("keydown", (e) => {
   if (state.mode === "devnote") return; // typing a bug note
+  if (e.metaKey || e.ctrlKey) return; // browser shortcuts (refresh, copy, new tab) are not game moves
+  noteDevice("keyboard");
+  if (e.code === "Enter" || e.code === "NumpadEnter") e.preventDefault(); // never press a leftover focused button as well
   if (DEV.on && !e.repeat && !e.metaKey && !e.ctrlKey) {
     if (e.code === "KeyL" && state.mode !== "title") { e.preventDefault(); devTools.openNote(); return; }
     if (e.code === "KeyO" && state.mode === "playing") { devSkipAhead(); return; }
@@ -4783,7 +4810,7 @@ window.addEventListener("keydown", (e) => {
         const idx = heroOrder.indexOf(state.selectedHero);
         selectHero(heroOrder[(idx + dir + heroOrder.length) % heroOrder.length]);
       } else if (gamepadState.titleRow === 1) {
-        selectLevel((state.levelIndex + dir + CAMPAIGN_LEVELS.length) % CAMPAIGN_LEVELS.length);
+        stepLevelPick(dir);
       } else if (actBtns.length > 0) {
         gamepadState.titleBtnIdx = (gamepadState.titleBtnIdx + dir + actBtns.length) % actBtns.length;
         sound.playUiSelect();
@@ -4821,6 +4848,8 @@ window.addEventListener("keydown", (e) => {
       return;
     }
     if (btns.length > 0) {
+      const slide = e.code === "ArrowRight" || e.code === "KeyD" ? 1 : e.code === "ArrowLeft" || e.code === "KeyA" ? -1 : 0;
+      if (slide && nudgeSettingsSlider(slide)) return;
       if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "ArrowLeft" || e.code === "KeyA") {
         settingsFocusIdx = (settingsFocusIdx - 1 + btns.length) % btns.length;
         syncSettingsFocus();
@@ -4971,7 +5000,7 @@ window.addEventListener("keydown", (e) => {
       endOverlayFocusIdx = (endOverlayFocusIdx + 1) % Math.max(1, btns.length);
       syncEndOverlayFocus();
       sound.playUiSelect();
-    } else if (!e.repeat && (e.code === "Enter" || e.code === "Space")) {
+    } else if (!e.repeat && !justArrived() && (e.code === "Enter" || e.code === "Space")) {
       if (btns[endOverlayFocusIdx]) btns[endOverlayFocusIdx].click();
       else if (state.mode === "victory" && state.levelIndex < CAMPAIGN_LEVELS.length - 1) {
         selectLevel(state.levelIndex + 1);
@@ -5089,10 +5118,9 @@ window.addEventListener("keydown", (e) => {
 });
 
 window.addEventListener("keyup", (e) => {
-  if (state.mode === "lockpick") {
-    safeGame.handleKeyUp(e.code);
-    return;
-  }
+ // Let go of a key during a puzzle and it still counts as let go. Macs also skip key releases while Command is down.
+  if (state.mode === "lockpick") safeGame.handleKeyUp(e.code);
+  if (e.code === "MetaLeft" || e.code === "MetaRight") { for (const k of ["left", "right", "up", "down", "shoot", "lockAim", "dashHeld", "spaceJumpHeld"]) input[k] = false; return; }
   if (e.code === "KeyA" || e.code === "ArrowLeft") input.left = false;
   if (e.code === "KeyD" || e.code === "ArrowRight") input.right = false;
   if (e.code === "KeyW" || e.code === "ArrowUp") {
@@ -5220,7 +5248,7 @@ window.addEventListener("auxclick", (e) => {
 });
 
 window.addEventListener("mousemove", (e) => {
-  // When an Xbox or PlayStation controller is attached, NEVER let mouse movement activate PC mouse aiming!
+  if (Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 3) { noteDevice("keyboard"); lastMouseMove = performance.now(); } // a real push of the mouse, not a bumped desk
   if (isControllerAttached()) {
     input.mouseAimActive = false;
     return;
@@ -5241,6 +5269,7 @@ window.addEventListener("mousemove", (e) => {
 window.addEventListener("mousedown", (e) => {
   // Ignore synthetic mouse events fired right after touch taps on Android/iOS!
   if (performance.now() - lastTouchEventTime < 750) return;
+  noteDevice("keyboard"); lastMouseMove = performance.now();
   if (isUiButton(e.target)) return;
   if (e.button === 1 || e.button === 2) e.preventDefault();
 
@@ -5267,7 +5296,7 @@ window.addEventListener("mousedown", (e) => {
         }
       }
     }
-    if (state.nearDoor) {
+    if (state.nearDoor && !hasEnemyCrowdingPlayer(560)) { // in a fight, a click is a shot, not a trip to the shops
       const d = state.nearDoor;
       const screenX = d.x - state.cameraX;
       const topY = (d.doorTopY || (d.y - d.h)) - 72;
@@ -5276,13 +5305,6 @@ window.addEventListener("mousedown", (e) => {
         return;
       }
     }
-  }
-
-  // If an Xbox or PlayStation controller is attached, ignore PC mouse shooting/bombing so clicking the window never hijacks controller play!
-  if (isControllerAttached()) {
-    input.mouseAimActive = false;
-    input.mouseShoot = false;
-    return;
   }
 
   // Update mouse aim point immediately on click (PC/Mac Keyboard+Mouse Mode)!
@@ -5328,6 +5350,7 @@ window.addEventListener(
   "touchstart",
   () => {
     lastTouchEventTime = performance.now();
+    noteDevice("touch");
     sound.unlock();
     if (!touchUiEnabled) {
       touchUiEnabled = true;
@@ -5366,6 +5389,7 @@ canvas.addEventListener(
       if (state.level && state.level.safes) {
         for (const sf of state.level.safes) {
           if (sf.cracked) continue;
+          if (Math.hypot(sf.x + sf.w * 0.5 - state.player.footX, sf.y + sf.h - state.player.footY) > 210) continue; // walk up to it first
           const sx = sf.x - state.cameraX;
           if (pt.x >= sx - 50 && pt.x <= sx + sf.w + 50 && pt.y >= sf.y - 56 && pt.y <= sf.y + sf.h + 30) {
             e.preventDefault();
@@ -5530,11 +5554,10 @@ bindTouchAction(
   ui.touchBtnShoot,
   () => {
     if (state.mode !== "playing") return;
-    input.touchShoot = true;
-    if (state.player) state.player.tryShoot(state.projectiles, fx);
+    input.touchShoot = true; // fires on the next frame, once the auto-aim has turned the gun
   },
   () => {
-    input.touchShoot = false;
+    window.setTimeout(() => { if (!ui.touchBtnShoot.classList.contains("active")) input.touchShoot = false; }, 50); // even the quickest tap gets its shot
   }
 );
 
@@ -5567,7 +5590,11 @@ bindTouchAction(ui.touchBtnBombSwap, () => {
 
 // Strict iOS Safari audio unlock on touchend/click + prevent accidental Safari pinch-zoom on the game canvas
 window.addEventListener("touchend", () => sound.unlock(), { passive: true });
-window.addEventListener("click", () => sound.unlock(), { passive: true });
+window.addEventListener("click", (e) => {
+  sound.unlock();
+  const b = e.target && e.target.closest && e.target.closest("button");
+  if (b) b.blur(); // otherwise Space or Enter would press it again
+}, { passive: true });
 const shellEl = document.getElementById("game-shell");
 if (shellEl) {
   shellEl.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
@@ -5644,7 +5671,7 @@ let lastWheelActionTime = 0;
 window.addEventListener(
   "wheel",
   (e) => {
-    if (state.mode !== "playing" || isControllerAttached()) return;
+    if (state.mode !== "playing") return;
     e.preventDefault();
     const now = performance.now();
     if (now - lastWheelActionTime < 130) return;
@@ -6143,37 +6170,26 @@ function updatePlaying(dt) {
   const mDy = input.mouseWorldY - (p.footY - (p.characterId === "petra" ? 48 : 60));
   const mLen = Math.max(1, Math.hypot(mDx, mDy));
 
-  const moveInput = controllerMode
-    ? {
-        // Pure Xbox / PlayStation Controller Mode: completely isolated from keyboard/mouse!
-        left: input.gpLeft || input.left,
-        right: input.gpRight || input.right,
-        up: input.gpUp || input.up,
-        down: input.gpDown || input.down,
-        jumpHeld: input.gpJumpHeld,
-        dashHeld: input.gpDashHeld,
-        aimUp: false,
-        lockAim: input.gpLockAim,
-        mouseAim: false,
-        aimActive: input.gpAimActive,
-        aimX: input.gpAimX,
-        aimY: input.gpAimY
-      }
-    : {
-        // Standard PC / Mac Keyboard + Mouse (or Mobile Touch) Mode when NO controller is attached!
-        left: input.left || input.touchLeft,
-        right: input.right || input.touchRight,
-        up: input.up || input.touchUp,
-        down: input.down || input.touchDown,
-        jumpHeld: input.spaceJumpHeld || input.touchJumpHeld,
-        dashHeld: input.dashHeld || input.touchDashHeld,
-        aimUp: input.aimUp || input.touchAimUp,
-        lockAim: input.lockAim,
-        mouseAim: useMouseAim,
-        aimActive: useMouseAim,
-        aimX: useMouseAim ? mDx / mLen : 0,
-        aimY: useMouseAim ? mDy / mLen : 0
-      };
+  // No mouse and no right stick (a phone, or keys only)? Then holding fire aims at the nearest villain.
+  const handsFree = !input.gpAimActive && !input.gpShoot && !input.mouseShoot && (input.touchShoot || (input.shoot && performance.now() - lastMouseMove > 3000));
+  const auto = handsFree && !input.touchAimUp ? nearestVillain(p) : null;
+  const aDx = auto ? auto.cx - p.footX : 0, aDy = auto ? auto.cy - (p.footY - (p.characterId === "petra" ? 48 : 60)) : 0, aLen = Math.max(1, Math.hypot(aDx, aDy));
+
+  // Every device can move the hero at any time; the right stick wins over the mouse for aiming.
+  const moveInput = {
+    left: input.left || input.gpLeft || input.touchLeft,
+    right: input.right || input.gpRight || input.touchRight,
+    up: input.up || input.gpUp || input.touchUp,
+    down: input.down || input.gpDown || input.touchDown,
+    jumpHeld: input.spaceJumpHeld || input.gpJumpHeld || input.touchJumpHeld,
+    dashHeld: input.dashHeld || input.gpDashHeld || input.touchDashHeld,
+    aimUp: input.aimUp || input.touchAimUp,
+    lockAim: input.lockAim || input.gpLockAim,
+    mouseAim: useMouseAim && !auto,
+    aimActive: input.gpAimActive || useMouseAim || Boolean(auto),
+    aimX: input.gpAimActive ? input.gpAimX : auto ? aDx / aLen : useMouseAim ? mDx / mLen : 0,
+    aimY: input.gpAimActive ? input.gpAimY : auto ? aDy / aLen : useMouseAim ? mDy / mLen : 0
+  };
 
   const lvl = state.level;
   const lvlMeta = lvl.meta || CAMPAIGN_LEVELS[0];
@@ -6200,7 +6216,7 @@ function updatePlaying(dt) {
   p.update(dt, moveInput, lvl.platforms, activeArenaBounds, fx, lvl.ladders, lvlWorldW);
 
   // Continuous rapid-fire while holding Xbox RT / RB (or Left Mouse Click / F when no controller is attached)!
-  if (!p1Down && ((!controllerMode && (input.mouseShoot || input.shoot)) || input.gpShoot || input.touchShoot)) {
+  if (!p1Down && (input.mouseShoot || input.shoot || input.gpShoot || input.touchShoot)) {
     if (p.tryShoot(state.projectiles, fx) && input.gpShoot) {
       rumbleGamepad(0.1, 0.2, 45);
     }
@@ -6597,7 +6613,8 @@ function updatePlaying(dt) {
     // Purge lingering hostile projectiles & shockwaves and grant brief victory invulnerability so post-boss deaths can never cancel Victory!
     state.projectiles = state.projectiles.filter((pr) => pr.friendly);
     state.shockwaves = [];
-    if (state.player) state.player.invulnTimer = Math.max(state.player.invulnTimer, 2.8);
+    state.levelCleared = true; // from here on: no wandering into a building, no saving over the next level
+    for (const b of [state.player, state.player2]) if (b) b.invulnTimer = Math.max(b.invulnTimer, 5.5);
     sound.setBossMode(false);
     syncMusicState();
     ui.bossHud.classList.add("hidden");
@@ -6618,6 +6635,8 @@ function updatePlaying(dt) {
     saveCampaignProgress({
       ...state,
       levelIndex: nextIdx,
+      saveStage: nextIdx === 4 ? "climb" : "", // The Climb sits between Levels 4 and 5
+      flight: null,
       checkpointX: 140,
       checkpointY: GROUND_Y
     });
@@ -6933,6 +6952,10 @@ function updatePlaying(dt) {
     rumbleGamepad(0.75, 0.75, 320);
   };
 
+  // Whatever finished a boss off (a super move, a bomb, a drone, his own dynamite), the fight ends. A dead boss must never leave the arena locked.
+  if (state.miniBossLocked && state.miniBoss && state.miniBoss.dead) handleMiniBossDefeated();
+  if (state.arenaLocked && state.boss && state.boss.dead && !state.levelCleared) handleBossDefeated();
+
   // Petra Super Move: PHANTOM BLADE BLITZ slices through everything in her path!
   if (p.superBlitzTimer > 0) {
     const blitzBox = { x: p.x - 18, y: p.y - 12, w: p.w + 36, h: p.h + 18 };
@@ -7173,7 +7196,7 @@ function updatePlaying(dt) {
         voices.sayCombatQuip(state.selectedHero, "powerup");
         rumbleGamepad(0.35, 0.5, 140);
       } else if (pk.kind === "badge") {
-        state.badges++;
+        state.badges = Math.min(5, state.badges + 1);
         if (ui.badgeValue) ui.badgeValue.textContent = `${state.badges}/5`;
         p.addSuper(25);
         sound.playPowerup();
@@ -8259,6 +8282,7 @@ function updatePlaying(dt) {
             fx.addPopup(p2.footX, p2.y - 24, "P2 2× POWER!", "#ff6b57", 14);
           } else if (pk.kind === "badge") {
             state.badges = Math.min(5, state.badges + 1);
+            if (ui.badgeValue) ui.badgeValue.textContent = `${state.badges}/5`;
             addScore(500, pk.x, pk.y - 20, "P2 BADGE! +500");
             syncScoreHud();
           } else if (pk.kind === "loot" && pk.itemDef) {
@@ -8273,9 +8297,21 @@ function updatePlaying(dt) {
             state.econ.bombs[pk.bombType] = (state.econ.bombs[pk.bombType] || 0) + (pk.qty || 2);
             syncCapsHud();
             fx.addPopup(p2.footX, p2.y - 24, `P2 +${pk.qty || 2} BOMBS!`, "#ffae36", 13);
+          } else if (pk.kind === "bazooka") {
+            p2.bazookaAmmo = (p2.bazookaAmmo || 0) + 10;
+            fx.addPopup(p2.footX, p2.y - 24, "P2 BAZOOKA (×10)!", "#ffd166", 15);
+          } else if (pk.kind === "flamethrower") {
+            p2.flamethrowerTimer = Math.max(p2.flamethrowerTimer || 0, 14);
+            fx.addPopup(p2.footX, p2.y - 24, "P2 FLAMETHROWER!", "#ff9f2e", 15);
+          } else if (pk.kind === "repulsor") {
+            p.repulsorCharges = (p.repulsorCharges || 0) + 3; // the blast belongs to Player 1, so it goes to the team
+            p.repulsorCooldown = 0;
+            fx.addPopup(p2.footX, p2.y - 24, "+3 TEAM REPULSOR BLASTS!", "#9ef7ff", 14);
           } else {
-            p2.addSuper(18);
-            addScore(100, pk.x, pk.y - 16, "P2 +100");
+            const gain = state.econ && state.econ.hasPurifier ? 5 : 3;
+            if (state.econ) { state.econ.vials += gain; syncCapsHud(); }
+            p2.addSuper(12);
+            addScore(100, pk.x, pk.y - 16, `P2 +${gain} 💧`);
           }
         }
       }
@@ -8290,7 +8326,7 @@ function updatePlaying(dt) {
             cr.broken = true;
             sound.playCrateBreak();
             fx.burstDebris(cr.x + cr.w * 0.5, cr.y + cr.h * 0.5, 16, ["#8c6239", "#d4a373", "#ffd166"]);
-            if (cr.loot) lvl.pickups.push({ x: cr.x + cr.w * 0.5, y: GROUND_Y, kind: cr.loot });
+            spawnCrateDrops(cr, lvl.pickups);
             addScore(100, cr.x + cr.w * 0.5, cr.y - 10, "P2 SMASH!");
           }
         }
@@ -8476,6 +8512,50 @@ function updatePlaying(dt) {
   voices.update(dt);
   fx.update(dt);
 }
+
+// === PHONES AND TABLETS: switching apps, the Back button, and a screen that stays on ===
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) { lastTs = performance.now(); keepScreenOn(); return; }
+  for (const k of ["left", "right", "up", "down", "shoot", "mouseShoot", "spaceJumpHeld", "dashHeld", "lockAim"]) input[k] = false;
+  resetTouchInputs();
+  if (state.mode === "playing" || state.mode === "interior") {
+    if (state.mode === "playing" && !state.levelCleared && state.player && state.player.hp > 0) saveCampaignProgress(state); // the phone may close the page while you're away
+    pauseReturnMode = state.mode;
+    setMode("paused");
+  }
+});
+
+let screenLock = null;
+async function keepScreenOn() { // playing with a controller, nobody touches the screen, so phones would go dark
+  try {
+    if (!navigator.wakeLock || document.hidden || screenLock || state.mode === "title") return;
+    screenLock = await navigator.wakeLock.request("screen");
+    screenLock.addEventListener("release", () => { screenLock = null; });
+  } catch { screenLock = null; }
+}
+
+// Android's Back button steps back one screen instead of throwing you out of the game.
+let backArmed = false;
+function armBackButton() {
+  if (backArmed) return;
+  try { history.pushState({ cc: 1 }, ""); backArmed = true; } catch { /* not allowed inside some frames */ }
+}
+window.addEventListener("popstate", () => {
+  if (!backArmed) return;
+  backArmed = false;
+  const m = state.mode;
+  if (m === "title") return; // the next Back leaves the page
+  if (m === "playing") { pauseReturnMode = "playing"; setMode("paused"); }
+  else if (m === "interior") { if (state.interior && state.interior.activeNpc) closeDialogue(); else exitBuilding(); }
+  else if (m === "pipboy") closePipboy();
+  else if (m === "settings") closeSettings();
+  else if (m === "jukebox") { jukebox.hide(); setMode("interior"); }
+  else if (m === "lockpick") safeGame.handleKeyDown("Escape");
+  else if (m === "story") finishStoryCutscene();
+  else if (m === "paused") { buildFreshRun(false); setMode("title"); }
+  else if (m === "scores" || m === "gameover" || m === "victory") setMode("title");
+  if (state.mode !== "title") armBackButton();
+});
 
 // === MAIN ANIMATION LOOP ===
 let lastTs = performance.now();
