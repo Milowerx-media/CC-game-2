@@ -1,83 +1,85 @@
 // General Blackpaw's briefings. He explains every level in the war room, then the squad fires up.
 // To change what anybody says, edit BRIEFINGS. who: blackpaw, cockatoo, petra, socrates, betto, or "all" (everybody shouts).
+// The last value on a hero's line is the acting pose he does it in (numbers are in js/poses.js, which also says how to add more).
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: a line's id is brief_<level>_<line>, counting from 1, like brief_1_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
 import { sound } from "./audio.js?v=167";
 import { talkOpen } from "./beaks.js?v=167";
+import { drawPose, loadPose } from "./poses.js?v=167";
 
-const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text) => ({ who: "cockatoo", text }), P = (text) => ({ who: "petra", text }),
-  S = (text) => ({ who: "socrates", text }), T = (text) => ({ who: "betto", text }), ALL = (text) => ({ who: "all", text });
+const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
+  S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
 
 export const BRIEFINGS = {
   1: [
     B("Squad, eyes on me. General Blackpaw here. Caliban's Syndicate just bombed downtown Ellay to rubble, and they think nobody's coming to stop them.", "caliban"),
     B("RATINI is running the boulevard for him from inside a giant scrap mech. Push east, take back the street, and turn that mech into a parking problem.", "ratini"),
     B("Shops are open if you need gear, and any Syndicate safe you crack is yours. Stay sharp. You can't take many hits out there."),
-    C("They say giants built this city. Nobody's ever seen one. But somebody has to look after the place!"),
-    T("Remember, team: if you stand behind a wall, the bad guys can't see you. And neither can you!"),
+    C("They say giants built this city. Nobody's ever seen one. But somebody has to look after the place!", "12"),
+    T("Remember, team: if you stand behind a wall, the bad guys can't see you. And neither can you!", "09"),
     ALL("LET'S GO KICK SOME ASS!")
   ],
   2: [
     B("Nice work up top. Ratini ran for the subways, and SLUDGE GATOR burst the cooling mains down there. The whole metro is glowing.", "gator"),
     B("CABLE-WHIP TARANTULA is waiting halfway in. Get past that whip, then go after Gator's toxic tanks.", "tarantula"),
     B("The Grand Bazaar is still trading underground, so stock up. And nobody drink the water."),
-    P("Flooded, radioactive and full of reptiles. I've been on worse dates."),
-    T("What if I already drank the water?"),
+    P("Flooded, radioactive and full of reptiles. I've been on worse dates.", "17"),
+    T("What if I already drank the water?", "13"),
     ALL("SEE YA LATER, ALLIGATOR!")
   ],
   3: [
     B("There's a storm over Scrap Harbor, and GENERAL FANG picked tonight to lock down the piers. That tiger does not bluff.", "fang"),
     B("When you see red flares, move your tail. That's an airstrike. And watch the cranes for SPARKS-WELDER WASP.", "wasp"),
     B("The Dockside Rusty Tap is warm, dry and open. Gear up there, then go sink him."),
-    C("They've got a general. We've got a general. I like ours better."),
-    S("Never did like cats. Never did like boats. Tonight I get both."),
+    C("They've got a general. We've got a general. I like ours better.", "03"),
+    S("Never did like cats. Never did like boats. Tonight I get both.", "06"),
     ALL("LET'S SINK THAT TIGER!")
   ],
   4: [
     B("Socrates, you may want to sit down for this. LORD RATCHET stole your old foundry and bolted himself into a steam suit.", "ratchet"),
-    S("That's MY foundry! I'm going to take him apart and label the pieces!"),
+    S("That's MY foundry! I'm going to take him apart and label the pieces!", "10"),
     B("Jump his saw blades and stay clear of the lightning. TIRE-ROLLER BRUISER is working the floor, so keep your toes in.", "bruiser"),
     B("There's a Sky-Elevator at the far end. It goes straight up to Caliban's airship. That's our way in."),
-    T("Safety tip: molten lava is just spicy soup you can only drink zero times!"),
+    T("Safety tip: molten lava is just spicy soup you can only drink zero times!", "15"),
     ALL("LET'S BREAK SOME GEARS!")
   ],
   5: [
     B("There she is. Caliban's Sky-Fortress, ten thousand feet up, with a second bomb on board. OVERLORD GRIZZ has the flight deck.", "grizz"),
     B("And here's a new problem. DR. PINFEATHER. Loves dynamite, hates everybody. He's wired the whole bridge to blow.", "pinfeather"),
     B("When the floor lights up under you, don't be standing on it. Shut him down before he shuts us down.", "pinfeather"),
-    P("Short fuse, big mouth. My favorite kind of target."),
-    T("Falling ten thousand feet doesn't hurt at all. It's the stopping!"),
+    P("Short fuse, big mouth. My favorite kind of target.", "05"),
+    T("Falling ten thousand feet doesn't hurt at all. It's the stopping!", "19"),
     ALL("WE'LL KICK HIS ASS OUT OF THE SKY!")
   ],
   6: [
     B("Good news: the fortress is down. Bad news: Caliban bailed out in an escape pod and landed in the old botanical park.", "caliban"),
     B("He opened some kind of time rift in there. Mutants, dinosaurs, and BARREL-CHUCKER TOAD in the middle of it all.", "toad"),
     B("MORTAR-BACK TORTOISE is holding the far gate. When he starts shelling, keep moving and don't stop.", "tortoise"),
-    S("Dinosaurs. Big, loud and related to us. Every family's got a few."),
-    T("Never race a turtle uphill! Unless you have legs!"),
+    S("Dinosaurs. Big, loud and related to us. Every family's got a few.", "17"),
+    T("Never race a turtle uphill! Unless you have legs!", "02"),
     ALL("TIME TO MAKE 'EM EXTINCT!")
   ],
   7: [
     B("This is the big one. Caliban is holed up in City Hall and he's running out of places to hide. RIOT-SHIELD LYNX is on the gate.", "lynx"),
     B("Don't waste shots on that shield. Get behind him, or use a bomb."),
     B("On the steps you'll meet HOBART, Caliban's personal muscle. When he jumps, get out from under his shadow. When he charges, make him hit the wall.", "hobart"),
-    P("Purple tights? Oh, this is going to be fun."),
-    C("He's big. We're mad. I like our odds."),
+    P("Purple tights? Oh, this is going to be fun.", "18"),
+    C("He's big. We're mad. I like our odds.", "17"),
     ALL("CITY HALL IS OURS!")
   ],
   8: [
     B("Hobart's down, but Caliban slipped out the back on his Hover-Throne. He's running for it over the rooftops.", "caliban"),
     B("Every goon with a jetpack is covering him. Climb, dive, keep firing. If one gets behind you, hold back and swing around.", "hobart"),
     B("When that throne lights up, find the gap in the flames. This ends today. Now go get him, and come home in one piece.", "caliban"),
-    T("I'm a bird, riding a bike, that flies. This is the best day of my life."),
-    C("For Ellay! For everybody who ever hid under a table from that cat!"),
+    T("I'm a bird, riding a bike, that flies. This is the best day of my life.", "20"),
+    C("For Ellay! For everybody who ever hid under a table from that cat!", "20"),
     ALL("LET'S GO KICK HIS ASS!")
   ],
   end: [
     B("Command to squad. The throne is down. Caliban is finished. Ellay is free."),
-    C("From up here you can see all of it. Whoever the humans were, they built big."),
-    T("You think they're ever coming back? Because I scratched one of their bikes."),
+    C("From up here you can see all of it. Whoever the humans were, they built big.", "16"),
+    T("You think they're ever coming back? Because I scratched one of their bikes.", "09"),
     B("Let them send me the bill. Outstanding work, all of you. Now get back here. Drinks are on me."),
     ALL("WE KICKED ASS!")
   ]
@@ -91,12 +93,12 @@ const TARGETS = {
   hobart: ["HOBART", "assets/boss_hobart_idle.webp"], caliban: ["EMPEROR CALIBAN", "assets/caliban_hover_chair.png"]
 };
 const NAMES = { blackpaw: ["GENERAL BLACKPAW", "#ffc845"], cockatoo: ["CAPTAIN COCKATOO", "#8ff0a4"], petra: ["AGENT PETRA", "#ff8fc8"], socrates: ["SERGEANT SOCRATES", "#ff8a5c"], betto: ["BETTO", "#7cc8ff"], all: ["THE FREEDOM FIGHTERS", "#fff"] };
-// Where the squad stands. x, feet y, size, which way they face, and the size of their punch art.
+// Where the squad stands: x, feet y, size, which way they face, the poses they listen in (it changes from line to line), and the cheer.
 const SQUAD = [
-  { id: "petra", x: 118, y: 640, s: 0.66, f: 1, sheet: "petraSide" },
-  { id: "cockatoo", x: 268, y: 664, s: 0.98, f: 1, sheet: "heroSide" },
-  { id: "socrates", x: 1168, y: 640, s: 0.8, f: -1, sheet: "socratesSideLeft" },
-  { id: "betto", x: 1020, y: 664, s: 0.92, f: -1, sheet: "bettoSide" }
+  { id: "socrates", x: 122, y: 636, s: 0.9, f: 1, idle: ["01", "20", "05"], cheer: "11" },
+  { id: "cockatoo", x: 300, y: 664, s: 1.03, f: 1, idle: ["01", "03"], cheer: "10" },
+  { id: "petra", x: 1168, y: 640, s: 0.82, f: -1, idle: ["02", "01", "07"], cheer: "16" },
+  { id: "betto", x: 1000, y: 664, s: 0.98, f: -1, idle: ["06", "02", "19"], cheer: "07" }
 ];
 const pics = new Map();
 function pic(src) {
@@ -118,11 +120,13 @@ export class Briefing {
     this.num = num; this.t = 0; this.show = null; this.showT = 0; this.key = num;
     pic("assets/briefing/war_room.webp");
     for (const b of BRIEFINGS[num] || []) if (b.show) pic(TARGETS[b.show][1]);
+    for (const h of SQUAD) for (const n of [...h.idle, h.cheer]) loadPose(h.id, n);
+    for (const b of BRIEFINGS[num] || []) if (b.pose) loadPose(b.who, b.pose);
     if (num !== "end") pic(`assets/cards/level_${num}.webp`);
   }
 
   beat(b) {
-    this.b = b; this.beatT = 0;
+    this.b = b; this.beatT = 0; this.n = (this.n || 0) + 1;
     if (b.show && b.show !== this.show) { this.show = b.show; this.showT = 0; sound.playUiSelect(); }
     if (b.who === "all") sound.playCutSlam(true);
   }
@@ -226,10 +230,11 @@ export class Briefing {
     const hop = cheer ? Math.abs(Math.sin(this.beatT * 8.5 + i * 0.9)) * 30 : Math.sin(time * 1.9 + i * 1.7) * 1.6;
     ctx.save();
     ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(h.x, h.y + 3, 66, 10, 0, 0, 7); ctx.fill();
-    assets.talk = open;
-    const lean = cheer ? Math.sin(this.beatT * 8.5 + i) * 0.07 : 0;
-    assets.drawSpriteFrame(ctx, h.sheet, "idle", h.x, h.y - hop, { facing: h.sheet === "socratesSideLeft" ? 1 : h.f, scale: h.s, rotation: lean });
-    assets.talk = 0;
+    // A little hop when he starts talking, so you see who it is. Listeners change pose one at a time, not all at once.
+    const mine = this.b.who === h.id, pop = mine ? Math.sin(Math.min(1, this.beatT / 0.22) * Math.PI) * 12 : 0;
+    const n = cheer ? h.cheer : mine && this.b.pose ? this.b.pose : h.idle[((this.n + i * 2) >> 1) % h.idle.length];
+    const lean = cheer ? Math.sin(this.beatT * 8.5 + i) * 0.06 : mine && open ? Math.sin(time * 5) * 0.012 : 0;
+    if (!drawPose(ctx, h.id, n, h.x, h.y - hop - pop, h.s, h.f, open, lean)) drawPose(ctx, h.id, h.idle[0], h.x, h.y - hop, h.s, h.f, 0, lean);
     ctx.restore();
   }
 

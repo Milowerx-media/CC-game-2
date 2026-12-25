@@ -1,0 +1,67 @@
+// The owner's acting poses for cutscenes: assets/poses/<character>/<number>_<name>.webp, 20 per character
+// (cockatoo, petra, socrates, betto, blackpaw, hobart, pinfeather). drawPose() draws one standing at x, y.
+// A pose that TALKS needs its mouth measured, in pixels of that picture: line = along the closed mouth from corner to corner, chin = the bottom
+// of the lower beak. Poses without a line still work, the mouth just stays the way it was drawn.
+// face = which way the character looks in the drawing: 1 right, -1 left. drawPose() flips him if you ask for the other way.
+const POSE = {
+  cockatoo: {
+    "01": { f: "hands_on_hips_smile", face: 1 }, "03": { f: "arms_crossed_smirk", face: 1, line: [[89, 95], [92, 100], [96, 99.5], [101, 103.5], [106, 107]], chin: [100, 113] },
+    "10": { f: "fist_pump_grin", face: -1 }, "12": { f: "shrug_sheepish", face: 1, line: [[121, 99.5], [125.4, 104], [132.7, 108], [140, 108.5], [142.5, 105]], chin: [135, 117] },
+    "16": { f: "scan_horizon_squint", face: 1, line: [[134, 99], [140.4, 99], [148.8, 104.5], [152, 111]], chin: [144, 118] },
+    "17": { f: "rub_fists_ready", face: 1, line: [[97, 96], [100.9, 102.5], [107, 108], [114, 109]], chin: [108, 117] },
+    "20": { f: "battle_ready_stance", face: -1, line: [[86, 109], [88.5, 105.5], [91.2, 102.3], [97.5, 99], [104, 96]], chin: [96.5, 114.4] }
+  },
+  petra: {
+    "01": { f: "hands_on_hips_smirk", face: -1 }, "02": { f: "arms_crossed_eyebrow", face: -1 }, "05": { f: "wink_wait_for_it", face: -1, line: [[59, 119.5], [66, 121.3], [73, 119.3], [79, 116.7], [84, 115.5]], chin: [71, 125] },
+    "07": { f: "chin_analyze_clue", face: 1 }, "16": { f: "victorious_fist_pump", face: -1 }, "17": { f: "elegant_shrug_wry", face: 1, line: [[86, 113.7], [92, 116], [100, 115.2], [106, 113.3], [111, 112]], chin: [102, 120.5] },
+    "18": { f: "beckon_daring_smirk", face: -1, line: [[81, 125], [88, 126.3], [95, 121.5], [102, 111.5]], chin: [89, 130] }
+  },
+  socrates: {
+    "01": { f: "arms_crossed_frown", face: 1 }, "05": { f: "eyes_closed_disapprove", face: 1 }, "06": { f: "eyebrow_raise_skeptic", face: 1, line: [[137.4, 72.5], [142.9, 70.3], [148, 72.6], [152, 70]], chin: [145.4, 84.6] },
+    "10": { f: "hands_on_belt_proud", face: 1, line: [[137.6, 65.6], [142.4, 64.6], [148.7, 68], [153.6, 66.3]], chin: [145.6, 78.8] }, "11": { f: "flex_robot_arm", face: 1 },
+    "17": { f: "dismissive_wave", face: 1, line: [[132.4, 66], [138.3, 64], [144.5, 64], [149.5, 65]], chin: [141, 75.2] }, "20": { f: "arms_folded_approve", face: 1 }
+  },
+  betto: {
+    "02": { f: "arms_crossed_smug", face: 1, line: [[71, 69], [78.4, 75.5], [86.8, 80], [96, 80], [106.6, 76.4], [115, 70]], chin: [94, 88] }, "06": { f: "curious_lean_forward", face: 1 }, "07": { f: "victory_hop_cheer", face: -1 },
+    "09": { f: "mock_salute_grin", face: -1, line: [[73, 75.5], [82.2, 79.5], [94.7, 79.6], [107.2, 73.5], [116.6, 67]], chin: [94.7, 90] },
+    "13": { f: "tiptoe_sneak_nervous", face: 1, line: [[189, 84], [196, 80], [204.6, 80.3], [215, 83.5], [225.5, 85]], chin: [208.8, 92.8] },
+    "15": { f: "fist_bump_wink", face: -1, line: [[120, 75], [130, 82.4], [142.5, 83.4], [155, 79.2], [167.6, 71]], chin: [146.7, 95] },
+    "19": { f: "cool_lean_overalls", face: 1, line: [[37.9, 71], [45.2, 77.2], [55.7, 82], [68.2, 83.5], [79.7, 81]], chin: [62, 94] },
+    "20": { f: "double_thumbs_brag", face: -1, line: [[81, 73], [91.5, 81.3], [104, 84.3], [116.6, 82.2], [128, 76]], chin: [105, 93.7] }
+  }
+};
+const pics = new Map();
+export function loadPose(who, n) {
+  const key = who + n, p = POSE[who] && POSE[who][n];
+  if (!p) return null;
+  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=167`; pics.set(key, i); }
+  const i = pics.get(key);
+  return i.complete && i.naturalWidth ? i : null;
+}
+
+// open = how far the mouth is open, 0 to 1. Returns false while the picture is still loading.
+export function drawPose(ctx, who, n, x, y, scale, face = 1, open = 0, lean = 0) {
+  const img = loadPose(who, n);
+  if (!img) return false;
+  const p = POSE[who][n], w = img.naturalWidth, h = img.naturalHeight;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(lean); ctx.scale(scale * (p.face === face ? 1 : -1), scale); ctx.translate(-w / 2, -h);
+  ctx.drawImage(img, 0, 0);
+  if (open > 0.04 && p.line) {
+    const L = p.line, a = L[0], z = L[L.length - 1], wide = z[0] - a[0], [cx, cy] = p.chin, d = open * Math.max(5, wide * 0.24);
+    const drop = ([px, py]) => [px, py + d * Math.sin(Math.PI * Math.min(1, Math.max(0, (px - a[0]) / wide)) * 0.94 + 0.09)]; // corners stay put, the middle falls
+    const curve = (pts, first) => { // smooth line through the points
+      if (first) ctx.moveTo(...pts[0]); else ctx.lineTo(...pts[0]);
+      for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(...pts[i], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+      ctx.lineTo(...pts[pts.length - 1]);
+    };
+    const low = L.map(drop), top = Math.min(a[1], z[1]) - 1;
+    // the lower beak, slid down
+    ctx.save(); ctx.beginPath(); curve(low, true); ctx.quadraticCurveTo(z[0] - wide * 0.04, cy + d + 1.5, cx, cy + d + 1.5); ctx.quadraticCurveTo(a[0] + wide * 0.04, cy + d + 1.5, ...low[0]); ctx.clip();
+    ctx.drawImage(img, a[0] - 2, top, wide + 4, cy - top + 2, a[0] - 2, top + d, wide + 4, cy - top + 2); ctx.restore();
+    // the inside of the mouth
+    ctx.beginPath(); curve(L, true); curve([...low].reverse(), false); ctx.closePath(); ctx.fillStyle = "#4a0f12"; ctx.fill();
+    ctx.save(); ctx.clip(); ctx.fillStyle = "#d8606a"; ctx.beginPath(); ctx.ellipse(cx, L[L.length >> 1][1] + d * 1.05, wide * 0.24, d * 0.42, 0, 0, 7); ctx.fill(); ctx.restore();
+  }
+  ctx.restore();
+  return true;
+}
