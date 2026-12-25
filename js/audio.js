@@ -371,6 +371,12 @@ class SoundEngine {
       vol = 0.4;
     }
 
+    // A song picked on the jukebox replaces the soundtrack until you stop it. Boss fights and cut scenes keep their own music.
+    if (mode === "title") this.jukeStop();
+    if (this.juke && (key !== "boss" || this.juke.key === "boss") && !["title", "scores", "story", "levelcomplete", "victory", "gameover"].includes(mode)) {
+      key = this.juke.key; vol = 0.55;
+    }
+
     if (mode === "paused" || keepPaused) {
       this.musicPaused = true;
       for (const el of Object.values(this.tracks)) {
@@ -391,6 +397,24 @@ class SoundEngine {
     }
 
     this.playTrack(key, vol, restart);
+  }
+
+  jukePlay({ key, url, onEnd }) {
+    if (url) MUSIC_TRACKS[key] = url;
+    if (this.juke) this.jukeStop();
+    this.juke = { key };
+    this.musicPaused = false;
+    const t = this._getOrCreateTrack(key);
+    if (t && url) { t.loop = false; t.onended = () => { if (this.juke && this.juke.key === key) onEnd(); }; }
+    this.unlock();
+    this.desiredTrackKey = null;
+    this.playTrack(key, 0.55, true);
+  }
+
+  jukeStop() {
+    const j = this.juke;
+    this.juke = null;
+    if (j && this.tracks[j.key]) { try { this.tracks[j.key].pause(); } catch {} }
   }
 
   playTrack(trackKey, baseVol = 0.4, restartFromZero = false) {
@@ -425,6 +449,7 @@ class SoundEngine {
       el.playsInline = true;
     } catch {}
     el.addEventListener("error", () => {
+      if (trackKey.startsWith("mz_")) { if (this.juke && this.juke.key === trackKey) this.juke = null; return; } // a missing song must not kill the soundtrack
       // Gracefully fall back to procedural Web Audio synth if MP3 fails to load
       if (this.desiredTrackKey === trackKey && !this.useProceduralFallback) {
         this.useProceduralFallback = true;

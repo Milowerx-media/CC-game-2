@@ -224,6 +224,26 @@ export const SCAVENGE_LOOT_TABLE = [
     desc: "Heart-shaped sterling heirloom inlaid with a tiny ruby gemstone."
   },
 
+  // === MILE ZERO CDS: the most valuable things in Ellay. `cd: true` keeps them out of ordinary loot rolls and SELL ALL. ===
+  {
+    id: "cd_american_dream", name: "MILE ZERO: MY AMERICAN DREAM", category: "relic", rarity: "legendary", cd: true,
+    art: "cd_american_dream", colors: ["#c4564a", "#7fd6b4", "#1d2f57"],
+    sellValue: 150, weight: 0.1,
+    desc: "A real Mile Zero CD, still in its case. Unlocks the whole album on the jukebox at The Rusty Tap."
+  },
+  {
+    id: "cd_love_and_anger", name: "MILE ZERO: LOVE AND ANGER", category: "relic", rarity: "legendary", cd: true,
+    art: "cd_love_and_anger", colors: ["#d3202c", "#dfe4e8", "#2a2d31"],
+    sellValue: 150, weight: 0.1,
+    desc: "A mint Mile Zero CD. Unlocks the whole album on the jukebox at The Rusty Tap."
+  },
+  {
+    id: "cd_the_distance", name: "MILE ZERO: THE DISTANCE", category: "relic", rarity: "legendary", cd: true,
+    art: "cd_the_distance", colors: ["#ff7a2e", "#ffd23c", "#3c4a22"],
+    sellValue: 150, weight: 0.1,
+    desc: "A sun-faded Mile Zero CD that still plays. Unlocks the whole album on the jukebox at The Rusty Tap."
+  },
+
   // === SALVAGED WEAPON MODS (3 items — sell for high Water Vials OR install!) ===
   {
     id: "plasma_barrel", name: "SALVAGED PLASMA BARREL", category: "weapons", rarity: "rare",
@@ -1750,6 +1770,7 @@ export function rollRandomScavengeItem(preferSellable = false) {
     else if (r < 0.94) pool = SCAVENGE_LOOT_TABLE.filter((i) => i.category === "weapons");
     else pool = SCAVENGE_LOOT_TABLE.filter((i) => i.category === "armor");
   }
+  pool = pool.filter((i) => !i.cd);
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
@@ -1810,13 +1831,13 @@ export function createEconomyState() {
 
 // Rebalance scavenge sell values (~62%) once at module boot so loot feels meaningful rather than flooding players with free wealth!
 for (const _it of SCAVENGE_LOOT_TABLE) {
-  if (_it.id !== "bobby_pin" && typeof _it.sellValue === "number") {
+  if (_it.id !== "bobby_pin" && !_it.cd && typeof _it.sellValue === "number") {
     _it.sellValue = Math.max(4, Math.round(_it.sellValue * 0.62));
   }
 }
 
 export function getAllRelicDefs() {
-  return SCAVENGE_LOOT_TABLE.filter((i) => i.category === "relic");
+  return SCAVENGE_LOOT_TABLE.filter((i) => i.category === "relic" && !i.cd);
 }
 
 export function getBobbyPinCount(econ) {
@@ -1845,7 +1866,7 @@ export function addLootItem(econ, itemDef, qty = 1) {
     econ.items.push({ ...itemDef, qty });
   }
   let justUnlockedGoldenCannon = false;
-  if (itemDef.category === "relic") {
+  if (itemDef.category === "relic" && !itemDef.cd) {
     if (!Array.isArray(econ.discoveredRelics)) econ.discoveredRelics = [];
     if (!econ.discoveredRelics.includes(itemDef.id)) {
       econ.discoveredRelics.push(itemDef.id);
@@ -1880,7 +1901,7 @@ export function sellAllJunk(econ, storeId = "grizzly") {
   for (let i = econ.items.length - 1; i >= 0; i--) {
     const it = econ.items[i];
     // Never auto-sell Steel Bobby Pins during Sell All Salvage so players keep their lockpicks!
-    if (!sellableCats.has(it.category) || it.id === "bobby_pin") continue;
+    if (!sellableCats.has(it.category) || it.id === "bobby_pin" || it.cd) continue;
     const totalVal = it.sellValue * it.qty;
     if (remainingMerchant <= 0) break;
     if (totalVal <= remainingMerchant) {

@@ -1,4 +1,4 @@
-import { buildFurniture, perchVillains } from "./furniture.js?v=162";
+import { buildFurniture, perchVillains } from "./furniture.js?v=163";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -1148,6 +1148,8 @@ export function createHallwayFloorData(door, floorNum = 1, levelIdx = 0) {
       theme: "hallway"
     },
     worldWidth: hallW,
+    // You stop where the side walls meet the floor. No stairs on the top floor means no wall on the right.
+    walkBounds: { left: 152, right: isTopFloor ? hallW - 30 : hallW - 152 },
     zones: [{ startX: 0, name: `${door.name} // FLOOR ${floor} OF ${maxFloors} (${floorBannerLabel})` }],
     miniBossArena: { triggerX: 999999, left: 999999, right: 999999 },
     bossArena: { triggerX: 999999, left: 999999, right: 999999 },

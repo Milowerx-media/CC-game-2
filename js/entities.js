@@ -1,6 +1,6 @@
-import { RUN_CYCLE } from "./sprites.js?v=162";
-import { devCheatDeath } from "./devmode.js?v=162";
-import { sound } from "./audio.js?v=162";
+import { RUN_CYCLE } from "./sprites.js?v=163";
+import { devCheatDeath } from "./devmode.js?v=163";
+import { sound } from "./audio.js?v=163";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -8,7 +8,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=162";
+} from "./level.js?v=163";
 
 const GRAVITY = 2150;
 
@@ -268,10 +268,10 @@ export class Player {
   }
 
   get punchHitbox() {
-    const activeMin = 0.05;
-    const activeMax = this.characterId === "socrates" ? 0.36 : 0.21;
+    const activeMin = this.characterId === "socrates" ? 0.05 : 0.2; // the rest of the time is the held pose
+    const activeMax = this.characterId === "socrates" ? 0.36 : 0.44;
     if (this.punchTimer <= activeMin || this.punchTimer > activeMax) return null;
-    const reach = (this.characterId === "socrates" ? 88 : 74) * Math.max(0.68, this.sz * 0.68);
+    const reach = (this.characterId === "socrates" ? 88 : 96) * Math.max(0.68, this.sz * 0.68);
     // Ducking: sweep the floor on both sides, for bugs swarming your feet.
     if (this.crouching) return { x: this.footX - reach - 14, y: this.footY - 44, w: (reach + 14) * 2, h: 52 };
     const top = this.y + 18 * this.sz; // all the way down to the feet, so small bugs get hit too
@@ -537,16 +537,16 @@ export class Player {
   tryPunch(fx, projectiles = null) {
     if (this.punchCooldown > 0 || this.hurtTimer > 0.12) return false;
     const isSocrates = this.characterId === "socrates";
-    this.punchTimer = isSocrates ? 0.42 : 0.23;
-    this.punchCooldown = isSocrates ? 0.48 : 0.29;
+    this.punchTimer = isSocrates ? 0.42 : 0.46; // holds the pose for 11 frames at 24 fps, so the punch reads
+    this.punchCooldown = 0.48;
     this.rocketPunchTimer = isSocrates ? 0.42 : 0;
     this.punchHitIds.clear();
     // Forward combat lunge
     if (this.dashTimer <= 0) {
       this.vx = this.facing * Math.max(Math.abs(this.vx), isSocrates ? 190 : 240);
     }
-    this.scaleX = isSocrates ? 1.08 : 1.14;
-    this.scaleY = isSocrates ? 0.94 : 0.91;
+    this.scaleX = isSocrates ? 1.08 : 1.05; // no squash: he stays the same size as his run
+    this.scaleY = isSocrates ? 0.94 : 1;
     sound.playPunchSwing();
     fx.addPunchArc(
       this.footX + this.facing * 44 * this.sz,
@@ -723,7 +723,7 @@ export class Player {
     );
     this.crouching = wantCrouch;
     // Stand-and-Aim Lock OR Crouch: face & aim cleanly left/right WITHOUT running away!
-    const lockFeet = Boolean((input.lockAim || wantCrouch) && this.onGround && !this.onLadder);
+    const lockFeet = Boolean((input.lockAim || wantCrouch || (this.punchTimer > 0 && this.punchTimer < 0.36)) && this.onGround && !this.onLadder);
     if (lockFeet && rawMoveDir !== 0) {
       this.facing = rawMoveDir;
     }

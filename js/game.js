@@ -1,11 +1,11 @@
-import { AssetStore } from "./sprites.js?v=162";
-import { sound } from "./audio.js?v=162";
-import { voices } from "./voices.js?v=162";
-import { LockpickMinigame } from "./lockpick.js?v=162";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=162";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=162";
-import { LevelCuts } from "./levelcuts.js?v=162";
-import { DEV, DevTools } from "./devmode.js?v=162";
+import { AssetStore } from "./sprites.js?v=163";
+import { sound } from "./audio.js?v=163";
+import { voices } from "./voices.js?v=163";
+import { LockpickMinigame } from "./lockpick.js?v=163";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=163";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=163";
+import { LevelCuts } from "./levelcuts.js?v=163";
+import { DEV, DevTools } from "./devmode.js?v=163";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -19,7 +19,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=162";
+} from "./level.js?v=163";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -37,9 +37,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=162";
-import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame } from "./renderer.js?v=162";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=162";
+} from "./entities.js?v=163";
+import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame } from "./renderer.js?v=163";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=163";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=163";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -66,11 +67,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=162";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=162";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=162";
+} from "./economy.js?v=163";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=163";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=163";
 
-export const GAME_VERSION = "v1.6.02";
+export const GAME_VERSION = "v1.7.00";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -388,6 +389,8 @@ function openSafeLockpick(sf) {
         if (state.player) state.player.addSuper(25);
         showBanner("🔓 VAULT UNLOCKED!", `${(unlockedSafe.label || "SYNDICATE SAFE").toUpperCase()} — RARE STASH & WATER VIALS!`, 2.4);
 
+        const safeCd = rollMileZeroCd(0.15);
+        if (safeCd) state.level.pickups.push(cdPickup(cx + 78, dropY, safeCd));
         const rareItem = rollRandomScavengeItem(true);
         state.level.pickups.push({
           x: cx - 22,
@@ -546,6 +549,9 @@ function syncTouchContextButtons() {
       ui.touchBtnInteract.classList.remove("safe-mode");
       if (ses.activeNpc) {
         ui.touchBtnInteract.classList.add("hidden");
+      } else if (ses.nearJukebox) {
+        ui.touchBtnInteract.classList.remove("hidden", "idle-dim");
+        ui.touchBtnInteract.textContent = `🎵 JUKEBOX`;
       } else if (ses.nearNpc) {
         ui.touchBtnInteract.classList.remove("hidden", "idle-dim");
         ui.touchBtnInteract.textContent = `💬 TALK`;
@@ -1158,6 +1164,8 @@ function pollGamepad(dt = 1 / 60) {
     if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB)) {
       setMode("title");
     }
+  } else if (state.mode === "jukebox") {
+    jukebox.pad(curDRight ? 1 : curDLeft ? -1 : axisX, curDDown ? 1 : curDUp ? -1 : axisY, curA && !gamepadState.prevA, curX && !gamepadState.prevX, curB && !gamepadState.prevB);
   } else if (state.mode === "lockpick") {
     safeGame.applyGamepad(axisX, rAxisX, rAxisY, curRT || curA, curB && !gamepadState.prevB, dt, axisY, {
       x: curDRight ? 1 : curDLeft ? -1 : 0,
@@ -2068,7 +2076,7 @@ function syncMusicUI() {
 
 function syncMusicState() {
   const bossActive = !!(state.arenaLocked || state.miniBossLocked || (state.horde && state.horde.active));
-  const interiorActive = state.mode === "interior" || (state.mode === "pipboy" && pipState.returnMode === "interior");
+  const interiorActive = state.mode === "interior" || state.mode === "jukebox" || (state.mode === "pipboy" && pipState.returnMode === "interior");
   const dialogueOpen = !!(state.interior && state.interior.activeNpc);
   const keepPaused = state.mode === "settings" && settingsReturnMode === "paused";
   sound.syncMusicContext({
@@ -2356,6 +2364,8 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
       lootColor: CATEGORY_COLORS[item.category] || "#ffd166"
     });
   }
+  const roofCd = rooftopSpots.length ? rollMileZeroCd(0.1) : null; // now and then one is waiting up high
+  if (roofCd) state.level.pickups.push(cdPickup(rooftopSpots[0].x + 60, rooftopSpots[0].y, roofCd));
   // Scatter 2 Tactical Bomb Supply Pickups mid-to-late boulevard (x >= 3750)!
   for (let bi = 0; bi < 2; bi++) {
     const bType = BOMB_ORDER[(bi * 2 + state.levelIndex) % BOMB_ORDER.length];
@@ -3033,6 +3043,8 @@ function showLevelComplete(note = "") {
 function setMode(newMode) {
   state.mode = newMode;
   if (newMode !== "levelcard" && newMode !== "levelcomplete") cuts.hide();
+  if (newMode !== "jukebox") jukebox.hide();
+  if (newMode === "title") jukebox.playing = null;
   ui.titleOverlay.classList.toggle("hidden", newMode !== "title");
   ui.pauseOverlay.classList.toggle("hidden", newMode !== "paused");
   ui.gameoverOverlay.classList.toggle("hidden", newMode !== "gameover");
@@ -3733,7 +3745,7 @@ function renderPhoneRelicsTab() {
   // Ensure any relic currently in pack is also marked discovered!
   if (!Array.isArray(econ.discoveredRelics)) econ.discoveredRelics = [];
   for (const it of econ.items || []) {
-    if (it.category === "relic" && !econ.discoveredRelics.includes(it.id)) {
+    if (it.category === "relic" && !it.cd && !econ.discoveredRelics.includes(it.id)) {
       econ.discoveredRelics.push(it.id);
     }
   }
@@ -3970,7 +3982,7 @@ function renderPipboy() {
   // Category tabs & 1-click Sell All Salvage button
   const sellableCats = new Set(["junk", "tech", "relic"]);
   const salvageVal = econ.items
-    .filter((i) => sellableCats.has(i.category))
+    .filter((i) => sellableCats.has(i.category) && !i.cd)
     .reduce((acc, i) => acc + i.sellValue * i.qty, 0);
   if (ui.pipSellJunk) {
     ui.pipSellJunk.classList.toggle("hidden", !isTrade);
@@ -4620,9 +4632,34 @@ function advanceDialogue() {
   }
 }
 
+const jukebox = new Jukebox(ui.lockpickOverlay.parentElement, () => { jukebox.hide(); if (state.mode === "jukebox") setMode("interior"); });
+function openJukebox() {
+  if (state.mode !== "interior" || !state.interior) return;
+  sound.unlock();
+  voices.stopSpeech();
+  setMode("jukebox");
+  jukebox.show();
+}
+
+// Mile Zero CDs are rare. A roll that hits hands out one you have never found first.
+function rollMileZeroCd(chance) {
+  if (Math.random() >= chance) return null;
+  const cds = SCAVENGE_LOOT_TABLE.filter((i) => i.cd), fresh = cds.filter((i) => !hasFoundCd(i.id)), pool = fresh.length ? fresh : cds;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+const cdPickup = (x, y, def) => ({ x, y, kind: "loot", itemDef: def, bonusVials: 25, lootColor: "#ffd166" });
+function celebrateCd(def) {
+  if (!def || !def.cd) return;
+  const isNew = markCdFound(def.id), album = ALBUMS.find((a) => a.id === def.id);
+  sound.playVictory();
+  fx.shake(8, 0.3);
+  showBanner("💿 MILE ZERO CD FOUND!", `${album.title}: ${isNew ? "FULL ALBUM UNLOCKED ON THE RUSTY TAP JUKEBOX" : "WORTH A FORTUNE"}`, 4);
+}
+
 function interactInterior() {
   const ses = state.interior;
   if (!ses) return;
+  if (!ses.activeNpc && ses.nearJukebox) { openJukebox(); return; }
   if (ses.activeNpc) {
     advanceDialogue();
   } else if (ses.nearNpc) {
@@ -4664,6 +4701,7 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
   }
 
+  if (state.mode === "jukebox") { e.preventDefault(); if (!e.repeat) jukebox.key(e.code); return; }
   // Handle Lockpick keys BEFORE global Escape/Tab/I so ESC always exits lockpicking cleanly!
   if (state.mode === "lockpick") {
     if (safeGame === lockpick || !e.repeat) safeGame.handleKeyDown(e.code);
@@ -5092,6 +5130,11 @@ function handleInteriorTapAt(pt) {
   if (!ses) return;
   if (ses.activeNpc) {
     advanceDialogue();
+    return;
+  }
+  const jb = ses.def.jukebox;
+  if (jb && Math.abs(pt.x - jb.x) <= jb.w * 0.5 + 8 && pt.y >= jb.y - jb.h * 0.5 - 40 && pt.y <= jb.y + jb.h * 0.5) {
+    if (ses.nearJukebox) openJukebox(); else { ses.targetX = jb.standX; ses.targetY = jb.standY; }
     return;
   }
   // Tapped directly on a floating "TAP TALK" or "TAP TRADE" pill above an NPC? Trigger immediately!
@@ -6109,7 +6152,7 @@ function updatePlaying(dt) {
       ? { left: mbArena.left, right: mbArena.right }
       : (state.horde && state.horde.active && hArena)
         ? { left: hArena.left, right: hArena.right }
-        : null;
+        : lvl.walkBounds || null;
 
   const p1Down = p.coopReviveTimer > 0;
   if (p1Down) {
@@ -6820,6 +6863,8 @@ function updatePlaying(dt) {
       { x: state.miniBoss.cx - 38, y: GROUND_Y, kind: "medkit" },
       { x: state.miniBoss.cx + 38, y: GROUND_Y, kind: "mega" }
     );
+    const bossCd = rollMileZeroCd(0.2);
+    if (bossCd) state.level.pickups.push(cdPickup(state.miniBoss.cx, GROUND_Y, bossCd));
     const rawMbName = ((lvlMeta && lvlMeta.miniBossName) || "SYNDICATE LIEUTENANT").replace(/^⚠\s*/, "").split("—")[0].trim();
     const mbLabel = `${rawMbName} DEFEATED — +1500!`;
     showBanner("BLOCKADE SMASHED!", mbLabel, 2.8);
@@ -7088,6 +7133,7 @@ function updatePlaying(dt) {
         if (!state.econ) state.econ = createEconomyState();
         if (pk.itemDef) {
           const res = addLootItem(state.econ, pk.itemDef, 1);
+          celebrateCd(pk.itemDef);
           if (res && res.justUnlockedGoldenCannon) {
             p.hasGoldenCannon = true;
             sound.playVictory();
@@ -8146,6 +8192,7 @@ function updatePlaying(dt) {
           } else if (pk.kind === "loot" && pk.itemDef) {
             if (!state.econ) state.econ = createEconomyState();
             addLootItem(state.econ, pk.itemDef, 1);
+            celebrateCd(pk.itemDef);
             if (pk.bonusVials) state.econ.vials += pk.bonusVials;
             syncCapsHud();
             fx.addPopup(p2.footX, p2.y - 24, `P2 LOOT: ${pk.itemDef.name}`, "#5ceeff", 13);
@@ -8437,7 +8484,7 @@ function frameLoop(ts) {
     }
     syncTouchContextButtons();
 
-    if ((state.mode === "interior" || (state.mode === "pipboy" && pipState.returnMode === "interior")) && state.interior) {
+    if ((state.mode === "interior" || state.mode === "jukebox" || (state.mode === "pipboy" && pipState.returnMode === "interior")) && state.interior) {
       renderInterior(ctx, state.interior, assets, state.player, state.time, getActiveCameraZoom(), getActiveInputProfile());
       if (state.interior.activeNpc && ui.dlgPortrait) {
         renderDialoguePortrait(ui.dlgPortrait, state.interior.activeNpc, assets, state.time);

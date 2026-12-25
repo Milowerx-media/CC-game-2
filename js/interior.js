@@ -1,7 +1,7 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { HERO_SIZE } from "./entities.js?v=162";
-import { sound } from "./audio.js?v=162";
+import { HERO_SIZE } from "./entities.js?v=163";
+import { sound } from "./audio.js?v=163";
 
 export const INTERIORS = {
   tavern: {
@@ -13,10 +13,10 @@ export const INTERIORS = {
     accentColor: "#ff9f2e",
     // Open concrete barroom floor strictly IN FRONT of the curved bar & stools (Captain CANNOT walk behind Grizzly!)
     walkBounds: {
-      minY: 522,
+      minY: 488,
       maxY: 670,
-      leftAtTop: 718,
-      rightAtTop: 945,
+      leftAtTop: 756,
+      rightAtTop: 938,
       leftAtBottom: 565,
       rightAtBottom: 970,
       scaleAtTop: 0.90,
@@ -26,6 +26,7 @@ export const INTERIORS = {
       { x1: 0, x2: 712, y1: 420, y2: 562 },
       { x1: 0, x2: 618, y1: 552, y2: 626 }
     ],
+    jukebox: { x: 902, y: 400, w: 84, h: 124, standX: 895, standY: 498, r: 74 }, // painted in the room; opens js/jukebox.js
     spawn: { x: 745, y: 638 },
     exitZone: { x: 645, y: 636, w: 195, h: 48 },
     fgOverlays: [
@@ -1199,6 +1200,9 @@ export function updateInterior(dt, session, moveVec, player) {
     }
   }
   session.nearNpc = bestNpc;
+  const jb = session.def.jukebox, jd = jb ? Math.hypot(session.px - jb.standX, session.py - jb.standY) : Infinity;
+  session.nearJukebox = Boolean(jb && jd <= jb.r);
+  if (session.nearJukebox) session.nearNpc = null;
 
   // Exit zone check
   const ex = session.def.exitZone;
@@ -1269,6 +1273,17 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
   // 3. Glowing EXIT TO STREET prompt mat
   const ex = def.exitZone;
   const exPulse = 0.72 + Math.sin(time * 5.5) * 0.22;
+  const jb = def.jukebox;
+  if (jb) {
+    const glow = ctx.createRadialGradient(jb.x, jb.y, 10, jb.x, jb.y, 120), a = (session.nearJukebox ? 0.42 : 0.2) + Math.sin(time * 3) * 0.06;
+    glow.addColorStop(0, `rgba(255,150,60,${a})`); glow.addColorStop(1, "rgba(255,150,60,0)");
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = glow; ctx.fillRect(jb.x - 120, jb.y - 120, 240, 240); ctx.restore();
+    const label = session.nearJukebox ? (inputProfile === "touch" ? "TAP: PLAY A SONG" : inputProfile === "playstation" ? "✕  PLAY A SONG" : inputProfile === "xbox" ? "A  PLAY A SONG" : "E  PLAY A SONG") : "♫ JUKEBOX";
+    ctx.save(); ctx.font = "900 12px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const w = ctx.measureText(label).width + 22, y = jb.y - jb.h * 0.5 - 18;
+    ctx.fillStyle = "rgba(16,10,8,0.9)"; ctx.strokeStyle = session.nearJukebox ? "#ffd166" : "rgba(255,209,102,0.5)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(jb.x - w / 2, y - 12, w, 24, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#ffe6a3"; ctx.fillText(label, jb.x, y + 1); ctx.restore();
+  }
   ctx.fillStyle = session.nearExit ? "rgba(92, 224, 107, 0.34)" : "rgba(18, 22, 28, 0.74)";
   ctx.strokeStyle = session.nearExit ? "#67e878" : def.accentColor;
   ctx.lineWidth = 2.5;

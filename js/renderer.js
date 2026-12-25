@@ -1,11 +1,11 @@
-import { HERO_SIZE } from "./entities.js?v=162";
+import { HERO_SIZE } from "./entities.js?v=163";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=162";
+} from "./level.js?v=163";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2022,7 +2022,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=162`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=163`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2567,7 +2567,12 @@ function drawPickup(ctx, pk, time, assets) {
     const artKey = (pk.itemDef && (pk.itemDef.art || pk.itemDef.id)) || "scrap_crate";
     const col = pk.lootColor || "#5ceeff";
     const shortName = pk.itemDef ? pk.itemDef.name.replace(/^PRE-WAR |^MILITARY |^VINTAGE |^RETRO |^ELLAY /, "") : "LOOT";
-    if (drawPaintedItem(artKey, col, 48, shortName)) return;
+    if (pk.itemDef && pk.itemDef.cd) { // a Mile Zero CD: gold light beam you can see from down the street
+      const beam = ctx.createLinearGradient(0, pk.y - 190, 0, pk.y);
+      beam.addColorStop(0, "rgba(255,214,90,0)"); beam.addColorStop(1, `rgba(255,214,90,${0.5 + Math.sin(time * 4) * 0.12})`);
+      ctx.fillStyle = beam; ctx.beginPath(); ctx.moveTo(pk.x - 44, pk.y - 190); ctx.lineTo(pk.x + 44, pk.y - 190); ctx.lineTo(pk.x + 24, pk.y); ctx.lineTo(pk.x - 24, pk.y); ctx.fill();
+    }
+    if (drawPaintedItem(artKey, col, pk.itemDef && pk.itemDef.cd ? 62 : 48, shortName)) return;
   } else if (pk.kind === "bomb") {
     const artKey = pk.art || `bomb_${pk.bombType || "frag"}`;
     const col = pk.lootColor || "#ff5c4d";
@@ -5931,10 +5936,11 @@ function drawPlayerArt(ctx, assets, player, time) {
   const isPetra = player.characterId === "petra";
   const isSocrates = player.characterId === "socrates";
   const isBetto = player.characterId === "betto";
+  const punchArt = isPetra ? doorArt("petra_punch") : isSocrates || isBetto ? null : doorArt("hero_punch");
   const hasConformedArmor = Boolean(!isPetra && !isSocrates && !isBetto && player.wornArmor && player.wornArmor.durability > 0 && assets.sheets && assets.sheets.heroArmorSide);
   const sideSheetKey = isPetra ? "petraSide" : (hasConformedArmor ? "heroArmorSide" : "heroSide");
   const hasSideSheet = Boolean(!isSocrates && !isBetto && assets.sheets && assets.sheets[sideSheetKey]);
-  const useNewSideIdle = hasSideSheet && (frame === "idle" || !player.onGround || player.punchTimer <= 0);
+  const useNewSideIdle = hasSideSheet && player.punchTimer <= 0;
   const useNewSideWalk =
     hasSideSheet &&
     player.onGround &&
@@ -6282,6 +6288,14 @@ function drawPlayerArt(ctx, assets, player, time) {
         assets.drawSpriteFrame(ctx, sideSheetKey, !player.onGround ? "f1" : "idle", player.footX, player.footY + 4, sideOpts);
       }
     }
+  } else if (player.punchTimer > 0 && punchArt) {
+    // The punch, matched to the size of the walk art, with the arm at full stretch
+    const k = (isPetra ? 0.19 * 1.13 : 0.555 * 1.28) * HERO_SIZE_BOOST * 0.5, ax = isPetra ? 268 : 212, ay = isPetra ? 652 : 572;
+    ctx.save();
+    ctx.translate(player.footX, player.footY + 4);
+    ctx.scale(player.facing * k * player.scaleX, k * player.scaleY);
+    ctx.drawImage(punchArt, -ax, -ay);
+    ctx.restore();
   } else {
     assets.drawSpriteFrame(ctx, prof.sheet, frame, player.footX, player.footY + 3, {
       facing: heroVisFacing,

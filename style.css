@@ -4556,3 +4556,29 @@ kbd {
 .dev-note-row button { flex: 1; padding: 11px; font: 800 13px Inter, sans-serif; color: #eaf6ff; background: #22303f; border: 0; border-radius: 8px; cursor: pointer; }
 .dev-note-row button.ok { color: #06222b; background: #5ceeff; }
 .dev-bar.hidden, .dev-bar .hidden, .dev-note.hidden, .dev-note .hidden { display: none; }
+
+/* ---- The Rusty Tap jukebox (js/jukebox.js) ---- */
+#jukebox-overlay { background: rgba(5, 6, 8, 0.82); backdrop-filter: blur(4px); z-index: 42; }
+.juke-box { width: min(760px, 95vw); max-height: 94dvh; overflow-y: auto; box-sizing: border-box; padding: 16px 22px 14px; display: flex; flex-direction: column; gap: 10px; background: radial-gradient(ellipse at 50% 0, #5b2a14 0, #26130b 58%, #150b07 100%); border: 5px solid #c98b3c; border-radius: 120px 120px 16px 16px; box-shadow: 0 0 0 5px #7a1f1a, 0 0 0 9px #e8b04a, 0 0 46px 10px rgba(255, 120, 60, 0.45), inset 0 0 34px rgba(0, 0, 0, 0.7); }
+.juke-head { text-align: center; font: 900 20px "JetBrains Mono", monospace; letter-spacing: 0.12em; color: #ffd166; text-shadow: 0 0 14px rgba(255, 130, 50, 0.9); }
+.juke-albums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.juke-album { background: rgba(0, 0, 0, 0.38); border: 2px solid rgba(255, 209, 102, 0.22); border-radius: 10px; padding: 7px; color: #f6e7cf; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 800 11px Inter, system-ui, sans-serif; min-width: 0; }
+.juke-album.on { border-color: #5ceeff; box-shadow: 0 0 16px rgba(92, 238, 255, 0.5); }
+.juke-album img, .juke-note { width: 100%; aspect-ratio: 1; max-height: 138px; object-fit: cover; border-radius: 6px; }
+.juke-note { display: grid; place-items: center; font-size: 54px; color: #ffd166; background: linear-gradient(135deg, #17424d, #7a1f1a); }
+.juke-album small { font-size: 10px; color: #b9a58b; }
+.juke-album small.got { color: #7ff08e; }
+.juke-title { font: 900 14px Inter, system-ui, sans-serif; color: #5ceeff; }
+.juke-songs { display: grid; gap: 5px; min-height: 96px; max-height: 26dvh; overflow-y: auto; align-content: start; }
+.juke-empty { color: #cdb99c; font: 600 14px Inter, system-ui, sans-serif; padding: 10px 4px; }
+.juke-song { display: flex; align-items: center; gap: 12px; text-align: left; background: rgba(0, 0, 0, 0.34); border: 2px solid transparent; border-radius: 8px; padding: 8px 12px; color: #fff3dc; font: 700 15px Inter, system-ui, sans-serif; cursor: pointer; }
+.juke-song i { font-style: normal; width: 20px; text-align: center; color: #ffd166; }
+.juke-song small { margin-left: auto; color: #b9a58b; font-size: 12px; }
+.juke-song.sel { border-color: #ffd166; }
+.juke-song.on { background: rgba(92, 238, 255, 0.18); }
+.juke-song.locked { opacity: 0.6; }
+.juke-foot { display: flex; align-items: center; gap: 10px; }
+.juke-now { flex: 1; font: 800 12px "JetBrains Mono", monospace; color: #ffd166; }
+.juke-foot button { background: #7a1f1a; border: 2px solid #e8b04a; color: #fff; border-radius: 8px; padding: 8px 14px; font: 800 13px Inter, system-ui, sans-serif; cursor: pointer; }
+.juke-foot button:disabled { opacity: 0.4; cursor: default; }
+@media (max-height: 520px) { .juke-box { border-radius: 40px 40px 12px 12px; padding: 8px 14px; gap: 6px; } .juke-album img, .juke-note { max-height: 78px; width: auto; } .juke-songs { min-height: 60px; } .juke-head { font-size: 15px; } }
