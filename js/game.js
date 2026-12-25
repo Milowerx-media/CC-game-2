@@ -1,13 +1,13 @@
-import { Briefing, BRIEFINGS } from "./briefing.js?v=167";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=167";
-import { AssetStore } from "./sprites.js?v=167";
-import { sound } from "./audio.js?v=167";
-import { voices } from "./voices.js?v=167";
-import { LockpickMinigame } from "./lockpick.js?v=167";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=167";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=167";
-import { LevelCuts } from "./levelcuts.js?v=167";
-import { DEV, DevTools } from "./devmode.js?v=167";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=168";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=168";
+import { AssetStore } from "./sprites.js?v=168";
+import { sound } from "./audio.js?v=168";
+import { voices } from "./voices.js?v=168";
+import { LockpickMinigame } from "./lockpick.js?v=168";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=168";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=168";
+import { LevelCuts } from "./levelcuts.js?v=168";
+import { DEV, DevTools } from "./devmode.js?v=168";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -21,7 +21,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=167";
+} from "./level.js?v=168";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -39,10 +39,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=167";
-import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=167";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=167";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=167";
+} from "./entities.js?v=168";
+import { FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=168";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=168";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=168";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -69,11 +69,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=167";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=167";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=167";
+} from "./economy.js?v=168";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=168";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=168";
 
-export const GAME_VERSION = "v2.0.00";
+export const GAME_VERSION = "v2.0.01";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 

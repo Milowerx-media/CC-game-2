@@ -1,12 +1,12 @@
-// General Blackpaw's briefings. He explains every level in the war room, then the squad fires up.
+// General Blackpaw's briefings. He is one of the good guys and he is all about honor. He explains every level in the war room, then the squad fires up.
 // To change what anybody says, edit BRIEFINGS. who: blackpaw, cockatoo, petra, socrates, betto, or "all" (everybody shouts).
 // The last value on a hero's line is the acting pose he does it in (numbers are in js/poses.js, which also says how to add more).
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: a line's id is brief_<level>_<line>, counting from 1, like brief_1_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=167";
-import { talkOpen } from "./beaks.js?v=167";
-import { drawPose, loadPose } from "./poses.js?v=167";
+import { sound } from "./audio.js?v=168";
+import { talkOpen } from "./beaks.js?v=168";
+import { drawPose, loadPose } from "./poses.js?v=168";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -15,7 +15,7 @@ export const BRIEFINGS = {
   1: [
     B("Squad, eyes on me. General Blackpaw here. Caliban's Syndicate just bombed downtown Ellay to rubble, and they think nobody's coming to stop them.", "caliban"),
     B("RATINI is running the boulevard for him from inside a giant scrap mech. Push east, take back the street, and turn that mech into a parking problem.", "ratini"),
-    B("Shops are open if you need gear, and any Syndicate safe you crack is yours. Stay sharp. You can't take many hits out there."),
+    B("Shops are open, and any Syndicate safe you crack is yours. But remember who we are. We fight with honor, and nobody gets left behind."),
     C("They say giants built this city. Nobody's ever seen one. But somebody has to look after the place!", "12"),
     T("Remember, team: if you stand behind a wall, the bad guys can't see you. And neither can you!", "09"),
     ALL("LET'S GO KICK SOME ASS!")
@@ -29,7 +29,7 @@ export const BRIEFINGS = {
     ALL("SEE YA LATER, ALLIGATOR!")
   ],
   3: [
-    B("There's a storm over Scrap Harbor, and GENERAL FANG picked tonight to lock down the piers. That tiger does not bluff.", "fang"),
+    B("There's a storm over Scrap Harbor, and GENERAL FANG has locked down the piers. He wears a general's uniform with no honor in it. I take that personally.", "fang"),
     B("When you see red flares, move your tail. That's an airstrike. And watch the cranes for SPARKS-WELDER WASP.", "wasp"),
     B("The Dockside Rusty Tap is warm, dry and open. Gear up there, then go sink him."),
     C("They've got a general. We've got a general. I like ours better.", "03"),
@@ -71,7 +71,7 @@ export const BRIEFINGS = {
   8: [
     B("Hobart's down, but Caliban slipped out the back on his Hover-Throne. He's running for it over the rooftops.", "caliban"),
     B("Every goon with a jetpack is covering him. Climb, dive, keep firing. If one gets behind you, hold back and swing around.", "hobart"),
-    B("When that throne lights up, find the gap in the flames. This ends today. Now go get him, and come home in one piece.", "caliban"),
+    B("When that throne lights up, find the gap in the flames. This ends today. Finish it with honor, and come home in one piece.", "caliban"),
     T("I'm a bird, riding a bike, that flies. This is the best day of my life.", "20"),
     C("For Ellay! For everybody who ever hid under a table from that cat!", "20"),
     ALL("LET'S GO KICK HIS ASS!")
@@ -80,7 +80,7 @@ export const BRIEFINGS = {
     B("Command to squad. The throne is down. Caliban is finished. Ellay is free."),
     C("From up here you can see all of it. Whoever the humans were, they built big.", "16"),
     T("You think they're ever coming back? Because I scratched one of their bikes.", "09"),
-    B("Let them send me the bill. Outstanding work, all of you. Now get back here. Drinks are on me."),
+    B("Let them send me the bill. You fought with honor, every one of you. Now get back here. Drinks are on me."),
     ALL("WE KICKED ASS!")
   ]
 };
@@ -102,7 +102,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=167`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=168`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }

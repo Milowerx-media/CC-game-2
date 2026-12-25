@@ -1,4 +1,4 @@
-import { buildFurniture, perchVillains } from "./furniture.js?v=167";
+import { buildFurniture, perchVillains } from "./furniture.js?v=168";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!

@@ -5,7 +5,7 @@ Save each line as an mp3 with the name shown. Send them over and they replace th
 LEVEL 1
 brief_1_1.mp3   General Blackpaw: Squad, eyes on me. General Blackpaw here. Caliban's Syndicate just bombed downtown Ellay to rubble, and they think nobody's coming to stop them.
 brief_1_2.mp3   General Blackpaw: RATINI is running the boulevard for him from inside a giant scrap mech. Push east, take back the street, and turn that mech into a parking problem.
-brief_1_3.mp3   General Blackpaw: Shops are open if you need gear, and any Syndicate safe you crack is yours. Stay sharp. You can't take many hits out there.
+brief_1_3.mp3   General Blackpaw: Shops are open, and any Syndicate safe you crack is yours. But remember who we are. We fight with honor, and nobody gets left behind.
 brief_1_4.mp3   Captain Cockatoo: They say giants built this city. Nobody's ever seen one. But somebody has to look after the place!
 brief_1_5.mp3   Betto: Remember, team: if you stand behind a wall, the bad guys can't see you. And neither can you!
 brief_1_6.mp3   Everybody (shout): LET'S GO KICK SOME ASS!
@@ -19,7 +19,7 @@ brief_2_5.mp3   Betto: What if I already drank the water?
 brief_2_6.mp3   Everybody (shout): SEE YA LATER, ALLIGATOR!
 
 LEVEL 3
-brief_3_1.mp3   General Blackpaw: There's a storm over Scrap Harbor, and GENERAL FANG picked tonight to lock down the piers. That tiger does not bluff.
+brief_3_1.mp3   General Blackpaw: There's a storm over Scrap Harbor, and GENERAL FANG has locked down the piers. He wears a general's uniform with no honor in it. I take that personally.
 brief_3_2.mp3   General Blackpaw: When you see red flares, move your tail. That's an airstrike. And watch the cranes for SPARKS-WELDER WASP.
 brief_3_3.mp3   General Blackpaw: The Dockside Rusty Tap is warm, dry and open. Gear up there, then go sink him.
 brief_3_4.mp3   Captain Cockatoo: They've got a general. We've got a general. I like ours better.
@@ -61,7 +61,7 @@ brief_7_6.mp3   Everybody (shout): CITY HALL IS OURS!
 LEVEL 8
 brief_8_1.mp3   General Blackpaw: Hobart's down, but Caliban slipped out the back on his Hover-Throne. He's running for it over the rooftops.
 brief_8_2.mp3   General Blackpaw: Every goon with a jetpack is covering him. Climb, dive, keep firing. If one gets behind you, hold back and swing around.
-brief_8_3.mp3   General Blackpaw: When that throne lights up, find the gap in the flames. This ends today. Now go get him, and come home in one piece.
+brief_8_3.mp3   General Blackpaw: When that throne lights up, find the gap in the flames. This ends today. Finish it with honor, and come home in one piece.
 brief_8_4.mp3   Betto: I'm a bird, riding a bike, that flies. This is the best day of my life.
 brief_8_5.mp3   Captain Cockatoo: For Ellay! For everybody who ever hid under a table from that cat!
 brief_8_6.mp3   Everybody (shout): LET'S GO KICK HIS ASS!
@@ -70,5 +70,5 @@ FINALE (after Level 8)
 brief_end_1.mp3   General Blackpaw: Command to squad. The throne is down. Caliban is finished. Ellay is free.
 brief_end_2.mp3   Captain Cockatoo: From up here you can see all of it. Whoever the humans were, they built big.
 brief_end_3.mp3   Betto: You think they're ever coming back? Because I scratched one of their bikes.
-brief_end_4.mp3   General Blackpaw: Let them send me the bill. Outstanding work, all of you. Now get back here. Drinks are on me.
+brief_end_4.mp3   General Blackpaw: Let them send me the bill. You fought with honor, every one of you. Now get back here. Drinks are on me.
 brief_end_5.mp3   Everybody (shout): WE KICKED ASS!

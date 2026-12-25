@@ -5,7 +5,7 @@ Two AI tools take turns on this game: **Claude** and **Antigravity**. Only one w
 1. Read this file before changing anything.
 2. When you finish, add an entry to the log at the bottom: what changed, what is left.
 3. Bump `GAME_VERSION` in `js/game.js` and the version text in `index.html`.
-4. Change every `?v=167` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
+4. Change every `?v=168` in `js/*.js` and `index.html` to the next number, all at once. If two files load the same module with different numbers, the game breaks.
 
 The owner doesn't code. Explain changes in plain language.
 
@@ -16,6 +16,7 @@ The owner doesn't code. Explain changes in plain language.
 - **Humans are a legend.** They built this world, vanished, and nobody has ever seen one. The world is human-sized and the characters are small in it. Shopkeepers stand on counters, shelves and stools.
 - **Heroes jump in front of cars** and can stand on hoods and roofs.
 - **Hover bikes fly on one plane.** Everyone is at the same depth. Buildings are background scenery only: nobody dodges them and nothing hits them.
+- **General Blackpaw is a good guy, all about honor.** The art packs file him under the Syndicate, but he is the team's commander and never a traitor.
 - **He likes safe puzzles** where you have to figure something out.
 
 ## Where things are
@@ -63,6 +64,10 @@ The owner doesn't code. Explain changes in plain language.
 - Difficulty tuning after friends play it.
 
 ## Log
+
+### v2.0.01, Claude, Dec 25 2026
+
+- Blackpaw talks about honor in Levels 1, 3, 8 and the finale. `VOICE_LINES_BRIEFINGS.txt` matches.
 
 ### v2.0.00, Claude, Dec 24 2026
 
