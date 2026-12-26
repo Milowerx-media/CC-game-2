@@ -4,6 +4,10 @@
 // of the lower beak. Poses without a line still work, the mouth just stays the way it was drawn.
 // face = which way the character looks in the drawing: 1 right, -1 left. drawPose() flips him if you ask for the other way.
 const POSE = {
+  blackpaw: { // redrawn December 2026 to match the war room: 640 tall, so about half the scale of the others
+    "01": { f: "hands_behind_back", face: 1, line: [[106, 105.8], [116.5, 113.4], [132.3, 114.8], [149.2, 113.4], [159.5, 105.2]], chin: [132, 125.8] },
+    "02": { f: "arms_crossed_smirk", face: 1, line: [[96.4, 99.7], [107.4, 110], [121, 114], [135, 113.4], [149.6, 113.4]], chin: [128, 125] }
+  },
   cockatoo: {
     "02": { f: "point_rally_command", face: 1 }, "04": { f: "sharp_salute", face: -1 }, "11": { f: "startled_jump_back", face: 1 }, "15": { f: "arms_wide_welcome", face: 1 },
     "01": { f: "hands_on_hips_smile", face: 1 }, "03": { f: "arms_crossed_smirk", face: 1, line: [[89, 95], [92, 100], [96, 99.5], [101, 103.5], [106, 107]], chin: [100, 113] },
@@ -22,7 +26,7 @@ const POSE = {
     "14": { f: "alert_glance_shoulder", face: 1 }, "18": { f: "surprised_double_take", face: 1 },
     "01": { f: "arms_crossed_frown", face: 1 }, "05": { f: "eyes_closed_disapprove", face: 1 }, "06": { f: "eyebrow_raise_skeptic", face: 1, line: [[137.4, 72.5], [142.9, 70.3], [148, 72.6], [152, 70]], chin: [145.4, 84.6] },
     "10": { f: "hands_on_belt_proud", face: 1, line: [[137.6, 65.6], [142.4, 64.6], [148.7, 68], [153.6, 66.3]], chin: [145.6, 78.8] }, "11": { f: "flex_robot_arm", face: 1 },
-    "17": { f: "dismissive_wave", face: 1, line: [[132.4, 66], [138.3, 64], [144.5, 64], [149.5, 65]], chin: [141, 75.2] }, "20": { f: "arms_folded_approve", face: 1 }
+    "17": { f: "dismissive_wave", face: 1, line: [[132.4, 66], [138.3, 64], [144.5, 64], [149.5, 65]], chin: [141, 75.2] }
   },
   betto: {
     "08": { f: "rub_hands_gleeful", face: 1 }, "11": { f: "panicked_jump_squawk", face: 1 },
@@ -38,7 +42,7 @@ const pics = new Map();
 export function loadPose(who, n) {
   const key = who + n, p = POSE[who] && POSE[who][n];
   if (!p) return null;
-  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=518`; pics.set(key, i); }
+  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=519`; pics.set(key, i); }
   const i = pics.get(key);
   return i.complete && i.naturalWidth ? i : null;
 }

@@ -5,10 +5,10 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { sound } from "./audio.js?v=518";
-import { cheer, countFreed, drawChute } from "./redeyes.js?v=518";
-import { HERO_SIZE } from "./entities.js?v=518";
-import { flapRider, talkOpen } from "./beaks.js?v=518";
+import { sound } from "./audio.js?v=519";
+import { cheer, countFreed, drawChute } from "./redeyes.js?v=519";
+import { HERO_SIZE } from "./entities.js?v=519";
+import { flapRider, talkOpen } from "./beaks.js?v=519";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -48,7 +48,7 @@ function loadArt() {
     "v_ratini", "v_blade", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "v_hobart", "v_pinfeather"];
   for (const n of names) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=518`;
+    img.src = `assets/sky/${n}.webp?v=519`;
     ART[n] = img;
   }
 }
@@ -653,6 +653,7 @@ export class SkyRun {
       if (Math.abs(dx) < rx && Math.abs(da) < ra) { e.x += (dx >= 0 ? 1 : -1) * dt * (big ? 150 : 60); e.base = clamp(e.base + (da >= 0 ? 1 : -1) * dt * (big ? 170 : 110), 10, 420); }
     }
     e.alt = clamp(e.alt, 10, def.art ? 300 : 430);
+    if (e.kind === "ratini" && e.x < 1230 && e.hp > 0 && this.env.hooks.ratini) this.env.hooks.ratini(dt, e.hp / def.hp);
     if (def.fire && e.x < 1230 && (def.chase ? e.x > 20 : e.x > 420)) {
       e.fire -= dt;
       if (e.fire <= 0) { e.fire = def.fire + Math.random() * 0.7; e.atk = 0.3; for (const v of def.spread ? [-120, 0, 120] : [0]) this.fireAt(e, def.spread ? 440 : 520, v); sound.playLaser(); }

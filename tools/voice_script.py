@@ -37,6 +37,7 @@ for i,t in re.findall(r'hooks\.say\("(caliban_\w+)", "([^"]+)"',S)[::-1]: add('v
 add('villain','When he is beaten','defeat_caliban','NO!! MY EMPIRE!!')
 add('ratini','When he is beaten','defeat_ratini','Eek! My mech! You haven\'t seen the last of me!')
 for i,t in re.findall(r'(\d): "([^"]+)"',re.search(r'PINFEATHER_LINES = \{(.*?)\}',G).group(1)): add('pinf','During the climb',f'climb_{i}',t)
+for i,t in re.findall(r'\{ id: "(ratini_\d+)", text: "([^"]+)"',G): add('ratini','In the scrap mech, and on the rides',i,t)
 add('pinf','During the climb','climb_boom',re.search(r'"climb_boom", "([^"]+)"',G).group(1))
 BN={'gator':'SLUDGE GATOR','tarantula':'CABLE-WHIP TARANTULA','fang':'GENERAL FANG','wasp':'SPARKS-WELDER WASP','ratchet':'LORD RATCHET','bruiser':'TIRE-ROLLER BRUISER','grizz':'OVERLORD GRIZZ','toad':'BARREL-CHUCKER TOAD','tortoise':'MORTAR-BACK TORTOISE','lynx':'RIOT-SHIELD LYNX','hobart':'HOBART'}
 for k,t in re.findall(r'imgKey: "boss(\w+)", drawH: \d+, line: "([^"]+)"',G):

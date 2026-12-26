@@ -526,7 +526,7 @@ class VoiceManager {
     const bank = COMBAT_QUIPS[heroId] || COMBAT_QUIPS.cockatoo;
     const rawList = bank[eventType];
     if (!rawList || rawList.length === 0) return;
-    if (!force && this.cooldown > 0) return;
+    if (!force && (this.cooldown > 0 || this.isSpeakerTalking("ratini"))) return; // let Ratini finish his joke
 
     // Prefer real recorded studio voice takes whenever available for this hero & event!
     const recordedPool = rawList.filter((ln) => RECORDED_CLIPS.has(ln.id));
@@ -574,7 +574,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${lineId}.mp3?v=518`);
+      const audio = new Audio(`assets/voices/${lineId}.mp3?v=519`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;

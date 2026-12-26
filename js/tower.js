@@ -2,8 +2,8 @@
 // Caliban broke the transmitter at Radio Free Wasteland into seven parts and gave one to each boss. Every part you win back clears up a voice in the static.
 // This file holds the parts, what the voice says, and the three painted scenes: the tower at night, the helicopter rescue and the closing card.
 // The dialogue is in js/briefing.js with everything else the squad says.
-import { sound } from "./audio.js?v=518";
-import { drawPose, loadPose } from "./poses.js?v=518";
+import { sound } from "./audio.js?v=519";
+import { drawPose, loadPose } from "./poses.js?v=519";
 
 // Level 1 to 7. art = a picture in assets/items for now. When the owner paints the real parts, change the art here and nothing else.
 export const PARTS = [
@@ -27,7 +27,7 @@ export const CHOPPER = { side: "assets/story/chopper_side.webp", rotor: "assets/
 
 const pics = new Map();
 export function art(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=518`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=519`; pics.set(src, i); }
   const i = pics.get(src); return i.complete && i.naturalWidth ? i : null;
 }
 const itemPic = (n) => art(`assets/items/${n}.png`);
@@ -42,7 +42,7 @@ const BEACONS = [[346, 26], [284, 70], [410, 118], [290, 164], [346, 250]];
 const LETTERS = [[552, 136, 238, 74, "80,225,255", 3], [546, 204, 254, 82, "255,80,50", 6]];
 const DISH = [414, 34], HOME = [0, 105, 1400];
 const CROWD = [["cow", 1420, 832], ["dog", 1560, 846], ["owl", 2150, 846], ["mouse", 2290, 858], ["walrus", 2420, 850], ["flamingo", 2560, 850], ["sheep", 3030, 846], ["bull", 3170, 856], ["turtle", 3300, 850], ["hawk", 3560, 850], ["robot", 3700, 858], ["tiger", 3860, 850], ["lion", 3990, 856]];
-const TEAM = { socrates: [215, 806, 0.42, 1, ["01", "20"]], cockatoo: [425, 818, 0.46, 1, ["01", "03"]], petra: [925, 814, 0.42, -1, ["02", "01"]], betto: [1085, 808, 0.44, -1, ["06", "02"]] };
+const TEAM = { blackpaw: [680, 802, 0.35, 1, ["01"]], socrates: [215, 806, 0.42, 1, ["01"]], cockatoo: [425, 818, 0.46, 1, ["01"]], petra: [925, 814, 0.42, -1, ["02"]], betto: [1085, 808, 0.44, -1, ["06"]] };
 
 let night = null; // the street after dark, made once
 function makeNight() {
@@ -70,12 +70,23 @@ function makeNight() {
   return night;
 }
 
+// The Captain's close-ups: when he talks in front of the tower we cut to just him (assets/story/captain_<mood>.webp, 1344 x 756).
+// lip = the line between his two beak halves, corner to tip. jaw = around the lower half, from the tip back to the corner. Chosen by the pose on his line.
+const CLOSE = {
+  brave: { lip: [[561.6, 363.0], [570.0, 363.0], [582.0, 361.0], [600.0, 365.6], [624.0, 376.0], [642.0, 390.0], [645.6, 393.6]], jaw: [[644.0, 404.0], [638.0, 416.0], [628.0, 426.0], [618.0, 429.6], [606.0, 425.0], [588.0, 409.0], [578.0, 392.0], [570.0, 375.0]], eyes: [[593.0, 310.0], [634.0, 310.0]] },
+  worried: { lip: [[563.6, 373.0], [570.0, 370.0], [588.0, 366.0], [606.0, 369.0], [624.0, 376.0], [640.0, 388.0], [646.0, 393.0]], jaw: [[644.0, 404.0], [636.0, 418.0], [626.0, 425.0], [618.0, 425.6], [602.0, 417.0], [582.0, 400.0], [571.0, 383.0]], eyes: [[593.0, 309.0], [632.4, 308.0]] },
+  shrug: { lip: [[558.4, 357.0], [570.0, 362.0], [590.0, 369.0], [610.0, 374.0], [630.0, 384.0], [642.0, 394.0], [645.6, 397.0]], jaw: [[642.0, 404.0], [634.0, 414.0], [623.0, 419.6], [612.0, 417.0], [590.0, 404.0], [574.0, 383.0], [564.0, 366.0]], eyes: [[593.6, 313.6], [634.0, 313.6]] },
+  radio: { lip: [[558.0, 348.0], [570.0, 358.0], [590.0, 367.0], [616.0, 373.6], [636.0, 383.0], [646.0, 389.0]], jaw: [[647.0, 392.0], [640.0, 404.0], [630.0, 413.0], [620.0, 414.0], [602.0, 407.0], [582.0, 392.0], [568.0, 368.0]], eyes: [[593.0, 316.0], [634.4, 315.6]] },
+};
+const MOOD = { "02": "brave", "16": "worried", "12": "shrug", "15": "radio" };
+
 export class StoryScene {
   constructor() { this.cam = null; }
   preload(beats) {
     for (const b of beats) {
       if (!b.scene) continue;
       if (b.pose) loadPose(b.who, b.pose);
+      if (b.who === "cockatoo" && MOOD[b.pose]) art(`assets/story/captain_${b.mood || MOOD[b.pose]}.webp`);
       if (b.scene === "tower") { makeNight(); for (const k in TEAM) TEAM[k][4].forEach((n) => loadPose(k, n)); PARTS.forEach((p) => itemPic(p.art)); }
       if (b.crowd) CROWD.forEach(([n]) => art(`assets/npc_${n}.png`));
       if (b.scene === "rescue") { ["assets/sky/bg_sky.webp", "assets/sky/cloud_warm.webp", "assets/sky/cloud_lavender.webp", "assets/sky/boom.webp", "assets/pano_sky_0.jpg", CHOPPER.side, CHOPPER.rotor, CHOPPER.front].filter(Boolean).forEach(art); }
@@ -99,7 +110,24 @@ export class StoryScene {
     else this.card(ctx, b, t);
   }
 
+  // Just the Captain, big. Returns false if the picture isn't loaded yet.
+  captain(ctx, b, t, time, open) {
+    const mood = b.mood || MOOD[b.pose], img = CLOSE[mood] && art(`assets/story/captain_${mood}.webp`); if (!img) return false;
+    const { lip, jaw, eyes } = CLOSE[mood], z = (1280 / 1344) * (1.02 + Math.min(t, 9) * 0.007), [hx, hy] = lip[0]; // a slow push in
+    ctx.save(); ctx.translate(640, 330); ctx.scale(z, z); ctx.translate(-662, -340); ctx.drawImage(img, 0, 0, 1344, 756);
+    const line = (pts, more) => { if (more) ctx.lineTo(...pts[0]); else { ctx.beginPath(); ctx.moveTo(...pts[0]); } for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(...pts[i], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); ctx.lineTo(...pts[pts.length - 1]); };
+    if (open > 0.03) { // the lower beak swings down from the corner of his mouth
+      const a = open * 0.2, turn = ([x, y]) => [hx + (x - hx) * Math.cos(a) - (y - hy) * Math.sin(a), hy + (x - hx) * Math.sin(a) + (y - hy) * Math.cos(a)], low = lip.map(turn), tip = lip[lip.length - 1];
+      ctx.save(); line(lip); line([...low].reverse(), true); ctx.closePath(); ctx.fillStyle = "#4a1410"; ctx.fill(); ctx.clip();
+      const m = low[Math.floor(low.length * 0.6)]; ctx.fillStyle = "#c9605f"; ctx.beginPath(); ctx.ellipse(m[0], m[1] + 1, 26, 3 + open * 6, 0.45, 0, 7); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(a); ctx.translate(-hx, -hy); line(lip); line(jaw, true); ctx.closePath(); ctx.clip(); ctx.drawImage(img, hx - 6, hy - 20, tip[0] - hx + 20, 110, hx - 6, hy - 20, tip[0] - hx + 20, 110); ctx.restore();
+    }
+    if (time % 4.1 < 0.13) eyes.forEach(([x, y], i) => { const g = ctx.createLinearGradient(0, y - 13, 0, y + 13); g.addColorStop(0, "#80879a"); g.addColorStop(1, "#c3c9d6"); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, i ? 11 : 15.5, 13, 0, 0, 7); ctx.fill(); ctx.strokeStyle = "#5b6270"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(x, y + 2, i ? 11 : 15, 9, 0, 0.3, 2.85); ctx.stroke(); });
+    ctx.restore(); return true;
+  }
+
   tower(ctx, b, t, time, open) {
+    if (b.who === "cockatoo" && this.captain(ctx, b, t, time, open)) return;
     const n = makeNight(); ctx.fillStyle = "#141a30"; ctx.fillRect(0, 0, 1280, 720); if (!n) return;
     // Camera: x, y of the top left corner on the painting, and how wide the view is.
     const goal = b.cam || HOME, from = b.from || this.cam || goal, k = b.from ? ease(t / (b.pan || 9)) : 0.045;
@@ -149,7 +177,7 @@ export class StoryScene {
     if (!b.empty) for (const id in TEAM) {
       const [x, y, s, f, idle] = TEAM[id], mine = b.who === id, pop = mine ? Math.sin(clamp(t / 0.22, 0, 1) * Math.PI) * 10 : 0;
       ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(x, y + 2, 46, 8, 0, 0, 7); ctx.fill();
-      const num = mine && b.pose ? b.pose : b.team ? b.team[id] || idle[0] : idle[(Math.floor(time / 5) + (id.length % 2)) % 2];
+      const num = mine && b.pose ? b.pose : b.team ? b.team[id] || idle[0] : idle[0]; // only the one who is talking changes pose. The drawings differ too much for listeners to swap in a wide shot
       if (!drawPose(ctx, id, num, x, y - pop + Math.sin(time * 1.9 + x) * 1.2, s, f, mine ? open : 0)) drawPose(ctx, id, idle[0], x, y, s, f, 0);
     }
     ctx.restore();
@@ -195,7 +223,7 @@ export class StoryScene {
     const come = b.step < 3 ? 0 : b.step === 3 ? ease(t / 3.2) : 1, gone = b.step >= 7 ? ease((t - 0.8) / 2.6) : 0;
     const hx = 1760 - come * 900 + gone * 1100, hy = -190 + come * 365 + Math.sin(time * 1.7) * 9 - gone * 260;
     if (come > 0) this.chopper(ctx, hx, hy, time, b.step >= 3 && b.step < 7);
-    if (b.step >= 7) [["socrates", 96, "20"], ["cockatoo", 34, "10"], ["petra", -30, "16"], ["betto", -92, "11"]].forEach(([id, dx, n], i) => { const k = ease((t - i * 0.12) / 0.35); drawPose(ctx, id, n, hx - 30 + dx, hy + 118 + (1 - k) * 190 + dx * 0.05, 0.4, -1); }); // all aboard
+    if (b.step >= 7) [["socrates", 96, "10"], ["cockatoo", 34, "10"], ["petra", -30, "16"], ["betto", -92, "11"]].forEach(([id, dx, n], i) => { const k = ease((t - i * 0.12) / 0.35); drawPose(ctx, id, n, hx - 30 + dx, hy + 118 + (1 - k) * 190 + dx * 0.05, 0.4, -1); }); // all aboard
     // a slab of the flight deck
     const drop = b.step >= 7 ? ease(t / 2.2) * 620 : Math.sin(time * 1.3) * 7;
     ctx.save(); ctx.translate(640, 556 + drop); ctx.rotate(-0.055 + Math.sin(time * 0.9) * 0.012 - (b.step >= 7 ? t * 0.08 : 0));

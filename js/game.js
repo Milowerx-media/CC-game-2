@@ -1,19 +1,20 @@
-import { loadBossAnim } from "./bossanim.js?v=518";
-import { Climb } from "./climb.js?v=518";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=518";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=518";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=518";
-import { FREED, updateFreed } from "./redeyes.js?v=518";
-import { AssetStore } from "./sprites.js?v=518";
-import { sound } from "./audio.js?v=518";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=518";
-import { voices } from "./voices.js?v=518";
-import { LockpickMinigame } from "./lockpick.js?v=518";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=518";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=518";
-import { BoatRun } from "./boatrun.js?v=518";
-import { LevelCuts } from "./levelcuts.js?v=518";
-import { DEV, DevTools } from "./devmode.js?v=518";
+import { loadBossAnim } from "./bossanim.js?v=519";
+import { Climb } from "./climb.js?v=519";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=519";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=519";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=519";
+import { FREED, updateFreed } from "./redeyes.js?v=519";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=519";
+import { AssetStore } from "./sprites.js?v=519";
+import { sound } from "./audio.js?v=519";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=519";
+import { voices } from "./voices.js?v=519";
+import { LockpickMinigame } from "./lockpick.js?v=519";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=519";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=519";
+import { BoatRun } from "./boatrun.js?v=519";
+import { LevelCuts } from "./levelcuts.js?v=519";
+import { DEV, DevTools } from "./devmode.js?v=519";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -27,7 +28,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=518";
+} from "./level.js?v=519";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -45,10 +46,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=518";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=518";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=518";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=518";
+} from "./entities.js?v=519";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=519";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=519";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=519";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -75,11 +76,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=518";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=518";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=518";
+} from "./economy.js?v=519";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=519";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=519";
 
-export const GAME_VERSION = "v3.0.06";
+export const GAME_VERSION = "v3.0.07";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -188,6 +189,7 @@ const ui = {
   thumbSocrates: document.getElementById("thumb-socrates"),
   thumbBetto: document.getElementById("thumb-betto"),
   btnCoopToggle: document.getElementById("btn-coop-toggle"),
+  btnPlayersPause: document.getElementById("btn-players-pause"),
   p2Hud: document.getElementById("p2-hud"),
   p2Callsign: document.getElementById("p2-callsign"),
   p2PadTag: document.getElementById("p2-pad-tag"),
@@ -719,6 +721,7 @@ function isRealGameController(p) {
 
 // With one pad in a co-op game, the pad is Player 2's and Player 1 is on keyboard + mouse.
 function isPadLentToPlayer2() {
+  if (state.coopEnabled && seated()) return seats.p1.kind === "keys";
   if (!state.coopEnabled || !state.player2 || !gamepadState.connected) return false;
   const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(isRealGameController) : [];
   return pads.length === 1;
@@ -728,6 +731,7 @@ function isPadLentToPlayer2() {
 let lastDevice = touchUiEnabled ? "touch" : "keyboard";
 function noteDevice(kind) {
   if (lastDevice === kind) return;
+  if (kind !== "pad" && state.coopEnabled && seated() && seats.p1.kind === "pad" && gamepadState.connected) return; // Player 1 joined with a controller: a bumped mouse doesn't change that
   lastDevice = kind;
   if (kind === "pad") {
     input.mouseAimActive = false; input.mouseShoot = false;
@@ -887,14 +891,43 @@ window.addEventListener("gamepaddisconnected", (e) => {
   }
 });
 
+// Two players: opens the "who's playing?" screen (js/join.js). then(true) once both are in.
+let joinScreen = null, joinSpent = false;
+function openJoin(then) {
+  if (!joinScreen) joinScreen = new JoinScreen({ real: isRealGameController, beep: () => { sound.unlock(); sound.playUiSelect(); }, ok: () => sound.playPowerup() });
+  if (joinScreen.open) return;
+  const p2 = state.player2 ? state.player2.characterId : state.p2Hero;
+  joinScreen.show([state.selectedHero, p2 && p2 !== state.selectedHero ? p2 : pickDistinctP2Hero(state.selectedHero)], (ok, heroes) => {
+    state.coopEnabled = ok; joinSpent = true; clearGamepadInputs(false);
+    if (ok) {
+      const p1 = padOf(seats.p1, isRealGameController), b = padOf(seats.p2, isRealGameController), first = p1 || b;
+      if (first) { gamepadState.activeIndex = gamepadState.usedIndex = first.index; gamepadState._nonStdRest = null; gamepadState.name = ""; updateGamepadUI(true, first.id || "Controller"); }
+      lastDevice = "keyboard"; if (p1) noteDevice("pad"); else { syncControlsStrip(); syncButtonHints(); }
+      state.p2Hero = heroes[1]; if (heroes[0] !== state.selectedHero) selectHero(heroes[0]);
+      if (state.player2 && state.player2.characterId !== heroes[1]) state.player2.tagSwapTo(heroes[1], fx);
+    }
+    syncCoopToggleUI(); syncP2Hud();
+    if (then) then(ok);
+  });
+}
+
 function pollGamepad(dt = 1 / 60) {
+  if (joinScreen && joinScreen.open) { joinScreen.poll(); return; }
+  if (joinSpent) { // the button that closed the join screen must be let go before it means anything else
+    if (Array.from(navigator.getGamepads ? navigator.getGamepads() : []).some((p) => isRealGameController(p) && p.buttons.some((b) => b && b.pressed))) return;
+    joinSpent = false;
+  }
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  const set = state.coopEnabled && seated(), pad1 = set ? padOf(seats.p1, isRealGameController) : null, pad2 = set ? padOf(seats.p2, isRealGameController) : null;
   // Prefer standard connected gamepads (ignore virtual HID slots) and switch to any actively pressed pad!
   let gp = null;
   if (gamepadState.activeIndex >= 0 && isRealGameController(pads[gamepadState.activeIndex])) {
     gp = pads[gamepadState.activeIndex];
   }
-  for (const p of pads) {
+  if (set) { // everybody keeps the controller he joined with. Player 2's can work the menus when Player 1 is on the keyboard or his pad is gone.
+    gp = pad1 || (seats.p1.kind === "keys" || state.mode !== "playing" ? pad2 : null);
+    if (gp) gamepadState.activeIndex = gp.index;
+  } else for (const p of pads) {
     if (!isRealGameController(p)) continue;
     const anyPressed = p.buttons.some((b) => b && (b.pressed || b.value > 0.5));
     // Once Player 1 has used a pad in a game, it stays theirs. Buttons on another pad bring in Player 2 instead of taking over.
@@ -934,11 +967,11 @@ function pollGamepad(dt = 1 / 60) {
 
   // If 2P Co-Op is ON with only 1 hardware controller during gameplay, assign that controller to P2 so P1 uses Keyboard+Mouse!
   const connectedPads = Array.from(pads).filter(isRealGameController);
-  if (state.coopEnabled && state.mode === "playing" && connectedPads.length === 1) {
+  if (state.coopEnabled && state.mode === "playing" && (set ? seats.p1.kind === "keys" : connectedPads.length === 1)) {
     input.gpLeft = false; input.gpRight = false; input.gpUp = false; input.gpDown = false;
     input.gpAimActive = false; input.gpShoot = false; input.gpJumpHeld = false; input.gpDashHeld = false;
     // Start on the lone pad still pauses the game.
-    const lone = connectedPads[0];
+    const lone = set ? gp : connectedPads[0];
     const startDown = Boolean(lone.buttons[9] && lone.buttons[9].pressed);
     if (state.player2 && startDown && !gamepadState.prevStart) {
       gamepadState.prevStart = true;
@@ -1509,7 +1542,8 @@ function triggerP2SuperMove() {
 function pollPlayer2Gamepad(dt = 1 / 60, forcedPad = null) {
   const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(isRealGameController) : [];
   // Pick forced solo pad (1-KB + 1-Pad Co-Op) OR any 2nd controller (Xbox + PlayStation simultaneous Co-Op!)
-  const gp2 = forcedPad || pads.find((p) => p.index !== gamepadState.activeIndex) || null;
+  const mine = state.coopEnabled && seated() ? padOf(seats.p2, isRealGameController) : null;
+  const gp2 = forcedPad || (state.coopEnabled && seated() ? (mine && mine.index !== gamepadState.activeIndex ? mine : null) : pads.find((p) => p.index !== gamepadState.activeIndex)) || null;
   if (!gp2) {
     const gone = p2Gamepad.connected;
     p2Gamepad.connected = false;
@@ -1556,10 +1590,11 @@ function pollPlayer2Gamepad(dt = 1 / 60, forcedPad = null) {
   if (!state.player2 && (state.mode === "playing" || state.mode === "title")) {
     if ((cA && !p2Gamepad.prevA) || (cStart && !p2Gamepad.prevStart) || (cShoot && !p2Gamepad.prevShoot)) {
       if (state.mode === "title") {
-        state.coopEnabled = true;
-        syncCoopToggleUI();
-        sound.playUiSelect();
+        openJoin();
       } else {
+        const on = pads.find((p) => p.index === gamepadState.activeIndex); // he pressed A in the middle of a game: he keeps this controller, and Player 1 keeps what he has
+        seats.p1 = lastDevice === "pad" && on ? { kind: "pad", index: on.index, id: on.id } : { kind: "keys" };
+        seats.p2 = { kind: "pad", index: gp2.index, id: gp2.id };
         spawnPlayer2(true);
         p2Gamepad.joinedAt = performance.now();
       }
@@ -2031,7 +2066,7 @@ function renderStoryBeat() {
   const isLast = state.storyIdx >= state.storyQueue.length - 1;
   if (ui.btnStoryNext) ui.btnStoryNext.textContent = isLast ? (state.storyNum === "end" ? "THE END (A / SPACE)" : "MOVE OUT! (A / SPACE)") : "NEXT (A / SPACE)";
   briefingScene.beat(beat);
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=518`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=519`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2247,6 +2282,34 @@ function triggerSuperMove() {
   state.hitstop = 0.06;
 }
 
+// === RATINI NEVER SHUTS UP ===
+// Mike's lines for him, said out loud in the scrap mech fight and again when he turns up on the rides. at = he saves it until he is this badly beaten (1 = fresh, 0 = done).
+// hero = only makes sense with that hero there. Record them as ratini_1.mp3 to ratini_10.mp3.
+const RATINI_LINES = [
+  { id: "ratini_1", text: "I ordered this suit three sizes up, just to beat you in it!", first: true },
+  { id: "ratini_7", text: "Is that a blaster or a birthday candle?" },
+  { id: "ratini_5", text: "Hey! Watch the lapels! That's imported!", at: 0.85 },
+  { id: "ratini_2", text: "Hold still! I'm trying to be magnificent here!" },
+  { id: "ratini_9", text: "You missed! Okay, you didn't miss. But it didn't hurt! Okay, it hurt!", at: 0.65 },
+  { id: "ratini_4", text: "I've scraped tougher birds than you off my shoes!" },
+  { id: "ratini_10", text: "When I'm done, they'll be stuffing pillows with you, Cockatoo!", hero: "cockatoo" },
+  { id: "ratini_3", text: "They're gonna name a sewer after me. A BIG one!" },
+  { id: "ratini_6", text: "Boys! Boys? Why am I the only one working here?", at: 0.4 },
+  { id: "ratini_8", text: "My voice is NOT squeaky! It's COMMANDING!" }
+];
+const ratiniTalk = { said: new Set(), wait: 1.2 };
+function ratiniTalks(dt, health) {
+  ratiniTalk.wait -= dt;
+  if (ratiniTalk.wait > 0 || voices.speakingSpeaker) return; // never talks over anybody
+  const fits = (l) => !ratiniTalk.said.has(l.id) && (!l.first || state.miniBoss) && (!l.at || health <= l.at) && (!l.hero || state.selectedHero === l.hero || state.p2Hero === l.hero);
+  if (RATINI_LINES.every((l) => ratiniTalk.said.has(l.id) || l.hero)) ratiniTalk.said.clear(); // he has used them all: start over
+  const line = RATINI_LINES.find((l) => l.at && fits(l)) || RATINI_LINES.find(fits);
+  ratiniTalk.wait = 4.5 + Math.random() * 2.5;
+  if (!line) return;
+  ratiniTalk.said.add(line.id);
+  voices.speakLine(line.id, line.text, "ratini");
+}
+
 // === LEVEL 8: HOVER BIKES (the level itself lives in skyrun.js) ===
 let skyRun = null, boatRun = null;
 const skyHooks = {
@@ -2274,6 +2337,7 @@ const skyHooks = {
     voices.sayCombatQuip(state.selectedHero, "boss", true);
   },
   say: (id, text, who) => voices.speakLine(id, text, who),
+  ratini: (dt, health) => ratiniTalks(dt, health),
   bossBar: (f) => {
     if (f === null) { ui.bossHud.classList.add("hidden"); sound.setBossMode(false); syncMusicState(); }
     else ui.bossBarFill.style.width = `${f * 100}%`;
@@ -3060,6 +3124,7 @@ function getPauseButtons() {
     ui.btnSettingsPause,
     ui.btnVoicePause,
     ui.btnSwitchPause,
+    ui.btnPlayersPause,
     ui.btnRestartPause,
     ui.btnTitlePause,
     ui.btnQuitPause && !ui.btnQuitPause.classList.contains("hidden") ? ui.btnQuitPause : null
@@ -5759,12 +5824,16 @@ ui.btnStart.addEventListener("click", () => {
 });
 if (ui.btnCoopToggle) {
   ui.btnCoopToggle.addEventListener("click", () => {
-    state.coopEnabled = !state.coopEnabled;
-    syncCoopToggleUI();
     sound.unlock();
     sound.playUiSelect();
+    if (state.coopEnabled) { state.coopEnabled = false; seats.p1 = seats.p2 = null; syncCoopToggleUI(); return; }
+    openJoin((ok) => { if (ok) { gamepadState.titleRow = 2; gamepadState.titleBtnIdx = 0; syncTitleGamepadFocus(); } });
   });
 }
+if (ui.btnPlayersPause) ui.btnPlayersPause.addEventListener("click", () => openJoin((ok) => {
+  if (!ok) { state.player2 = null; p2Gamepad.connected = false; } else if (!state.player2 && state.player) spawnPlayer2(false);
+  syncP2Hud(); setMode(pauseReturnMode || "playing");
+}));
 if (ui.btnHighscores) ui.btnHighscores.addEventListener("click", () => setMode("scores"));
 if (ui.btnScoresClose) ui.btnScoresClose.addEventListener("click", () => setMode("title"));
 if (ui.btnStoryNext) ui.btnStoryNext.addEventListener("click", () => advanceStoryBeat());
@@ -7661,6 +7730,8 @@ function updatePlaying(dt) {
       }
     }
   }
+
+  if (state.miniBossLocked && state.miniBoss instanceof RatiniMiniBoss && !state.miniBoss.dead && !state.miniBoss.isInIntro) ratiniTalks(dt, state.miniBoss.hp / state.miniBoss.maxHp);
 
   // === SERGEANT SOCRATES RATINI-BOSS BAZOOKA & BOMB DROP ASSIST! ===
   // When fighting Ratini's giant Titan Mech, Socrates charges in with a Heavy Bazooka (10 rockets), extra Bombs & a Med-Pack!

@@ -4,11 +4,11 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=518";
-import { talkOpen } from "./beaks.js?v=518";
-import { drawPose, loadPose } from "./poses.js?v=518";
-import { StoryScene } from "./tower.js?v=518";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=518";
+import { sound } from "./audio.js?v=519";
+import { talkOpen } from "./beaks.js?v=519";
+import { drawPose, loadPose } from "./poses.js?v=519";
+import { StoryScene } from "./tower.js?v=519";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=519";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -149,7 +149,7 @@ export const BRIEFINGS = {
   ],
   end: [
     ID(B("Command to squad. The throne is down. Caliban is finished. Ellay is free."), "brief_end_1"),
-    ID(TW(7, S("Transmitter's back where it belongs. Go on, Captain. It's your call.", "20"), { sfx: "install", cam: [0, 90, 1350] }), "tower_end_1"),
+    ID(TW(7, S("Transmitter's back where it belongs. Go on, Captain. It's your call.", "10"), { sfx: "install", cam: [0, 90, 1350] }), "tower_end_1"),
     ID(TW(7, C("Ellay, this is Captain Cockatoo. Caliban is gone. You can come out now. You're safe.", "15"), { send: true, cam: [0, 80, 1350] }), "tower_end_2"),
     ID(TW(7, B("Look at them. That's what we were fighting for. You did it with honor, every one of you."), { crowd: true, empty: true, sfx: "lights", music: "love_03_silver_lining.mp3", from: [900, 120, 1380], cam: [2690, 120, 1380], pan: 10, hold: 11 }), "tower_end_3"),
     ID(TW(7, T("Can we keep the music on? This is the best day of my life.", "20"), { lit: true, cam: [0, 90, 1500] }), "tower_end_4"),
@@ -157,9 +157,9 @@ export const BRIEFINGS = {
     ID(TW(7, C("We hear you! This is Ellay. Who is this?", "15"), { lit: true, send: true, cam: [0, 80, 1350] }), "tower_end_6"),
     ID(TW(7, HU("Oh, thank goodness. We saw one of our old helicopters wake up, and we hoped. We thought everyone was gone."), { lit: true, cam: [120, 0, 1000] }), "tower_end_7"),
     ID(TW(7, HU("Who are you?"), { lit: true }), "tower_end_8"),
-    ID(TW(7, C("Uh, Captain Cockatoo? I'm, uh... I'm a bird.", "12"), { lit: true, send: true, cam: [0, 80, 1350] }), "tower_end_9"),
+    ID(TW(7, C("Uh, Captain Cockatoo? I'm, uh... I'm a bird.", "12"), { mood: "radio", lit: true, send: true, cam: [0, 80, 1350] }), "tower_end_9"),
     ID(TW(7, HU("...A bird?"), { lit: true, hold: 3.6, cam: [120, 0, 1000] }), "tower_end_10"),
-    ID(TW(7, HU("Stay right there. We're coming home."), { lit: true, hold: 5, cam: [160, 0, 760], team: { cockatoo: "04", petra: "08", socrates: "20", betto: "08" } }), "tower_end_11"),
+    ID(TW(7, HU("Stay right there. We're coming home."), { lit: true, hold: 5, cam: [160, 0, 760], team: { cockatoo: "04", petra: "08", socrates: "10", betto: "08" } }), "tower_end_11"),
     { who: "none", text: "", scene: "card", hold: 8, id: "tower_end_12" }
   ]
 };
@@ -177,30 +177,48 @@ const TARGETS = {
 const NAMES = { blackpaw: ["GENERAL BLACKPAW", "#ffc845"], cockatoo: ["CAPTAIN COCKATOO", "#8ff0a4"], petra: ["AGENT PETRA", "#ff8fc8"], socrates: ["SERGEANT SOCRATES", "#ff8a5c"], betto: ["BETTO", "#7cc8ff"], all: ["THE FREEDOM FIGHTERS", "#fff"], human: ["VOICE ON THE RADIO", "#7eefff"], villain: ["EMPEROR CALIBAN", "#ff6a4a"], vespera: ["VESPERA VERMIN, CALIBAN FM", "#b98cff"] };
 // Where the squad stands: x, feet y, size, which way they face, the poses they listen in (it changes from line to line), and the cheer.
 const SQUAD = [
-  { id: "socrates", x: 122, y: 636, s: 0.9, f: 1, idle: ["01", "20", "05"], cheer: "11" },
-  { id: "cockatoo", x: 300, y: 664, s: 1.03, f: 1, idle: ["01", "03"], cheer: "10" },
-  { id: "petra", x: 1168, y: 640, s: 0.82, f: -1, idle: ["02", "01", "07"], cheer: "16" },
-  { id: "betto", x: 1000, y: 664, s: 0.98, f: -1, idle: ["06", "02", "19"], cheer: "07" }
+  { id: "socrates", x: 122, y: 636, s: 0.9, f: 1, idle: ["01"], cheer: "11" },
+  { id: "cockatoo", x: 300, y: 664, s: 1.03, f: 1, idle: ["01"], cheer: "10" },
+  { id: "petra", x: 1168, y: 640, s: 0.82, f: -1, idle: ["02"], cheer: "16" },
+  { id: "betto", x: 1000, y: 664, s: 0.98, f: -1, idle: ["06"], cheer: "07" }
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=518`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=519`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
 
 const W = 1280, H = 720, K = W / 1344; // the war room painting is 1344 wide
-// Blackpaw's mouth and eyes, measured on the painting.
-const LIP = [[681, 183], [686, 197], [692, 207], [702, 214], [716, 219], [734, 220], [740, 218]];
-const CHIN = [[741, 226], [735, 236], [722, 241], [706, 239], [694, 229], [685, 212], [679, 192]];
+// General Blackpaw's six war room poses. Each is the whole room painted again (assets/briefing/room_<pose>.webp), lined up so only he moves.
+// lip = his closed mouth from left to right, chin = the bottom of his jaw from right to left, hinge = 1 opens only at the right end, 0 opens in the middle.
+const DOG = {
+  cross: { lip: [[660.2, 209.3], [667.1, 212.8], [679.4, 208.4], [695.9, 205.7], [709.5, 209.5], [714.5, 213.4]], chin: [[713.4, 217.5], [706.8, 222.9], [693.1, 226.0], [679.4, 224.3], [668.5, 218.8]], eyes: [[666.3, 155.0], [712.3, 156.7]], hinge: 0.6 },
+  screen: { lip: [[666.2, 210.6], [671.1, 213.4], [684.8, 212.0], [704.0, 208.4], [714.9, 211.2], [721.0, 216.1]], chin: [[719.9, 220.2], [712.2, 225.7], [698.5, 229.0], [684.8, 225.7], [673.9, 218.8]], eyes: [[671.7, 157.2], [717.1, 160.0]], hinge: 0.6 },
+  lean: { lip: [[641.5, 249.0], [649.7, 255.0], [662.8, 252.2], [672.4, 250.3], [683.4, 252.2], [696.8, 255.0], [705.3, 249.0]], chin: [[696.2, 260.5], [684.7, 265.9], [672.4, 267.3], [660.1, 265.4], [650.5, 260.5]], eyes: [[646.9, 184.6], [699.2, 186.0]], hinge: 0 },
+  heart: { lip: [[641.1, 213.4], [646.6, 217.5], [657.5, 209.3], [673.9, 202.4], [690.4, 209.3], [700.0, 216.6], [705.4, 213.4]], chin: [[698.6, 220.2], [690.4, 223.8], [673.9, 226.0], [657.5, 223.8], [648.7, 219.9]], eyes: [[648.7, 158.0], [698.6, 158.0]], hinge: 0 },
+  explain: { lip: [[638.3, 209.3], [646.5, 218.3], [657.4, 221.6], [672.5, 216.6], [687.6, 220.2], [699.9, 216.6], [710.8, 205.1]], chin: [[704.5, 224.3], [690.3, 235.3], [673.9, 238.6], [657.4, 234.7], [643.2, 223.2]], eyes: [[645.9, 164.9], [696.6, 164.1]], hinge: 0 },
+  table: { lip: [[682.5, 187.3], [686.1, 196.9], [695.7, 206.5], [709.4, 212.8], [727.2, 215.6], [736.8, 217.5], [741.7, 218.3]], chin: [[740.9, 224.3], [731.3, 231.2], [717.6, 232.5], [703.9, 227.1], [692.9, 216.1], [684.2, 198.3]], eyes: [[700.6, 156.4], [745.8, 161.9]], hinge: 0.7 },
+};
+const roomOf = (p) => pic(`assets/briefing/room_${p}.webp`);
+// Which pose goes with which line. A line that isn't here keeps the pose he is in.
+const ACT = {
+  brief_1_1: "table", brief_1_2: "screen", tower_1_4: "explain", brief_1_3: "heart", brief_2_1: "screen", brief_2_2: "lean", tower_2_5: "table", brief_2_3: "cross",
+  tower_mind_2: "cross", brief_3_1: "heart", brief_3_2: "lean", tower_3_7: "screen", brief_3_3: "explain", brief_4_1: "cross", tower_4_4: "explain", brief_4_3: "lean", brief_4_4: "table",
+  brief_climb_1: "cross", brief_climb_2: "table", brief_climb_3: "explain", brief_5_1: "screen", brief_5_2: "cross", tower_5_1: "explain", brief_5_3: "lean",
+  brief_6_1: "explain", brief_6_2: "screen", brief_6_3: "lean", tower_6_6: "cross", brief_7_1: "table", brief_7_2: "cross", brief_7_3: "screen", tower_7_5: "explain",
+  brief_8_2: "lean", tower_8_6: "heart", brief_end_1: "heart"
+};
 
 export class Briefing {
-  constructor(canvas) { this.canvas = canvas; this.t = 0; this.beatT = 0; this.show = null; this.num = 1; this.scene = new StoryScene(); pic("assets/briefing/war_room.webp"); }
+  constructor(canvas) { this.canvas = canvas; this.t = 0; this.beatT = 0; this.show = null; this.num = 1; this.scene = new StoryScene(); this.dog = "table"; roomOf("table"); }
 
   // num = level number, or "end" for the finale
   open(num) {
     this.num = num; this.t = 0; this.show = null; this.showT = 0; this.key = num;
-    pic("assets/briefing/war_room.webp");
+    this.dog = this.dogWas = (BRIEFINGS[num] || []).map((b) => ACT[b.id]).find(Boolean) || "table"; this.dogT = 9;
+    for (const b of BRIEFINGS[num] || []) if (ACT[b.id]) roomOf(ACT[b.id]);
+    pic("assets/briefing/room_screen_arm.webp");
     for (const b of BRIEFINGS[num] || []) if (b.show) pic(TARGETS[b.show][1]);
     for (const h of SQUAD) for (const n of [...h.idle, h.cheer]) loadPose(h.id, n);
     for (const b of BRIEFINGS[num] || []) if (b.pose) loadPose(b.who, b.pose);
@@ -210,6 +228,7 @@ export class Briefing {
 
   beat(b) {
     this.b = b; this.beatT = 0; this.n = (this.n || 0) + 1;
+    if (ACT[b.id] && ACT[b.id] !== this.dog) { this.dogWas = this.dog; this.dog = ACT[b.id]; this.dogT = 0; }
     if (b.show && b.show !== this.show) { this.show = b.show; this.showT = 0; sound.playUiSelect(); }
     if (b.who === "all") sound.playCutSlam(true);
     if (b.who === "vespera") sound.playStatic(1.2, 0.6);
@@ -228,7 +247,7 @@ export class Briefing {
     return this.beatT > read;
   }
 
-  update(dt, talking) { this.t += dt; this.beatT += dt; this.quietT = talking ? 0 : (this.quietT || 0) + dt; this.showT += dt; this.spoke = talking || (this.beatT > 0.1 && this.spoke); }
+  update(dt, talking) { this.t += dt; this.beatT += dt; this.quietT = talking ? 0 : (this.quietT || 0) + dt; this.showT += dt; this.dogT += dt; this.spoke = talking || (this.beatT > 0.1 && this.spoke); }
 
   draw(assets, time, talking) {
     const c = this.canvas, dpr = Math.min(2, (c.clientWidth || W) * (window.devicePixelRatio || 1) / W) > 1.2 ? 2 : 1;
@@ -255,10 +274,11 @@ export class Briefing {
     const [cx, cy, z] = this.cam, kick = cheer ? Math.max(0, 1 - this.beatT / 0.6) * 9 : 0;
     ctx.translate(cx + (Math.random() - 0.5) * kick, cy + (Math.random() - 0.5) * kick); ctx.scale(z, z); ctx.translate(-cx, -cy);
 
-    const room = pic("assets/briefing/war_room.webp");
+    const was = roomOf(this.dogWas), next = roomOf(this.dog), mix = next ? Math.min(1, this.dogT / 0.16) : 0, room = mix >= 1 ? next : was || next;
     if (room) {
-      ctx.save(); ctx.scale(K, K); ctx.drawImage(room, 0, 0);
-      this.face(ctx, room, b.who === "blackpaw" || cheer ? open : 0, time);
+      ctx.save(); ctx.scale(K, K); ctx.drawImage(room, 0, 0, 1344, 756);
+      if (mix > 0 && mix < 1) { ctx.globalAlpha = mix; ctx.drawImage(next, 0, 0, 1344, 756); ctx.globalAlpha = 1; } // a quick dissolve from one pose to the next
+      else if (room === next) this.face(ctx, room, DOG[this.dog], b.who === "blackpaw" || cheer ? open : 0, time);
       // the hologram city breathes
       ctx.globalCompositeOperation = "lighter";
       ctx.translate(675, 610); ctx.scale(1, 0.42);
@@ -268,6 +288,8 @@ export class Briefing {
     }
     this.screen(ctx, 84, 128, 372, 240, time, "left");
     this.screen(ctx, 850, 150, 350, 262, time, "right");
+    const arm = this.dog === "screen" && mix >= 1 && pic("assets/briefing/room_screen_arm.webp"); // his pointing arm goes in front of the screen
+    if (arm) ctx.drawImage(arm, 790 * K, 120 * K, 200 * K, 220 * K);
     SQUAD.forEach((h, i) => this.hero(ctx, assets, h, i, time, cheer, cheer || b.who === h.id ? open : 0));
     ctx.restore();
 
@@ -308,19 +330,21 @@ export class Briefing {
   }
 
   // Blackpaw's jaw drops with the words, and he blinks now and then.
-  face(ctx, room, open, time) {
-    const path = (pts, dy = 0, more = false) => { if (!more) ctx.beginPath(); pts.forEach(([x, y], i) => (i || more ? ctx.lineTo(x, y + dy) : ctx.moveTo(x, y + dy))); };
+  face(ctx, room, dog, open, time) {
+    const { lip, chin, eyes, hinge } = dog, x0 = lip[0][0], wide = lip[lip.length - 1][0] - x0;
+    const curve = (pts, more) => { if (more) ctx.lineTo(...pts[0]); else { ctx.beginPath(); ctx.moveTo(...pts[0]); } for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(...pts[i], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); ctx.lineTo(...pts[pts.length - 1]); };
     if (open > 0.03) {
-      const d = open * 13, drop = ([x, y]) => [x, y + d * Math.min(1, Math.max(0, (x - 681) / 26))]; // hinged at the back of his smile
-      const low = LIP.map(drop);
-      path(LIP); path([...low].reverse(), 0, true); ctx.closePath(); ctx.fillStyle = "#3a0d10"; ctx.fill();
-      ctx.save(); ctx.clip(); ctx.fillStyle = "#c4575c"; ctx.beginPath(); ctx.ellipse(720, 226 + d * 0.75, 15, 6, 0.08, 0, 7); ctx.fill(); ctx.fillStyle = "#efe6d4"; ctx.fillRect(706, 214, 30, 3.4); ctx.restore();
-      ctx.save(); path(low); path(CHIN.map(([x, y]) => drop([x, y])), 0, true); ctx.closePath(); ctx.clip(); ctx.drawImage(room, 670, 180, 80, 66, 670, 180 + d, 80, 66); ctx.restore();
+      const d = open * 11, at = (x) => { const q = Math.min(1, Math.max(0, (x - x0) / wide)); return Math.sin(Math.PI * q) ** 0.7 * (1 - hinge) + Math.min(1, q * 1.8) * hinge * (q > 0.94 ? 0.7 : 1); };
+      const drop = ([x, y]) => [x, y + d * at(x)], low = lip.map(drop), back = [...low].reverse(), jaw = chin.map(([x, y]) => [x, y + d + 1]);
+      // the lower jaw, slid down
+      ctx.save(); curve(low); curve(jaw, true); ctx.closePath(); ctx.clip();
+      const top = Math.min(...lip.map((p) => p[1])) - 3, h = Math.max(...chin.map((p) => p[1])) - top + 4; ctx.drawImage(room, x0 - 4, top, wide + 8, h, x0 - 4, top + d, wide + 8, h); ctx.restore();
+      // the inside of the mouth
+      ctx.save(); curve(lip); curve(back, true); ctx.closePath(); ctx.fillStyle = "#3a0d10"; ctx.fill(); ctx.clip();
+      const mx = x0 + wide * (0.5 + hinge * 0.22), my = low[low.length >> 1][1]; ctx.fillStyle = "#c4575c"; ctx.beginPath(); ctx.ellipse(mx, my + 1.5, wide * 0.24, d * 0.42, 0, 0, 7); ctx.fill();
+      ctx.restore();
     }
-    if (time % 3.7 < 0.13) {
-      ctx.fillStyle = "#6b3a22";
-      for (const [x, y, r] of [[700, 158, 0.12], [747, 165, 0.02]]) { ctx.beginPath(); ctx.ellipse(x, y, 12, 6, r, 0, 7); ctx.fill(); }
-    }
+    if (time % 3.7 < 0.13) { ctx.fillStyle = "#70401f"; for (const [x, y] of eyes) { ctx.beginPath(); ctx.ellipse(x, y, 11, 6.5, 0.03, 0, 7); ctx.fill(); } }
   }
 
   screen(ctx, x, y, w, h, time, side) {
@@ -362,7 +386,7 @@ export class Briefing {
     const hop = cheer ? Math.abs(Math.sin(this.beatT * 8.5 + i * 0.9)) * 30 : Math.sin(time * 1.9 + i * 1.7) * 1.6;
     ctx.save();
     ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(h.x, h.y + 3, 66, 10, 0, 0, 7); ctx.fill();
-    // A little hop when he starts talking, so you see who it is. Listeners change pose one at a time, not all at once.
+    // A little hop when he starts talking, so you see who it is. Listeners hold still.
     const mine = this.b.who === h.id, pop = mine ? Math.sin(Math.min(1, this.beatT / 0.22) * Math.PI) * 12 : 0;
     const n = cheer ? h.cheer : mine && this.b.pose ? this.b.pose : h.idle[((this.n + i * 2) >> 1) % h.idle.length];
     const lean = cheer ? Math.sin(this.beatT * 8.5 + i) * 0.06 : mine && open ? Math.sin(time * 5) * 0.012 : 0;

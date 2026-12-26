@@ -278,3 +278,11 @@ Beaten thugs shake their head, jump three times under confetti with a fanfare (`
 - v3.0.04: his voice is 2.5 semitones deeper than Mike recorded it, same speed, with a little more low end (`tools/blackpaw_voice.py`, the `make()` settings).
 - v3.0.05: 66 more Captain Cockatoo lines recorded (story, quips, helping teammates), pitch untouched. Captions match what he says.
 - v3.0.06: on Blackpaw's "See the red eyes on those thugs?" three thugs come out of the dark, eyes first, timed to his recording; on the next line they wake up and cheer. `thugs()` in `js/briefing.js`.
+
+## Blackpaw's poses, the Captain's close-ups, Ratini's jokes (v3.0.07)
+- The war room is six paintings, one per Blackpaw pose: `assets/briefing/room_<table|cross|screen|lean|heart|explain>.webp`, lined up so only he moves. `ACT` in `js/briefing.js` says which pose goes with which line, `DOG` has his mouth and eyes for each. `room_screen_arm.webp` is his pointing arm, drawn in front of the screen.
+- Full body Blackpaw in the same design: `assets/poses/blackpaw` (cut by `tools/dogcut.py`). He stands with the squad in the tower scenes.
+- When the Captain talks in a tower scene we cut to a close-up of just him: `assets/story/captain_<brave|worried|shrug|radio>.webp`, `captain()` in `js/tower.js`. The pose on his line picks the mood.
+- Listeners never change pose. The drawings of the heroes differ too much from pose to pose. Socrates pose 20 is not used: it has a bandage where his robot arm should be.
+- Ratini says Mike's ten lines in the scrap mech fight and on the rides (`RATINI_LINES` in `js/game.js`, clips ratini_1 to ratini_10).
+- Two players: `js/join.js` is the "Who's playing?" screen. Each player presses A on his own controller, first press is Player 1. `seats` says who has what, and `pollGamepad` / `pollPlayer2Gamepad` in `js/game.js` go by it. The mouse never joins by itself. The keyboard joins with Enter and always plays Player 1. The pause menu has a PLAYERS button to do it again mid-game.

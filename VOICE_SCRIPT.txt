@@ -1,6 +1,6 @@
 CAPTAIN COCKATOO: LINES TO RECORD
 
-389 lines to record. 180 are already recorded and are not listed.
+399 lines to record. 180 are already recorded and are not listed.
 
 General Blackpaw is first, starting with the opening of the game.
 
@@ -16,7 +16,7 @@ The gray line above a line is what somebody says just before it, so you know wha
   THE HUMAN VOICE ON THE RADIO: 19
   EMPEROR CALIBAN: 4
   VESPERA VERMIN (CALIBAN FM): 2
-  RATINI: 1
+  RATINI: 11
   DR. PINFEATHER: 6
   THE BOSSES, ONE LINE EACH WHEN THEY ARE BEATEN: 11
   EVERYBODY SHOUTS TOGETHER: 10
@@ -949,7 +949,7 @@ Silky late night radio host. Sweet on top, nasty underneath.
      tower_6_4.mp3
 
 ==================================================
-RATINI: 1 LINES
+RATINI: 11 LINES
 ==================================================
 High, fast and sneaky.
 
@@ -957,6 +957,38 @@ High, fast and sneaky.
 
 1. Eek! My mech! You haven't seen the last of me!
      defeat_ratini.mp3
+
+--- In the scrap mech, and on the rides ---
+
+2. I ordered this suit three sizes up, just to beat you in it!
+     ratini_1.mp3
+
+3. Is that a blaster or a birthday candle?
+     ratini_7.mp3
+
+4. Hey! Watch the lapels! That's imported!
+     ratini_5.mp3
+
+5. Hold still! I'm trying to be magnificent here!
+     ratini_2.mp3
+
+6. You missed! Okay, you didn't miss. But it didn't hurt! Okay, it hurt!
+     ratini_9.mp3
+
+7. I've scraped tougher birds than you off my shoes!
+     ratini_4.mp3
+
+8. When I'm done, they'll be stuffing pillows with you, Cockatoo!
+     ratini_10.mp3
+
+9. They're gonna name a sewer after me. A BIG one!
+     ratini_3.mp3
+
+10. Boys! Boys? Why am I the only one working here?
+     ratini_6.mp3
+
+11. My voice is NOT squeaky! It's COMMANDING!
+     ratini_8.mp3
 
 ==================================================
 DR. PINFEATHER: 6 LINES
