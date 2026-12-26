@@ -4,10 +4,11 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=517";
-import { talkOpen } from "./beaks.js?v=517";
-import { drawPose, loadPose } from "./poses.js?v=517";
-import { StoryScene } from "./tower.js?v=517";
+import { sound } from "./audio.js?v=518";
+import { talkOpen } from "./beaks.js?v=518";
+import { drawPose, loadPose } from "./poses.js?v=518";
+import { StoryScene } from "./tower.js?v=518";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=518";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -23,8 +24,8 @@ export const BRIEFINGS = {
     ID(B("Squad, eyes on me. General Blackpaw here. Caliban's Syndicate just bombed downtown Ellay to rubble, and they think nobody's coming to stop them.", "caliban"), "brief_1_1"),
     TW(0, B("This is Radio Free Wasteland. The humans built it. For years it was one voice everybody in Ellay could hear."), { cam: [150, 0, 1150] }),
     TW(0, B("Caliban shut it down. He broke the transmitter into seven parts and gave one to each of his bosses. If nobody can talk, nobody can team up."), { cam: [0, 60, 1450] }),
-    ID(TW(0, B("Now the only station on the air is his. See the red eyes on those thugs? That's Caliban's voice in their heads.")), "tower_mind_1"),
-    ID(TW(0, B("They're not bad. They're our neighbors. Bring them down, and they snap out of it.")), "tower_mind_3"),
+    ID(TW(0, B("Now the only station on the air is his. See the red eyes on those thugs? That's Caliban's voice in their heads."), { thugs: "red" }), "tower_mind_1"),
+    ID(TW(0, B("They're not bad. They're our neighbors. Bring them down, and they snap out of it."), { thugs: "free", hold: 5.8 }), "tower_mind_3"),
     TW(0, C("Then we go get them back. All seven.", "02")),
     ID(B("RATINI is running the boulevard for him from inside a giant scrap mech. Push east, take back the street, and turn that mech into a parking problem.", "ratini"), "brief_1_2"),
     B("He's also carrying the first tower part. That's the RECEIVER. Bring it home and we can start listening.", "ratini"),
@@ -183,7 +184,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=517`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=518`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -240,6 +241,7 @@ export class Briefing {
     if (b.scene) {
       this.scene.draw(ctx, b, this.beatT, time, open);
       if (b.scene === "card") return;
+      if (b.thugs) this.thugs(ctx, assets, b.thugs, this.beatT, time);
       const shade = ctx.createLinearGradient(0, 540, 0, H); shade.addColorStop(0, "rgba(6,8,12,0)"); shade.addColorStop(0.5, "rgba(6,8,12,0.72)"); shade.addColorStop(1, "rgba(6,8,12,0.94)");
       ctx.fillStyle = shade; ctx.fillRect(0, 540, W, 180);
       if (cheer) this.shout(ctx, b.text); else this.caption(ctx, b);
@@ -276,6 +278,33 @@ export class Briefing {
     ctx.textAlign = "left"; ctx.font = "900 15px Inter, sans-serif"; ctx.fillStyle = "#ffc845";
     ctx.fillText(this.num === "end" ? "WAR ROOM // MISSION COMPLETE" : this.num === "climb" ? "WAR ROOM // THE CLIMB" : `WAR ROOM // LEVEL ${this.num} BRIEFING`, 34, 38);
     const f = Math.max(0, 1 - this.t / 0.45); if (f > 0) { ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+  }
+
+  // "See the red eyes on those thugs?" Three of them step out of the dark, eyes first. On the next line they snap out of it.
+  thugs(ctx, assets, how, t, time) {
+    const k = (a, len) => { const q = Math.min(1, Math.max(0, (t - a) / len)); return q * q * (3 - 2 * q); }, red = how === "red", dark = red ? k(2.2, 0.5) : 1;
+    if (dark <= 0) return;
+    ctx.fillStyle = `rgba(6,6,14,${0.66 * dark})`; ctx.fillRect(0, 0, W, H);
+    const wake = red ? 0 : k(2.9, 0.3); // he says "bring them down, and they snap out of it"
+    if (wake > 0) { const g = ctx.createRadialGradient(640, 330, 20, 640, 330, 620); g.addColorStop(0, `rgba(120,255,160,${0.34 * wake})`); g.addColorStop(1, "rgba(60,220,110,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+    [["henchBoomer", 300, 610, 1.95, 0.35], ["henchLynx", 1020, 610, 1.95, 0.55], ["henchWolf", 640, 640, 2.35, 0]].forEach(([sheet, x, y, s, late], i) => {
+      const eyes = red ? k(2.55 + late * 0.8, 0.2) : 1, lit = red ? k(3.15 + late, 0.7) : 1, near = red ? 0.94 + 0.06 * k(2.4, 3) : 1;
+      if (wake > 0.5) {
+        const p = Math.max(0, t - 3 - i * 0.12), hop = Math.abs(Math.sin(p * 7.5)), up = hop > 0.25;
+        ctx.save(); ctx.translate(x, y - hop * 46); const ok = drawCheer(ctx, sheet, up ? 1 : 0, s); ctx.restore(); if (ok) return;
+      }
+      const flip = i === 1 ? -1 : 1, breathe = 1 + Math.sin(time * 2.2 + i) * 0.008;
+      // painted on its own first, so he can be blacked out until the light finds him
+      const c = this.thugPic || (this.thugPic = document.createElement("canvas")), N = 640; c.width = c.height = N; const g = c.getContext("2d");
+      assets.drawSpriteFrame(g, sheet, "walk1", N / 2, N - 24, { facing: flip, scale: s, bare: true });
+      g.globalCompositeOperation = "source-atop"; g.fillStyle = `rgba(5,5,14,${(0.97 - 0.75 * lit).toFixed(2)})`; g.fillRect(0, 0, N, N); g.globalCompositeOperation = "source-over";
+      ctx.save(); ctx.translate(x, y); ctx.scale(near, near * breathe); ctx.drawImage(c, -N / 2, -N + 24);
+      const glow = eyes * (1 - wake) * (0.9 + Math.sin(time * 9 + i) * 0.1);
+      if (glow > 0) { ctx.scale(flip * s, s); ctx.globalAlpha = glow; drawEyes(ctx, sheet, { x: 256, y: 0 }, -128, -244); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = glow * 0.8; drawEyes(ctx, sheet, { x: 256, y: 0 }, -128, -244); }
+      ctx.restore();
+    });
+    if (wake > 0 && this.cheered !== this.n) { this.cheered = this.n; sound.playFreed(true); }
+    if (wake > 0) [300, 1020, 640].forEach((x, i) => drawConfetti(ctx, x, 330, t - 3 - i * 0.12, i + 3, 640, 34));
   }
 
   // Blackpaw's jaw drops with the words, and he blinks now and then.

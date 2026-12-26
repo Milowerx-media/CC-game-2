@@ -277,3 +277,4 @@ Beaten thugs shake their head, jump three times under confetti with a fanfare (`
 - All 41 of his lines are recorded: `assets/voices/<id>.mp3`, 128k mono, matched to the loudness of the other clips (-16 LUFS). The captions in `js/briefing.js` follow what he says in the recording.
 - v3.0.04: his voice is 2.5 semitones deeper than Mike recorded it, same speed, with a little more low end (`tools/blackpaw_voice.py`, the `make()` settings).
 - v3.0.05: 66 more Captain Cockatoo lines recorded (story, quips, helping teammates), pitch untouched. Captions match what he says.
+- v3.0.06: on Blackpaw's "See the red eyes on those thugs?" three thugs come out of the dark, eyes first, timed to his recording; on the next line they wake up and cheer. `thugs()` in `js/briefing.js`.

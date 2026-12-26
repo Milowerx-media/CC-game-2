@@ -2,7 +2,7 @@
 // Whoever it gets hold of has glowing red eyes and fights for him. That is every thug in the game. The bosses do it on purpose.
 // Bring one of them down and the red goes out: whoever is underneath wakes up, jumps for joy and runs home.
 // EYES says where the eyes are in every drawing of every villain sheet (cells are 256 x 256): [size, walk, run, turn, attack], each frame x,y for every eye. 0 = you can't see them.
-import { sound } from "./audio.js?v=517";
+import { sound } from "./audio.js?v=518";
 
 const EYES = {
   henchHound: [1, [[160,64],[164,82],[160,63],[160,64],[164,82],[160,66]], [[160,64],[164,82],[160,63],[160,64],[164,82],[160,66]], [[147,65],0,0,0,[110,66]], [[134,64],[128,68],[156,70],[156,63]]],
@@ -84,9 +84,9 @@ export function wakeUp(en, fx) {
 // Everybody again, happy and empty handed: assets/freed_cheer.webp, 224 x 240 a drawing, 16 across, 6 drawings each: fist up, jumping, and 4 of running.
 const CHEER = ["armadillo", "badger2", "barkington", "boomer", "buzzard", "cricket", "drill", "ferret", "grease", "hound", "lynx", "mole", "mongrel", "newt", "pigeon", "pollen", "saboteur", "scout", "static", "tarantula", "tire", "toad", "tomcat", "tortoise", "welder", "wolf"];
 let cheerArt = null;
-if (typeof Image !== "undefined") { cheerArt = new Image(); cheerArt.src = "assets/freed_cheer.webp?v=517"; }
+if (typeof Image !== "undefined") { cheerArt = new Image(); cheerArt.src = "assets/freed_cheer.webp?v=518"; }
 // false = no such drawing (or not loaded yet), so use the old one
-function drawCheer(ctx, sheet, pose, scale, tilt = 0) {
+export function drawCheer(ctx, sheet, pose, scale, tilt = 0) {
   const i = CHEER.indexOf(sheet.slice(5).toLowerCase()); if (i < 0 || !cheerArt || !cheerArt.naturalWidth) return false;
   const n = i * 6 + pose, k = scale / 0.88;
   ctx.save(); ctx.rotate(tilt); ctx.drawImage(cheerArt, (n % 16) * 224, Math.floor(n / 16) * 240, 224, 240, -112 * k, -238 * k, 224 * k, 240 * k); ctx.restore(); return true;
