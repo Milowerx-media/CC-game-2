@@ -272,3 +272,6 @@ Beaten thugs shake their head, jump three times under confetti with a fanfare (`
 - `VOICE_SCRIPT.txt` replaces the older recording lists. To remake it: `tools/voice_dump.py` (needs the test harness) then `python3 tools/voice_script.py dump.json out.pdf`.
 - Shopkeeper lines have stable recording names from `npcLineId()` in `js/game.js`: npc_<who>_hello_<n> and npc_<who>_again_<n>, plus the hero's name when the line is written for one hero.
 - Freed citizens use `assets/freed_cheer.webp` (cut by `tools/freed_cheer.py`): three jumps, three fist pumps, then run off right, nothing in their hands. The old brute has no cheer drawing and still uses his old one.
+
+## Blackpaw's recorded voice (v3.0.03)
+- All 41 of his lines are recorded: `assets/voices/<id>.mp3`, 128k mono, matched to the loudness of the other clips (-16 LUFS). The captions in `js/briefing.js` follow what he says in the recording.

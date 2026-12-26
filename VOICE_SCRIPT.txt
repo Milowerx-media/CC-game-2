@@ -1,6 +1,6 @@
 CAPTAIN COCKATOO: LINES TO RECORD
 
-496 lines to record. 73 are already recorded and are not listed.
+455 lines to record. 114 are already recorded and are not listed.
 
 General Blackpaw is first, starting with the opening of the game.
 
@@ -10,7 +10,6 @@ Or save each line by itself with the small name under it, like brief_1_1.mp3.
 
 The gray line above a line is what somebody says just before it, so you know what he is answering. Do not record the gray lines.
 
-  GENERAL BLACKPAW: 41
   CAPTAIN COCKATOO: 66
   AGENT PETRA: 61
   SGT. SOCRATES: 66
@@ -38,165 +37,6 @@ The gray line above a line is what somebody says just before it, so you know wha
   MAJOR MANE, OPERATIONS COMMANDER: 4
   MADAM PLUME, GRAND BAZAAR CURATOR: 6
   MILO, RECORDS & MOVIES: 4
-
-==================================================
-GENERAL BLACKPAW: 41 LINES
-==================================================
-A big old bulldog. Low, slow, solid. A man of honor who never has to raise his voice.
-
---- Level 1: the opening of the game ---
-
-1. Squad, eyes on me. General Blackpaw here. Caliban's Syndicate just bombed downtown Ellay to rubble, and they think nobody's coming to stop them.
-     brief_1_1.mp3
-
-2. This is Radio Free Wasteland. The humans built it. For years it was the one voice everybody in Ellay could hear.
-     tower_1_1.mp3
-
-3. Caliban shut it down. He broke the transmitter into seven parts and gave one to each of his bosses. If nobody can talk, nobody can team up.
-     tower_1_2.mp3
-
-4. Now the only station on the air is his. See the red eyes on those thugs? That's Caliban's voice in their heads.
-     tower_mind_1.mp3
-
-5. They're not bad. They're our neighbors. Bring them down, and they snap out of it.
-     tower_mind_3.mp3
-
-     (Captain Cockatoo: Then we go get them back. All seven.)
-6. RATINI is running the boulevard for him from inside a giant scrap mech. Push east, take back the street, and turn that mech into a parking problem.
-     brief_1_2.mp3
-
-7. He's also carrying the first tower part. That's the RECEIVER. Bring it home and we can start listening.
-     tower_1_4.mp3
-
-8. Shops are open, and any Syndicate safe you crack is yours. But remember who we are. We fight with honor, and nobody gets left behind.
-     brief_1_3.mp3
-
---- Before Level 2 ---
-
-     (Agent Petra: That isn't one of ours. And it isn't Syndicate.)
-9. Nice work up top. Ratini ran for the subways, and SLUDGE GATOR burst the cooling mains down there. The whole metro is glowing.
-     brief_2_1.mp3
-
-10. CABLE-WHIP TARANTULA is waiting halfway in. Get past that whip, then go after Gator's toxic tanks.
-     brief_2_2.mp3
-
-11. Gator's sitting on the tower's POWER CELL. Get it, and maybe we hear the rest.
-     tower_2_5.mp3
-
-12. The Grand Bazaar is still trading underground, so stock up. And nobody drink the water.
-     brief_2_3.mp3
-
---- Before Level 3 ---
-
-     (Agent Petra: She's awfully loud about something that isn't there.)
-13. That show is how he gets in their heads. When our tower's back on the air, we drown him out for good.
-     tower_mind_2.mp3
-
-14. There's a storm over Scrap Harbor, and GENERAL FANG has locked down the piers. He wears a general's uniform with no honor in it. I take that personally.
-     brief_3_1.mp3
-
-15. When you see red flares, move your tail. That's an airstrike. And watch the cranes for SPARKS-WELDER WASP.
-     brief_3_2.mp3
-
-16. Fang has our AERIAL WIRE wrapped around his flagpole. Take it back.
-     tower_3_7.mp3
-
-17. The Dockside Rusty Tap is warm, dry and open. Gear up there, then go sink him.
-     brief_3_3.mp3
-
---- Before Level 4 ---
-
-     (Captain Cockatoo: We can't. We can hear it, but we can't talk back. Not until we have every part.)
-18. Socrates, you may want to sit down for this. LORD RATCHET stole your old foundry and bolted himself into a steam suit.
-     brief_4_1.mp3
-
-     (Sgt. Socrates: That's MY foundry! I'm going to take him apart and label the pieces!)
-19. The TUNING COIL is in there with him. Without it, that voice stays a whisper.
-     tower_4_4.mp3
-
-20. Jump his saw blades and stay clear of the lightning. TIRE-ROLLER BRUISER is working the floor, so keep your toes in.
-     brief_4_3.mp3
-
-21. There's a Sky-Elevator at the far end. It goes straight up to the hover bikes. That's our way to Caliban's airship.
-     brief_4_4.mp3
-
---- Before the climb ---
-
-     (Captain Cockatoo: The humans.)
-22. Change of plan. DR. PINFEATHER got to the Sky-Elevator before we did. It's in about nine thousand pieces.
-     brief_climb_1.mp3
-
-23. The hover bikes are on the roof of that tower, and the only way up is to climb. He's wired the building, so don't stop to enjoy the view.
-     brief_climb_2.mp3
-
-24. You'll see hooks on chains. Grab one when it's swinging toward you, never when it's swinging away. Then let go and catch the next.
-     brief_climb_3.mp3
-
---- Before Level 5 ---
-
-25. There she is. Caliban's Sky-Fortress, ten thousand feet up, with a second bomb on board. OVERLORD GRIZZ has the flight deck.
-     brief_5_1.mp3
-
-26. And DR. PINFEATHER got there ahead of us. Loves dynamite, hates everybody. He's wired the whole bridge to blow.
-     brief_5_2.mp3
-
-27. He's got the SIGNAL BOARD on him. Try not to blow it up. He will.
-     tower_5_1.mp3
-
-28. When the floor lights up under you, don't be standing on it. Shut him down before he shuts us down.
-     brief_5_3.mp3
-
---- Before Level 6 ---
-
-     (Captain Cockatoo: I'd like to ask them myself.)
-29. Good news: the fortress is down. Bad news: Caliban bailed out in an escape pod and landed in the old botanical park.
-     brief_6_1.mp3
-
-30. He opened some kind of time rift in there. Mutants, dinosaurs, and BARREL-CHUCKER TOAD in the middle of it all.
-     brief_6_2.mp3
-
-31. MORTAR-BACK TORTOISE is holding the far gate. When he starts shelling, keep moving and don't stop.
-     brief_6_3.mp3
-
-32. Tortoise is hauling the POWER TUBE around in that shell. Handle it like an egg. No offense.
-     tower_6_6.mp3
-
---- Before Level 7 ---
-
-     (Captain Cockatoo: They've been out there alone this whole time. And they never stopped calling.)
-33. Caliban's heard it too. He heard it first. That's why he broke the tower.
-     tower_7_3.mp3
-
-     (Agent Petra: He's not scared of us. He's scared of them.)
-34. This is the big one. Caliban is holed up in City Hall and he's running out of places to hide. RIOT-SHIELD LYNX is on the gate.
-     brief_7_1.mp3
-
-35. Don't waste shots on that shield. Get behind him, or use a bomb.
-     brief_7_2.mp3
-
-36. On the steps you'll meet HOBART, Caliban's personal muscle. When he jumps, get out from under his shadow. When he charges, make him hit the wall.
-     brief_7_3.mp3
-
-37. Hobart's got the last part, the HANDSET. Get that, and we can finally answer.
-     tower_7_5.mp3
-
---- Before the last battle ---
-
-     (Captain Cockatoo: Then that's where we're going.)
-38. Every goon with a jetpack is covering him. Climb, dive, keep firing. If one gets behind you, hold back and swing around.
-     brief_8_2.mp3
-
-39. When that throne lights up, find the gap in the flames. Bring him down, but bring that transmitter home in one piece. You too.
-     tower_8_6.mp3
-
---- The ending ---
-
-40. Command to squad. The throne is down. Caliban is finished. Ellay is free.
-     brief_end_1.mp3
-
-     (Captain Cockatoo: Ellay, this is Captain Cockatoo. Caliban is gone. You can come out now. You're safe.)
-41. Look at them. That's what we were fighting for. You did it with honor, every one of you.
-     tower_end_3.mp3
 
 ==================================================
 CAPTAIN COCKATOO: 66 LINES
@@ -706,7 +546,7 @@ SGT. SOCRATES: 66 LINES
 2. Could be a trap. In my day, every voice on the radio was a trap.
      tower_3_3.mp3
 
-     (General Blackpaw: The Dockside Rusty Tap is warm, dry and open. Gear up there, then go sink him.)
+     (General Blackpaw: The Dockside Rusty Tap is warm, dry and open. Gear up there, and then go sink him.)
 3. The bikes won't fly in that storm. So I fixed us a boat. Mostly.
      boat_3_1.mp3
 
@@ -725,7 +565,7 @@ SGT. SOCRATES: 66 LINES
 6. Tuning coil's in. I built that coil myself, forty years ago. Still the best part in there.
      tower_climb_1.mp3
 
-     (General Blackpaw: You'll see hooks on chains. Grab one when it's swinging toward you, never when it's swinging away. Then let go and catch the next.)
+     (General Blackpaw: You'll see hooks on chains. Grab one when it's swinging towards you, never when it's swinging away. Then let go and catch the next.)
 7. I have a peg leg, a bad knee and a fear of heights. Let's go.
      brief_climb_4.mp3
 
@@ -744,7 +584,7 @@ SGT. SOCRATES: 66 LINES
 10. So this tower called a human machine out of the sky. All I did was tighten a bolt.
      tower_6_1.mp3
 
-     (General Blackpaw: Tortoise is hauling the POWER TUBE around in that shell. Handle it like an egg. No offense.)
+     (General Blackpaw: Mortar-Back is hauling the POWER TUBE around in that shell. Handle it like an egg. No offense.)
 11. Dinosaurs. Big, loud and related to us. Every family's got a few.
      brief_6_4.mp3
 

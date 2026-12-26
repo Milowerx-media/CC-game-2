@@ -4,10 +4,10 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=514";
-import { talkOpen } from "./beaks.js?v=514";
-import { drawPose, loadPose } from "./poses.js?v=514";
-import { StoryScene } from "./tower.js?v=514";
+import { sound } from "./audio.js?v=515";
+import { talkOpen } from "./beaks.js?v=515";
+import { drawPose, loadPose } from "./poses.js?v=515";
+import { StoryScene } from "./tower.js?v=515";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -21,7 +21,7 @@ const TW = (parts, b, more = {}) => ({ ...b, scene: "tower", parts, ...more }), 
 export const BRIEFINGS = {
   1: [
     ID(B("Squad, eyes on me. General Blackpaw here. Caliban's Syndicate just bombed downtown Ellay to rubble, and they think nobody's coming to stop them.", "caliban"), "brief_1_1"),
-    TW(0, B("This is Radio Free Wasteland. The humans built it. For years it was the one voice everybody in Ellay could hear."), { cam: [150, 0, 1150] }),
+    TW(0, B("This is Radio Free Wasteland. The humans built it. For years it was one voice everybody in Ellay could hear."), { cam: [150, 0, 1150] }),
     TW(0, B("Caliban shut it down. He broke the transmitter into seven parts and gave one to each of his bosses. If nobody can talk, nobody can team up."), { cam: [0, 60, 1450] }),
     ID(TW(0, B("Now the only station on the air is his. See the red eyes on those thugs? That's Caliban's voice in their heads.")), "tower_mind_1"),
     ID(TW(0, B("They're not bad. They're our neighbors. Bring them down, and they snap out of it.")), "tower_mind_3"),
@@ -40,7 +40,7 @@ export const BRIEFINGS = {
     TW(1, P("That isn't one of ours. And it isn't Syndicate.", "18")),
     ID(B("Nice work up top. Ratini ran for the subways, and SLUDGE GATOR burst the cooling mains down there. The whole metro is glowing.", "gator"), "brief_2_1"),
     ID(B("CABLE-WHIP TARANTULA is waiting halfway in. Get past that whip, then go after Gator's toxic tanks.", "tarantula"), "brief_2_2"),
-    B("Gator's sitting on the tower's POWER CELL. Get it, and maybe we hear the rest.", "gator"),
+    B("Gator's sitting on the tower's POWER CELL. Get it, and maybe we can hear the rest.", "gator"),
     ID(B("The Grand Bazaar is still trading underground, so stock up. And nobody drink the water."), "brief_2_3"),
     ID(P("Flooded, radioactive and full of reptiles. I've been on worse dates.", "17"), "brief_2_4"),
     ID(T("What if I already drank the water?", "13"), "brief_2_5"),
@@ -57,7 +57,7 @@ export const BRIEFINGS = {
     ID(B("There's a storm over Scrap Harbor, and GENERAL FANG has locked down the piers. He wears a general's uniform with no honor in it. I take that personally.", "fang"), "brief_3_1"),
     ID(B("When you see red flares, move your tail. That's an airstrike. And watch the cranes for SPARKS-WELDER WASP.", "wasp"), "brief_3_2"),
     B("Fang has our AERIAL WIRE wrapped around his flagpole. Take it back.", "fang"),
-    ID(B("The Dockside Rusty Tap is warm, dry and open. Gear up there, then go sink him."), "brief_3_3"),
+    ID(B("The Dockside Rusty Tap is warm, dry and open. Gear up there, and then go sink him."), "brief_3_3"),
     ID(S("The bikes won't fly in that storm. So I fixed us a boat. Mostly.", "10"), "boat_3_1"),
     ID(C("They've got a general. We've got a general. I like ours better.", "03"), "brief_3_4"),
     ID(S("Never did like cats. Never did like boats. Tonight I get both.", "06"), "brief_3_5"),
@@ -83,7 +83,7 @@ export const BRIEFINGS = {
     TW(4, C("The humans.", "16"), { cam: [420, 0, 900] }),
     ID(B("Change of plan. DR. PINFEATHER got to the Sky-Elevator before we did. It's in about nine thousand pieces.", "pinfeather"), "brief_climb_1"),
     ID(B("The hover bikes are on the roof of that tower, and the only way up is to climb. He's wired the building, so don't stop to enjoy the view.", "pinfeather"), "brief_climb_2"),
-    ID(B("You'll see hooks on chains. Grab one when it's swinging toward you, never when it's swinging away. Then let go and catch the next."), "brief_climb_3"),
+    ID(B("You'll see hooks on chains. Grab one when it's swinging towards you, never when it's swinging away. Then let go and catch the next."), "brief_climb_3"),
     ID(S("I have a peg leg, a bad knee and a fear of heights. Let's go.", "06"), "brief_climb_4"),
     ID(T("I'm a bird! I could just fly up there! Wait. No I can't.", "09"), "brief_climb_5"),
     ID(ALL("GOING UP!"), "brief_climb_6")
@@ -91,7 +91,7 @@ export const BRIEFINGS = {
   5: [
     ID(B("There she is. Caliban's Sky-Fortress, ten thousand feet up, with a second bomb on board. OVERLORD GRIZZ has the flight deck.", "grizz"), "brief_5_1"),
     ID(B("And DR. PINFEATHER got there ahead of us. Loves dynamite, hates everybody. He's wired the whole bridge to blow.", "pinfeather"), "brief_5_2"),
-    B("He's got the SIGNAL BOARD on him. Try not to blow it up. He will.", "pinfeather"),
+    B("He's got the SIGNAL BOARD on him. Try not to blow it up. He will try to blow you up.", "pinfeather"),
     ID(B("When the floor lights up under you, don't be standing on it. Shut him down before he shuts us down.", "pinfeather"), "brief_5_3"),
     ID(P("Short fuse, big mouth. My favorite kind of target.", "05"), "brief_5_4"),
     ID(T("Falling ten thousand feet doesn't hurt at all. It's the stopping!", "19"), "brief_5_5"),
@@ -104,9 +104,9 @@ export const BRIEFINGS = {
     VV("All right, so there's a voice. But those were GIANTS, darlings. Do you really want them back?"),
     C("I'd like to ask them myself.", "03"),
     ID(B("Good news: the fortress is down. Bad news: Caliban bailed out in an escape pod and landed in the old botanical park.", "caliban"), "brief_6_1"),
-    ID(B("He opened some kind of time rift in there. Mutants, dinosaurs, and BARREL-CHUCKER TOAD in the middle of it all.", "toad"), "brief_6_2"),
-    ID(B("MORTAR-BACK TORTOISE is holding the far gate. When he starts shelling, keep moving and don't stop.", "tortoise"), "brief_6_3"),
-    B("Tortoise is hauling the POWER TUBE around in that shell. Handle it like an egg. No offense.", "tortoise"),
+    ID(B("He opened some kind of time rift in there. Mutants, dinosaurs, and BARREL-CHUCKER THE TOAD in the middle of it all.", "toad"), "brief_6_2"),
+    ID(B("MORTAR-BACK THE TORTOISE is holding the far gate. When he starts shelling, keep moving and don't stop.", "tortoise"), "brief_6_3"),
+    B("Mortar-Back is hauling the POWER TUBE around in that shell. Handle it like an egg. No offense.", "tortoise"),
     ID(S("Dinosaurs. Big, loud and related to us. Every family's got a few.", "17"), "brief_6_4"),
     ID(T("Never race a turtle uphill! Unless you have legs!", "02"), "brief_6_5"),
     ID(ALL("TIME TO MAKE 'EM EXTINCT!"), "brief_6_6")
@@ -116,9 +116,9 @@ export const BRIEFINGS = {
     TW(6, C("They've been out there alone this whole time. And they never stopped calling.", "16")),
     TW(6, B("Caliban's heard it too. He heard it first. That's why he broke the tower.")),
     TW(6, P("He's not scared of us. He's scared of them.", "05")),
-    ID(B("This is the big one. Caliban is holed up in City Hall and he's running out of places to hide. RIOT-SHIELD LYNX is on the gate.", "lynx"), "brief_7_1"),
+    ID(B("This is the big one. Caliban is holed up in City Hall and he's running out of places to hide. RIOT-SHIELD THE LYNX is on the gate.", "lynx"), "brief_7_1"),
     ID(B("Don't waste shots on that shield. Get behind him, or use a bomb."), "brief_7_2"),
-    ID(B("On the steps you'll meet HOBART, Caliban's personal muscle. When he jumps, get out from under his shadow. When he charges, make him hit the wall.", "hobart"), "brief_7_3"),
+    ID(B("On the steps you'll meet HOBART, Caliban's personal muscle. When he jumps, get out from under that shadow. When he charges, make him hit the wall.", "hobart"), "brief_7_3"),
     B("Hobart's got the last part, the HANDSET. Get that, and we can finally answer.", "hobart"),
     ID(P("Purple tights? Oh, this is going to be fun.", "18"), "brief_7_4"),
     ID(C("He's big. We're mad. I like our odds.", "17"), "brief_7_5"),
@@ -183,7 +183,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=514`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=515`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
