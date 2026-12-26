@@ -3,6 +3,7 @@
 // A pose that TALKS needs its mouth measured, in pixels of that picture: line = along the closed mouth from corner to corner, chin = the bottom
 // of the lower beak. Poses without a line still work, the mouth just stays the way it was drawn.
 // face = which way the character looks in the drawing: 1 right, -1 left. drawPose() flips him if you ask for the other way.
+import { PLANTED } from "./planted.js?v=522";
 const POSE = {
   blackpaw: { // redrawn December 2026 to match the war room: 640 tall, so about half the scale of the others
     "01": { f: "hands_behind_back", face: 1, line: [[106, 105.8], [116.5, 113.4], [132.3, 114.8], [149.2, 113.4], [159.5, 105.2]], chin: [132, 125.8] },
@@ -18,7 +19,7 @@ const POSE = {
   },
   petra: {
     "08": { f: "warm_reassuring_smile", face: 1 }, "12": { f: "surprised_gasp_back", face: 1 },
-    "01": { f: "hands_on_hips_smirk", face: -1 }, "02": { f: "arms_crossed_eyebrow", face: -1 }, "05": { f: "wink_wait_for_it", face: -1, line: [[59, 119.5], [66, 121.3], [73, 119.3], [79, 116.7], [84, 115.5]], chin: [71, 125] },
+    "01": { f: "hands_on_hips_smirk", face: -1, line: [[80.6, 117.3], [85, 119.9], [91.3, 119.3], [96.3, 116.4], [101.3, 113.3], [107.3, 113]], chin: [97.5, 122.3] }, "06": { f: "tap_temple_clever", face: -1, line: [[80, 116], [86.3, 118.5], [92.5, 117], [98.8, 112.3], [104.4, 109], [108.1, 108.8]], chin: [97.5, 119.8] }, "02": { f: "arms_crossed_eyebrow", face: -1 }, "05": { f: "wink_wait_for_it", face: -1, line: [[59, 119.5], [66, 121.3], [73, 119.3], [79, 116.7], [84, 115.5]], chin: [71, 125] },
     "07": { f: "chin_analyze_clue", face: 1 }, "16": { f: "victorious_fist_pump", face: -1 }, "17": { f: "elegant_shrug_wry", face: 1, line: [[86, 113.7], [92, 116], [100, 115.2], [106, 113.3], [111, 112]], chin: [102, 120.5] },
     "18": { f: "beckon_daring_smirk", face: -1, line: [[81, 125], [88, 126.3], [95, 121.5], [102, 111.5]], chin: [89, 130] }
   },
@@ -42,9 +43,22 @@ const pics = new Map();
 export function loadPose(who, n) {
   const key = who + n, p = POSE[who] && POSE[who][n];
   if (!p) return null;
-  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=521`; pics.set(key, i); }
+  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=522`; pics.set(key, i); }
   const i = pics.get(key);
   return i.complete && i.naturalWidth ? i : null;
+}
+
+// A hero standing his ground: both feet are in the same place in every one of these, so he can change pose without sliding (tools/plant_feet.py).
+// Falls back to the ordinary drawing for the poses that don't have one (jumping, startled).
+export function loadPlanted(who, n) {
+  if (!PLANTED[who] || !PLANTED[who][n]) return loadPose(who, n);
+  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/planted/${who}_${n}.webp?v=522`; pics.set(key, i); }
+  const i = pics.get(key); return i.complete && i.naturalWidth ? i : null;
+}
+export function drawPlanted(ctx, who, n, x, y, scale, face = 1, open = 0) {
+  const p = PLANTED[who] && PLANTED[who][n]; if (!p) return drawPose(ctx, who, n, x, y, scale, face, open);
+  const img = loadPlanted(who, n); if (!img) return false;
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.translate(-230, -390); ctx.drawImage(img, 0, 0); mouth(ctx, img, p, open); ctx.restore(); return true;
 }
 
 // open = how far the mouth is open, 0 to 1. Returns false while the picture is still loading.
@@ -54,6 +68,12 @@ export function drawPose(ctx, who, n, x, y, scale, face = 1, open = 0, lean = 0)
   const p = POSE[who][n], w = img.naturalWidth, h = img.naturalHeight;
   ctx.save(); ctx.translate(x, y); ctx.rotate(lean); ctx.scale(scale * (p.face === face ? 1 : -1), scale); ctx.translate(-w / 2, -h);
   ctx.drawImage(img, 0, 0);
+  mouth(ctx, img, p, open);
+  ctx.restore();
+  return true;
+}
+
+function mouth(ctx, img, p, open) {
   if (open > 0.04 && p.line) {
     const L = p.line, a = L[0], z = L[L.length - 1], wide = z[0] - a[0], [cx, cy] = p.chin, d = open * Math.max(5, wide * 0.24);
     const drop = ([px, py]) => [px, py + d * Math.sin(Math.PI * Math.min(1, Math.max(0, (px - a[0]) / wide)) * 0.94 + 0.09)]; // corners stay put, the middle falls
@@ -70,6 +90,4 @@ export function drawPose(ctx, who, n, x, y, scale, face = 1, open = 0, lean = 0)
     ctx.beginPath(); curve(L, true); curve([...low].reverse(), false); ctx.closePath(); ctx.fillStyle = "#4a0f12"; ctx.fill();
     ctx.save(); ctx.clip(); ctx.fillStyle = "#d8606a"; ctx.beginPath(); ctx.ellipse(cx, L[L.length >> 1][1] + d * 1.05, wide * 0.24, d * 0.42, 0, 0, 7); ctx.fill(); ctx.restore();
   }
-  ctx.restore();
-  return true;
 }

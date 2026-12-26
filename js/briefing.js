@@ -4,11 +4,11 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=521";
-import { talkOpen } from "./beaks.js?v=521";
-import { drawPose, loadPose } from "./poses.js?v=521";
-import { StoryScene } from "./tower.js?v=521";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=521";
+import { sound } from "./audio.js?v=522";
+import { talkOpen } from "./beaks.js?v=522";
+import { drawPlanted, loadPlanted } from "./poses.js?v=522";
+import { StoryScene } from "./tower.js?v=522";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=522";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -35,16 +35,16 @@ export const BRIEFINGS = {
     ID(ALL("LET'S GO KICK SOME ASS!"), "brief_1_6")
   ],
   2: [
-    TW(1, S("Receiver's in. Don't get excited. All you'll ever hear on this thing is static.", "17"), { sfx: "install" }),
+    TW(1, S("Receiver's in. Don't get excited. All you'll ever hear on this thing is static.", "06"), { sfx: "install" }),
     TW(1, HU("...hello...?"), { cam: [120, 0, 1000] }),
-    TW(1, T("The static just said hello.", "13")),
+    TW(1, T("The static just said hello.", "09")),
     TW(1, P("That isn't one of ours. And it isn't Syndicate.", "18")),
     ID(B("Nice work up top. Ratini ran for the subways, and SLUDGE GATOR burst the cooling mains down there. The whole metro is glowing.", "gator"), "brief_2_1"),
     ID(B("CABLE-WHIP TARANTULA is waiting halfway in. Get past that whip, then go after Gator's toxic tanks.", "tarantula"), "brief_2_2"),
     B("Gator's sitting on the tower's POWER CELL. Get it, and maybe we can hear the rest.", "gator"),
     ID(B("The Grand Bazaar is still trading underground, so stock up. And nobody drink the water."), "brief_2_3"),
-    ID(P("Flooded, radioactive and full of reptiles. I've been on worse dates.", "17"), "brief_2_4"),
-    ID(T("What if I already drank the water?", "13"), "brief_2_5"),
+    ID(P("Flooded, radioactive and full of reptiles. I've been on worse dates.", "06"), "brief_2_4"),
+    ID(T("What if I already drank the water?", "09"), "brief_2_5"),
     ID(ALL("SEE YA LATER, ALLIGATOR!"), "brief_2_6")
   ],
   3: [
@@ -53,7 +53,7 @@ export const BRIEFINGS = {
     TW(2, S("Could be a trap. In my day, every voice on the radio was a trap.", "06")),
     TW(2, C("Or somebody's lost.", "16")),
     VV("Good evening, Ellay! Vespera Vermin here on Caliban FM. That voice you heard? Static. There's nobody out there. Go home, little birds."),
-    P("She's awfully loud about something that isn't there.", "02"),
+    P("She's awfully loud about something that isn't there.", "01"),
     ID(B("That show is how he gets in their heads. When our tower's back on the air, we drown him out for good."), "tower_mind_2"),
     ID(B("There's a storm over Scrap Harbor, and GENERAL FANG has locked down the piers. He wears a general's uniform with no honor in it. I take that personally.", "fang"), "brief_3_1"),
     ID(B("When you see red flares, move your tail. That's an airstrike. And watch the cranes for SPARKS-WELDER WASP.", "wasp"), "brief_3_2"),
@@ -66,7 +66,7 @@ export const BRIEFINGS = {
   ],
   4: [
     TW(3, HU("Hello? Is anybody out there?"), { sfx: "install", cam: [120, 0, 1000] }),
-    TW(3, P("It's asking a question. It wants an answer.", "05")),
+    TW(3, P("It's asking a question. It wants an answer.", "01")),
     TW(3, C("We can't. We can hear it, but we can't talk back. Not until we have every part.", "12")),
     ID(B("Socrates, you may want to sit down for this. LORD RATCHET stole your old foundry and bolted himself into a steam suit.", "ratchet"), "brief_4_1"),
     ID(S("That's MY foundry! I'm going to take him apart and label the pieces!", "10"), "brief_4_2"),
@@ -79,8 +79,8 @@ export const BRIEFINGS = {
   climb: [
     TW(4, S("Tuning coil's in. I built that coil myself, forty years ago. Still the best part in there.", "10"), { sfx: "install" }),
     TW(4, HU("...if you can hear this..."), { cam: [120, 0, 1000] }),
-    TW(4, P("I traced it. It's coming from past the edge of every map we have.", "17")),
-    TW(4, T("What's past the edge of the map?", "13")),
+    TW(4, P("I traced it. It's coming from past the edge of every map we have.", "06")),
+    TW(4, T("What's past the edge of the map?", "09")),
     TW(4, C("The humans.", "16"), { cam: [420, 0, 900] }),
     ID(B("Change of plan. DR. PINFEATHER got to the Sky-Elevator before we did. It's in about nine thousand pieces.", "pinfeather"), "brief_climb_1"),
     ID(B("The hover bikes are on the roof of that tower, and the only way up is to climb. He's wired the building, so don't stop to enjoy the view.", "pinfeather"), "brief_climb_2"),
@@ -94,12 +94,12 @@ export const BRIEFINGS = {
     ID(B("And DR. PINFEATHER got there ahead of us. Loves dynamite, hates everybody. He's wired the whole bridge to blow.", "pinfeather"), "brief_5_2"),
     B("He's got the SIGNAL BOARD on him. Try not to blow it up. He will try to blow you up.", "pinfeather"),
     ID(B("When the floor lights up under you, don't be standing on it. Shut him down before he shuts us down.", "pinfeather"), "brief_5_3"),
-    ID(P("Short fuse, big mouth. My favorite kind of target.", "05"), "brief_5_4"),
-    ID(T("Falling ten thousand feet doesn't hurt at all. It's the stopping!", "19"), "brief_5_5"),
+    ID(P("Short fuse, big mouth. My favorite kind of target.", "01"), "brief_5_4"),
+    ID(T("Falling ten thousand feet doesn't hurt at all. It's the stopping!", "20"), "brief_5_5"),
     ID(ALL("WE'LL KICK HIS ASS OUT OF THE SKY!"), "brief_5_6")
   ],
   6: [
-    TW(5, S("So this tower called a human machine out of the sky. All I did was tighten a bolt.", "18"), { sfx: "install" }),
+    TW(5, S("So this tower called a human machine out of the sky. All I did was tighten a bolt.", "10"), { sfx: "install" }),
     TW(5, HU("...say something... please..."), { cam: [120, 0, 1000] }),
     TW(5, T("It said please. Monsters don't say please.", "09")),
     VV("All right, so there's a voice. But those were GIANTS, darlings. Do you really want them back?"),
@@ -108,15 +108,15 @@ export const BRIEFINGS = {
     ID(B("He opened some kind of time rift in there. Mutants, dinosaurs, and BARREL-CHUCKER THE TOAD in the middle of it all.", "toad"), "brief_6_2"),
     ID(B("MORTAR-BACK THE TORTOISE is holding the far gate. When he starts shelling, keep moving and don't stop.", "tortoise"), "brief_6_3"),
     B("Mortar-Back is hauling the POWER TUBE around in that shell. Handle it like an egg. No offense.", "tortoise"),
-    ID(S("Dinosaurs. Big, loud and related to us. Every family's got a few.", "17"), "brief_6_4"),
-    ID(T("Never race a turtle uphill! Unless you have legs!", "02"), "brief_6_5"),
+    ID(S("Dinosaurs. Big, loud and related to us. Every family's got a few.", "06"), "brief_6_4"),
+    ID(T("Never race a turtle uphill! Unless you have legs!", "15"), "brief_6_5"),
     ID(ALL("TIME TO MAKE 'EM EXTINCT!"), "brief_6_6")
   ],
   7: [
     TW(6, HU("...we've been calling... for so long..."), { sfx: "install", cam: [120, 0, 1000] }),
     TW(6, C("They've been out there alone this whole time. And they never stopped calling.", "16")),
     TW(6, B("Caliban's heard it too. He heard it first. That's why he broke the tower.")),
-    TW(6, P("He's not scared of us. He's scared of them.", "05")),
+    TW(6, P("He's not scared of us. He's scared of them.", "01")),
     ID(B("This is the big one. Caliban is holed up in City Hall and he's running out of places to hide. RIOT-SHIELD THE LYNX is on the gate.", "lynx"), "brief_7_1"),
     ID(B("Don't waste shots on that shield. Get behind him, or use a bomb."), "brief_7_2"),
     ID(B("On the steps you'll meet HOBART, Caliban's personal muscle. When he jumps, get out from under that shadow. When he charges, make him hit the wall.", "hobart"), "brief_7_3"),
@@ -129,7 +129,7 @@ export const BRIEFINGS = {
     TW(7, S("That's all seven. Would you look at that. She's lit up like a birthday cake.", "10"), { sfx: "lights", from: [560, 60, 1150], cam: [0, 60, 1450], pan: 6 }),
     TW(7, HU("Hello? Is anybody out there? If you can hear this, say something. We've been calling for so"), { cam: [120, 0, 1000], cut: true }),
     TW(7, V("NOBODY ANSWERS THAT CALL BUT ME!"), { dark: true, sfx: "boom", team: { cockatoo: "11", petra: "12", socrates: "18", betto: "11" }, cam: [0, 105, 1400] }),
-    TW(7, P("He took the whole transmitter! It's on the throne!", "12"), { dark: true, team: { cockatoo: "11", petra: "12", socrates: "14", betto: "11" } }),
+    TW(7, P("He took the whole transmitter! It's on the throne!", "18"), { dark: true, team: { cockatoo: "11", petra: "12", socrates: "14", betto: "11" } }),
     TW(7, C("Then that's where we're going.", "02"), { dark: true }),
     ID(B("Every goon with a jetpack is covering him. Climb, dive, keep firing. If one gets behind you, hold back and swing around.", "hobart"), "brief_8_2"),
     B("When that throne lights up, find the gap in the flames. Bring him down, but bring that transmitter home in one piece. You too.", "caliban"),
@@ -177,14 +177,14 @@ const TARGETS = {
 const NAMES = { blackpaw: ["GENERAL BLACKPAW", "#ffc845"], cockatoo: ["CAPTAIN COCKATOO", "#8ff0a4"], petra: ["AGENT PETRA", "#ff8fc8"], socrates: ["SERGEANT SOCRATES", "#ff8a5c"], betto: ["BETTO", "#7cc8ff"], all: ["THE FREEDOM FIGHTERS", "#fff"], human: ["VOICE ON THE RADIO", "#7eefff"], villain: ["EMPEROR CALIBAN", "#ff6a4a"], vespera: ["VESPERA VERMIN, CALIBAN FM", "#b98cff"] };
 // Where the squad stands: x, feet y, size, which way they face, the poses they listen in (it changes from line to line), and the cheer.
 const SQUAD = [
-  { id: "socrates", x: 122, y: 636, s: 0.9, f: 1, idle: ["01"], cheer: "11" },
-  { id: "cockatoo", x: 300, y: 664, s: 1.03, f: 1, idle: ["01"], cheer: "10" },
-  { id: "petra", x: 1168, y: 640, s: 0.82, f: -1, idle: ["02"], cheer: "16" },
-  { id: "betto", x: 1000, y: 664, s: 0.98, f: -1, idle: ["06"], cheer: "07" }
+  { id: "socrates", x: 122, y: 636, s: 0.9, f: 1, idle: ["01", "10", "03"], cheer: "11" },
+  { id: "cockatoo", x: 300, y: 664, s: 1.03, f: 1, idle: ["03", "17", "09"], cheer: "10" },
+  { id: "petra", x: 1146, y: 640, s: 0.82, f: -1, idle: ["01", "06", "09"], cheer: "16" },
+  { id: "betto", x: 1000, y: 664, s: 0.98, f: -1, idle: ["20", "10", "09"], cheer: "07" }
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=521`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=522`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -220,8 +220,8 @@ export class Briefing {
     for (const b of BRIEFINGS[num] || []) if (ACT[b.id]) roomOf(ACT[b.id]);
     pic("assets/briefing/room_screen_arm.webp");
     for (const b of BRIEFINGS[num] || []) if (b.show) pic(TARGETS[b.show][1]);
-    for (const h of SQUAD) for (const n of [...h.idle, h.cheer]) loadPose(h.id, n);
-    for (const b of BRIEFINGS[num] || []) if (b.pose) loadPose(b.who, b.pose);
+    for (const h of SQUAD) for (const n of [...h.idle, h.cheer]) loadPlanted(h.id, n);
+    for (const b of BRIEFINGS[num] || []) if (b.pose) loadPlanted(b.who, b.pose);
     this.scene.preload(BRIEFINGS[num] || []); this.fresh = true;
     if (num !== "end" && num !== "rescue") pic(num === "climb" ? CLIMB_PIC : `assets/cards/level_${num}.webp`);
   }
@@ -383,14 +383,12 @@ export class Briefing {
   }
 
   hero(ctx, assets, h, i, time, cheer, open) {
-    const hop = cheer ? Math.abs(Math.sin(this.beatT * 8.5 + i * 0.9)) * 30 : Math.sin(time * 1.9 + i * 1.7) * 1.6;
+    const hop = cheer ? Math.abs(Math.sin(this.beatT * 8.5 + i * 0.9)) * 30 : 0; // only a cheer gets anybody off the ground
     ctx.save();
     ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(h.x, h.y + 3, 66, 10, 0, 0, 7); ctx.fill();
-    // A little hop when he starts talking, so you see who it is. Listeners hold still.
-    const mine = this.b.who === h.id, pop = mine ? Math.sin(Math.min(1, this.beatT / 0.22) * Math.PI) * 12 : 0;
-    const n = cheer ? h.cheer : mine && this.b.pose ? this.b.pose : h.idle[((this.n + i * 2) >> 1) % h.idle.length];
-    const lean = cheer ? Math.sin(this.beatT * 8.5 + i) * 0.06 : mine && open ? Math.sin(time * 5) * 0.012 : 0;
-    if (!drawPose(ctx, h.id, n, h.x, h.y - hop - pop, h.s, h.f, open, lean)) drawPose(ctx, h.id, h.idle[0], h.x, h.y - hop, h.s, h.f, 0, lean);
+    // Listeners shift pose now and then, always between two lines, and never all at once. Their feet stay put.
+    const n = cheer ? h.cheer : this.b.who === h.id && this.b.pose ? this.b.pose : h.idle[((this.n + i) >> 1) % h.idle.length];
+    if (!drawPlanted(ctx, h.id, n, h.x, h.y - hop, h.s, h.f, open)) drawPlanted(ctx, h.id, h.idle[0], h.x, h.y - hop, h.s, h.f, 0);
     ctx.restore();
   }
 

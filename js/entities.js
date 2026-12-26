@@ -1,8 +1,8 @@
-import { RUN_CYCLE } from "./sprites.js?v=521";
-import { devCheatDeath } from "./devmode.js?v=521";
-import { sound } from "./audio.js?v=521";
-import { wakeUp } from "./redeyes.js?v=521";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=521";
+import { RUN_CYCLE } from "./sprites.js?v=522";
+import { devCheatDeath } from "./devmode.js?v=522";
+import { sound } from "./audio.js?v=522";
+import { wakeUp } from "./redeyes.js?v=522";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=522";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -10,7 +10,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=521";
+} from "./level.js?v=522";
 
 const GRAVITY = 2150;
 

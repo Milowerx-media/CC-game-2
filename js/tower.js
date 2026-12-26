@@ -2,8 +2,8 @@
 // Caliban broke the transmitter at Radio Free Wasteland into seven parts and gave one to each boss. Every part you win back clears up a voice in the static.
 // This file holds the parts, what the voice says, and the three painted scenes: the tower at night, the helicopter rescue and the closing card.
 // The dialogue is in js/briefing.js with everything else the squad says.
-import { sound } from "./audio.js?v=521";
-import { drawPose, loadPose } from "./poses.js?v=521";
+import { sound } from "./audio.js?v=522";
+import { drawPlanted, drawPose, loadPlanted, loadPose } from "./poses.js?v=522";
 
 // Level 1 to 7. art = a picture in assets/items for now. When the owner paints the real parts, change the art here and nothing else.
 export const PARTS = [
@@ -27,7 +27,7 @@ export const CHOPPER = { side: "assets/story/chopper_side.webp", rotor: "assets/
 
 const pics = new Map();
 export function art(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=521`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=522`; pics.set(src, i); }
   const i = pics.get(src); return i.complete && i.naturalWidth ? i : null;
 }
 const itemPic = (n) => art(`assets/items/${n}.png`);
@@ -42,7 +42,7 @@ const BEACONS = [[346, 26], [284, 70], [410, 118], [290, 164], [346, 250]];
 const LETTERS = [[552, 136, 238, 74, "80,225,255", 3], [546, 204, 254, 82, "255,80,50", 6]];
 const DISH = [414, 34], HOME = [0, 105, 1400];
 const CROWD = [["cow", 1420, 832], ["dog", 1560, 846], ["owl", 2150, 846], ["mouse", 2290, 858], ["walrus", 2420, 850], ["flamingo", 2560, 850], ["sheep", 3030, 846], ["bull", 3170, 856], ["turtle", 3300, 850], ["hawk", 3560, 850], ["robot", 3700, 858], ["tiger", 3860, 850], ["lion", 3990, 856]];
-const TEAM = { blackpaw: [680, 802, 0.35, 1, ["01"]], socrates: [215, 806, 0.42, 1, ["01"]], cockatoo: [425, 818, 0.46, 1, ["01"]], petra: [925, 814, 0.42, -1, ["02"]], betto: [1085, 808, 0.44, -1, ["06"]] };
+const TEAM = { blackpaw: [680, 802, 0.35, 1, ["01"]], socrates: [215, 806, 0.42, 1, ["01"]], cockatoo: [425, 818, 0.46, 1, ["03"]], petra: [925, 814, 0.42, -1, ["01"]], betto: [1085, 808, 0.44, -1, ["20"]] };
 
 let night = null; // the street after dark, made once
 function makeNight() {
@@ -85,9 +85,9 @@ export class StoryScene {
   preload(beats) {
     for (const b of beats) {
       if (!b.scene) continue;
-      if (b.pose) loadPose(b.who, b.pose);
+      if (b.pose) (b.scene === "tower" ? loadPlanted : loadPose)(b.who, b.pose);
       if (b.who === "cockatoo" && MOOD[b.pose]) art(`assets/story/captain_${b.mood || MOOD[b.pose]}.webp`);
-      if (b.scene === "tower") { makeNight(); for (const k in TEAM) TEAM[k][4].forEach((n) => loadPose(k, n)); PARTS.forEach((p) => itemPic(p.art)); }
+      if (b.scene === "tower") { makeNight(); for (const k in TEAM) TEAM[k][4].forEach((n) => loadPlanted(k, n)); PARTS.forEach((p) => itemPic(p.art)); }
       if (b.crowd) CROWD.forEach(([n]) => art(`assets/npc_${n}.png`));
       if (b.scene === "rescue") { ["assets/sky/bg_sky.webp", "assets/sky/cloud_warm.webp", "assets/sky/cloud_lavender.webp", "assets/sky/boom.webp", "assets/pano_sky_0.jpg", CHOPPER.side, CHOPPER.rotor, CHOPPER.front].filter(Boolean).forEach(art); }
     }
@@ -175,10 +175,10 @@ export class StoryScene {
       ctx.drawImage(img, x - w / 2, y - h + bob, w, h); ctx.globalAlpha = 1;
     });
     if (!b.empty) for (const id in TEAM) {
-      const [x, y, s, f, idle] = TEAM[id], mine = b.who === id, pop = mine ? Math.sin(clamp(t / 0.22, 0, 1) * Math.PI) * 10 : 0;
+      const [x, y, s, f, idle] = TEAM[id], mine = b.who === id;
       ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(x, y + 2, 46, 8, 0, 0, 7); ctx.fill();
       const num = mine && b.pose ? b.pose : b.team ? b.team[id] || idle[0] : idle[0]; // only the one who is talking changes pose. The drawings differ too much for listeners to swap in a wide shot
-      if (!drawPose(ctx, id, num, x, y - pop + Math.sin(time * 1.9 + x) * 1.2, s, f, mine ? open : 0)) drawPose(ctx, id, idle[0], x, y, s, f, 0);
+      if (!drawPlanted(ctx, id, num, x, y, s, f, mine ? open : 0)) drawPlanted(ctx, id, idle[0], x, y, s, f, 0);
     }
     ctx.restore();
     if (b.dark && b.sfx === "boom") { const f = Math.max(0, 1 - t / 0.5); ctx.fillStyle = `rgba(255,220,170,${f})`; ctx.fillRect(0, 0, 1280, 720); }
