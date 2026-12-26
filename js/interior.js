@@ -1,7 +1,7 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { HERO_SIZE } from "./entities.js?v=501";
-import { sound } from "./audio.js?v=501";
+import { HERO_SIZE } from "./entities.js?v=502";
+import { sound } from "./audio.js?v=502";
 
 export const INTERIORS = {
   tavern: {
@@ -933,6 +933,21 @@ const PERCHES = {
 INTERIORS.bazaar.npcs.push(...INTERIORS.outpost.npcs.filter((n) => n.id === "maggie"));
 INTERIORS.outpost.npcs = INTERIORS.outpost.npcs.filter((n) => n.id !== "maggie");
 
+// Milo stands on the Bazaar floor, not on the furniture, so he can stroll around once his walk drawings are in.
+INTERIORS.bazaar.npcs.push({
+  id: "milo", sprite: "milo", name: "MILO", role: "Records & Movies",
+  x: 440, y: 586, interactX: 490, interactY: 596, scale: 1.12, interactRadius: 118, patrolRangeX: 90, patrolRangeY: 34,
+  stationaryBehindCounter: true, // take this line out once assets/npc_milo_walk.png exists, and add "milo" to npcWalkKeys in sprites.js
+  behindCounter: false, accent: "#e0483a", talked: false, giftGiven: false,
+  getDialogue(heroId, giftGiven) {
+    if (!giftGiven) return {
+      lines: ["Oh. A customer. In the daytime. Great.", "Name's Milo. Records, movies, coffee. I'd say browse, but you already are."],
+      reward: { type: "heal_shield", label: "TAKE THE SNACK HE WASN'T GOING TO EAT (FULL HP + SHIELD)" }
+    };
+    return { lines: ["If you find any Mile Zero CDs out there, I pay fair. If you scratch them, we're going to have a talk.", "Put something good on the jukebox. Please."], reward: null };
+  }
+});
+
 for (const room of Object.values(INTERIORS)) {
   for (const npc of room.npcs || []) {
     const spot = PERCHES[npc.id];
@@ -1672,7 +1687,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
     } else {
       ctx.translate(shiftX, -liftY);
       ctx.rotate(tilt);
-      if (facing === -1) ctx.scale(-1, 1);
+      if (facing === -1 && npc.sprite !== "milo") ctx.scale(-1, 1); // Milo has lettering on his hoodie
       ctx.drawImage(img, -drawW * 0.5, -drawH + 4, drawW, drawH);
     }
     // Live eyelid blink overlay right on full-body interior shopkeepers so they feel genuinely alive!
@@ -1727,7 +1742,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
   ctx.save();
   const hasReward = !npc.giftGiven && [
     "bartender", "scavenger", "roxie", "bolt", "sarge", "doc", "wrench", "vex", "barnaby", "maggie",
-    "clinic_doc", "repair_bull", "repair_bolt", "repair_tusk", "armory_strider", "armory_lion", "bazaar_lion"
+    "clinic_doc", "repair_bull", "repair_bolt", "repair_tusk", "armory_strider", "armory_lion", "bazaar_lion", "milo"
   ].includes(npc.id);
   const topOffset = npc.behindCounter
     ? (npc.useCounterSurfaceY ? renderH * 1.15 * (npc.counterShowFrac || 0.56) + 14 : renderH * 0.72)
@@ -1940,6 +1955,14 @@ function drawInteriorHeroArt(ctx, session, assets, player, time) {
 
 // Per-NPC portrait framing & exact eye coordinates (normalized 0..1 on tight PNG) for live blinking & head-tilting!
 const NPC_PORTRAIT_SPECS = {
+  milo: {
+    cropFrac: 0.44, offsetY: 8, pivotU: 0.50, pivotV: 0.28,
+    lidColor: "#a3796a", creaseColor: "#4a3024",
+    eyes: [
+      { u: 0.413, v: 0.112, rx: 0.056, ry: 0.024 },
+      { u: 0.590, v: 0.112, rx: 0.056, ry: 0.024 }
+    ]
+  },
   dog: {
     cropFrac: 0.48, offsetY: 10, pivotU: 0.48, pivotV: 0.36,
     lidColor: "#c5874c", creaseColor: "#4a2a14",

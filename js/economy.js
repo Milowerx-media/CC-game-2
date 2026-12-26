@@ -1,4 +1,4 @@
-import { TUNE } from "./feel.js?v=501";
+import { TUNE } from "./feel.js?v=502";
 // Feather-Phone Wasteland Economy: Water Vials (💧), 40 Distinct Scavengeable Items,
 // Tailor-Made Merchant Inventories, and Ellay City Warp-Beacon Progress!
 
@@ -420,6 +420,47 @@ export const BOMB_CATALOG = {
 // Individual Character Merchant Profiles — EVERY character in Ellay has their own specialty,
 // Water Vial budget, stock size (some carry only 3 items!), and unique signature goods!
 export const MERCHANT_PROFILES = {
+  milo: {
+    id: "milo",
+    merchantName: "MILO",
+    shopTitle: "MILO'S RECORDS & MOVIES",
+    specialty: "RECORDS, MOVIES & COFFEE",
+    shortTag: "RECORDS & MOVIES",
+    startVials: 300,
+    accent: "#e0483a",
+    stock: [
+      {
+        id: "milo_vinyl", name: "MILO'S SECOND-BEST RECORD", category: "relic", rarity: "uncommon",
+        art: "vinyl_record", colors: ["#242830", "#ff6b57", "#ffd166"], price: 20, weight: 0.5,
+        stat: "COLLECTIBLE RELIC (STASH)",
+        desc: "His best one is not for sale. Don't ask. Adds to your pack!",
+        effect: "stash:vinyl_record",
+        maxPurchases: 1
+      },
+      {
+        id: "milo_reel", name: "MIDNIGHT MOVIE REEL", category: "relic", rarity: "rare",
+        art: "film_reel", colors: ["#c9d6e3", "#ff6b57", "#ffd166"], price: 26, weight: 1.5,
+        stat: "RARE RELIC (STASH)",
+        desc: "Milo has seen it forty times. He says it is fine. Adds to your pack!",
+        effect: "stash:hollywood_reel",
+        maxPurchases: 1
+      },
+      {
+        id: "milo_coffee", name: "MILO'S BLACK COFFEE", category: "aid", rarity: "common",
+        art: "rad_tonic", colors: ["#6b4a2f", "#ffae36", "#2a1a10"], price: 12, weight: 0.4,
+        stat: "RAPID FIRE",
+        desc: "Three days old. Strong enough to keep an owl up during the day.",
+        effect: "rapid"
+      },
+      {
+        id: "milo_first_aid", name: "GLOVEBOX FIRST AID", category: "aid", rarity: "uncommon",
+        art: "stimpak", colors: ["#ff5c4d", "#eef6ff", "#8c1f12"], price: 16, weight: 0.5,
+        stat: "+3 HEARTS",
+        desc: "From the glovebox of a tour van that no longer runs.",
+        effect: "heal3"
+      }
+    ]
+  },
   grizzly: {
     id: "grizzly",
     merchantName: "GRIZZLY",
@@ -1625,7 +1666,8 @@ export const NPC_MERCHANT_MAP = {
   armory_tiger: "stripes",
   sarge: "mane",
   armory_lion: "mane",
-  bazaar_lion: "mane"
+  bazaar_lion: "mane",
+  milo: "milo"
 };
 
 export function resolveMerchantId(npc = null, storeId = "tavern") {

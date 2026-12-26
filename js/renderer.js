@@ -1,15 +1,16 @@
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=501";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=501";
-import { drawFreed, drawFreedTalk } from "./redeyes.js?v=501";
-import { talkOpen } from "./beaks.js?v=501";
-import { HERO_SIZE } from "./entities.js?v=501";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=502";
+import { bossAnim } from "./bossanim.js?v=502";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=502";
+import { drawFreed, drawFreedTalk } from "./redeyes.js?v=502";
+import { talkOpen } from "./beaks.js?v=502";
+import { HERO_SIZE } from "./entities.js?v=502";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=501";
+} from "./level.js?v=502";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2037,7 +2038,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=501`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=502`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -4972,15 +4973,16 @@ function drawSludgeGatorBoss(ctx, assets, boss, time) {
     ctx.fill();
   }
 
-  const useAtk = firing && assets && assets.bossGatorAttack && assets.bossGatorAttack.complete && assets.bossGatorAttack.naturalWidth > 0;
+  const an = bossAnim(boss, time, GROUND_Y);
+  const useAtk = !an && firing && assets && assets.bossGatorAttack && assets.bossGatorAttack.complete && assets.bossGatorAttack.naturalWidth > 0;
   const img = useAtk ? assets.bossGatorAttack : (assets && assets.bossGator);
   const flashImg = useAtk ? (assets && assets.flashSheets && assets.flashSheets.bossGatorAttack) : (assets && assets.flashSheets && assets.flashSheets.bossGator);
   if (img && img.complete && img.naturalWidth > 0) {
     const drawH = 286;
     const drawW = drawH * (img.naturalWidth / img.naturalHeight);
     const moving = Math.abs(boss.vx || 0) > 20;
-    const stompBob = moving ? Math.abs(Math.sin(time * 9)) * 7 : Math.sin(time * 3.8) * 3;
-    const tilt = moving ? boss.facing * Math.sin(time * 9) * 0.05 : firing ? boss.facing * -0.04 : 0;
+    const stompBob = an ? 0 : moving ? Math.abs(Math.sin(time * 9)) * 7 : Math.sin(time * 3.8) * 3;
+    const tilt = an ? 0 : moving ? boss.facing * Math.sin(time * 9) * 0.05 : firing ? boss.facing * -0.04 : 0;
     const sinkY = (boss.submergeDepth || 0) * 190;
 
     ctx.save();
@@ -4991,12 +4993,12 @@ function drawSludgeGatorBoss(ctx, assets, boss, time) {
     ctx.rotate(tilt);
     ctx.scale(boss.facing, 1);
     const offX = useAtk ? -drawW * 0.44 : -drawW * 0.5;
-    ctx.drawImage(img, offX, -drawH, drawW, drawH);
+    if (an) an.draw(ctx, flash); else ctx.drawImage(img, offX, -drawH, drawW, drawH);
 
     // Volumetric Glowing Toxic Fire-Goop Jet erupting physically STRAIGHT OUT OF his brass cannon funnel mouth (zero cut-off edge!)
-    if (firing) {
-      const mX = offX + drawW - 6;
-      const mY = -drawH * 0.43;
+    if (an ? an.firing : firing) {
+      const mX = an ? an.muzzle[0] : offX + drawW - 6;
+      const mY = an ? an.muzzle[1] : -drawH * 0.43;
       const pulse = 0.85 + Math.sin(time * 36) * 0.22;
       const jetLen = (enraged ? 175 : 135) * pulse;
       const jg = ctx.createRadialGradient(mX + 18, mY, 8, mX + jetLen * 0.48, mY, jetLen * 0.85);
@@ -5024,7 +5026,7 @@ function drawSludgeGatorBoss(ctx, assets, boss, time) {
       }
     }
 
-    if (flash && flashImg) {
+    if (!an && flash && flashImg) {
       ctx.globalAlpha = 0.72;
       ctx.drawImage(flashImg, offX, -drawH, drawW, drawH);
     }
@@ -5073,13 +5075,14 @@ function drawGeneralFangBoss(ctx, assets, boss, time) {
   ctx.ellipse(footX, GROUND_Y + 4, 96 * altFrac, 13 * altFrac, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  const an = bossAnim(boss, time, GROUND_Y);
   const img = assets && assets.bossFang;
   const flashImg = assets && assets.flashSheets && assets.flashSheets.bossFang;
   if (img && img.complete && img.naturalWidth > 0) {
     const drawH = 278;
     const drawW = drawH * (img.naturalWidth / img.naturalHeight);
-    const hoverBob = boss.jetOn ? Math.sin(time * 8) * 6 : Math.sin(time * 4) * 2.5;
-    const tilt = dashing ? boss.facing * 0.18 : boss.jetOn ? (boss.vx || 0) * 0.0003 : 0;
+    const hoverBob = boss.jetOn ? Math.sin(time * 8) * 6 : an ? 0 : Math.sin(time * 4) * 2.5;
+    const tilt = dashing ? boss.facing * (an ? 0.06 : 0.18) : boss.jetOn ? (boss.vx || 0) * 0.0003 : 0;
 
     ctx.save();
     ctx.translate(footX, footY + 6 + hoverBob);
@@ -5118,8 +5121,8 @@ function drawGeneralFangBoss(ctx, assets, boss, time) {
       ctx.fill();
     }
 
-    ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
-    if (flash && flashImg) {
+    if (an) an.draw(ctx, flash); else ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+    if (!an && flash && flashImg) {
       ctx.globalAlpha = 0.72;
       ctx.drawImage(flashImg, -drawW * 0.5, -drawH, drawW, drawH);
     }
@@ -5155,14 +5158,15 @@ function drawLordRatchetBoss(ctx, assets, boss, time) {
     ctx.fill();
   }
 
+  const an = bossAnim(boss, time, GROUND_Y);
   const img = assets && assets.bossRatchet;
   const flashImg = assets && assets.flashSheets && assets.flashSheets.bossRatchet;
   if (img && img.complete && img.naturalWidth > 0) {
     const drawH = 312;
     const drawW = drawH * (img.naturalWidth / img.naturalHeight);
     const moving = Math.abs(boss.vx || 0) > 20;
-    const bob = moving ? Math.abs(Math.sin(time * 8.5)) * 7 : Math.sin(time * 4.2) * 2.5;
-    const tilt = moving ? boss.facing * Math.sin(time * 8.5) * 0.045 : 0;
+    const bob = an ? 0 : moving ? Math.abs(Math.sin(time * 8.5)) * 7 : Math.sin(time * 4.2) * 2.5;
+    const tilt = an ? 0 : moving ? boss.facing * Math.sin(time * 8.5) * 0.045 : 0;
 
     ctx.save();
     ctx.translate(footX, footY + 6 - bob);
@@ -5180,12 +5184,12 @@ function drawLordRatchetBoss(ctx, assets, boss, time) {
       ctx.fill();
     }
 
-    ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+    if (an) an.draw(ctx, flash); else ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
 
     // Crackling blue Tesla-Coil lightning glow at cannon tip!
     if (teslaOn || enraged) {
-      const tx = 112;
-      const ty = -148;
+      const tx = an ? an.muzzle[0] : 112;
+      const ty = an ? an.muzzle[1] : -148;
       const tg = ctx.createRadialGradient(tx, ty, 4, tx, ty, teslaOn ? 58 : 34);
       tg.addColorStop(0, "rgba(220, 252, 255, 0.92)");
       tg.addColorStop(0.5, "rgba(92, 238, 255, 0.52)");
@@ -5196,7 +5200,7 @@ function drawLordRatchetBoss(ctx, assets, boss, time) {
       ctx.fill();
     }
 
-    if (flash && flashImg) {
+    if (!an && flash && flashImg) {
       ctx.globalAlpha = 0.72;
       ctx.drawImage(flashImg, -drawW * 0.5, -drawH, drawW, drawH);
     }
@@ -5229,10 +5233,11 @@ function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
   ctx.ellipse(footX, GROUND_Y + 6, 125 * shScale, 18 * shScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  const an = bossAnim(mb, time, GROUND_Y);
   const idleKey = isTarantula ? "bossTarantula" : isWasp ? "bossWasp" : isToad ? "bossToad" : isTortoise ? "bossTortoise" : isLynx ? "bossLynx" : "bossBruiser";
   const atkKey = isTarantula ? "bossTarantulaAttack" : isWasp ? "bossWaspAttack" : isToad ? "bossToadAttack" : isTortoise ? "bossTortoiseAttack" : isLynx ? "bossLynxAttack" : "bossBruiserAttack";
   const useWasp4Pose = isWasp && assets && assets.bossWasp4Pose && assets.bossWasp4Pose.complete && assets.bossWasp4Pose.naturalWidth > 0;
-  const useAtk = !useWasp4Pose && attacking && assets && assets[atkKey] && assets[atkKey].complete && assets[atkKey].naturalWidth > 0;
+  const useAtk = !an && !useWasp4Pose && attacking && assets && assets[atkKey] && assets[atkKey].complete && assets[atkKey].naturalWidth > 0;
   const img = useWasp4Pose ? assets.bossWasp4Pose : (useAtk ? assets[atkKey] : (assets && assets[idleKey]));
   const flashImg = useWasp4Pose
     ? (assets && assets.flashSheets && assets.flashSheets.bossWasp4Pose)
@@ -5248,14 +5253,14 @@ function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
     const drawW = drawH * (frameW / img.naturalHeight);
     const moving = Math.abs(mb.vx || 0) > 22;
     const stridePhase = time * (charging ? 15 : 9.2);
-    const bob = isWasp
+    const bob = an ? 0 : isWasp
       ? Math.sin(time * 10.5) * 10
       : moving
         ? Math.abs(Math.sin(stridePhase)) * 9
         : Math.sin(time * 4.2) * 3;
-    const strideScaleX = !isWasp && moving ? 1 + Math.sin(stridePhase * 2) * 0.035 : 1;
-    const strideScaleY = !isWasp && moving ? 1 - Math.sin(stridePhase * 2) * 0.03 : 1;
-    const tilt = charging ? mb.facing * 0.14 : stunned ? -mb.facing * 0.08 : isWasp ? (mb.vx || 0) * 0.00028 : moving ? mb.facing * Math.sin(stridePhase) * 0.055 : 0;
+    const strideScaleX = !an && !isWasp && moving ? 1 + Math.sin(stridePhase * 2) * 0.035 : 1;
+    const strideScaleY = !an && !isWasp && moving ? 1 - Math.sin(stridePhase * 2) * 0.03 : 1;
+    const tilt = an ? 0 : charging ? mb.facing * 0.14 : stunned ? -mb.facing * 0.08 : isWasp ? (mb.vx || 0) * 0.00028 : moving ? mb.facing * Math.sin(stridePhase) * 0.055 : 0;
 
     ctx.save();
     ctx.translate(footX, footY + 6 - bob);
@@ -5306,7 +5311,7 @@ function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
       ctx.strokeStyle = "rgba(92, 238, 255, 0.75)";
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.roundRect(-105, -210, 72, 158, 12);
+      if (an) ctx.roundRect(-114, -258, 84, 186, 14); else ctx.roundRect(-105, -210, 72, 158, 12);
       ctx.stroke();
     } else if (isBruiser && (charging || enraged)) {
       const bg = ctx.createRadialGradient(-40, -138, 12, -40, -138, charging ? 105 : 68);
@@ -5319,7 +5324,9 @@ function drawUniqueChapterMiniBoss(ctx, assets, mb, time) {
       ctx.fill();
     }
 
-    if (useWasp4Pose) {
+    if (an) {
+      ctx.scale(-1, 1); an.draw(ctx, flash); // these drawings face right
+    } else if (useWasp4Pose) {
       // 4-Pose Animated Wing-Flapping Sparks-Welder Wasp (0: Wings Up, 1: Wings Down, 2: Torch Fire, 3: Dive Charge!)
       const poseIdx =
         mb.state === "swoopStrafe" ? 3 :
@@ -5390,14 +5397,15 @@ function drawOverlordGrizzBoss(ctx, assets, mb, time) {
   ctx.ellipse(footX, GROUND_Y + 6, 152, 20, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  const an = bossAnim(mb, time, GROUND_Y);
   const img = assets && assets.bossGrizz;
   const flashImg = assets && assets.flashSheets && assets.flashSheets.bossGrizz;
   if (img && img.complete && img.naturalWidth > 0) {
     const drawH = 342;
     const drawW = drawH * (img.naturalWidth / img.naturalHeight);
     const moving = Math.abs(mb.vx || 0) > 25;
-    const bob = moving ? Math.abs(Math.sin(time * (charging ? 15 : 8))) * 8 : Math.sin(time * 4) * 3;
-    const tilt = charging ? mb.facing * 0.12 : stunned ? -mb.facing * 0.08 : moving ? mb.facing * Math.sin(time * 8) * 0.04 : 0;
+    const bob = an ? 0 : moving ? Math.abs(Math.sin(time * (charging ? 15 : 8))) * 8 : Math.sin(time * 4) * 3;
+    const tilt = an ? 0 : charging ? mb.facing * 0.12 : stunned ? -mb.facing * 0.08 : moving ? mb.facing * Math.sin(time * 8) * 0.04 : 0;
 
     ctx.save();
     ctx.translate(footX, footY + 6 - bob);
@@ -5407,7 +5415,7 @@ function drawOverlordGrizzBoss(ctx, assets, mb, time) {
     // Twin roaring orange diesel exhaust flames shooting out of Overlord Grizz's chrome pipes!
     const flk = 0.8 + Math.sin(time * 46) * 0.25;
     const pipeLen = (charging || enraged ? 92 : 52) * flk;
-    for (const px of [-34, 18]) {
+    for (const px of an ? [] : [-34, 18]) { // the walking drawings have their own flames
       const eg = ctx.createLinearGradient(px, -310, px - 22, -310 - pipeLen);
       eg.addColorStop(0, "rgba(255, 250, 210, 0.95)");
       eg.addColorStop(0.45, "rgba(255, 130, 30, 0.78)");
@@ -5433,8 +5441,8 @@ function drawOverlordGrizzBoss(ctx, assets, mb, time) {
       ctx.fill();
     }
 
-    ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
-    if (flash && flashImg) {
+    if (an) an.draw(ctx, flash); else ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+    if (!an && flash && flashImg) {
       ctx.globalAlpha = 0.72;
       ctx.drawImage(flashImg, -drawW * 0.5, -drawH, drawW, drawH);
     }

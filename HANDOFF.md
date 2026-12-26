@@ -247,3 +247,15 @@ Bots played full campaigns on keyboard, controller and touch, alone and in co-op
 - New Level 8, Skyline Chase (hover bikes, 1 or 2 players).
 - New safe puzzles: fuse box and code lock. Neither uses bobby pins.
 - All 53 voice clips leveled to the same loudness.
+
+
+## Bosses that really walk (Story Preview 5)
+- `js/bossanim.js` picks one of 16 drawings per boss; `js/bosssheets.js` holds cell size, feet, scale and walk order (written by the sheet builder, not by hand).
+- `assets/boss_<kind>_anim.webp`: 4 x 4 cells. Rows 1-2 walking, row 3 brace / aim / fire / lower, row 4 crouch / rear up / slam / dizzy. All face right.
+- Feet turn over with the distance walked. The fire drawing shows when a shot really leaves (`shotCount` drops or `step` rises). The slam drawing shows on landing.
+- `use` = other drawings for one attack, `slam` / `dash` = other drawing for those moments, `left` = copies for facing left (the Lynx's STOP sign).
+- No sheet for a boss (Hobart for now) means the old single picture is used.
+
+## Milo
+- Shopkeeper in the Grand Wasteland Bazaar: `js/interior.js` (words), `js/economy.js` (stock), `assets/npc_milo.png`.
+- He needs `assets/npc_milo_walk.png` (1024 x 1024, 4 x 4: front, 3/4, side, back). Then add "milo" to `npcWalkKeys` in sprites.js and remove his `stationaryBehindCounter` line.

@@ -1,12 +1,13 @@
 // Two bosses drawn by the owner: DR. PINFEATHER (Level 5) and HOBART (Level 7). Behaviour and drawing are both in this file.
 // Every attack gives a warning first, and every fight has an opening: Pinfeather gets winded, Hobart gets dazed when he hits a wall.
-import { sound } from "./audio.js?v=501";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=501";
+import { sound } from "./audio.js?v=502";
+import { bossAnim, loadBossAnim } from "./bossanim.js?v=502";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=502";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pics = {};
 export function bossPic(name) {
-  if (!pics[name]) { pics[name] = new Image(); pics[name].src = `assets/${name}.webp?v=501`; }
+  if (!pics[name]) { pics[name] = new Image(); pics[name].src = `assets/${name}.webp?v=502`; }
   return pics[name].complete && pics[name].naturalWidth ? pics[name] : null;
 }
 
@@ -25,6 +26,7 @@ class SyndicateBoss {
   get grounded() { return this.y + this.h >= GROUND_Y - 0.5; }
 
   startIntro(fx) {
+    loadBossAnim(this.bossKind);
     this.active = true; this.x = this.arenaRight - 270; this.y = -this.h - 20; this.vy = 260; this.state = "introDrop"; this.stateTimer = 1.4; this.facing = -1;
     ["boss_hobart_idle", "boss_hobart_side", "boss_pinfeather_idle", "boss_pinfeather_attack", "boss_pinfeather_side"].filter((n) => n.includes(this.bossKind)).forEach(bossPic);
     for (const k in POSES) if (k.startsWith(this.bossKind)) bossPic(POSES[k]);
@@ -195,6 +197,13 @@ export function drawSyndicateBoss(ctx, b, time) {
   ctx.fillStyle = aim ? `rgba(${lock ? 255 : 20},${lock ? 50 : 8},${lock ? 40 : 24},${lock ? 0.65 : 0.5})` : `rgba(0,0,0,${0.46 * (1 - up)})`;
   ctx.beginPath(); ctx.ellipse(footX, GROUND_Y + 4, aim ? 108 : 84 * (1 - up * 0.6), aim ? 15 : 12, 0, 0, 7); ctx.fill();
   if (aim) { ctx.strokeStyle = "#ffe066"; ctx.lineWidth = 3; ctx.setLineDash([10, 7]); ctx.beginPath(); ctx.ellipse(footX, GROUND_Y + 4, 116, 18, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+
+  const an = bossAnim(b, time, GROUND_Y);
+  if (an) {
+    ctx.save(); ctx.translate(footX, footY + 6); ctx.scale(b.facing, 1); an.draw(ctx, b.hitFlash > 0); ctx.restore();
+    if (st === "dazed") for (let i = 0; i < 4; i++) { const a = time * 5 + i * 1.57, x = footX + Math.cos(a) * 46, y = footY - (hob ? 292 : 214) + Math.sin(a) * 10; ctx.fillStyle = "#ffe066"; ctx.font = "900 20px sans-serif"; ctx.textAlign = "center"; ctx.fillText("★", x, y); }
+    ctx.restore(); return;
+  }
 
   const run = st === "charge" || st === "scurry", side = run || (st === "idle" && Math.abs(b.vx) > 90);
   const name = hob ? (side ? "boss_hobart_side" : "boss_hobart_idle") : side ? "boss_pinfeather_side" : st === "detonate" ? "boss_pinfeather_attack" : "boss_pinfeather_idle";
