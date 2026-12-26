@@ -1,6 +1,6 @@
 CAPTAIN COCKATOO: LINES TO RECORD
 
-399 lines to record. 180 are already recorded and are not listed.
+359 lines to record. 220 are already recorded and are not listed.
 
 General Blackpaw is first, starting with the opening of the game.
 
@@ -13,11 +13,9 @@ The gray line above a line is what somebody says just before it, so you know wha
   AGENT PETRA: 61
   SGT. SOCRATES: 66
   BETTO: 79
-  THE HUMAN VOICE ON THE RADIO: 19
   EMPEROR CALIBAN: 4
   VESPERA VERMIN (CALIBAN FM): 2
-  RATINI: 11
-  DR. PINFEATHER: 6
+  RATINI: 2
   THE BOSSES, ONE LINE EACH WHEN THEY ARE BEATEN: 11
   EVERYBODY SHOUTS TOGETHER: 10
   SPARKS, WEAPONS TINKER: 5
@@ -34,7 +32,6 @@ The gray line above a line is what somebody says just before it, so you know wha
   CAPTAIN TUSK, HEAVY ARMOR WELDER: 4
   SARGE SHELL, ARMORY QUARTERMASTER: 6
   MAJOR MANE, OPERATIONS COMMANDER: 4
-  MADAM PLUME, GRAND BAZAAR CURATOR: 6
   MILO, RECORDS & MOVIES: 4
 
 ==================================================
@@ -817,97 +814,6 @@ BETTO: 79 LINES
      squad_relief_betto.mp3
 
 ==================================================
-THE HUMAN VOICE ON THE RADIO: 19 LINES
-==================================================
-Tired, warm, a long way off. Slightly broken up, like a bad signal.
-
---- Before Level 2 ---
-
-     (Sgt. Socrates: Receiver's in. Don't get excited. All you'll ever hear on this thing is static.)
-1. ...hello...?
-     tower_2_2.mp3
-
---- Before Level 3 ---
-
-     (Betto: I left it a sandwich. In case it's hungry.)
-2. Hello? ...anybody...
-     tower_3_2.mp3
-
---- Before Level 4 ---
-
-3. Hello? Is anybody out there?
-     tower_4_1.mp3
-
---- Before the climb ---
-
-     (Sgt. Socrates: Tuning coil's in. I built that coil myself, forty years ago. Still the best part in there.)
-4. ...if you can hear this...
-     tower_climb_2.mp3
-
---- Falling out of the sky ---
-
-     (Agent Petra: It's human! But look at the cockpit. There's nobody flying it!)
-5. ...hear this... say something...
-     rescue_6.mp3
-
---- Before Level 6 ---
-
-     (Sgt. Socrates: So this tower called a human machine out of the sky. All I did was tighten a bolt.)
-6. ...say something... please...
-     tower_6_2.mp3
-
---- Before Level 7 ---
-
-7. ...we've been calling... for so long...
-     tower_7_1.mp3
-
---- Before the last battle ---
-
-     (Sgt. Socrates: That's all seven. Would you look at that. She's lit up like a birthday cake.)
-8. Hello? Is anybody out there? If you can hear this, say something. We've been calling for so
-     tower_8_2.mp3
-
---- The ending ---
-
-     (Betto: Can we keep the music on? This is the best day of my life.)
-9. Hello? ...Did somebody... Is somebody there?
-     tower_end_5.mp3
-
-     (Captain Cockatoo: We hear you! This is Ellay. Who is this?)
-10. Oh, thank goodness. We saw one of our old helicopters wake up, and we hoped. We thought everyone was gone.
-     tower_end_7.mp3
-
-11. Who are you?
-     tower_end_8.mp3
-
-     (Captain Cockatoo: Uh, Captain Cockatoo? I'm, uh... I'm a bird.)
-12. ...A bird?
-     tower_end_10.mp3
-
-13. Stay right there. We're coming home.
-     tower_end_11.mp3
-
---- Whispers on the pocket radio during a level ---
-
-14. ...hello...?
-     whisper_2.mp3
-
-15. ...anybody...?
-     whisper_3.mp3
-
-16. ...out there...?
-     whisper_4.mp3
-
-17. ...if you can hear this...
-     whisper_5.mp3
-
-18. ...say something...
-     whisper_6.mp3
-
-19. ...calling for so long...
-     whisper_7.mp3
-
-==================================================
 EMPEROR CALIBAN: 4 LINES
 ==================================================
 Cold and grand. He thinks he already won.
@@ -949,7 +855,7 @@ Silky late night radio host. Sweet on top, nasty underneath.
      tower_6_4.mp3
 
 ==================================================
-RATINI: 11 LINES
+RATINI: 2 LINES
 ==================================================
 High, fast and sneaky.
 
@@ -962,60 +868,6 @@ High, fast and sneaky.
 
 2. I ordered this suit three sizes up, just to beat you in it!
      ratini_1.mp3
-
-3. Is that a blaster or a birthday candle?
-     ratini_7.mp3
-
-4. Hey! Watch the lapels! That's imported!
-     ratini_5.mp3
-
-5. Hold still! I'm trying to be magnificent here!
-     ratini_2.mp3
-
-6. You missed! Okay, you didn't miss. But it didn't hurt! Okay, it hurt!
-     ratini_9.mp3
-
-7. I've scraped tougher birds than you off my shoes!
-     ratini_4.mp3
-
-8. When I'm done, they'll be stuffing pillows with you, Cockatoo!
-     ratini_10.mp3
-
-9. They're gonna name a sewer after me. A BIG one!
-     ratini_3.mp3
-
-10. Boys! Boys? Why am I the only one working here?
-     ratini_6.mp3
-
-11. My voice is NOT squeaky! It's COMMANDING!
-     ratini_8.mp3
-
-==================================================
-DR. PINFEATHER: 6 LINES
-==================================================
-Giggling dynamite nut.
-
---- During the climb ---
-
-1. Mind the gap! Hee hee hee!
-     climb_1.mp3
-
-2. Going up? I'm going BOOM!
-     climb_2.mp3
-
-3. I took out the stairs! And the lobby! And the plumbing!
-     climb_3.mp3
-
-4. Hold still! I'm trying to blow you up!
-     climb_4.mp3
-
-5. Ka-boom! Oh, I love my job!
-     climb_boom.mp3
-
---- When he is beaten ---
-
-6. I may have used too much dynamite!
-     defeat_pinfeather.mp3
 
 ==================================================
 THE BOSSES, ONE LINE EACH WHEN THEY ARE BEATEN: 11 LINES
@@ -1612,32 +1464,6 @@ MAJOR MANE, OPERATIONS COMMANDER: 4 LINES
 
 4. During the final boss battle, all three of your teammates will rush in with relief drops to back you up!
      npc_armory_lion_again_2.mp3
-
-==================================================
-MADAM PLUME, GRAND BAZAAR CURATOR: 6 LINES
-==================================================
-
---- When you meet ---
-
-1. Fabulous to see you at the Grand Wasteland Bazaar, Captain Cockatoo! I'm Madam Plume, collector of Ellay's finest pre-war curios and relics!
-     npc_bazaar_lion_hello_1_cockatoo.mp3
-
-2. Take this deluxe Field Ration & Shield Pack on the house, and check your RELICS tab on your Feather-Phone!
-     npc_bazaar_lion_hello_2.mp3
-
-3. Fabulous to see you at the Grand Wasteland Bazaar, Petra! I'm Madam Plume, collector of Ellay's finest pre-war curios and relics!
-     npc_bazaar_lion_hello_1_petra.mp3
-
-4. Fabulous to see you at the Grand Wasteland Bazaar, Sergeant Socrates! I'm Madam Plume, collector of Ellay's finest pre-war curios and relics!
-     npc_bazaar_lion_hello_1_socrates.mp3
-
-5. Fabulous to see you at the Grand Wasteland Bazaar, Betto! I'm Madam Plume, collector of Ellay's finest pre-war curios and relics!
-     npc_bazaar_lion_hello_1_betto.mp3
-
---- After you take the gift ---
-
-6. Find all 8 pre-war Relics across Ellay, darling, and your Feather-Phone will award you the legendary Golden Phoenix Cannon!
-     npc_bazaar_lion_again_1.mp3
 
 ==================================================
 MILO, RECORDS & MOVIES: 4 LINES

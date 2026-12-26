@@ -373,7 +373,12 @@ const RECORDED_CLIPS = new Set([
   // General Blackpaw: all 41 briefing lines (Mike, December 2026)
   "brief_1_1", "tower_1_1", "tower_1_2", "tower_mind_1", "tower_mind_3", "brief_1_2", "tower_1_4", "brief_1_3", "brief_2_1", "brief_2_2", "tower_2_5", "brief_2_3", "tower_mind_2", "brief_3_1", "brief_3_2", "tower_3_7", "brief_3_3", "brief_4_1", "tower_4_4", "brief_4_3", "brief_4_4", "brief_climb_1", "brief_climb_2", "brief_climb_3", "brief_5_1", "brief_5_2", "tower_5_1", "brief_5_3", "brief_6_1", "brief_6_2", "brief_6_3", "tower_6_6", "tower_7_3", "brief_7_1", "brief_7_2", "brief_7_3", "tower_7_5", "brief_8_2", "tower_8_6", "brief_end_1", "tower_end_3",
   // Captain Cockatoo: 66 more lines (Mike, December 2026)
-  "tower_1_3", "brief_1_4", "tower_3_4", "brief_3_4", "tower_4_3", "tower_climb_5", "rescue_4", "tower_6_5", "tower_7_2", "brief_7_5", "tower_8_5", "brief_8_5", "tower_end_2", "tower_end_6", "tower_end_9", "flight_5", "cockatoo_start_03", "cockatoo_start_04", "cockatoo_start_05", "cockatoo_start_06", "cockatoo_start_07", "cockatoo_kill_06", "cockatoo_kill_07", "cockatoo_kill_08", "cockatoo_kill_09", "cockatoo_kill_10", "cockatoo_kill_11", "cockatoo_kill_12", "cockatoo_kill_13", "cockatoo_kill_14", "cockatoo_kill_15", "cockatoo_kill_16", "cockatoo_kill_17", "cockatoo_kill_18", "cockatoo_kill_19", "cockatoo_kill_20", "cockatoo_combo_03", "cockatoo_combo_04", "cockatoo_combo_05", "cockatoo_combo_06", "cockatoo_combo_07", "cockatoo_hurt_03", "cockatoo_hurt_04", "cockatoo_hurt_05", "cockatoo_hurt_06", "cockatoo_hurt_07", "cockatoo_powerup_03", "cockatoo_powerup_04", "cockatoo_powerup_05", "cockatoo_powerup_06", "cockatoo_super_02", "cockatoo_super_03", "cockatoo_super_04", "cockatoo_miniboss_02", "cockatoo_miniboss_03", "cockatoo_miniboss_04", "cockatoo_boss_02", "cockatoo_boss_03", "cockatoo_boss_04", "cockatoo_victory_02", "cockatoo_victory_03", "cockatoo_victory_04", "rescue_cockatoo", "rescue_bazooka_cockatoo", "rescue_bazooka_cockatoo_2", "squad_relief_cockatoo"
+  "tower_1_3", "brief_1_4", "tower_3_4", "brief_3_4", "tower_4_3", "tower_climb_5", "rescue_4", "tower_6_5", "tower_7_2", "brief_7_5", "tower_8_5", "brief_8_5", "tower_end_2", "tower_end_6", "tower_end_9", "flight_5", "cockatoo_start_03", "cockatoo_start_04", "cockatoo_start_05", "cockatoo_start_06", "cockatoo_start_07", "cockatoo_kill_06", "cockatoo_kill_07", "cockatoo_kill_08", "cockatoo_kill_09", "cockatoo_kill_10", "cockatoo_kill_11", "cockatoo_kill_12", "cockatoo_kill_13", "cockatoo_kill_14", "cockatoo_kill_15", "cockatoo_kill_16", "cockatoo_kill_17", "cockatoo_kill_18", "cockatoo_kill_19", "cockatoo_kill_20", "cockatoo_combo_03", "cockatoo_combo_04", "cockatoo_combo_05", "cockatoo_combo_06", "cockatoo_combo_07", "cockatoo_hurt_03", "cockatoo_hurt_04", "cockatoo_hurt_05", "cockatoo_hurt_06", "cockatoo_hurt_07", "cockatoo_powerup_03", "cockatoo_powerup_04", "cockatoo_powerup_05", "cockatoo_powerup_06", "cockatoo_super_02", "cockatoo_super_03", "cockatoo_super_04", "cockatoo_miniboss_02", "cockatoo_miniboss_03", "cockatoo_miniboss_04", "cockatoo_boss_02", "cockatoo_boss_03", "cockatoo_boss_04", "cockatoo_victory_02", "cockatoo_victory_03", "cockatoo_victory_04", "rescue_cockatoo", "rescue_bazooka_cockatoo", "rescue_bazooka_cockatoo_2", "squad_relief_cockatoo",
+  // The human on the radio, Madam Plume, Dr. Pinfeather and Ratini (December 2026). Still to record: ratini_1, defeat_ratini
+  "rescue_6", "tower_2_2", "tower_3_2", "tower_4_1", "tower_6_2", "tower_7_1", "tower_8_2", "tower_climb_2", "tower_end_10", "tower_end_11", "tower_end_5", "tower_end_7", "tower_end_8", "whisper_2", "whisper_3", "whisper_4", "whisper_5", "whisper_6", "whisper_7",
+  "npc_bazaar_lion_again_1", "npc_bazaar_lion_hello_1_betto", "npc_bazaar_lion_hello_1_cockatoo", "npc_bazaar_lion_hello_1_petra", "npc_bazaar_lion_hello_1_socrates", "npc_bazaar_lion_hello_2",
+  "climb_1", "climb_2", "climb_3", "climb_4", "climb_boom", "defeat_pinfeather",
+  "ratini_10", "ratini_2", "ratini_3", "ratini_4", "ratini_5", "ratini_6", "ratini_7", "ratini_8", "ratini_9"
 ]);
 
 class VoiceManager {
@@ -499,6 +504,8 @@ class VoiceManager {
     return Boolean(this._ttsLive && s && (s.speaking || s.pending || this._pendingSpeakTimeout));
   }
 
+  recorded(lineId) { return RECORDED_CLIPS.has(lineId); }
+
   // Can anybody hear this line, or is it just text on the screen?
   audible(lineId) {
     if (this.muted || this.voiceVol <= 0.001 || this.masterVol <= 0.001) return false;
@@ -574,7 +581,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${lineId}.mp3?v=519`);
+      const audio = new Audio(`assets/voices/${lineId}.mp3?v=520`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;
