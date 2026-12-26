@@ -287,3 +287,4 @@ Beaten thugs shake their head, jump three times under confetti with a fanfare (`
 - Ratini says Mike's ten lines in the scrap mech fight and on the rides (`RATINI_LINES` in `js/game.js`, clips ratini_1 to ratini_10).
 - Two players: `js/join.js` is the "Who's playing?" screen. Each player presses A on his own controller, first press is Player 1. `seats` says who has what, and `pollGamepad` / `pollPlayer2Gamepad` in `js/game.js` go by it. The mouse never joins by itself. The keyboard joins with Enter and always plays Player 1. The pause menu has a PLAYERS button to do it again mid-game.
 - v3.0.08: recorded voices for the human on the radio (19 lines, with a light radio sound), Madam Plume (6), Dr. Pinfeather (6) and Ratini (9, two semitones down). Any shopkeeper with a recorded hello now greets you when you walk up.
+- v3.0.09: Dr. Pinfeather is 3 semitones higher and 12% faster than recorded.
