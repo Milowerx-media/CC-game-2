@@ -4,10 +4,10 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=516";
-import { talkOpen } from "./beaks.js?v=516";
-import { drawPose, loadPose } from "./poses.js?v=516";
-import { StoryScene } from "./tower.js?v=516";
+import { sound } from "./audio.js?v=517";
+import { talkOpen } from "./beaks.js?v=517";
+import { drawPose, loadPose } from "./poses.js?v=517";
+import { StoryScene } from "./tower.js?v=517";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -29,7 +29,7 @@ export const BRIEFINGS = {
     ID(B("RATINI is running the boulevard for him from inside a giant scrap mech. Push east, take back the street, and turn that mech into a parking problem.", "ratini"), "brief_1_2"),
     B("He's also carrying the first tower part. That's the RECEIVER. Bring it home and we can start listening.", "ratini"),
     ID(B("Shops are open, and any Syndicate safe you crack is yours. But remember who we are. We fight with honor, and nobody gets left behind."), "brief_1_3"),
-    ID(C("They say giants built this city. Nobody's ever seen one. But somebody has to look after the place!", "12"), "brief_1_4"),
+    ID(C("They say giants built this city. Nobody's ever seen one. But somebody has to have built all this stuff!", "12"), "brief_1_4"),
     ID(T("Remember, team: if you stand behind a wall, the bad guys can't see you. And neither can you!", "09"), "brief_1_5"),
     ID(ALL("LET'S GO KICK SOME ASS!"), "brief_1_6")
   ],
@@ -59,7 +59,7 @@ export const BRIEFINGS = {
     B("Fang has our AERIAL WIRE wrapped around his flagpole. Take it back.", "fang"),
     ID(B("The Dockside Rusty Tap is warm, dry and open. Gear up there, and then go sink him."), "brief_3_3"),
     ID(S("The bikes won't fly in that storm. So I fixed us a boat. Mostly.", "10"), "boat_3_1"),
-    ID(C("They've got a general. We've got a general. I like ours better.", "03"), "brief_3_4"),
+    ID(C("They got a general. We got a general. I like ours better.", "03"), "brief_3_4"),
     ID(S("Never did like cats. Never did like boats. Tonight I get both.", "06"), "brief_3_5"),
     ID(ALL("LET'S SINK THAT TIGER!"), "brief_3_6")
   ],
@@ -102,7 +102,7 @@ export const BRIEFINGS = {
     TW(5, HU("...say something... please..."), { cam: [120, 0, 1000] }),
     TW(5, T("It said please. Monsters don't say please.", "09")),
     VV("All right, so there's a voice. But those were GIANTS, darlings. Do you really want them back?"),
-    C("I'd like to ask them myself.", "03"),
+    C("I'd like to ask 'em myself.", "03"),
     ID(B("Good news: the fortress is down. Bad news: Caliban bailed out in an escape pod and landed in the old botanical park.", "caliban"), "brief_6_1"),
     ID(B("He opened some kind of time rift in there. Mutants, dinosaurs, and BARREL-CHUCKER THE TOAD in the middle of it all.", "toad"), "brief_6_2"),
     ID(B("MORTAR-BACK THE TORTOISE is holding the far gate. When he starts shelling, keep moving and don't stop.", "tortoise"), "brief_6_3"),
@@ -133,7 +133,7 @@ export const BRIEFINGS = {
     ID(B("Every goon with a jetpack is covering him. Climb, dive, keep firing. If one gets behind you, hold back and swing around.", "hobart"), "brief_8_2"),
     B("When that throne lights up, find the gap in the flames. Bring him down, but bring that transmitter home in one piece. You too.", "caliban"),
     ID(T("I'm a bird, riding a bike, that flies. This is the best day of my life.", "20"), "brief_8_4"),
-    ID(C("For Ellay! For everybody who ever hid under a table from that cat!", "20"), "brief_8_5"),
+    ID(C("For Ellay! And everybody who ever hid under a table from that cat!", "20"), "brief_8_5"),
     ID(ALL("LET'S GO KICK HIS ASS!"), "brief_8_6")
   ],
   rescue: [
@@ -156,7 +156,7 @@ export const BRIEFINGS = {
     ID(TW(7, C("We hear you! This is Ellay. Who is this?", "15"), { lit: true, send: true, cam: [0, 80, 1350] }), "tower_end_6"),
     ID(TW(7, HU("Oh, thank goodness. We saw one of our old helicopters wake up, and we hoped. We thought everyone was gone."), { lit: true, cam: [120, 0, 1000] }), "tower_end_7"),
     ID(TW(7, HU("Who are you?"), { lit: true }), "tower_end_8"),
-    ID(TW(7, C("Captain Cockatoo. I'm, uh... I'm a bird.", "12"), { lit: true, send: true, cam: [0, 80, 1350] }), "tower_end_9"),
+    ID(TW(7, C("Uh, Captain Cockatoo? I'm, uh... I'm a bird.", "12"), { lit: true, send: true, cam: [0, 80, 1350] }), "tower_end_9"),
     ID(TW(7, HU("...A bird?"), { lit: true, hold: 3.6, cam: [120, 0, 1000] }), "tower_end_10"),
     ID(TW(7, HU("Stay right there. We're coming home."), { lit: true, hold: 5, cam: [160, 0, 760], team: { cockatoo: "04", petra: "08", socrates: "20", betto: "08" } }), "tower_end_11"),
     { who: "none", text: "", scene: "card", hold: 8, id: "tower_end_12" }
@@ -183,7 +183,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=516`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=517`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }

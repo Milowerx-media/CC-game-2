@@ -1,12 +1,12 @@
 // Real walking, shooting and stomping drawings for the bosses, instead of one picture rocking back and forth.
 // Every sheet is 4 across, 4 down: two rows of walking, one row of shooting (brace, raise, fire, lower), one row of stomping (crouch, rear up, slam, recover).
 // All drawings face right and stand on the same ground line. Until a sheet has loaded, or if one is missing, the old picture is used.
-import { SHEETS } from "./bosssheets.js?v=516";
+import { SHEETS } from "./bosssheets.js?v=517";
 
 const pics = {};
 function sheet(kind) {
   if (!SHEETS[kind]) return null;
-  if (!pics[kind]) { pics[kind] = new Image(); pics[kind].src = `assets/boss_${kind}_anim.webp?v=516`; }
+  if (!pics[kind]) { pics[kind] = new Image(); pics[kind].src = `assets/boss_${kind}_anim.webp?v=517`; }
   return pics[kind].complete && pics[kind].naturalWidth ? pics[kind] : null;
 }
 export const loadBossAnim = (kind) => { if (kind) sheet(kind); };

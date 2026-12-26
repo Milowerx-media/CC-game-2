@@ -1,6 +1,6 @@
 CAPTAIN COCKATOO: LINES TO RECORD
 
-455 lines to record. 114 are already recorded and are not listed.
+389 lines to record. 180 are already recorded and are not listed.
 
 General Blackpaw is first, starting with the opening of the game.
 
@@ -10,7 +10,6 @@ Or save each line by itself with the small name under it, like brief_1_1.mp3.
 
 The gray line above a line is what somebody says just before it, so you know what he is answering. Do not record the gray lines.
 
-  CAPTAIN COCKATOO: 66
   AGENT PETRA: 61
   SGT. SOCRATES: 66
   BETTO: 79
@@ -37,263 +36,6 @@ The gray line above a line is what somebody says just before it, so you know wha
   MAJOR MANE, OPERATIONS COMMANDER: 4
   MADAM PLUME, GRAND BAZAAR CURATOR: 6
   MILO, RECORDS & MOVIES: 4
-
-==================================================
-CAPTAIN COCKATOO: 66 LINES
-==================================================
-
---- Level 1: the opening of the game ---
-
-     (General Blackpaw: They're not bad. They're our neighbors. Bring them down, and they snap out of it.)
-1. Then we go get them back. All seven.
-     tower_1_3.mp3
-
-     (General Blackpaw: Shops are open, and any Syndicate safe you crack is yours. But remember who we are. We fight with honor, and nobody gets left behind.)
-2. They say giants built this city. Nobody's ever seen one. But somebody has to look after the place!
-     brief_1_4.mp3
-
---- Before Level 3 ---
-
-     (Sgt. Socrates: Could be a trap. In my day, every voice on the radio was a trap.)
-3. Or somebody's lost.
-     tower_3_4.mp3
-
-     (Sgt. Socrates: The bikes won't fly in that storm. So I fixed us a boat. Mostly.)
-4. They've got a general. We've got a general. I like ours better.
-     brief_3_4.mp3
-
---- Before Level 4 ---
-
-     (Agent Petra: It's asking a question. It wants an answer.)
-5. We can't. We can hear it, but we can't talk back. Not until we have every part.
-     tower_4_3.mp3
-
---- Before the climb ---
-
-     (Betto: What's past the edge of the map?)
-6. The humans.
-     tower_climb_5.mp3
-
---- Falling out of the sky ---
-
-     (Sgt. Socrates: In my day the plan was: don't crash.)
-7. What is THAT?
-     rescue_4.mp3
-
---- Before Level 6 ---
-
-     (Vespera Vermin (Caliban Fm): All right, so there's a voice. But those were GIANTS, darlings. Do you really want them back?)
-8. I'd like to ask them myself.
-     tower_6_5.mp3
-
---- Before Level 7 ---
-
-     (The Human Voice On The Radio: ...we've been calling... for so long...)
-9. They've been out there alone this whole time. And they never stopped calling.
-     tower_7_2.mp3
-
-     (Agent Petra: Purple tights? Oh, this is going to be fun.)
-10. He's big. We're mad. I like our odds.
-     brief_7_5.mp3
-
---- Before the last battle ---
-
-     (Agent Petra: He took the whole transmitter! It's on the throne!)
-11. Then that's where we're going.
-     tower_8_5.mp3
-
-     (Betto: I'm a bird, riding a bike, that flies. This is the best day of my life.)
-12. For Ellay! For everybody who ever hid under a table from that cat!
-     brief_8_5.mp3
-
---- The ending ---
-
-     (Sgt. Socrates: Transmitter's back where it belongs. Go on, Captain. It's your call.)
-13. Ellay, this is Captain Cockatoo. Caliban is gone. You can come out now. You're safe.
-     tower_end_2.mp3
-
-     (The Human Voice On The Radio: Hello? ...Did somebody... Is somebody there?)
-14. We hear you! This is Ellay. Who is this?
-     tower_end_6.mp3
-
-     (The Human Voice On The Radio: Who are you?)
-15. Captain Cockatoo. I'm, uh... I'm a bird.
-     tower_end_9.mp3
-
---- Riding between levels ---
-
-16. There it is. Caliban's Sky-Fortress. He knows we're coming, so let's not keep him waiting.
-     flight_5.mp3
-
---- Starting a level ---
-
-17. Crest is combed, blaster's charged, let's roll!
-     cockatoo_start_03.mp3
-
-18. Ellay used to be a nice neighborhood before Caliban moved in!
-     cockatoo_start_04.mp3
-
-19. Alright Freedom Fighters, let's give these goons a wake-up call!
-     cockatoo_start_05.mp3
-
-20. Smells like burnt wiring and bad decisions, my favorite!
-     cockatoo_start_06.mp3
-
-21. Cockatoo is in the building! Everybody look busy!
-     cockatoo_start_07.mp3
-
---- Knocking somebody out ---
-
-22. Lights out, scrap-head!
-     cockatoo_kill_06.mp3
-
-23. Boom! That's one less street thug on Ellay's payroll!
-     cockatoo_kill_07.mp3
-
-24. Fly south for the winter, pal!
-     cockatoo_kill_08.mp3
-
-25. Hope you saved the receipt for that armor!
-     cockatoo_kill_09.mp3
-
-26. Say goodnight to the bad guy!
-     cockatoo_kill_10.mp3
-
-27. You call that an ambush? I've seen tougher pigeons!
-     cockatoo_kill_11.mp3
-
-28. Order up, one knuckle sandwich to go!
-     cockatoo_kill_12.mp3
-
-29. Should've stayed in bed today, buddy!
-     cockatoo_kill_13.mp3
-
-30. Clean sweep! Somebody get a broom!
-     cockatoo_kill_14.mp3
-
-31. That's what you get for messing with a cockatoo!
-     cockatoo_kill_15.mp3
-
-32. Whoops! Did I break your shiny gadget?
-     cockatoo_kill_16.mp3
-
-33. Down goes another Syndicate stooge!
-     cockatoo_kill_17.mp3
-
-34. Featherweight champion of Sector Seven, baby!
-     cockatoo_kill_18.mp3
-
-35. Keep the change, you rusty varmint!
-     cockatoo_kill_19.mp3
-
-36. Check, please! Next table!
-     cockatoo_kill_20.mp3
-
---- On a roll ---
-
-37. Did anybody get that on camera?!
-     cockatoo_combo_03.mp3
-
-38. Boom, boom, BOOM! Like knocking down bowling pins!
-     cockatoo_combo_04.mp3
-
-39. Can't stop, won't stop, Captain's in the zone!
-     cockatoo_combo_05.mp3
-
-40. Somebody cue the heroic trumpet music!
-     cockatoo_combo_06.mp3
-
-41. Whoa, even I didn't know I could move that fast!
-     cockatoo_combo_07.mp3
-
---- Getting hurt ---
-
-42. Okay, NOW you've officially ruined my mood!
-     cockatoo_hurt_03.mp3
-
-43. Hey! That's dry-clean only!
-     cockatoo_hurt_04.mp3
-
-44. Oof! Alright, no more Mr. Nice Bird!
-     cockatoo_hurt_05.mp3
-
-45. Watch the plumage, buddy!
-     cockatoo_hurt_06.mp3
-
-46. Yowch! You're gonna pay for that scratch!
-     cockatoo_hurt_07.mp3
-
---- Picking up a power-up ---
-
-47. Jackpot! Just what the Captain ordered!
-     cockatoo_powerup_03.mp3
-
-48. Ooh yeah, feel that extra firepower!
-     cockatoo_powerup_04.mp3
-
-49. Don't mind if I borrow this permanently!
-     cockatoo_powerup_05.mp3
-
-50. Look out Syndicate, I just leveled up my toy box!
-     cockatoo_powerup_06.mp3
-
---- Super move ---
-
-51. Clearing the whole boulevard in three... two... ONE!
-     cockatoo_super_02.mp3
-
-52. Maximum plumage! FEATHER-STORM OVERDRIVE!
-     cockatoo_super_03.mp3
-
-53. Watch the skies, creeps, here comes the Captain's special!
-     cockatoo_super_04.mp3
-
---- A mini boss shows up ---
-
-54. Whoa, big ugly boss alert! Good thing I brought extra ammo!
-     cockatoo_miniboss_02.mp3
-
-55. Step right up, heavyweight, let's see what you've got!
-     cockatoo_miniboss_03.mp3
-
-56. You're blocking the street, pal, and I don't pay tolls!
-     cockatoo_miniboss_04.mp3
-
---- The boss shows up ---
-
-57. End of the line, big guy! Ellay belongs to the birds!
-     cockatoo_boss_02.mp3
-
-58. Alright, main event time, let's bring the house down!
-     cockatoo_boss_03.mp3
-
-59. Big chair, big ego, bigger target! Let's dance!
-     cockatoo_boss_04.mp3
-
---- Winning the level ---
-
-60. Another district liberated! Somebody get me a soda!
-     cockatoo_victory_02.mp3
-
-61. Tell Caliban we're just getting started!
-     cockatoo_victory_03.mp3
-
-62. Mission complete, and not a single crest feather out of place!
-     cockatoo_victory_04.mp3
-
---- Bringing help to a teammate ---
-
-63. Need a lift, partner? Catch this Health Pack!
-     rescue_cockatoo.mp3
-
-64. Socrates sent over his heavy BAZOOKA and extra BOMBS, light that overgrown rat up!
-     rescue_bazooka_cockatoo.mp3
-
-65. Socrates sent over his heavy BAZOOKA and extra BOMBS, light that Syndicate brute up!
-     rescue_bazooka_cockatoo_2.mp3
-
-66. Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!
-     squad_relief_cockatoo.mp3
 
 ==================================================
 AGENT PETRA: 61 LINES
@@ -550,7 +292,7 @@ SGT. SOCRATES: 66 LINES
 3. The bikes won't fly in that storm. So I fixed us a boat. Mostly.
      boat_3_1.mp3
 
-     (Captain Cockatoo: They've got a general. We've got a general. I like ours better.)
+     (Captain Cockatoo: They got a general. We got a general. I like ours better.)
 4. Never did like cats. Never did like boats. Tonight I get both.
      brief_3_5.mp3
 
@@ -786,7 +528,7 @@ BETTO: 79 LINES
 
 --- Level 1: the opening of the game ---
 
-     (Captain Cockatoo: They say giants built this city. Nobody's ever seen one. But somebody has to look after the place!)
+     (Captain Cockatoo: They say giants built this city. Nobody's ever seen one. But somebody has to have built all this stuff!)
 1. Remember, team: if you stand behind a wall, the bad guys can't see you. And neither can you!
      brief_1_5.mp3
 
@@ -1138,7 +880,7 @@ Tired, warm, a long way off. Slightly broken up, like a bad signal.
 11. Who are you?
      tower_end_8.mp3
 
-     (Captain Cockatoo: Captain Cockatoo. I'm, uh... I'm a bird.)
+     (Captain Cockatoo: Uh, Captain Cockatoo? I'm, uh... I'm a bird.)
 12. ...A bird?
      tower_end_10.mp3
 
@@ -1363,7 +1105,7 @@ All four heroes at once, big and loud.
 
 --- Before the last battle ---
 
-     (Captain Cockatoo: For Ellay! For everybody who ever hid under a table from that cat!)
+     (Captain Cockatoo: For Ellay! And everybody who ever hid under a table from that cat!)
 10. LET'S GO KICK HIS ASS!
      brief_8_6.mp3
 

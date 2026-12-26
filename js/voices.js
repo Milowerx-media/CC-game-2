@@ -52,7 +52,7 @@ export const COMBAT_QUIPS = {
       { id: "cockatoo_hurt_04", text: "Hey! That's dry-clean only!" },
       { id: "cockatoo_hurt_05", text: "Oof! Alright, no more Mr. Nice Bird!" },
       { id: "cockatoo_hurt_06", text: "Watch the plumage, buddy!" },
-      { id: "cockatoo_hurt_07", text: "Yowch! You're gonna pay for that scratch!" }
+      { id: "cockatoo_hurt_07", text: "Ow! You're gonna pay for that scratch!" }
     ],
     powerup: [
       { id: "cockatoo_powerup_01", text: "Ooh, shiny! Don't mind if I do!" },
@@ -65,13 +65,13 @@ export const COMBAT_QUIPS = {
     super: [
       { id: "cockatoo_super_01", text: "Hope you brought an umbrella—FEATHER-STORM incoming!" },
       { id: "cockatoo_super_02", text: "Clearing the whole boulevard in three... two... ONE!" },
-      { id: "cockatoo_super_03", text: "Maximum plumage! FEATHER-STORM OVERDRIVE!" },
+      { id: "cockatoo_super_03", text: "Maximum plumage! FEATHER-STORM OVERRIDE!" },
       { id: "cockatoo_super_04", text: "Watch the skies, creeps—here comes the Captain's special!" }
     ],
     miniboss: [
       { id: "cockatoo_miniboss_01", text: "Cute scrap-walker, Ratini! Did you build that out of a toaster?" },
       { id: "cockatoo_miniboss_02", text: "Whoa, big ugly boss alert! Good thing I brought extra ammo!" },
-      { id: "cockatoo_miniboss_03", text: "Step right up, heavyweight—let's see what you've got!" },
+      { id: "cockatoo_miniboss_03", text: "Step right up, heavyweight—let's see what you got!" },
       { id: "cockatoo_miniboss_04", text: "You're blocking the street, pal, and I don't pay tolls!" }
     ],
     boss: [
@@ -83,7 +83,7 @@ export const COMBAT_QUIPS = {
     victory: [
       { id: "cockatoo_victory_01", text: "And THAT is how a cockatoo cleans up downtown!" },
       { id: "cockatoo_victory_01_alt", text: "And THAT is how a cockatoo cleans up downtown!" },
-      { id: "cockatoo_victory_02", text: "Another district liberated! Somebody get me a soda!" },
+      { id: "cockatoo_victory_02", text: "Another district liberated! Somebody get me a beer!" },
       { id: "cockatoo_victory_03", text: "Tell Caliban we're just getting started!" },
       { id: "cockatoo_victory_04", text: "Mission complete—and not a single crest feather out of place!" }
     ]
@@ -371,7 +371,9 @@ const RECORDED_CLIPS = new Set([
   // Shopkeepers (which line plays when: the "clips" lists in js/interior.js)
   "grizzly_caliban", "grizzly_hello", "grizzly_hello_socrates", "grizzly_news", "grizzly_sharp_betto", "grizzly_sharp_cockatoo", "grizzly_sharp_petra", "grizzly_sharp_socrates", "grizzly_shelves", "grizzly_tonic", "roxie_gift", "roxie_luck", "roxie_luck_cockatoo", "roxie_patrols", "roxie_welcome", "roxie_welcome_cockatoo", "stripes_news", "stripes_railyard", "stripes_reactor", "stripes_salute",
   // General Blackpaw: all 41 briefing lines (Mike, December 2026)
-  "brief_1_1", "tower_1_1", "tower_1_2", "tower_mind_1", "tower_mind_3", "brief_1_2", "tower_1_4", "brief_1_3", "brief_2_1", "brief_2_2", "tower_2_5", "brief_2_3", "tower_mind_2", "brief_3_1", "brief_3_2", "tower_3_7", "brief_3_3", "brief_4_1", "tower_4_4", "brief_4_3", "brief_4_4", "brief_climb_1", "brief_climb_2", "brief_climb_3", "brief_5_1", "brief_5_2", "tower_5_1", "brief_5_3", "brief_6_1", "brief_6_2", "brief_6_3", "tower_6_6", "tower_7_3", "brief_7_1", "brief_7_2", "brief_7_3", "tower_7_5", "brief_8_2", "tower_8_6", "brief_end_1", "tower_end_3"
+  "brief_1_1", "tower_1_1", "tower_1_2", "tower_mind_1", "tower_mind_3", "brief_1_2", "tower_1_4", "brief_1_3", "brief_2_1", "brief_2_2", "tower_2_5", "brief_2_3", "tower_mind_2", "brief_3_1", "brief_3_2", "tower_3_7", "brief_3_3", "brief_4_1", "tower_4_4", "brief_4_3", "brief_4_4", "brief_climb_1", "brief_climb_2", "brief_climb_3", "brief_5_1", "brief_5_2", "tower_5_1", "brief_5_3", "brief_6_1", "brief_6_2", "brief_6_3", "tower_6_6", "tower_7_3", "brief_7_1", "brief_7_2", "brief_7_3", "tower_7_5", "brief_8_2", "tower_8_6", "brief_end_1", "tower_end_3",
+  // Captain Cockatoo: 66 more lines (Mike, December 2026)
+  "tower_1_3", "brief_1_4", "tower_3_4", "brief_3_4", "tower_4_3", "tower_climb_5", "rescue_4", "tower_6_5", "tower_7_2", "brief_7_5", "tower_8_5", "brief_8_5", "tower_end_2", "tower_end_6", "tower_end_9", "flight_5", "cockatoo_start_03", "cockatoo_start_04", "cockatoo_start_05", "cockatoo_start_06", "cockatoo_start_07", "cockatoo_kill_06", "cockatoo_kill_07", "cockatoo_kill_08", "cockatoo_kill_09", "cockatoo_kill_10", "cockatoo_kill_11", "cockatoo_kill_12", "cockatoo_kill_13", "cockatoo_kill_14", "cockatoo_kill_15", "cockatoo_kill_16", "cockatoo_kill_17", "cockatoo_kill_18", "cockatoo_kill_19", "cockatoo_kill_20", "cockatoo_combo_03", "cockatoo_combo_04", "cockatoo_combo_05", "cockatoo_combo_06", "cockatoo_combo_07", "cockatoo_hurt_03", "cockatoo_hurt_04", "cockatoo_hurt_05", "cockatoo_hurt_06", "cockatoo_hurt_07", "cockatoo_powerup_03", "cockatoo_powerup_04", "cockatoo_powerup_05", "cockatoo_powerup_06", "cockatoo_super_02", "cockatoo_super_03", "cockatoo_super_04", "cockatoo_miniboss_02", "cockatoo_miniboss_03", "cockatoo_miniboss_04", "cockatoo_boss_02", "cockatoo_boss_03", "cockatoo_boss_04", "cockatoo_victory_02", "cockatoo_victory_03", "cockatoo_victory_04", "rescue_cockatoo", "rescue_bazooka_cockatoo", "rescue_bazooka_cockatoo_2", "squad_relief_cockatoo"
 ]);
 
 class VoiceManager {
@@ -572,7 +574,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${lineId}.mp3?v=516`);
+      const audio = new Audio(`assets/voices/${lineId}.mp3?v=517`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;
