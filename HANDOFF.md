@@ -7,6 +7,13 @@ Every thug is a citizen with Caliban's voice in his head, carried by his radio s
 New villains (`skin` in `js/entities.js`): Sir Barkington (every other shield thug), The Rusted Hound (every other sniper), Boomer Badger (the bomber).
 The Ratini/helmet backstory was tried in a separate copy (`CC-game-4 The Helmet`) and SIDELINED by the owner. Don't bring it back unless he asks.
 
+## v3.0.14 Gemini items, water and crates, thugs give you room, counters
+- New art: `assets/items/bazooka|flamethrower|repulsor_core|bobby_pins.png`, `assets/crates.webp` (5 faces, `CRATE_FACE` in renderer.js), `assets/hydrant_water.webp` (4 frames, `drawHydrantWater`). Cut by `tools/cut_gemini_items.py`.
+- Thugs: `TUNE.thugRoom` / `thugGap` in feel.js. One per side comes close enough to hit, the rest queue behind him (`queue`, set in game.js).
+- Voices: no line repeats until 5 others have been said (`LINE_GAP`). A second take is `<id>_alt.mp3` and alternates (`nextTake`). `ENTRANCE` = the first thing a hero says; Socrates uses start_03 or start_05 as soon as one is recorded.
+- Shops: Space / X / Jump button hops, and onto the counter if near (`COUNTERS` in interior.js).
+- Beaks in the war room swing on their hinge (`swing` in poses.js). The camera no longer drifts before the Captain's close-up.
+
 ## v3.0.13 Shop people full size with moving mouths, thug sizes, Petra's lines
 - Shop people are person size again; whoever runs the place stands behind the counter (`BEHIND` in `js/interior.js`). The half-size perches are gone.
 - Mouths: `js/mouths.js` has the lip line of every `assets/npc_<name>.png`. Replace a picture, measure its mouth again. Works in the room and in the talk box.

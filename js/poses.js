@@ -3,7 +3,7 @@
 // A pose that TALKS needs its mouth measured, in pixels of that picture: line = along the closed mouth from corner to corner, chin = the bottom
 // of the lower beak. Poses without a line still work, the mouth just stays the way it was drawn.
 // face = which way the character looks in the drawing: 1 right, -1 left. drawPose() flips him if you ask for the other way.
-import { PLANTED } from "./planted.js?v=525";
+import { PLANTED } from "./planted.js?v=526";
 const POSE = {
   blackpaw: { // redrawn December 2026 to match the war room: 640 tall, so about half the scale of the others
     "01": { f: "hands_behind_back", face: 1, line: [[106, 105.8], [116.5, 113.4], [132.3, 114.8], [149.2, 113.4], [159.5, 105.2]], chin: [132, 125.8] },
@@ -43,7 +43,7 @@ const pics = new Map();
 export function loadPose(who, n) {
   const key = who + n, p = POSE[who] && POSE[who][n];
   if (!p) return null;
-  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=525`; pics.set(key, i); }
+  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=526`; pics.set(key, i); }
   const i = pics.get(key);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -52,7 +52,7 @@ export function loadPose(who, n) {
 // Falls back to the ordinary drawing for the poses that don't have one (jumping, startled).
 export function loadPlanted(who, n) {
   if (!PLANTED[who] || !PLANTED[who][n]) return loadPose(who, n);
-  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/planted/${who}_${n}.webp?v=525`; pics.set(key, i); }
+  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/planted/${who}_${n}.webp?v=526`; pics.set(key, i); }
   const i = pics.get(key); return i.complete && i.naturalWidth ? i : null;
 }
 export function drawPlanted(ctx, who, n, x, y, scale, face = 1, open = 0) {
@@ -73,8 +73,24 @@ export function drawPose(ctx, who, n, x, y, scale, face = 1, open = 0, lean = 0)
   return true;
 }
 
+// A beak seen from the side or at an angle: the lower half swings open on its hinge, the corner at the back of the mouth.
+// The back corner is always the higher end of the lip line. A straight-on grin has no higher end and uses the drop below.
+function swing(ctx, img, p, open) {
+  const L = p.line, z = L[L.length - 1], wide = z[0] - L[0][0]; if (Math.abs(z[1] - L[0][1]) < wide * 0.2) return false;
+  const lip = L[0][1] < z[1] ? L : [...L].reverse(), [hx, hy] = lip[0], tip = lip[lip.length - 1], dir = Math.sign(tip[0] - hx), a = dir * open * 0.42, [cx, cy] = p.chin;
+  const turn = ([x, y]) => [hx + (x - hx) * Math.cos(a) - (y - hy) * Math.sin(a), hy + (x - hx) * Math.sin(a) + (y - hy) * Math.cos(a)];
+  const line = (pts, more) => { if (more) ctx.lineTo(...pts[0]); else ctx.moveTo(...pts[0]); for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(...pts[i], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); ctx.lineTo(...pts[pts.length - 1]); };
+  const low = lip.map(turn);
+  ctx.save(); ctx.beginPath(); line(lip); line([...low].reverse(), true); ctx.closePath(); ctx.fillStyle = "#4a0f12"; ctx.fill(); ctx.clip(); // inside of the mouth, widest at the tip
+  const m = low[Math.floor(low.length * 0.6)]; ctx.fillStyle = "#c9605f"; ctx.beginPath(); ctx.ellipse(m[0], m[1], wide * 0.26, 1 + open * 2, a + Math.atan2(tip[1] - hy, tip[0] - hx), 0, 7); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(a); ctx.translate(-hx, -hy); ctx.beginPath(); line(lip); // the lower beak itself: round the tip, along the chin, back to the hinge
+  ctx.quadraticCurveTo(tip[0], cy + 0.5, cx, cy + 0.8); ctx.quadraticCurveTo(hx + (cx - hx) * 0.35, hy + (cy - hy) * 0.8, hx, hy); ctx.closePath(); ctx.clip(); ctx.drawImage(img, 0, 0); ctx.restore();
+  return true;
+}
+
 function mouth(ctx, img, p, open) {
   if (open > 0.04 && p.line) {
+    if (swing(ctx, img, p, open)) return;
     const L = p.line, a = L[0], z = L[L.length - 1], wide = z[0] - a[0], [cx, cy] = p.chin, d = open * Math.max(5, wide * 0.24);
     const drop = ([px, py]) => [px, py + d * Math.sin(Math.PI * Math.min(1, Math.max(0, (px - a[0]) / wide)) * 0.94 + 0.09)]; // corners stay put, the middle falls
     const curve = (pts, first) => { // smooth line through the points

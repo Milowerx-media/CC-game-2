@@ -1,16 +1,16 @@
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=525";
-import { bossAnim } from "./bossanim.js?v=525";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=525";
-import { drawFreed, drawFreedTalk } from "./redeyes.js?v=525";
-import { talkOpen } from "./beaks.js?v=525";
-import { HERO_SIZE, thugScale } from "./entities.js?v=525";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=526";
+import { bossAnim } from "./bossanim.js?v=526";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=526";
+import { drawFreed, drawFreedTalk } from "./redeyes.js?v=526";
+import { talkOpen } from "./beaks.js?v=526";
+import { HERO_SIZE, thugScale } from "./entities.js?v=526";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=525";
+} from "./level.js?v=526";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2038,7 +2038,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=525`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=526`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2298,7 +2298,21 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
   ctx.restore();
 }
 
+// Pictures only this file needs. null until they have loaded.
+const extraArt = new Map();
+function extra(src) {
+  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=526`; extraArt.set(src, im); }
+  const im = extraArt.get(src); return im.complete && im.naturalWidth ? im : null;
+}
+if (typeof Image !== "undefined") { extra("assets/crates.webp"); extra("assets/hydrant_water.webp"); }
+const CRATE_FACE = { medkit: 0, rapid: 1, shield: 2, mega: 3 }; // anything else gets the star
+
 function drawCrate(ctx, c) {
+  const face = extra("assets/crates.webp");
+  if (face) {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)"; ctx.beginPath(); ctx.ellipse(c.x + c.w / 2, c.y + c.h, c.w * 0.62, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(face, (CRATE_FACE[c.loot] ?? 4) * 160, 0, 160, 160, c.x - 1, c.y - 1, c.w + 2, c.h + 2); return;
+  }
   ctx.save();
   // Cast ground shadow
   ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
@@ -2379,11 +2393,11 @@ function drawPickup(ctx, pk, time, assets) {
   const itemImgs = assets && assets.items;
 
   // Helper: draw actual high-detail painted game-art item grounded cleanly on its resting surface (pk.y)!
-  const drawPaintedItem = (artKey, glowColor, drawSize, labelText = null) => {
+  const drawPaintedItem = (artKey, glowColor, drawSize, labelText = null, low = 0.44) => { // low = how far below the middle of the picture the thing ends
     const img = itemImgs && itemImgs[artKey];
     if (!img || !img.complete || img.naturalWidth <= 0) return false;
     const groundY = pk.y;
-    const centerY = groundY - drawSize * 0.44;
+    const centerY = groundY - drawSize * low, tagY = centerY - drawSize * (low < 0.4 ? low + 0.04 : 0.5);
     ctx.save();
     // Solid ground contact shadow right beneath the item's base on the asphalt/awning
     ctx.fillStyle = "rgba(0, 0, 0, 0.56)";
@@ -2418,16 +2432,19 @@ function drawPickup(ctx, pk, time, assets) {
       ctx.strokeStyle = `${glowColor}aa`;
       ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.roundRect(pk.x - tw * 0.5, centerY - drawSize * 0.5 - 14, tw, 13, 4);
+      ctx.roundRect(pk.x - tw * 0.5, tagY - 14, tw, 13, 4);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "#eef6ff";
-      ctx.fillText(labelText, pk.x, centerY - drawSize * 0.5 - 5);
+      ctx.fillText(labelText, pk.x, tagY - 5);
     }
     ctx.restore();
     return true;
   };
 
+  if (pk.kind === "bazooka" && drawPaintedItem("bazooka", "#ff8a3c", 86, "BAZOOKA + BOMBS", 0.27)) return;
+  if (pk.kind === "flamethrower" && drawPaintedItem("flamethrower", "#ff7a2e", 78, "FLAMETHROWER", 0.27)) return;
+  if (pk.kind === "repulsor" && drawPaintedItem("repulsor_core", "#5ceeff", 44, "REPULSOR x3", 0.47)) return;
   if (pk.kind === "bazooka") {
     // Socrates's Heavy Wasteland Bazooka Crate resting solidly on the street!
     const groundY = pk.y;
@@ -6777,6 +6794,15 @@ function drawHeroBlaster(ctx, assets, player, time, activeWalkFrame = -1) {
   const recoilX = Math.cos(gunAngle) * recoil;
   const recoilY = Math.sin(gunAngle) * recoil;
 
+  // The bazooka rides on the shoulder and points where you aim, whether you are firing or not.
+  const tube = player.bazookaAmmo > 0 && assets && assets.items && assets.items.bazooka;
+  if (tube && tube.complete && tube.naturalWidth > 0) {
+    const [size, up, fwd] = isPetra ? [74, 45, 9] : isSocrates ? [158, 108, 22] : charId === "betto" ? [150, 152, 20] : [158, 120, 20];
+    ctx.translate(recoil * 1.4, -up + crouchDrop * (isPetra ? 0.6 : 1.4)); ctx.rotate(aimRot); ctx.drawImage(tube, fwd - size / 2, -size / 2, size, size);
+    if (player.muzzleFlashTimer > 0) { const mx = fwd + size * 0.52, q = size * 0.3, fl = ctx.createRadialGradient(mx, 0, 3, mx, 0, q); fl.addColorStop(0, "#ffffff"); fl.addColorStop(0.45, "#ffd166"); fl.addColorStop(1, "rgba(255,90,20,0)"); ctx.fillStyle = fl; ctx.beginPath(); ctx.arc(mx, 0, q, 0, 7); ctx.fill(); }
+    ctx.restore(); return;
+  }
+
   // === REAL 3D NANO BANANA RENDERED WEAPON HELD CLEANLY IN HAND (ZERO PIXELATED VECTOR GUN OR FAKE FOREARM TUBE!) ===
   const weaponImg = assets && assets.weapons && (assets.weapons[charId] || assets.weapons.cockatoo);
   if (player.bazookaAmmo <= 0 && weaponImg && weaponImg.complete && weaponImg.naturalWidth > 0) {
@@ -8142,6 +8168,26 @@ function drawSecretSafe(ctx, assets, sf, time, isNear = false) {
   ctx.restore();
 }
 
+// Four photographed-looking splashes, 230 x 488 each. They cross-fade into one another, plain and mirrored, so the jet never stands still or visibly repeats.
+function drawHydrantWater(ctx, img, cx, left, time) {
+  const up = Math.min(1, (5.5 - left) / 0.28), down = Math.min(1, left / 0.7), power = Math.sin(up * Math.PI / 2) * (0.25 + 0.75 * down), H = (252 + Math.sin(time * 9) * 7) * power, W = 128 * (0.75 + 0.25 * power), foot = GROUND_Y - 10;
+  const pud = ctx.createRadialGradient(cx, GROUND_Y + 3, 6, cx, GROUND_Y + 3, 92); pud.addColorStop(0, "rgba(205,226,236,0.55)"); pud.addColorStop(0.6, "rgba(120,160,180,0.30)"); pud.addColorStop(1, "rgba(120,160,180,0)");
+  ctx.fillStyle = pud; ctx.beginPath(); ctx.ellipse(cx, GROUND_Y + 3, 92 * up, 12, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = "rgba(230,242,248,0.5)"; ctx.lineWidth = 1.3;
+  for (let i = 0; i < 3; i++) { const q = (time * 1.1 + i / 3) % 1; ctx.globalAlpha = (1 - q) * down; ctx.beginPath(); ctx.ellipse(cx, GROUND_Y + 3, 16 + q * 72, 2.5 + q * 8.5, 0, 0, 7); ctx.stroke(); }
+  const clock = time * 11, n = Math.floor(clock), mix = clock - n, order = [0, 2, 1, 3, 2, 0, 3, 1];
+  const put = (k, a) => { const f = order[k % 8], flip = (k >> 1) % 2 ? -1 : 1; ctx.save(); ctx.globalAlpha = a * Math.min(1, down * 1.6); ctx.translate(cx, foot); ctx.scale(flip, 1); ctx.drawImage(img, f * 230, 0, 230, 488, -W / 2 - (f === 0 ? 1.5 : 0), -H, W, H); ctx.restore(); };
+  put(n, 1); put(n + 1, mix * 0.85);
+  // loose drops thrown out of the crown, falling for real
+  ctx.fillStyle = "#e4f1f7";
+  for (let i = 0; i < 26; i++) {
+    const q = (time * (0.75 + (i % 5) * 0.07) + i * 0.137) % 1, dir = i % 2 ? 1 : -1, x = cx + dir * (10 + q * (34 + (i * 29) % 58)), y = foot - H * 0.93 - Math.sin(Math.min(1, q * 2.4) * Math.PI) * 16 + q * q * H * 0.98, r = 0.7 + (i % 3) * 0.35;
+    ctx.globalAlpha = 0.6 * down; ctx.beginPath(); ctx.ellipse(x, y, r * 0.8, r * (1.1 + q * 0.9), 0, 0, 7); ctx.fill();
+    if (q > 0.93) { ctx.globalAlpha = 0.5 * down; ctx.beginPath(); ctx.ellipse(x, GROUND_Y + 2, 4 + (q - 0.93) * 60, 1.4, 0, 0, 7); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+}
+
 function drawDestructibleProp(ctx, assets, prop, time) {
   ctx.save();
   const cx = prop.x + prop.w * 0.5;
@@ -8155,13 +8201,12 @@ function drawDestructibleProp(ctx, assets, prop, time) {
     ctx.fill();
 
     if (prop.broken) {
-      // Sheared-off hydrant stub
-      ctx.fillStyle = "#8a1c1c";
-      ctx.strokeStyle = "#1a0a0a";
-      ctx.lineWidth = 2;
-      ctx.fillRect(cx - 10, GROUND_Y - 14, 20, 14);
-      ctx.strokeRect(cx - 10, GROUND_Y - 14, 20, 14);
+      // Sheared-off hydrant stub: the bottom of the real one
+      const whole = assets && assets.props && assets.props.hydrant;
+      if (whole && whole.complete && whole.naturalWidth) { const dh = Math.max(prop.h + 18, 66), dw = dh * whole.naturalWidth / whole.naturalHeight, keep = 0.3; ctx.drawImage(whole, 0, whole.naturalHeight * (1 - keep), whole.naturalWidth, whole.naturalHeight * keep, cx - dw / 2, GROUND_Y + 4 - dh * keep, dw, dh * keep); }
 
+      const water = prop.geyserTimer > 0 && extra("assets/hydrant_water.webp");
+      if (water) { drawHydrantWater(ctx, water, cx, prop.geyserTimer, time); ctx.restore(); return; }
       // === 3D PIXAR-STYLE PRESSURIZED VOLUMETRIC WATER GEYSER ===
       if (prop.geyserTimer > 0) {
         const gHeight = 218 + Math.sin(time * 26) * 20;

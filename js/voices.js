@@ -46,7 +46,6 @@ export const COMBAT_QUIPS = {
     ],
     hurt: [
       { id: "cockatoo_hurt_01", text: "Hey! Watch the crest—it takes two hours to style this!" },
-      { id: "cockatoo_hurt_01_alt", text: "Hey! Watch the crest—it takes two hours to style this!" },
       { id: "cockatoo_hurt_02", text: "Ow! Cheap shot, pal!" },
       { id: "cockatoo_hurt_03", text: "Okay, NOW you've officially ruined my mood!" },
       { id: "cockatoo_hurt_04", text: "Hey! That's dry-clean only!" },
@@ -82,7 +81,6 @@ export const COMBAT_QUIPS = {
     ],
     victory: [
       { id: "cockatoo_victory_01", text: "And THAT is how a cockatoo cleans up downtown!" },
-      { id: "cockatoo_victory_01_alt", text: "And THAT is how a cockatoo cleans up downtown!" },
       { id: "cockatoo_victory_02", text: "Another district liberated! Somebody get me a beer!" },
       { id: "cockatoo_victory_03", text: "Tell Caliban we're just getting started!" },
       { id: "cockatoo_victory_04", text: "Mission complete—and not a single crest feather out of place!" }
@@ -92,7 +90,6 @@ export const COMBAT_QUIPS = {
   socrates: {
     start: [
       { id: "socrates_start_01", text: "Hmph! Back in the Feather-Corps we cleared twice this rubble before reveille!" },
-      { id: "socrates_start_02", text: "My brass leg's aching already... somebody's gonna pay for that!" },
       { id: "socrates_start_03", text: "Lock and load, soldiers! No mercy for Caliban's rabble!" },
       { id: "socrates_start_04", text: "Brass leg oiled, cigars stowed, cannon loaded—move out!" },
       { id: "socrates_start_05", text: "Let's show these tin-pot hoodlums what real discipline looks like!" },
@@ -131,6 +128,7 @@ export const COMBAT_QUIPS = {
       { id: "socrates_combo_07", text: "That's five-star military precision right there!" }
     ],
     hurt: [
+      { id: "socrates_start_02", text: "My brass leg's aching already... somebody's gonna pay for that!" }, // recorded as an entrance, but it belongs here
       { id: "socrates_hurt_01", text: "Blast it! Right in the bad knee!" },
       { id: "socrates_hurt_02", text: "Why you little—get off my battlefield!" },
       { id: "socrates_hurt_03", text: "Gah! You just dented my favorite brass plate!" },
@@ -188,7 +186,6 @@ export const COMBAT_QUIPS = {
       { id: "petra_kill_02", text: "Boom! Put that in your syndicate report!" },
       { id: "petra_kill_03", text: "Nice try, scrap-heap—not even close!" },
       { id: "petra_kill_04", text: "Who's next? I'm just getting warmed up!" },
-      { id: "petra_kill_04_alt", text: "Who's next? I'm just getting warmed up!" },
       { id: "petra_kill_05", text: "Don't blink—you'll miss my best move!" },
       { id: "petra_kill_06", text: "Clean strike! Next!" },
       { id: "petra_kill_07", text: "Better luck in your next rebuild, tin-can!" },
@@ -344,7 +341,18 @@ export const COMBAT_QUIPS = {
 };
 
 // Manifest of real recorded studio voice MP3 files in assets/voices/
+// The very first thing somebody says when he shows up. The first one here that has a recording is used.
+const ENTRANCE = { socrates: ["socrates_start_03", "socrates_start_05", "socrates_start_01"] };
+const LINE_GAP = 5; // nobody says the same line again until at least this many other lines have gone by
+// A line recorded twice: the second take is called <id>_alt.mp3. They count as one line and take turns, even from one game to the next.
+function nextTake(id) {
+  if (!RECORDED_CLIPS.has(`${id}_alt`)) return id;
+  let alt = false; try { alt = localStorage.getItem(`cc_take_${id}`) === "1"; localStorage.setItem(`cc_take_${id}`, alt ? "0" : "1"); } catch { alt = Math.random() < 0.5; }
+  return alt ? `${id}_alt` : id;
+}
+
 const RECORDED_CLIPS = new Set([
+  "tower_4_2_alt", "flight_6_alt",
   // Agent Petra, December 26
   "tower_2_4", "brief_2_4", "tower_3_6", "tower_4_2", "tower_climb_3", "brief_5_4", "rescue_2", "rescue_5", "tower_7_4", "brief_7_4", "tower_8_4", "boat_3", "flight_6", "petra_start_03", "petra_start_04", "petra_start_05", "petra_start_06", "petra_start_07", "petra_kill_06",
   // Captain Cockatoo (19 recorded takes!)
@@ -539,22 +547,23 @@ class VoiceManager {
 
     // Prefer real recorded studio voice takes whenever available for this hero & event!
     const recordedPool = rawList.filter((ln) => RECORDED_CLIPS.has(ln.id));
-    const list = recordedPool.length > 0 ? recordedPool : rawList;
+    let list = recordedPool.length > 0 ? recordedPool : rawList;
+    const said = this.said || (this.said = []), entered = this.entered || (this.entered = new Set());
+    list = list.filter((ln) => !said.includes(ln.id)); if (!list.length) return; // everything that fits was said a moment ago: keep quiet
+    if (eventType === "start" && !entered.has(heroId) && ENTRANCE[heroId]) { const first = ENTRANCE[heroId].find((id) => RECORDED_CLIPS.has(id)), ln = rawList.find((l) => l.id === first); if (ln && !said.includes(ln.id)) list = [ln]; }
+    if (eventType === "start") entered.add(heroId);
 
     // Avoid repeating the exact same line twice in a row
     // and go through every line before any of them comes back.
     const key = `${heroId}:${eventType}`;
-    let bag = this.bags.get(key);
-    if (!bag || !bag.length) {
-      bag = list.map((_, i) => i);
+    let bag = (this.bags.get(key) || []).filter((id) => list.some((ln) => ln.id === id));
+    if (!bag.length) {
+      bag = list.map((ln) => ln.id);
       for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
-      if (bag.length > 1 && bag[bag.length - 1] === this.lastPicked.get(key)) bag.reverse();
-      this.bags.set(key, bag);
     }
-    const idx = bag.pop();
-    this.lastPicked.set(key, idx);
-
-    const line = list[idx];
+    const pick = bag.pop(); this.bags.set(key, bag);
+    const line = list.find((ln) => ln.id === pick);
+    said.push(line.id); if (said.length > LINE_GAP) said.shift();
     const duration = Math.max(2.6, Math.min(5.2, 1.6 + line.text.length * 0.045));
     this.activeQuip = {
       id: line.id,
@@ -583,7 +592,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${lineId}.mp3?v=525`);
+      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=526`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;

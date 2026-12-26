@@ -1,8 +1,8 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { HERO_SIZE } from "./entities.js?v=525";
-import { sound } from "./audio.js?v=525";
-import { talkingPicture } from "./mouths.js?v=525";
+import { HERO_SIZE } from "./entities.js?v=526";
+import { sound } from "./audio.js?v=526";
+import { talkingPicture } from "./mouths.js?v=526";
 
 // Whose voice is playing? game.js tells us, and that shopkeeper's mouth moves.
 let npcTalks = () => false;
@@ -938,6 +938,43 @@ for (const room of Object.values(INTERIORS)) {
   }
 }
 
+// Counter tops you can jump onto: top = the line your feet walk along, floor = where you land when you hop back down.
+const COUNTERS = {
+  tavern: { top: [[96, 447], [430, 452], [545, 434], [700, 407]], floor: [[640, 604], [742, 512]] },
+  supply: { top: [[480, 410], [690, 410]] }, bunker: { top: [[676, 505], [772, 505]] }, outpost: { top: [[560, 396], [772, 396]] },
+  clinic: { top: [[482, 408], [696, 408]] }, repair: { top: [[430, 405], [636, 405]] }, armory: { top: [[374, 466], [908, 466]], floor: [[400, 640], [640, 640], [900, 640]] }, bazaar: { top: [[592, 436], [690, 436]] }
+};
+const topY = (c, x) => { const t = c.top; let i = 0; while (i < t.length - 2 && x > t[i + 1][0]) i++; const [ax, ay] = t[i], [bx, by] = t[i + 1]; return ay + (by - ay) * Math.min(1, Math.max(0, (x - ax) / (bx - ax))); };
+const HOP = 0.42, REACH = 225;
+
+// Jump: onto the counter if it is close enough, back down if you are on it, otherwise just a hop.
+export function interiorJump(session) {
+  if (!session || session.hop || session.activeNpc) return false;
+  const c = COUNTERS[session.def.id], wb = session.def.walkBounds, x0 = session.px, y0 = session.py;
+  session.targetX = session.targetY = null;
+  if (session.onCounter) {
+    let to;
+    if (c.floor) to = [...c.floor].sort((a, b) => Math.hypot(a[0] - x0, a[1] - y0) - Math.hypot(b[0] - x0, b[1] - y0))[0];
+    else { const y = wb.minY + 8, lim = getPerspectiveLimits(wb, y); to = [Math.max(lim.minX, Math.min(lim.maxX, x0)), y]; }
+    session.hop = { t: 0, x0, y0, x1: to[0], y1: to[1], land: "floor", high: 34 };
+  } else {
+    const ends = c && [c.top[0][0], c.top[c.top.length - 1][0]], x = c && Math.max(ends[0] + 6, Math.min(ends[1] - 6, x0)), y = c && topY(c, x);
+    if (c && y < y0 && Math.hypot(x - x0, y - y0) < REACH) session.hop = { t: 0, x0, y0, x1: x, y1: y, land: "counter", high: 52 };
+    else session.hop = { t: 0, land: "hop", high: 46 };
+  }
+  sound.playJump(false);
+  return true;
+}
+
+function updateHop(session, dt) {
+  const h = session.hop; if (!h) { session.hopZ = 0; return; }
+  h.t += dt / HOP; const q = Math.min(1, h.t); session.hopZ = Math.sin(q * Math.PI) * h.high;
+  if (h.land !== "hop") { session.px = h.x0 + (h.x1 - h.x0) * q; session.py = h.y0 + (h.y1 - h.y0) * q; session.moving = false; if (Math.abs(h.x1 - h.x0) > 4) session.facing = h.x1 > h.x0 ? 1 : -1; }
+  if (h.land === "counter" && q > 0.45) session.onCounter = true;
+  if (h.land === "floor" && q > 0.55) session.onCounter = false;
+  if (q >= 1) { session.hop = null; session.hopZ = 0; sound.playLand(); }
+}
+
 export function resetInteriorGifts() {
   for (const tpl of Object.values(INTERIORS)) {
     for (const npc of tpl.npcs || []) {
@@ -1098,14 +1135,27 @@ export function updateInterior(dt, session, moveVec, player) {
     return;
   }
 
-  let vx = moveVec.x;
-  let vy = moveVec.y;
+  updateHop(session, dt);
+  const busy = session.hop && session.hop.land !== "hop";
+  let vx = busy ? 0 : moveVec.x;
+  let vy = busy ? 0 : moveVec.y;
   let usingClickTarget = false;
+  if (session.onCounter && !busy) { // up here you only walk left and right along the top. Tapping the floor gets you down.
+    const c = COUNTERS[session.def.id], a = c.top[0][0], b = c.top[c.top.length - 1][0];
+    if (session.targetY !== null && session.targetY > session.py + 60) { interiorJump(session); vx = 0; }
+    else if (session.targetX !== null && !vx) { const d = Math.max(a, Math.min(b, session.targetX)) - session.px; if (Math.abs(d) > 6) vx = Math.sign(d); else session.targetX = session.targetY = null; }
+    vy = 0; session.moving = Math.abs(vx) > 0.05; session.dirMode = session.moving ? "side" : session.dirMode === "back" ? "front" : session.dirMode;
+    if (session.moving) {
+      session.facing = vx > 0 ? 1 : -1; session.px = Math.max(a, Math.min(b, session.px + vx * speed * 0.8 * dt)); session.runAnimTime += dt * 10.5;
+      const f = Math.floor(session.runAnimTime / 3) % 2; if (f !== session.stepSoundFlag) { session.stepSoundFlag = f; sound.playStep(true); }
+    }
+    session.py = topY(c, session.px); vx = 0;
+  }
 
   if (vx !== 0 || vy !== 0) {
     session.targetX = null;
     session.targetY = null;
-  } else if (session.targetX !== null && session.targetY !== null) {
+  } else if (!session.onCounter && !busy && session.targetX !== null && session.targetY !== null) {
     // Clamp click-walk destination strictly inside walkable bounds so counter clicks never walk-in-place forever!
     const clampedY = Math.max(wb.minY, Math.min(wb.maxY, session.targetY));
     const clampedLim = getPerspectiveLimits(wb, clampedY);
@@ -1178,7 +1228,7 @@ export function updateInterior(dt, session, moveVec, player) {
       session.targetY = null;
       session.moving = false;
     }
-  } else {
+  } else if (!session.onCounter || busy) {
     session.moving = false;
   }
 
@@ -1189,7 +1239,7 @@ export function updateInterior(dt, session, moveVec, player) {
     if (npc.requireBehindY !== undefined && session.py > npc.requireBehindY) continue;
     const ix = npc.interactX ?? npc.x;
     const iy = npc.interactY ?? npc.y;
-    const d = Math.hypot(session.px - ix, session.py - iy);
+    const d = session.onCounter ? (npc.hidesFeet ? Math.abs(session.px - npc.x) * 0.8 : Infinity) : Math.hypot(session.px - ix, session.py - iy);
     if (d <= npc.interactRadius && d < bestDist) {
       bestDist = d;
       bestNpc = npc;
@@ -1197,7 +1247,7 @@ export function updateInterior(dt, session, moveVec, player) {
   }
   session.nearNpc = bestNpc;
   const jb = session.def.jukebox, jd = jb ? Math.hypot(session.px - jb.standX, session.py - jb.standY) : Infinity;
-  session.nearJukebox = Boolean(jb && jd <= jb.r);
+  session.nearJukebox = Boolean(jb && jd <= jb.r && !session.onCounter);
   if (session.nearJukebox) session.nearNpc = null;
 
   // Exit zone check
@@ -1317,7 +1367,7 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
     });
   }
   drawables.push({
-    y: session.py,
+    y: session.onCounter ? Math.max(session.py, ...(def.fgOverlays || []).map((o) => o.sortY)) + 0.6 : session.py,
     draw: () => drawInteriorHero(ctx, session, assets, player, time)
   });
   if (def.fgOverlays && def.fgOverlays.length > 0) {
@@ -1415,7 +1465,7 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
     const baseY = H - 23;
     ctx.textAlign = "left";
     ctx.fillStyle = "#d8e1ed";
-    ctx.fillText("MOVE: L-Stick", W * 0.5 - 335, baseY);
+    ctx.fillText("L-Stick   X/□ Jump", W * 0.5 - 345, baseY);
     drawBtnGlyph(W * 0.5 - 210, baseY, "✕", "#3b82f6");
     ctx.fillStyle = "#e8f4ff"; ctx.fillText("Talk", W * 0.5 - 194, baseY);
     drawBtnGlyph(W * 0.5 - 130, baseY, "○", "#ef4444");
@@ -1425,7 +1475,7 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
     const baseY = H - 23;
     ctx.textAlign = "left";
     ctx.fillStyle = "#d8e1ed";
-    ctx.fillText("MOVE: L-Stick", W * 0.5 - 335, baseY);
+    ctx.fillText("L-Stick   X/□ Jump", W * 0.5 - 345, baseY);
     drawBtnGlyph(W * 0.5 - 210, baseY, "A", "#22c55e");
     ctx.fillStyle = "#e8f4ff"; ctx.fillText("Talk", W * 0.5 - 194, baseY);
     drawBtnGlyph(W * 0.5 - 130, baseY, "B", "#ef4444");
@@ -1435,7 +1485,7 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
     const baseY = H - 23;
     ctx.textAlign = "left";
     ctx.fillStyle = "#d8e1ed";
-    ctx.fillText("MOVE: WASD/Click", W * 0.5 - 342, baseY);
+    ctx.fillText("WASD  •  Space Jump", W * 0.5 - 346, baseY);
     drawBtnGlyph(W * 0.5 - 194, baseY, "E", "#2a3548", "#67e878", false);
     ctx.fillStyle = "#e8f4ff"; ctx.fillText("Talk", W * 0.5 - 176, baseY);
     drawBtnGlyph(W * 0.5 - 118, baseY, "B", "#b82d24", "#ffd166", false);
@@ -1828,7 +1878,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
 function drawInteriorHero(ctx, session, assets, player, time) {
   const s = HERO_SIZE[player.characterId] || 1;
   ctx.save();
-  ctx.translate(session.px, session.py); ctx.scale(s, s); ctx.translate(-session.px, -session.py);
+  ctx.translate(session.px, session.py - (session.hopZ || 0)); ctx.scale(s, s); ctx.translate(-session.px, -session.py);
   drawInteriorHeroArt(ctx, session, assets, player, time);
   ctx.restore();
 }
@@ -1842,7 +1892,7 @@ function drawInteriorHeroArt(ctx, session, assets, player, time) {
   // Perspective ground contact shadow
   ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
   ctx.beginPath();
-  ctx.ellipse(session.px, session.py + 5, (isSocrates ? 42 : 36) * lim.scale, 11 * lim.scale, 0, 0, Math.PI * 2);
+  ctx.ellipse(session.px, session.py + 5 + (session.hopZ || 0) / (HERO_SIZE[player.characterId] || 1), (isSocrates ? 42 : 36) * lim.scale, 11 * lim.scale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // No floating static chestplate overlay! Captain Cockatoo wears his true conformed Armored sprite (heroArmorSide) when walking sideways!

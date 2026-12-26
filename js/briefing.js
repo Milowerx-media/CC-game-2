@@ -4,11 +4,11 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=525";
-import { talkOpen } from "./beaks.js?v=525";
-import { drawPlanted, loadPlanted } from "./poses.js?v=525";
-import { StoryScene } from "./tower.js?v=525";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=525";
+import { sound } from "./audio.js?v=526";
+import { talkOpen } from "./beaks.js?v=526";
+import { drawPlanted, loadPlanted } from "./poses.js?v=526";
+import { StoryScene } from "./tower.js?v=526";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=526";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -184,7 +184,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=525`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=526`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -233,6 +233,7 @@ export class Briefing {
     if (b.show && b.show !== this.show) { this.show = b.show; this.showT = 0; sound.playUiSelect(); }
     if (b.who === "all") sound.playCutSlam(true);
     if (b.who === "vespera") sound.playStatic(1.2, 0.6);
+    const list = BRIEFINGS[this.key] || [], next = list[list.indexOf(b) + 1]; this.scene.hold = Boolean(next && next.scene === "tower" && next.who === "cockatoo"); // about to cut to his close-up: the camera waits
     if (b.scene) this.scene.start(b, this.fresh || !this.wasScene);
     this.wasScene = Boolean(b.scene); this.fresh = false;
   }
@@ -270,7 +271,7 @@ export class Briefing {
     }
     ctx.save();
     // The camera eases in on whoever is talking, and shakes on the cheer.
-    const aim = b.who === "blackpaw" ? [690, 250, 1.07] : cheer ? [640, 400, 1.02] : [(SQUAD.find((h) => h.id === b.who) || { x: 1025 }).x, b.who === "vespera" ? 280 : 440, b.who === "vespera" ? 1.2 : 1.06];
+    const aim = b.who === "cockatoo" ? this.cam || [640, 360, 1.0] : b.who === "blackpaw" ? [690, 250, 1.07] : cheer ? [640, 400, 1.02] : [(SQUAD.find((h) => h.id === b.who) || { x: 1025 }).x, b.who === "vespera" ? 280 : 440, b.who === "vespera" ? 1.2 : 1.06];
     this.cam = this.cam && this.t > 0.05 ? this.cam.map((v, i) => v + (aim[i] - v) * 0.06) : [640, 360, 1.0];
     const [cx, cy, z] = this.cam, kick = cheer ? Math.max(0, 1 - this.beatT / 0.6) * 9 : 0;
     ctx.translate(cx + (Math.random() - 0.5) * kick, cy + (Math.random() - 0.5) * kick); ctx.scale(z, z); ctx.translate(-cx, -cy);

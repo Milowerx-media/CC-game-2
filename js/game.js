@@ -1,20 +1,20 @@
-import { loadBossAnim } from "./bossanim.js?v=525";
-import { Climb } from "./climb.js?v=525";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=525";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=525";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=525";
-import { FREED, updateFreed } from "./redeyes.js?v=525";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=525";
-import { AssetStore } from "./sprites.js?v=525";
-import { sound } from "./audio.js?v=525";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=525";
-import { voices } from "./voices.js?v=525";
-import { LockpickMinigame } from "./lockpick.js?v=525";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=525";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=525";
-import { BoatRun } from "./boatrun.js?v=525";
-import { LevelCuts } from "./levelcuts.js?v=525";
-import { DEV, DevTools } from "./devmode.js?v=525";
+import { loadBossAnim } from "./bossanim.js?v=526";
+import { Climb } from "./climb.js?v=526";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=526";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=526";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=526";
+import { FREED, updateFreed } from "./redeyes.js?v=526";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=526";
+import { AssetStore } from "./sprites.js?v=526";
+import { sound } from "./audio.js?v=526";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=526";
+import { voices } from "./voices.js?v=526";
+import { LockpickMinigame } from "./lockpick.js?v=526";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=526";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=526";
+import { BoatRun } from "./boatrun.js?v=526";
+import { LevelCuts } from "./levelcuts.js?v=526";
+import { DEV, DevTools } from "./devmode.js?v=526";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -28,7 +28,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=525";
+} from "./level.js?v=526";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -46,10 +46,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=525";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=525";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=525";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, updateInterior } from "./interior.js?v=525";
+} from "./entities.js?v=526";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=526";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=526";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=526";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -76,11 +76,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=525";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=525";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=525";
+} from "./economy.js?v=526";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=526";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=526";
 
-export const GAME_VERSION = "v3.0.13";
+export const GAME_VERSION = "v3.0.14";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -517,7 +517,7 @@ function syncTouchControlsVisibility() {
   const isPlaying = state.mode === "playing";
   const combatEls = [ui.touchBtnShoot, ui.touchBtnJump, ui.touchBtnPunch, ui.touchBtnBomb, ui.touchBtnBombSwap, ui.touchBtnDash, ui.touchBtnSuper, ui.touchBtnSwap];
   for (const el of combatEls) {
-    if (el) el.classList.toggle("hidden", !isPlaying || (Boolean(state.sky) && el !== ui.touchBtnShoot && el !== ui.touchBtnJump && el !== ui.touchBtnDash && el !== ui.touchBtnSuper)); // no punching or shopping in mid-air
+    if (el) el.classList.toggle("hidden", !(isPlaying || (el === ui.touchBtnJump && state.mode === "interior")) || (Boolean(state.sky) && el !== ui.touchBtnShoot && el !== ui.touchBtnJump && el !== ui.touchBtnDash && el !== ui.touchBtnSuper)); // no punching or shopping in mid-air
   }
   if (ui.mobileRotateTip) {
     const isPortraitPhone = touchUiEnabled && window.innerHeight > window.innerWidth && window.innerWidth <= 760;
@@ -1288,7 +1288,10 @@ function pollGamepad(dt = 1 / 60) {
       setMode(pauseReturnMode || "playing");
     }
   } else if (state.mode === "interior") {
+    if (curX && !gamepadState.prevX && state.interior && !state.interior.activeNpc) interiorJump(state.interior);
     if (curA && !gamepadState.prevA) {
+      const ses = state.interior;
+      if (ses && !ses.activeNpc && !ses.nearNpc && !ses.nearJukebox && !ses.nearExit) interiorJump(ses); else // nothing to press A for: jump
       interactInterior();
     } else if (curB && !gamepadState.prevB) {
       if (state.interior && state.interior.activeNpc) {
@@ -2066,7 +2069,7 @@ function renderStoryBeat() {
   const isLast = state.storyIdx >= state.storyQueue.length - 1;
   if (ui.btnStoryNext) ui.btnStoryNext.textContent = isLast ? (state.storyNum === "end" ? "THE END (A / SPACE)" : "MOVE OUT! (A / SPACE)") : "NEXT (A / SPACE)";
   briefingScene.beat(beat);
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=525`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=526`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -5097,6 +5100,7 @@ window.addEventListener("keydown", (e) => {
       openPipboy(true, null, "trade");
       return;
     }
+    if (!e.repeat && e.code === "Space" && state.interior && !state.interior.activeNpc) { interiorJump(state.interior); return; }
     if (!e.repeat && (e.code === "KeyE" || e.code === "Space" || e.code === "Enter")) {
       interactInterior();
     }
@@ -5693,6 +5697,7 @@ bindTouchAction(
 bindTouchAction(
   ui.touchBtnJump,
   () => {
+    if (state.mode === "interior" && state.interior) { interiorJump(state.interior); return; }
     if (state.mode !== "playing" || !state.player) return;
     input.touchJumpHeld = true;
     state.player.queueJump();
@@ -7042,9 +7047,6 @@ function updatePlaying(dt) {
       if (prop.kind === "hydrant" && prop.broken && prop.geyserTimer > 0) {
         prop.geyserTimer = Math.max(0, prop.geyserTimer - dt);
         const hx = prop.x + prop.w * 0.5;
-        if (Math.random() < 0.45) {
-          fx.burstSparks(hx + (Math.random() - 0.5) * 26, GROUND_Y - 120 - Math.random() * 90, 1, "#b8fbff");
-        }
         // Knock enemies backward & upward in the pressurized water stream!
         for (const en of state.enemies) {
           if (en.dead) continue;
@@ -7440,6 +7442,12 @@ function updatePlaying(dt) {
 
   updateFreed(dt);
   // Update Enemies, Enemy Punches & Contact Damage
+  // Who is first in line on each side of the hero he is after?
+  for (const h of [p, state.player2]) {
+    if (!h) continue; const near = { [-1]: [], 1: [] };
+    for (const en of state.enemies) if (!en.dead && !en.isBug && en.onGround !== undefined && !en.dive && en.after === h.characterId && Math.abs(en.cx - h.footX) < 620 && Math.abs(en.y + en.h - h.footY) < 230) near[en.cx < h.footX ? -1 : 1].push(en);
+    for (const side of [-1, 1]) near[side].sort((a, b) => Math.abs(a.cx - h.footX) - Math.abs(b.cx - h.footX)).forEach((en, i) => { en.queue = i; });
+  }
   for (const en of state.enemies) {
     if (en.dead) continue;
     if (!en.flankWaiting && !en.hordeMember && Math.abs(en.x - p.x) > 1350) continue;
@@ -7448,6 +7456,7 @@ function updatePlaying(dt) {
     const mateUp = mate && mate.hp > 0 && !(mate.coopReviveTimer > 0);
     const p1Up = p.hp > 0 && !(p.coopReviveTimer > 0);
     const target = mateUp && (!p1Up || Math.abs(mate.footX - en.cx) < Math.abs(p.footX - en.cx)) ? mate : p;
+    en.after = target.characterId;
     en.update(dt, target, state.projectiles, fx);
     if (en.flankWaiting) continue;
 

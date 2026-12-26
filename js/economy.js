@@ -1,4 +1,4 @@
-import { TUNE } from "./feel.js?v=525";
+import { TUNE } from "./feel.js?v=526";
 // Feather-Phone Wasteland Economy: Water Vials (💧), 40 Distinct Scavengeable Items,
 // Tailor-Made Merchant Inventories, and Ellay City Warp-Beacon Progress!
 
@@ -108,7 +108,7 @@ export const SCAVENGE_LOOT_TABLE = [
   },
   {
     id: "bobby_pin", name: "STEEL BOBBY PIN", category: "junk", rarity: "common",
-    art: "wrench", colors: ["#d8e4f0", "#ffd166", "#3d4652"],
+    art: "bobby_pins", colors: ["#d8e4f0", "#ffd166", "#3d4652"],
     sellValue: 3, weight: 0.05,
     desc: "Essential lockpicking hairpin! Required to crack Syndicate Safes — handle with care or it can snap!"
   },
@@ -829,7 +829,7 @@ export const MERCHANT_PROFILES = {
         name: "3× STEEL BOBBY PINS",
         category: "junk",
         rarity: "common",
-        art: "wrench",
+        art: "bobby_pins",
         colors: ["#d8e4f0", "#ffd166", "#3d4652"],
         price: 6,
         weight: 0.15,

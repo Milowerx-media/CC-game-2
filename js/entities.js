@@ -1,8 +1,8 @@
-import { RUN_CYCLE } from "./sprites.js?v=525";
-import { devCheatDeath } from "./devmode.js?v=525";
-import { sound } from "./audio.js?v=525";
-import { wakeUp } from "./redeyes.js?v=525";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=525";
+import { RUN_CYCLE } from "./sprites.js?v=526";
+import { devCheatDeath } from "./devmode.js?v=526";
+import { sound } from "./audio.js?v=526";
+import { wakeUp } from "./redeyes.js?v=526";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=526";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -10,7 +10,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=525";
+} from "./level.js?v=526";
 
 const GRAVITY = 2150;
 
@@ -1604,6 +1604,7 @@ export class Enemy {
       this.type === "roach" || this.type === "ant" || this.type === "mantis" ||
       this.type === "centipede" || this.type === "scorpion" || this.type === "beetle" ||
       this.type === "wasp" || this.type === "spider";
+    this.isBug = isIndoorBug;
     this.bugScale = isIndoorBug ? (spawn.bugScale || 1.0) : 1.0;
     // Half-size villains: shrink the body around its feet so it still stands on the ground.
     this.sz = isIndoorBug ? 1 : (this.type === "drone" || this.type === "turret" ? GADGET_SIZE : thugSize(this));
@@ -1852,7 +1853,7 @@ export class Enemy {
 
   // The moment a swing lands, after the wind-up.
   strike(fx) {
-    this.vx = this.facing * (this.type === "ferret" || this.type === "panther" || this.type === "mongrel" || this.type === "chainWolf" ? 265 : this.type === "brute" || this.type === "toad" ? 145 : 195);
+    this.vx = this.facing * (this.type === "ferret" || this.type === "panther" || this.type === "mongrel" || this.type === "chainWolf" ? 265 : this.type === "brute" || this.type === "toad" ? 145 : 195) * (this.isBug ? 1 : 0.55); // a short lunge, so he does not end up on top of you
     if (fx) {
       fx.addPunchArc(
         this.cx + this.facing * (this.type === "cricket" || this.type === "chainWolf" ? 72 : this.type === "brute" ? 52 : this.type === "ferret" ? 44 : 36),
@@ -2125,7 +2126,7 @@ export class Enemy {
             sound.playPunchSwing();
           }
           // Close range melee strike (Badger Brute sledgehammer, Cricket vine whip, Chain Wolf chain lash, Mongrel lunge, etc.)
-        } else if (this.type !== "tortoise" && Math.abs(dx) < meleeDist * MELEE_REACH && Math.abs(dy) < 52 && this.punchCooldown <= 0) {
+        } else if (this.type !== "tortoise" && Math.abs(dx) < (this.isBug ? meleeDist * MELEE_REACH : this.queue ? 0 : TUNE.thugRoom + 12) && Math.abs(dy) < 52 && this.punchCooldown <= 0) {
           this.punchTimer = this.punchDuration || 0.28;
           this.punchCooldown =
             this.type === "brute" || this.type === "toad" ? 1.35 :
@@ -2140,6 +2141,13 @@ export class Enemy {
             this.type === "saboteur" || this.type === "buzzard" || this.type === "mole" ? 1.15 :
             this.type === "spider" ? 1.5 : 1.55;
           this.vx = this.facing * (this.speed * chaseMult);
+          // Room to breathe: he stops in front of you or behind you, never on top of you, and backs off if you walk into him.
+          // Only the first one on each side comes close enough to hit. The others line up behind him (queue is set in js/game.js).
+          if (!this.isBug) {
+            const room = TUNE.thugRoom + Math.min(4, this.queue || 0) * TUNE.thugGap, away = Math.abs(dx);
+            if (away < room - 14) this.vx = this.onGround ? -this.facing * this.speed * 1.05 : -this.facing * 60;
+            else if (away < room + 8) this.vx = 0;
+          }
           // Mortar-Back Tortoise holds artillery range instead of charging face-first!
           const holdAt = TUNE.holdRange[this.type];
           if (holdAt && Math.abs(dx) < holdAt) {
@@ -2150,7 +2158,7 @@ export class Enemy {
           if (
             !holdAt && this.type !== "brute" && this.type !== "saboteur" && this.type !== "toad" &&
             this.type !== "tortoise" && this.type !== "welderWasp" && this.type !== "mole" && this.type !== "buzzard" &&
-            this.onGround && this.jumpCooldown <= 0 && Math.abs(dx) > 120 && Math.abs(dx) < 380
+            this.onGround && this.jumpCooldown <= 0 && Math.abs(dx) > (this.isBug ? 120 : 210) && Math.abs(dx) < 380 && !(this.queue > 1)
           ) {
             this.vy =
               this.type === "staticSpider" ? -760 :

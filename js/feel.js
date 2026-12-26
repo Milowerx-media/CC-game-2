@@ -1,7 +1,7 @@
 // How the game FEELS. Every number worth tweaking is in TUNE. Times are in seconds.
 // Used by js/entities.js (villains), js/game.js (combo, loot, bosses, score) and js/renderer.js (warnings).
 
-import { sound } from "./audio.js?v=525";
+import { sound } from "./audio.js?v=526";
 
 export const TUNE = {
   // Warnings before an attack
@@ -39,6 +39,7 @@ export const TUNE = {
   sniperLock: 0.22,       // the line stops following you this long before the shot
   sniperSpeed: 780,
   sniperRange: 720,
+  thugRoom: 92, thugGap: 62, // how close a thug may stand to you (middle to middle), and the space between the ones waiting behind him
   holdRange: { tortoise: 280, armadillo: 300, buzzard: 290, pollenBeetle: 270, hazmatNewt: 250 }, // gunners keep their distance instead of running into you
   swoopWarn: 0.45,
   swoopTime: 1.25,
