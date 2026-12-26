@@ -1,7 +1,7 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { HERO_SIZE } from "./entities.js?v=512";
-import { sound } from "./audio.js?v=512";
+import { HERO_SIZE } from "./entities.js?v=514";
+import { sound } from "./audio.js?v=514";
 
 export const INTERIORS = {
   tavern: {
@@ -933,11 +933,10 @@ const PERCHES = {
 INTERIORS.bazaar.npcs.push(...INTERIORS.outpost.npcs.filter((n) => n.id === "maggie"));
 INTERIORS.outpost.npcs = INTERIORS.outpost.npcs.filter((n) => n.id !== "maggie");
 
-// Milo stands on the Bazaar floor, not on the furniture, so he can stroll around once his walk drawings are in.
+// Milo stands on the Bazaar floor, not on the furniture, so he can stroll around. He has a walk in all four directions.
 INTERIORS.bazaar.npcs.push({
   id: "milo", sprite: "milo", name: "MILO", role: "Records & Movies",
   x: 440, y: 586, interactX: 490, interactY: 596, scale: 1.12, interactRadius: 118, patrolRangeX: 90, patrolRangeY: 34,
-  stationaryBehindCounter: true, // take this line out once assets/npc_milo_walk.png exists, and add "milo" to npcWalkKeys in sprites.js
   behindCounter: false, accent: "#e0483a", talked: false, giftGiven: false,
   getDialogue(heroId, giftGiven) {
     if (!giftGiven) return {
@@ -1959,8 +1958,8 @@ const NPC_PORTRAIT_SPECS = {
     cropFrac: 0.44, offsetY: 8, pivotU: 0.50, pivotV: 0.28,
     lidColor: "#a3796a", creaseColor: "#4a3024",
     eyes: [
-      { u: 0.413, v: 0.112, rx: 0.056, ry: 0.024 },
-      { u: 0.590, v: 0.112, rx: 0.056, ry: 0.024 }
+      { u: 0.417, v: 0.135, rx: 0.056, ry: 0.024 },
+      { u: 0.600, v: 0.135, rx: 0.056, ry: 0.024 }
     ]
   },
   dog: {

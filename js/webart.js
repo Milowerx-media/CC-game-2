@@ -142,6 +142,7 @@ export const WEB_ART = new Set([
 "assets/npc_lion_act.png",
 "assets/npc_lion_walk.png",
 "assets/npc_milo.png",
+"assets/npc_milo_walk.png",
 "assets/npc_mouse.png",
 "assets/npc_mouse_walk.png",
 "assets/npc_owl.png",

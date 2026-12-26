@@ -1,19 +1,19 @@
-import { loadBossAnim } from "./bossanim.js?v=512";
-import { Climb } from "./climb.js?v=512";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=512";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=512";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=512";
-import { FREED, updateFreed } from "./redeyes.js?v=512";
-import { AssetStore } from "./sprites.js?v=512";
-import { sound } from "./audio.js?v=512";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=512";
-import { voices } from "./voices.js?v=512";
-import { LockpickMinigame } from "./lockpick.js?v=512";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=512";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=512";
-import { BoatRun } from "./boatrun.js?v=512";
-import { LevelCuts } from "./levelcuts.js?v=512";
-import { DEV, DevTools } from "./devmode.js?v=512";
+import { loadBossAnim } from "./bossanim.js?v=514";
+import { Climb } from "./climb.js?v=514";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=514";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=514";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=514";
+import { FREED, updateFreed } from "./redeyes.js?v=514";
+import { AssetStore } from "./sprites.js?v=514";
+import { sound } from "./audio.js?v=514";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=514";
+import { voices } from "./voices.js?v=514";
+import { LockpickMinigame } from "./lockpick.js?v=514";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=514";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=514";
+import { BoatRun } from "./boatrun.js?v=514";
+import { LevelCuts } from "./levelcuts.js?v=514";
+import { DEV, DevTools } from "./devmode.js?v=514";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -27,7 +27,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=512";
+} from "./level.js?v=514";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -45,10 +45,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=512";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=512";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=512";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=512";
+} from "./entities.js?v=514";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=514";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=514";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=514";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -75,11 +75,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=512";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=512";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=512";
+} from "./economy.js?v=514";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=514";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=514";
 
-export const GAME_VERSION = "v3.0.01";
+export const GAME_VERSION = "v3.0.02";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -2031,7 +2031,7 @@ function renderStoryBeat() {
   const isLast = state.storyIdx >= state.storyQueue.length - 1;
   if (ui.btnStoryNext) ui.btnStoryNext.textContent = isLast ? (state.storyNum === "end" ? "THE END (A / SPACE)" : "MOVE OUT! (A / SPACE)") : "NEXT (A / SPACE)";
   briefingScene.beat(beat);
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=512`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=514`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -4619,6 +4619,15 @@ function greetFromShopkeeper(ses) {
   voices.speakLine(data.clips[0], data.lines[0], npc.id);
 }
 
+// The file name a shopkeeper's line is recorded under. A line he says the same way to everybody has one name;
+// a line written for one hero has that hero on the end. "again" lines come after he has given you his gift.
+function npcLineId(npc, hero, idx) {
+  const now = npc.getDialogue(hero, npc.giftGiven);
+  if (now.clips && now.clips[idx]) return now.clips[idx];
+  const same = ["cockatoo", "petra", "socrates", "betto"].every((h) => npc.getDialogue(h, npc.giftGiven).lines[idx] === now.lines[idx]);
+  return `npc_${npc.id}_${npc.giftGiven ? "again" : "hello"}_${idx + 1}${same ? "" : `_${hero}`}`;
+}
+
 function openDialogue(npc) {
   if (!state.interior || !npc) return;
   const data = npc.getDialogue(state.selectedHero, npc.giftGiven);
@@ -4671,7 +4680,7 @@ function renderDialogueUI() {
   }
 
   // Speak NPC line via recorded clip or toggleable TTS!
-  const lineId = (data.clips && data.clips[idx]) || `npc_${npc.id}_${state.selectedHero}_${idx}`;
+  const lineId = npcLineId(npc, state.selectedHero, idx);
   // Already in the middle of saying it? Let them finish instead of starting over.
   if (!(idx === 0 && npc.greetClip === lineId && voices.isSpeakerTalking(npc.id))) voices.speakNpcLine(lineId, data.lines[idx], npc.id);
   npc.greetClip = null;
@@ -7679,7 +7688,7 @@ function updatePlaying(dt) {
     };
     sound.playPowerup();
     showBanner("SOCRATES SUPPLY DROP!", `${allyName} IS BRINGING A BAZOOKA + BOMBS!`, 2.8);
-    voices.speakLine(`rescue_bazooka_${allyId}`, line, allyId);
+    voices.speakLine(`rescue_bazooka_${allyId}${state.levelIndex ? "_2" : ""}`, line, allyId);
   }
 
   // === ONCE-PER-RUN FEATHERED FREEDOM FIGHTER RESCUE ASSIST ===
@@ -7806,7 +7815,7 @@ function updatePlaying(dt) {
     });
     sound.playPowerup();
     showBanner("🦅 FULL SQUAD RELIEF!", "ALL 3 TEAMMATES ARE RUSHING IN WITH MEDKITS, BAZOOKA & FLAMETHROWER!", 3.2);
-    voices.speakLine(`squad_relief_w${waveNum}`, "Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!", teammates[0] || "socrates");
+    voices.speakLine(`squad_relief_${teammates[0] || "socrates"}`, "Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!", teammates[0] || "socrates");
   };
 
   const inFinalBossFight = Boolean(state.arenaLocked && state.boss && state.boss.active && !state.boss.dead && !state.boss.isInIntro && p.hp > 0);
@@ -8719,7 +8728,7 @@ function frameLoop(ts) {
         const talking = voices.isSpeakerTalking(curBeat.who);
         briefingScene.update(dt, talking);
         briefingScene.draw(assets, state.time, talking);
-        if (briefingScene.done(talking)) advanceStoryBeat(); // plays by itself, or press to hurry it along
+        if (briefingScene.done(talking, voices.audible(curBeat.id))) advanceStoryBeat(); // plays by itself, or press to hurry it along
       }
       fx.update(dt * 0.35);
     } else if (state.mode === "levelcomplete" || state.mode === "levelcard") {

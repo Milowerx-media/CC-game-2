@@ -9,5 +9,6 @@ export const SHEETS = {
   pinfeather: {"w": 337, "h": 372, "ax": 166.6, "foot": 368, "scale": 0.6147, "stand": 11, "walk": [0, 1, 2, 3, 4, 5], "step": 20.3, "muzzle": [0, -140]},
   toad: {"w": 361, "h": 417, "ax": 179.3, "foot": 413, "scale": 0.8326, "stand": 15, "walk": [0, 1, 2, 3, 4, 5], "step": 28.7, "muzzle": [120, -200], "use": {"acidSpit": [8, 8, 11, 8]}},
   tortoise: {"w": 321, "h": 368, "ax": 140.1, "foot": 364, "scale": 0.9234, "stand": 11, "walk": [0, 1, 7, 6], "step": 42, "muzzle": [60, -300]},
-  lynx: {"w": 367, "h": 390, "ax": 200.9, "foot": 386, "scale": 0.8705, "stand": 15, "walk": [0, 1, 7, 2], "step": 40, "muzzle": [120, -210], "left": {"13": 3, "14": 4}}
+  lynx: {"w": 367, "h": 390, "ax": 200.9, "foot": 386, "scale": 0.8705, "stand": 15, "walk": [0, 1, 7, 2], "step": 40, "muzzle": [120, -210], "left": {"13": 3, "14": 4}},
+  hobart: {"w": 393, "h": 354, "ax": 202.7, "foot": 350, "scale": 0.8646, "stand": 8, "walk": [0, 1, 2, 3, 4, 5], "step": 24.9, "muzzle": [130, -220]}
 };

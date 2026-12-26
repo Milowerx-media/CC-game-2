@@ -1,6 +1,6 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.01, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 ## Mind control (Story Preview 4)
 Every thug is a citizen with Caliban's voice in his head, carried by his radio station (Caliban FM). They have glowing RED EYES. Beaten, the red goes out, they wake up and run home (parachutes on the rides). The bosses are bad on purpose. All of it is in `js/redeyes.js` (`EYES` = eye position in every drawing). No helmets on anybody.
@@ -64,7 +64,7 @@ He wants to sell it on Steam, Android and wherever else he can, at the lowest po
 | --- | --- |
 | **How it feels**: attack warnings, boss openings, combo heat, vanishing loot, freeze frames, shields, snipers, swoops, big upgrades, rank prizes | `TUNE` at the top of `js/feel.js`. Every number is there with a note. |
 | What each crew does | `update` and `think` in the Enemy class, `js/entities.js`. Shield: `riotLynx`. Sniper: `scout`. Swooper: `drillDrone`. Gunners that keep their distance: `holdRange`. |
-| Hero lines still to record | `VOICE_LINES_HEROES.txt` (briefings are in `VOICE_LINES_BRIEFINGS.txt`). Add recorded names to `RECORDED_CLIPS` in `js/voices.js`. |
+| Hero lines still to record | `VOICE_SCRIPT.txt`: every line in the game that has no recording yet, by character, Blackpaw first. Add recorded names to `RECORDED_CLIPS` in `js/voices.js`. |
 | Character sizes | `HERO_SIZE`, `VILLAIN_SIZE`, `GADGET_SIZE`, `BUG_SIZE` at the top of `js/entities.js`. Hitboxes, gun height and reach follow. |
 | Hero health | `maxHp` in `HERO_ROSTER`, `js/entities.js` |
 | Cars and furniture you can stand on | `js/furniture.js`. Numbers are measured on the painted strips. If a `pano_*.jpg` is replaced, re-measure its row. |
@@ -80,7 +80,7 @@ He wants to sell it on Steam, Android and wherever else he can, at the lowest po
 | Hover bike level (Level 8) | `js/skyrun.js`. Course: `buildCourse()`. Villains: `FOES`. Checkpoints: `CHECKPOINTS`. |
 | LEVEL COMPLETE screen and level title cards | `js/levelcuts.js`, styles `.cut-*` at the end of `style.css`, sounds `playCutSlam` and `playLevelFanfare` in `js/audio.js`. Card art: `assets/cards/level_1.webp` to `level_8.webp`. |
 | Developer mode and the bug log | `js/devmode.js`. Skip logic: `devSkipAhead` in `js/game.js`. When the owner sends `CC-bug-report.html`, it holds his notes, screenshots, positions and any errors. |
-| Blackpaw's briefings | `js/briefing.js`: every line, who says it, and the war room scene. Art `assets/briefing/war_room.webp`. Recording script: `VOICE_LINES_BRIEFINGS.txt`. |
+| Blackpaw's briefings | `js/briefing.js`: every line, who says it, and the war room scene. Art `assets/briefing/war_room.webp`. Recording script: `VOICE_SCRIPT.txt`. |
 | Dr. Pinfeather and Hobart | `js/syndicate.js` (behaviour and drawing), art `assets/boss_pinfeather_*.webp`, `boss_hobart_*.webp` |
 | Acting poses for cutscenes | art `assets/poses/`, drawing and mouth positions `js/poses.js` (`drawPose`) |
 | The Climb (vertical level between 4 and 5) | `js/climb.js`. Layout lists at the top, hook feel in the constants at the end of the class (`SWING`, `REACH`, `CHAIN`, `TURN_GRACE`). Started by `startClimb` in `js/game.js`. |
@@ -142,7 +142,6 @@ Bots played full campaigns on keyboard, controller and touch, alone and in co-op
 ### v2.1.02, Claude, Dec 25 2026
 
 - **A jukebox in every trading room:** Supply, Clinic, Repair, Armory, Bazaar and Bunker, plus the one already painted in The Rusty Tap. They are the bar's own jukebox, cut out, sized and lit per room (`assets/jukebox/`), and stand flat against the back wall because the art only faces front. Don't put one on an angled side wall. Positions: `jukebox:` in each room in `js/interior.js`.
-- `VOICE_LINES_BRIEFINGS.txt` is now grouped by character. Same 64 lines and file names.
 
 ### v2.1.01, Claude, Dec 25 2026
 
@@ -159,7 +158,7 @@ Bots played full campaigns on keyboard, controller and touch, alone and in co-op
 
 ### v2.0.01, Claude, Dec 25 2026
 
-- Blackpaw talks about honor in Levels 1, 3, 8 and the finale. `VOICE_LINES_BRIEFINGS.txt` matches.
+- Blackpaw talks about honor in Levels 1, 3, 8 and the finale.
 
 ### v2.0.00, Claude, Dec 24 2026
 
@@ -254,16 +253,22 @@ Bots played full campaigns on keyboard, controller and touch, alone and in co-op
 - `assets/boss_<kind>_anim.webp`: 4 x 4 cells. Rows 1-2 walking, row 3 brace / aim / fire / lower, row 4 crouch / rear up / slam / dizzy. All face right.
 - Feet turn over with the distance walked. The fire drawing shows when a shot really leaves (`shotCount` drops or `step` rises). The slam drawing shows on landing.
 - `use` = other drawings for one attack, `slam` / `dash` = other drawing for those moments, `left` = copies for facing left (the Lynx's STOP sign).
-- No sheet for a boss (Hobart for now) means the old single picture is used.
+- All eleven Syndicate bosses have a sheet. If one ever fails to load, the old single picture is used.
 
 ## Milo
 - Shopkeeper in the Grand Wasteland Bazaar: `js/interior.js` (words), `js/economy.js` (stock), `assets/npc_milo.png`.
-- He needs `assets/npc_milo_walk.png` (1024 x 1024, 4 x 4: front, 3/4, side, back). Then add "milo" to `npcWalkKeys` in sprites.js and remove his `stationaryBehindCounter` line.
+- He strolls the floor: `assets/npc_milo_walk.png` (1024 x 1024, 4 x 4: front, 3/4, side, back).
 
 ## Two players (Story Preview 6)
 - `bossTarget` (who a boss chases), `blastPlayer2` (explosions reach him), `bringPlayer2Along` (stairs and buildings), `standing` in game.js.
 - Player 1 falling on his last heart no longer ends the game while Player 2 is up. Falling costs Player 2 a heart too.
 - Shops show Player 1 only; the street waits.
 
-## Freed citizens (v3.0.01)
+## Freed citizens (v3.0.02)
 Beaten thugs shake their head, jump three times under confetti with a fanfare (`playFreed`), wear a green FREE! tag and glow, and run off to the RIGHT. Red eyes = enemy, green = friend. All in `js/redeyes.js` (`SHAKE`, `HOP`, `RUN`, `drawConfetti`). Their drawings still hold guns until cheering art exists.
+
+## Voices finishing their lines, and the cheering citizens (v3.0.02)
+- A briefing line now waits until the voice has really finished (`_stillSpeaking()` in `js/voices.js`, `done()` in `js/briefing.js`), then a half second breath. Pressing NEXT still skips.
+- `VOICE_SCRIPT.txt` replaces the older recording lists. To remake it: `tools/voice_dump.py` (needs the test harness) then `python3 tools/voice_script.py dump.json out.pdf`.
+- Shopkeeper lines have stable recording names from `npcLineId()` in `js/game.js`: npc_<who>_hello_<n> and npc_<who>_again_<n>, plus the hero's name when the line is written for one hero.
+- Freed citizens use `assets/freed_cheer.webp` (cut by `tools/freed_cheer.py`): three jumps, three fist pumps, then run off right, nothing in their hands. The old brute has no cheer drawing and still uses his old one.

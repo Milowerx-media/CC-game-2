@@ -477,6 +477,7 @@ class VoiceManager {
     }
     this.speechActiveTimer = 0;
     this.speakingSpeaker = null;
+    this._ttsLive = false;
     if (typeof window !== "undefined" && window.speechSynthesis) {
       try {
         if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
@@ -486,8 +487,23 @@ class VoiceManager {
     }
   }
 
+  // Still really talking? The timer is only a guess from the length of the line, and slow voices like Blackpaw's run well past it.
+  _stillSpeaking() {
+    if (!this.speakingSpeaker || performance.now() > (this._liveUntil || 0)) return false;
+    if (this.currentAudio) return !this.currentAudio.ended && !this.currentAudio.error && !this._audioBlocked;
+    const s = typeof window !== "undefined" && window.speechSynthesis;
+    return Boolean(this._ttsLive && s && (s.speaking || s.pending || this._pendingSpeakTimeout));
+  }
+
+  // Can anybody hear this line, or is it just text on the screen?
+  audible(lineId) {
+    if (this.muted || this.voiceVol <= 0.001 || this.masterVol <= 0.001) return false;
+    return RECORDED_CLIPS.has(lineId) || Boolean(this.ttsEnabled && typeof window !== "undefined" && window.speechSynthesis && this.voices.length);
+  }
+
   update(dt) {
     this.cooldown = Math.max(0, this.cooldown - dt);
+    if (this.speechActiveTimer > 0 && this.speechActiveTimer <= dt && this._stillSpeaking()) this.speechActiveTimer = dt + 0.12;
     if (this.speechActiveTimer > 0) {
       this.speechActiveTimer = Math.max(0, this.speechActiveTimer - dt);
       if (this.speechActiveTimer <= 0) {
@@ -554,11 +570,11 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${lineId}.mp3?v=512`);
+      const audio = new Audio(`assets/voices/${lineId}.mp3?v=514`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
-      this.currentAudio = audio;
+      this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;
-      this.speechActiveTimer = estSec;
+      this.speechActiveTimer = estSec; this._liveUntil = performance.now() + 40000;
       audio.onloadedmetadata = () => {
         if (this.currentAudio === audio && Number.isFinite(audio.duration) && audio.duration > 0.2) {
           this.speechActiveTimer = audio.duration + 0.08;
@@ -577,7 +593,7 @@ class VoiceManager {
         }
       };
       if (this.onSpeak) this.onSpeak(3.6);
-      audio.play().catch(() => {});
+      audio.play().catch(() => { if (this.currentAudio === audio) this._audioBlocked = true; });
       return;
     }
 
@@ -598,8 +614,9 @@ class VoiceManager {
       if (wasBusy) {
         window.speechSynthesis.cancel();
       }
+      if (this.currentAudio) { try { this.currentAudio.pause(); } catch {} this.currentAudio = null; }
       this.speakingSpeaker = speaker;
-      this.speechActiveTimer = estSec;
+      this.speechActiveTimer = estSec; this._ttsLive = true; this._liveUntil = performance.now() + (estSec * 3 + 6) * 1000; // in case the browser never says it's done
       if (this.onSpeak) {
         this.onSpeak(estSec);
       }
@@ -615,6 +632,7 @@ class VoiceManager {
           if (chosen) utter.voice = chosen;
           const startedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
           utter.onend = () => {
+            if (this._speakToken === token) this._ttsLive = false;
             if (this._speakToken === token && this.speakingSpeaker === speaker) {
               this.speechActiveTimer = 0;
               this.speakingSpeaker = null;

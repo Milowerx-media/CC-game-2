@@ -2,7 +2,7 @@
 // Whoever it gets hold of has glowing red eyes and fights for him. That is every thug in the game. The bosses do it on purpose.
 // Bring one of them down and the red goes out: whoever is underneath wakes up, jumps for joy and runs home.
 // EYES says where the eyes are in every drawing of every villain sheet (cells are 256 x 256): [size, walk, run, turn, attack], each frame x,y for every eye. 0 = you can't see them.
-import { sound } from "./audio.js?v=512";
+import { sound } from "./audio.js?v=514";
 
 const EYES = {
   henchHound: [1, [[160,64],[164,82],[160,63],[160,64],[164,82],[160,66]], [[160,64],[164,82],[160,63],[160,64],[164,82],[160,66]], [[147,65],0,0,0,[110,66]], [[134,64],[128,68],[156,70],[156,63]]],
@@ -81,9 +81,20 @@ export function wakeUp(en, fx) {
   return true;
 }
 
-// The party: he shakes his head, jumps for joy three times under a burst of confetti, then runs off to the right.
+// Everybody again, happy and empty handed: assets/freed_cheer.webp, 224 x 240 a drawing, 16 across, 6 drawings each: fist up, jumping, and 4 of running.
+const CHEER = ["armadillo", "badger2", "barkington", "boomer", "buzzard", "cricket", "drill", "ferret", "grease", "hound", "lynx", "mole", "mongrel", "newt", "pigeon", "pollen", "saboteur", "scout", "static", "tarantula", "tire", "toad", "tomcat", "tortoise", "welder", "wolf"];
+let cheerArt = null;
+if (typeof Image !== "undefined") { cheerArt = new Image(); cheerArt.src = "assets/freed_cheer.webp?v=514"; }
+// false = no such drawing (or not loaded yet), so use the old one
+function drawCheer(ctx, sheet, pose, scale, tilt = 0) {
+  const i = CHEER.indexOf(sheet.slice(5).toLowerCase()); if (i < 0 || !cheerArt || !cheerArt.naturalWidth) return false;
+  const n = i * 6 + pose, k = scale / 0.88;
+  ctx.save(); ctx.rotate(tilt); ctx.drawImage(cheerArt, (n % 16) * 224, Math.floor(n / 16) * 240, 224, 240, -112 * k, -238 * k, 224 * k, 240 * k); ctx.restore(); return true;
+}
+
+// The party: he shakes his head, jumps for joy three times under a burst of confetti, pumps his fist, then runs off to the right.
 // q.p = seconds of party so far. It starts when his feet are on the ground.
-const SHAKE = 0.32, HOP = 0.4, HOPS = 3, RUN = SHAKE + HOP * HOPS + 0.12, GONE = RUN + 2.1;
+const SHAKE = 0.32, HOP = 0.4, HOPS = 3, PUMP = 0.75, RUN = SHAKE + HOP * HOPS + PUMP, GONE = RUN + 2.1;
 const hopAt = (p) => (p > SHAKE && p < SHAKE + HOP * HOPS ? ((p - SHAKE) % HOP) / HOP : -1);
 
 export function updateFreed(dt) {
@@ -136,7 +147,11 @@ export function drawFreed(ctx, assets, time) {
     const land = h >= 0 && (h < 0.1 || h > 0.92), sx = land ? 1.1 : 1 - up * 0.05, sy = land ? 0.88 : 1 + up * 0.07; // squash, then stretch
     ctx.save(); ctx.translate(q.x, y + 3); ctx.scale(sx, sy);
     const tilt = q.p < SHAKE ? Math.sin(q.p * 34) * 0.09 : h >= 0 ? Math.sin((q.p - SHAKE) / HOP * Math.PI) * 0.1 : 0;
-    assets.drawSpriteFrame(ctx, q.sheet, frame, 0, 0, { facing: 1, scale: q.scale, rotation: tilt, alpha: fade, bare: true });
+    const pumping = !run && h < 0 && q.p > SHAKE, beat = pumping ? Math.abs(Math.sin((q.p - SHAKE - HOP * HOPS) * Math.PI / 0.25)) : 0;
+    const pose = run ? 2 + Math.floor((q.p - RUN) * 10) % 4 : h >= 0.12 && h < 0.9 ? 1 : 0;
+    if (pumping) ctx.scale(1 - beat * 0.03, 1 + beat * 0.06); // up on his toes with every pump
+    if (run) ctx.translate(0, pose % 2 ? -5 * q.scale : 0);
+    if (q.p < SHAKE || !drawCheer(ctx, q.sheet, pose, q.scale, tilt)) assets.drawSpriteFrame(ctx, q.sheet, frame, 0, 0, { facing: 1, scale: q.scale, rotation: tilt, alpha: fade, bare: true });
     ctx.restore();
     if (q.t < 0.55) redEye(ctx, q.x, q.y - tall + 14 - q.t * 90, 10, 1 - q.t / 0.55); // the last of the red drifts off
     ctx.restore();
@@ -175,7 +190,7 @@ export function drawChute(ctx, assets, sheet, x, y, t, scale) {
   const w = 74 * open, top = -238;
   ctx.strokeStyle = "rgba(240,236,220,0.8)"; ctx.lineWidth = 1.6; ctx.beginPath(); for (const k of [-1, -0.35, 0.35, 1]) { ctx.moveTo(k * w, top + 34); ctx.lineTo(0, -92); } ctx.stroke();
   ["#f3ead2", "#d9583b", "#f3ead2", "#d9583b"].forEach((c, i) => { const a = -1 + i * 0.5; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(a * w, top + 34); ctx.quadraticCurveTo(a * w * 0.8, top - 26 * open, 0, top - 30 * open); ctx.quadraticCurveTo((a + 0.5) * w * 0.8, top - 26 * open, (a + 0.5) * w, top + 34); ctx.quadraticCurveTo((a + 0.25) * w, top + 24, a * w, top + 34); ctx.fill(); });
-  assets.drawSpriteFrame(ctx, sheet, "turn2", 0, 0, { facing: 1, scale: 0.5, bare: true });
+  if (!drawCheer(ctx, sheet, t < 0.4 ? 0 : 1, 0.5)) assets.drawSpriteFrame(ctx, sheet, "turn2", 0, 0, { facing: 1, scale: 0.5, bare: true });
   drawConfetti(ctx, 0, -120, t - 0.25, x % 50, 1e9, 18);
   if (t < 0.5) redEye(ctx, 0, -92 - t * 120, 16, 1 - t * 2);
   ctx.restore();

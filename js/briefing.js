@@ -4,10 +4,10 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=512";
-import { talkOpen } from "./beaks.js?v=512";
-import { drawPose, loadPose } from "./poses.js?v=512";
-import { StoryScene } from "./tower.js?v=512";
+import { sound } from "./audio.js?v=514";
+import { talkOpen } from "./beaks.js?v=514";
+import { drawPose, loadPose } from "./poses.js?v=514";
+import { StoryScene } from "./tower.js?v=514";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -183,7 +183,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=512`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=514`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -216,15 +216,18 @@ export class Briefing {
     this.wasScene = Boolean(b.scene); this.fresh = false;
   }
 
-  // How long a line stays up if nobody presses anything.
-  done(talking) {
-    if (this.b.hold) return this.beatT > this.b.hold && !talking;
-    if (this.b.cut) return this.beatT > 1 && ((this.spoke && !talking) || this.beatT > 7.5);
+  // How long a line stays up if nobody presses anything. He always gets to finish what he is saying, then takes a breath.
+  // audible = there is a voice to listen to. Without one it stays up long enough to read.
+  done(talking, audible = true) {
+    if (this.b.cut) return this.beatT > 1 && ((this.spoke && !talking) || this.beatT > 12);
+    if (talking && audible) return this.beatT > 45;
+    if (this.b.hold && this.beatT < this.b.hold) return false;
     const read = this.b.who === "all" ? 2.3 : 1.3 + this.b.text.length * 0.05;
-    return this.beatT > read * 2 || (this.beatT > read * 0.62 && !talking && this.beatT > (this.b.who === "all" ? 2.3 : 1.6) && (this.spoke || this.beatT > read));
+    if (this.spoke && audible) return this.quietT > 0.55 && this.beatT > 1.6;
+    return this.beatT > read;
   }
 
-  update(dt, talking) { this.t += dt; this.beatT += dt; this.showT += dt; this.spoke = talking || (this.beatT > 0.1 && this.spoke); }
+  update(dt, talking) { this.t += dt; this.beatT += dt; this.quietT = talking ? 0 : (this.quietT || 0) + dt; this.showT += dt; this.spoke = talking || (this.beatT > 0.1 && this.spoke); }
 
   draw(assets, time, talking) {
     const c = this.canvas, dpr = Math.min(2, (c.clientWidth || W) * (window.devicePixelRatio || 1) / W) > 1.2 ? 2 : 1;

@@ -1,0 +1,2046 @@
+CAPTAIN COCKATOO: LINES TO RECORD
+
+496 lines to record. 73 are already recorded and are not listed.
+
+General Blackpaw is first, starting with the opening of the game.
+
+Easiest way: do one character at a time as one long recording, in this order, with about two seconds of quiet between lines. Say the number if you skip one. The file can then be cut into the separate lines.
+
+Or save each line by itself with the small name under it, like brief_1_1.mp3.
+
+The gray line above a line is what somebody says just before it, so you know what he is answering. Do not record the gray lines.
+
+  GENERAL BLACKPAW: 41
+  CAPTAIN COCKATOO: 66
+  AGENT PETRA: 61
+  SGT. SOCRATES: 66
+  BETTO: 79
+  THE HUMAN VOICE ON THE RADIO: 19
+  EMPEROR CALIBAN: 4
+  VESPERA VERMIN (CALIBAN FM): 2
+  RATINI: 1
+  DR. PINFEATHER: 6
+  THE BOSSES, ONE LINE EACH WHEN THEY ARE BEATEN: 11
+  EVERYBODY SHOUTS TOGETHER: 10
+  SPARKS, WEAPONS TINKER: 5
+  OLD MAN PIP, JUKEBOX REGULAR: 16
+  BESSIE, NEIGHBORHOOD BAKER: 16
+  CHIP, SUPPLY RUNNER: 16
+  ACE, RECON AIR SCOUT: 3
+  SQUEAKS, TUNNEL COURIER: 16
+  BARNABY, FREIGHT DEPOT QUARTERMASTER: 9
+  DR. HOOT, CHIEF TRAUMA SURGEON: 6
+  DOC FEATHERSTONE, APOTHECARY SPECIALIST: 4
+  BRUTUS, MASTER MECH MECHANIC: 9
+  BOLT, POWER-ARMOR AUTOMATON: 6
+  CAPTAIN TUSK, HEAVY ARMOR WELDER: 4
+  SARGE SHELL, ARMORY QUARTERMASTER: 6
+  MAJOR MANE, OPERATIONS COMMANDER: 4
+  MADAM PLUME, GRAND BAZAAR CURATOR: 6
+  MILO, RECORDS & MOVIES: 4
+
+==================================================
+GENERAL BLACKPAW: 41 LINES
+==================================================
+A big old bulldog. Low, slow, solid. A man of honor who never has to raise his voice.
+
+--- Level 1: the opening of the game ---
+
+1. Squad, eyes on me. General Blackpaw here. Caliban's Syndicate just bombed downtown Ellay to rubble, and they think nobody's coming to stop them.
+     brief_1_1.mp3
+
+2. This is Radio Free Wasteland. The humans built it. For years it was the one voice everybody in Ellay could hear.
+     tower_1_1.mp3
+
+3. Caliban shut it down. He broke the transmitter into seven parts and gave one to each of his bosses. If nobody can talk, nobody can team up.
+     tower_1_2.mp3
+
+4. Now the only station on the air is his. See the red eyes on those thugs? That's Caliban's voice in their heads.
+     tower_mind_1.mp3
+
+5. They're not bad. They're our neighbors. Bring them down, and they snap out of it.
+     tower_mind_3.mp3
+
+     (Captain Cockatoo: Then we go get them back. All seven.)
+6. RATINI is running the boulevard for him from inside a giant scrap mech. Push east, take back the street, and turn that mech into a parking problem.
+     brief_1_2.mp3
+
+7. He's also carrying the first tower part. That's the RECEIVER. Bring it home and we can start listening.
+     tower_1_4.mp3
+
+8. Shops are open, and any Syndicate safe you crack is yours. But remember who we are. We fight with honor, and nobody gets left behind.
+     brief_1_3.mp3
+
+--- Before Level 2 ---
+
+     (Agent Petra: That isn't one of ours. And it isn't Syndicate.)
+9. Nice work up top. Ratini ran for the subways, and SLUDGE GATOR burst the cooling mains down there. The whole metro is glowing.
+     brief_2_1.mp3
+
+10. CABLE-WHIP TARANTULA is waiting halfway in. Get past that whip, then go after Gator's toxic tanks.
+     brief_2_2.mp3
+
+11. Gator's sitting on the tower's POWER CELL. Get it, and maybe we hear the rest.
+     tower_2_5.mp3
+
+12. The Grand Bazaar is still trading underground, so stock up. And nobody drink the water.
+     brief_2_3.mp3
+
+--- Before Level 3 ---
+
+     (Agent Petra: She's awfully loud about something that isn't there.)
+13. That show is how he gets in their heads. When our tower's back on the air, we drown him out for good.
+     tower_mind_2.mp3
+
+14. There's a storm over Scrap Harbor, and GENERAL FANG has locked down the piers. He wears a general's uniform with no honor in it. I take that personally.
+     brief_3_1.mp3
+
+15. When you see red flares, move your tail. That's an airstrike. And watch the cranes for SPARKS-WELDER WASP.
+     brief_3_2.mp3
+
+16. Fang has our AERIAL WIRE wrapped around his flagpole. Take it back.
+     tower_3_7.mp3
+
+17. The Dockside Rusty Tap is warm, dry and open. Gear up there, then go sink him.
+     brief_3_3.mp3
+
+--- Before Level 4 ---
+
+     (Captain Cockatoo: We can't. We can hear it, but we can't talk back. Not until we have every part.)
+18. Socrates, you may want to sit down for this. LORD RATCHET stole your old foundry and bolted himself into a steam suit.
+     brief_4_1.mp3
+
+     (Sgt. Socrates: That's MY foundry! I'm going to take him apart and label the pieces!)
+19. The TUNING COIL is in there with him. Without it, that voice stays a whisper.
+     tower_4_4.mp3
+
+20. Jump his saw blades and stay clear of the lightning. TIRE-ROLLER BRUISER is working the floor, so keep your toes in.
+     brief_4_3.mp3
+
+21. There's a Sky-Elevator at the far end. It goes straight up to the hover bikes. That's our way to Caliban's airship.
+     brief_4_4.mp3
+
+--- Before the climb ---
+
+     (Captain Cockatoo: The humans.)
+22. Change of plan. DR. PINFEATHER got to the Sky-Elevator before we did. It's in about nine thousand pieces.
+     brief_climb_1.mp3
+
+23. The hover bikes are on the roof of that tower, and the only way up is to climb. He's wired the building, so don't stop to enjoy the view.
+     brief_climb_2.mp3
+
+24. You'll see hooks on chains. Grab one when it's swinging toward you, never when it's swinging away. Then let go and catch the next.
+     brief_climb_3.mp3
+
+--- Before Level 5 ---
+
+25. There she is. Caliban's Sky-Fortress, ten thousand feet up, with a second bomb on board. OVERLORD GRIZZ has the flight deck.
+     brief_5_1.mp3
+
+26. And DR. PINFEATHER got there ahead of us. Loves dynamite, hates everybody. He's wired the whole bridge to blow.
+     brief_5_2.mp3
+
+27. He's got the SIGNAL BOARD on him. Try not to blow it up. He will.
+     tower_5_1.mp3
+
+28. When the floor lights up under you, don't be standing on it. Shut him down before he shuts us down.
+     brief_5_3.mp3
+
+--- Before Level 6 ---
+
+     (Captain Cockatoo: I'd like to ask them myself.)
+29. Good news: the fortress is down. Bad news: Caliban bailed out in an escape pod and landed in the old botanical park.
+     brief_6_1.mp3
+
+30. He opened some kind of time rift in there. Mutants, dinosaurs, and BARREL-CHUCKER TOAD in the middle of it all.
+     brief_6_2.mp3
+
+31. MORTAR-BACK TORTOISE is holding the far gate. When he starts shelling, keep moving and don't stop.
+     brief_6_3.mp3
+
+32. Tortoise is hauling the POWER TUBE around in that shell. Handle it like an egg. No offense.
+     tower_6_6.mp3
+
+--- Before Level 7 ---
+
+     (Captain Cockatoo: They've been out there alone this whole time. And they never stopped calling.)
+33. Caliban's heard it too. He heard it first. That's why he broke the tower.
+     tower_7_3.mp3
+
+     (Agent Petra: He's not scared of us. He's scared of them.)
+34. This is the big one. Caliban is holed up in City Hall and he's running out of places to hide. RIOT-SHIELD LYNX is on the gate.
+     brief_7_1.mp3
+
+35. Don't waste shots on that shield. Get behind him, or use a bomb.
+     brief_7_2.mp3
+
+36. On the steps you'll meet HOBART, Caliban's personal muscle. When he jumps, get out from under his shadow. When he charges, make him hit the wall.
+     brief_7_3.mp3
+
+37. Hobart's got the last part, the HANDSET. Get that, and we can finally answer.
+     tower_7_5.mp3
+
+--- Before the last battle ---
+
+     (Captain Cockatoo: Then that's where we're going.)
+38. Every goon with a jetpack is covering him. Climb, dive, keep firing. If one gets behind you, hold back and swing around.
+     brief_8_2.mp3
+
+39. When that throne lights up, find the gap in the flames. Bring him down, but bring that transmitter home in one piece. You too.
+     tower_8_6.mp3
+
+--- The ending ---
+
+40. Command to squad. The throne is down. Caliban is finished. Ellay is free.
+     brief_end_1.mp3
+
+     (Captain Cockatoo: Ellay, this is Captain Cockatoo. Caliban is gone. You can come out now. You're safe.)
+41. Look at them. That's what we were fighting for. You did it with honor, every one of you.
+     tower_end_3.mp3
+
+==================================================
+CAPTAIN COCKATOO: 66 LINES
+==================================================
+
+--- Level 1: the opening of the game ---
+
+     (General Blackpaw: They're not bad. They're our neighbors. Bring them down, and they snap out of it.)
+1. Then we go get them back. All seven.
+     tower_1_3.mp3
+
+     (General Blackpaw: Shops are open, and any Syndicate safe you crack is yours. But remember who we are. We fight with honor, and nobody gets left behind.)
+2. They say giants built this city. Nobody's ever seen one. But somebody has to look after the place!
+     brief_1_4.mp3
+
+--- Before Level 3 ---
+
+     (Sgt. Socrates: Could be a trap. In my day, every voice on the radio was a trap.)
+3. Or somebody's lost.
+     tower_3_4.mp3
+
+     (Sgt. Socrates: The bikes won't fly in that storm. So I fixed us a boat. Mostly.)
+4. They've got a general. We've got a general. I like ours better.
+     brief_3_4.mp3
+
+--- Before Level 4 ---
+
+     (Agent Petra: It's asking a question. It wants an answer.)
+5. We can't. We can hear it, but we can't talk back. Not until we have every part.
+     tower_4_3.mp3
+
+--- Before the climb ---
+
+     (Betto: What's past the edge of the map?)
+6. The humans.
+     tower_climb_5.mp3
+
+--- Falling out of the sky ---
+
+     (Sgt. Socrates: In my day the plan was: don't crash.)
+7. What is THAT?
+     rescue_4.mp3
+
+--- Before Level 6 ---
+
+     (Vespera Vermin (Caliban Fm): All right, so there's a voice. But those were GIANTS, darlings. Do you really want them back?)
+8. I'd like to ask them myself.
+     tower_6_5.mp3
+
+--- Before Level 7 ---
+
+     (The Human Voice On The Radio: ...we've been calling... for so long...)
+9. They've been out there alone this whole time. And they never stopped calling.
+     tower_7_2.mp3
+
+     (Agent Petra: Purple tights? Oh, this is going to be fun.)
+10. He's big. We're mad. I like our odds.
+     brief_7_5.mp3
+
+--- Before the last battle ---
+
+     (Agent Petra: He took the whole transmitter! It's on the throne!)
+11. Then that's where we're going.
+     tower_8_5.mp3
+
+     (Betto: I'm a bird, riding a bike, that flies. This is the best day of my life.)
+12. For Ellay! For everybody who ever hid under a table from that cat!
+     brief_8_5.mp3
+
+--- The ending ---
+
+     (Sgt. Socrates: Transmitter's back where it belongs. Go on, Captain. It's your call.)
+13. Ellay, this is Captain Cockatoo. Caliban is gone. You can come out now. You're safe.
+     tower_end_2.mp3
+
+     (The Human Voice On The Radio: Hello? ...Did somebody... Is somebody there?)
+14. We hear you! This is Ellay. Who is this?
+     tower_end_6.mp3
+
+     (The Human Voice On The Radio: Who are you?)
+15. Captain Cockatoo. I'm, uh... I'm a bird.
+     tower_end_9.mp3
+
+--- Riding between levels ---
+
+16. There it is. Caliban's Sky-Fortress. He knows we're coming, so let's not keep him waiting.
+     flight_5.mp3
+
+--- Starting a level ---
+
+17. Crest is combed, blaster's charged, let's roll!
+     cockatoo_start_03.mp3
+
+18. Ellay used to be a nice neighborhood before Caliban moved in!
+     cockatoo_start_04.mp3
+
+19. Alright Freedom Fighters, let's give these goons a wake-up call!
+     cockatoo_start_05.mp3
+
+20. Smells like burnt wiring and bad decisions, my favorite!
+     cockatoo_start_06.mp3
+
+21. Cockatoo is in the building! Everybody look busy!
+     cockatoo_start_07.mp3
+
+--- Knocking somebody out ---
+
+22. Lights out, scrap-head!
+     cockatoo_kill_06.mp3
+
+23. Boom! That's one less street thug on Ellay's payroll!
+     cockatoo_kill_07.mp3
+
+24. Fly south for the winter, pal!
+     cockatoo_kill_08.mp3
+
+25. Hope you saved the receipt for that armor!
+     cockatoo_kill_09.mp3
+
+26. Say goodnight to the bad guy!
+     cockatoo_kill_10.mp3
+
+27. You call that an ambush? I've seen tougher pigeons!
+     cockatoo_kill_11.mp3
+
+28. Order up, one knuckle sandwich to go!
+     cockatoo_kill_12.mp3
+
+29. Should've stayed in bed today, buddy!
+     cockatoo_kill_13.mp3
+
+30. Clean sweep! Somebody get a broom!
+     cockatoo_kill_14.mp3
+
+31. That's what you get for messing with a cockatoo!
+     cockatoo_kill_15.mp3
+
+32. Whoops! Did I break your shiny gadget?
+     cockatoo_kill_16.mp3
+
+33. Down goes another Syndicate stooge!
+     cockatoo_kill_17.mp3
+
+34. Featherweight champion of Sector Seven, baby!
+     cockatoo_kill_18.mp3
+
+35. Keep the change, you rusty varmint!
+     cockatoo_kill_19.mp3
+
+36. Check, please! Next table!
+     cockatoo_kill_20.mp3
+
+--- On a roll ---
+
+37. Did anybody get that on camera?!
+     cockatoo_combo_03.mp3
+
+38. Boom, boom, BOOM! Like knocking down bowling pins!
+     cockatoo_combo_04.mp3
+
+39. Can't stop, won't stop, Captain's in the zone!
+     cockatoo_combo_05.mp3
+
+40. Somebody cue the heroic trumpet music!
+     cockatoo_combo_06.mp3
+
+41. Whoa, even I didn't know I could move that fast!
+     cockatoo_combo_07.mp3
+
+--- Getting hurt ---
+
+42. Okay, NOW you've officially ruined my mood!
+     cockatoo_hurt_03.mp3
+
+43. Hey! That's dry-clean only!
+     cockatoo_hurt_04.mp3
+
+44. Oof! Alright, no more Mr. Nice Bird!
+     cockatoo_hurt_05.mp3
+
+45. Watch the plumage, buddy!
+     cockatoo_hurt_06.mp3
+
+46. Yowch! You're gonna pay for that scratch!
+     cockatoo_hurt_07.mp3
+
+--- Picking up a power-up ---
+
+47. Jackpot! Just what the Captain ordered!
+     cockatoo_powerup_03.mp3
+
+48. Ooh yeah, feel that extra firepower!
+     cockatoo_powerup_04.mp3
+
+49. Don't mind if I borrow this permanently!
+     cockatoo_powerup_05.mp3
+
+50. Look out Syndicate, I just leveled up my toy box!
+     cockatoo_powerup_06.mp3
+
+--- Super move ---
+
+51. Clearing the whole boulevard in three... two... ONE!
+     cockatoo_super_02.mp3
+
+52. Maximum plumage! FEATHER-STORM OVERDRIVE!
+     cockatoo_super_03.mp3
+
+53. Watch the skies, creeps, here comes the Captain's special!
+     cockatoo_super_04.mp3
+
+--- A mini boss shows up ---
+
+54. Whoa, big ugly boss alert! Good thing I brought extra ammo!
+     cockatoo_miniboss_02.mp3
+
+55. Step right up, heavyweight, let's see what you've got!
+     cockatoo_miniboss_03.mp3
+
+56. You're blocking the street, pal, and I don't pay tolls!
+     cockatoo_miniboss_04.mp3
+
+--- The boss shows up ---
+
+57. End of the line, big guy! Ellay belongs to the birds!
+     cockatoo_boss_02.mp3
+
+58. Alright, main event time, let's bring the house down!
+     cockatoo_boss_03.mp3
+
+59. Big chair, big ego, bigger target! Let's dance!
+     cockatoo_boss_04.mp3
+
+--- Winning the level ---
+
+60. Another district liberated! Somebody get me a soda!
+     cockatoo_victory_02.mp3
+
+61. Tell Caliban we're just getting started!
+     cockatoo_victory_03.mp3
+
+62. Mission complete, and not a single crest feather out of place!
+     cockatoo_victory_04.mp3
+
+--- Bringing help to a teammate ---
+
+63. Need a lift, partner? Catch this Health Pack!
+     rescue_cockatoo.mp3
+
+64. Socrates sent over his heavy BAZOOKA and extra BOMBS, light that overgrown rat up!
+     rescue_bazooka_cockatoo.mp3
+
+65. Socrates sent over his heavy BAZOOKA and extra BOMBS, light that Syndicate brute up!
+     rescue_bazooka_cockatoo_2.mp3
+
+66. Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!
+     squad_relief_cockatoo.mp3
+
+==================================================
+AGENT PETRA: 61 LINES
+==================================================
+
+--- Before Level 2 ---
+
+     (Betto: The static just said hello.)
+1. That isn't one of ours. And it isn't Syndicate.
+     tower_2_4.mp3
+
+     (General Blackpaw: The Grand Bazaar is still trading underground, so stock up. And nobody drink the water.)
+2. Flooded, radioactive and full of reptiles. I've been on worse dates.
+     brief_2_4.mp3
+
+--- Before Level 3 ---
+
+     (Vespera Vermin (Caliban Fm): Good evening, Ellay! Vespera Vermin here on Caliban FM. That voice you heard? Static. There's nobody out there. Go home, little birds.)
+3. She's awfully loud about something that isn't there.
+     tower_3_6.mp3
+
+--- Before Level 4 ---
+
+     (The Human Voice On The Radio: Hello? Is anybody out there?)
+4. It's asking a question. It wants an answer.
+     tower_4_2.mp3
+
+--- Before the climb ---
+
+     (The Human Voice On The Radio: ...if you can hear this...)
+5. I traced it. It's coming from past the edge of every map we have.
+     tower_climb_3.mp3
+
+--- Before Level 5 ---
+
+     (General Blackpaw: When the floor lights up under you, don't be standing on it. Shut him down before he shuts us down.)
+6. Short fuse, big mouth. My favorite kind of target.
+     brief_5_4.mp3
+
+--- Falling out of the sky ---
+
+     (Betto: Is it just me, or is the ground getting bigger?)
+7. The bikes are gone, the ship's going down, and I just did my hair. Anybody got a plan?
+     rescue_2.mp3
+
+     (Captain Cockatoo: What is THAT?)
+8. It's human! But look at the cockpit. There's nobody flying it!
+     rescue_5.mp3
+
+--- Before Level 7 ---
+
+     (General Blackpaw: Caliban's heard it too. He heard it first. That's why he broke the tower.)
+9. He's not scared of us. He's scared of them.
+     tower_7_4.mp3
+
+     (General Blackpaw: Hobart's got the last part, the HANDSET. Get that, and we can finally answer.)
+10. Purple tights? Oh, this is going to be fun.
+     brief_7_4.mp3
+
+--- Before the last battle ---
+
+     (Emperor Caliban: NOBODY ANSWERS THAT CALL BUT ME!)
+11. He took the whole transmitter! It's on the throne!
+     tower_8_4.mp3
+
+--- Riding between levels ---
+
+12. Storm over the harbor, so we're going by water. Jump the wreckage, and don't let them box you in.
+     boat_3.mp3
+
+13. His escape pod left a trail right over the park. And something down there just roared.
+     flight_6.mp3
+
+--- Starting a level ---
+
+14. Blades honed, visor clear, let's make this stylish!
+     petra_start_03.mp3
+
+15. Stay sharp, squad. I'm taking point!
+     petra_start_04.mp3
+
+16. Caliban's goons won't even hear me coming!
+     petra_start_05.mp3
+
+17. Ready to dance? Let's crash their party!
+     petra_start_06.mp3
+
+18. Agent Petra on the clock, Syndicate's worst nightmare!
+     petra_start_07.mp3
+
+--- Knocking somebody out ---
+
+19. Clean strike! Next!
+     petra_kill_06.mp3
+
+20. Better luck in your next rebuild, tin-can!
+     petra_kill_07.mp3
+
+21. Style points: ten out of ten!
+     petra_kill_08.mp3
+
+22. Didn't even break a sweat!
+     petra_kill_09.mp3
+
+23. Watch the footwork, that's how a pro does it!
+     petra_kill_10.mp3
+
+24. Outclassed and outmaneuvered!
+     petra_kill_11.mp3
+
+25. Cross another bogey off the list!
+     petra_kill_12.mp3
+
+26. Sorry, was I moving too fast for you?
+     petra_kill_13.mp3
+
+27. Right on target! Bullseye!
+     petra_kill_14.mp3
+
+28. Take a seat and watch how it's done!
+     petra_kill_15.mp3
+
+29. Syndicate really scrapes the bottom of the barrel, huh?
+     petra_kill_16.mp3
+
+30. Tag, you're scrapped!
+     petra_kill_17.mp3
+
+31. Swift, silent, and seriously deadly!
+     petra_kill_18.mp3
+
+32. That's what happens when you step into my lane!
+     petra_kill_19.mp3
+
+33. Case closed!
+     petra_kill_20.mp3
+
+--- On a roll ---
+
+34. Pure velocity! Nobody touches Petra!
+     petra_combo_03.mp3
+
+35. Like slicing through warm butter!
+     petra_combo_04.mp3
+
+36. Keep 'em coming, my combo meter loves this!
+     petra_combo_05.mp3
+
+37. Zero hesitation, maximum impact!
+     petra_combo_06.mp3
+
+38. Hope the guys are taking notes!
+     petra_combo_07.mp3
+
+--- Getting hurt ---
+
+39. Lucky hit! Won't happen twice!
+     petra_hurt_03.mp3
+
+40. Ugh! Now it's personal!
+     petra_hurt_04.mp3
+
+41. Okay, gloves are officially off!
+     petra_hurt_05.mp3
+
+42. Tch, barely a scratch, try harder!
+     petra_hurt_06.mp3
+
+43. Oh, you're gonna regret that!
+     petra_hurt_07.mp3
+
+--- Picking up a power-up ---
+
+44. Just my size, and deadly!
+     petra_powerup_03.mp3
+
+45. Upgraded and ready to shred!
+     petra_powerup_04.mp3
+
+46. Now that's a serious piece of tech!
+     petra_powerup_05.mp3
+
+47. Watch out boys, Petra's supercharged!
+     petra_powerup_06.mp3
+
+--- Super move ---
+
+48. Lightning speed, CUTTING THROUGH!
+     petra_super_02.mp3
+
+49. Out of my way, BLITZ OVERDRIVE!
+     petra_super_03.mp3
+
+50. Flash of neon, shower of sparks, GO!
+     petra_super_04.mp3
+
+--- A mini boss shows up ---
+
+51. Big, loud, and wide open, my favorite kind of target!
+     petra_miniboss_02.mp3
+
+52. Time to dismantle Caliban's lieutenant!
+     petra_miniboss_03.mp3
+
+53. Step aside, brute, you're way out of your league!
+     petra_miniboss_04.mp3
+
+--- The boss shows up ---
+
+54. Showtime! Let's take down the head honcho!
+     petra_boss_02.mp3
+
+55. All that armor just makes you slower, watch me!
+     petra_boss_03.mp3
+
+56. No escape this time, let's finish this!
+     petra_boss_04.mp3
+
+--- Winning the level ---
+
+57. Boom! Another win in the books, who's buying dinner?
+     petra_victory_02.mp3
+
+58. Smooth as silk! Ellay breathes easier tonight!
+     petra_victory_03.mp3
+
+59. And that's a wrap! On to the next sector!
+     petra_victory_04.mp3
+
+--- Bringing help to a teammate ---
+
+60. Hang in there, catch this Med-Pack and get back in the fight!
+     rescue_petra.mp3
+
+61. Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!
+     squad_relief_petra.mp3
+
+==================================================
+SGT. SOCRATES: 66 LINES
+==================================================
+
+--- Before Level 2 ---
+
+1. Receiver's in. Don't get excited. All you'll ever hear on this thing is static.
+     tower_2_1.mp3
+
+--- Before Level 3 ---
+
+     (The Human Voice On The Radio: Hello? ...anybody...)
+2. Could be a trap. In my day, every voice on the radio was a trap.
+     tower_3_3.mp3
+
+     (General Blackpaw: The Dockside Rusty Tap is warm, dry and open. Gear up there, then go sink him.)
+3. The bikes won't fly in that storm. So I fixed us a boat. Mostly.
+     boat_3_1.mp3
+
+     (Captain Cockatoo: They've got a general. We've got a general. I like ours better.)
+4. Never did like cats. Never did like boats. Tonight I get both.
+     brief_3_5.mp3
+
+--- Before Level 4 ---
+
+     (General Blackpaw: Socrates, you may want to sit down for this. LORD RATCHET stole your old foundry and bolted himself into a steam suit.)
+5. That's MY foundry! I'm going to take him apart and label the pieces!
+     brief_4_2.mp3
+
+--- Before the climb ---
+
+6. Tuning coil's in. I built that coil myself, forty years ago. Still the best part in there.
+     tower_climb_1.mp3
+
+     (General Blackpaw: You'll see hooks on chains. Grab one when it's swinging toward you, never when it's swinging away. Then let go and catch the next.)
+7. I have a peg leg, a bad knee and a fear of heights. Let's go.
+     brief_climb_4.mp3
+
+--- Falling out of the sky ---
+
+     (Agent Petra: The bikes are gone, the ship's going down, and I just did my hair. Anybody got a plan?)
+8. In my day the plan was: don't crash.
+     rescue_3.mp3
+
+     (The Human Voice On The Radio: ...hear this... say something...)
+9. Same voice. Our tower woke this thing up!
+     rescue_7.mp3
+
+--- Before Level 6 ---
+
+10. So this tower called a human machine out of the sky. All I did was tighten a bolt.
+     tower_6_1.mp3
+
+     (General Blackpaw: Tortoise is hauling the POWER TUBE around in that shell. Handle it like an egg. No offense.)
+11. Dinosaurs. Big, loud and related to us. Every family's got a few.
+     brief_6_4.mp3
+
+--- Before the last battle ---
+
+12. That's all seven. Would you look at that. She's lit up like a birthday cake.
+     tower_8_1.mp3
+
+--- The ending ---
+
+     (General Blackpaw: Command to squad. The throne is down. Caliban is finished. Ellay is free.)
+13. Transmitter's back where it belongs. Go on, Captain. It's your call.
+     tower_end_1.mp3
+
+--- Riding between levels ---
+
+14. Found these hover bikes in a human garage. Been sitting there since before anybody's great-grandmother hatched. They still run!
+     flight_2.mp3
+
+15. City Hall, dead ahead. He's thrown every jetpack he's got left at us. Good. Saves us looking for 'em.
+     flight_7.mp3
+
+--- Starting a level ---
+
+16. Lock and load, soldiers! No mercy for Caliban's rabble!
+     socrates_start_03.mp3
+
+17. Brass leg oiled, cigars stowed, cannon loaded, move out!
+     socrates_start_04.mp3
+
+18. Let's show these tin-pot hoodlums what real discipline looks like!
+     socrates_start_05.mp3
+
+19. Keep your eyes peeled and your powder dry, rookies!
+     socrates_start_06.mp3
+
+20. Sergeant Socrates reporting for demolition duty!
+     socrates_start_07.mp3
+
+--- Knocking somebody out ---
+
+21. Drop and give me twenty, oh wait, you're already down!
+     socrates_kill_06.mp3
+
+22. Target neutralized! Next clown in line!
+     socrates_kill_07.mp3
+
+23. You call that cover?! Pathetic!
+     socrates_kill_08.mp3
+
+24. Sent straight to the scrapheap with honors!
+     socrates_kill_09.mp3
+
+25. Never bring a peashooter to a Sergeant's war!
+     socrates_kill_10.mp3
+
+26. Heh! Still sharper than half these young recruits!
+     socrates_kill_11.mp3
+
+27. Boom! That'll rattle your rivets loose!
+     socrates_kill_12.mp3
+
+28. Back in '98 we didn't even need plasma, just grit!
+     socrates_kill_13.mp3
+
+29. You're out of uniform AND out of luck!
+     socrates_kill_14.mp3
+
+30. Chalk another one up for the old warbird!
+     socrates_kill_15.mp3
+
+31. Discharged! Permanently!
+     socrates_kill_16.mp3
+
+32. Tell your commander Socrates says hi!
+     socrates_kill_17.mp3
+
+33. That's regulation firepower right there!
+     socrates_kill_18.mp3
+
+34. Hmph! Barely warmed up my barrel!
+     socrates_kill_19.mp3
+
+35. Fall in line, flat on the pavement!
+     socrates_kill_20.mp3
+
+--- On a roll ---
+
+36. Textbook flanking! Put that in the field manual!
+     socrates_combo_03.mp3
+
+37. Stack 'em like sandbags, boys!
+     socrates_combo_04.mp3
+
+38. Hah! Just like the Battle of Rust Creek!
+     socrates_combo_05.mp3
+
+39. Give this veteran a medal, and more shells!
+     socrates_combo_06.mp3
+
+40. That's five-star military precision right there!
+     socrates_combo_07.mp3
+
+--- Getting hurt ---
+
+41. Gah! You just dented my favorite brass plate!
+     socrates_hurt_03.mp3
+
+42. Tis merely a flesh wound, now eat artillery!
+     socrates_hurt_04.mp3
+
+43. Insubordination! I'll court-martial your whole squad!
+     socrates_hurt_05.mp3
+
+44. Oof! That's gonna make my rheumatism flare up!
+     socrates_hurt_06.mp3
+
+45. Hit an old veteran, will ya?! Bad move!
+     socrates_hurt_07.mp3
+
+--- Picking up a power-up ---
+
+46. Quartermaster would weep tears of joy seeing this!
+     socrates_powerup_03.mp3
+
+47. Heavy ordnance secured, stand clear!
+     socrates_powerup_04.mp3
+
+48. Heh! Reminds me of my old trench mortar!
+     socrates_powerup_05.mp3
+
+49. Now we're cooking with rocket fuel!
+     socrates_powerup_06.mp3
+
+--- Super move ---
+
+50. FIRE FOR EFFECT! Rain steel on 'em!
+     socrates_super_02.mp3
+
+51. Peg-leg thrusters full blast, LIGHT 'EM UP!
+     socrates_super_03.mp3
+
+52. Danger close! Sergeant's dropping the hammer!
+     socrates_super_04.mp3
+
+--- A mini boss shows up ---
+
+53. Heavy armor spotted! Aim for the joints and don't flinch!
+     socrates_miniboss_02.mp3
+
+54. So you're the local muscle? Let's test your welds!
+     socrates_miniboss_03.mp3
+
+55. I've seen scarier tin cans in my ration kit!
+     socrates_miniboss_04.mp3
+
+--- The boss shows up ---
+
+56. All units converge! Bring this warlord crashing down!
+     socrates_boss_02.mp3
+
+57. Been waiting forty years for a proper boss fight, charge!
+     socrates_boss_03.mp3
+
+58. Your empire ends on my watch, Caliban!
+     socrates_boss_04.mp3
+
+--- Winning the level ---
+
+59. Mission accomplished! Now somebody get me a hot mug of oil and a chair!
+     socrates_victory_01.mp3
+
+60. Sector secured! Outstanding hustle, Freedom Fighters!
+     socrates_victory_02.mp3
+
+61. Another glorious victory for the Corps!
+     socrates_victory_03.mp3
+
+62. Dismissed, Syndicate! Pack your bags!
+     socrates_victory_04.mp3
+
+--- Bringing help to a teammate ---
+
+63. On your feet, soldier! Patch yourself up with this Med-Pack!
+     rescue_socrates.mp3
+
+64. Hold the line, soldier! Catch this BAZOOKA and extra BOMBS, blow that overgrown rat sky-high!
+     rescue_bazooka_socrates.mp3
+
+65. Hold the line, soldier! Catch this BAZOOKA and extra BOMBS, blow that Syndicate brute sky-high!
+     rescue_bazooka_socrates_2.mp3
+
+66. Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!
+     squad_relief_socrates.mp3
+
+==================================================
+BETTO: 79 LINES
+==================================================
+
+--- Level 1: the opening of the game ---
+
+     (Captain Cockatoo: They say giants built this city. Nobody's ever seen one. But somebody has to look after the place!)
+1. Remember, team: if you stand behind a wall, the bad guys can't see you. And neither can you!
+     brief_1_5.mp3
+
+--- Before Level 2 ---
+
+     (The Human Voice On The Radio: ...hello...?)
+2. The static just said hello.
+     tower_2_3.mp3
+
+     (Agent Petra: Flooded, radioactive and full of reptiles. I've been on worse dates.)
+3. What if I already drank the water?
+     brief_2_5.mp3
+
+--- Before Level 3 ---
+
+4. I left it a sandwich. In case it's hungry.
+     tower_3_1.mp3
+
+--- Before Level 4 ---
+
+     (General Blackpaw: There's a Sky-Elevator at the far end. It goes straight up to the hover bikes. That's our way to Caliban's airship.)
+5. Safety tip: molten lava is just spicy soup you can only drink zero times!
+     brief_4_5.mp3
+
+--- Before the climb ---
+
+     (Agent Petra: I traced it. It's coming from past the edge of every map we have.)
+6. What's past the edge of the map?
+     tower_climb_4.mp3
+
+     (Sgt. Socrates: I have a peg leg, a bad knee and a fear of heights. Let's go.)
+7. I'm a bird! I could just fly up there! Wait. No I can't.
+     brief_climb_5.mp3
+
+--- Before Level 5 ---
+
+     (Agent Petra: Short fuse, big mouth. My favorite kind of target.)
+8. Falling ten thousand feet doesn't hurt at all. It's the stopping!
+     brief_5_5.mp3
+
+--- Falling out of the sky ---
+
+9. Is it just me, or is the ground getting bigger?
+     rescue_1.mp3
+
+--- Before Level 6 ---
+
+     (The Human Voice On The Radio: ...say something... please...)
+10. It said please. Monsters don't say please.
+     tower_6_3.mp3
+
+     (Sgt. Socrates: Dinosaurs. Big, loud and related to us. Every family's got a few.)
+11. Never race a turtle uphill! Unless you have legs!
+     brief_6_5.mp3
+
+--- Before the last battle ---
+
+     (General Blackpaw: When that throne lights up, find the gap in the flames. Bring him down, but bring that transmitter home in one piece. You too.)
+12. I'm a bird, riding a bike, that flies. This is the best day of my life.
+     brief_8_4.mp3
+
+--- The ending ---
+
+     (General Blackpaw: Look at them. That's what we were fighting for. You did it with honor, every one of you.)
+13. Can we keep the music on? This is the best day of my life.
+     tower_end_4.mp3
+
+--- Riding between levels ---
+
+14. Is that smoke or clouds? Never mind. I already breathed it.
+     flight_4.mp3
+
+--- Starting a level ---
+
+15. Remember: if you run faster than your problems, you're just tired AND have problems!
+     betto_start_01.mp3
+
+16. Always shoot where the bad guy IS, not where he WASN'T. Write that down!
+     betto_start_02.mp3
+
+17. A wise bird once told me: don't blink with your eyes open. Deep, right?
+     betto_start_03.mp3
+
+18. Pro tip: if you forget your helmet, just don't get hit in the head!
+     betto_start_04.mp3
+
+19. Today's forecast: 100% chance of me looking awesome and kinda confused!
+     betto_start_05.mp3
+
+20. Remember, team: the floor is made of floor! Stay grounded!
+     betto_start_06.mp3
+
+21. Betto's Wisdom #42: Never challenge a toaster to a staring contest!
+     betto_start_07.mp3
+
+--- Knocking somebody out ---
+
+22. Never fight on an empty stomach, unless it's somebody else's stomach!
+     betto_kill_01.mp3
+
+23. Knowledge is power! Which explains why my nightlight never turns on!
+     betto_kill_02.mp3
+
+24. Confucius say: he who ducks too late gets a free haircut!
+     betto_kill_03.mp3
+
+25. A bird in the hand is worth... wait, why am I holding a bird?!
+     betto_kill_04.mp3
+
+26. If life gives you lemons, throw 'em at a robot and run!
+     betto_kill_05.mp3
+
+27. You miss 100% of the naps you don't take, sweet dreams, buddy!
+     betto_kill_06.mp3
+
+28. Did you know gravity only works when you look down? Look! See?!
+     betto_kill_07.mp3
+
+29. Whoa, my laser actually hit where I pointed it! Science!
+     betto_kill_08.mp3
+
+30. Remember: a rolling stone gathers no... uh, free Wi-Fi!
+     betto_kill_09.mp3
+
+31. Boom! That's what happens when you don't floss!
+     betto_kill_10.mp3
+
+32. Don't count your chickens before they... wait, are we chickens? No, cool!
+     betto_kill_11.mp3
+
+33. Always look both ways before crossing a laser beam!
+     betto_kill_12.mp3
+
+34. A watched pot never boils, unless you shoot it with plasma!
+     betto_kill_13.mp3
+
+35. My cousin told me ducks are waterproof, didn't help YOU though!
+     betto_kill_14.mp3
+
+36. He who laughs last probably didn't get the joke!
+     betto_kill_15.mp3
+
+37. Whoa! Did I do that, or did he just trip over my greatness?!
+     betto_kill_16.mp3
+
+38. Never judge a book by its cover, especially if it's a brick!
+     betto_kill_17.mp3
+
+39. Fun fact: two halves make a whole, which is also where you're falling!
+     betto_kill_18.mp3
+
+40. Practice makes... well, slightly less embarrassing mistakes! Boom!
+     betto_kill_19.mp3
+
+41. Betto strikes again! Honestly I'm as surprised as you are!
+     betto_kill_20.mp3
+
+--- On a roll ---
+
+42. Two wrongs don't make a right, but three blasts make a pile of scrap!
+     betto_combo_01.mp3
+
+43. You can't spell 'victory' without 'beep'! Wait... yes you can!
+     betto_combo_02.mp3
+
+44. Whoa! I'm basically a feathered tornado with good hair!
+     betto_combo_03.mp3
+
+45. Three in a row! Do I win a giant stuffed bear now?!
+     betto_combo_04.mp3
+
+46. Look Mom, no hands! Wait, I AM using my hands!
+     betto_combo_05.mp3
+
+47. Unstoppable genius in motion! Don't ask me how!
+     betto_combo_06.mp3
+
+48. If I keep this up they're gonna put my face on a cereal box!
+     betto_combo_07.mp3
+
+--- Getting hurt ---
+
+49. Ow! What doesn't kill you hurts REALLY bad!
+     betto_hurt_01.mp3
+
+50. Hey! Pain is just weakness leaving the... nope, that's definitely just pain!
+     betto_hurt_02.mp3
+
+51. Yow! Who put that punch right where my face was?!
+     betto_hurt_03.mp3
+
+52. Hey! That's my thinking head, mostly!
+     betto_hurt_04.mp3
+
+53. Ouch! Note to self: dodge BEFORE getting hit!
+     betto_hurt_05.mp3
+
+54. Rude! Nobody even said 'heads up'!
+     betto_hurt_06.mp3
+
+55. Ow! My tail feathers felt that in next Tuesday!
+     betto_hurt_07.mp3
+
+--- Picking up a power-up ---
+
+56. Ooh! Finders keepers, losers... probably also looking for this!
+     betto_powerup_01.mp3
+
+57. You know what they say: never look a gift laser in the barrel!
+     betto_powerup_02.mp3
+
+58. Shiny! If it glows, it's probably nutritious!
+     betto_powerup_03.mp3
+
+59. Ooh, buttons! I'm gonna press ALL of them at once!
+     betto_powerup_04.mp3
+
+60. Power up! Now I'm 200% more aerodynamic!
+     betto_powerup_05.mp3
+
+61. Score! This goes straight into my mystery pocket!
+     betto_powerup_06.mp3
+
+--- Super move ---
+
+62. Early bird gets the worm, TURBO BIRD GETS EVERYBODY! STAMPEDE!
+     betto_super_01.mp3
+
+63. Beep beep, OUTTA MY WAY, SCIENCE COMING THROUGH!
+     betto_super_02.mp3
+
+64. Engage brain-off, legs-max, SONIC STAMPEDE!
+     betto_super_03.mp3
+
+65. Hold my canteen, I'm about to break the speed of silly!
+     betto_super_04.mp3
+
+--- A mini boss shows up ---
+
+66. Whoa, big boss! Remember: the bigger they are, the... uh, heavier they are!
+     betto_miniboss_01.mp3
+
+67. Hey, you're huge! Do you buy your shoes in pairs or shipping containers?
+     betto_miniboss_02.mp3
+
+68. Don't panic! Just act taller than him! ...Okay, maybe shoot instead!
+     betto_miniboss_03.mp3
+
+69. Whoa, anybody got a really, really big flyswatter?!
+     betto_miniboss_04.mp3
+
+--- The boss shows up ---
+
+70. A flying chair?! My grandma had one of those, except it didn't shoot lasers!
+     betto_boss_01.mp3
+
+71. Big boss energy! Good thing I ate two breakfasts, both were cereal!
+     betto_boss_02.mp3
+
+72. Hey Caliban! If you're so evil, why is your throne so comfy-looking?!
+     betto_boss_03.mp3
+
+73. Time to use my secret strategy: shoot a lot and hope for the best!
+     betto_boss_04.mp3
+
+--- Winning the level ---
+
+74. When one door closes, another door is probably also locked. We won anyway!
+     betto_victory_01.mp3
+
+75. We did it! Wait, which way was the victory snack table again?
+     betto_victory_02.mp3
+
+76. Never doubt Betto! Even when Betto doubts Betto!
+     betto_victory_03.mp3
+
+77. Victory! As the ancient proverb says: woo-hoo!!
+     betto_victory_04.mp3
+
+--- Bringing help to a teammate ---
+
+78. Pro tip: if you don't run out of health, you stay alive! Catch this Med-Pack!
+     rescue_betto.mp3
+
+79. Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!
+     squad_relief_betto.mp3
+
+==================================================
+THE HUMAN VOICE ON THE RADIO: 19 LINES
+==================================================
+Tired, warm, a long way off. Slightly broken up, like a bad signal.
+
+--- Before Level 2 ---
+
+     (Sgt. Socrates: Receiver's in. Don't get excited. All you'll ever hear on this thing is static.)
+1. ...hello...?
+     tower_2_2.mp3
+
+--- Before Level 3 ---
+
+     (Betto: I left it a sandwich. In case it's hungry.)
+2. Hello? ...anybody...
+     tower_3_2.mp3
+
+--- Before Level 4 ---
+
+3. Hello? Is anybody out there?
+     tower_4_1.mp3
+
+--- Before the climb ---
+
+     (Sgt. Socrates: Tuning coil's in. I built that coil myself, forty years ago. Still the best part in there.)
+4. ...if you can hear this...
+     tower_climb_2.mp3
+
+--- Falling out of the sky ---
+
+     (Agent Petra: It's human! But look at the cockpit. There's nobody flying it!)
+5. ...hear this... say something...
+     rescue_6.mp3
+
+--- Before Level 6 ---
+
+     (Sgt. Socrates: So this tower called a human machine out of the sky. All I did was tighten a bolt.)
+6. ...say something... please...
+     tower_6_2.mp3
+
+--- Before Level 7 ---
+
+7. ...we've been calling... for so long...
+     tower_7_1.mp3
+
+--- Before the last battle ---
+
+     (Sgt. Socrates: That's all seven. Would you look at that. She's lit up like a birthday cake.)
+8. Hello? Is anybody out there? If you can hear this, say something. We've been calling for so
+     tower_8_2.mp3
+
+--- The ending ---
+
+     (Betto: Can we keep the music on? This is the best day of my life.)
+9. Hello? ...Did somebody... Is somebody there?
+     tower_end_5.mp3
+
+     (Captain Cockatoo: We hear you! This is Ellay. Who is this?)
+10. Oh, thank goodness. We saw one of our old helicopters wake up, and we hoped. We thought everyone was gone.
+     tower_end_7.mp3
+
+11. Who are you?
+     tower_end_8.mp3
+
+     (Captain Cockatoo: Captain Cockatoo. I'm, uh... I'm a bird.)
+12. ...A bird?
+     tower_end_10.mp3
+
+13. Stay right there. We're coming home.
+     tower_end_11.mp3
+
+--- Whispers on the pocket radio during a level ---
+
+14. ...hello...?
+     whisper_2.mp3
+
+15. ...anybody...?
+     whisper_3.mp3
+
+16. ...out there...?
+     whisper_4.mp3
+
+17. ...if you can hear this...
+     whisper_5.mp3
+
+18. ...say something...
+     whisper_6.mp3
+
+19. ...calling for so long...
+     whisper_7.mp3
+
+==================================================
+EMPEROR CALIBAN: 4 LINES
+==================================================
+Cold and grand. He thinks he already won.
+
+--- Before the last battle ---
+
+     (The Human Voice On The Radio: Hello? Is anybody out there? If you can hear this, say something. We've been calling for so)
+1. NOBODY ANSWERS THAT CALL BUT ME!
+     tower_8_3.mp3
+
+--- The last battle ---
+
+2. This is MY city! They left it, and I'm keeping it!
+     caliban_intro.mp3
+
+3. You want them back? You'd be PETS again! All of you!
+     caliban_half.mp3
+
+--- When he is beaten ---
+
+4. NO!! MY EMPIRE!!
+     defeat_caliban.mp3
+
+==================================================
+VESPERA VERMIN (CALIBAN FM): 2 LINES
+==================================================
+Silky late night radio host. Sweet on top, nasty underneath.
+
+--- Before Level 3 ---
+
+     (Captain Cockatoo: Or somebody's lost.)
+1. Good evening, Ellay! Vespera Vermin here on Caliban FM. That voice you heard? Static. There's nobody out there. Go home, little birds.
+     tower_3_5.mp3
+
+--- Before Level 6 ---
+
+     (Betto: It said please. Monsters don't say please.)
+2. All right, so there's a voice. But those were GIANTS, darlings. Do you really want them back?
+     tower_6_4.mp3
+
+==================================================
+RATINI: 1 LINES
+==================================================
+High, fast and sneaky.
+
+--- When he is beaten ---
+
+1. Eek! My mech! You haven't seen the last of me!
+     defeat_ratini.mp3
+
+==================================================
+DR. PINFEATHER: 6 LINES
+==================================================
+Giggling dynamite nut.
+
+--- During the climb ---
+
+1. Mind the gap! Hee hee hee!
+     climb_1.mp3
+
+2. Going up? I'm going BOOM!
+     climb_2.mp3
+
+3. I took out the stairs! And the lobby! And the plumbing!
+     climb_3.mp3
+
+4. Hold still! I'm trying to blow you up!
+     climb_4.mp3
+
+5. Ka-boom! Oh, I love my job!
+     climb_boom.mp3
+
+--- When he is beaten ---
+
+6. I may have used too much dynamite!
+     defeat_pinfeather.mp3
+
+==================================================
+THE BOSSES, ONE LINE EACH WHEN THEY ARE BEATEN: 11 LINES
+==================================================
+
+--- SPARKS-WELDER WASP ---
+
+1. Mayday! My torch is toast!
+     defeat_wasp.mp3
+
+--- LORD RATCHET ---
+
+2. My gears!! I'll rebuild bigger!
+     defeat_ratchet.mp3
+
+--- SLUDGE GATOR ---
+
+3. Glub... my toxic tanks...
+     defeat_gator.mp3
+
+--- GENERAL FANG ---
+
+4. Impossible... a bunch of birds?!
+     defeat_fang.mp3
+
+--- OVERLORD GRIZZ ---
+
+5. Ugh... my pistons gave out!
+     defeat_grizz.mp3
+
+--- CABLE-WHIP TARANTULA ---
+
+6. Bzzzt, short circuited!
+     defeat_tarantula.mp3
+
+--- TIRE-ROLLER BRUISER ---
+
+7. Oof... flat tire...
+     defeat_bruiser.mp3
+
+--- BARREL-CHUCKER TOAD ---
+
+8. Ribbit... out of barrels...
+     defeat_toad.mp3
+
+--- MORTAR-BACK TORTOISE ---
+
+9. Shell cracked, I'm flipped!
+     defeat_tortoise.mp3
+
+--- RIOT-SHIELD LYNX ---
+
+10. My shield... shattered!
+     defeat_lynx.mp3
+
+--- HOBART ---
+
+11. Nobody... beats... Hobart...
+     defeat_hobart.mp3
+
+==================================================
+EVERYBODY SHOUTS TOGETHER: 10 LINES
+==================================================
+All four heroes at once, big and loud.
+
+--- Level 1: the opening of the game ---
+
+     (Betto: Remember, team: if you stand behind a wall, the bad guys can't see you. And neither can you!)
+1. LET'S GO KICK SOME ASS!
+     brief_1_6.mp3
+
+--- Before Level 2 ---
+
+     (Betto: What if I already drank the water?)
+2. SEE YA LATER, ALLIGATOR!
+     brief_2_6.mp3
+
+--- Before Level 3 ---
+
+     (Sgt. Socrates: Never did like cats. Never did like boats. Tonight I get both.)
+3. LET'S SINK THAT TIGER!
+     brief_3_6.mp3
+
+--- Before Level 4 ---
+
+     (Betto: Safety tip: molten lava is just spicy soup you can only drink zero times!)
+4. LET'S BREAK SOME GEARS!
+     brief_4_6.mp3
+
+--- Before the climb ---
+
+     (Betto: I'm a bird! I could just fly up there! Wait. No I can't.)
+5. GOING UP!
+     brief_climb_6.mp3
+
+--- Before Level 5 ---
+
+     (Betto: Falling ten thousand feet doesn't hurt at all. It's the stopping!)
+6. WE'LL KICK HIS ASS OUT OF THE SKY!
+     brief_5_6.mp3
+
+--- Falling out of the sky ---
+
+     (Sgt. Socrates: Same voice. Our tower woke this thing up!)
+7. EVERYBODY IN!
+     rescue_8.mp3
+
+--- Before Level 6 ---
+
+     (Betto: Never race a turtle uphill! Unless you have legs!)
+8. TIME TO MAKE 'EM EXTINCT!
+     brief_6_6.mp3
+
+--- Before Level 7 ---
+
+     (Captain Cockatoo: He's big. We're mad. I like our odds.)
+9. CITY HALL IS OURS!
+     brief_7_6.mp3
+
+--- Before the last battle ---
+
+     (Captain Cockatoo: For Ellay! For everybody who ever hid under a table from that cat!)
+10. LET'S GO KICK HIS ASS!
+     brief_8_6.mp3
+
+==================================================
+SPARKS, WEAPONS TINKER: 5 LINES
+==================================================
+
+--- When you meet ---
+
+1. Psst! While the jukebox is spinning, check out this Overdrive Plasma Coil I salvaged from a busted drone!
+     npc_scavenger_hello_1.mp3
+
+2. Double-click your middle mouse button (or tap Xbox A twice) to double-jump right over those Shadow Cat Assassins!
+     npc_scavenger_hello_2.mp3
+
+3. Take this Triple-Blaster charge, it'll shred those Clockwork Insects before they even lock on!
+     npc_scavenger_hello_3.mp3
+
+--- After you take the gift ---
+
+4. Gearhead tip: if a Clockwork Spider fires a red bolt at you, punch it right back with Xbox X or J to deflect it!
+     npc_scavenger_again_1.mp3
+
+5. Check out Clinic & Chems and the Scrap & Repair Garage further down the street too.
+     npc_scavenger_again_2.mp3
+
+==================================================
+OLD MAN PIP, JUKEBOX REGULAR: 16 LINES
+==================================================
+
+--- When you meet ---
+
+1. Captain Cockatoo! The Feathered Freedom Fighters are back, and that green armor didn't even get a scratch!
+     npc_pip_hello_1_cockatoo.mp3
+
+2. Between you and me, Grizzly's Rad-Tonic tastes like jet fuel, but it'll keep you standing.
+     npc_pip_hello_2_cockatoo.mp3
+
+3. Petra! Still rocking that golden hairdo even after a nuclear winter, respect!
+     npc_pip_hello_1_petra.mp3
+
+4. Word around The Rusty Tap is you're faster than a laser bolt. Show Caliban and Ratini how it's done!
+     npc_pip_hello_2_petra.mp3
+
+5. Easy there, Socrates, put that Rocket Punch away! I know, I know: 'back in my day we cleared two craters before breakfast!'
+     npc_pip_hello_1_socrates.mp3
+
+6. Still, nobody hits harder with a heavy brass cannon than you. Teach Caliban and Ratini some military discipline!
+     npc_pip_hello_2_socrates.mp3
+
+7. Captain Cockatoo! The Feathered Freedom Fighters are back, and that green armor didn't even get a scratch!
+     npc_pip_hello_1_betto.mp3
+
+8. Between you and me, Grizzly's Rad-Tonic tastes like jet fuel, but it'll keep you standing.
+     npc_pip_hello_2_betto.mp3
+
+--- After you take the gift ---
+
+9. Captain Cockatoo! The Feathered Freedom Fighters are back, and that green armor didn't even get a scratch!
+     npc_pip_again_1_cockatoo.mp3
+
+10. Between you and me, Grizzly's Rad-Tonic tastes like jet fuel, but it'll keep you standing.
+     npc_pip_again_2_cockatoo.mp3
+
+11. Petra! Still rocking that golden hairdo even after a nuclear winter, respect!
+     npc_pip_again_1_petra.mp3
+
+12. Word around The Rusty Tap is you're faster than a laser bolt. Show Caliban and Ratini how it's done!
+     npc_pip_again_2_petra.mp3
+
+13. Easy there, Socrates, put that Rocket Punch away! I know, I know: 'back in my day we cleared two craters before breakfast!'
+     npc_pip_again_1_socrates.mp3
+
+14. Still, nobody hits harder with a heavy brass cannon than you. Teach Caliban and Ratini some military discipline!
+     npc_pip_again_2_socrates.mp3
+
+15. Captain Cockatoo! The Feathered Freedom Fighters are back, and that green armor didn't even get a scratch!
+     npc_pip_again_1_betto.mp3
+
+16. Between you and me, Grizzly's Rad-Tonic tastes like jet fuel, but it'll keep you standing.
+     npc_pip_again_2_betto.mp3
+
+==================================================
+BESSIE, NEIGHBORHOOD BAKER: 16 LINES
+==================================================
+
+--- When you meet ---
+
+1. Captain Cockatoo! Seeing the Feathered Freedom Fighters walking down Ground Zero Boulevard gave the whole neighborhood hope again!
+     npc_bessie_hello_1_cockatoo.mp3
+
+2. Come back anytime if you need a breather, we're all cheering for you!
+     npc_bessie_hello_2_cockatoo.mp3
+
+3. Petra, darling! Good to see a friendly face at The Rusty Tap, Grizzly's been letting us shelter here since the blast.
+     npc_bessie_hello_1_petra.mp3
+
+4. Stay light on your feet out on the avenue, sweetheart!
+     npc_bessie_hello_2_petra.mp3
+
+5. Oh, Sergeant Socrates! Put down that brass cannon for two seconds, I'm still baking cinnamon biscuits whenever the tremors stop!
+     npc_bessie_hello_1_socrates.mp3
+
+6. You march right out there and give Caliban an earful for ruining my bakery roof!
+     npc_bessie_hello_2_socrates.mp3
+
+7. Captain Cockatoo! Seeing the Feathered Freedom Fighters walking down Ground Zero Boulevard gave the whole neighborhood hope again!
+     npc_bessie_hello_1_betto.mp3
+
+8. Come back anytime if you need a breather, we're all cheering for you!
+     npc_bessie_hello_2_betto.mp3
+
+--- After you take the gift ---
+
+9. Captain Cockatoo! Seeing the Feathered Freedom Fighters walking down Ground Zero Boulevard gave the whole neighborhood hope again!
+     npc_bessie_again_1_cockatoo.mp3
+
+10. Come back anytime if you need a breather, we're all cheering for you!
+     npc_bessie_again_2_cockatoo.mp3
+
+11. Petra, darling! Good to see a friendly face at The Rusty Tap, Grizzly's been letting us shelter here since the blast.
+     npc_bessie_again_1_petra.mp3
+
+12. Stay light on your feet out on the avenue, sweetheart!
+     npc_bessie_again_2_petra.mp3
+
+13. Oh, Sergeant Socrates! Put down that brass cannon for two seconds, I'm still baking cinnamon biscuits whenever the tremors stop!
+     npc_bessie_again_1_socrates.mp3
+
+14. You march right out there and give Caliban an earful for ruining my bakery roof!
+     npc_bessie_again_2_socrates.mp3
+
+15. Captain Cockatoo! Seeing the Feathered Freedom Fighters walking down Ground Zero Boulevard gave the whole neighborhood hope again!
+     npc_bessie_again_1_betto.mp3
+
+16. Come back anytime if you need a breather, we're all cheering for you!
+     npc_bessie_again_2_betto.mp3
+
+==================================================
+CHIP, SUPPLY RUNNER: 16 LINES
+==================================================
+
+--- When you meet ---
+
+1. Captain Cockatoo! I saw you smash Ratini clear across Ground Zero Boulevard earlier!
+     npc_chip_hello_1_cockatoo.mp3
+
+2. Keep pushing east, the whole city is counting on the Feathered Freedom Fighters!
+     npc_chip_hello_2_cockatoo.mp3
+
+3. Whoa, Agent Petra in person! Everybody in Metro Supply & Trade is rooting for the Feathered Freedom Fighters!
+     npc_chip_hello_1_petra.mp3
+
+4. Check out the shelves, we've still got plenty of Cram and spare gas masks if the fallout gets thick.
+     npc_chip_hello_2_petra.mp3
+
+5. Ten-hut! Old Man Socrates himself! Word is that bionic arm of yours punched straight through an armored van last Tuesday.
+     npc_chip_hello_1_socrates.mp3
+
+6. Don't forget you can aim straight UP to blast those pesky flying drones out of the sky!
+     npc_chip_hello_2_socrates.mp3
+
+7. Captain Cockatoo! I saw you smash Ratini clear across Ground Zero Boulevard earlier!
+     npc_chip_hello_1_betto.mp3
+
+8. Keep pushing east, the whole city is counting on the Feathered Freedom Fighters!
+     npc_chip_hello_2_betto.mp3
+
+--- After you take the gift ---
+
+9. Captain Cockatoo! I saw you smash Ratini clear across Ground Zero Boulevard earlier!
+     npc_chip_again_1_cockatoo.mp3
+
+10. Keep pushing east, the whole city is counting on the Feathered Freedom Fighters!
+     npc_chip_again_2_cockatoo.mp3
+
+11. Whoa, Agent Petra in person! Everybody in Metro Supply & Trade is rooting for the Feathered Freedom Fighters!
+     npc_chip_again_1_petra.mp3
+
+12. Check out the shelves, we've still got plenty of Cram and spare gas masks if the fallout gets thick.
+     npc_chip_again_2_petra.mp3
+
+13. Ten-hut! Old Man Socrates himself! Word is that bionic arm of yours punched straight through an armored van last Tuesday.
+     npc_chip_again_1_socrates.mp3
+
+14. Don't forget you can aim straight UP to blast those pesky flying drones out of the sky!
+     npc_chip_again_2_socrates.mp3
+
+15. Captain Cockatoo! I saw you smash Ratini clear across Ground Zero Boulevard earlier!
+     npc_chip_again_1_betto.mp3
+
+16. Keep pushing east, the whole city is counting on the Feathered Freedom Fighters!
+     npc_chip_again_2_betto.mp3
+
+==================================================
+ACE, RECON AIR SCOUT: 3 LINES
+==================================================
+
+--- When you meet ---
+
+1. SCREECH! Good to see you in Bunker 07! I just flew high recon over the Railyard, Caliban's lieutenants are fortifying the boulevard!
+     npc_echo_hello_1.mp3
+
+2. Slot this Super Power Core from my flight pack before you head back out!
+     npc_echo_hello_2.mp3
+
+--- After you take the gift ---
+
+3. Stay mobile on those upper awnings, you can even hold DOWN while on a roof to shoot enemies on the street below!
+     npc_echo_again_1.mp3
+
+==================================================
+SQUEAKS, TUNNEL COURIER: 16 LINES
+==================================================
+
+--- When you meet ---
+
+1. Hey! I'm Squeaks, fastest courier in the ruins! Everybody in the resistance is rooting for the Feathered Freedom Fighters!
+     npc_squeaks_hello_1_cockatoo.mp3
+
+2. Collect all 8 Wasteland Relics on your Feather-Phone to unlock a legendary golden blaster!
+     npc_squeaks_hello_2_cockatoo.mp3
+
+3. Hey! I'm Squeaks, fastest courier in the ruins! Everybody in the resistance is rooting for the Feathered Freedom Fighters!
+     npc_squeaks_hello_1_petra.mp3
+
+4. Collect all 8 Wasteland Relics on your Feather-Phone to unlock a legendary golden blaster!
+     npc_squeaks_hello_2_petra.mp3
+
+5. Whoa, Sergeant Socrates!! Don't worry, I'm on YOUR side, not one of Ratini's rotten cousins!
+     npc_squeaks_hello_1_socrates.mp3
+
+6. I run messages between every safe house in Sector 07. My hoodie bag's packed with maps of all 5 Golden Freedom Badges!
+     npc_squeaks_hello_2_socrates.mp3
+
+7. Hey! I'm Squeaks, fastest courier in the ruins! Everybody in the resistance is rooting for the Feathered Freedom Fighters!
+     npc_squeaks_hello_1_betto.mp3
+
+8. Collect all 8 Wasteland Relics on your Feather-Phone to unlock a legendary golden blaster!
+     npc_squeaks_hello_2_betto.mp3
+
+--- After you take the gift ---
+
+9. Hey! I'm Squeaks, fastest courier in the ruins! Everybody in the resistance is rooting for the Feathered Freedom Fighters!
+     npc_squeaks_again_1_cockatoo.mp3
+
+10. Collect all 8 Wasteland Relics on your Feather-Phone to unlock a legendary golden blaster!
+     npc_squeaks_again_2_cockatoo.mp3
+
+11. Hey! I'm Squeaks, fastest courier in the ruins! Everybody in the resistance is rooting for the Feathered Freedom Fighters!
+     npc_squeaks_again_1_petra.mp3
+
+12. Collect all 8 Wasteland Relics on your Feather-Phone to unlock a legendary golden blaster!
+     npc_squeaks_again_2_petra.mp3
+
+13. Whoa, Sergeant Socrates!! Don't worry, I'm on YOUR side, not one of Ratini's rotten cousins!
+     npc_squeaks_again_1_socrates.mp3
+
+14. I run messages between every safe house in Sector 07. My hoodie bag's packed with maps of all 5 Golden Freedom Badges!
+     npc_squeaks_again_2_socrates.mp3
+
+15. Hey! I'm Squeaks, fastest courier in the ruins! Everybody in the resistance is rooting for the Feathered Freedom Fighters!
+     npc_squeaks_again_1_betto.mp3
+
+16. Collect all 8 Wasteland Relics on your Feather-Phone to unlock a legendary golden blaster!
+     npc_squeaks_again_2_betto.mp3
+
+==================================================
+BARNABY, FREIGHT DEPOT QUARTERMASTER: 9 LINES
+==================================================
+
+--- When you meet ---
+
+1. Welcome to the Freight Warehouse Outpost, Captain Cockatoo! Name's Barnaby, I run heavy salvage along the rail line!
+     npc_barnaby_hello_1_cockatoo.mp3
+
+2. Take a fresh Field Repair Kit & Energy Shield before you push into the next boss blockade!
+     npc_barnaby_hello_2.mp3
+
+3. Welcome to the Freight Warehouse Outpost, Petra! Name's Barnaby, I run heavy salvage along the rail line!
+     npc_barnaby_hello_1_petra.mp3
+
+4. Welcome to the Freight Warehouse Outpost, Sergeant Socrates! Name's Barnaby, I run heavy salvage along the rail line!
+     npc_barnaby_hello_1_socrates.mp3
+
+5. Welcome to the Freight Warehouse Outpost, Betto! Name's Barnaby, I run heavy salvage along the rail line!
+     npc_barnaby_hello_1_betto.mp3
+
+--- After you take the gift ---
+
+6. Keep an eye out for Bobby Pins in crates and shops, Captain Cockatoo, you'll need 'em to crack Syndicate Safes!
+     npc_barnaby_again_1_cockatoo.mp3
+
+7. Keep an eye out for Bobby Pins in crates and shops, Petra, you'll need 'em to crack Syndicate Safes!
+     npc_barnaby_again_1_petra.mp3
+
+8. Keep an eye out for Bobby Pins in crates and shops, Sergeant Socrates, you'll need 'em to crack Syndicate Safes!
+     npc_barnaby_again_1_socrates.mp3
+
+9. Keep an eye out for Bobby Pins in crates and shops, Betto, you'll need 'em to crack Syndicate Safes!
+     npc_barnaby_again_1_betto.mp3
+
+==================================================
+DR. HOOT, CHIEF TRAUMA SURGEON: 6 LINES
+==================================================
+
+--- When you meet ---
+
+1. Hoo-hoo! Welcome to Clinic & Chems, Captain Cockatoo! I'm Dr. Hoot, Doc Featherstone and I keep Ellay's Trauma Bay running round the clock!
+     npc_clinic_doc_hello_1_cockatoo.mp3
+
+2. Step right up to the counter, I've prepared a full Nano-Med Patch and fresh Energy Shield for you!
+     npc_clinic_doc_hello_2.mp3
+
+3. Hoo-hoo! Welcome to Clinic & Chems, Agent Petra! I'm Dr. Hoot, Doc Featherstone and I keep Ellay's Trauma Bay running round the clock!
+     npc_clinic_doc_hello_1_petra.mp3
+
+4. Hoo-hoo! Welcome to Clinic & Chems, Sergeant Socrates! I'm Dr. Hoot, Doc Featherstone and I keep Ellay's Trauma Bay running round the clock!
+     npc_clinic_doc_hello_1_socrates.mp3
+
+5. Hoo-hoo! Welcome to Clinic & Chems, Betto! I'm Dr. Hoot, Doc Featherstone and I keep Ellay's Trauma Bay running round the clock!
+     npc_clinic_doc_hello_1_betto.mp3
+
+--- After you take the gift ---
+
+6. Vitals are 100% green! Come back anytime if Syndicate plasma singes your plumage.
+     npc_clinic_doc_again_1.mp3
+
+==================================================
+DOC FEATHERSTONE, APOTHECARY SPECIALIST: 4 LINES
+==================================================
+
+--- When you meet ---
+
+1. Dr. Hoot handles emergency trauma at the counter while I distill clean Water Vials and Stimpak Gel!
+     npc_doc_hello_1.mp3
+
+2. Press Xbox BACK/VIEW (or Tab) anytime to check your Feather-Phone Pack and Relics Collection!
+     npc_doc_hello_2.mp3
+
+--- After you take the gift ---
+
+3. Dr. Hoot handles emergency trauma at the counter while I distill clean Water Vials and Stimpak Gel!
+     npc_doc_again_1.mp3
+
+4. Press Xbox BACK/VIEW (or Tab) anytime to check your Feather-Phone Pack and Relics Collection!
+     npc_doc_again_2.mp3
+
+==================================================
+BRUTUS, MASTER MECH MECHANIC: 9 LINES
+==================================================
+
+--- When you meet ---
+
+1. Welcome to Scrap & Repair, Captain Cockatoo! See that salvaged Power-Armor rig on the yellow gantry? We pulled its core straight off Ratini's wreck!
+     npc_repair_bull_hello_1_cockatoo.mp3
+
+2. Let me weld a fresh 2× Super Power Core and Shield Capacitor onto your gear before you face the big boss!
+     npc_repair_bull_hello_2.mp3
+
+3. Welcome to Scrap & Repair, Petra! See that salvaged Power-Armor rig on the yellow gantry? We pulled its core straight off Ratini's wreck!
+     npc_repair_bull_hello_1_petra.mp3
+
+4. Welcome to Scrap & Repair, Sergeant Socrates! See that salvaged Power-Armor rig on the yellow gantry? We pulled its core straight off Ratini's wreck!
+     npc_repair_bull_hello_1_socrates.mp3
+
+5. Welcome to Scrap & Repair, Betto! See that salvaged Power-Armor rig on the yellow gantry? We pulled its core straight off Ratini's wreck!
+     npc_repair_bull_hello_1_betto.mp3
+
+--- After you take the gift ---
+
+6. Your armor plating is gleaming like brand-new brass, Captain Cockatoo. Go tear Caliban's machines down to bolts!
+     npc_repair_bull_again_1_cockatoo.mp3
+
+7. Your armor plating is gleaming like brand-new brass, Petra. Go tear Caliban's machines down to bolts!
+     npc_repair_bull_again_1_petra.mp3
+
+8. Your armor plating is gleaming like brand-new brass, Sergeant Socrates. Go tear Caliban's machines down to bolts!
+     npc_repair_bull_again_1_socrates.mp3
+
+9. Your armor plating is gleaming like brand-new brass, Betto. Go tear Caliban's machines down to bolts!
+     npc_repair_bull_again_1_betto.mp3
+
+==================================================
+BOLT, POWER-ARMOR AUTOMATON: 6 LINES
+==================================================
+
+--- When you meet ---
+
+1. BZZT-WHIRR! Diagnostic complete: your plasma blaster can handle an extra Overdrive Battery right now!
+     npc_repair_bolt_hello_1_cockatoo.mp3
+
+2. Slot this Triple-Blaster Overdrive cell and watch the Syndicate's drones melt!
+     npc_repair_bolt_hello_2.mp3
+
+3. BZZT-WHIRR! Diagnostic complete: your plasma blaster can handle an extra Overdrive Battery right now!
+     npc_repair_bolt_hello_1_petra.mp3
+
+4. BZZT-CLANK! Sergeant Socrates! I just oiled the hydraulic pistons on that gantry armor, reminds me of your Rocket Punch!
+     npc_repair_bolt_hello_1_socrates.mp3
+
+5. BZZT-WHIRR! Diagnostic complete: your plasma blaster can handle an extra Overdrive Battery right now!
+     npc_repair_bolt_hello_1_betto.mp3
+
+--- After you take the gift ---
+
+6. All systems nominal! Remember to trigger your Super Move with Xbox Y or Keyboard R when the gauge hits 100%!
+     npc_repair_bolt_again_1.mp3
+
+==================================================
+CAPTAIN TUSK, HEAVY ARMOR WELDER: 4 LINES
+==================================================
+
+--- When you meet ---
+
+1. Har-har! Name's Captain Tusk! When you equip Kevlar or Power-Armor here at Scrap & Repair, we fit the plates right onto your suit!
+     npc_repair_tusk_hello_1.mp3
+
+2. If those Syndicate brutes dent your armor down, swing back by our garage before it breaks!
+     npc_repair_tusk_hello_2.mp3
+
+--- After you take the gift ---
+
+3. Har-har! Name's Captain Tusk! When you equip Kevlar or Power-Armor here at Scrap & Repair, we fit the plates right onto your suit!
+     npc_repair_tusk_again_1.mp3
+
+4. If those Syndicate brutes dent your armor down, swing back by our garage before it breaks!
+     npc_repair_tusk_again_2.mp3
+
+==================================================
+SARGE SHELL, ARMORY QUARTERMASTER: 6 LINES
+==================================================
+
+--- When you meet ---
+
+1. Welcome to the Armory & Ammo Vault, Captain Cockatoo! I'm Sarge Shell, toughest shell and sharpest ordnance in Ellay!
+     npc_armory_strider_hello_1_cockatoo.mp3
+
+2. We just stocked Plasma Vortex Bombs and Sticky Glue Bombs! Load up this Triple-Blaster Overdrive rig on the house!
+     npc_armory_strider_hello_2.mp3
+
+3. Welcome to the Armory & Ammo Vault, Petra! I'm Sarge Shell, toughest shell and sharpest ordnance in Ellay!
+     npc_armory_strider_hello_1_petra.mp3
+
+4. Welcome to the Armory & Ammo Vault, Sergeant Socrates! I'm Sarge Shell, toughest shell and sharpest ordnance in Ellay!
+     npc_armory_strider_hello_1_socrates.mp3
+
+5. Welcome to the Armory & Ammo Vault, Betto! I'm Sarge Shell, toughest shell and sharpest ordnance in Ellay!
+     npc_armory_strider_hello_1_betto.mp3
+
+--- After you take the gift ---
+
+6. Try tossing a Sticky Glue Bomb at a boss, it glues 'em right to the pavement while they struggle to break free!
+     npc_armory_strider_again_1.mp3
+
+==================================================
+MAJOR MANE, OPERATIONS COMMANDER: 4 LINES
+==================================================
+
+--- When you meet ---
+
+1. We fortified this vault with steel grates and ammo crates so the Freedom Fighters always have a staging point.
+     npc_armory_lion_hello_1.mp3
+
+2. During the final boss battle, all three of your teammates will rush in with relief drops to back you up!
+     npc_armory_lion_hello_2.mp3
+
+--- After you take the gift ---
+
+3. We fortified this vault with steel grates and ammo crates so the Freedom Fighters always have a staging point.
+     npc_armory_lion_again_1.mp3
+
+4. During the final boss battle, all three of your teammates will rush in with relief drops to back you up!
+     npc_armory_lion_again_2.mp3
+
+==================================================
+MADAM PLUME, GRAND BAZAAR CURATOR: 6 LINES
+==================================================
+
+--- When you meet ---
+
+1. Fabulous to see you at the Grand Wasteland Bazaar, Captain Cockatoo! I'm Madam Plume, collector of Ellay's finest pre-war curios and relics!
+     npc_bazaar_lion_hello_1_cockatoo.mp3
+
+2. Take this deluxe Field Ration & Shield Pack on the house, and check your RELICS tab on your Feather-Phone!
+     npc_bazaar_lion_hello_2.mp3
+
+3. Fabulous to see you at the Grand Wasteland Bazaar, Petra! I'm Madam Plume, collector of Ellay's finest pre-war curios and relics!
+     npc_bazaar_lion_hello_1_petra.mp3
+
+4. Fabulous to see you at the Grand Wasteland Bazaar, Sergeant Socrates! I'm Madam Plume, collector of Ellay's finest pre-war curios and relics!
+     npc_bazaar_lion_hello_1_socrates.mp3
+
+5. Fabulous to see you at the Grand Wasteland Bazaar, Betto! I'm Madam Plume, collector of Ellay's finest pre-war curios and relics!
+     npc_bazaar_lion_hello_1_betto.mp3
+
+--- After you take the gift ---
+
+6. Find all 8 pre-war Relics across Ellay, darling, and your Feather-Phone will award you the legendary Golden Phoenix Cannon!
+     npc_bazaar_lion_again_1.mp3
+
+==================================================
+MILO, RECORDS & MOVIES: 4 LINES
+==================================================
+
+--- When you meet ---
+
+1. Oh. A customer. In the daytime. Great.
+     npc_milo_hello_1.mp3
+
+2. Name's Milo. Records, movies, coffee. I'd say browse, but you already are.
+     npc_milo_hello_2.mp3
+
+--- After you take the gift ---
+
+3. If you find any Mile Zero CDs out there, I pay fair. If you scratch them, we're going to have a talk.
+     npc_milo_again_1.mp3
+
+4. Put something good on the jukebox. Please.
+     npc_milo_again_2.mp3
