@@ -2,7 +2,7 @@
 // Whoever it gets hold of has glowing red eyes and fights for him. That is every thug in the game. The bosses do it on purpose.
 // Bring one of them down and the red goes out: whoever is underneath wakes up and goes home.
 // EYES says where the eyes are in every drawing of every villain sheet (cells are 256 x 256): [size, walk, run, turn, attack], each frame x,y for every eye. 0 = you can't see them.
-import { sound } from "./audio.js?v=502";
+import { sound } from "./audio.js?v=503";
 
 const EYES = {
   henchHound: [1, [[160,64],[164,82],[160,63],[160,64],[164,82],[160,66]], [[160,64],[164,82],[160,63],[160,64],[164,82],[160,66]], [[147,65],0,0,0,[110,66]], [[134,64],[128,68],[156,70],[156,63]]],

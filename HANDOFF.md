@@ -259,3 +259,8 @@ Bots played full campaigns on keyboard, controller and touch, alone and in co-op
 ## Milo
 - Shopkeeper in the Grand Wasteland Bazaar: `js/interior.js` (words), `js/economy.js` (stock), `assets/npc_milo.png`.
 - He needs `assets/npc_milo_walk.png` (1024 x 1024, 4 x 4: front, 3/4, side, back). Then add "milo" to `npcWalkKeys` in sprites.js and remove his `stationaryBehindCounter` line.
+
+## Two players (Story Preview 6)
+- `bossTarget` (who a boss chases), `blastPlayer2` (explosions reach him), `bringPlayer2Along` (stairs and buildings), `standing` in game.js.
+- Player 1 falling on his last heart no longer ends the game while Player 2 is up. Falling costs Player 2 a heart too.
+- Shops show Player 1 only; the street waits.
