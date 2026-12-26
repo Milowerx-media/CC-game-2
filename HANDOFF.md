@@ -7,6 +7,9 @@ Every thug is a citizen with Caliban's voice in his head, carried by his radio s
 New villains (`skin` in `js/entities.js`): Sir Barkington (every other shield thug), The Rusted Hound (every other sniper), Boomer Badger (the bomber).
 The Ratini/helmet backstory was tried in a separate copy (`CC-game-4 The Helmet`) and SIDELINED by the owner. Don't bring it back unless he asks.
 
+## v3.0.12 Sharp thugs in the "red eyes" scene
+`thugs()` in `js/briefing.js` draws from `assets/story/thugs_big.webp` and `thugs_free_big.webp` (boomer, lynx, wolf), enlarged with an ESRGAN upscaler (`tools/upscale`: prep.py, up.mjs, pack.py). To feature a different thug, make his large picture the same way. Never scale the 256 px gameplay sheets up on screen.
+
 ## v3.0.11 Sludge Gator goes underground
 He visibly sinks into a dark mud hole (`SINK` seconds), is gone with no pool or label (`this.gone`), then bursts out elsewhere (`surprise()` in `SludgeGatorBoss`, never within 235 px of the player). A small floor tremble comes 0.4 s before, without showing where. Holes are `boss.holes`, drawn in `drawSludgeGatorBoss`.
 

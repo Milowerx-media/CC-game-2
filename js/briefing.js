@@ -4,11 +4,11 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=523";
-import { talkOpen } from "./beaks.js?v=523";
-import { drawPlanted, loadPlanted } from "./poses.js?v=523";
-import { StoryScene } from "./tower.js?v=523";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=523";
+import { sound } from "./audio.js?v=524";
+import { talkOpen } from "./beaks.js?v=524";
+import { drawPlanted, loadPlanted } from "./poses.js?v=524";
+import { StoryScene } from "./tower.js?v=524";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=524";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -184,7 +184,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=523`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=524`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -219,6 +219,7 @@ export class Briefing {
     this.dog = this.dogWas = (BRIEFINGS[num] || []).map((b) => ACT[b.id]).find(Boolean) || "table"; this.dogT = 9;
     for (const b of BRIEFINGS[num] || []) if (ACT[b.id]) roomOf(ACT[b.id]);
     pic("assets/briefing/room_screen_arm.webp");
+    if ((BRIEFINGS[num] || []).some((b) => b.thugs)) ["thugs_big", "thugs_free_big"].forEach((n) => pic(`assets/story/${n}.webp`));
     for (const b of BRIEFINGS[num] || []) if (b.show) pic(TARGETS[b.show][1]);
     for (const h of SQUAD) for (const n of [...h.idle, h.cheer]) loadPlanted(h.id, n);
     for (const b of BRIEFINGS[num] || []) if (b.pose) loadPlanted(b.who, b.pose);
@@ -303,7 +304,10 @@ export class Briefing {
   }
 
   // "See the red eyes on those thugs?" Three of them step out of the dark, eyes first. On the next line they snap out of it.
+  // Drawn from their own large pictures (tools/upscale), because the gameplay sheets go soft at this size. The small ones only step in while those load.
   thugs(ctx, assets, how, t, time) {
+    const bigBad = pic("assets/story/thugs_big.webp"), bigFree = pic("assets/story/thugs_free_big.webp");
+    ctx.imageSmoothingQuality = "high";
     const k = (a, len) => { const q = Math.min(1, Math.max(0, (t - a) / len)); return q * q * (3 - 2 * q); }, red = how === "red", dark = red ? k(2.2, 0.5) : 1;
     if (dark <= 0) return;
     ctx.fillStyle = `rgba(6,6,14,${0.66 * dark})`; ctx.fillRect(0, 0, W, H);
@@ -313,12 +317,13 @@ export class Briefing {
       const eyes = red ? k(2.55 + late * 0.8, 0.2) : 1, lit = red ? k(3.15 + late, 0.7) : 1, near = red ? 0.94 + 0.06 * k(2.4, 3) : 1;
       if (wake > 0.5) {
         const p = Math.max(0, t - 3 - i * 0.12), hop = Math.abs(Math.sin(p * 7.5)), up = hop > 0.25;
-        ctx.save(); ctx.translate(x, y - hop * 46); const ok = drawCheer(ctx, sheet, up ? 1 : 0, s); ctx.restore(); if (ok) return;
+        ctx.save(); ctx.translate(x, y - hop * 46); const q = s / 0.88 / 2.7, ok = bigFree ? (ctx.drawImage(bigFree, (i * 2 + (up ? 1 : 0)) * 605, 0, 605, 648, -302.5 * q, -642.6 * q, 605 * q, 648 * q), true) : drawCheer(ctx, sheet, up ? 1 : 0, s); ctx.restore(); if (ok) return;
       }
       const flip = i === 1 ? -1 : 1, breathe = 1 + Math.sin(time * 2.2 + i) * 0.008;
       // painted on its own first, so he can be blacked out until the light finds him
       const c = this.thugPic || (this.thugPic = document.createElement("canvas")), N = 640; c.width = c.height = N; const g = c.getContext("2d");
-      assets.drawSpriteFrame(g, sheet, "walk1", N / 2, N - 24, { facing: flip, scale: s, bare: true });
+      if (bigBad) { g.save(); g.imageSmoothingQuality = "high"; g.translate(N / 2, N - 24); g.scale(flip * s / 2.5, s / 2.5); g.drawImage(bigBad, i * 640, 0, 640, 640, -320, -610, 640, 640); g.restore(); }
+      else assets.drawSpriteFrame(g, sheet, "walk1", N / 2, N - 24, { facing: flip, scale: s, bare: true });
       g.globalCompositeOperation = "source-atop"; g.fillStyle = `rgba(5,5,14,${(0.97 - 0.75 * lit).toFixed(2)})`; g.fillRect(0, 0, N, N); g.globalCompositeOperation = "source-over";
       ctx.save(); ctx.translate(x, y); ctx.scale(near, near * breathe); ctx.drawImage(c, -N / 2, -N + 24);
       const glow = eyes * (1 - wake) * (0.9 + Math.sin(time * 9 + i) * 0.1);
