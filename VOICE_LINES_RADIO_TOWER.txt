@@ -374,3 +374,13 @@ EVERYBODY (SHOUT): 1 LINES
 
 rescue_8.mp3
 EVERYBODY IN!
+
+=== THE BOAT CHASE (new) ===
+
+SGT. SOCRATES
+boat_3_1.mp3
+The bikes won't fly in that storm. So I fixed us a boat. Mostly.
+
+AGENT PETRA
+boat_3.mp3
+Storm over the harbor, so we're going by water. Jump the wreckage, and don't let them box you in.

@@ -4,10 +4,10 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=301";
-import { talkOpen } from "./beaks.js?v=301";
-import { drawPose, loadPose } from "./poses.js?v=301";
-import { StoryScene } from "./tower.js?v=301";
+import { sound } from "./audio.js?v=302";
+import { talkOpen } from "./beaks.js?v=302";
+import { drawPose, loadPose } from "./poses.js?v=302";
+import { StoryScene } from "./tower.js?v=302";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -55,6 +55,7 @@ export const BRIEFINGS = {
     ID(B("When you see red flares, move your tail. That's an airstrike. And watch the cranes for SPARKS-WELDER WASP.", "wasp"), "brief_3_2"),
     B("Fang has our AERIAL WIRE wrapped around his flagpole. Take it back.", "fang"),
     ID(B("The Dockside Rusty Tap is warm, dry and open. Gear up there, then go sink him."), "brief_3_3"),
+    ID(S("The bikes won't fly in that storm. So I fixed us a boat. Mostly.", "10"), "boat_3_1"),
     ID(C("They've got a general. We've got a general. I like ours better.", "03"), "brief_3_4"),
     ID(S("Never did like cats. Never did like boats. Tonight I get both.", "06"), "brief_3_5"),
     ID(ALL("LET'S SINK THAT TIGER!"), "brief_3_6")
@@ -179,7 +180,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=301`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=302`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }

@@ -18,7 +18,7 @@ Caliban broke the transmitter at Radio Free Wasteland (the tower painted in the 
 ### Planned next, in this order (owner's ideas)
 
 1. Maybe a stretch where the helicopter flies the squad toward Level 6.
-2. **Boat chase** (art is ready: `assets/story/boat_hero.webp` and `boat_enemy.webp`) across Scrap Harbor, instead of the bike flight to Level 3. Reuse `js/skyrun.js`.
+2. **Boat chase: DONE** (`js/boatrun.js`). It replaces the bike flight to Level 3. `boat: true` on a flight in `js/skyrun.js` switches it on. `boatCourse()` is the course, the `FOES` block at the top is every boat and floating thing, `swell()` is the shape of the water. Art: `assets/story/` (`harbor`, `shipwreck`, `sea_*`, `boat_*`).
 3. **Sunken battleship** level: the third part (Aerial Wire) is in the wreck. Swimming with a breathing mask, air bubbles refill the tank, mutant fish, starfish, dolphins and an orca boss, and a drowning scene for each hero.
 4. **Ten new villains** from the owner's art pack: Dr. Futenstein, Duchess Clawdia, Sir Barkington, Don Coo, Muck-Tooth, The Rusted Hound, Vespera Vermin, Boomer Badger, Madame Slink, Alderman Squeaks. Only Vespera is used so far (Caliban's radio host, on the war room screen). The sheets have one drawing per direction, so a walk cycle and an attack pose are still needed, with no background.
 

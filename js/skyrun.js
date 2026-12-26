@@ -5,9 +5,9 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { sound } from "./audio.js?v=301";
-import { HERO_SIZE } from "./entities.js?v=301";
-import { flapRider, talkOpen } from "./beaks.js?v=301";
+import { sound } from "./audio.js?v=302";
+import { HERO_SIZE } from "./entities.js?v=302";
+import { flapRider, talkOpen } from "./beaks.js?v=302";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -16,8 +16,8 @@ const CHECKPOINTS = [0, 7500, 14500, 22000, 29500, 37000, SKY_LENGTH];
 const SECTION_NAMES = ["ROOFTOP ROW", "CINEMA ROW", "TOWER DISTRICT", "WATER TANK ALLEY", "THE BROKEN FREEWAY", "LAST EXIT", "CALIBAN'S AIRSPACE"];
 const BOSS_SECTION = CHECKPOINTS.length - 1;
 
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const lerp = (a, b, t) => a + (b - a) * t;
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const lerp = (a, b, t) => a + (b - a) * t;
 
 export function project(x, alt, z) {
   // Far away is only a little smaller, so you can always see who you are.
@@ -36,7 +36,7 @@ function seeded(seed) {
 }
 
 // ---------------------------------------------------------------- art
-const ART = {};
+export const ART = {};
 let artAsked = false;
 function loadArt() {
   if (artAsked) return;
@@ -47,11 +47,11 @@ function loadArt() {
     "v_ratini", "v_blade", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "v_hobart", "v_pinfeather"];
   for (const n of names) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=301`;
+    img.src = `assets/sky/${n}.webp?v=302`;
     ART[n] = img;
   }
 }
-const ok = (img) => img && img.complete && img.naturalWidth > 0;
+export const ok = (img) => img && img.complete && img.naturalWidth > 0;
 
 const hazeCache = new Map();
 function hazed(name, color, amount) {
@@ -137,18 +137,18 @@ function bolt(color, good) {
 
 // The owner's thruster fire: 8 frames, nozzle on the left edge. Loops for cruising, boosting and braking.
 const FIRE = { w: 300, h: 150, cruise: [1, 2, 6, 5], boost: [3, 4, 3, 2], brake: [7, 0, 7, 6] };
-function drawFire(ctx, mood, t, len) {
+export function drawFire(ctx, mood, t, len) {
   if (!ok(ART.fire)) return;
   const f = FIRE[mood][Math.floor(t * 15) % 4];
   ctx.drawImage(ART.fire, f * FIRE.w, 0, FIRE.w, FIRE.h, 0, -len * 0.25, len, len * 0.5);
 }
 
 // ---------------------------------------------------------------- course
-const PLANE = 0.4; // the one flying plane
+export const PLANE = 0.4; // the one flying plane
 const LANES = [0.1, 0.5, 0.9]; // only used while laying out scenery
 const BUILDINGS = ["bank", "cinema", "library", "school", "hospital", "police", "warehouse", "factory", "radio"];
 
-function courseKit(seed) {
+export function courseKit(seed) {
   const r = seeded(seed);
   const obs = [], foes = [], gifts = [];
   const pick = (a) => a[Math.floor(r() * a.length)];
@@ -253,7 +253,7 @@ export const FLIGHTS = {
   2: { length: 17500, gap: 1250, boss: "ratini", mix: ["scraper", "water", "board", "stack"], gang: ["pigeon", "grease"], foes: 0.6, chase: 0, tint: "#ffe2c4", rain: 0, haze: 0,
        who: "socrates", line: "Found these hover bikes in a human garage. Been sitting there since before anybody's great-grandmother hatched. They still run!" },
   3: { length: 18500, gap: 1120, boss: "gator", mix: ["scraper", "water", "tower", "freeway", "board"], gang: ["pigeon", "tomcat", "grease"], foes: 0.8, chase: 1, tint: "#6f86c8", rain: 1, haze: 0.2,
-       who: "petra", line: "Storm over the harbor. Keep your beak down, keep it moving, and don't let them box you in." },
+       who: "petra", boat: true, line: "Storm over the harbor, so we're going by water. Jump the wreckage, and don't let them box you in." },
   4: { length: 19500, gap: 1060, boss: "fang", mix: ["stack", "scraper", "water", "canyon", "tower"], gang: ["tire", "grease", "pigeon"], foes: 0.9, chase: 1, tint: "#e2a45c", rain: 0, haze: 0.45,
        who: "betto", line: "Is that smoke or clouds? Never mind. I already breathed it." },
   5: { length: 20500, gap: 1500, boss: "ratchet", mix: ["scraper", "tower", "stack"], gang: ["wolf", "tomcat", "pigeon", "tire"], foes: 1.8, chase: 2, tint: "#c79ad6", rain: 0, haze: 0.7,
@@ -293,7 +293,7 @@ function flightPlan(num) {
 }
 
 // Everybody up here wears a jetpack. drift = flies past, hold = hangs back and shoots, chase = comes from behind.
-const FOES = {
+export const FOES = {
   pigeon: { sheet: "henchPigeon", hp: 2, score: 200, speed: 200, fire: 1.5, wave: 58 },
   grease: { sheet: "henchGrease", hp: 2, score: 175, speed: 150, fire: 1.7, wave: 26 },
   wolf:   { sheet: "henchWolf", hp: 3, score: 300, speed: 430, fire: 0, wave: 12, ram: true },
@@ -311,16 +311,16 @@ const FOES = {
   pinfeather: { art: "v_pinfeather", name: "DR. PINFEATHER", hp: 38, score: 1500, hold: 950, fire: 1.3, tall: 150, spread: true },
   hobart:   { art: "v_hobart", name: "HOBART", hp: 50, score: 1500, hold: 920, fire: 1.0, tall: 178 }
 };
-const FOE_SCALE = 0.52;
+export const FOE_SCALE = 0.52;
 
 // The owner's bike art: one cell per rider, top row faces right, bottom row faces left.
 // Spots are fractions of the cell, measured on the picture.
-const BIKE = { col: { cockatoo: 0, petra: 1, socrates: 2, betto: 3 }, cw: 560, ch: 372, w: 250, right: { tail: 0.118, nose: 0.955 }, left: { tail: 0.864, nose: 0.028 }, tailY: 0.805, noseY: 0.72 };
+export const BIKE = { col: { cockatoo: 0, petra: 1, socrates: 2, betto: 3 }, cw: 560, ch: 372, w: 250, right: { tail: 0.118, nose: 0.955 }, left: { tail: 0.864, nose: 0.028 }, tailY: 0.805, noseY: 0.72 };
 BIKE.h = BIKE.w * BIKE.ch / BIKE.cw;
 const TURN = { cw: 330, ch: 400, k: { cockatoo: 0.626, petra: 0.597, socrates: 0.633, betto: 0.618 } }; // turn_*.webp: three views, and the size that matches the side view
 const NOSE_X = 112, NOSE_ALT = BIKE.h * (1 - BIKE.noseY) - 3;
 const BANDS = [80, 235, 390], BAND = 62; // the three heights Caliban's flame jet can burn
-const BODY = { half: 62, low: 0, high: 72, mid: 46 }; // what can get hit: the machine, not the feathers
+export const BODY = { half: 62, low: 0, high: 72, mid: 46 }; // what can get hit: the machine, not the feathers
 
 export class SkyRun {
   constructor(env) {
@@ -333,7 +333,7 @@ export class SkyRun {
   // flight = number of the level to fly to, or 0 for Level 8 itself
   reset(dist, flight = 0) {
     const plan = this.plan = flight ? flightPlan(flight) : LEVEL8;
-    this.course = this.courses[flight] || (this.courses[flight] = flight ? buildFlightCourse(flight) : buildCourse());
+    this.course = this.courses[flight] || (this.courses[flight] = this.makeCourse(flight));
     let cp = 0;
     plan.stops.forEach((c, i) => { if (dist >= c) cp = i; });
     this.section = cp;
@@ -356,6 +356,8 @@ export class SkyRun {
     this.syncRiders();
     if (cp === plan.boss) this.startBoss();
   }
+
+  makeCourse(flight) { return flight ? buildFlightCourse(flight) : buildCourse(); }
 
   syncRiders() {
     const { state } = this.env;
@@ -452,7 +454,7 @@ export class SkyRun {
     const big = Boolean(FOES[e.kind].art);
     this.booms.push({ x: e.x, alt: e.alt + 50 + big * 40, z: e.z, at: this.env.state.time, big });
     fx.shake(big ? 16 : 5, big ? 0.4 : 0.12);
-    if (big) hooks.banner(FOES[e.kind].name, "KNOCKED OUT OF THE SKY!", 1.8);
+    if (big) hooks.banner(FOES[e.kind].name, FOES[e.kind].beaten || "KNOCKED OUT OF THE SKY!", 1.8);
     hooks.kill(FOES[e.kind].score, at.x, at.y - 70);
     if (r) r.p.addSuper(12);
   }
@@ -751,7 +753,7 @@ export class SkyRun {
       if (s.good) {
         for (const e of this.foes) {
           const big = FOES[e.kind].art ? 1 : 0;
-          if (e.hp > 0 && e.x < 1255 && Math.abs(e.x - s.x) < 50 + big * 16 && Math.abs(e.alt + 48 + big * 34 - s.alt) < 56 + big * 34) { this.hitFoe(e, s.dmg, s.r); s.life = 0; break; }
+          if (e.hp > 0 && e.x < 1255 && Math.abs(e.x - s.x) < (FOES[e.kind].half || 50 + big * 16) && Math.abs(e.alt + 48 + big * 34 - s.alt) < 56 + big * 34) { this.hitFoe(e, s.dmg, s.r); s.life = 0; break; }
         }
         const b = this.boss;
         if (s.life > 0 && b && b.hp > 0 && b.intro <= 0 && Math.abs(b.x - s.x) < 92 && s.alt > b.alt - 14 && s.alt < b.alt + 205) {
@@ -796,7 +798,7 @@ export class SkyRun {
     this.drawForeground(ctx, time);
     this.drawWeather(ctx, time);
     drawFX(ctx, fx);
-    this.drawWarnings(ctx, time);
+    this.drawWarnings(ctx, time, inputKind);
     if (this.radioT > 0) { if (!this.env.captions || this.env.captions()) this.drawRadio(ctx); } // text only when the line can't be heard
     else if (this.hintT > 0) this.drawHint(ctx, inputKind);
     ctx.restore();

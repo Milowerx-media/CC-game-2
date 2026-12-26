@@ -1,16 +1,17 @@
-import { Climb } from "./climb.js?v=301";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=301";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=301";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=301";
-import { AssetStore } from "./sprites.js?v=301";
-import { sound } from "./audio.js?v=301";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=301";
-import { voices } from "./voices.js?v=301";
-import { LockpickMinigame } from "./lockpick.js?v=301";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=301";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=301";
-import { LevelCuts } from "./levelcuts.js?v=301";
-import { DEV, DevTools } from "./devmode.js?v=301";
+import { Climb } from "./climb.js?v=302";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=302";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=302";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=302";
+import { AssetStore } from "./sprites.js?v=302";
+import { sound } from "./audio.js?v=302";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=302";
+import { voices } from "./voices.js?v=302";
+import { LockpickMinigame } from "./lockpick.js?v=302";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=302";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=302";
+import { BoatRun } from "./boatrun.js?v=302";
+import { LevelCuts } from "./levelcuts.js?v=302";
+import { DEV, DevTools } from "./devmode.js?v=302";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -24,7 +25,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=301";
+} from "./level.js?v=302";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -42,10 +43,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=301";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=301";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=301";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=301";
+} from "./entities.js?v=302";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=302";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=302";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=302";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -72,11 +73,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=301";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=301";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=301";
+} from "./economy.js?v=302";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=302";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=302";
 
-export const GAME_VERSION = "v3 STORY PREVIEW 2";
+export const GAME_VERSION = "v3 STORY PREVIEW 3";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -2001,7 +2002,7 @@ function renderStoryBeat() {
   const isLast = state.storyIdx >= state.storyQueue.length - 1;
   if (ui.btnStoryNext) ui.btnStoryNext.textContent = isLast ? (state.storyNum === "end" ? "THE END (A / SPACE)" : "MOVE OUT! (A / SPACE)") : "NEXT (A / SPACE)";
   briefingScene.beat(beat);
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=301`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=302`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2218,7 +2219,7 @@ function triggerSuperMove() {
 }
 
 // === LEVEL 8: HOVER BIKES (the level itself lives in skyrun.js) ===
-let skyRun = null;
+let skyRun = null, boatRun = null;
 const skyHooks = {
   zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 8 // ${name}`; },
   hp: () => { syncHpHud(); syncP2Hud(); syncPowerupHud(); },
@@ -2312,18 +2313,22 @@ function startClimb(floor = 0) {
 function startFlight(num, dist = 0) {
   state.flight = { num, dist };
   state.levelIndex = num - 1;
-  if (!skyRun) skyRun = new SkyRun({ state, fx, assets, hooks: skyHooks, talking: (id) => voices.isSpeakerTalking(id), captions: () => gameSettings.speechBubbles || voices.muted || !voices.ttsEnabled });
+  const env = { state, fx, assets, hooks: skyHooks, talking: (id) => voices.isSpeakerTalking(id), captions: () => gameSettings.speechBubbles || voices.muted || !voices.ttsEnabled };
+  const byBoat = Boolean(FLIGHTS[num].boat);
   prepareRide();
-  skyRun.reset(dist, num);
-  state.sky = skyRun;
+  if (byBoat && !boatRun) boatRun = new BoatRun(env);
+  if (!byBoat && !skyRun) skyRun = new SkyRun(env);
+  const ride = byBoat ? boatRun : skyRun;
+  ride.reset(dist, num);
+  state.sky = ride;
   sound.setBossMode(false); sound.setInteriorMode(false);
   ui.bossHud.classList.add("hidden");
   syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
-  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = "IN FLIGHT";
+  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = byBoat ? "BY BOAT" : "IN FLIGHT";
   if (ui.zoneName) ui.zoneName.textContent = `NEXT STOP // ${CAMPAIGN_LEVELS[num - 1].title}`;
   setMode("playing");
   showBanner("NEXT STOP", CAMPAIGN_LEVELS[num - 1].title, 2.6);
-  if (!dist) voices.speakLine(`flight_${num}`, FLIGHTS[num].line, FLIGHTS[num].who);
+  if (!dist) voices.speakLine(`${byBoat ? "boat" : "flight"}_${num}`, FLIGHTS[num].line, FLIGHTS[num].who);
 }
 
 function updateSky(dt) {
@@ -3116,7 +3121,7 @@ function showLevelComplete(note = "") {
   cuts.complete({
     part: partOf(state.levelIndex), num: meta.num, title: meta.title, rank, note: [`RANK ${rank}: +${prize} 💧`, bestLine, note].filter(Boolean).join("  •  "),
     line: beat ? { name: beat.speakerName, text: beat.text } : null,
-    nextLabel: next ? `${FLIGHTS[next.num] ? "FLY TO LEVEL" : "LEVEL"} ${next.num} →  (A)` : "THE END →  (A)",
+    nextLabel: next ? `${!FLIGHTS[next.num] ? "LEVEL" : FLIGHTS[next.num].boat ? "BOAT TO LEVEL" : "FLY TO LEVEL"} ${next.num} →  (A)` : "THE END →  (A)",
     stats: [
       ["SCORE", state.score],
       ["SMASHED", state.kills],
