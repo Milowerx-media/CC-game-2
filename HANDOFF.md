@@ -1,6 +1,6 @@
 # HANDOFF: read this first
 
-> **THIS IS THE STORY EDITION, "THE RADIO TOWER". It is a separate copy.** The original game (v2.3.00, already merged in here) is in the CC-game-2 folder and on GitHub. Do NOT upload this copy to that repo until the owner says he is happy with it. Then it goes up as the successor. It keeps its own saves.
+> **This is the current game: v3.0.00, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it is kept as the tag `v2.3.00`. The helmet backstory version was dropped.
 
 ## Mind control (Story Preview 4)
 Every thug is a citizen with Caliban's voice in his head, carried by his radio station (Caliban FM). They have glowing RED EYES. Beaten, the red goes out, they wake up and run home (parachutes on the rides). The bosses are bad on purpose. All of it is in `js/redeyes.js` (`EYES` = eye position in every drawing). No helmets on anybody.
