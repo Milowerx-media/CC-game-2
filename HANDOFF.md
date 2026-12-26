@@ -275,3 +275,4 @@ Beaten thugs shake their head, jump three times under confetti with a fanfare (`
 
 ## Blackpaw's recorded voice (v3.0.03)
 - All 41 of his lines are recorded: `assets/voices/<id>.mp3`, 128k mono, matched to the loudness of the other clips (-16 LUFS). The captions in `js/briefing.js` follow what he says in the recording.
+- v3.0.04: his voice is 2.5 semitones deeper than Mike recorded it, same speed, with a little more low end (`tools/blackpaw_voice.py`, the `make()` settings).
