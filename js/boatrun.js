@@ -3,9 +3,9 @@
 // You steer left and right, JUMP over what floats, DASH to ram, and the bow gun aims itself at whoever is ahead.
 // Heights: SEA is the waterline. swell() is the shape of the water, so boats ride the same waves you see.
 
-import { sound } from "./audio.js?v=511";
-import { SkyRun, FLIGHTS, FOES, FOE_SCALE, ART, BIKE, BODY, PLANE, project, courseKit, drawFire, clamp, lerp, ok } from "./skyrun.js?v=511";
-import { flapRider, talkOpen } from "./beaks.js?v=511";
+import { sound } from "./audio.js?v=512";
+import { SkyRun, FLIGHTS, FOES, FOE_SCALE, ART, BIKE, BODY, PLANE, project, courseKit, drawFire, clamp, lerp, ok } from "./skyrun.js?v=512";
+import { flapRider, talkOpen } from "./beaks.js?v=512";
 
 const W = 1280, H = 720, SEA = 30, TILE = 1280;
 const GRAVITY = 1750, HOP = 690, HOLD = 560; // HOLD = lighter gravity while you keep jump held on the way up
@@ -30,7 +30,7 @@ Object.assign(FOES, {
 });
 
 const PICS = ["boat_hero", "boat_enemy", "harbor", "shipwreck", "sea_mine", "sea_planks", "sea_crate", "sea_barrel"];
-function loadPics() { for (const n of PICS) if (!ART[n]) { ART[n] = new Image(); ART[n].src = `assets/story/${n}.webp?v=511`; } }
+function loadPics() { for (const n of PICS) if (!ART[n]) { ART[n] = new Image(); ART[n].src = `assets/story/${n}.webp?v=512`; } }
 
 // The shape of the water. u = distance along the harbor. It repeats every TILE so the waves can be painted once and slid along.
 const TAU = Math.PI * 2;
