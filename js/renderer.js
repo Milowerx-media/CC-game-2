@@ -1,16 +1,16 @@
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=510";
-import { bossAnim } from "./bossanim.js?v=510";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=510";
-import { drawFreed, drawFreedTalk } from "./redeyes.js?v=510";
-import { talkOpen } from "./beaks.js?v=510";
-import { HERO_SIZE } from "./entities.js?v=510";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=511";
+import { bossAnim } from "./bossanim.js?v=511";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=511";
+import { drawFreed, drawFreedTalk } from "./redeyes.js?v=511";
+import { talkOpen } from "./beaks.js?v=511";
+import { HERO_SIZE } from "./entities.js?v=511";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=510";
+} from "./level.js?v=511";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2038,7 +2038,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=510`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=511`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }

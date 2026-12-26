@@ -1,8 +1,8 @@
 // RED EYES. Caliban broke the city's radio tower, so the only station left on the air is his own: Caliban FM. His voice rides along on it and gets into people's heads.
 // Whoever it gets hold of has glowing red eyes and fights for him. That is every thug in the game. The bosses do it on purpose.
-// Bring one of them down and the red goes out: whoever is underneath wakes up and goes home.
+// Bring one of them down and the red goes out: whoever is underneath wakes up, jumps for joy and runs home.
 // EYES says where the eyes are in every drawing of every villain sheet (cells are 256 x 256): [size, walk, run, turn, attack], each frame x,y for every eye. 0 = you can't see them.
-import { sound } from "./audio.js?v=510";
+import { sound } from "./audio.js?v=511";
 
 const EYES = {
   henchHound: [1, [[160,64],[164,82],[160,63],[160,64],[164,82],[160,66]], [[160,64],[164,82],[160,63],[160,64],[164,82],[160,66]], [[147,65],0,0,0,[110,66]], [[134,64],[128,68],[156,70],[156,63]]],
@@ -57,7 +57,7 @@ export function drawEyes(ctx, sheet, f, dx, dy) {
 const SHEET_OF = { brute: "henchBrute", ferret: "henchFerret", saboteur: "henchSaboteur", scout: "henchScout", mongrel: "henchMongrel", cricket: "henchCricket", tomcat: "henchTomcat", welderWasp: "henchWelder", toad: "henchToad", mole: "henchMole",
   buzzard: "henchBuzzard", tortoise: "henchTortoise", staticSpider: "henchStatic", chainWolf: "henchWolf", tireBruiser: "henchTire", pollenBeetle: "henchPollen", riotLynx: "henchLynx", drillDrone: "henchDrill", hazmatNewt: "henchNewt",
   greaseRat: "henchGrease", tinPigeon: "henchPigeon", armadillo: "henchArmadillo", tarantula: "henchTarantula", pipeBadger: "henchBadger2" };
-const TALK = ["Where am I?", "My head...", "I had the worst dream.", "Thank you!", "Did I hurt anybody?", "What day is it?", "I have to get home!", "Was I... marching?", "Whose gun is this?", "I'm a baker!", "You woke me up!", "Is it over?"];
+const TALK = ["I'm free!", "Woo hoo!", "Thank you!", "My head is my own!", "Yes! YES!", "I'm a baker!", "You woke me up!", "I'm going home!", "Whose gun is this?", "No more Caliban FM!", "Go get him!", "What day is it?"];
 const GROUND = 620;
 
 export const FREED = { list: [], run: 0 }; // run = how many this level
@@ -77,39 +77,83 @@ export function wakeUp(en, fx) {
   if (now - talkAt > 2600) say = TALK[talkN++ % TALK.length];
   if (say) talkAt = now;
   if (FREED.list.length > 11) FREED.list.shift();
-  FREED.list.push({ sheet, x: en.cx, y: foot, floor: flyer || !en.onGround ? GROUND : foot, vy: 0, dir: -1, t: 0, scale: (en.drawScale || 0.65) * (en.sz || 1), face: en.facing || -1, say });
+  FREED.list.push({ sheet, x: en.cx, y: foot, floor: flyer || !en.onGround ? GROUND : foot, vy: 0, t: 0, p: 0, boom: null, seed: Math.random() * 90, pace: 300 + Math.random() * 110, scale: (en.drawScale || 0.65) * (en.sz || 1), say });
   return true;
 }
+
+// The party: he shakes his head, jumps for joy three times under a burst of confetti, then runs off to the right.
+// q.p = seconds of party so far. It starts when his feet are on the ground.
+const SHAKE = 0.32, HOP = 0.4, HOPS = 3, RUN = SHAKE + HOP * HOPS + 0.12, GONE = RUN + 2.1;
+const hopAt = (p) => (p > SHAKE && p < SHAKE + HOP * HOPS ? ((p - SHAKE) % HOP) / HOP : -1);
 
 export function updateFreed(dt) {
   for (const q of FREED.list) {
     q.t += dt;
-    if (q.y < q.floor) { q.vy += 1300 * dt; q.y = Math.min(q.floor, q.y + q.vy * dt); }
-    const wait = 1.15;
-    if (q.t > wait) q.x += q.dir * 250 * dt;
+    if (q.y < q.floor) { q.vy += 1300 * dt; q.y = Math.min(q.floor, q.y + q.vy * dt); if (q.y < q.floor) continue; }
+    const before = q.p; q.p += dt;
+    if (before < SHAKE && q.p >= SHAKE) { q.boom = q.t; cheer(); }
+    if (q.p > RUN) q.x += Math.min(1, (q.p - RUN) / 0.25) * q.pace * dt;
   }
-  FREED.list = FREED.list.filter((q) => q.t < 2.7);
+  FREED.list = FREED.list.filter((q) => q.p < GONE && q.t < GONE + 3);
+}
+
+let cheerAt = 0;
+export function cheer() { const now = performance.now(), full = now - cheerAt > 1400; if (full) cheerAt = now; sound.playFreed(full); } // several at once: one fanfare, the others just chime in
+
+const PAPER = ["#ff5a7a", "#ffd23f", "#4be08a", "#4cc9ff", "#ffffff", "#c58bff", "#ff9f45"];
+// Confetti shot up from x,y. Nothing to keep track of: t (seconds) says where every piece is.
+export function drawConfetti(ctx, x, y, t, seed = 1, floor = 1e9, n = 26) {
+  if (t < 0 || t > 2.2) return;
+  ctx.save(); const a0 = ctx.globalAlpha;
+  for (let i = 0; i < n; i++) {
+    const r = (k) => { const v = Math.sin(seed * 12.9 + i * 78.2 + k * 37.7) * 43758.5; return v - Math.floor(v); };
+    const drag = (1 - Math.exp(-2.6 * t)) / 2.6, vx = (r(1) - 0.5) * 420, vy = -300 - r(2) * 330;
+    const px = x + vx * drag + Math.sin(t * 5 + i) * 7, py = Math.min(floor, y + vy * drag + 165 * t * t * (0.7 + r(3) * 0.5));
+    ctx.globalAlpha = a0 * Math.min(1, (2.2 - t) / 0.5); ctx.fillStyle = PAPER[i % PAPER.length];
+    const w = 5 + r(4) * 4, flat = py >= floor ? 0.35 : Math.abs(Math.cos(t * (7 + r(5) * 7) + i)) * 0.9 + 0.1;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(r(6) * 6 + t * (r(7) - 0.5) * 9); ctx.fillRect(-w / 2, -w * 0.4 * flat, w, w * 0.8 * flat); ctx.restore();
+  }
+  ctx.restore();
+}
+
+let halo = null; // soft green light behind a free citizen, painted once
+function greenGlow() {
+  if (halo) return halo;
+  halo = document.createElement("canvas"); halo.width = halo.height = 128;
+  const g = halo.getContext("2d"), f = g.createRadialGradient(64, 64, 6, 64, 64, 64);
+  f.addColorStop(0, "rgba(150,255,170,0.85)"); f.addColorStop(0.45, "rgba(90,240,130,0.42)"); f.addColorStop(1, "rgba(60,220,110,0)"); g.fillStyle = f; g.fillRect(0, 0, 128, 128);
+  return halo;
 }
 
 export function drawFreed(ctx, assets, time) {
   for (const q of FREED.list) {
-    const wait = 1.15, end = 2.7, run = q.t > wait, dizzy = q.t < wait;
-    ctx.save(); ctx.globalAlpha = Math.min(1, (end - q.t) / 0.4);
-    ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(q.x, q.floor + 2, 22, 4, 0, 0, 7); ctx.fill();
-    const frame = run ? `run${Math.floor(q.t * 13) % 6}` : "turn2";
-    assets.drawSpriteFrame(ctx, q.sheet, frame, q.x, q.y + 3, { facing: run ? q.dir : 1, scale: q.scale, rotation: dizzy ? Math.sin(q.t * 9) * 0.06 : 0, alpha: ctx.globalAlpha, bare: true });
-    const top = q.y - 222 * q.scale;
-    if (dizzy) { ctx.fillStyle = "#ffe066"; for (let i = 0; i < 3; i++) { const a = time * 6 + i * 2.1; ctx.beginPath(); ctx.arc(q.x + Math.cos(a) * 17, top + 4 + Math.sin(a) * 5, 2.6, 0, 7); ctx.fill(); } }
-    if (q.t < 0.55) redEye(ctx, q.x, top + 14 - q.t * 90, 10, 1 - q.t / 0.55); // the last of the red drifts off
+    const run = q.p > RUN, h = hopAt(q.p), up = h >= 0 ? Math.sin(h * Math.PI) : 0, tall = 222 * q.scale;
+    const fade = Math.min(1, (GONE - q.p) / 0.35), y = q.y - up * 46;
+    ctx.save(); ctx.globalAlpha = fade;
+    ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(q.x, q.floor + 2, 22 - up * 8, 4 - up * 1.5, 0, 0, 7); ctx.fill();
+    if (q.p > SHAKE) { ctx.globalAlpha = fade * (0.8 + Math.sin(time * 8) * 0.12); ctx.drawImage(greenGlow(), q.x - tall * 0.62, y - tall * 1.12, tall * 1.24, tall * 1.3); ctx.globalAlpha = fade; }
+    const frame = run ? `run${Math.floor(q.t * 14) % 6}` : "turn2";
+    const land = h >= 0 && (h < 0.1 || h > 0.92), sx = land ? 1.1 : 1 - up * 0.05, sy = land ? 0.88 : 1 + up * 0.07; // squash, then stretch
+    ctx.save(); ctx.translate(q.x, y + 3); ctx.scale(sx, sy);
+    const tilt = q.p < SHAKE ? Math.sin(q.p * 34) * 0.09 : h >= 0 ? Math.sin((q.p - SHAKE) / HOP * Math.PI) * 0.1 : 0;
+    assets.drawSpriteFrame(ctx, q.sheet, frame, 0, 0, { facing: 1, scale: q.scale, rotation: tilt, alpha: fade, bare: true });
     ctx.restore();
+    if (q.t < 0.55) redEye(ctx, q.x, q.y - tall + 14 - q.t * 90, 10, 1 - q.t / 0.55); // the last of the red drifts off
+    ctx.restore();
+    if (q.boom != null) drawConfetti(ctx, q.bx ?? (q.bx = q.x), q.floor - tall * 0.8, q.t - q.boom, q.seed, q.floor);
   }
 }
 
-// What they say, drawn on top of everybody
+// The FREE! tag and what they say, drawn on top of everybody
 export function drawFreedTalk(ctx, left, right) {
   for (const q of FREED.list) {
-    const top = q.y - 222 * q.scale;
-    if (q.say && q.t > 0.35 && q.t < 2) balloon(ctx, q.x, top - 12, q.say, 14, left, right);
+    if (q.p < SHAKE) continue;
+    const h = hopAt(q.p), top = q.y - 222 * q.scale - (h >= 0 ? Math.sin(h * Math.PI) * 46 : 0), k = Math.min(1, (q.p - SHAKE) / 0.14), fade = Math.min(1, (GONE - q.p) / 0.35);
+    ctx.save(); ctx.globalAlpha = fade; ctx.translate(q.x, top - 14); ctx.scale(k * (1.35 - 0.35 * Math.min(1, (q.p - SHAKE) / 0.3)), k);
+    ctx.fillStyle = "#1fae55"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(-39, -12, 78, 24, 12); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 3.5; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(-24, 5); ctx.lineTo(-16, -5); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 14px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("FREE!", 11, 5); ctx.restore();
+    if (q.say && q.p > 0.5 && q.p < RUN + 0.75) balloon(ctx, q.x, top - 38, q.say, 14, left, right);
   }
 }
 
@@ -132,6 +176,7 @@ export function drawChute(ctx, assets, sheet, x, y, t, scale) {
   ctx.strokeStyle = "rgba(240,236,220,0.8)"; ctx.lineWidth = 1.6; ctx.beginPath(); for (const k of [-1, -0.35, 0.35, 1]) { ctx.moveTo(k * w, top + 34); ctx.lineTo(0, -92); } ctx.stroke();
   ["#f3ead2", "#d9583b", "#f3ead2", "#d9583b"].forEach((c, i) => { const a = -1 + i * 0.5; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(a * w, top + 34); ctx.quadraticCurveTo(a * w * 0.8, top - 26 * open, 0, top - 30 * open); ctx.quadraticCurveTo((a + 0.5) * w * 0.8, top - 26 * open, (a + 0.5) * w, top + 34); ctx.quadraticCurveTo((a + 0.25) * w, top + 24, a * w, top + 34); ctx.fill(); });
   assets.drawSpriteFrame(ctx, sheet, "turn2", 0, 0, { facing: 1, scale: 0.5, bare: true });
+  drawConfetti(ctx, 0, -120, t - 0.25, x % 50, 1e9, 18);
   if (t < 0.5) redEye(ctx, 0, -92 - t * 120, 16, 1 - t * 2);
   ctx.restore();
 }

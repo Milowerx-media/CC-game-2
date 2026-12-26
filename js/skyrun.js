@@ -5,10 +5,10 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { sound } from "./audio.js?v=510";
-import { countFreed, drawChute } from "./redeyes.js?v=510";
-import { HERO_SIZE } from "./entities.js?v=510";
-import { flapRider, talkOpen } from "./beaks.js?v=510";
+import { sound } from "./audio.js?v=511";
+import { cheer, countFreed, drawChute } from "./redeyes.js?v=511";
+import { HERO_SIZE } from "./entities.js?v=511";
+import { flapRider, talkOpen } from "./beaks.js?v=511";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -48,7 +48,7 @@ function loadArt() {
     "v_ratini", "v_blade", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "v_hobart", "v_pinfeather"];
   for (const n of names) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=510`;
+    img.src = `assets/sky/${n}.webp?v=511`;
     ART[n] = img;
   }
 }
@@ -450,7 +450,7 @@ export class SkyRun {
     e.hp -= dmg; e.flash = 0.12;
     if (e.hp > 0) { sound.playHit(false); fx.burstSparks(at.x, at.y - 30, 8, "#ffd166"); return; }
     sound.playExplosion(false);
-    if (FOES[e.kind].sheet) { countFreed(); sound.playWake(); this.chutes.push({ sheet: FOES[e.kind].sheet, x: e.x, alt: e.alt + 30, t: 0 }); if (this.chutes.length > 7) this.chutes.shift(); }
+    if (FOES[e.kind].sheet) { countFreed(); sound.playWake(); cheer(); this.chutes.push({ sheet: FOES[e.kind].sheet, x: e.x, alt: e.alt + 30, t: 0 }); if (this.chutes.length > 7) this.chutes.shift(); }
     fx.addShockwave(at.x, at.y - 48, 84 * at.s, "#ff9f2e");
     fx.burstDebris(at.x, at.y - 48, 16);
     const big = Boolean(FOES[e.kind].art);

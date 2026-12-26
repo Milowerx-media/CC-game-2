@@ -5,8 +5,8 @@
 // The layout is all in the lists below: SLABS (concrete floors with holes), DECKS, LADDERS, BEAMS, PLANKS, HOOKS, GIRDER, SIGNS.
 //
 // THE HOOK RULE (from the owner): you can only grab a hook while it is swinging TOWARD you. See canGrab().
-import { sound } from "./audio.js?v=510";
-import { countFreed } from "./redeyes.js?v=510";
+import { sound } from "./audio.js?v=511";
+import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=511";
 
 const W = 1280, H = 720, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -33,8 +33,8 @@ const A = {}, ART = { r0: "hall_industrial.jpg", r1: "hall_floor2.jpg", r2: "hal
   ride_cockatoo: "sky/ride_cockatoo.webp", ride_petra: "sky/ride_petra.webp", ride_socrates: "sky/ride_socrates.webp", ride_betto: "sky/ride_betto.webp" };
 export function loadClimbArt() {
   if (A.r0) return;
-  for (const k in ART) { A[k] = new Image(); A[k].src = `assets/${ART[k]}?v=510`; }
-  for (const k in HANG) { A["hang_" + k] = new Image(); A["hang_" + k].src = `assets/poses/${HANG[k].f}.webp?v=510`; }
+  for (const k in ART) { A[k] = new Image(); A[k].src = `assets/${ART[k]}?v=511`; }
+  for (const k in HANG) { A["hang_" + k] = new Image(); A["hang_" + k].src = `assets/poses/${HANG[k].f}.webp?v=511`; }
 }
 const ok = (i) => i && i.complete && i.naturalWidth > 0;
 
@@ -233,7 +233,7 @@ export class Climb {
   hit(e, dmg, r) {
     if (e.hp <= 0) return; const { fx, hooks } = this.env; e.hp -= dmg; e.flash = 0.12; const y = e.y - 55;
     if (e.hp > 0) { sound.playHit(false); fx.burstSparks(e.x, y, 8, "#ffd166"); return; }
-    countFreed(); sound.playWake(); this.flying.push({ kind: e.kind, x: e.x, y: e.y, vx: 150 * (Math.random() < 0.5 ? -1 : 1), vy: -330, a: 0, dir: e.dir, t: 0 }); fx.addShockwave(e.x, y, 80, "#ff9f2e"); fx.burstSparks(e.x, y - 40, 14, "#ff5a3c"); fx.shake(5, 0.12); hooks.kill(FOES[e.kind].score, e.x, y - 30); if (r) r.p.addSuper(12);
+    countFreed(); sound.playWake(); cheer(); this.flying.push({ kind: e.kind, x0: e.x, y0: e.y, x: e.x, y: e.y, vx: 150 * (Math.random() < 0.5 ? -1 : 1), vy: -330, a: 0, dir: e.dir, t: 0 }); fx.addShockwave(e.x, y, 80, "#ff9f2e"); fx.burstSparks(e.x, y - 40, 14, "#ff5a3c"); fx.shake(5, 0.12); hooks.kill(FOES[e.kind].score, e.x, y - 30); if (r) r.p.addSuper(12);
   }
 
   wind() { const k = this.t % WIND.every, on = k > WIND.warn && k < WIND.warn + WIND.blow; return { warn: k < WIND.warn, on, k: on ? Math.min(1, (k - WIND.warn) * 6, (WIND.warn + WIND.blow - k) * 5) : 0 }; }
@@ -422,7 +422,7 @@ export class Climb {
     for (const b of this.barrels) if (ok(A.barrel)) { ctx.save(); ctx.translate(b.x, b.y - 19); ctx.rotate(b.a); ctx.drawImage(A.barrel, -14, -21, 28, 42); ctx.restore(); }
     if (vis(-3900, -3500) && !this.won) this.drawBikes(ctx, t);
     for (const e of this.foes) if (vis(e.y - 130, e.y)) this.drawFoe(ctx, e, assets);
-    for (const q of this.flying) { ctx.save(); ctx.translate(q.x, q.y - 55); ctx.rotate(q.a); ctx.translate(0, 55); assets.drawSpriteFrame(ctx, FOES[q.kind].sheet, "run2", 0, 0, { facing: q.dir, scale: 0.5, bare: true }); ctx.restore(); }
+    for (const q of this.flying) { if (q.x0 != null) drawConfetti(ctx, q.x0, q.y0 - 70, q.t, q.x0 % 50, 1e9, 18); ctx.save(); ctx.translate(q.x, q.y - 55); ctx.rotate(q.a); ctx.translate(0, 55); assets.drawSpriteFrame(ctx, FOES[q.kind].sheet, "run2", 0, 0, { facing: q.dir, scale: 0.5, bare: true }); ctx.restore(); }
     if (!this.done) this.riders.forEach((r) => { if (r.down <= 0) this.drawHero(ctx, r, time); });
     for (const s of this.shots) { ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(Math.atan2(s.vy, s.vx)); ctx.fillStyle = s.color; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 26 : 13, s.good ? 7 : 11, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 19 : 8, s.good ? 3.6 : 7, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 13 : 4.5, s.good ? 2 : 4, 0, 0, 7); ctx.fill(); ctx.restore(); }
     for (const q of this.puffs) { const k = q.t / q.life; ctx.fillStyle = `rgba(150,132,112,${0.34 * Math.min(1, q.t * 4) * (1 - k)})`; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.6 + k * 1.3), 0, 7); ctx.fill(); }
@@ -446,7 +446,7 @@ export class Climb {
     c.strokeStyle = "#d99b22"; c.lineWidth = 9; c.beginPath(); c.moveTo(-20, cy); c.lineTo(W + 20, cy); c.moveTo(-20, cy + 56); c.lineTo(W + 20, cy + 56); c.stroke(); c.lineWidth = 5; c.beginPath(); for (let i = -20; i < W; i += 56) { c.moveTo(i, cy + 56); c.lineTo(i + 28, cy); c.lineTo(i + 56, cy + 56); } c.stroke();
   }
   drawLoot(c, g, t) { const { assets } = this.env, it = assets.items || {}, img = g.kind === "cd" ? it.cd_the_distance || this.cdPic() : it[{ vial: "water_vial", medkit: "medkit_pack", rapid: "battery_pack" }[g.kind]], s = g.kind === "cd" ? 58 : g.kind === "vial" ? 32 : 42, y = g.y - 34 + Math.sin(t * 3 + g.x) * 4; c.strokeStyle = g.kind === "vial" ? "rgba(92,238,255,.6)" : "#ffd166"; c.lineWidth = g.kind === "vial" ? 1.8 : 3; c.beginPath(); c.arc(g.x, y, s * 0.68, 0, 7); c.stroke(); if (ok(img)) c.drawImage(img, g.x - s / 2, y - s / 2, s, s); }
-  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=510"; } return A.cd; }
+  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=511"; } return A.cd; }
   drawBikes(c, t) {
     // The rest of the squad waits on the bikes. When you get there you mount up and everybody guns it.
     const mine = this.riders.map((r) => r.p.characterId), crew = ["petra", "betto", "socrates", "cockatoo"].filter((n) => !mine.includes(n)), k = this.done ? Math.max(0, this.outro - 0.7) : 0, go = k * k * 620;

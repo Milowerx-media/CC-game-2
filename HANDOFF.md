@@ -1,6 +1,6 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.00, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.01, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 ## Mind control (Story Preview 4)
 Every thug is a citizen with Caliban's voice in his head, carried by his radio station (Caliban FM). They have glowing RED EYES. Beaten, the red goes out, they wake up and run home (parachutes on the rides). The bosses are bad on purpose. All of it is in `js/redeyes.js` (`EYES` = eye position in every drawing). No helmets on anybody.
@@ -264,3 +264,6 @@ Bots played full campaigns on keyboard, controller and touch, alone and in co-op
 - `bossTarget` (who a boss chases), `blastPlayer2` (explosions reach him), `bringPlayer2Along` (stairs and buildings), `standing` in game.js.
 - Player 1 falling on his last heart no longer ends the game while Player 2 is up. Falling costs Player 2 a heart too.
 - Shops show Player 1 only; the street waits.
+
+## Freed citizens (v3.0.01)
+Beaten thugs shake their head, jump three times under confetti with a fanfare (`playFreed`), wear a green FREE! tag and glow, and run off to the RIGHT. Red eyes = enemy, green = friend. All in `js/redeyes.js` (`SHAKE`, `HOP`, `RUN`, `drawConfetti`). Their drawings still hold guns until cheering art exists.
