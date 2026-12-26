@@ -1148,6 +1148,14 @@ class SoundEngine {
     g.gain.linearRampToValueAtTime(0.001, t + len); src.connect(f).connect(g).connect(this.sfxBus); src.start(t); src.stop(t + len + 0.05);
     this._tones("sine", [[1240, 0, 0.09, 0.05], [2100, 0.05, 0.06, 0.03]], 1.4);
   }
+  // Mud closing over something big.
+  playGurgle(len) {
+    if (this.muted || !this.ctx || !this.noisePink) return;
+    const t = this.ctx.currentTime, src = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    src.buffer = this.noisePink; src.loop = true; f.type = "bandpass"; f.Q.value = 5; f.frequency.setValueAtTime(420, t); g.gain.setValueAtTime(0.001, t);
+    for (let k = 0; k < len; k += 0.09) { f.frequency.linearRampToValueAtTime(130 + Math.random() * 330 * (1 - k / len * 0.6), t + k + 0.05); g.gain.linearRampToValueAtTime(0.55 + Math.random() * 0.45, t + k + 0.03); g.gain.linearRampToValueAtTime(0.18, t + k + 0.085); }
+    g.gain.linearRampToValueAtTime(0.001, t + len + 0.12); src.connect(f).connect(g).connect(this.sfxBus); src.start(t); src.stop(t + len + 0.2);
+  }
   playWake() { this._tones("square", [[1240, 0, 0.05, 0.08], [880, 0.05, 0.07, 0.07]]); this._tones("triangle", [[523, 0.12, 0.1, 0.1], [784, 0.2, 0.16, 0.1]]); } // helmet pops off, somebody wakes up
   // Somebody is free: ta-da-da-DAAA with a crackle of party poppers. full = false is just a little chime, for when several wake up at once.
   playFreed(full) {

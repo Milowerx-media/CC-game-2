@@ -7,6 +7,9 @@ Every thug is a citizen with Caliban's voice in his head, carried by his radio s
 New villains (`skin` in `js/entities.js`): Sir Barkington (every other shield thug), The Rusted Hound (every other sniper), Boomer Badger (the bomber).
 The Ratini/helmet backstory was tried in a separate copy (`CC-game-4 The Helmet`) and SIDELINED by the owner. Don't bring it back unless he asks.
 
+## v3.0.11 Sludge Gator goes underground
+He visibly sinks into a dark mud hole (`SINK` seconds), is gone with no pool or label (`this.gone`), then bursts out elsewhere (`surprise()` in `SludgeGatorBoss`, never within 235 px of the player). A small floor tremble comes 0.4 s before, without showing where. Holes are `boss.holes`, drawn in `drawSludgeGatorBoss`.
+
 ## The story
 
 Caliban broke the transmitter at Radio Free Wasteland (the tower painted in the first street) into seven parts, one per boss. Every part you win clears up a voice in the static. After Level 7 he grabs the finished transmitter, which is why Level 8 is a chase. At the end the Captain broadcasts, Ellay lights up, and a human answers. **The human is heard and never seen.** That is the setup for the next game. Caliban heard the voice first and wants to keep the humans away: "You'd be PETS again!"

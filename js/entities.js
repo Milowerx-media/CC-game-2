@@ -1,8 +1,8 @@
-import { RUN_CYCLE } from "./sprites.js?v=522";
-import { devCheatDeath } from "./devmode.js?v=522";
-import { sound } from "./audio.js?v=522";
-import { wakeUp } from "./redeyes.js?v=522";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=522";
+import { RUN_CYCLE } from "./sprites.js?v=523";
+import { devCheatDeath } from "./devmode.js?v=523";
+import { sound } from "./audio.js?v=523";
+import { wakeUp } from "./redeyes.js?v=523";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=523";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -10,7 +10,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=522";
+} from "./level.js?v=523";
 
 const GRAVITY = 2150;
 
@@ -3251,6 +3251,7 @@ export class RatiniMiniBoss {
 // === LEVEL 2 FINAL BOSS: SLUDGE GATOR — TOXIC SEWER WARLORD ===
 // Unique Mechanics: Bouncing Radioactive Sludge Surge, Tail-Whip Toxic Shockwaves,
 // and Phase-2 Submerged Sludge-Pool Ambush with 5-Way Toxic Fan Eruption!
+const SINK = 0.95, RISE = 0.5; // seconds to go under and to burst out again
 export class SludgeGatorBoss {
   constructor(arena = null, maxHp = 62) {
     this.id = nextEntityId++;
@@ -3276,6 +3277,17 @@ export class SludgeGatorBoss {
     this.submergeDepth = 0; // 0 = full height, 1 = under toxic pool
     this.shotCount = 0;
     this.didErupt = false;
+    this.holes = []; // openings in the ground: { x, t, life, k } k = how far open, 0 to 1
+  }
+
+  openHole(life = 1.35) { this.holes.push({ x: this.cx, t: 0, life, k: 0 }); }
+
+  // Somewhere else, not on top of anybody, and more often than not behind their back.
+  surprise(px) {
+    const lo = this.arenaLeft + 24 + this.w / 2, hi = this.arenaRight - 24 - this.w / 2, spots = [];
+    for (let x = lo; x <= hi; x += 20) if (Math.abs(x - px) > 235 && Math.abs(x - px) < 620 && Math.abs(x - this.cx) > 220) spots.push(x);
+    const behind = spots.filter((x) => Math.sign(x - px) !== (Math.sign(this.cx - px) || 1)), pool = behind.length && Math.random() < 0.65 ? behind : spots;
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : px > (lo + hi) / 2 ? lo : hi;
   }
 
   get isInIntro() { return this.state === "hidden" || this.state === "introErupt"; }
@@ -3290,6 +3302,7 @@ export class SludgeGatorBoss {
     this.facing = -1;
     this.state = "introErupt";
     this.stateTimer = 1.25;
+    this.openHole(1.7);
     sound.playBossRoar();
     fx.shake(14, 0.5);
     fx.burstDebris(this.cx, GROUND_Y, 28, ["#7eff4d", "#45e6a8", "#354d2b"]);
@@ -3319,6 +3332,8 @@ export class SludgeGatorBoss {
     this.animTime += dt;
     this.hitFlash = Math.max(0, this.hitFlash - dt);
     this.stateTimer -= dt;
+    for (const h of this.holes) { h.t += dt; h.k = Math.min(1, h.t / 0.22) * Math.max(0, Math.min(1, (h.life - h.t) / 0.45)); }
+    this.holes = this.holes.filter((h) => h.t < h.life);
     const dx = player.footX - this.cx;
     const enraged = this.hp <= this.maxHp * 0.5;
 
@@ -3359,11 +3374,12 @@ export class SludgeGatorBoss {
           sound.playJump(false);
         } else {
           this.state = "submergeAmbush";
-          this.stateTimer = enraged ? 2.2 : 2.55;
-          this.didErupt = false;
-          this.submerged = true;
-          sound.playDash();
-          fx.addShockwave(this.cx, GROUND_Y, 130, "#7eff4d");
+          this.vx = this.vy = 0; this.y = GROUND_Y - this.h;
+          this.gone = enraged ? 0.85 : 1.15; // how long nobody can see him
+          this.stateTimer = SINK + this.gone + RISE;
+          this.didErupt = this.moved = this.rumbled = false;
+          this.openHole();
+          sound.playGurgle(SINK);
         }
       }
     } else if (this.state === "sludgeSurge") {
@@ -3420,31 +3436,28 @@ export class SludgeGatorBoss {
         this.stateTimer = enraged ? 0.65 : 0.95;
       }
     } else if (this.state === "submergeAmbush") {
-      const dur = enraged ? 2.2 : 2.55;
-      const elapsed = dur - this.stateTimer;
-      if (elapsed < 0.45) {
-        this.submerged = true;
-        this.submergeDepth = Math.min(1, elapsed / 0.45);
-        this.vx = 0;
-      } else if (elapsed < dur - 0.55) {
-        // Glides unseen beneath the glowing toxic pool toward opposite side of player!
+      const elapsed = SINK + this.gone + RISE - this.stateTimer;
+      this.vx = 0;
+      if (elapsed < SINK) { // down he goes, wriggling, where everybody can see it. You can still hit him until he is chest deep.
+        const k = elapsed / SINK;
+        this.submergeDepth = k * k * (3 - 2 * k) * 0.35 + k * 0.65;
+        this.submerged = this.submergeDepth > 0.6;
+        if (Math.random() < 0.55) fx.burstDust(this.cx + (Math.random() - 0.5) * 190, GROUND_Y, 1, "#5d5a3c");
+      } else if (this.stateTimer > RISE) { // nothing to see: no pool, no sign, no warning about where
         this.submerged = true;
         this.submergeDepth = 1;
-        const targetX = player.footX > (this.arenaLeft + this.arenaRight) * 0.5
-          ? this.arenaLeft + 120
-          : this.arenaRight - this.w - 120;
-        this.vx = Math.sign(targetX - this.x) * (enraged ? 560 : 440);
-        if (Math.random() < 0.7) fx.burstSparks(this.cx + (Math.random() - 0.5) * 90, GROUND_Y - 4, 2, "#7eff4d");
+        if (!this.moved) { this.moved = true; this.x = this.surprise(player.footX) - this.w / 2; }
+        if (!this.rumbled && this.stateTimer < RISE + 0.4) { this.rumbled = true; fx.shake(5, 0.4); sound.playGurgle(0.4); } // the whole floor trembles just before
       } else {
-        this.submerged = false;
-        this.submergeDepth = Math.max(0, this.stateTimer / 0.55);
-        this.vx = 0;
+        this.submerged = this.stateTimer > RISE * 0.55;
+        this.submergeDepth = Math.max(0, this.stateTimer / RISE) ** 2;
         if (!this.didErupt) {
           this.didErupt = true;
+          this.openHole();
+          fx.burstDebris(this.cx, GROUND_Y, 26, ["#5d5a3c", "#3c3a2a", "#7d8a45", "#6b6255"]);
           this.facing = Math.sign(player.footX - this.cx) || -1;
           sound.playBossRoar();
           fx.shake(18, 0.35);
-          fx.addShockwave(this.cx, GROUND_Y, 190, "#7eff4d");
           const count = enraged ? 5 : 3;
           for (let k = 0; k < count; k++) {
             const frac = count === 1 ? 0 : (k / (count - 1)) - 0.5;

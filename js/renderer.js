@@ -1,16 +1,16 @@
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=522";
-import { bossAnim } from "./bossanim.js?v=522";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=522";
-import { drawFreed, drawFreedTalk } from "./redeyes.js?v=522";
-import { talkOpen } from "./beaks.js?v=522";
-import { HERO_SIZE } from "./entities.js?v=522";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=523";
+import { bossAnim } from "./bossanim.js?v=523";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=523";
+import { drawFreed, drawFreedTalk } from "./redeyes.js?v=523";
+import { talkOpen } from "./beaks.js?v=523";
+import { HERO_SIZE } from "./entities.js?v=523";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=522";
+} from "./level.js?v=523";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2038,7 +2038,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=522`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=523`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -4928,42 +4928,20 @@ function drawSludgeGatorBoss(ctx, assets, boss, time) {
   const footY = boss.y + boss.h;
   const firing = boss.state === "sludgeSurge" || boss.didErupt && boss.state === "submergeAmbush";
 
-  // Glowing neon-green toxic sludge pool beneath him during submerged ambush or intro eruption!
-  if (boss.submerged || (boss.submergeDepth || 0) > 0.04) {
-    const pulse = 0.8 + Math.sin(time * 16) * 0.2;
-    const poolW = 148 * pulse;
-    const pg = ctx.createRadialGradient(footX, GROUND_Y, 12, footX, GROUND_Y, poolW);
-    pg.addColorStop(0, "rgba(145, 255, 72, 0.92)");
-    pg.addColorStop(0.65, "rgba(69, 230, 128, 0.52)");
-    pg.addColorStop(1, "rgba(40, 180, 80, 0)");
-    ctx.fillStyle = pg;
-    ctx.beginPath();
-    ctx.ellipse(footX, GROUND_Y + 4, poolW, 24, 0, 0, Math.PI * 2);
-    ctx.fill();
-    for (let b = 0; b < 5; b++) {
-      const bx = footX + Math.sin(time * 7 + b * 2.1) * 78;
-      const by = GROUND_Y - 6 - ((time * 42 + b * 17) % 28);
-      ctx.fillStyle = "#c8ff8c";
-      ctx.beginPath();
-      ctx.arc(bx, by, 4 + (b % 3) * 2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    if (boss.submerged) {
-      ctx.fillStyle = "#c8ff8c";
-      ctx.font = "900 13px 'JetBrains Mono', monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("⚠ TOXIC AMBUSH! ⚠", footX, GROUND_Y - 34);
-      ctx.restore();
-      return;
-    }
+  // The openings he goes down and comes up through: plain dark mud, no glow, and they close behind him.
+  const under = boss.submergeDepth || 0;
+  for (const h of boss.holes || []) if (h.k > 0) {
+    const w = 150 * h.k, t = 17 * h.k;
+    ctx.fillStyle = "#4a4634"; ctx.beginPath(); ctx.ellipse(h.x, GROUND_Y + 5, w + 13, t + 5, 0, 0, 7); ctx.fill(); // broken edge
+    ctx.fillStyle = "#171a10"; ctx.beginPath(); ctx.ellipse(h.x, GROUND_Y + 5, w, t, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(118,130,70,0.55)"; ctx.lineWidth = 2; // ripples
+    for (let q = 0; q < 2; q++) { const z = (time * 1.3 + q / 2) % 1; ctx.globalAlpha = 1 - z; ctx.beginPath(); ctx.ellipse(h.x, GROUND_Y + 5, w * (0.35 + z * 0.6), t * (0.35 + z * 0.6), 0, 0, 7); ctx.stroke(); } ctx.globalAlpha = 1;
   }
+  if (under >= 1) { ctx.restore(); return; }
 
   // Ground shadow & enraged radioactive aura
-  ctx.fillStyle = "rgba(0,0,0,0.52)";
-  ctx.beginPath();
-  ctx.ellipse(footX, GROUND_Y + 5, 132, 16, 0, 0, Math.PI * 2);
-  ctx.fill();
-  if (enraged || firing) {
+  if (under < 0.05) { ctx.fillStyle = "rgba(0,0,0,0.52)"; ctx.beginPath(); ctx.ellipse(footX, GROUND_Y + 5, 132, 16, 0, 0, Math.PI * 2); ctx.fill(); }
+  if ((enraged || firing) && under < 0.05) {
     const aura = ctx.createRadialGradient(footX, boss.cy, 25, footX, boss.cy, 195);
     aura.addColorStop(0, "rgba(130, 255, 72, 0.36)");
     aura.addColorStop(1, "rgba(130, 255, 72, 0)");
@@ -4982,12 +4960,13 @@ function drawSludgeGatorBoss(ctx, assets, boss, time) {
     const drawW = drawH * (img.naturalWidth / img.naturalHeight);
     const moving = Math.abs(boss.vx || 0) > 20;
     const stompBob = an ? 0 : moving ? Math.abs(Math.sin(time * 9)) * 7 : Math.sin(time * 3.8) * 3;
-    const tilt = an ? 0 : moving ? boss.facing * Math.sin(time * 9) * 0.05 : firing ? boss.facing * -0.04 : 0;
-    const sinkY = (boss.submergeDepth || 0) * 190;
+    const tilt = under > 0.02 ? Math.sin(time * 17) * 0.045 * Math.min(1, under * 5) : an ? 0 : moving ? boss.facing * Math.sin(time * 9) * 0.05 : firing ? boss.facing * -0.04 : 0;
+    const sinkY = under * (boss.isInIntro ? 190 : 325);
 
     ctx.save();
     ctx.beginPath();
-    ctx.rect(boss.arenaLeft - 100, 0, (boss.arenaRight - boss.arenaLeft) + 200, GROUND_Y + 14);
+    if (under > 0.02) { ctx.rect(footX - 500, -200, 1000, GROUND_Y + 205); ctx.ellipse(footX, GROUND_Y + 5, 150, 17, 0, 0, Math.PI * 2); } // cut off along the front edge of the hole
+    else ctx.rect(boss.arenaLeft - 100, 0, (boss.arenaRight - boss.arenaLeft) + 200, GROUND_Y + 14);
     ctx.clip();
     ctx.translate(footX, footY + 6 + sinkY - stompBob);
     ctx.rotate(tilt);
