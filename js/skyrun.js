@@ -5,10 +5,10 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { sound } from "./audio.js?v=524";
-import { cheer, countFreed, drawChute } from "./redeyes.js?v=524";
-import { HERO_SIZE } from "./entities.js?v=524";
-import { flapRider, talkOpen } from "./beaks.js?v=524";
+import { sound } from "./audio.js?v=525";
+import { cheer, countFreed, drawChute } from "./redeyes.js?v=525";
+import { HERO_SIZE } from "./entities.js?v=525";
+import { flapRider, talkOpen } from "./beaks.js?v=525";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -48,7 +48,7 @@ function loadArt() {
     "v_ratini", "v_blade", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "v_hobart", "v_pinfeather"];
   for (const n of names) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=524`;
+    img.src = `assets/sky/${n}.webp?v=525`;
     ART[n] = img;
   }
 }
@@ -254,7 +254,7 @@ export const FLIGHTS = {
   2: { length: 17500, gap: 1250, boss: "ratini", mix: ["scraper", "water", "board", "stack"], gang: ["pigeon", "grease"], foes: 0.6, chase: 0, tint: "#ffe2c4", rain: 0, haze: 0,
        who: "socrates", line: "Found these hover bikes in a human garage. Been sitting there since before anybody's great-grandmother hatched. They still run!" },
   3: { length: 18500, gap: 1120, boss: "gator", mix: ["scraper", "water", "tower", "freeway", "board"], gang: ["pigeon", "tomcat", "grease"], foes: 0.8, chase: 1, tint: "#6f86c8", rain: 1, haze: 0.2,
-       who: "petra", boat: true, line: "Storm over the harbor, so we're going by water. Jump the wreckage, and don't let them box you in." },
+       who: "petra", boat: true, line: "There's a storm over the harbor, so we're going by water. Jump the wreckage, and don't let them box you in." },
   4: { length: 19500, gap: 1060, boss: "fang", mix: ["stack", "scraper", "water", "canyon", "tower"], gang: ["tire", "grease", "pigeon"], foes: 0.9, chase: 1, tint: "#e2a45c", rain: 0, haze: 0.45,
        who: "betto", line: "Is that smoke or clouds? Never mind. I already breathed it." },
   5: { length: 20500, gap: 1500, boss: "ratchet", mix: ["scraper", "tower", "stack"], gang: ["wolf", "tomcat", "pigeon", "tire"], foes: 1.8, chase: 2, tint: "#c79ad6", rain: 0, haze: 0.7,

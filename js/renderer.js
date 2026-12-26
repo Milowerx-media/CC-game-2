@@ -1,16 +1,16 @@
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=524";
-import { bossAnim } from "./bossanim.js?v=524";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=524";
-import { drawFreed, drawFreedTalk } from "./redeyes.js?v=524";
-import { talkOpen } from "./beaks.js?v=524";
-import { HERO_SIZE } from "./entities.js?v=524";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=525";
+import { bossAnim } from "./bossanim.js?v=525";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=525";
+import { drawFreed, drawFreedTalk } from "./redeyes.js?v=525";
+import { talkOpen } from "./beaks.js?v=525";
+import { HERO_SIZE, thugScale } from "./entities.js?v=525";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=524";
+} from "./level.js?v=525";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2038,7 +2038,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=524`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=525`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -3264,14 +3264,7 @@ function drawEnemy(ctx, assets, en, time) {
       en.type === "armadillo" ? "henchArmadillo" :
       en.type === "tarantula" ? "henchTarantula" :
       en.type === "pipeBadger" ? "henchBadger2" : en.type;
-    // ALL 27 street villains standardized to 212px height in cell, scaled >= Petra (86px):
-    // Smallest agile thugs = 110px (0.52), medium gunners = 138px (0.65), elite gunners = 161px (0.76), heavy brutes = 191px (0.90)!
-    const spriteScale =
-      en.skin ? (en.skin === "henchHound" ? 0.72 : 0.9) :
-      en.type === "brute" || en.type === "toad" || en.type === "tortoise" || en.type === "tireBruiser" || en.type === "pipeBadger" ? 0.90 :
-      en.type === "catTrooper" || en.type === "welderWasp" || en.type === "chainWolf" || en.type === "riotLynx" || en.type === "armadillo" ? 0.76 :
-      en.type === "saboteur" || en.type === "mongrel" || en.type === "pollenBeetle" || en.type === "tomcat" || en.type === "cricket" || en.type === "mole" || en.type === "buzzard" || en.type === "tarantula" || en.type === "panther" ? 0.65 :
-      0.52;
+    const spriteScale = thugScale(en); // sizes live in js/entities.js (THUG)
     const shadowRx =
       en.type === "brute" || en.type === "toad" || en.type === "tortoise" || en.type === "tireBruiser" || en.type === "pipeBadger" ? 48 :
       en.type === "catTrooper" || en.type === "welderWasp" || en.type === "riotLynx" ? 44 :

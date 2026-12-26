@@ -345,6 +345,8 @@ export const COMBAT_QUIPS = {
 
 // Manifest of real recorded studio voice MP3 files in assets/voices/
 const RECORDED_CLIPS = new Set([
+  // Agent Petra, December 26
+  "tower_2_4", "brief_2_4", "tower_3_6", "tower_4_2", "tower_climb_3", "brief_5_4", "rescue_2", "rescue_5", "tower_7_4", "brief_7_4", "tower_8_4", "boat_3", "flight_6", "petra_start_03", "petra_start_04", "petra_start_05", "petra_start_06", "petra_start_07", "petra_kill_06",
   // Captain Cockatoo (19 recorded takes!)
   "cockatoo_start_01", "cockatoo_start_02",
   "cockatoo_kill_01", "cockatoo_kill_02", "cockatoo_kill_03", "cockatoo_kill_04", "cockatoo_kill_05",
@@ -581,7 +583,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${lineId}.mp3?v=524`);
+      const audio = new Audio(`assets/voices/${lineId}.mp3?v=525`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;

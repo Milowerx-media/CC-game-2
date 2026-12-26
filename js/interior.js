@@ -1,7 +1,12 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { HERO_SIZE } from "./entities.js?v=524";
-import { sound } from "./audio.js?v=524";
+import { HERO_SIZE } from "./entities.js?v=525";
+import { sound } from "./audio.js?v=525";
+import { talkingPicture } from "./mouths.js?v=525";
+
+// Whose voice is playing? game.js tells us, and that shopkeeper's mouth moves.
+let npcTalks = () => false;
+export function setNpcTalkCheck(fn) { npcTalks = fn; }
 
 export const INTERIORS = {
   tavern: {
@@ -89,10 +94,10 @@ export const INTERIORS = {
         facing: -1,
         name: "SPARKS",
         role: "Weapons Tinker",
-        x: 875,
-        y: 530,
+        x: 832,
+        y: 503,
         scale: 0.88,
-        interactRadius: 118,
+        interactRadius: 105, patrolRangeX: 12, patrolRangeY: 8,
         shirt: "#3c5e6e",
         apron: "#52463a",
         head: "#b08f72",
@@ -125,10 +130,10 @@ export const INTERIORS = {
         facing: 1,
         name: "OLD MAN PIP",
         role: "Jukebox Regular",
-        x: 755,
-        y: 525,
+        x: 742,
+        y: 512,
         scale: 0.88,
-        interactRadius: 115,
+        interactRadius: 100, patrolRangeX: 14, patrolRangeY: 8,
         shirt: "#4f5940",
         apron: "#2b2f28",
         head: "#d9ccb8",
@@ -169,10 +174,10 @@ export const INTERIORS = {
         facing: -1,
         name: "BESSIE",
         role: "Neighborhood Baker",
-        x: 845,
-        y: 602,
+        x: 626,
+        y: 646,
         scale: 0.94,
-        interactRadius: 118,
+        interactRadius: 80, patrolRangeX: 30, patrolRangeY: 8,
         accent: "#ffe066",
         talked: false,
         giftGiven: false,
@@ -905,38 +910,17 @@ function getPerspectiveLimits(wb, y) {
   };
 }
 
-// v1.2: this is a human room and our folk are small, so shopkeepers stand up on counters, shelves and stools.
-// x/y = where their feet rest on the painted furniture. talkX/talkY = the floor spot the hero talks from.
-const SHOP_FOLK_SIZE = 0.5;
-const PERCHES = {
-  bartender:      { x: 436, y: 442, talkX: 700, talkY: 552, r: 170 },
-  pip:            { x: 487, y: 512, talkX: 640, talkY: 612, r: 110 },
-  scavenger:      { x: 1040, y: 538, talkX: 905, talkY: 566, r: 120 },
-  bessie:         { x: 640, y: 412, talkX: 790, talkY: 528, r: 95 },
-  roxie:          { x: 560, y: 506, talkX: 648, talkY: 520, r: 150, size: 0.53 }, // on the floor, a bit taller than the Captain
-  chip:           { x: 372, y: 512, talkX: 440, talkY: 552, r: 115 },
-  echo:           { x: 722, y: 505, talkX: 722, talkY: 566, r: 110 },
-  squeaks:        { x: 486, y: 538, talkX: 486, talkY: 568, r: 100 },
-  barnaby:        { x: 655, y: 394, talkX: 662, talkY: 462, r: 175 },
-  maggie:         { x: 876, y: 552, talkX: 796, talkY: 590, r: 120, size: 0.54 }, // on the pallet in the Bazaar
-  clinic_doc:     { x: 618, y: 407, talkX: 618, talkY: 486, r: 140 },
-  doc:            { x: 262, y: 478, talkX: 400, talkY: 558, r: 125 },
-  repair_bull:    { x: 540, y: 404, talkX: 532, talkY: 492, r: 150 },
-  repair_bolt:    { x: 838, y: 443, talkX: 790, talkY: 540, r: 120 },
-  repair_tusk:    { x: 326, y: 428, talkX: 360, talkY: 560, r: 118 },
-  armory_strider: { x: 640, y: 462, talkX: 640, talkY: 650, r: 130 },
-  armory_lion:    { x: 236, y: 484, talkX: 290, talkY: 560, r: 118 },
-  bazaar_lion:    { x: 640, y: 434, talkX: 640, talkY: 486, r: 145 }
-};
+// Everybody in the shops is person size, 5 to 6 feet tall. The one who runs the place stands behind the counter (x/y in his own entry above).
+const BEHIND = new Set(["bartender", "roxie", "barnaby", "clinic_doc", "repair_bull", "armory_strider", "bazaar_lion"]);
 
 // Coach Stripes was in a room no level leads to. He hangs out at the Bazaar now.
-INTERIORS.bazaar.npcs.push(...INTERIORS.outpost.npcs.filter((n) => n.id === "maggie"));
+INTERIORS.bazaar.npcs.push(...INTERIORS.outpost.npcs.filter((n) => n.id === "maggie").map((n) => Object.assign(n, { x: 868, y: 566, interactX: 800, interactY: 590, interactRadius: 118, patrolRangeX: 34, patrolRangeY: 14 })));
 INTERIORS.outpost.npcs = INTERIORS.outpost.npcs.filter((n) => n.id !== "maggie");
 
 // Milo stands on the Bazaar floor, not on the furniture, so he can stroll around. He has a walk in all four directions.
 INTERIORS.bazaar.npcs.push({
   id: "milo", sprite: "milo", name: "MILO", role: "Records & Movies",
-  x: 440, y: 586, interactX: 490, interactY: 596, scale: 1.12, interactRadius: 118, patrolRangeX: 90, patrolRangeY: 34,
+  x: 440, y: 586, interactX: 490, interactY: 596, scale: 0.98, interactRadius: 118, patrolRangeX: 90, patrolRangeY: 34,
   behindCounter: false, accent: "#e0483a", talked: false, giftGiven: false,
   getDialogue(heroId, giftGiven) {
     if (!giftGiven) return {
@@ -949,18 +933,8 @@ INTERIORS.bazaar.npcs.push({
 
 for (const room of Object.values(INTERIORS)) {
   for (const npc of room.npcs || []) {
-    const spot = PERCHES[npc.id];
-    npc.scale = (npc.scale || 0.88) * SHOP_FOLK_SIZE;
-    if (!spot) continue;
-    if (spot.size) npc.scale = spot.size;
-    npc.x = spot.x; npc.y = spot.y;
-    npc.interactX = spot.talkX; npc.interactY = spot.talkY; npc.interactRadius = spot.r;
-    npc.stationaryBehindCounter = true; // stay put: it's a long way down
-    npc.behindCounter = false;
-    delete npc.requireBehindY;
-    // Draw in front of the counter they stand on, but behind a hero standing on the floor.
-    const over = (room.fgOverlays || []).find((o) => o.sortY >= spot.y);
-    npc.sortY = over ? over.sortY + 0.5 : spot.y;
+    npc.hidesFeet = BEHIND.has(npc.id); // no shadow or ring on the floor: the counter is in the way
+    if (npc.hidesFeet) npc.stationaryBehindCounter = true;
   }
 }
 
@@ -1475,7 +1449,7 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
 
 function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "keyboard") {
   const s = npc.scale || 0.88;
-  const img = assets.npcs && npc.sprite ? assets.npcs[npc.sprite] : null;
+  const talking = npcTalks(npc), still = assets.npcs && npc.sprite ? assets.npcs[npc.sprite] : null, img = talkingPicture(npc.sprite, still, talking, time);
   // Bigger, bolder character presence inside every room — zero idle pulsing!
   const renderH = 232 * s;
   const isWalking = npc.aiState === "walk";
@@ -1530,7 +1504,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
   ctx.translate(npc.x, npc.y);
 
   // Perspective floor shadow (subtle if standing behind shop counter)
-  if (!npc.behindCounter) {
+  if (!npc.behindCounter && !npc.hidesFeet) {
     ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
     ctx.beginPath();
     ctx.ellipse(0, 4 * s, 32 * s, 10 * s, 0, 0, Math.PI * 2);
@@ -1538,7 +1512,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
   }
 
   // Crisp static highlight ring when hero walks close (no distracting pulse!)
-  if (isNear || isSpeaking) {
+  if ((isNear || isSpeaking) && !npc.hidesFeet) {
     ctx.strokeStyle = npc.accent;
     ctx.lineWidth = isSpeaking ? 3 : 2.5;
     ctx.beginPath();
@@ -1553,7 +1527,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
     assets.sheets &&
     assets.sheets[`${npc.walkSheetPrefix}Side`];
 
-  if (walkSheet && walkSheet.complete && walkSheet.naturalWidth > 0 && (isWalking || walkSheet.naturalHeight <= 300) && !npc.behindCounter) {
+  if (walkSheet && walkSheet.complete && walkSheet.naturalWidth > 0 && (isWalking || (walkSheet.naturalHeight <= 300 && !isNear && !isSpeaking && !talking)) && !npc.behindCounter) {
     if (walkSheet.naturalHeight <= 300) {
       // Single-row HD multi-frame walking sprite strip (Captain Tusk 4-frame & Bolt 6-frame walk cycles — 100% solid opaque!)
       const numCols = Math.max(1, Math.round(walkSheet.naturalWidth / 256));
@@ -1583,7 +1557,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
       );
       ctx.restore();
     }
-  } else if (actSheet && (!isWalking || npc.behindCounter)) {
+  } else if (actSheet && !(still && (isNear || isSpeaking || talking)) && (!isWalking || npc.behindCounter)) { // face to face he uses the picture whose mouth can move
     // 8-Pose Expressive Acting & Gesturing Sprite Sheet (4x2):
     // 0: Idle, 1: Listening, 2: Raising Hand, 3: Explaining, 4: Emphatic, 5: Thoughtful, 6: Shrug, 7: Casual Rest!
     let poseIdx = 0;
@@ -2120,7 +2094,7 @@ export function renderDialoguePortrait(canvas, npc, assets, time) {
   const ctx = canvas.getContext("2d");
   const W = canvas.width;
   const H = canvas.height;
-  const img = assets.npcs && npc.sprite ? assets.npcs[npc.sprite] : null;
+  const img = talkingPicture(npc.sprite, assets.npcs && npc.sprite ? assets.npcs[npc.sprite] : null, npcTalks(npc), time);
   const spec = NPC_PORTRAIT_SPECS[npc.sprite] || NPC_PORTRAIT_SPECS.dog;
 
   ctx.clearRect(0, 0, W, H);

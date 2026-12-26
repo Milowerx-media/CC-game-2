@@ -4,11 +4,11 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=524";
-import { talkOpen } from "./beaks.js?v=524";
-import { drawPlanted, loadPlanted } from "./poses.js?v=524";
-import { StoryScene } from "./tower.js?v=524";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=524";
+import { sound } from "./audio.js?v=525";
+import { talkOpen } from "./beaks.js?v=525";
+import { drawPlanted, loadPlanted } from "./poses.js?v=525";
+import { StoryScene } from "./tower.js?v=525";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=525";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -66,7 +66,7 @@ export const BRIEFINGS = {
   ],
   4: [
     TW(3, HU("Hello? Is anybody out there?"), { sfx: "install", cam: [120, 0, 1000] }),
-    TW(3, P("It's asking a question. It wants an answer.", "01")),
+    TW(3, P("It's asking a question, and it wants an answer.", "01")),
     TW(3, C("We can't. We can hear it, but we can't talk back. Not until we have every part.", "12")),
     ID(B("Socrates, you may want to sit down for this. LORD RATCHET stole your old foundry and bolted himself into a steam suit.", "ratchet"), "brief_4_1"),
     ID(S("That's MY foundry! I'm going to take him apart and label the pieces!", "10"), "brief_4_2"),
@@ -184,7 +184,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=524`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=525`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }

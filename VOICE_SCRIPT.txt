@@ -1,6 +1,6 @@
 CAPTAIN COCKATOO: LINES TO RECORD
 
-359 lines to record. 220 are already recorded and are not listed.
+340 lines to record. 239 are already recorded and are not listed.
 
 General Blackpaw is first, starting with the opening of the game.
 
@@ -10,7 +10,7 @@ Or save each line by itself with the small name under it, like brief_1_1.mp3.
 
 The gray line above a line is what somebody says just before it, so you know what he is answering. Do not record the gray lines.
 
-  AGENT PETRA: 61
+  AGENT PETRA: 42
   SGT. SOCRATES: 66
   BETTO: 79
   EMPEROR CALIBAN: 4
@@ -35,239 +35,151 @@ The gray line above a line is what somebody says just before it, so you know wha
   MILO, RECORDS & MOVIES: 4
 
 ==================================================
-AGENT PETRA: 61 LINES
+AGENT PETRA: 42 LINES
 ==================================================
-
---- Before Level 2 ---
-
-     (Betto: The static just said hello.)
-1. That isn't one of ours. And it isn't Syndicate.
-     tower_2_4.mp3
-
-     (General Blackpaw: The Grand Bazaar is still trading underground, so stock up. And nobody drink the water.)
-2. Flooded, radioactive and full of reptiles. I've been on worse dates.
-     brief_2_4.mp3
-
---- Before Level 3 ---
-
-     (Vespera Vermin (Caliban Fm): Good evening, Ellay! Vespera Vermin here on Caliban FM. That voice you heard? Static. There's nobody out there. Go home, little birds.)
-3. She's awfully loud about something that isn't there.
-     tower_3_6.mp3
-
---- Before Level 4 ---
-
-     (The Human Voice On The Radio: Hello? Is anybody out there?)
-4. It's asking a question. It wants an answer.
-     tower_4_2.mp3
-
---- Before the climb ---
-
-     (The Human Voice On The Radio: ...if you can hear this...)
-5. I traced it. It's coming from past the edge of every map we have.
-     tower_climb_3.mp3
-
---- Before Level 5 ---
-
-     (General Blackpaw: When the floor lights up under you, don't be standing on it. Shut him down before he shuts us down.)
-6. Short fuse, big mouth. My favorite kind of target.
-     brief_5_4.mp3
-
---- Falling out of the sky ---
-
-     (Betto: Is it just me, or is the ground getting bigger?)
-7. The bikes are gone, the ship's going down, and I just did my hair. Anybody got a plan?
-     rescue_2.mp3
-
-     (Captain Cockatoo: What is THAT?)
-8. It's human! But look at the cockpit. There's nobody flying it!
-     rescue_5.mp3
-
---- Before Level 7 ---
-
-     (General Blackpaw: Caliban's heard it too. He heard it first. That's why he broke the tower.)
-9. He's not scared of us. He's scared of them.
-     tower_7_4.mp3
-
-     (General Blackpaw: Hobart's got the last part, the HANDSET. Get that, and we can finally answer.)
-10. Purple tights? Oh, this is going to be fun.
-     brief_7_4.mp3
-
---- Before the last battle ---
-
-     (Emperor Caliban: NOBODY ANSWERS THAT CALL BUT ME!)
-11. He took the whole transmitter! It's on the throne!
-     tower_8_4.mp3
-
---- Riding between levels ---
-
-12. Storm over the harbor, so we're going by water. Jump the wreckage, and don't let them box you in.
-     boat_3.mp3
-
-13. His escape pod left a trail right over the park. And something down there just roared.
-     flight_6.mp3
-
---- Starting a level ---
-
-14. Blades honed, visor clear, let's make this stylish!
-     petra_start_03.mp3
-
-15. Stay sharp, squad. I'm taking point!
-     petra_start_04.mp3
-
-16. Caliban's goons won't even hear me coming!
-     petra_start_05.mp3
-
-17. Ready to dance? Let's crash their party!
-     petra_start_06.mp3
-
-18. Agent Petra on the clock, Syndicate's worst nightmare!
-     petra_start_07.mp3
 
 --- Knocking somebody out ---
 
-19. Clean strike! Next!
-     petra_kill_06.mp3
-
-20. Better luck in your next rebuild, tin-can!
+1. Better luck in your next rebuild, tin-can!
      petra_kill_07.mp3
 
-21. Style points: ten out of ten!
+2. Style points: ten out of ten!
      petra_kill_08.mp3
 
-22. Didn't even break a sweat!
+3. Didn't even break a sweat!
      petra_kill_09.mp3
 
-23. Watch the footwork, that's how a pro does it!
+4. Watch the footwork, that's how a pro does it!
      petra_kill_10.mp3
 
-24. Outclassed and outmaneuvered!
+5. Outclassed and outmaneuvered!
      petra_kill_11.mp3
 
-25. Cross another bogey off the list!
+6. Cross another bogey off the list!
      petra_kill_12.mp3
 
-26. Sorry, was I moving too fast for you?
+7. Sorry, was I moving too fast for you?
      petra_kill_13.mp3
 
-27. Right on target! Bullseye!
+8. Right on target! Bullseye!
      petra_kill_14.mp3
 
-28. Take a seat and watch how it's done!
+9. Take a seat and watch how it's done!
      petra_kill_15.mp3
 
-29. Syndicate really scrapes the bottom of the barrel, huh?
+10. Syndicate really scrapes the bottom of the barrel, huh?
      petra_kill_16.mp3
 
-30. Tag, you're scrapped!
+11. Tag, you're scrapped!
      petra_kill_17.mp3
 
-31. Swift, silent, and seriously deadly!
+12. Swift, silent, and seriously deadly!
      petra_kill_18.mp3
 
-32. That's what happens when you step into my lane!
+13. That's what happens when you step into my lane!
      petra_kill_19.mp3
 
-33. Case closed!
+14. Case closed!
      petra_kill_20.mp3
 
 --- On a roll ---
 
-34. Pure velocity! Nobody touches Petra!
+15. Pure velocity! Nobody touches Petra!
      petra_combo_03.mp3
 
-35. Like slicing through warm butter!
+16. Like slicing through warm butter!
      petra_combo_04.mp3
 
-36. Keep 'em coming, my combo meter loves this!
+17. Keep 'em coming, my combo meter loves this!
      petra_combo_05.mp3
 
-37. Zero hesitation, maximum impact!
+18. Zero hesitation, maximum impact!
      petra_combo_06.mp3
 
-38. Hope the guys are taking notes!
+19. Hope the guys are taking notes!
      petra_combo_07.mp3
 
 --- Getting hurt ---
 
-39. Lucky hit! Won't happen twice!
+20. Lucky hit! Won't happen twice!
      petra_hurt_03.mp3
 
-40. Ugh! Now it's personal!
+21. Ugh! Now it's personal!
      petra_hurt_04.mp3
 
-41. Okay, gloves are officially off!
+22. Okay, gloves are officially off!
      petra_hurt_05.mp3
 
-42. Tch, barely a scratch, try harder!
+23. Tch, barely a scratch, try harder!
      petra_hurt_06.mp3
 
-43. Oh, you're gonna regret that!
+24. Oh, you're gonna regret that!
      petra_hurt_07.mp3
 
 --- Picking up a power-up ---
 
-44. Just my size, and deadly!
+25. Just my size, and deadly!
      petra_powerup_03.mp3
 
-45. Upgraded and ready to shred!
+26. Upgraded and ready to shred!
      petra_powerup_04.mp3
 
-46. Now that's a serious piece of tech!
+27. Now that's a serious piece of tech!
      petra_powerup_05.mp3
 
-47. Watch out boys, Petra's supercharged!
+28. Watch out boys, Petra's supercharged!
      petra_powerup_06.mp3
 
 --- Super move ---
 
-48. Lightning speed, CUTTING THROUGH!
+29. Lightning speed, CUTTING THROUGH!
      petra_super_02.mp3
 
-49. Out of my way, BLITZ OVERDRIVE!
+30. Out of my way, BLITZ OVERDRIVE!
      petra_super_03.mp3
 
-50. Flash of neon, shower of sparks, GO!
+31. Flash of neon, shower of sparks, GO!
      petra_super_04.mp3
 
 --- A mini boss shows up ---
 
-51. Big, loud, and wide open, my favorite kind of target!
+32. Big, loud, and wide open, my favorite kind of target!
      petra_miniboss_02.mp3
 
-52. Time to dismantle Caliban's lieutenant!
+33. Time to dismantle Caliban's lieutenant!
      petra_miniboss_03.mp3
 
-53. Step aside, brute, you're way out of your league!
+34. Step aside, brute, you're way out of your league!
      petra_miniboss_04.mp3
 
 --- The boss shows up ---
 
-54. Showtime! Let's take down the head honcho!
+35. Showtime! Let's take down the head honcho!
      petra_boss_02.mp3
 
-55. All that armor just makes you slower, watch me!
+36. All that armor just makes you slower, watch me!
      petra_boss_03.mp3
 
-56. No escape this time, let's finish this!
+37. No escape this time, let's finish this!
      petra_boss_04.mp3
 
 --- Winning the level ---
 
-57. Boom! Another win in the books, who's buying dinner?
+38. Boom! Another win in the books, who's buying dinner?
      petra_victory_02.mp3
 
-58. Smooth as silk! Ellay breathes easier tonight!
+39. Smooth as silk! Ellay breathes easier tonight!
      petra_victory_03.mp3
 
-59. And that's a wrap! On to the next sector!
+40. And that's a wrap! On to the next sector!
      petra_victory_04.mp3
 
 --- Bringing help to a teammate ---
 
-60. Hang in there, catch this Med-Pack and get back in the fight!
+41. Hang in there, catch this Med-Pack and get back in the fight!
      rescue_petra.mp3
 
-61. Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!
+42. Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!
      squad_relief_petra.mp3
 
 ==================================================

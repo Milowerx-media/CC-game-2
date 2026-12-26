@@ -7,6 +7,12 @@ Every thug is a citizen with Caliban's voice in his head, carried by his radio s
 New villains (`skin` in `js/entities.js`): Sir Barkington (every other shield thug), The Rusted Hound (every other sniper), Boomer Badger (the bomber).
 The Ratini/helmet backstory was tried in a separate copy (`CC-game-4 The Helmet`) and SIDELINED by the owner. Don't bring it back unless he asks.
 
+## v3.0.13 Shop people full size with moving mouths, thug sizes, Petra's lines
+- Shop people are person size again; whoever runs the place stands behind the counter (`BEHIND` in `js/interior.js`). The half-size perches are gone.
+- Mouths: `js/mouths.js` has the lip line of every `assets/npc_<name>.png`. Replace a picture, measure its mouth again. Works in the room and in the talk box.
+- Thug heights: `THUG` in `js/entities.js`. Petra is 86 px; nobody is under 89 or over 100.
+- 19 new Petra clips.
+
 ## v3.0.12 Sharp thugs in the "red eyes" scene
 `thugs()` in `js/briefing.js` draws from `assets/story/thugs_big.webp` and `thugs_free_big.webp` (boomer, lynx, wolf), enlarged with an ESRGAN upscaler (`tools/upscale`: prep.py, up.mjs, pack.py). To feature a different thug, make his large picture the same way. Never scale the 256 px gameplay sheets up on screen.
 

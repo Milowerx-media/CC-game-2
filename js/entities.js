@@ -1,8 +1,8 @@
-import { RUN_CYCLE } from "./sprites.js?v=524";
-import { devCheatDeath } from "./devmode.js?v=524";
-import { sound } from "./audio.js?v=524";
-import { wakeUp } from "./redeyes.js?v=524";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=524";
+import { RUN_CYCLE } from "./sprites.js?v=525";
+import { devCheatDeath } from "./devmode.js?v=525";
+import { sound } from "./audio.js?v=525";
+import { wakeUp } from "./redeyes.js?v=525";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=525";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -10,7 +10,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=524";
+} from "./level.js?v=525";
 
 const GRAVITY = 2150;
 
@@ -27,7 +27,11 @@ export function aabbOverlap(a, b) {
 // Petra was already the small size players liked, so she stays at 1; everyone else is half size.
 // Hitboxes, gun height and punch reach all follow this number automatically.
 export const HERO_SIZE = { cockatoo: 0.5, petra: 1, socrates: 0.5, betto: 0.5 };
-export const VILLAIN_SIZE = 0.5;   // street villains, half size
+// Nobody on the street is smaller than Petra (86 px, hair and all). Every thug is drawn 211 px tall in his sheet; [picture scale, height on screen].
+const BIG = [0.9, 100], GUN = [0.76, 96], MID = [0.65, 92], LIGHT = [0.52, 89];
+const THUG = { brute: BIG, toad: BIG, tortoise: BIG, tireBruiser: BIG, pipeBadger: BIG, catTrooper: GUN, welderWasp: GUN, chainWolf: GUN, riotLynx: GUN, armadillo: GUN, saboteur: MID, mongrel: MID, pollenBeetle: MID, tomcat: MID, cricket: MID, mole: MID, buzzard: MID, tarantula: MID, panther: MID };
+export function thugScale(en) { return en.skin ? (en.skin === "henchHound" ? 0.72 : 0.9) : (THUG[en.type] || LIGHT)[0]; }
+function thugSize(en) { return (en.skin ? (en.skin === "henchHound" ? 94 : 98) : (THUG[en.type] || LIGHT)[1]) / (211 * thugScale(en)); }
 export const GADGET_SIZE = 0.65;   // drones & turrets
 export const BUG_SIZE = 0.62;      // indoor insects
 
@@ -1602,7 +1606,7 @@ export class Enemy {
       this.type === "wasp" || this.type === "spider";
     this.bugScale = isIndoorBug ? (spawn.bugScale || 1.0) : 1.0;
     // Half-size villains: shrink the body around its feet so it still stands on the ground.
-    this.sz = isIndoorBug ? 1 : (this.type === "drone" || this.type === "turret" ? GADGET_SIZE : VILLAIN_SIZE);
+    this.sz = isIndoorBug ? 1 : (this.type === "drone" || this.type === "turret" ? GADGET_SIZE : thugSize(this));
     if (this.sz !== 1) {
       const footX = this.x + this.w * 0.5, footY = this.y + this.h;
       this.w = Math.round(this.w * this.sz);
