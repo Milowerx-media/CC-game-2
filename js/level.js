@@ -1,4 +1,4 @@
-import { buildFurniture, perchVillains } from "./furniture.js?v=302";
+import { buildFurniture, perchVillains } from "./furniture.js?v=501";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -1427,10 +1427,10 @@ function buildChapterLevelData(levelIdx) {
   const rosterByLevel = {
     1: ["hazmatNewt", "toad", "pollenBeetle", "staticSpider", "mongrel", "scout", "tarantula"],          // L2 Flooded Subways
     2: ["riotLynx", "armadillo", "chainWolf", "tortoise", "tireBruiser", "buzzard", "scout"],            // L3 Midnight Docks
-    3: ["welderWasp", "mole", "riotLynx", "pipeBadger", "tarantula", "tortoise", "tireBruiser"],        // L4 Clockwork Foundry
+    3: ["welderWasp", "mole", "riotLynx", "pipeBadger", "tarantula", "saboteur", "tireBruiser"],        // L4 Clockwork Foundry
     4: ["pipeBadger", "riotLynx", "armadillo", "welderWasp", "tortoise", "tarantula", "scout"],          // L5 Sky-Fortress
     5: ["toad", "pollenBeetle", "hazmatNewt", "scout", "staticSpider", "tortoise", "buzzard"],         // L6 Overgrown Time-Warp
-    6: ["riotLynx", "chainWolf", "pipeBadger", "welderWasp", "scout", "armadillo", "tarantula"]    // L7 City Hall Citadel Siege
+    6: ["riotLynx", "chainWolf", "pipeBadger", "welderWasp", "scout", "armadillo", "saboteur"]    // L7 City Hall Citadel Siege
   };
   const rPool = rosterByLevel[levelIdx] || rosterByLevel[1];
   const pickF = (i) => rPool[i % rPool.length];

@@ -384,3 +384,15 @@ The bikes won't fly in that storm. So I fixed us a boat. Mostly.
 AGENT PETRA
 boat_3.mp3
 Storm over the harbor, so we're going by water. Jump the wreckage, and don't let them box you in.
+
+=== MIND CONTROL (new) ===
+
+GENERAL BLACKPAW
+tower_mind_1.mp3
+Now the only station on the air is his. See the red eyes on those thugs? That's Caliban's voice in their heads.
+
+tower_mind_3.mp3
+They're not bad. They're our neighbors. Bring them down, and they snap out of it.
+
+tower_mind_2.mp3
+That show is how he gets in their heads. When our tower's back on the air, we drown him out for good.

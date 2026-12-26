@@ -5,9 +5,10 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { sound } from "./audio.js?v=302";
-import { HERO_SIZE } from "./entities.js?v=302";
-import { flapRider, talkOpen } from "./beaks.js?v=302";
+import { sound } from "./audio.js?v=501";
+import { countFreed, drawChute } from "./redeyes.js?v=501";
+import { HERO_SIZE } from "./entities.js?v=501";
+import { flapRider, talkOpen } from "./beaks.js?v=501";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -47,7 +48,7 @@ function loadArt() {
     "v_ratini", "v_blade", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "v_hobart", "v_pinfeather"];
   for (const n of names) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=302`;
+    img.src = `assets/sky/${n}.webp?v=501`;
     ART[n] = img;
   }
 }
@@ -341,7 +342,7 @@ export class SkyRun {
     this.won = false;
     this.t = 0;
     this.speed = 300;
-    this.obs = []; this.foes = []; this.gifts = []; this.shots = []; this.booms = [];
+    this.obs = []; this.foes = []; this.gifts = []; this.shots = []; this.booms = []; this.chutes = [];
     const skip = (list) => { const i = list.findIndex((o) => o.d > this.dist + 900); return i < 0 ? list.length : i; };
     this.iO = Math.max(0, skip(this.course.obs)); if (cp === plan.boss) this.iO = this.course.obs.length;
     this.iF = Math.max(0, skip(this.course.foes)); if (cp === plan.boss) this.iF = this.course.foes.length;
@@ -449,6 +450,7 @@ export class SkyRun {
     e.hp -= dmg; e.flash = 0.12;
     if (e.hp > 0) { sound.playHit(false); fx.burstSparks(at.x, at.y - 30, 8, "#ffd166"); return; }
     sound.playExplosion(false);
+    if (FOES[e.kind].sheet) { countFreed(); sound.playWake(); this.chutes.push({ sheet: FOES[e.kind].sheet, x: e.x, alt: e.alt + 30, t: 0 }); if (this.chutes.length > 7) this.chutes.shift(); }
     fx.addShockwave(at.x, at.y - 48, 84 * at.s, "#ff9f2e");
     fx.burstDebris(at.x, at.y - 48, 16);
     const big = Boolean(FOES[e.kind].art);
@@ -546,6 +548,8 @@ export class SkyRun {
     this.gifts = this.gifts.filter((g) => !g.got && g.x > -200);
 
     for (const e of this.foes) this.moveFoe(e, dt);
+    for (const c of this.chutes) { c.t += dt; c.alt -= 62 * dt; c.x -= roll * 0.42; }
+    this.chutes = this.chutes.filter((c) => c.t < 5 && c.x > -200 && c.alt > -160);
     this.foes = this.foes.filter((e) => e.hp > 0 && e.x > -260);
     if (this.boss) this.moveBoss(dt);
     this.moveShots(dt);
@@ -788,6 +792,7 @@ export class SkyRun {
     if (b && b.ram && b.ram.t < b.ram.warn) this.drawRamBand(ctx, b, time);
     if (b && b.beam) for (const a of b.beam.bands) this.drawBeam(ctx, b, a, time);
     for (const g of this.gifts) if (g.x < 1500) this.drawGift(ctx, g, time);
+    for (const c of this.chutes) { const at = project(c.x, c.alt, PLANE); drawChute(ctx, this.env.assets, c.sheet, at.x, at.y, c.t, 0.92); }
     if (b) this.drawBossArt(ctx, b, time);
     for (const e of [...this.foes].sort((p, q) => q.maxHp - p.maxHp)) this.drawFoe(ctx, e, time); // bosses behind, small ones in front
     [...this.riders].reverse().forEach((r) => { if (r.down <= 0) this.drawRider(ctx, r, this.riders.indexOf(r), time); });
@@ -956,7 +961,7 @@ export class SkyRun {
     ctx.scale(-1, 1); // the art faces right; he faces you
     ctx.save(); ctx.translate(-w * 0.42, h * 0.33); ctx.scale(-1, 1); drawFire(ctx, b.ram ? "boost" : "cruise", time, b.ram ? 190 : 120); ctx.restore();
     ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h);
-    if (b.flash > 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.5; ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h); }
+    if (b.flash > 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.5; ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; }
     ctx.restore();
   }
 

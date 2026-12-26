@@ -1148,6 +1148,7 @@ class SoundEngine {
     g.gain.linearRampToValueAtTime(0.001, t + len); src.connect(f).connect(g).connect(this.sfxBus); src.start(t); src.stop(t + len + 0.05);
     this._tones("sine", [[1240, 0, 0.09, 0.05], [2100, 0.05, 0.06, 0.03]], 1.4);
   }
+  playWake() { this._tones("square", [[1240, 0, 0.05, 0.08], [880, 0.05, 0.07, 0.07]]); this._tones("triangle", [[523, 0.12, 0.1, 0.1], [784, 0.2, 0.16, 0.1]]); } // helmet pops off, somebody wakes up
   playInstall() { this.playShieldBlock(); this._tones("triangle", [[392, 0.18, 0.2, 0.12], [523, 0.32, 0.2, 0.12], [784, 0.46, 0.5, 0.13]]); }
   playPowerUp() { this._tones("sawtooth", [[60, 0, 2.6, 0.12]], 3.2); this._tones("triangle", [[262, 1.4, 1.6, 0.1], [392, 1.7, 1.6, 0.1], [523, 2.0, 1.8, 0.1]]); }
   // Helicopter blades: thump thump thump, coming closer.

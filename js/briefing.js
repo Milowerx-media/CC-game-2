@@ -4,10 +4,10 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=302";
-import { talkOpen } from "./beaks.js?v=302";
-import { drawPose, loadPose } from "./poses.js?v=302";
-import { StoryScene } from "./tower.js?v=302";
+import { sound } from "./audio.js?v=501";
+import { talkOpen } from "./beaks.js?v=501";
+import { drawPose, loadPose } from "./poses.js?v=501";
+import { StoryScene } from "./tower.js?v=501";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -23,6 +23,8 @@ export const BRIEFINGS = {
     ID(B("Squad, eyes on me. General Blackpaw here. Caliban's Syndicate just bombed downtown Ellay to rubble, and they think nobody's coming to stop them.", "caliban"), "brief_1_1"),
     TW(0, B("This is Radio Free Wasteland. The humans built it. For years it was the one voice everybody in Ellay could hear."), { cam: [150, 0, 1150] }),
     TW(0, B("Caliban shut it down. He broke the transmitter into seven parts and gave one to each of his bosses. If nobody can talk, nobody can team up."), { cam: [0, 60, 1450] }),
+    ID(TW(0, B("Now the only station on the air is his. See the red eyes on those thugs? That's Caliban's voice in their heads.")), "tower_mind_1"),
+    ID(TW(0, B("They're not bad. They're our neighbors. Bring them down, and they snap out of it.")), "tower_mind_3"),
     TW(0, C("Then we go get them back. All seven.", "02")),
     ID(B("RATINI is running the boulevard for him from inside a giant scrap mech. Push east, take back the street, and turn that mech into a parking problem.", "ratini"), "brief_1_2"),
     B("He's also carrying the first tower part. That's the RECEIVER. Bring it home and we can start listening.", "ratini"),
@@ -51,6 +53,7 @@ export const BRIEFINGS = {
     TW(2, C("Or somebody's lost.", "16")),
     VV("Good evening, Ellay! Vespera Vermin here on Caliban FM. That voice you heard? Static. There's nobody out there. Go home, little birds."),
     P("She's awfully loud about something that isn't there.", "02"),
+    ID(B("That show is how he gets in their heads. When our tower's back on the air, we drown him out for good."), "tower_mind_2"),
     ID(B("There's a storm over Scrap Harbor, and GENERAL FANG has locked down the piers. He wears a general's uniform with no honor in it. I take that personally.", "fang"), "brief_3_1"),
     ID(B("When you see red flares, move your tail. That's an airstrike. And watch the cranes for SPARKS-WELDER WASP.", "wasp"), "brief_3_2"),
     B("Fang has our AERIAL WIRE wrapped around his flagpole. Take it back.", "fang"),
@@ -180,7 +183,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=302`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=501`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }

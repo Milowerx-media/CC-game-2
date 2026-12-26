@@ -1,17 +1,18 @@
-import { Climb } from "./climb.js?v=302";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=302";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=302";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=302";
-import { AssetStore } from "./sprites.js?v=302";
-import { sound } from "./audio.js?v=302";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=302";
-import { voices } from "./voices.js?v=302";
-import { LockpickMinigame } from "./lockpick.js?v=302";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=302";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=302";
-import { BoatRun } from "./boatrun.js?v=302";
-import { LevelCuts } from "./levelcuts.js?v=302";
-import { DEV, DevTools } from "./devmode.js?v=302";
+import { Climb } from "./climb.js?v=501";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=501";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=501";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=501";
+import { FREED, updateFreed } from "./redeyes.js?v=501";
+import { AssetStore } from "./sprites.js?v=501";
+import { sound } from "./audio.js?v=501";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=501";
+import { voices } from "./voices.js?v=501";
+import { LockpickMinigame } from "./lockpick.js?v=501";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=501";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=501";
+import { BoatRun } from "./boatrun.js?v=501";
+import { LevelCuts } from "./levelcuts.js?v=501";
+import { DEV, DevTools } from "./devmode.js?v=501";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -25,7 +26,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=302";
+} from "./level.js?v=501";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -43,10 +44,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=302";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=302";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=302";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=302";
+} from "./entities.js?v=501";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=501";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=501";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, updateInterior } from "./interior.js?v=501";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -73,11 +74,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=302";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=302";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=302";
+} from "./economy.js?v=501";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=501";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=501";
 
-export const GAME_VERSION = "v3 STORY PREVIEW 3";
+export const GAME_VERSION = "v3 STORY PREVIEW 4";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -2002,7 +2003,7 @@ function renderStoryBeat() {
   const isLast = state.storyIdx >= state.storyQueue.length - 1;
   if (ui.btnStoryNext) ui.btnStoryNext.textContent = isLast ? (state.storyNum === "end" ? "THE END (A / SPACE)" : "MOVE OUT! (A / SPACE)") : "NEXT (A / SPACE)";
   briefingScene.beat(beat);
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=302`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=501`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2270,7 +2271,7 @@ function prepareRide() {
   state.arenaLocked = state.miniBossLocked = false;
   if (state.horde) state.horde.active = false;
   state.levelCleared = false; state.streetSnapshot = null; state.hallTransition = null; state.hallFade = 0; state.doorWalk = null; state.bombs = []; state.firePools = [];
-  state.score = 0; state.kills = 0; state.combo = 0; state.comboTimer = 0; state.cameraX = 0; state.hitstop = 0;
+  state.score = 0; state.kills = 0; state.combo = 0; state.comboTimer = 0; state.cameraX = 0; state.hitstop = 0; FREED.run = 0; FREED.list = [];
   state.checkpointX = 140; state.checkpointY = GROUND_Y;
   const p = state.player;
   p.setCharacter(state.selectedHero);
@@ -2533,6 +2534,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   sound.setBossMode(false);
   sound.setInteriorMode(false);
 
+  FREED.list = [];
   if (fromCheckpoint) {
     for (const cp of state.level.checkpoints) {
       if (cp.x <= prevCheckpointX + 20) cp.activated = true;
@@ -2542,7 +2544,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
       state.miniBoss.dead = true;
     }
   } else if (!preserveRunStats) {
-    state.kills = 0;
+    state.kills = 0; FREED.run = 0;
     state.maxCombo = 1;
     state.runTime = 0;
   }
@@ -3124,7 +3126,7 @@ function showLevelComplete(note = "") {
     nextLabel: next ? `${!FLIGHTS[next.num] ? "LEVEL" : FLIGHTS[next.num].boat ? "BOAT TO LEVEL" : "FLY TO LEVEL"} ${next.num} →  (A)` : "THE END →  (A)",
     stats: [
       ["SCORE", state.score],
-      ["SMASHED", state.kills],
+      ["SET FREE", FREED.run],
       ["BEST COMBO", state.maxCombo, (v) => `x${Math.round(v)}`],
       ["HITS TAKEN", Math.max(0, HITS.n - (state.hitsAtStart || 0)), (v) => (v < 0.5 ? "NONE!" : `${Math.round(v)}`)],
       ["BADGES", state.badges, (v) => `${Math.round(v)}/5`],
@@ -3203,7 +3205,7 @@ function setMode(newMode) {
     state.knockouts = (state.knockouts || 0) + 1;
     saveHighScore();
     ui.goScore.textContent = state.score;
-    ui.goKills.textContent = state.kills;
+    ui.goKills.textContent = FREED.run;
     ui.goCombo.textContent = `x${state.maxCombo}`;
     syncEndOverlayFocus();
   } else if (newMode === "victory") {
@@ -3219,7 +3221,7 @@ function setMode(newMode) {
       ui.vicHeading.textContent = hasNext ? `LEVEL ${curMeta.num} COMPLETE!` : "CAMPAIGN VICTORY!";
     }
     ui.vicScore.textContent = state.score;
-    ui.vicKills.textContent = state.kills;
+    ui.vicKills.textContent = FREED.run;
     if (ui.vicBadges) ui.vicBadges.textContent = `${state.badges}/5`;
     ui.vicCombo.textContent = `x${state.maxCombo}`;
     const mins = Math.floor(state.runTime / 60);
@@ -7322,6 +7324,7 @@ function updatePlaying(dt) {
     }
   }
 
+  updateFreed(dt);
   // Update Enemies, Enemy Punches & Contact Damage
   for (const en of state.enemies) {
     if (en.dead) continue;

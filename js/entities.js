@@ -1,7 +1,8 @@
-import { RUN_CYCLE } from "./sprites.js?v=302";
-import { devCheatDeath } from "./devmode.js?v=302";
-import { sound } from "./audio.js?v=302";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=302";
+import { RUN_CYCLE } from "./sprites.js?v=501";
+import { devCheatDeath } from "./devmode.js?v=501";
+import { sound } from "./audio.js?v=501";
+import { wakeUp } from "./redeyes.js?v=501";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=501";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -9,7 +10,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=302";
+} from "./level.js?v=501";
 
 const GRAVITY = 2150;
 
@@ -1133,7 +1134,7 @@ export class Player {
   }
 }
 
-let nextEntityId = 1;
+let nextEntityId = 1, shieldCrew = 0, snipers = 0;
 
 const MELEE_REACH = 0.6;
 
@@ -1248,6 +1249,7 @@ export class Enemy {
       this.punchCooldown = 0.45;
       this.jumpCooldown = 1.2;
     } else if (this.type === "saboteur") {
+      this.skin = "henchBoomer";
       // Henchman 03: The Opossum Saboteur — pipe-wrench & arcing dynamite demolitions expert!
       this.w = 64;
       this.h = 104;
@@ -1265,6 +1267,7 @@ export class Enemy {
       this.jumpCooldown = 1.8;
       this.fireTimer = 1.6 + Math.random() * 1.1;
     } else if (this.type === "scout") {
+      if (snipers++ % 2 === 0) this.skin = "henchHound"; // every other sniper is the Rusted Hound
       // Henchman 04: The Rat Scout — eyepatch crossbow sniper!
       this.w = 60;
       this.h = 102;
@@ -1458,6 +1461,7 @@ export class Enemy {
       this.runAnimTime = Math.random() * 4; this.punchTimer = 0; this.punchDuration = 0.38; this.punchCooldown = 0.6; this.jumpCooldown = 1.8;
       this.fireTimer = 1.4 + Math.random() * 0.8;
     } else if (this.type === "riotLynx") {
+      if (shieldCrew++ % 2 === 0) this.skin = "henchBarkington"; // half of the shield crew is Sir Barkington
       // Wave 2: Riot-Shield Lynx — blocks frontal shots with rusted car-door shield & swings STOP-sign bat!
       this.w = 74; this.h = 116; this.groundY = spawn.y; this.y = spawn.y - this.h;
       this.onGround = true; this.hp = 4; this.maxHp = 4; this.scoreValue = 395; this.speed = 148;
@@ -1764,6 +1768,7 @@ export class Enemy {
         sound.playHit(false);
         return true;
       }
+      if (wakeUp(this, fx)) return true; // a citizen: the helmet flies off and he comes to his senses
       sound.playExplosion(false);
       fx.burstDebris(this.cx, this.cy, 16);
       fx.addShockwave(this.cx, this.cy, 58, "#ff9f2e");

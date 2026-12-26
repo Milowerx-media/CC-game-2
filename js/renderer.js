@@ -1,14 +1,15 @@
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=302";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=302";
-import { talkOpen } from "./beaks.js?v=302";
-import { HERO_SIZE } from "./entities.js?v=302";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=501";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=501";
+import { drawFreed, drawFreedTalk } from "./redeyes.js?v=501";
+import { talkOpen } from "./beaks.js?v=501";
+import { HERO_SIZE } from "./entities.js?v=501";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=302";
+} from "./level.js?v=501";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -810,6 +811,7 @@ export function renderGame(ctx, state) {
   }
 
   reView();
+  drawFreed(ctx, assets, time);
   // 9. Enemies
   for (const en of enemies) {
     if (en.dead) continue;
@@ -1018,6 +1020,7 @@ export function renderGame(ctx, state) {
 
   // 14b. Warnings before attacks, and openings after big boss moves
   const viewL = cameraX - activeZoomT.tx / activeZoomT.zoom;
+  drawFreedTalk(ctx, viewL, viewL + W / activeZoomT.zoom);
   drawEnemyWarnings(ctx, enemies, time, viewL, viewL + W / activeZoomT.zoom);
   drawBossWarnings(ctx, miniBoss, time);
   drawBossWarnings(ctx, boss, time);
@@ -2034,7 +2037,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=302`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=501`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -3235,6 +3238,7 @@ function drawEnemy(ctx, assets, en, time) {
     const sheetKey =
       en.type === "riot" ? "rat" :
       en.type === "catTrooper" ? "cat" :
+      en.skin ? en.skin :
       en.type === "brute" ? "henchBrute" :
       en.type === "ferret" ? "henchFerret" :
       en.type === "saboteur" ? "henchSaboteur" :
@@ -3262,6 +3266,7 @@ function drawEnemy(ctx, assets, en, time) {
     // ALL 27 street villains standardized to 212px height in cell, scaled >= Petra (86px):
     // Smallest agile thugs = 110px (0.52), medium gunners = 138px (0.65), elite gunners = 161px (0.76), heavy brutes = 191px (0.90)!
     const spriteScale =
+      en.skin ? (en.skin === "henchHound" ? 0.72 : 0.9) :
       en.type === "brute" || en.type === "toad" || en.type === "tortoise" || en.type === "tireBruiser" || en.type === "pipeBadger" ? 0.90 :
       en.type === "catTrooper" || en.type === "welderWasp" || en.type === "chainWolf" || en.type === "riotLynx" || en.type === "armadillo" ? 0.76 :
       en.type === "saboteur" || en.type === "mongrel" || en.type === "pollenBeetle" || en.type === "tomcat" || en.type === "cricket" || en.type === "mole" || en.type === "buzzard" || en.type === "tarantula" || en.type === "panther" ? 0.65 :
@@ -3298,6 +3303,7 @@ function drawEnemy(ctx, assets, en, time) {
       ctx.fill();
     }
 
+    en.drawScale = spriteScale;
     const drawY = en.ambushState === "ceiling" ? en.y + 4 : footY + 3;
     const glueShakeX = en.glueTimer > 0 ? Math.sin((en.glueStrugglePhase || time * 26)) * 4.5 : 0;
     const glueTilt = en.glueTimer > 0 ? Math.sin((en.glueStrugglePhase || time * 26) * 0.85) * 0.12 : 0;

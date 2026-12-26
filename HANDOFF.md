@@ -2,6 +2,11 @@
 
 > **THIS IS THE STORY EDITION, "THE RADIO TOWER". It is a separate copy.** The original game (v2.3.00, already merged in here) is in the CC-game-2 folder and on GitHub. Do NOT upload this copy to that repo until the owner says he is happy with it. Then it goes up as the successor. It keeps its own saves.
 
+## Mind control (Story Preview 4)
+Every thug is a citizen with Caliban's voice in his head, carried by his radio station (Caliban FM). They have glowing RED EYES. Beaten, the red goes out, they wake up and run home (parachutes on the rides). The bosses are bad on purpose. All of it is in `js/redeyes.js` (`EYES` = eye position in every drawing). No helmets on anybody.
+New villains (`skin` in `js/entities.js`): Sir Barkington (every other shield thug), The Rusted Hound (every other sniper), Boomer Badger (the bomber).
+The Ratini/helmet backstory was tried in a separate copy (`CC-game-4 The Helmet`) and SIDELINED by the owner. Don't bring it back unless he asks.
+
 ## The story
 
 Caliban broke the transmitter at Radio Free Wasteland (the tower painted in the first street) into seven parts, one per boss. Every part you win clears up a voice in the static. After Level 7 he grabs the finished transmitter, which is why Level 8 is a chase. At the end the Captain broadcasts, Ellay lights up, and a human answers. **The human is heard and never seen.** That is the setup for the next game. Caliban heard the voice first and wants to keep the humans away: "You'd be PETS again!"
