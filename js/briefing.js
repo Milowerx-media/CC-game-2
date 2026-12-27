@@ -4,11 +4,11 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=529";
-import { talkOpen } from "./beaks.js?v=529";
-import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=529";
-import { StoryScene } from "./tower.js?v=529";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=529";
+import { sound } from "./audio.js?v=530";
+import { talkOpen } from "./beaks.js?v=530";
+import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=530";
+import { StoryScene } from "./tower.js?v=530";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=530";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -134,7 +134,7 @@ export const BRIEFINGS = {
   8: [
     TW(7, S("That's all seven. Would you look at that. She's lit up like a birthday cake.", "10"), { sfx: "lights", from: [560, 60, 1150], cam: [0, 60, 1450], pan: 6 }),
     TW(7, HU("Hello? Is anybody out there? If you can hear this, say something. We've been calling for so"), { cam: [120, 0, 1000], cut: true }),
-    TW(7, V("NOBODY ANSWERS THAT CALL BUT ME!"), { dark: true, sfx: "boom", team: { cockatoo: "11", petra: "12", socrates: "18", betto: "11" }, cam: [0, 105, 1400] }),
+    TW(7, V("Oh, no, no. Nobody answers that call... but me."), { dark: true, sfx: "boom", team: { cockatoo: "11", petra: "12", socrates: "18", betto: "11" }, cam: [0, 105, 1400] }),
     TW(7, P("He took the whole transmitter! It's on the throne!", "18"), { dark: true, team: { cockatoo: "11", petra: "12", socrates: "14", betto: "11" } }),
     TW(7, C("Then that's where we're going.", "02"), { dark: true }),
     ID(B("Every goon with a jetpack is covering him. Climb, dive, keep firing. If one gets behind you, hold back and swing around.", "hobart"), "brief_8_2"),
@@ -190,7 +190,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=529`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=530`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }

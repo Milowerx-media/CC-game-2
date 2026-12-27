@@ -1,6 +1,6 @@
 // The credits, at the very end of the game. TO ADD A NAME: add a line to CREDITS below, nothing else needs to change.
-// Cards fade one into the next. The last one fades to black. A press moves to the next card, holding still for a moment first. v3.0.17
-import { sound } from "./audio.js?v=529";
+// Cards fade one into the next. The last one fades to black. A press moves to the next card, holding still for a moment first. v3.0.18
+import { sound } from "./audio.js?v=530";
 
 export const CREDITS = [
   { kind: "title", secs: 5, lines: ["CAPTAIN COCKATOO"], art: "assets/story/victory.webp" },
@@ -20,7 +20,7 @@ export const CREDITS_SONG = "love_03_silver_lining.mp3"; // Mile Zero
 
 const W = 1280, H = 720, FADE = 0.9, BLACK = 2.6, PER_PAGE = 5;
 const pics = {};
-const pic = (src) => { if (!pics[src]) { pics[src] = new Image(); pics[src].src = `${src}?v=529`; } const i = pics[src]; return i.complete && i.naturalWidth > 0 ? i : null; };
+const pic = (src) => { if (!pics[src]) { pics[src] = new Image(); pics[src].src = `${src}?v=530`; } const i = pics[src]; return i.complete && i.naturalWidth > 0 ? i : null; };
 const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
 function pages() {
@@ -39,7 +39,7 @@ export class Credits {
     this.list = pages(); this.i = 0; this.t = 0; this.time = 0; this.black = -1; this.done = done; this.active = true; this.canvas.classList.remove("hidden");
     for (const c of this.list) { if (c.art) pic(c.art); for (const p of c.cast || []) pic(`assets/story/close_${p.face}.webp`); }
     if (document.fonts && document.fonts.load) document.fonts.load('60px "CutHeadline"').catch(() => {});
-    sound.jukePlay({ key: `mz_${CREDITS_SONG}`, url: `assets/music/mile_zero/${CREDITS_SONG}?v=529`, onEnd: () => sound.jukeStop() });
+    sound.jukePlay({ key: `mz_${CREDITS_SONG}`, url: `assets/music/mile_zero/${CREDITS_SONG}?v=530`, onEnd: () => sound.jukeStop() });
     this.draw();
   }
   press() { if (!this.active || this.black >= 0 || this.t < 0.9) return; this.t = Math.max(this.t, this.list[this.i].secs - FADE); }

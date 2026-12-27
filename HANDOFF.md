@@ -2,6 +2,10 @@
 
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+## v3.0.18 (December 26, 2026)
+- Emperor Caliban has his voice: Fish Audio library voice "Deep Voice" by Samuel Oheneba Ache... (id e422370a73e4439b8ccc10d58b78819b). It is NOT in Fish's Licensed list; Mike chose it knowing that. To swap him: 8 files, tower_8_3, caliban_intro, caliban_half, defeat_caliban, each with an _alt second reading.
+- His lines are quieter now, he waits for the heroes to finish talking, and he says his last line in Level 8.
+
 ## v3.0.17 (December 26, 2026)
 - Credits: js/credits.js. Names are in `CREDITS` at the top; a sixth voice starts a second page. Paintings: assets/story/credit_*.webp (Gemini). Plays after the end story, before the final score. Open the game with `#credits` on the address and click once to watch only the credits.
 - LEVEL COMPLETE: js/levelcuts.js draws a party (assets/story/victory.webp, cheer_*.webp, medals.webp: S, A, B, C, spare iron).

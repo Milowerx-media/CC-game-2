@@ -1,27 +1,27 @@
-import { drawRadio } from "./radio.js?v=529";
-import { KO, SHEETS } from "./bosssheets.js?v=529";
-import { KO_TIME, koPose } from "./bossanim.js?v=529";
-import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=529";
-import { loadBossAnim } from "./bossanim.js?v=529";
-import { Climb } from "./climb.js?v=529";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=529";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=529";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=529";
-import { FREED, updateFreed } from "./redeyes.js?v=529";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=529";
-import { AssetStore } from "./sprites.js?v=529";
-import { sound } from "./audio.js?v=529";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=529";
-import { voices } from "./voices.js?v=529";
-import { Reveal } from "./reveal.js?v=529";
-import { Credits } from "./credits.js?v=529";
-import { BARRELS } from "./barrels.js?v=529";
-import { LockpickMinigame } from "./lockpick.js?v=529";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=529";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=529";
-import { BoatRun } from "./boatrun.js?v=529";
-import { LevelCuts } from "./levelcuts.js?v=529";
-import { DEV, DevTools } from "./devmode.js?v=529";
+import { drawRadio } from "./radio.js?v=530";
+import { KO, SHEETS } from "./bosssheets.js?v=530";
+import { KO_TIME, koPose } from "./bossanim.js?v=530";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=530";
+import { loadBossAnim } from "./bossanim.js?v=530";
+import { Climb } from "./climb.js?v=530";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=530";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=530";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=530";
+import { FREED, updateFreed } from "./redeyes.js?v=530";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=530";
+import { AssetStore } from "./sprites.js?v=530";
+import { sound } from "./audio.js?v=530";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=530";
+import { voices } from "./voices.js?v=530";
+import { Reveal } from "./reveal.js?v=530";
+import { Credits } from "./credits.js?v=530";
+import { BARRELS } from "./barrels.js?v=530";
+import { LockpickMinigame } from "./lockpick.js?v=530";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=530";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=530";
+import { BoatRun } from "./boatrun.js?v=530";
+import { LevelCuts } from "./levelcuts.js?v=530";
+import { DEV, DevTools } from "./devmode.js?v=530";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -35,7 +35,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=529";
+} from "./level.js?v=530";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -53,10 +53,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=529";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=529";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=529";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=529";
+} from "./entities.js?v=530";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=530";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=530";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=530";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -83,11 +83,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=529";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=529";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=529";
+} from "./economy.js?v=530";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=530";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=530";
 
-export const GAME_VERSION = "v3.0.17";
+export const GAME_VERSION = "v3.0.18";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -2078,7 +2078,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=529`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=530`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -6751,7 +6751,7 @@ function updatePlaying(dt) {
       style: "crash_fall",
       imgKey: "calibanHoverChair",
       drawH: 295,
-      line: "NO!! MY EMPIRE!!"
+      line: "No... no! My beautiful EMPIRE!"
     };
     if (kind === "wasp") {
       cfg = { style: "wasp_flyaway", imgKey: "bossWasp", drawH: 265, line: "Mayday! My torch is toast!" };

@@ -1,7 +1,7 @@
 // Shopkeepers' mouths. While somebody is talking, his jaw drops with the words: the picture below the lip line slides down and the inside of the mouth shows.
 // lip = the line between the lips, chin = bottom of the jaw, base = where the picture stops stretching, d = widest drop. All in pixels of assets/npc_<name>.png.
 // If a picture is replaced, measure its mouth again.
-import { talkOpen } from "./beaks.js?v=529";
+import { talkOpen } from "./beaks.js?v=530";
 
 const M = {
   armadillo: { lip: [[92, 147], [104, 151], [115, 146], [126, 136], [137, 121]], chin: 160, base: 174, d: 8 },

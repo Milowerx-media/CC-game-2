@@ -5,11 +5,11 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { drawRatini, loadRatini } from "./ratini.js?v=529";
-import { sound } from "./audio.js?v=529";
-import { cheer, countFreed, drawChute } from "./redeyes.js?v=529";
-import { HERO_SIZE } from "./entities.js?v=529";
-import { flapRider, talkOpen } from "./beaks.js?v=529";
+import { drawRatini, loadRatini } from "./ratini.js?v=530";
+import { sound } from "./audio.js?v=530";
+import { cheer, countFreed, drawChute } from "./redeyes.js?v=530";
+import { HERO_SIZE } from "./entities.js?v=530";
+import { flapRider, talkOpen } from "./beaks.js?v=530";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -50,10 +50,10 @@ function loadArt() {
     "v_ratini", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "p_hobart", "p_pinfeather", "p_caliban"];
   for (const n of names) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=529`;
+    img.src = `assets/sky/${n}.webp?v=530`;
     ART[n] = img;
   }
-  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=529";
+  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=530";
 }
 export const ok = (img) => img && img.complete && img.naturalWidth > 0;
 
@@ -518,18 +518,18 @@ export class SkyRun {
     b.hp = Math.max(0, b.hp - dmg); b.flash = 0.08;
     if (r) r.p.addSuper(2.5);
     hooks.bossBar(b.hp / b.maxHp);
-    if (b.hp < b.maxHp * 0.5 && !b.said && hooks.say) { b.said = true; hooks.say("caliban_half", "You want them back? You'd be PETS again! All of you!", "villain"); }
+    if (b.hp < b.maxHp * 0.5) b.taunt = true;
     if (b.hp > 0) return;
     const at = project(b.x, b.alt, b.z);
     sound.playExplosion(true); sound.playVictory();
     fx.addShockwave(at.x, at.y - 90, 280, "#ffae36"); fx.addShockwave(at.x, at.y - 90, 170, "#ffffff");
     fx.burstDebris(at.x, at.y - 90, 44, ["#ffd166", "#ff9f2e", "#8a4b2a", "#5ceeff"]);
     fx.shake(24, 0.7);
-    this.done = true; this.outro = 3.4; this.shots = []; this.foes = [];
+    this.done = true; this.outro = 6; this.shots = []; this.foes = []; // long enough for his last words
     hooks.kill(3000, at.x, at.y - 170);
     hooks.bossBar(null);
     hooks.banner("🏆 SKIES CLEARED!", "EMPEROR CALIBAN IS GOING DOWN!", 3);
-    hooks.quip("victory");
+    if (hooks.say) hooks.say("defeat_caliban", "No... no! My beautiful EMPIRE!", "villain"); else hooks.quip("victory");
   }
 
   // How tall a building is drawn: it follows the picture.
@@ -728,7 +728,9 @@ export class SkyRun {
     const b = this.boss, { fx } = this.env;
     if (b.hp <= 0) return;
     b.t += dt; b.flash = Math.max(0, b.flash - dt); b.atk = Math.max(0, (b.atk || 0) - dt);
-    if (b.intro > 0 && b.intro < 0.4 && !b.hi && this.env.hooks.say) { b.hi = true; this.env.hooks.say("caliban_intro", "This is MY city! They left it, and I'm keeping it!", "villain"); }
+    // He is far too refined to talk over anybody: each line waits until the heroes have finished.
+    if (b.intro < 0.4 && !b.hi && this.quiet()) { b.hi = true; this.env.hooks.say("caliban_intro", "They left this city, darling. I merely... kept it.", "villain"); }
+    else if (b.hi && b.taunt && !b.said && this.quiet()) { b.said = true; this.env.hooks.say("caliban_half", "You want them back? You'd be pets again. Every last one of you.", "villain"); }
     if (b.intro > 0) { b.intro -= dt; b.x = lerp(b.x, 1030, Math.min(1, dt * 2.4)); return; }
     const rage = b.hp < b.maxHp * 0.45;
     const r = this.nearestRider(b);
@@ -772,6 +774,8 @@ export class SkyRun {
       sound.playBossRoar();
     }
   }
+
+  quiet() { const { talking, hooks } = this.env; return Boolean(hooks.say) && !(talking && ["villain", ...this.riders.map((r) => r.p.characterId)].some((id) => talking(id))); }
 
   // He lines the throne up with your height, then comes straight through it.
   moveRam(b, home, dt) {

@@ -1,6 +1,6 @@
 CAPTAIN COCKATOO: LINES TO RECORD
 
-209 lines to record. 382 are already recorded and are not listed.
+205 lines to record. 386 are already recorded and are not listed.
 
 General Blackpaw is first, starting with the opening of the game.
 
@@ -11,7 +11,6 @@ Or save each line by itself with the small name under it, like brief_1_1.mp3.
 The gray line above a line is what somebody says just before it, so you know what he is answering. Do not record the gray lines.
 
   AGENT PETRA: 42
-  EMPEROR CALIBAN: 4
   VESPERA VERMIN (CALIBAN FM): 2
   RATINI: 2
   THE BOSSES, ONE LINE EACH WHEN THEY ARE BEATEN: 11
@@ -179,30 +178,6 @@ AGENT PETRA: 42 LINES
 
 42. Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!
      squad_relief_petra.mp3
-
-==================================================
-EMPEROR CALIBAN: 4 LINES
-==================================================
-Cold and grand. He thinks he already won.
-
---- Before the last battle ---
-
-     (The Human Voice On The Radio: Hello? Is anybody out there? If you can hear this, say something. We've been calling for so)
-1. NOBODY ANSWERS THAT CALL BUT ME!
-     tower_8_3.mp3
-
---- The last battle ---
-
-2. This is MY city! They left it, and I'm keeping it!
-     caliban_intro.mp3
-
-3. You want them back? You'd be PETS again! All of you!
-     caliban_half.mp3
-
---- When he is beaten ---
-
-4. NO!! MY EMPIRE!!
-     defeat_caliban.mp3
 
 ==================================================
 VESPERA VERMIN (CALIBAN FM): 2 LINES

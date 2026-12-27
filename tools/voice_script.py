@@ -34,7 +34,7 @@ for h in R: add(h,'Bringing help to a teammate',f'squad_relief_{h}','Freedom Fig
 for n,t in d['W'].items(): add('human','Whispers on the pocket radio during a level',f'whisper_{int(n)+1}',t)
 S=open('js/skyrun.js').read()
 for i,t in re.findall(r'hooks\.say\("(caliban_\w+)", "([^"]+)"',S)[::-1]: add('villain','The last battle',i,t)
-add('villain','When he is beaten','defeat_caliban','NO!! MY EMPIRE!!')
+add('villain','When he is beaten','defeat_caliban','No... no! My beautiful EMPIRE!')
 add('ratini','When he is beaten','defeat_ratini','Eek! My mech! You haven\'t seen the last of me!')
 for i,t in re.findall(r'(\d): "([^"]+)"',re.search(r'PINFEATHER_LINES = \{(.*?)\}',G).group(1)): add('pinf','During the climb',f'climb_{i}',t)
 for i,t in re.findall(r'\{ id: "(ratini_\d+)", text: "([^"]+)"',G): add('ratini','In the scrap mech, and on the rides',i,t)
