@@ -1,10 +1,11 @@
 // THE OPENING OF GROUNDED (Level 9): all four fly over Ellay together. The Captain sends everybody off to search the city for the missing part,
 // they peel away one by one, drones come down on parachutes, and when the last one is gone the city guns bring you down. Then js/grounded.js takes over.
 // It is the hover bike ride (skyrun.js) with a script instead of a course. SCRIPT and WAVES below are the timing.
-import { sound } from "./audio.js?v=541";
-import { hiPic } from "./hires.js?v=541";
-import { ART, BIKE, FLIGHTS, FOES, PLANE, SkyRun, clamp, lerp, ok, project } from "./skyrun.js?v=541";
-import { Grounded } from "./grounded.js?v=541";
+import { sound } from "./audio.js?v=542";
+import { hiPic } from "./hires.js?v=542";
+import { ART, BIKE, FLIGHTS, FOES, PLANE, SkyRun, clamp, lerp, ok, project } from "./skyrun.js?v=542";
+import { RECORDED_CLIPS } from "./voices.js?v=542";
+import { Grounded } from "./grounded.js?v=542";
 
 const SCRIPT = { order: 1.7, betto: 5.0, socrates: 6.0, petra: 7.1, drones: 9.4 }; // seconds
 const WAVES = [5, 7, 9];
@@ -13,7 +14,7 @@ FOES.drone = { drone: 1, hp: 2, score: 150, fire: 2.4 };
 const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); }, ease = (t) => (t = clamp(t, 0, 1), t * t * (3 - 2 * t));
 
 export class SquadRun extends SkyRun {
-  constructor(env) { super(env); if (!ART.drone) ART.drone = hiPic("assets/enemy_drone.png?v=541"); }
+  constructor(env) { super(env); if (!ART.drone) ART.drone = hiPic("assets/enemy_drone.png?v=542"); }
   makeCourse(flight) { const c = super.makeCourse(flight || 7); return { obs: c.obs, foes: [], gifts: [] }; }
 
   // dist 0 = from the start, 1 = straight to the drones (after a knockout)
@@ -35,7 +36,7 @@ export class SquadRun extends SkyRun {
     if (held || state.mode !== "playing") return;
     this.clockT += dt; const at = (t) => was < t && this.clockT >= t;
     if (this.line) { this.line.t += dt; if (this.line.t > this.line.len && !(this.line.t < (this.line.id ? 14 : 5) && this.env.talking && this.env.talking(this.line.who))) this.line = null; }
-    if (at(SCRIPT.order) && !this.quick) this.say("cockatoo", "Okay, team! Break off and search the city for the handset!", "squad_break");
+    if (at(SCRIPT.order) && !this.quick) this.say("cockatoo", "Okay, team! Break off and search the city for the handset!", "squad_break", !RECORDED_CLIPS.has("squad_break")); // no robot voice: caption only until he records it
     for (const w of this.wing) this.fly(w, dt);
     this.wing = this.wing.filter((w) => !w.out);
     if (at(SCRIPT.drones - 1.5)) { sound.playBossRoar(); hooks.banner("INCOMING!", "DRONES ON PARACHUTES!", 2.2); if (state.flight) state.flight.dist = 1; this.hintT = this.quick ? 0 : 6; }

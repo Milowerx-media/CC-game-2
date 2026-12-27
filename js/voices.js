@@ -351,7 +351,7 @@ function nextTake(id) {
   return alt ? `${id}_alt` : id;
 }
 
-const RECORDED_CLIPS = new Set([
+export const RECORDED_CLIPS = new Set([
   // Grounded (Fish Audio), December 27. The General's 8 lines are Mike's own recordings.
   "grounded_down", "grounded_missing_betto", "grounded_missing_socrates", "grounded_missing_petra", "grounded_slow", "grounded_crack", "grounded_camp", "grounded_bombers", "grounded_flatten", "grounded_thanks_betto", "grounded_helium_betto", "grounded_thanks_socrates", "grounded_helium_socrates", "grounded_thanks_petra", "grounded_helium_petra",
   // Milo (his own voice: Mike Milo, through Fish Audio), December 26. Two takes of every line.
@@ -608,7 +608,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=541`);
+      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=542`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;

@@ -5,10 +5,10 @@
 // The layout is all in the lists below: SLABS (concrete floors with holes), DECKS, LADDERS, BEAMS, PLANKS, HOOKS, GIRDER, SIGNS.
 //
 // THE HOOK RULE (from the owner): you can only grab a hook while it is swinging TOWARD you. See canGrab().
-import { sound } from "./audio.js?v=541";
-import { KINDS, drawMagic } from "./magic.js?v=541";
-import { rideMagic } from "./skyrun.js?v=541";
-import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=541";
+import { sound } from "./audio.js?v=542";
+import { KINDS, drawMagic } from "./magic.js?v=542";
+import { rideMagic } from "./skyrun.js?v=542";
+import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=542";
 
 const W = 1280, H = 720, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -31,16 +31,16 @@ const RUN = 300, GRAV = 1900, JUMP = -730;
 const HANG = { cockatoo: { f: "cockatoo/05_fist_raised_cheer", hand: [45, 42], body: [112, 200], s: 0.33 }, petra: { f: "petra/16_victorious_fist_pump", hand: [25, 100], body: [80, 215], s: 0.25 },
   socrates: { f: "socrates/15_angry_bark_fist", hand: [35, 24], body: [120, 185], s: 0.285 }, betto: { f: "betto/07_victory_hop_cheer", hand: [162, 22], body: [125, 185], s: 0.37 } };
 
-const A = {}, ART = { r0: "hall_industrial.jpg", r1: "hall_floor2.jpg", r2: "hall_tenement.jpg", r3: "hall_penthouse.jpg", brick: "seam_brick.webp", conc: "seam_concrete.webp", rub1: "seam_base1.webp", rub2: "seam_base2.webp", barrel: "prop_barrel.png", sky: "sky/bg_sky.webp", far: "sky/bg_far.webp", mid: "sky/bg_mid.webp", roofs: "sky/bg_roofs.webp", cloud: "sky/cloud_warm.webp", jet: "sky/jetpack.webp", fire: "sky/fire.webp",
+export const A = {}; const ART = { r0: "hall_industrial.jpg", r1: "hall_floor2.jpg", r2: "hall_tenement.jpg", r3: "hall_penthouse.jpg", brick: "seam_brick.webp", conc: "seam_concrete.webp", rub1: "seam_base1.webp", rub2: "seam_base2.webp", barrel: "prop_barrel.png", sky: "sky/bg_sky.webp", far: "sky/bg_far.webp", mid: "sky/bg_mid.webp", roofs: "sky/bg_roofs.webp", cloud: "sky/cloud_warm.webp", jet: "sky/jetpack.webp", fire: "sky/fire.webp",
   ride_cockatoo: "sky/ride_cockatoo.webp", ride_petra: "sky/ride_petra.webp", ride_socrates: "sky/ride_socrates.webp", ride_betto: "sky/ride_betto.webp" };
 export function loadClimbArt() {
   if (A.r0) return;
-  for (const k in ART) { A[k] = new Image(); A[k].src = `assets/${ART[k]}?v=541`; }
-  for (const k in HANG) { A["hang_" + k] = new Image(); A["hang_" + k].src = `assets/poses/${HANG[k].f}.webp?v=541`; }
+  for (const k in ART) { A[k] = new Image(); A[k].src = `assets/${ART[k]}?v=542`; }
+  for (const k in HANG) { A["hang_" + k] = new Image(); A["hang_" + k].src = `assets/poses/${HANG[k].f}.webp?v=542`; }
 }
-const ok = (i) => i && i.complete && i.naturalWidth > 0;
+export const ok = (i) => i && i.complete && i.naturalWidth > 0;
 
-const FOES = { rat: { sheet: "henchGrease", hp: 3, score: 250 }, pigeon: { sheet: "henchPigeon", hp: 3, score: 250, gun: 1.9 }, flyer: { sheet: "henchPigeon", hp: 2, score: 300, gun: 2.3, fly: true }, wasp: { sheet: "henchWelder", hp: 3, score: 350, gun: 1.7, fly: true } };
+export const FOES = { rat: { sheet: "henchGrease", hp: 3, score: 250 }, pigeon: { sheet: "henchPigeon", hp: 3, score: 250, gun: 1.9 }, flyer: { sheet: "henchPigeon", hp: 2, score: 300, gun: 2.3, fly: true }, wasp: { sheet: "henchWelder", hp: 3, score: 350, gun: 1.7, fly: true } };
 const CREW = [["rat", 780, -470, 640, 880, "barrels"], ["pigeon", 1020, -960, 850, 1130], ["flyer", 700, -1190], ["rat", 860, -1440, 700, 1000], ["flyer", 850, -1890], ["rat", 620, -2160, 420, 800], ["flyer", 490, -2420, 490, 490, "perch"]];
 const LOOT = [["vial", 440, -240], ["vial", 490, -240], ["vial", 1120, -470], ["medkit", 340, -1000], ["vial", 440, -1000], ["vial", 700, -1700], ["vial", 837, -1790], ["vial", 960, -1700], ["medkit", 1165, -1930], ["vial", 790, -2560], ["vial", 490, -2560], ["medkit", 180, -2905], ["rapid", 380, -2905], ["vial", 1000, -3330], ["vial", 1080, -3330], ["cd", 760, -3600]];
 
@@ -172,7 +172,7 @@ export class Climb {
       return;
     }
     r.nolad = Math.max(0, (r.nolad || 0) - dt);
-    if ((inp.up || inp.down) && r.nolad <= 0) for (const L of LADDERS) {
+    if ((inp.up || inp.down) && r.nolad <= 0) for (const L of this.ladders || LADDERS) {
       const [x, yb, yt] = L, fy = p.footY;
       if (Math.abs(p.footX - x) < 30 && (inp.up ? fy > yt + 6 && fy <= yb + 4 : p.onGround && fy >= yt - 4 && fy < yb - 10)) { r.lad = L; this.setFeet(r, p.footX, inp.down ? Math.max(fy, yt + 8) : fy); return; }
     }
@@ -180,7 +180,7 @@ export class Climb {
     // running and jumping
     const g = p.onGround, brace = inp.down && g; p.crouching = Boolean(brace);
     let want = brace ? 0 : dx * RUN;
-    const w = this.wind(), gust = w.on && p.footX > WIND.x0 && p.footX < WIND.x1 && p.footY > WIND.y0 && p.footY < WIND.y1;
+    const w = this.wind(), gust = !this.calm && w.on && p.footX > WIND.x0 && p.footX < WIND.x1 && p.footY > WIND.y0 && p.footY < WIND.y1;
     if (gust && !brace) want -= 235 * w.k; r.blown = lerp(r.blown, gust ? 1 : 0, Math.min(1, dt * 6));
     // Off a hook you keep the speed of the swing. Steering the same way (or not at all) never slows you down; steering back does.
     if (g) r.flung = false;
@@ -195,7 +195,7 @@ export class Climb {
     if (r.cut && !inp.climb && p.vy < -300) { p.vy *= 0.55; r.cut = false; } // let go early for a short hop
     const top = Math.abs(p.vy) < 90 ? 0.72 : 1; // hangs a touch at the top of the jump
     p.vy = Math.min(880, p.vy + GRAV * top * dt);
-    const oldY = p.footY, nx = clamp(p.footX + p.vx * dt, 62, 1212); let ny = oldY + p.vy * dt;
+    const oldY = p.footY, nx = clamp(p.footX + p.vx * dt, this.x0 || 62, this.x1 || 1212); let ny = oldY + p.vy * dt;
     const rode = r.ground && r.ground[3] === "girder" && g; if (rode) ny += this.girder.vy * dt;
     let land = null;
     if (p.vy >= 0) for (const f of this.floorsAt()) {
@@ -426,10 +426,14 @@ export class Climb {
     for (const e of this.foes) if (vis(e.y - 130, e.y)) this.drawFoe(ctx, e, assets);
     for (const q of this.flying) { if (q.x0 != null) drawConfetti(ctx, q.x0, q.y0 - 70, q.t, q.x0 % 50, 1e9, 18); ctx.save(); ctx.translate(q.x, q.y - 55); ctx.rotate(q.a); ctx.translate(0, 55); assets.drawSpriteFrame(ctx, FOES[q.kind].sheet, "run2", 0, 0, { facing: q.dir, scale: 0.5, bare: true }); ctx.restore(); }
     if (!this.done) this.riders.forEach((r) => { if (r.down <= 0) this.drawHero(ctx, r, time); });
-    for (const s of this.shots) { if (s.magic && drawMagic(ctx, s.magic, s.x, s.y, Math.atan2(s.vy, s.vx), { age: 0.95 - s.life, time: this.t, seed: s.seed })) continue; ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(Math.atan2(s.vy, s.vx)); ctx.fillStyle = s.color; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 26 : 13, s.good ? 7 : 11, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 19 : 8, s.good ? 3.6 : 7, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 13 : 4.5, s.good ? 2 : 4, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    this.drawShots(ctx);
     for (const q of this.puffs) { const k = q.t / q.life; ctx.fillStyle = `rgba(150,132,112,${0.34 * Math.min(1, q.t * 4) * (1 - k)})`; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.6 + k * 1.3), 0, 7); ctx.fill(); }
     drawFX(ctx, fx);
     ctx.restore();
+  }
+
+  drawShots(ctx) {
+    for (const s of this.shots) { if (s.magic && drawMagic(ctx, s.magic, s.x, s.y, Math.atan2(s.vy, s.vx), { age: 0.95 - s.life, time: this.t, seed: s.seed })) continue; ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(Math.atan2(s.vy, s.vx)); ctx.fillStyle = s.color; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 26 : 13, s.good ? 7 : 11, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 19 : 8, s.good ? 3.6 : 7, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 13 : 4.5, s.good ? 2 : 4, 0, 0, 7); ctx.fill(); ctx.restore(); }
   }
 
   // Yellow and bright = coming your way, grab it. Dull = swinging away, it will slip.
@@ -448,7 +452,7 @@ export class Climb {
     c.strokeStyle = "#d99b22"; c.lineWidth = 9; c.beginPath(); c.moveTo(-20, cy); c.lineTo(W + 20, cy); c.moveTo(-20, cy + 56); c.lineTo(W + 20, cy + 56); c.stroke(); c.lineWidth = 5; c.beginPath(); for (let i = -20; i < W; i += 56) { c.moveTo(i, cy + 56); c.lineTo(i + 28, cy); c.lineTo(i + 56, cy + 56); } c.stroke();
   }
   drawLoot(c, g, t) { const { assets } = this.env, it = assets.items || {}, img = g.kind === "cd" ? it.cd_the_distance || this.cdPic() : it[{ vial: "water_vial", medkit: "medkit_pack", rapid: "battery_pack" }[g.kind]], s = g.kind === "cd" ? 58 : g.kind === "vial" ? 32 : 42, y = g.y - 34 + Math.sin(t * 3 + g.x) * 4; c.strokeStyle = g.kind === "vial" ? "rgba(92,238,255,.6)" : "#ffd166"; c.lineWidth = g.kind === "vial" ? 1.8 : 3; c.beginPath(); c.arc(g.x, y, s * 0.68, 0, 7); c.stroke(); if (ok(img)) c.drawImage(img, g.x - s / 2, y - s / 2, s, s); }
-  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=541"; } return A.cd; }
+  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=542"; } return A.cd; }
   drawBikes(c, t) {
     // The rest of the squad waits on the bikes. When you get there you mount up and everybody guns it.
     const mine = this.riders.map((r) => r.p.characterId), crew = ["petra", "betto", "socrates", "cockatoo"].filter((n) => !mine.includes(n)), k = this.done ? Math.max(0, this.outro - 0.7) : 0, go = k * k * 620;
@@ -476,7 +480,7 @@ const TURN_GRACE = 0.13;   // seconds after a hook turns away that a grab still 
 const HAND = 100;          // how high above his feet a hero can reach
 
 // ---------------------------------------------------------------- painted pieces
-function tube(c, x0, y0, x1, y1, w, dark = 0) {
+export function tube(c, x0, y0, x1, y1, w, dark = 0) {
   const n = Math.hypot(x1 - x0, y1 - y0); c.save(); c.translate(x0, y0); c.rotate(Math.atan2(y1 - y0, x1 - x0));
   const g = c.createLinearGradient(0, -w / 2, 0, w / 2); g.addColorStop(0, dark ? "#4b4038" : "#6d5c4e"); g.addColorStop(0.35, dark ? "#7b6a5b" : "#c2a78c"); g.addColorStop(1, dark ? "#2a221d" : "#43352a"); c.fillStyle = g; c.fillRect(0, -w / 2, n, w); c.restore();
 }
@@ -489,7 +493,7 @@ function deck(c, x0, x1, y, seed) {
     c.fillStyle = g; c.fillRect(x, y + dy, w - 2, 14); c.fillStyle = "rgba(30,16,8,.35)"; for (let j = 0; j < 3; j++) c.fillRect(x + 6 + rnd(i + j * 9 + seed) * w * 0.4, y + dy + 4 + j * 3, w * 0.45, 1.2); c.fillStyle = "#2a2420"; c.fillRect(x + 6, y + dy + 5, 4, 4); c.fillRect(x + w - 13, y + dy + 5, 4, 4); x += w;
   }
 }
-function ladder(c, x, yb, yt) {
+export function ladder(c, x, yb, yt) {
   c.fillStyle = "rgba(0,0,0,.3)"; c.fillRect(x - 17, yt - 34, 44, yb - yt + 34);
   for (let y = yb - 14; y > yt - 28; y -= 23) tube(c, x - 21, y, x + 21, y, 6);
   tube(c, x - 21, yb, x - 21, yt - 46, 8); tube(c, x + 21, yb, x + 21, yt - 46, 8);

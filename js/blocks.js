@@ -1,7 +1,7 @@
 // Walls, floors and huts you can blow apart. A grid of 40 px blocks standing on the street (or a whole building, see raid.js). v3.0.24
 // Heroes and villains walk on it and bump into it, shots chip it, blasts open it, and anything left hanging in the air comes down.
-import { GROUND_Y } from "./level.js?v=541";
-import { sound } from "./audio.js?v=541";
+import { GROUND_Y } from "./level.js?v=542";
+import { sound } from "./audio.js?v=542";
 
 export const T = 40;
 // hp: how much it takes. tex: which picture in assets/raid_blocks.webp (320 px each, 4 x 4 blocks).
@@ -16,7 +16,7 @@ const KIND = {
   "C": { hp: 2, tex: 7, bits: ["#8a5a34", "#5f3b20", "#b98352"] }  // crate boards
 };
 let art = null;
-if (typeof Image !== "undefined") { art = new Image(); art.src = "assets/raid_blocks.webp?v=541"; }
+if (typeof Image !== "undefined") { art = new Image(); art.src = "assets/raid_blocks.webp?v=542"; }
 let lastCrack = 0;
 const crackSound = (big) => { const n = performance.now(); if (n - lastCrack < 70) return; lastCrack = n; if (big) sound.playExplosion(false); else sound.playCrateBreak(); };
 
@@ -218,6 +218,7 @@ export function addHuts(lvl, idx, thugs) {
   if (!lvl.doors || lvl.isSky || !lvl.worldWidth) return;
   const spans = [], add = (a, b) => spans.push([a, b]);
   for (const d of lvl.doors) add(d.x - 90, d.x + d.w + 90);
+  if (lvl.deadEnd) add(lvl.deadEnd.x - 480, lvl.deadEnd.x + 420);
   for (const q of [...(lvl.safes || []), ...(lvl.destructibles || []), ...(lvl.hazards || [])]) if (q.y + (q.h || 0) > 420) add(q.x - 16, q.x + (q.w || 60) + 16);
   for (const l of lvl.ladders || []) add(l.x - 50, l.x + l.w + 50);
   for (const c of lvl.checkpoints || []) add(c.x - 110, c.x + 110);

@@ -1,10 +1,11 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { hiCell } from "./hires.js?v=541";
-import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=541";
-import { HERO_SIZE } from "./entities.js?v=541";
-import { sound } from "./audio.js?v=541";
-import { talkingPicture, paintedFace } from "./mouths.js?v=541";
+import { drawDust } from "./depth.js?v=542";
+import { hiCell } from "./hires.js?v=542";
+import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=542";
+import { HERO_SIZE } from "./entities.js?v=542";
+import { sound } from "./audio.js?v=542";
+import { talkingPicture, paintedFace } from "./mouths.js?v=542";
 
 // Whose voice is playing? game.js tells us, and that shopkeeper's mouth moves.
 let npcTalks = () => false;
@@ -1536,14 +1537,7 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
   for (const d of drawables) d.draw();
 
   // 5. Floating dust motes in the warm interior light
-  ctx.fillStyle = "rgba(255, 238, 195, 0.45)";
-  for (let i = 0; i < 24; i++) {
-    const mx = ((i * 97 + time * (8 + (i % 5) * 3)) % W);
-    const my = 120 + ((i * 53 + Math.sin(time + i) * 24) % 480);
-    ctx.beginPath();
-    ctx.arc(mx, my, 1.5 + (i % 2), 0, Math.PI * 2);
-    ctx.fill();
-  }
+  drawDust(ctx, 0, W, time);
 
   // Restore world camera zoom BEFORE drawing screen-space Location Pill & Bottom Controls!
   ctx.restore();

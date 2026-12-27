@@ -1,29 +1,31 @@
-import { drawRadio } from "./radio.js?v=541";
-import { KO, SHEETS } from "./bosssheets.js?v=541";
-import { KO_TIME, koPose } from "./bossanim.js?v=541";
-import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=541";
-import { loadBossAnim } from "./bossanim.js?v=541";
-import { Climb } from "./climb.js?v=541";
-import { Grounded } from "./grounded.js?v=541";
-import { SquadRun } from "./squadrun.js?v=541";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=541";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=541";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=541";
-import { FREED, updateFreed } from "./redeyes.js?v=541";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=541";
-import { AssetStore } from "./sprites.js?v=541";
-import { sound } from "./audio.js?v=541";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=541";
-import { voices } from "./voices.js?v=541";
-import { Reveal } from "./reveal.js?v=541";
-import { Credits } from "./credits.js?v=541";
-import { BARRELS } from "./barrels.js?v=541";
-import { LockpickMinigame } from "./lockpick.js?v=541";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=541";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=541";
-import { BoatRun } from "./boatrun.js?v=541";
-import { LevelCuts } from "./levelcuts.js?v=541";
-import { DEV, DevTools } from "./devmode.js?v=541";
+import { drawRadio } from "./radio.js?v=542";
+import { KO, SHEETS } from "./bosssheets.js?v=542";
+import { KO_TIME, koPose } from "./bossanim.js?v=542";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=542";
+import { loadBossAnim } from "./bossanim.js?v=542";
+import { Climb } from "./climb.js?v=542";
+import { Grounded } from "./grounded.js?v=542";
+import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=542";
+import { walkDepth } from "./depth.js?v=542";
+import { SquadRun } from "./squadrun.js?v=542";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=542";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=542";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=542";
+import { FREED, updateFreed } from "./redeyes.js?v=542";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=542";
+import { AssetStore } from "./sprites.js?v=542";
+import { sound } from "./audio.js?v=542";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=542";
+import { RECORDED_CLIPS, voices } from "./voices.js?v=542";
+import { Reveal } from "./reveal.js?v=542";
+import { Credits } from "./credits.js?v=542";
+import { BARRELS } from "./barrels.js?v=542";
+import { LockpickMinigame } from "./lockpick.js?v=542";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=542";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=542";
+import { BoatRun } from "./boatrun.js?v=542";
+import { LevelCuts } from "./levelcuts.js?v=542";
+import { DEV, DevTools } from "./devmode.js?v=542";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -38,7 +40,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=541";
+} from "./level.js?v=542";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -56,14 +58,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=541";
-import { talkOpen } from "./beaks.js?v=541";
-import { KINDS, steerMagic } from "./magic.js?v=541";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=541";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=541";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=541";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=541";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=541";
+} from "./entities.js?v=542";
+import { talkOpen } from "./beaks.js?v=542";
+import { KINDS, steerMagic } from "./magic.js?v=542";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=542";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=542";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=542";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=542";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=542";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -90,11 +92,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=541";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=541";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=541";
+} from "./economy.js?v=542";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=542";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=542";
 
-export const GAME_VERSION = "v3.0.29";
+export const GAME_VERSION = "v3.0.30";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -429,7 +431,7 @@ function openSafeLockpick(sf) {
         const prizes = [
           { art: `assets/items/${rareItem.art}.png`, name: rareItem.name, desc: rareItem.desc, tag: String(rareItem.rarity || "rare").toUpperCase(), color: CATEGORY_COLORS[rareItem.category] || "#ffd166", big: true },
           { art: `assets/items/${bDef.art}.png`, name: `${bDef.name} x2`, desc: bDef.desc, tag: "BOMBS", color: bDef.color },
-          { art: "assets/items/water_vial.png", name: `${vials} WATER VIALS`, desc: "Clean water. The best money in Ellay.", tag: "VIALS", color: "#5ceeff" }
+          { art: "assets/items/water_vial.png", name: `${vials} WATER VIALS`, desc: "The bomb poisoned every river. Clean water is rarer than gold or diamonds now, so it became money.", tag: "VIALS", color: "#5ceeff" }
         ];
         if (safeCd) { give.push({ ...cdPickup(at.x, at.y, safeCd) }); prizes.push({ art: `assets/items/${safeCd.art}.png`, name: safeCd.name, desc: safeCd.desc, tag: "LEGENDARY", color: "#ffd166", big: true }); }
         const lvl = state.level;
@@ -1966,7 +1968,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=541`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=542`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2308,6 +2310,37 @@ function startClimb(floor = 0) {
   showBanner("THE CLIMB", "GET TO THE BIKES ON THE ROOF!", 2.6);
 }
 
+// Skyscraper climbs (js/highrise.js): the road is blocked, so over the top. The street stays loaded and waits.
+let towerRun = null;
+const towerHooks = {
+  ...climbHooks,
+  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `SKYSCRAPER // ${name}`; },
+  topped: () => { sound.playVictory(); },
+  climbed: () => leaveTower()
+};
+function startTower(floor = 0, again = false) {
+  const st = state, idx = st.levelIndex, x = TOWERS[idx].x; st.flight = { num: idx + 1, dist: floor, tower: true };
+  st.checkpointX = Math.max(st.checkpointX || 0, x - 430); st.checkpointY = GROUND_Y; if (!floor && !again) triggerCampaignAutoSave("CHECKPOINT");
+  st.projectiles = []; st.shockwaves = []; st.bombs = []; st.firePools = []; st.hitstop = 0;
+  if (!st.player2 && st.coopEnabled) spawnPlayer2(false);
+  for (const p of [st.player, st.player2]) if (p) { p.onLadder = false; p.activeLadder = null; p.crouching = false; p.coopReviveTimer = 0; if (again || p.hp <= 0) p.hp = p.maxHp; p.invulnTimer = 1.6; }
+  if (!towerRun) towerRun = new Highrise({ state, fx, assets, hooks: towerHooks, drawPlayer, onFloor: (i) => { state.flight.dist = i; } });
+  towerRun.reset(floor, idx); st.sky = towerRun; sound.setBossMode(false); sound.setInteriorMode(false); syncHpHud(); syncP2Hud(); syncPowerupHud();
+  setMode("playing"); showBanner(floor ? "BACK ON THE WALL" : "THE ROAD IS GONE", floor ? towerRun.floorName(floor) : "CLIMB! WATCH FOR FALLING FURNITURE!", 2.8);
+}
+let pushT = 0;
+function checkRoad(dt) { // walk into the wreck across the road and up you go
+  if (!state.level || !state.level.deadEnd || state.mode !== "playing" || state.sky || state.hallTransition) return;
+  const live = [state.player, state.player2].filter((p) => p && p.hp > 0 && !(p.coopReviveTimer > 0)); pushT = holdRoad(state.level, live, state.enemies) ? pushT + dt : 0;
+  if (pushT > 0.12 && !state.miniBossLocked && !state.arenaLocked) { pushT = 0; sound.playDoorEnter(); startHallFadeTransition(() => startTower(0)); }
+}
+function leaveTower() {
+  const st = state, p = st.player, x = TOWERS[st.levelIndex].x + 300; st.flight = null; st.sky = null; st.hallTransition = { phase: "in", t: 0, dur: 0.35 }; st.hallFade = 1;
+  p.onLadder = false; p.activeLadder = null; p.crouching = false; p.facing = 1; p.vx = p.vy = 0; p.x = x - p.w / 2; p.y = GROUND_Y - p.h; p.invulnTimer = 1.6; bringPlayer2Along(); if (st.player2) st.player2.x = p.x + 60;
+  st.checkpointX = Math.max(st.checkpointX || 0, x); st.checkpointY = GROUND_Y; st.cameraX = Math.max(0, x - 420); if (ui.zoneName) { const z = (st.level.zones || []).filter((q) => q.startX <= x).pop(); if (z) ui.zoneName.textContent = z.name; }
+  syncMusicState(); showBanner("OVER THE TOP!", "BACK ON THE STREET", 2.4); triggerCampaignAutoSave("CHECKPOINT");
+}
+
 // Grounded (js/grounded.js): shot down on the way to City Hall. stop = the checkpoint to start from.
 let groundRun = null;
 const groundHooks = {
@@ -2411,6 +2444,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   const prevScore = preserveRunStats ? state.score : fromCheckpoint ? Math.floor(state.score * 0.8) : 0;
 
   state.level = createLevelData(state.levelIndex);
+  clearRoad(state.level, state.levelIndex);
   addHuts(state.level, state.levelIndex, HUT_THUGS[state.levelIndex] || HUT_THUGS[0]);
   const meta = state.level.meta || CAMPAIGN_LEVELS[0];
   if (assets && assets.ensureThemePanorama && meta.theme && meta.theme !== "city") {
@@ -3117,7 +3151,7 @@ const devTools = new DevTools(ui.titleOverlay.parentElement, {
     const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0], p = state.player;
     const spot = state.sky ? `distance ${Math.round(state.sky.dist)}` : state.interior ? `inside ${state.interior.def.name}` : p ? `x ${Math.round(p.x)}` : "";
     return {
-      where: `${state.flight && state.flight.climb ? "The Climb, before level" : state.flight && state.flight.grounded ? "Grounded, before level" : state.flight ? "Flight to level" : "Level"} ${meta.shown} ${meta.title} | ${ui.zoneName ? ui.zoneName.textContent : ""} | ${spot} | ${state.selectedHero}${state.player2 ? ` + ${state.p2Hero || "P2"} (2 players)` : ""}`,
+      where: `${state.flight && state.flight.tower ? "Skyscraper in level" : state.flight && state.flight.climb ? "The Climb, before level" : state.flight && state.flight.grounded ? "Grounded, before level" : state.flight ? "Flight to level" : "Level"} ${meta.shown} ${meta.title} | ${ui.zoneName ? ui.zoneName.textContent : ""} | ${spot} | ${state.selectedHero}${state.player2 ? ` + ${state.p2Hero || "P2"} (2 players)` : ""}`,
       detail: `${GAME_VERSION} | screen: ${state.mode} | armor ${p ? `${p.hp}/${p.maxHp}` : "?"} | ${getActiveInputProfile()} | ${window.innerWidth}x${window.innerHeight} | ${navigator.userAgent}`
     };
   },
@@ -3301,7 +3335,7 @@ function setMode(newMode) {
 
 // Knocked out twice or more at the same spot? Restart with a shield and a full super, so nobody gets stuck on one wave.
 function helpingHand() {
-  const spot = `${state.levelIndex}|${state.flight ? `${state.flight.climb ? "c" : state.flight.grounded ? "g" : "f"}${state.flight.dist}` : state.checkpointX}`;
+  const spot = `${state.levelIndex}|${state.flight ? `${state.flight.climb ? "c" : state.flight.tower ? "t" : state.flight.grounded ? "g" : "f"}${state.flight.dist}` : state.checkpointX}`;
   state.sameSpot = state.lastSpot === spot ? (state.sameSpot || 1) + 1 : 1;
   state.lastSpot = spot;
   if (state.sameSpot < 2) return;
@@ -3332,6 +3366,7 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
     return;
   }
   // Knocked out on the way to a level? Get back on the bike.
+  if (state.flight && state.flight.tower) { if (fromCheckpoint) { startTower(state.flight.dist, true); helpingHand(); return; } state.flight = null; }
   if (fromCheckpoint && state.flight && state.flight.climb) { startClimb(state.flight.dist); helpingHand(); return; }
   if (fromCheckpoint && state.flight && state.flight.grounded) { startGrounded(state.flight.dist); helpingHand(); return; }
   if (fromCheckpoint && state.flight) { startFlight(state.flight.num, state.flight.dist); helpingHand(); return; }
@@ -6295,6 +6330,22 @@ function crushedBy(en) { // bricks on the head
 }
 
 // === UPDATE LOOP ===
+// Why water is money: told once, at the very first vial.
+function waterLore() {
+  try { if (localStorage.getItem("cc_water_lore")) return; localStorage.setItem("cc_water_lore", "1"); } catch { if (state.waterTold) return; state.waterTold = true; }
+  showBanner("THE BOMB POISONED EVERY RIVER", "CLEAN WATER IS RARER THAN GOLD. NOW IT'S MONEY.", 5.5);
+  if (RECORDED_CLIPS.has("water_lore")) voices.speakLine("water_lore", "Clean water. The bomb poisoned every river, so that little vial is worth more than gold or diamonds. Out here, it's money.", "blackpaw");
+}
+// Paths inside the paintings (js/depth.js)
+const depthApi = {
+  busy: () => Boolean((state.horde && state.horde.active) || state.miniBossLocked || state.arenaLocked || state.hallTransition), // a fight: everybody back to the street
+  popup: (x, y, t) => fx.addPopup(x, y, t, "#ffd166", 18),
+  take: (k, x, y, p) => {
+    if (k === "cd") { climbHooks.cd(x, y); return; }
+    if (k === "medkit") { sound.playPowerup(); p.hp = Math.min(p.maxHp, p.hp + 2); syncHpHud(); syncP2Hud(); fx.addPopup(x, y, "+2 HEALTH", "#67e878", 16); return; }
+    sound.playPickup(false); if (state.econ) state.econ.vials += 3; syncCapsHud(); addScore(100, x, y, "+3 💧 VIALS");
+  }
+};
 function updatePlaying(dt) {
   if (state.slowmo > 0) { state.slowmo -= dt; dt *= 0.38; }
   state.runTime += dt;
@@ -6408,16 +6459,20 @@ function updatePlaying(dt) {
   }
   moveInput.floorTarget = moveInput.down ? floorTargetFor(p) : null;
   const wasX = p.x, wasY = p.y; p.holdDown = Boolean(moveInput.down);
-  p.update(dt, moveInput, ledges(lvl, p), activeArenaBounds, fx, lvl.ladders, lvlWorldW);
-  if (lvl.grids) heroMeetsBlocks(lvl, p, wasX, wasY, fx, burst);
+  const inPicture = walkDepth(p, moveInput, dt, lvl, depthApi);
+  if (!inPicture) p.update(dt, moveInput, ledges(lvl, p), activeArenaBounds, fx, lvl.ladders, lvlWorldW);
+  if (lvl.grids && !inPicture) heroMeetsBlocks(lvl, p, wasX, wasY, fx, burst);
 
   // Continuous rapid-fire while holding Xbox RT / RB (or Left Mouse Click / F when no controller is attached)!
   p.realGun = Boolean(lvl.isHallway && !lvl.isRaid); // only insects in there
-  if (!p1Down && (input.mouseShoot || input.shoot || input.gpShoot || input.touchShoot)) {
+  const shotsWere = state.projectiles.length;
+  if (!p1Down && !inPicture && (input.mouseShoot || input.shoot || input.gpShoot || input.touchShoot)) {
     if (p.tryShoot(state.projectiles, fx) && input.gpShoot) {
       rumbleGamepad(0.1, 0.2, 45);
     }
   }
+
+  if (p.zoff) for (let si = shotsWere; si < state.projectiles.length; si++) state.projectiles[si].zo = p.zoff;
 
   // Autonomous Wingman Guardian Drone (Shop Money-Sink Companion: auto-zaps nearby thugs & intercepts bullets!)
   if (p.wingDroneActive && p.hp > 0) {
@@ -6621,7 +6676,7 @@ function updatePlaying(dt) {
   }
 
   // === EPIC 25-HENCHMAN SYNDICATE HORDE RUSH AMBUSH! ===
-  if (hArena && state.horde && !state.horde.active && !state.horde.cleared && p.x >= hArena.triggerX) {
+  if (hArena && state.horde && !state.horde.active && !state.horde.cleared && !p.deep && p.x >= hArena.triggerX) {
     state.horde.active = true;
     state.horde.total = hArena.count || 25;
     state.horde.spawned = 0;
@@ -6718,7 +6773,7 @@ function updatePlaying(dt) {
   }
 
   // Trigger Mid-Level Mini-Boss Arena (dynamic per chapter!)
-  if (!state.miniBossLocked && state.miniBoss && !state.miniBoss.dead && p.x >= mbArena.triggerX) {
+  if (!state.miniBossLocked && state.miniBoss && !state.miniBoss.dead && !p.deep && p.x >= mbArena.triggerX) {
     state.miniBossLocked = true;
     state.miniBoss.startIntro(fx);
     sound.setBossMode(true);
@@ -6731,7 +6786,7 @@ function updatePlaying(dt) {
   }
 
   // Trigger Final Boss Arena (dynamic per chapter!)
-  if (!state.arenaLocked && !state.boss.dead && p.x >= bArena.triggerX) {
+  if (!state.arenaLocked && !state.boss.dead && !p.deep && p.x >= bArena.triggerX) {
     state.arenaLocked = true;
     state.boss.startIntro(fx);
     sound.setBossMode(true);
@@ -7361,7 +7416,7 @@ function updatePlaying(dt) {
     if (pk.kind === "part" && pk.fall > 0) { pk.fall -= dt; if (pk.fall <= 0) { sound.playLand(); fx.burstDust(pk.x, pk.y, 16, "#d8cfc2"); fx.shake(6, 0.15); } continue; }
     if (pk.kind === "hot" && (pk.life -= dt) <= 0) { pk.collected = true; fx.burstSparks(pk.x, pk.y - 16, 10, "#8a8f98"); continue; }
     const pkBox = { x: pk.x - 24, y: pk.y - 46, w: 48, h: 50 };
-    if (aabbOverlap(p.hitbox, pkBox)) {
+    if (!p.deep && aabbOverlap(p.hitbox, pkBox)) {
       pk.collected = true;
       if (pk.kind === "part") {
         grabPart(pk);
@@ -7480,6 +7535,7 @@ function updatePlaying(dt) {
         rumbleGamepad(0.35, 0.45, 130);
       } else {
         // Glowing Cyan Water Vial Pickup (balanced 3 Vials, 5 with Distiller)!
+        waterLore();
         sound.playPickup(false);
         p.addSuper(12);
         const gain = state.econ && state.econ.hasPurifier ? 5 : 3;
@@ -7528,6 +7584,7 @@ function updatePlaying(dt) {
     const p1Up = p.hp > 0 && !(p.coopReviveTimer > 0);
     const target = mateUp && (!p1Up || Math.abs(mate.footX - en.cx) < Math.abs(p.footX - en.cx)) ? mate : p;
     en.after = target.characterId;
+    if (target.deep) { en.flash = 0; continue; } // he slipped away into the picture: they lost him
     const enX = en.x;
     if (lvl.raid) raidThink(en, dt, target, state.projectiles, fx, lvl); else en.update(dt, target, state.projectiles, fx);
     if (lvl.grids) { const hit = villainMeetsBlocks(lvl, en, enX, dt); if (hit && !(en.stunTimer > 0) && (hit.k === "D" || !lvl.raid) && !isCalm(en)) { en.wallT = (en.wallT || 0) + dt; if (en.wallT > 0.5) { en.wallT = 0; for (const g of lvl.grids) if (g === en.onBlocks) for (let r = hit.r; r > hit.r - 3; r--) g.hit(hit.c, r, 2, fx); } } if (isCalm(en)) continue; }
@@ -8543,11 +8600,12 @@ function updatePlaying(dt) {
       };
       p2MoveInput.floorTarget = p2MoveInput.down ? floorTargetFor(p2) : null;
       const p2x = p2.x, p2y = p2.y; p2.holdDown = Boolean(p2MoveInput.down);
-      p2.update(dt, p2MoveInput, ledges(lvl, p2), p2ArenaBounds, fx, lvl.ladders, lvlWorldW);
-      if (lvl.grids) heroMeetsBlocks(lvl, p2, p2x, p2y, fx, burst);
+      const p2In = walkDepth(p2, p2MoveInput, dt, lvl, depthApi);
+      if (!p2In) p2.update(dt, p2MoveInput, ledges(lvl, p2), p2ArenaBounds, fx, lvl.ladders, lvlWorldW);
+      if (lvl.grids && !p2In) heroMeetsBlocks(lvl, p2, p2x, p2y, fx, burst);
       const shotsBefore = state.projectiles.length;
-      p2.realGun = Boolean(lvl.isHallway && !lvl.isRaid); if (p2Input.gpShoot) p2.tryShoot(state.projectiles, fx);
-      for (let si = shotsBefore; si < state.projectiles.length; si++) state.projectiles[si].fromP2 = true;
+      p2.realGun = Boolean(lvl.isHallway && !lvl.isRaid); if (p2Input.gpShoot && !p2In) p2.tryShoot(state.projectiles, fx);
+      for (let si = shotsBefore; si < state.projectiles.length; si++) { state.projectiles[si].fromP2 = true; if (p2.zoff) state.projectiles[si].zo = p2.zoff; }
 
       // Gentle camera rubber-band: if P2 falls behind the camera edge, feather-warp right beside P1!
       if (p2.x < state.cameraX - 72 || p2.x > state.cameraX + 1340) {
@@ -8561,7 +8619,7 @@ function updatePlaying(dt) {
       for (const pk of lvl.pickups) {
         if (pk.collected || pk.fall > 0) continue;
         const pkBox = { x: pk.x - 22, y: pk.y - 34, w: 44, h: 38 };
-        if (aabbOverlap(p2.hitbox, pkBox)) {
+        if (!p2.deep && aabbOverlap(p2.hitbox, pkBox)) {
           pk.collected = true;
           sound.playPowerup();
           if (pk.kind === "part") {
@@ -8899,7 +8957,7 @@ function frameLoop(ts) {
           }
         }
       } else {
-        if (state.sky) updateSky(dt); else updatePlaying(dt);
+        if (state.sky) updateSky(dt); else { updatePlaying(dt); checkRoad(dt); }
       }
     } else if (state.mode === "lockpick") {
       safeGame.update(dt);

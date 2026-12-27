@@ -3,6 +3,14 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.30: skyscraper climbs, walking into the picture, real dust, why water is money
+- `js/highrise.js` (Highrise, a Climb): halfway through Sector 07, Shadow-Cat Docks, Time-Warp Park and City Hall the road is buried under a collapsed tower. Walk into it and you climb the skyscraper: ladders, broken ledges, balconies. TOWERS lists where, how tall, how busy. Every third row is solid and a checkpoint. BIG things cost a heart and drop you a floor, SMALL ones make you wobble, PRIZES (gold ring) are caught. Roof crew, then the zip line. `clearRoad` / `holdRoad` / `drawDeadEnd` are the wreck on the street; `startTower` / `leaveTower` / `checkRoad` in game.js. The street stays loaded behind it. `state.flight.tower` marks it.
+- The door raids are off (RAIDS in level.js is empty; the code in js/raid.js is still there). Those doors are bug buildings again.
+- `js/depth.js`: up/down on any street steps back and forth a little (drawing only). SCENES has the paintings with real paths: walk areas, what hides you, loot. So far only the cavern with the two bridges (Level 2). Fights call you back to the street; villains lose you while you are inside.
+- `drawDust` in depth.js is the dust everywhere now: specks fixed to the place, not to the screen.
+- First vial ever: banner about poisoned rivers (`waterLore`). Clips still to record: `squad_break` (Captain), `water_lore` (General). Add the mp3 and the id in RECORDED_CLIPS.
+- `tools/hrbot.py [level] [0 real, 1 no damage, 2 nothing thrown]` climbs the towers by itself.
+
 ## v3.0.29: Grounded opens with the whole team in the air
 - `js/squadrun.js` (SquadRun, a SkyRun with a script): poster, all four fly over Ellay, the Captain sends everybody off (Betto shrinks into the distance, Socrates climbs away at 45 degrees, Petra speeds off ahead), three waves of drones on parachutes (5, 7, 9), then flak brings you down while the General says `grounded_down`. It runs straight into `startGrounded(0, true)`; score carries over. SCRIPT and WAVES at the top hold the timing.
 - It replaces the old flight 7 and its boss. A knockout during the drones restarts at the drones (`flight.dist = 1`).

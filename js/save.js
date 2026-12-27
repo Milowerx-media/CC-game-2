@@ -45,7 +45,7 @@ export function serializeCampaignState(state) {
     schema: SAVE_SCHEMA_VERSION,
     savedAt: Date.now(),
     levelIndex: Math.max(0, Math.min(7, Number(state.levelIndex) || 0)),
-    stage: state.saveStage || (state.flight ? (state.flight.climb ? "climb" : { 3: "boat", 7: "grounded" }[state.flight.num] || "") : ""),
+    stage: state.saveStage || (state.flight && !state.flight.tower ? (state.flight.climb ? "climb" : { 3: "boat", 7: "grounded" }[state.flight.num] || "") : ""),
     climbFloor: state.flight && (state.flight.climb || state.flight.grounded) ? Math.max(0, Number(state.flight.dist) || 0) : 0,
     selectedHero: state.selectedHero || "cockatoo",
     checkpointX: Math.max(120, Math.round(Number(state.checkpointX) || 160)),

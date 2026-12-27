@@ -1,0 +1,24 @@
+# A bot climbs every skyscraper by itself. usage: hrbot.py [level index] [god 0/1]
+import sys; sys.path.insert(0,'/home/claude'); from tw import *
+g=G(1280,720); lv=[int(sys.argv[1])] if len(sys.argv)>1 else [0,2,5,6]; god=int(sys.argv[2]) if len(sys.argv)>2 else 1
+BOT="""(()=>{ clearInterval(window.BOT); window.LOG={hits:0,wob:0,got:0,kos:0,row:0}; let jt=0;
+window.BOT=setInterval(()=>{ const s=T.state.sky,I=T.input,p=T.state.player; if(!s||!s.plats||s.done){I.left=I.right=I.up=I.down=I.spaceJumpHeld=false;return}
+ if(%d)p.hp=4; if(GOD2)s.items=s.items.filter(q=>q.t<0); const r=s.riders[0]; if(r.tum>.6)LOG.hits++; if(r.wob>.4)LOG.wob++;
+ I.left=I.right=I.up=I.shoot=false; const x=p.footX,y=p.footY,row=Math.floor((-y+6)/196); LOG.row=Math.max(LOG.row,row); jt--; if(jt<=0)I.spaceJumpHeld=false;
+ if(r.lad){I.up=true;return}
+ if(row>=s.T.rows){ I.shoot=true; const f=s.foes.filter(e=>e.top)[0]; const tx=f?f.x+(f.x>x?-200:200):1140; if(f){ if(Math.abs(tx-x)>40){I[tx>x?'right':'left']=true}else p.facing=Math.sign(f.x-x) } else I.right=true; return }
+ const Y=-row*196, L=s.ladders.find(l=>l[1]===Y), S=s.stepList.find(q=>q[1]===Y-98), ex=L?L[0]:S?S[0]:x, on=S&&Math.abs(y-(Y-98))<4;
+ if(on){ if(jt<-4){I.spaceJumpHeld=true;jt=14} return }
+ const d=ex-x; if(Math.abs(d)>12)I[d>0?'right':'left']=true;
+ if(L&&Math.abs(d)<24)I.up=true; if(S&&Math.abs(d)<40&&p.onGround&&jt<-4){I.spaceJumpHeld=true;jt=14}
+ const dir=Math.sign(d), ps=s.plats.filter(f=>f[2]===Y); if(row>0&&p.onGround){ const f=ps.find(f=>x>=f[0]-14&&x<=f[1]+14); if(f){ const e=dir>0?f[1]:f[0]; if(Math.abs(e-x)<26&&!(ex>f[0]&&ex<f[1])&&jt<-4){I.spaceJumpHeld=true;jt=14} } }
+},33)})()""".replace('GOD2','true' if god==2 else 'false')%god
+for i in lv:
+    g.level(i,'cockatoo'); g.e(f"(()=>{{T.state.enemies=[];T.x('startTower(0)')}})()"); g.e(BOT); t=time.time(); n=0; last=0
+    while time.time()-t<170:
+        g.w(400)
+        if i==lv[0] and time.time()-last>9: last=time.time(); g.shot(f'b{n}'); n+=1
+        st=g.e("[!!T.state.sky,T.state.mode]")
+        if not st[0] or st[1]!='playing': break
+    print('level',i,'done' if not st[0] else 'STUCK '+st[1],round(time.time()-t),'s',g.e("[LOG,T.state.player.hp,T.state.player.footX]"),g.err[:3],flush=True)
+g.close()

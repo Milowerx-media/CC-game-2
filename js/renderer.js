@@ -1,25 +1,27 @@
-import { hiCell } from "./hires.js?v=541";
-import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=541";
-import { drawBarrel, barrelOf } from "./barrels.js?v=541";
-import { drawTomcat } from "./tomcat.js?v=541";
-import { drawStormSky, drawStormRain } from "./storm.js?v=541";
-import { drawKo } from "./bossanim.js?v=541";
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=541";
-import { bossAnim } from "./bossanim.js?v=541";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=541";
-import { drawFreed } from "./redeyes.js?v=541";
-import { ART_SCALE, gunTip, heroPose } from "./heroart.js?v=541";
-import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=541";
-import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=541";
-import { talkOpen } from "./beaks.js?v=541";
-import { HERO_SIZE, thugScale } from "./entities.js?v=541";
+import { hiCell } from "./hires.js?v=542";
+import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=542";
+import { drawBarrel, barrelOf } from "./barrels.js?v=542";
+import { drawTomcat } from "./tomcat.js?v=542";
+import { drawStormSky, drawStormRain } from "./storm.js?v=542";
+import { drawKo } from "./bossanim.js?v=542";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=542";
+import { bossAnim } from "./bossanim.js?v=542";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=542";
+import { drawFreed } from "./redeyes.js?v=542";
+import { ART_SCALE, gunTip, heroPose } from "./heroart.js?v=542";
+import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=542";
+import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=542";
+import { drawDust, drawInside, placed } from "./depth.js?v=542";
+import { drawDeadEnd } from "./highrise.js?v=542";
+import { talkOpen } from "./beaks.js?v=542";
+import { HERO_SIZE, thugScale } from "./entities.js?v=542";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=541";
+} from "./level.js?v=542";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -636,14 +638,7 @@ export function renderGame(ctx, state) {
       subMist.addColorStop(1, "rgba(8, 32, 26, 0.24)");
       ctx.fillStyle = subMist;
       ctx.fillRect(cameraX - 40, GROUND_Y - 56, W + 80, 720 - (GROUND_Y - 56));
-      ctx.fillStyle = "rgba(110, 255, 205, 0.42)";
-      for (let s = 0; s < 24; s++) {
-        const sx = cameraX + (((s * 97 + time * (16 + (s % 4) * 5)) % W + W) % W);
-        const sy = 140 + ((s * 67 + Math.sin(time * 1.8 + s) * 28) % 480);
-        ctx.beginPath();
-        ctx.arc(sx, sy, 1.5 + (s % 3) * 0.7, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      drawDust(ctx, cameraX, W, time, "130,255,215", 40);
     } else if (theme === "docks") {
       // Crisp live midnight storm rain streaks + cool harbor mist along pier edge
       const pierMist = ctx.createLinearGradient(0, GROUND_Y - 40, 0, 720);
@@ -780,6 +775,8 @@ export function renderGame(ctx, state) {
   }
 
   if (level.grids) { if (!level.isRaid) for (const g of level.grids) g.drawBack(ctx, cameraX, W); reView(); }
+  if (hasThemePano) { drawInside(ctx, level, [player, player2], themePanos, cameraX, W, time, (h) => drawPlayer(ctx, assets, h, time), assets.items || {}); reView(); }
+  if (level.deadEnd && Math.abs(level.deadEnd.x - cameraX - W / 2) < W + 400) drawDeadEnd(ctx, level, GROUND_Y, time);
   // 7. Destructible Crates & Explosive Fuel Barrels!
   for (const c of level.crates) {
     if (c.broken) continue;
@@ -988,30 +985,30 @@ export function renderGame(ctx, state) {
     ctx.restore();
   };
 
-  if (player2) {
+  if (player2 && !player2.deep) {
     if (player2.coopReviveTimer > 0) {
       drawCoopReviveCircle(player2, "P2", "#ffd166");
       ctx.save();
       ctx.globalAlpha = 0.42 + Math.sin(time * 9) * 0.14;
-      drawPlayer(ctx, assets, player2, time);
+      placed(ctx, player2, () => drawPlayer(ctx, assets, player2, time));
       ctx.restore();
     } else {
-      drawPlayer(ctx, assets, player2, time);
+      placed(ctx, player2, () => drawPlayer(ctx, assets, player2, time));
       drawCoopTag(player2, "P2", "#ffd166", 0);
     }
   }
 
   if (doorWalk) {
     drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time);
-  } else {
+  } else if (!player.deep) {
     if (player.coopReviveTimer > 0) {
       drawCoopReviveCircle(player, "P1", "#5ceeff");
       ctx.save();
       ctx.globalAlpha = 0.42 + Math.sin(time * 9) * 0.14;
-      drawPlayer(ctx, assets, player, time);
+      placed(ctx, player, () => drawPlayer(ctx, assets, player, time));
       ctx.restore();
     } else {
-      drawPlayer(ctx, assets, player, time);
+      placed(ctx, player, () => drawPlayer(ctx, assets, player, time));
       if (player2) {
         drawCoopTag(player, "P1", "#5ceeff", 0);
       }
@@ -1030,7 +1027,7 @@ export function renderGame(ctx, state) {
   reView();
   // 14. Projectiles & Spinning Thrown Bombs!
   for (const pr of projectiles) {
-    drawProjectile(ctx, assets, pr, time);
+    if (pr.zo) { ctx.save(); ctx.translate(0, -pr.zo); drawProjectile(ctx, assets, pr, time); ctx.restore(); } else drawProjectile(ctx, assets, pr, time);
   }
   if (bombs && bombs.length > 0) {
     for (const b of bombs) {
@@ -2056,7 +2053,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=541`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=542`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2322,7 +2319,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
 // Pictures only this file needs. null until they have loaded.
 const extraArt = new Map();
 function extra(src) {
-  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=541`; extraArt.set(src, im); }
+  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=542`; extraArt.set(src, im); }
   const im = extraArt.get(src); return im.complete && im.naturalWidth ? im : null;
 }
 if (typeof Image !== "undefined") { extra("assets/crates.webp"); extra("assets/hydrant_water.webp"); }
@@ -7995,14 +7992,7 @@ function drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor) 
     ctx.fillStyle = warmWash;
     ctx.fillRect(0, 100, hallW, GROUND_Y - 100);
 
-    ctx.fillStyle = "rgba(255, 238, 198, 0.32)";
-    for (let i = 0; i < 22; i++) {
-      const mx = (i * 117 + time * (10 + (i % 4) * 3)) % hallW;
-      const my = 150 + ((i * 67 + Math.sin(time * 1.4 + i) * 24) % 400);
-      ctx.beginPath();
-      ctx.arc(mx, my, 1.4 + (i % 2) * 0.8, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    drawDust(ctx, cameraX, W, time);
   } else {
     const wallGrad = ctx.createLinearGradient(0, 0, 0, H);
     wallGrad.addColorStop(0, "#1c1814");
