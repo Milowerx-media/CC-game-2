@@ -5,7 +5,7 @@
 
 ## v3.0.27: voices for Grounded
 
-- 15 clips, `assets/voices/grounded_*.mp3`. Betto, Petra, Socrates and Caliban are their usual Fish voices. The General is Mike's Milo voice from Fish, lowered 6.5 to 8.5 semitones (Fish has no Blackpaw).
+- 15 clips, `assets/voices/grounded_*.mp3`. Betto, Petra, Socrates and Caliban are their usual Fish voices. The General is Mike's Milo voice from Fish, lowered 3.3 semitones, the same treatment as his real Blackpaw recordings (8.5 sounded like a monster).
 - Lines never cut each other off: the bomber clock starts with the General's "Bombers inbound!" and the flight out waits for the last word.
 
 ## v3.0.26: GROUNDED (Level 9) and 11 levels
