@@ -3,6 +3,11 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.28: the General's real voice in Grounded
+
+- His 8 lines are Mike's own recordings (`blackpaw_added.wav`), cut from the last good take, same 3.3 semitone treatment as his other 41.
+- Art sharpening in progress: `Claude/Sharpen art` on the Mac (916 pictures through Draw Things). `manifest.json` there says how each picture goes back into its sheet. Match colours to the originals when putting them back.
+
 ## v3.0.27: voices for Grounded
 
 - 15 clips, `assets/voices/grounded_*.mp3`. Betto, Petra, Socrates and Caliban are their usual Fish voices. The General is Mike's Milo voice from Fish, lowered 3.3 semitones, the same treatment as his real Blackpaw recordings (8.5 sounded like a monster).

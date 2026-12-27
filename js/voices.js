@@ -352,7 +352,7 @@ function nextTake(id) {
 }
 
 const RECORDED_CLIPS = new Set([
-  // Grounded (Fish Audio), December 27. The General is Mike's own Milo voice, lowered.
+  // Grounded (Fish Audio), December 27. The General's 8 lines are Mike's own recordings.
   "grounded_down", "grounded_missing_betto", "grounded_missing_socrates", "grounded_missing_petra", "grounded_slow", "grounded_crack", "grounded_camp", "grounded_bombers", "grounded_flatten", "grounded_thanks_betto", "grounded_helium_betto", "grounded_thanks_socrates", "grounded_helium_socrates", "grounded_thanks_petra", "grounded_helium_petra",
   // Milo (his own voice: Mike Milo, through Fish Audio), December 26. Two takes of every line.
   "npc_milo_hello_1", "npc_milo_hello_1_alt", "npc_milo_hello_new_2", "npc_milo_hello_new_2_alt", "npc_milo_warm_1", "npc_milo_warm_1_alt", "npc_milo_warm_2", "npc_milo_warm_2_alt", "npc_milo_warm_3", "npc_milo_warm_3_alt", "npc_milo_warm_4", "npc_milo_warm_4_alt", "npc_milo_friend", "npc_milo_friend_alt", "npc_milo_gift_1", "npc_milo_gift_1_alt", "npc_milo_gift_2", "npc_milo_gift_2_alt", "npc_milo_gift_3", "npc_milo_gift_3_alt", "npc_milo_chat_1_1", "npc_milo_chat_1_1_alt", "npc_milo_chat_1_2", "npc_milo_chat_1_2_alt", "npc_milo_chat_2_1", "npc_milo_chat_2_1_alt", "npc_milo_chat_2_2", "npc_milo_chat_2_2_alt", "npc_milo_chat_3_1", "npc_milo_chat_3_1_alt", "npc_milo_chat_3_2", "npc_milo_chat_3_2_alt", "npc_milo_chat_4_1", "npc_milo_chat_4_1_alt", "npc_milo_chat_4_2", "npc_milo_chat_4_2_alt", "npc_milo_chat_5_1", "npc_milo_chat_5_1_alt", "npc_milo_chat_5_2", "npc_milo_chat_5_2_alt", "npc_milo_chat_6_1", "npc_milo_chat_6_1_alt", "npc_milo_chat_6_2", "npc_milo_chat_6_2_alt", "npc_milo_chat_7_1", "npc_milo_chat_7_1_alt", "npc_milo_chat_7_2", "npc_milo_chat_7_2_alt", "npc_milo_chat_8_1", "npc_milo_chat_8_1_alt", "npc_milo_chat_8_2", "npc_milo_chat_8_2_alt", "npc_milo_chat_9_1", "npc_milo_chat_9_1_alt", "npc_milo_chat_10_1", "npc_milo_chat_10_1_alt", "npc_milo_chat_11_1", "npc_milo_chat_11_1_alt", "npc_milo_chat_12_1", "npc_milo_chat_12_1_alt",
@@ -608,7 +608,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=539`);
+      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=540`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;

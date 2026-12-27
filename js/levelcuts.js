@@ -3,16 +3,16 @@
 //   LEVEL CARD:     hard cut to the next level's painted title card -> straight into the action.
 // The art is assets/cards/level_1.webp to level_8.webp (16:9). Swap a file to change a card.
 
-import { sound } from "./audio.js?v=539";
+import { sound } from "./audio.js?v=540";
 
 const CARD_SECONDS = 3.4;
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const commas = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const PICS = {}, PARTY = ["victory", "cheer_cockatoo", "cheer_petra", "cheer_socrates", "cheer_betto", "medals"];
-const pic = (n) => { if (!PICS[n]) { PICS[n] = new Image(); PICS[n].src = `assets/story/${n}.webp?v=539`; } const i = PICS[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
+const pic = (n) => { if (!PICS[n]) { PICS[n] = new Image(); PICS[n].src = `assets/story/${n}.webp?v=540`; } const i = PICS[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
 // Who stands where on the podium: x, feet, height on a 1280 x 720 picture, 1 = facing the other way, when he lands
 const TEAM = [["betto", 838, 512, 172, 0, 0.95], ["socrates", 545, 492, 146, 0, 0.75], ["petra", 737, 492, 142, 0, 0.85], ["cockatoo", 640, 466, 186, 0, 0.62]];
-const cardArt = (num) => `assets/cards/level_${num}.webp?v=539`;
+const cardArt = (num) => `assets/cards/level_${num}.webp?v=540`;
 
 export class LevelCuts {
   constructor(parent) {
@@ -50,7 +50,7 @@ export class LevelCuts {
     this.stamp = el("div", `cut-rank cut-medal rank-${info.rank}`, r);
     this.stamp.style.backgroundPositionX = `${["S", "A", "B", "C"].indexOf(info.rank) * 25}%`; el("b", "", this.stamp, info.rank);
     if (info.part) { // the radio tower part you just won
-      this.part = el("div", "cut-part", r); const im = el("img", "", this.part); im.src = `assets/items/${info.part.art}.png?v=539`; im.alt = info.part.name;
+      this.part = el("div", "cut-part", r); const im = el("img", "", this.part); im.src = `assets/items/${info.part.art}.png?v=540`; im.alt = info.part.name;
       el("b", "", this.part, info.part.name); el("small", "", this.part, `TOWER PART ${info.part.num} OF 7`);
     } else this.part = null;
     this.foot = el("div", "cut-foot", box);
