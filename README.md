@@ -1,6 +1,6 @@
 # Captain Cockatoo and the Feathered Freedom Fighters (`CC-game`)
 
-**Current Version:** `v3.0.25`, The Radio Tower (8 levels, with hover bike rides, a boat chase and The Climb between them, for one or two players). **Working on the code? Read [HANDOFF.md](HANDOFF.md) first.** Some feature notes below are from older versions.
+**Current Version:** `v3.0.26`, The Radio Tower (8 levels, with hover bike rides, a boat chase and The Climb between them, for one or two players). **Working on the code? Read [HANDOFF.md](HANDOFF.md) first.** Some feature notes below are from older versions.
 
 A 5-level cinematic side-scrolling action game with **1.5× people-sized stitched HD city streets**, **walkable 3/4 building interiors with real furniture occlusion**, **live tag-team hero swapping**, **signature Super Moves**, **4 throwable tactical bombs**, **wearable/breakable Kevlar & Titanium armor with repair shops in every level**, a **4-screen full-color Feather-Phone OS 4.0 trade & City of Ellay Warp-Beacon map system**, **15 unique character merchants**, a **4-track dynamic crossfading soundtrack with automatic dialogue ducking**, and **full Android/iOS Multi-Touch, Xbox Controller, Keyboard, and 3-Button Mouse support**—built as a zero-dependency HTML5 Canvas ES-module web app ready for **GitHub Pages**.
 
@@ -19,11 +19,17 @@ Swap heroes on the fly anytime during combat with **Xbox `LB`** or **`Tab`**:
 ## 5-Level Story Campaign
 Every level opens with a full-screen **Mission Crisis Cutscreen** explaining **The Problem** and **Mission Objective**, and ends with a story debrief:
 
-1. **Level 1 — Ashes of Sector 07**: Fight down a continuous 15-landmark post-nuclear boulevard (*Fast Food & Burgers, Coffee Shop, Supply & Trade, Cinema, County Hospital, Supermarket, Hillside School, Sunrise Retirement Home, Stadium, Scrap & Repair, Warehouse, Oakwood Cemetery, Radio Free Wasteland, Factory*), topple **Ratini's Colossal 3-Phase Titan Scrap-Mech**, and defeat **Mecha-Caliban MK-IV**.
-2. **Level 2 — The Flooded Subways**: Night-metro assault through the **Underground Grand Bazaar** & **Subway Armory**, stopping Ratini's **Tunnel Crusher** and **Subway Drill-Titan**.
-3. **Level 3 — Shadow-Cat Docks**: Stormy midnight rain battle through the **Dockside Rusty Tap** & **Harbor Scrap & Repair**, sinking the **Syndicate Ironclad Gunboat Mech**.
-4. **Level 4 — The Clockwork Factory**: Reclaim Socrates's stolen Feather-Corps foundry and dismantle the **Iron Mantis** and **Clockwork Titan Golem**.
-5. **Level 5 — Caliban's Sky-Fortress**: Final twilight lightning-storm showdown against the **Royal Guard** and **Emperor Caliban — Final Exo-Titan**.
+1. **Ashes of Sector 07**
+2. **The Flooded Subways**
+3. **Boat Chase** (ride)
+4. **Shadow-Cat Docks**
+5. **The Clockwork Factory**
+6. **The Climb** (vertical level)
+7. **Caliban's Sky-Fortress**
+8. **The Overgrown Time-Warp**
+9. **Grounded** (tread bikes, rescue, bombers)
+10. **City Hall Citadel Siege**
+11. **Skyline Chase** (finale)
 
 ---
 

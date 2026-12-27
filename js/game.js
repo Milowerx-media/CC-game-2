@@ -1,32 +1,34 @@
-import { drawRadio } from "./radio.js?v=537";
-import { KO, SHEETS } from "./bosssheets.js?v=537";
-import { KO_TIME, koPose } from "./bossanim.js?v=537";
-import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=537";
-import { loadBossAnim } from "./bossanim.js?v=537";
-import { Climb } from "./climb.js?v=537";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=537";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=537";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=537";
-import { FREED, updateFreed } from "./redeyes.js?v=537";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=537";
-import { AssetStore } from "./sprites.js?v=537";
-import { sound } from "./audio.js?v=537";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=537";
-import { voices } from "./voices.js?v=537";
-import { Reveal } from "./reveal.js?v=537";
-import { Credits } from "./credits.js?v=537";
-import { BARRELS } from "./barrels.js?v=537";
-import { LockpickMinigame } from "./lockpick.js?v=537";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=537";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=537";
-import { BoatRun } from "./boatrun.js?v=537";
-import { LevelCuts } from "./levelcuts.js?v=537";
-import { DEV, DevTools } from "./devmode.js?v=537";
+import { drawRadio } from "./radio.js?v=538";
+import { KO, SHEETS } from "./bosssheets.js?v=538";
+import { KO_TIME, koPose } from "./bossanim.js?v=538";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=538";
+import { loadBossAnim } from "./bossanim.js?v=538";
+import { Climb } from "./climb.js?v=538";
+import { Grounded } from "./grounded.js?v=538";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=538";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=538";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=538";
+import { FREED, updateFreed } from "./redeyes.js?v=538";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=538";
+import { AssetStore } from "./sprites.js?v=538";
+import { sound } from "./audio.js?v=538";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=538";
+import { voices } from "./voices.js?v=538";
+import { Reveal } from "./reveal.js?v=538";
+import { Credits } from "./credits.js?v=538";
+import { BARRELS } from "./barrels.js?v=538";
+import { LockpickMinigame } from "./lockpick.js?v=538";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=538";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=538";
+import { BoatRun } from "./boatrun.js?v=538";
+import { LevelCuts } from "./levelcuts.js?v=538";
+import { DEV, DevTools } from "./devmode.js?v=538";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   BOSS_TRIGGER_X,
   CAMPAIGN_LEVELS,
+  LEVELS_SHOWN,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
@@ -35,7 +37,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=537";
+} from "./level.js?v=538";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -53,14 +55,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=537";
-import { talkOpen } from "./beaks.js?v=537";
-import { KINDS, steerMagic } from "./magic.js?v=537";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=537";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=537";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=537";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=537";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=537";
+} from "./entities.js?v=538";
+import { talkOpen } from "./beaks.js?v=538";
+import { KINDS, steerMagic } from "./magic.js?v=538";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=538";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=538";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=538";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=538";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=538";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -87,11 +89,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=537";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=537";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=537";
+} from "./economy.js?v=538";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=538";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=538";
 
-export const GAME_VERSION = "v3.0.25";
+export const GAME_VERSION = "v3.0.26";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -700,7 +702,7 @@ function syncTitleGamepadFocus() {
     const map = { cockatoo: ui.selectCockatoo, petra: ui.selectPetra, socrates: ui.selectSocrates, betto: ui.selectBetto };
     if (map[state.selectedHero]) map[state.selectedHero].classList.add("gp-focused");
   } else if (gamepadState.titleRow === 1) {
-    const pill = lvlPills.find((el) => Number(el.dataset.level) === state.levelIndex && Boolean(el.dataset.climb) === Boolean(state.pickClimb));
+    const pill = lvlPills.find((el) => Number(el.dataset.level) === state.levelIndex && (el.dataset.ride || "") === (state.pickRide || ""));
     if (pill) pill.classList.add("gp-focused");
   } else {
     const btn = actBtns[gamepadState.titleBtnIdx % Math.max(1, actBtns.length)];
@@ -1779,24 +1781,24 @@ function renderHighScoresList() {
 function syncLevelPreview() {
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
   if (ui.hudLevelBadge) {
-    ui.hudLevelBadge.textContent = `LEVEL ${meta.num} / ${CAMPAIGN_LEVELS.length}`;
+    ui.hudLevelBadge.textContent = `LEVEL ${shownNum(meta)} / ${LEVELS_SHOWN}`;
     ui.hudLevelBadge.style.background = `linear-gradient(135deg, ${meta.accent}, #ff5436)`;
   }
   if (ui.levelBriefPreview) {
     const tag = ui.levelBriefPreview.querySelector(".lbp-tag");
-    if (tag) tag.textContent = `⚠ LEVEL ${meta.num} CRISIS`;
+    if (tag) tag.textContent = `⚠ LEVEL ${shownNum(meta)} CRISIS`;
     ui.levelBriefPreview.style.borderColor = meta.accent;
   }
   if (ui.levelBriefText) {
-    ui.levelBriefText.textContent = meta.problem || meta.subtitle;
+    ui.levelBriefText.textContent = (RIDES[state.pickRide] || {}).problem || meta.problem || meta.subtitle;
   }
   if (ui.btnStart) {
-    ui.btnStart.textContent = `PLAY LEVEL ${meta.num}: ${meta.shortTitle.toUpperCase()}`;
+    ui.btnStart.textContent = `PLAY LEVEL ${shownNum(meta)}: ${(RIDES[state.pickRide] || {}).title || meta.shortTitle.toUpperCase()}`;
   }
 }
 
-function selectLevel(idx, autoHero = true, climb = false) {
-  state.pickClimb = climb; // the vertical level that sits between 4 and 5
+function selectLevel(idx, autoHero = true, ride = "") {
+  state.pickRide = ride; // "boat", "climb" or "grounded": the rides that are levels of their own
   state.levelIndex = Math.max(0, Math.min(CAMPAIGN_LEVELS.length - 1, idx));
   if (autoHero && LEVEL_AUTO_HERO[state.levelIndex]) {
     state.selectedHero = LEVEL_AUTO_HERO[state.levelIndex];
@@ -1807,7 +1809,7 @@ function selectLevel(idx, autoHero = true, climb = false) {
   }
   if (ui.levelSelect) {
     ui.levelSelect.querySelectorAll(".lvl-pill").forEach((el) => {
-      el.classList.toggle("selected", Number(el.dataset.level) === state.levelIndex && Boolean(el.dataset.climb) === Boolean(state.pickClimb));
+      el.classList.toggle("selected", Number(el.dataset.level) === state.levelIndex && (el.dataset.ride || "") === (state.pickRide || ""));
     });
   }
   syncLevelPreview();
@@ -1821,9 +1823,9 @@ function selectLevel(idx, autoHero = true, climb = false) {
 function stepLevelPick(dir) {
   const pills = ui.levelSelect ? Array.from(ui.levelSelect.querySelectorAll(".lvl-pill")) : [];
   if (!pills.length) return;
-  const at = Math.max(0, pills.findIndex((el) => Number(el.dataset.level) === state.levelIndex && Boolean(el.dataset.climb) === Boolean(state.pickClimb)));
+  const at = Math.max(0, pills.findIndex((el) => Number(el.dataset.level) === state.levelIndex && (el.dataset.ride || "") === (state.pickRide || "")));
   const el = pills[(at + dir + pills.length) % pills.length];
-  selectLevel(Number(el.dataset.level), true, Boolean(el.dataset.climb));
+  selectLevel(Number(el.dataset.level), true, el.dataset.ride || "");
 }
 
 function cycleTagTeamHero() {
@@ -1963,7 +1965,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=537`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=538`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2211,7 +2213,7 @@ function ratiniTalks(dt, health) {
 // === LEVEL 8: HOVER BIKES (the level itself lives in skyrun.js) ===
 let skyRun = null, boatRun = null;
 const skyHooks = {
-  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 8 // ${name}`; },
+  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 11 // ${name}`; },
   hp: () => { syncHpHud(); syncP2Hud(); syncPowerupHud(); },
   rumble: (a, b, ms) => rumbleGamepad(a, b, ms),
   quip: (kind) => voices.sayCombatQuip(state.selectedHero, kind, kind === "victory"),
@@ -2231,7 +2233,7 @@ const skyHooks = {
     if (ui.bossTitle) ui.bossTitle.textContent = title;
     if (ui.bossBarFill) ui.bossBarFill.style.width = "100%";
     ui.bossHud.classList.remove("hidden");
-    showBanner("LEVEL 8 FINAL BOSS", "EMPEROR CALIBAN: CLIMB OR DIVE PAST HIS FLAMES!", 3);
+    showBanner("LEVEL 11 FINAL BOSS", "EMPEROR CALIBAN: CLIMB OR DIVE PAST HIS FLAMES!", 3);
     voices.sayCombatQuip(state.selectedHero, "boss", true);
   },
   say: (id, text, who) => voices.speakLine(id, text, who),
@@ -2243,9 +2245,13 @@ const skyHooks = {
   gameOver: () => { sound.playExplosion(false); setMode("gameover"); },
   // flights between levels
   halfway: (dist) => { state.flight.dist = dist; sound.playCheckpoint(); showBanner("CHECKPOINT", "HALFWAY THERE", 1.8); },
-  arriving: (num) => { sound.playVictory(); showBanner("NOW ARRIVING", CAMPAIGN_LEVELS[num - 1].title, 2.4); },
+  arriving: (num) => {
+    if (num === 7) { sound.playExplosion(true); sound.playBossRoar(); fx.shake(26, 1.2); rumbleGamepad(1, 1, 700); showBanner("WE'RE HIT!", "GOING DOWN!", 2.4); return; } // City Hall's guns: see js/grounded.js
+    sound.playVictory(); showBanner("NOW ARRIVING", CAMPAIGN_LEVELS[num - 1].title, 2.4); },
   arrived: () => {
+    const shotDown = state.flight && state.flight.num === 7;
     state.flight = null; state.sky = null;
+    if (shotDown) { groundedCard(); return; }
     startGame(false, true);
     saveCampaignProgress(state); // keep the water vials picked up on the way
   },
@@ -2287,6 +2293,7 @@ const climbHooks = {
   climbed: () => { state.flight = null; state.sky = null; saveCampaignProgress(state); openBriefing(5, () => startFlight(5)); }
 };
 function startClimb(floor = 0) {
+  state.pickRide = "";
   state.flight = { num: 5, dist: floor, climb: true };
   state.levelIndex = 4;
   prepareRide();
@@ -2296,13 +2303,48 @@ function startClimb(floor = 0) {
   sound.setBossMode(false); sound.setInteriorMode(false);
   ui.bossHud.classList.add("hidden");
   syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
-  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = "THE CLIMB";
+  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 6 / ${LEVELS_SHOWN}`;
   setMode("playing");
   showBanner("THE CLIMB", "GET TO THE BIKES ON THE ROOF!", 2.6);
 }
 
+// Grounded (js/grounded.js): shot down on the way to City Hall. stop = the checkpoint to start from.
+let groundRun = null;
+const groundHooks = {
+  ...climbHooks,
+  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 9 // ${name}`; },
+  escaped: () => { state.flight = null; state.sky = null; startGame(false, true); saveCampaignProgress(state); }
+};
+function startGrounded(stop = 0) {
+  state.pickRide = "";
+  state.flight = { num: 7, dist: stop, grounded: true };
+  state.levelIndex = 6;
+  prepareRide();
+  if (!groundRun) groundRun = new Grounded({ state, fx, assets, hooks: groundHooks, talking: (id) => voices.isSpeakerTalking(id), onStop: (i) => { state.flight.dist = i; triggerCampaignAutoSave("CHECKPOINT"); } });
+  groundRun.reset(stop);
+  state.sky = groundRun;
+  sound.setBossMode(false); sound.setInteriorMode(false);
+  ui.bossHud.classList.add("hidden");
+  syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
+  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 9 / ${LEVELS_SHOWN}`;
+  setMode("playing");
+  showBanner("LEVEL 9 // GROUNDED", stop ? "BACK ON THE BIKE!" : "HANG ON!", 2.4);
+}
+function groundedCard() { state.levelIndex = 6; setMode("levelcard"); cuts.card({ num: state.selectedHero === "betto" || (state.coopEnabled && state.p2Hero === "betto") ? "grounded_b" : "grounded", shown: 9, title: "GROUNDED", onDone: () => startGrounded() }); }
+
+// Rides that count as levels. key = data-ride on the title screen and "stage" in a save. idx = the level each one leads to.
+const RIDES = {
+  boat: { shown: 3, title: "BOAT CHASE", problem: "There's a storm over the harbor and the only way to the docks is by water. General Fang's speedboats know you're coming!" },
+  climb: { shown: 6, title: "THE CLIMB", problem: "The way up to the Sky-Fortress is in pieces. The hover bikes are on the roof of a bombed-out tower, and somebody took out the stairs!" },
+  grounded: { shown: 9, title: "GROUNDED", problem: "Shot down over the badlands! No helium, one of the team is captured, and the only way out is across the valley floor." }
+};
+const NEXT_RIDE = { 2: "boat", 4: "climb", 6: "grounded" };
+const shownNum = (meta) => (RIDES[state.pickRide] || meta).shown;
+const beginRide = { boat: () => openBriefing(3, () => startFlight(3)), climb: () => openBriefing("climb", () => startClimb()), grounded: () => groundedCard() };
+
 // The ride to the next level. The old level stays loaded behind it; the new one is built on arrival.
 function startFlight(num, dist = 0) {
+  state.pickRide = "";
   state.flight = { num, dist };
   state.levelIndex = num - 1;
   const env = { state, fx, assets, hooks: skyHooks, talking: (id) => voices.isSpeakerTalking(id), captions: () => gameSettings.speechBubbles || voices.muted || !voices.ttsEnabled };
@@ -2316,10 +2358,10 @@ function startFlight(num, dist = 0) {
   sound.setBossMode(false); sound.setInteriorMode(false);
   ui.bossHud.classList.add("hidden");
   syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
-  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = byBoat ? "BY BOAT" : "IN FLIGHT";
+  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = byBoat ? `LEVEL 3 / ${LEVELS_SHOWN}` : "IN FLIGHT";
   if (ui.zoneName) ui.zoneName.textContent = `NEXT STOP // ${CAMPAIGN_LEVELS[num - 1].title}`;
   setMode("playing");
-  showBanner("NEXT STOP", CAMPAIGN_LEVELS[num - 1].title, 2.6);
+  showBanner(byBoat ? "LEVEL 3 // BOAT CHASE" : "NEXT STOP", CAMPAIGN_LEVELS[num - 1].title, 2.6);
   if (!dist) voices.speakLine(`${byBoat ? "boat" : "flight"}_${num}`, FLIGHTS[num].line, FLIGHTS[num].who);
 }
 
@@ -2604,7 +2646,7 @@ function syncHeroIdentity() {
   if (ui.selectBetto) ui.selectBetto.classList.toggle("selected", state.selectedHero === "betto");
   if (ui.btnStart) {
     const lvl = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
-    ui.btnStart.textContent = `DEPLOY ${state.pickClimb ? "LEVEL 4½" : lvl.code} AS ${prof.name.toUpperCase()}`;
+    ui.btnStart.textContent = `DEPLOY ${`LEVEL ${shownNum(lvl)}`} AS ${prof.name.toUpperCase()}`;
   }
 }
 
@@ -2835,7 +2877,7 @@ function syncContinueSaveUI() {
   const saved = loadCampaignSave();
   if (ui.btnContinueSave) {
     if (saved) {
-      const lvlNum = (saved.levelIndex || 0) + 1;
+      const lvlNum = (RIDES[saved.stage] || CAMPAIGN_LEVELS[saved.levelIndex || 0] || CAMPAIGN_LEVELS[0]).shown;
       const vials = saved.econ ? (saved.econ.vials || 0) : 0;
       ui.btnContinueSave.textContent = `▶ CONTINUE LVL ${lvlNum} (${vials}💧)`;
       ui.btnContinueSave.classList.remove("hidden");
@@ -2915,11 +2957,13 @@ function continueSavedCampaign() {
   syncHpHud();
   syncScoreHud();
   syncCapsHud();
+  if (saved.stage === "boat") { startFlight(3); return; }
+  if (saved.stage === "grounded") { startGrounded(Math.max(0, Math.min(6, saved.climbFloor || 0))); return; }
   if (saved.stage === "climb") { startClimb(Math.max(0, Math.min(5, saved.climbFloor || 0))); return; }
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
   whenStreetReady(meta.theme, () => {
     setMode("playing");
-    showBanner(`💾 CAMPAIGN RESUMED // LEVEL ${meta.num}`, `${meta.title} — ${state.econ.vials}💧 VIALS RESTORED`, 2.8);
+    showBanner(`💾 CAMPAIGN RESUMED // LEVEL ${meta.shown}`, `${meta.title} — ${state.econ.vials}💧 VIALS RESTORED`, 2.8);
     voices.sayCombatQuip(state.selectedHero, "start", true);
   });
 }
@@ -3068,7 +3112,7 @@ const devTools = new DevTools(ui.titleOverlay.parentElement, {
     const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0], p = state.player;
     const spot = state.sky ? `distance ${Math.round(state.sky.dist)}` : state.interior ? `inside ${state.interior.def.name}` : p ? `x ${Math.round(p.x)}` : "";
     return {
-      where: `${state.flight && state.flight.climb ? "The Climb, before level" : state.flight ? "Flight to level" : "Level"} ${meta.num} ${meta.title} | ${ui.zoneName ? ui.zoneName.textContent : ""} | ${spot} | ${state.selectedHero}${state.player2 ? ` + ${state.p2Hero || "P2"} (2 players)` : ""}`,
+      where: `${state.flight && state.flight.climb ? "The Climb, before level" : state.flight && state.flight.grounded ? "Grounded, before level" : state.flight ? "Flight to level" : "Level"} ${meta.shown} ${meta.title} | ${ui.zoneName ? ui.zoneName.textContent : ""} | ${spot} | ${state.selectedHero}${state.player2 ? ` + ${state.p2Hero || "P2"} (2 players)` : ""}`,
       detail: `${GAME_VERSION} | screen: ${state.mode} | armor ${p ? `${p.hp}/${p.maxHp}` : "?"} | ${getActiveInputProfile()} | ${window.innerWidth}x${window.innerHeight} | ${navigator.userAgent}`
     };
   },
@@ -3115,7 +3159,7 @@ function currentRank() {
 function showLevelCard(onDone, onBriefing = null) {
   const meta = CAMPAIGN_LEVELS[state.levelIndex];
   setMode("levelcard");
-  cuts.card({ num: meta.num, title: meta.title, onDone, onBriefing });
+  cuts.card({ num: meta.num, shown: meta.shown, title: meta.title, onDone, onBriefing });
 }
 
 function showLevelComplete(note = "") {
@@ -3131,9 +3175,9 @@ function showLevelComplete(note = "") {
   const best = DEV.on ? { before: 0, isBest: false } : recordBest(meta.num, state.score);
   const bestLine = best.isBest ? (best.before ? `NEW BEST! Old best: ${best.before.toLocaleString("en-US")}` : "First score on the board!") : best.before ? `Best: ${best.before.toLocaleString("en-US")}` : "";
   cuts.complete({
-    part: partOf(state.levelIndex), num: meta.num, title: meta.title, rank, note: [`RANK ${rank}: +${prize} 💧`, bestLine, note].filter(Boolean).join("  •  "),
+    part: partOf(state.levelIndex), num: meta.shown, title: meta.title, rank, note: [`RANK ${rank}: +${prize} 💧`, bestLine, note].filter(Boolean).join("  •  "),
     line: beat ? { name: beat.speakerName, text: beat.text } : null,
-    nextLabel: next ? `${!FLIGHTS[next.num] ? "LEVEL" : FLIGHTS[next.num].boat ? "BOAT TO LEVEL" : "FLY TO LEVEL"} ${next.num} →  (A)` : "THE END →  (A)",
+    nextLabel: next ? `${{ 3: "LEVEL 3: BOAT CHASE", 5: "LEVEL 6: THE CLIMB", 7: "FLY TO CITY HALL" }[next.num] || `${FLIGHTS[next.num] ? "FLY TO LEVEL" : "LEVEL"} ${next.shown}`} →  (A)` : "THE END →  (A)",
     stats: [
       ["SCORE", state.score],
       ["SET FREE", FREED.run],
@@ -3224,11 +3268,11 @@ function setMode(newMode) {
     const hasNext = state.levelIndex < CAMPAIGN_LEVELS.length - 1;
     if (ui.vicEyebrow) {
       ui.vicEyebrow.textContent = hasNext
-        ? `LEVEL ${curMeta.num} OF ${CAMPAIGN_LEVELS.length} CLEARED // ${curMeta.title}`
-        : `ALL ${CAMPAIGN_LEVELS.length} LEVELS CLEARED // AVIAN CITY LIBERATED!`;
+        ? `LEVEL ${curMeta.shown} OF ${LEVELS_SHOWN} CLEARED // ${curMeta.title}`
+        : `ALL ${LEVELS_SHOWN} LEVELS CLEARED // AVIAN CITY LIBERATED!`;
     }
     if (ui.vicHeading) {
-      ui.vicHeading.textContent = hasNext ? `LEVEL ${curMeta.num} COMPLETE!` : "CAMPAIGN VICTORY!";
+      ui.vicHeading.textContent = hasNext ? `LEVEL ${curMeta.shown} COMPLETE!` : "CAMPAIGN VICTORY!";
     }
     ui.vicScore.textContent = state.score;
     ui.vicKills.textContent = FREED.run;
@@ -3242,7 +3286,7 @@ function setMode(newMode) {
       ui.btnNextLevel.classList.toggle("hidden", !hasNext);
       if (hasNext) {
         const nextMeta = CAMPAIGN_LEVELS[state.levelIndex + 1];
-        ui.btnNextLevel.textContent = `NEXT: LEVEL ${nextMeta.num} — ${nextMeta.shortTitle.toUpperCase()} →`;
+        ui.btnNextLevel.textContent = `NEXT: LEVEL ${nextMeta.shown} — ${nextMeta.shortTitle.toUpperCase()} →`;
       }
     }
     syncEndOverlayFocus();
@@ -3251,7 +3295,7 @@ function setMode(newMode) {
 
 // Knocked out twice or more at the same spot? Restart with a shield and a full super, so nobody gets stuck on one wave.
 function helpingHand() {
-  const spot = `${state.levelIndex}|${state.flight ? `${state.flight.climb ? "c" : "f"}${state.flight.dist}` : state.checkpointX}`;
+  const spot = `${state.levelIndex}|${state.flight ? `${state.flight.climb ? "c" : state.flight.grounded ? "g" : "f"}${state.flight.dist}` : state.checkpointX}`;
   state.sameSpot = state.lastSpot === spot ? (state.sameSpot || 1) + 1 : 1;
   state.lastSpot = spot;
   if (state.sameSpot < 2) return;
@@ -3283,18 +3327,21 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
   }
   // Knocked out on the way to a level? Get back on the bike.
   if (fromCheckpoint && state.flight && state.flight.climb) { startClimb(state.flight.dist); helpingHand(); return; }
+  if (fromCheckpoint && state.flight && state.flight.grounded) { startGrounded(state.flight.dist); helpingHand(); return; }
   if (fromCheckpoint && state.flight) { startFlight(state.flight.num, state.flight.dist); helpingHand(); return; }
   if (!fromCheckpoint && state.flight && state.flight.climb && (state.mode === "paused" || state.mode === "gameover")) { startClimb(0); return; } // RESTART RUN inside the climb
+  if (!fromCheckpoint && state.flight && state.flight.num === 3 && (state.mode === "paused" || state.mode === "gameover")) { startFlight(3); return; }
+  if (!fromCheckpoint && state.flight && state.flight.grounded && (state.mode === "paused" || state.mode === "gameover")) { startGrounded(0); return; }
   buildFreshRun(fromCheckpoint);
   if (fromCheckpoint) helpingHand();
-  if (!fromCheckpoint && state.pickClimb) { openBriefing("climb", () => startClimb()); return; }
+  if (!fromCheckpoint && !skipBriefing && RIDES[state.pickRide]) { beginRide[state.pickRide](); return; }
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
   syncLevelPreview();
   const launch = (waited = false) => {
     if (waited !== true) { whenStreetReady(meta.theme, () => launch(true)); return; }
     setMode("playing");
     showBanner(
-      `LEVEL ${meta.num} OF ${CAMPAIGN_LEVELS.length} // ${meta.title}`,
+      `LEVEL ${meta.shown} OF ${LEVELS_SHOWN} // ${meta.title}`,
       fromCheckpoint ? "REDEPLOYED AT BEACON" : `${meta.subtitle} — ${{ touch: "TAP HERO", keyboard: "PRESS TAB", xbox: "PRESS LB", playstation: "PRESS L1" }[getActiveInputProfile()]} TO SWAP!`,
       2.8
     );
@@ -5827,7 +5874,7 @@ if (ui.btnStorySkip) ui.btnStorySkip.addEventListener("click", () => finishStory
 if (ui.storyOverlay) ui.storyOverlay.addEventListener("click", (e) => { if (!e.target.closest("button")) advanceStoryBeat(); }); // tap anywhere for the next line
 if (ui.levelSelect) {
   ui.levelSelect.querySelectorAll(".lvl-pill").forEach((btn) => {
-    btn.addEventListener("click", () => selectLevel(Number(btn.dataset.level), true, Boolean(btn.dataset.climb)));
+    btn.addEventListener("click", () => selectLevel(Number(btn.dataset.level), true, btn.dataset.ride || ""));
   });
 }
 if (ui.btnNextLevel) {
@@ -6796,13 +6843,13 @@ function updatePlaying(dt) {
     saveCampaignProgress({
       ...state,
       levelIndex: nextIdx,
-      saveStage: nextIdx === 4 ? "climb" : "", // The Climb sits between Levels 4 and 5
+      saveStage: NEXT_RIDE[nextIdx] || "", // some levels start with a ride that is a level of its own
       flight: null,
       checkpointX: 140,
       checkpointY: GROUND_Y
     });
     syncContinueSaveUI();
-    showSaveToast(`💾 CAMPAIGN SAVED • LVL ${nextIdx + 1} READY`);
+    showSaveToast(`💾 CAMPAIGN SAVED • LVL ${(RIDES[NEXT_RIDE[nextIdx]] || CAMPAIGN_LEVELS[nextIdx]).shown} READY`);
 
     // The boss drops a piece of the radio tower. The level ends once somebody has picked it up.
     const part = foe && partOf(state.levelIndex);

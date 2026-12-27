@@ -3,6 +3,16 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.26: GROUNDED (Level 9) and 11 levels
+
+- New level `js/grounded.js`, art in `assets/ground/`. Plugs in like Climb/SkyRun. Everything about the course is in the lists at the top: HILLS, CRACKS, RAMPS, STUFF, RUBBLE, CREW, SIGNS, LOOT, STOPS.
+- x = along, z = depth (0 near, 1 far), h = height. The ground is painted column by column into 384 px tiles from `dirt.webp` (class Tile), a few columns per frame.
+- Order: Time-Warp Park, flight 7 (ends with "WE'RE HIT!"), poster, Grounded, City Hall. Captive = first of CATCH nobody is playing. The bomber clock (FUSE) only starts after the rescue.
+- Dialogue ids are `grounded_*`. None are recorded yet, so they show as text. Record them and add the ids to RECORDED_CLIPS in `js/voices.js`.
+- LEVEL NUMBERS: inside numbers (`num`, `levelIndex`, saves, voice ids, art names) did NOT change. Players see `shown` (js/level.js) and `RIDES` (js/game.js): Boat Chase 3, The Climb 6, Grounded 9. Old saves still work.
+- The numbers on the posters are part of the picture: `tools/cards11.py` repainted them.
+- `tools/gdbot.py [checkpoint] [hero]` rides the level by itself, for testing.
+
 ## v3.0.25: the four heroes repainted
 - The playing art now matches the cutscenes and posters: the Captain in gold armor, Petra blonde in green, Socrates and Betto sharper. All by Gemini. Decision by Mike (Dec 27): cutscene look everywhere.
 - New `js/heroart.js` + `assets/<hero>_act_sheet.png`: idle, jump, fall, kneel, wind-up, punch, dash, hurt. `heroPose()` picks one; walking still uses the side sheets. `TIP` = end of the gun per drawing.

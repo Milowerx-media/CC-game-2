@@ -1,4 +1,4 @@
-import { buildFurniture, buildRamps, perchVillains } from "./furniture.js?v=537";
+import { buildFurniture, buildRamps, perchVillains } from "./furniture.js?v=538";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -23,10 +23,12 @@ export const ZONES = [
   { startX: 15000, name: "LEVEL 1 // CRATER CITADEL", title: "CRATER CITADEL" }
 ];
 
+export const LEVELS_SHOWN = 11; // 8 streets plus the Boat Chase (3), The Climb (6) and Grounded (9)
 export const CAMPAIGN_LEVELS = [
   {
     id: 0,
     num: 1,
+    shown: 1, // the number players see
     code: "LEVEL 1",
     title: "ASHES OF SECTOR 07",
     shortTitle: "Sector 07",
@@ -68,6 +70,7 @@ export const CAMPAIGN_LEVELS = [
   {
     id: 1,
     num: 2,
+    shown: 2, // the number players see
     code: "LEVEL 2",
     title: "THE FLOODED SUBWAYS",
     shortTitle: "Subways",
@@ -97,7 +100,8 @@ export const CAMPAIGN_LEVELS = [
   {
     id: 2,
     num: 3,
-    code: "LEVEL 3",
+    shown: 4, // the number players see
+    code: "LEVEL 4",
     title: "SHADOW-CAT DOCKS",
     shortTitle: "Scrap Harbor",
     subtitle: "MIDNIGHT STORM SHIPYARD",
@@ -107,18 +111,18 @@ export const CAMPAIGN_LEVELS = [
     objective: "Storm the rain-soaked piers, regroup at the Dockside Rusty Tap and Harbor Armory, ground SPARKS-WELDER WASP, and defeat GENERAL FANG!",
     threatTag: "THREAT: SPARKS-WELDER WASP & GENERAL FANG",
     miniBossName: "⚠ SPARKS-WELDER WASP — AERIAL SHIPYARD TORCH BOSS",
-    miniBossBannerSub: "LEVEL 3 MID-BOSS // AERIAL PLASMA BLOWTORCH",
+    miniBossBannerSub: "LEVEL 4 MID-BOSS // AERIAL PLASMA BLOWTORCH",
     miniBossBannerMain: "SPARKS-WELDER WASP — AIM HIGH & DODGE TORCH BOMBS!",
     miniBossHp: 124,
     bossName: "⚠ GENERAL FANG — CYBERNETIC WARLORD",
-    bossBannerSub: "LEVEL 3 FINAL BOSS // NAVAL AIRSTRIKE COMMANDER",
+    bossBannerSub: "LEVEL 4 FINAL BOSS // NAVAL AIRSTRIKE COMMANDER",
     bossBannerMain: "GENERAL FANG — DODGE THE AIRSTRIKE FLARES!",
     bossHp: 140,
     outroStory: [
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "LEVEL 3 COMPLETE // GENERAL FANG ROUTED!",
+        eyebrow: "LEVEL 4 COMPLETE // GENERAL FANG ROUTED!",
         text: "We got the wire! And LORD RATCHET has the next part in MY old foundry. This one's personal!"
       }
     ]
@@ -126,7 +130,8 @@ export const CAMPAIGN_LEVELS = [
   {
     id: 3,
     num: 4,
-    code: "LEVEL 4",
+    shown: 5, // the number players see
+    code: "LEVEL 5",
     title: "THE CLOCKWORK FACTORY",
     shortTitle: "Foundry",
     subtitle: "SOCRATES'S STOLEN FOUNDRY",
@@ -136,18 +141,18 @@ export const CAMPAIGN_LEVELS = [
     objective: "Cross the gearworks, restock at the Foundry Safehouse and Clinic & Chems, outmaneuver TIRE-ROLLER BRUISER, and dismantle LORD RATCHET'S Clockwork Exo-Suit!",
     threatTag: "THREAT: TIRE-ROLLER BRUISER & LORD RATCHET",
     miniBossName: "⚠ TIRE-ROLLER BRUISER — FOUNDRY STEAMROLLER JUGGERNAUT",
-    miniBossBannerSub: "LEVEL 4 MID-BOSS // SPIKED MONSTER-TREAD CHARGE",
+    miniBossBannerSub: "LEVEL 5 MID-BOSS // SPIKED MONSTER-TREAD CHARGE",
     miniBossBannerMain: "TIRE-ROLLER BRUISER — BAIT HIM INTO THE WALL!",
     miniBossHp: 136,
     bossName: "⚠ LORD RATCHET — CLOCKWORK STEAM EXO-SUIT",
-    bossBannerSub: "LEVEL 4 FINAL BOSS // BUZZSAW & TESLA OVERDRIVE",
+    bossBannerSub: "LEVEL 5 FINAL BOSS // BUZZSAW & TESLA OVERDRIVE",
     bossBannerMain: "LORD RATCHET — JUMP THE SPINNING SAW-GEARS!",
     bossHp: 155,
     outroStory: [
       {
         speaker: "petra",
         speakerName: "AGENT PETRA",
-        eyebrow: "LEVEL 4 COMPLETE // LORD RATCHET SCRAPPED!",
+        eyebrow: "LEVEL 5 COMPLETE // LORD RATCHET SCRAPPED!",
         text: "Four parts! Halfway there and then some. Did anybody else just hear an explosion?"
       }
     ]
@@ -155,7 +160,8 @@ export const CAMPAIGN_LEVELS = [
   {
     id: 4,
     num: 5,
-    code: "LEVEL 5",
+    shown: 7, // the number players see
+    code: "LEVEL 7",
     title: "CALIBAN'S SKY-FORTRESS",
     shortTitle: "Sky-Fortress",
     subtitle: "IRONCLAD AIRSHIP DREADNOUGHT",
@@ -165,18 +171,18 @@ export const CAMPAIGN_LEVELS = [
     objective: "Storm the flight deck, gear up at the Airship Armory & Bazaar, survive OVERLORD GRIZZ's twin-piston bull charges, and shut down DR. PINFEATHER before he blows up the bridge!",
     threatTag: "FINAL BOSSES: OVERLORD GRIZZ & DR. PINFEATHER",
     miniBossName: "⚠ OVERLORD GRIZZ — CYBER-BEAR JUGGERNAUT",
-    miniBossBannerSub: "LEVEL 5 MID-BOSS // DIESEL BULL-CHARGE",
+    miniBossBannerSub: "LEVEL 7 MID-BOSS // DIESEL BULL-CHARGE",
     miniBossBannerMain: "OVERLORD GRIZZ — DODGE THE BATTERING CHARGE!",
     miniBossHp: 135,
     bossName: "⚠ DR. PINFEATHER",
-    bossBannerSub: "LEVEL 5 FINAL BOSS // THE BRIDGE IS RIGGED",
+    bossBannerSub: "LEVEL 7 FINAL BOSS // THE BRIDGE IS RIGGED",
     bossBannerMain: "DR. PINFEATHER: STAY OFF THE GLOWING FLOOR!",
     bossHp: 150,
     outroStory: [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 5 CLEARED // SKY-FORTRESS DOWN!",
+        eyebrow: "LEVEL 7 CLEARED // SKY-FORTRESS DOWN!",
         text: "We got the part, and the whole fortress is going down! Wait. We're still ON it!"
       },
       {
@@ -188,7 +194,7 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "betto",
         speakerName: "BETTO",
-        eyebrow: "NEXT: LEVEL 6 — OVERGROWN TIME-WARP",
+        eyebrow: "NEXT: LEVEL 8 — OVERGROWN TIME-WARP",
         text: "Dinosaurs AND giant mutant turtles?! Remember, team: never race a turtle uphill — unless you have legs! Let's roll!"
       }
     ]
@@ -196,7 +202,8 @@ export const CAMPAIGN_LEVELS = [
   {
     id: 5,
     num: 6,
-    code: "LEVEL 6",
+    shown: 8, // the number players see
+    code: "LEVEL 8",
     title: "THE OVERGROWN TIME-WARP",
     shortTitle: "Time-Warp Park",
     subtitle: "MUTANT JUNGLE & RUINED MALL",
@@ -206,24 +213,24 @@ export const CAMPAIGN_LEVELS = [
     objective: "Fight through the mutant park, Jurassic rift, and ruined shopping mall, smash BARREL-CHUCKER TOAD, and silence MORTAR-BACK TORTOISE's heavy artillery!",
     threatTag: "THREAT: BARREL-CHUCKER TOAD & MORTAR-BACK TORTOISE",
     miniBossName: "⚠ BARREL-CHUCKER TOAD — TOXIC DRUM JUGGERNAUT",
-    miniBossBannerSub: "LEVEL 6 MID-BOSS // RADIOACTIVE BARREL BARRAGE",
+    miniBossBannerSub: "LEVEL 8 MID-BOSS // RADIOACTIVE BARREL BARRAGE",
     miniBossBannerMain: "BARREL-CHUCKER TOAD — DODGE THE TOXIC DRUMS!",
     miniBossHp: 148,
     bossName: "⚠ MORTAR-BACK TORTOISE — SHELL ARTILLERY TANK",
-    bossBannerSub: "LEVEL 6 FINAL BOSS // HEAVY SHELL MORTARS",
+    bossBannerSub: "LEVEL 8 FINAL BOSS // HEAVY SHELL MORTARS",
     bossBannerMain: "MORTAR-BACK TORTOISE — WATCH THE SKY SHELLS!",
     bossHp: 165,
     outroStory: [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 6 COMPLETE // ARTILLERY SILENCED!",
+        eyebrow: "LEVEL 8 COMPLETE // ARTILLERY SILENCED!",
         text: "Six parts! One more, and whoever's out there finally gets an answer."
       },
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "FINAL APPROACH: LEVEL 7",
+        eyebrow: "FINAL APPROACH: LEVEL 10",
         text: "Caliban's out of airships, out of rifts, and out of places to run. One last siege on City Hall and Ellay is free forever!"
       }
     ]
@@ -231,7 +238,8 @@ export const CAMPAIGN_LEVELS = [
   {
     id: 6,
     num: 7,
-    code: "LEVEL 7",
+    shown: 10, // the number players see
+    code: "LEVEL 10",
     title: "CITY HALL CITADEL SIEGE",
     shortTitle: "City Hall Citadel",
     subtitle: "CALIBAN'S SUPREME STRONGHOLD",
@@ -241,18 +249,18 @@ export const CAMPAIGN_LEVELS = [
     objective: "Breach the suburban barricades, fight through the ruined Courthouse, flank RIOT-SHIELD LYNX, and take down HOBART on the City Hall steps!",
     threatTag: "SIEGE: RIOT-SHIELD LYNX & HOBART",
     miniBossName: "⚠ RIOT-SHIELD LYNX — SYNDICATE ELITE GUARD",
-    miniBossBannerSub: "LEVEL 7 MID-BOSS // ARMORED CAR-DOOR SHIELD",
+    miniBossBannerSub: "LEVEL 10 MID-BOSS // ARMORED CAR-DOOR SHIELD",
     miniBossBannerMain: "RIOT-SHIELD LYNX — FLANK OR BOMB HIS SHIELD!",
     miniBossHp: 158,
     bossName: "⚠ HOBART",
-    bossBannerSub: "LEVEL 7 FINAL BOSS // SHOWDOWN ON THE STEPS",
+    bossBannerSub: "LEVEL 10 FINAL BOSS // SHOWDOWN ON THE STEPS",
     bossBannerMain: "HOBART: WATCH HIS SHADOW!",
     bossHp: 165,
     outroStory: [
       {
         speaker: "cockatoo",
         speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "LEVEL 7 COMPLETE // CITY HALL IS OURS!",
+        eyebrow: "LEVEL 10 COMPLETE // CITY HALL IS OURS!",
         text: "That's all seven! Let's get this home and make that call."
       },
       {
@@ -264,7 +272,7 @@ export const CAMPAIGN_LEVELS = [
       {
         speaker: "socrates",
         speakerName: "SERGEANT SOCRATES",
-        eyebrow: "ONE LAST CHASE: LEVEL 8",
+        eyebrow: "ONE LAST CHASE: LEVEL 11",
         text: "Back on the bikes! One more ride, and nobody lets go until that throne hits the ground."
       }
     ]
@@ -272,7 +280,8 @@ export const CAMPAIGN_LEVELS = [
   {
     id: 7,
     num: 8,
-    code: "LEVEL 8",
+    shown: 11, // the number players see
+    code: "LEVEL 11",
     title: "SKYLINE CHASE",
     shortTitle: "Skyline Chase",
     subtitle: "HOVER BIKES OVER THE RUINS",
@@ -1311,39 +1320,39 @@ function buildChapterLevelData(levelIdx) {
       { startX: 11650, name: "LEVEL 2 // RATINI'S DRILL CAVERN", title: "DRILL CAVERN" }
     ],
     2: [
-      { startX: 0, name: "LEVEL 3 // MIDNIGHT PIER 09", title: "MIDNIGHT PIER 09" },
-      { startX: 2800, name: "LEVEL 3 // CARGO CONTAINER YARD", title: "CONTAINER YARD" },
-      { startX: 5600, name: "LEVEL 3 // STORM CRANE ALLEY", title: "STORM CRANE ALLEY" },
-      { startX: 7200, name: "LEVEL 3 // FOGGY BREAKWATER", title: "FOGGY BREAKWATER" },
-      { startX: 11650, name: "LEVEL 3 // SYNDICATE DRYDOCK", title: "SYNDICATE DRYDOCK" }
+      { startX: 0, name: "LEVEL 4 // MIDNIGHT PIER 09", title: "MIDNIGHT PIER 09" },
+      { startX: 2800, name: "LEVEL 4 // CARGO CONTAINER YARD", title: "CONTAINER YARD" },
+      { startX: 5600, name: "LEVEL 4 // STORM CRANE ALLEY", title: "STORM CRANE ALLEY" },
+      { startX: 7200, name: "LEVEL 4 // FOGGY BREAKWATER", title: "FOGGY BREAKWATER" },
+      { startX: 11650, name: "LEVEL 4 // SYNDICATE DRYDOCK", title: "SYNDICATE DRYDOCK" }
     ],
     3: [
-      { startX: 0, name: "LEVEL 4 // GEARWORKS FOUNDRY", title: "GEARWORKS FOUNDRY" },
-      { startX: 2800, name: "LEVEL 4 // MOLTEN BRASS VATS", title: "MOLTEN BRASS VATS" },
-      { startX: 5600, name: "LEVEL 4 // IRON MANTIS BAY", title: "IRON MANTIS BAY" },
-      { startX: 7200, name: "LEVEL 4 // AUTOMATON ASSEMBLY BELT", title: "ASSEMBLY BELT" },
-      { startX: 11650, name: "LEVEL 4 // SKY-ELEVATOR CORE", title: "SKY-ELEVATOR CORE" }
+      { startX: 0, name: "LEVEL 5 // GEARWORKS FOUNDRY", title: "GEARWORKS FOUNDRY" },
+      { startX: 2800, name: "LEVEL 5 // MOLTEN BRASS VATS", title: "MOLTEN BRASS VATS" },
+      { startX: 5600, name: "LEVEL 5 // IRON MANTIS BAY", title: "IRON MANTIS BAY" },
+      { startX: 7200, name: "LEVEL 5 // AUTOMATON ASSEMBLY BELT", title: "ASSEMBLY BELT" },
+      { startX: 11650, name: "LEVEL 5 // SKY-ELEVATOR CORE", title: "SKY-ELEVATOR CORE" }
     ],
     4: [
-      { startX: 0, name: "LEVEL 5 // CLOUD-PIERCER FLIGHT DECK", title: "FLIGHT DECK" },
-      { startX: 2800, name: "LEVEL 5 // PORT TURRET BATTERY", title: "TURRET BATTERY" },
-      { startX: 5600, name: "LEVEL 5 // ROYAL GUARD HANGAR", title: "ROYAL HANGAR" },
-      { startX: 7200, name: "LEVEL 5 // UPPER STORM SUPERSTRUCTURE", title: "STORM BRIDGE" },
-      { startX: 11650, name: "LEVEL 5 // EMPEROR'S COMMAND BRIDGE", title: "COMMAND BRIDGE" }
+      { startX: 0, name: "LEVEL 7 // CLOUD-PIERCER FLIGHT DECK", title: "FLIGHT DECK" },
+      { startX: 2800, name: "LEVEL 7 // PORT TURRET BATTERY", title: "TURRET BATTERY" },
+      { startX: 5600, name: "LEVEL 7 // ROYAL GUARD HANGAR", title: "ROYAL HANGAR" },
+      { startX: 7200, name: "LEVEL 7 // UPPER STORM SUPERSTRUCTURE", title: "STORM BRIDGE" },
+      { startX: 11650, name: "LEVEL 7 // EMPEROR'S COMMAND BRIDGE", title: "COMMAND BRIDGE" }
     ],
     5: [
-      { startX: 0, name: "LEVEL 6 // OVERGROWN BOTANICAL PARK", title: "OVERGROWN PARK" },
-      { startX: 2800, name: "LEVEL 6 // JURASSIC TIME-WARP RIFT", title: "TIME-WARP RIFT" },
-      { startX: 5600, name: "LEVEL 6 // TOAD'S TOXIC PLAZA", title: "TOXIC PLAZA" },
-      { startX: 7200, name: "LEVEL 6 // ABANDONED SHOPPING MALL", title: "RUINED MALL" },
-      { startX: 11650, name: "LEVEL 6 // SHELL ARTILLERY COURTYARD", title: "ARTILLERY COURT" }
+      { startX: 0, name: "LEVEL 8 // OVERGROWN BOTANICAL PARK", title: "OVERGROWN PARK" },
+      { startX: 2800, name: "LEVEL 8 // JURASSIC TIME-WARP RIFT", title: "TIME-WARP RIFT" },
+      { startX: 5600, name: "LEVEL 8 // TOAD'S TOXIC PLAZA", title: "TOXIC PLAZA" },
+      { startX: 7200, name: "LEVEL 8 // ABANDONED SHOPPING MALL", title: "RUINED MALL" },
+      { startX: 11650, name: "LEVEL 8 // SHELL ARTILLERY COURTYARD", title: "ARTILLERY COURT" }
     ],
     6: [
-      { startX: 0, name: "LEVEL 7 // SUBURBAN SIEGE BARRICADE", title: "SIEGE BARRICADE" },
-      { startX: 2800, name: "LEVEL 7 // HARDWARE FORTIFICATIONS", title: "FORTIFICATIONS" },
-      { startX: 5600, name: "LEVEL 7 // RIOT-SHIELD CHECKPOINT", title: "SHIELD GATE" },
-      { startX: 7200, name: "LEVEL 7 // SHATTERED HALL OF JUSTICE", title: "HALL OF JUSTICE" },
-      { startX: 11650, name: "LEVEL 7 // CITY HALL CITADEL STEPS", title: "CITADEL STEPS" }
+      { startX: 0, name: "LEVEL 10 // SUBURBAN SIEGE BARRICADE", title: "SIEGE BARRICADE" },
+      { startX: 2800, name: "LEVEL 10 // HARDWARE FORTIFICATIONS", title: "FORTIFICATIONS" },
+      { startX: 5600, name: "LEVEL 10 // RIOT-SHIELD CHECKPOINT", title: "SHIELD GATE" },
+      { startX: 7200, name: "LEVEL 10 // SHATTERED HALL OF JUSTICE", title: "HALL OF JUSTICE" },
+      { startX: 11650, name: "LEVEL 10 // CITY HALL CITADEL STEPS", title: "CITADEL STEPS" }
     ]
   };
 
@@ -1586,7 +1595,7 @@ function buildSkyLevelData(levelIdx) {
   const far = { triggerX: 9e9, left: 9e9, right: 9e9 };
   return {
     isSky: true, meta: CAMPAIGN_LEVELS[levelIdx], worldWidth: 16800,
-    zones: [{ startX: 0, name: "LEVEL 8 // ROOFTOP ROW", title: "ROOFTOP ROW" }],
+    zones: [{ startX: 0, name: "LEVEL 11 // ROOFTOP ROW", title: "ROOFTOP ROW" }],
     miniBossArena: far, bossArena: far, hordeArena: null,
     platforms: [{ x: -120, y: GROUND_Y, w: 17040, h: 160, type: "street", oneWay: false }],
     crates: [], explosiveBarrels: [], pickups: [], hazards: [], checkpoints: [], enemySpawns: [], props: [],
