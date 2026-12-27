@@ -1,16 +1,19 @@
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=526";
-import { bossAnim } from "./bossanim.js?v=526";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=526";
-import { drawFreed, drawFreedTalk } from "./redeyes.js?v=526";
-import { talkOpen } from "./beaks.js?v=526";
-import { HERO_SIZE, thugScale } from "./entities.js?v=526";
+import { drawTomcat } from "./tomcat.js?v=527";
+import { drawStormSky, drawStormRain } from "./storm.js?v=527";
+import { drawKo } from "./bossanim.js?v=527";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=527";
+import { bossAnim } from "./bossanim.js?v=527";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=527";
+import { drawFreed, drawFreedTalk } from "./redeyes.js?v=527";
+import { talkOpen } from "./beaks.js?v=527";
+import { HERO_SIZE, thugScale } from "./entities.js?v=527";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=526";
+} from "./level.js?v=527";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -368,6 +371,33 @@ function drawPanoramaForegroundVehicles(ctx, assets, cameraX, W, theme) {
   ctx.restore();
 }
 
+// v3.0.15: tables, benches, carts, walls and cars painted at the very FRONT of a street (their feet are nearer to us than the
+// heroes' feet). Cut out and drawn again over the characters, so everyone walks behind them.
+// [strip, x, y, w, h] on the 1680 px strip. The matching tops to stand on are in furniture.js.
+const FRONT_PIECES = {
+  subway: { sub_3: [3, 360.8, 558.3, 974.2, 161.7] },
+  docks: { dock_3: [3, 158.3, 566.7, 1364.2, 153.3] },
+  skyfortress: { sky_3: [3, 224.2, 559.2, 1075, 160.8] },
+  park: { park_3: [3, 1037.5, 469.2, 252.5, 250.8], park_2: [2, 243.3, 576.7, 1225.8, 143.3] },
+  citadel: { citadel_0: [0, 370.8, 610, 940, 110], citadel_2: [2, 158.3, 520, 1364.2, 200] }
+};
+function drawFrontPieces(ctx, assets, cameraX, W, theme, flipW) {
+  const set = FRONT_PIECES[theme];
+  if (!set) return; // parked cars stay behind the characters: heroes hop up in front of them
+  ctx.save();
+  let cam = cameraX;
+  if (flipW) { ctx.translate(flipW, 0); ctx.scale(-1, 1); cam = Math.max(0, flipW - (cameraX + W)); }
+  const put = (img, strip, count, step, x, y, w, h) => {
+    if (!img || (img.complete !== undefined && !img.naturalWidth)) return;
+    for (let n = strip; n * step < cam + W + 40; n += count) {
+      const wx = n * step + x;
+      if (wx + w > cam - 40) ctx.drawImage(img, wx, y, w, h);
+    }
+  };
+  for (const [name, [strip, x, y, w, h]] of Object.entries(set)) put(doorArt(`fg_${name}`), strip, 5, THEME_PANO_STEP, x, y, w, h);
+  ctx.restore();
+}
+
 const _featheredExteriorCache = new WeakMap();
 
 function getFeatheredExterior(img) {
@@ -664,12 +694,7 @@ export function renderGame(ctx, state) {
         ctx.fill();
       }
     } else if (theme === "skyfortress") {
-      // High-altitude rushing storm clouds + dramatic lightning flashes above Caliban's Dreadnought!
-      const flash = Math.sin(time * 2.15) > 0.985;
-      if (flash) {
-        ctx.fillStyle = "rgba(215, 175, 255, 0.20)";
-        ctx.fillRect(cameraX - 40, 0, W + 80, 720);
-      }
+      // Storm clouds rushing by. No lightning: a full-screen flash every few seconds hurt the eyes.
       ctx.fillStyle = "rgba(220, 170, 235, 0.08)";
       for (let cl = 0; cl < 7; cl++) {
         const cx = cameraX + (((cl * 260 - time * (95 + (cl % 3) * 28)) % (W + 420) + (W + 420)) % (W + 420)) - 210;
@@ -720,6 +745,8 @@ export function renderGame(ctx, state) {
   } else if (theme !== "city") {
     drawThemedWorldMidground(ctx, theme, cameraX, time, W, assets);
   }
+
+  if (!isHallway) drawStormSky(ctx, cameraX, W, time);
 
   // 3. Enterable Full-Height Street-Front Buildings (skip inside hallway dungeons — drawn by drawHallwayInterior!)
   if (!isHallway && level.doors) {
@@ -1002,6 +1029,8 @@ export function renderGame(ctx, state) {
   }
 
 
+  if (!isHallway) drawFrontPieces(ctx, assets, cameraX, W, theme, isOppositeSide ? level.worldWidth || 3600 : 0);
+  if (!isHallway) drawStormRain(ctx, cameraX, W, time);
   if (showSpeechBubbles && activeQuip && activeQuip.text) {
     // Compute visible top Y in world coordinates so speech bubbles ALWAYS hover above the hero's head even at 1.92x phone zoom!
     const visTopY = activeZoomT.zoom > 1.01 ? (-activeZoomT.ty / activeZoomT.zoom) + 54 : 70;
@@ -2038,11 +2067,12 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=526`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=527`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
 const MOUND_TINT = { subway: "rgba(24,84,74,0.36)", docks: "rgba(26,36,84,0.50)", factory: "rgba(150,88,24,0.32)", skyfortress: "rgba(84,40,78,0.18)", park: "rgba(40,66,34,0.26)", citadel: "rgba(48,46,40,0.18)" };
+const MOUND_SILL = [100, 93, 92]; // how far the bottom of the doorway sits above the bottom of each pile
 const tintCache = new Map();
 function tintedArt(name, tint) {
   const img = doorArt(name), key = `${name}|${tint}`;
@@ -2061,14 +2091,14 @@ function drawRealDoor(ctx, d, isNear, time) {
   const bugs = Boolean(d.isDungeon), w = d.w, cx = d.x + w * 0.5, base = d.doorBotY, h = base - d.doorTopY;
   const lamp = doorArt(bugs ? "door_lamp_red" : "door_lamp_green");
   if (d.jamb === "mound") {
-    const pile = tintedArt(`door_mound${d.mound}`, MOUND_TINT[d.theme]), k = h / 344; // the art's dug-out opening is 216 x 344, 22 px above its bottom edge
+    const pile = tintedArt(`door_mound${d.mound}`, MOUND_TINT[d.theme]), k = h / 344; // the timber opening takes a 216 x 344 door
     if (pile) {
       ctx.fillStyle = "rgba(0,0,0,0.34)"; ctx.beginPath(); ctx.ellipse(cx, base + 4, 236, 13, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.drawImage(pile, cx - pile.width * k * 0.5, base - (pile.height - 22) * k, pile.width * k, pile.height * k);
+      ctx.drawImage(pile, cx - pile.width * k * 0.5, base - (pile.height - MOUND_SILL[d.mound - 1]) * k, pile.width * k, pile.height * k);
     }
   }
-  const leaf = d.jamb === "painted" ? null : d.jamb === "bay" ? doorArt("door_bay") : doorArt(bugs ? "door_bugs" : "door_shop");
-  if (leaf) ctx.drawImage(leaf, d.x, d.doorTopY, w, h);
+  const leaf = d.jamb === "painted" ? null : d.jamb === "bay" ? doorArt("door_bay") : doorArt(bugs ? "door_bugs" : /ARMORY|VAULT|BANK/.test(d.name || "") ? "door_vault" : "door_shop"), over = leaf && bugs && d.jamb !== "bay" ? w * 0.07 : 0; // the planks stick out past the frame
+  if (leaf) ctx.drawImage(leaf, d.x - over, d.doorTopY, w + over * 2, h);
   // light over the door and on the ground, so it reads from across the street
   const rgb = bugs ? "255,64,48" : "120,255,130", pulse = (isNear ? 0.38 : 0.22) + Math.sin(time * (bugs ? 5 : 2)) * 0.05, reach = Math.min(110, 46 + w * 0.6);
   const lampY = d.doorTopY - 12, glow = ctx.createRadialGradient(cx, lampY, 4, cx, lampY + 14, reach);
@@ -2301,7 +2331,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
 // Pictures only this file needs. null until they have loaded.
 const extraArt = new Map();
 function extra(src) {
-  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=526`; extraArt.set(src, im); }
+  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=527`; extraArt.set(src, im); }
   const im = extraArt.get(src); return im.complete && im.naturalWidth ? im : null;
 }
 if (typeof Image !== "undefined") { extra("assets/crates.webp"); extra("assets/hydrant_water.webp"); }
@@ -3109,7 +3139,7 @@ function drawThemedChapterBackdrop(ctx, theme, cameraX, time, W, H) {
     ctx.fillRect(0, GROUND_Y + 25, W, H - GROUND_Y);
   } else {
     // Chapter 5: Caliban's Sky-Fortress Dreadnought high above storm clouds!
-    const flashLightning = Math.sin(time * 2.1) > 0.985;
+    const flashLightning = false; // no full-screen flashes
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, flashLightning ? "#4f3a6b" : "#180d26");
     sky.addColorStop(0.55, flashLightning ? "#73426e" : "#3a1b3d");
@@ -3288,8 +3318,9 @@ function drawEnemy(ctx, assets, en, time) {
       en.type === "spider" ? 44 : 32;
 
     // Grounded contact shadow or hovering thruster/wing shimmer for flying henchmen!
+    const catDrawn = en.type === "tomcat" && !en.skin && !(en.glueTimer > 0) && drawTomcat(ctx, en, time, footX, footY + Math.sin(time * 6.5 + en.id) * 4, spriteScale, flash);
     if (en.type === "tomcat" || en.type === "drillDrone" || en.type === "tinPigeon") {
-      if (en.type === "tomcat") {
+      if (en.type === "tomcat" && !catDrawn) {
         const flk = 0.8 + Math.sin(time * 40 + en.id) * 0.22;
         const jetX = footX - en.facing * 24;
         const jetY = footY - 22;
@@ -3339,8 +3370,9 @@ function drawEnemy(ctx, assets, en, time) {
       tintAlpha: flash ? 0.78 : 0
     };
 
-    let drawn = false;
-    if ((en.turnTimer || 0) > 0 && en.punchTimer <= 0) {
+    let drawn = catDrawn;
+    if (catDrawn) { /* the jetpack cat has his own poses */ }
+    else if ((en.turnTimer || 0) > 0 && en.punchTimer <= 0) {
       // Smooth 5-frame Turnaround Cycle (turn0 = 3/4 Right -> turn2 = Front Pivot -> turn4 = 3/4 Left)!
       const turnFrames = ["turn0", "turn1", "turn2", "turn3", "turn4"];
       const tProg = 1 - Math.max(0, Math.min(1, en.turnTimer / (en.turnDuration || 0.22)));
@@ -3436,31 +3468,17 @@ function drawEnemy(ctx, assets, en, time) {
       ctx.fill();
     }
   } else if (en.type === "turret") {
+    // Sentry gun on a tripod. The barrels glow right after a shot.
+    const img = doorArt("turret"), hot = en.fireTimer > 1.5 && en.fireTimer < 1.95, warm = en.fireTimer < 0.3;
     ctx.translate(en.cx, en.y + en.h);
-    // Tripod base
-    ctx.fillStyle = "#2c333d";
-    ctx.beginPath();
-    ctx.moveTo(-24, 0);
-    ctx.lineTo(-10, -24);
-    ctx.lineTo(10, -24);
-    ctx.lineTo(24, 0);
-    ctx.closePath();
-    ctx.fill();
-
-    // Gun head
+    ctx.fillStyle = "rgba(0,0,0,0.36)"; ctx.beginPath(); ctx.ellipse(0, 3, 46, 7, 0, 0, Math.PI * 2); ctx.fill();
     ctx.scale(en.facing, 1);
-    ctx.fillStyle = flash ? "#fff4d6" : "#566170";
-    ctx.beginPath();
-    ctx.roundRect(-18, -42, 36, 22, 6);
-    ctx.fill();
-    // Cannon barrel
-    ctx.fillStyle = "#262c35";
-    ctx.fillRect(14, -36, 18, 9);
-    // Core optic
-    ctx.fillStyle = "#ff6b2b";
-    ctx.beginPath();
-    ctx.arc(6, -31, 5, 0, Math.PI * 2);
-    ctx.fill();
+    if (img) {
+      const put = () => ctx.drawImage(img, hot ? 216 : 0, 0, 216, 272, -46 - (hot ? (en.fireTimer - 1.5) * 12 : 0), -132, 108, 136);
+      put();
+      if (flash) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.6; put(); }
+      else if (warm) { ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = `rgba(255,120,40,${0.7 - en.fireTimer * 2})`; ctx.beginPath(); ctx.arc(44, -101, 9, 0, 7); ctx.fill(); }
+    }
   }
 
   Object.assign(en, real);
@@ -3652,6 +3670,29 @@ function drawBossDefeatSequence(ctx, assets, seq, time) {
       ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
       ctx.restore();
     }
+  } else if (seq.style === "knockout") {
+    const at = drawKo(ctx, seq.kind, seq.t, seq.x, GROUND_Y, seq.facing);
+    if (at) {
+      seq.sayX = at.x + 40 * seq.facing; seq.sayY = at.y;
+      if (at.down) for (let s = 0; s < 5; s++) {
+        const a = time * 4.6 + s * 1.2566, y = Math.sin(a);
+        ctx.fillStyle = "#ffd84d"; ctx.strokeStyle = "#7a4b00"; ctx.lineWidth = 2; ctx.font = `900 ${(17 + y * 4) * (0.6 + at.k * 0.45)}px sans-serif`; ctx.textAlign = "center";
+        const sx = at.x + Math.cos(a) * 62 * at.k, sy = GROUND_Y - 165 * at.k + y * 13;
+        ctx.strokeText("\u2605", sx, sy); ctx.fillText("\u2605", sx, sy);
+      }
+    }
+  } else if (seq.style === "chair_crash") {
+    const img = seq.imgKey && assets ? assets[seq.imgKey] : null, h = seq.drawH || 295, down = seq.hits > 0, lean = seq.facing * (down ? -0.24 : -Math.min(0.24, seq.t * 0.13) + Math.sin(seq.t * 26) * 0.03);
+    if (img && img.complete && img.naturalWidth > 0) {
+      const w = h * img.naturalWidth / img.naturalHeight;
+      ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.beginPath(); ctx.ellipse(seq.x, GROUND_Y + 5, 130, 14, 0, 0, 7); ctx.fill();
+      ctx.save(); ctx.translate(seq.x + (down ? 0 : Math.sin(seq.t * 70) * 3), seq.y + (down ? 18 : 0)); ctx.rotate(lean); ctx.drawImage(img, -w * 0.5, -h, w, h); ctx.restore();
+    }
+    for (let i = 0; i < 7; i++) {
+      const k = (seq.t * 0.6 + i / 7) % 1;
+      ctx.fillStyle = `rgba(34,36,42,${(1 - k) * 0.5})`; ctx.beginPath(); ctx.arc(seq.x + (i - 3) * 26 + Math.sin(seq.t * 3 + i) * 10, seq.y - h * 0.45 - k * 170, 12 + k * 36, 0, 7); ctx.fill();
+    }
+    seq.sayY = seq.y - h - 14;
   } else {
     // Dramatic Heavy Boss Crash-Fall flat onto the street with spinning dizzy stars!
     const img = seq.imgKey && assets ? assets[seq.imgKey] : null;

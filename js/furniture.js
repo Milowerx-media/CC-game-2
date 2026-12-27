@@ -44,7 +44,7 @@ const THEMES = {
     [[270, 328, 472, "Oil Drum"], [436, 545, 460, "Tire Stack"], [1062, 1200, 414, "Wreck Roof"], [1104, 1162, 458, "Tire Stack"]],
     [[45, 126, 436, "Gate Post"], [534, 596, 435, "Gate Post"], [718, 962, 453, "Fountain Rim"], [1084, 1150, 435, "Gate Post"], [1552, 1632, 435, "Gate Post"], [130, 532, 458, "Railing"], [1152, 1550, 458, "Railing"]],
     [[592, 650, 487, "Sedan Hood"], [640, 730, 451, "Sedan Roof"], [932, 1036, 451, "Sedan Roof"], [1000, 1064, 482, "Sedan Trunk"], [1232, 1390, 492, "Sandbags"]],
-    [[972, 1086, 494, "Table"], [1150, 1240, 468, "Desk"], [1240, 1440, 462, "Judge's Bench"], [252, 672, 582, "Pew"], [1010, 1424, 582, "Pew"]],
+    [[972, 1086, 494, "Table"], [1150, 1240, 468, "Desk"], [1240, 1440, 462, "Judge's Bench"], [252, 672, 582, "Pew"], [1010, 1424, 580, "Pew"]],
     [[238, 528, 458, "Coffee Counter"], [650, 795, 460, "Coffee Counter"], [1010, 1132, 474, "Table"], [1305, 1410, 474, "Table"]]
   ],
   factory: [
@@ -58,14 +58,14 @@ const THEMES = {
     [[140, 400, 449, "Control Console"], [962, 1088, 507, "Crate"], [992, 1062, 463, "Crate"], [1104, 1168, 480, "Crate"], [1180, 1300, 476, "Crate"]],
     [[190, 342, 486, "Park Bench"], [1084, 1246, 484, "Park Bench"], [286, 456, 350, "Swing Set"]],
     [[390, 534, 531, "Bench"], [545, 616, 516, "Planter"], [1062, 1132, 516, "Planter"], [1140, 1284, 531, "Bench"]],
-    [[202, 770, 472, "Coffee Counter"], [946, 1012, 460, "Armchair"], [1228, 1398, 493, "Table"], [345, 512, 608, "Cafe Table"], [1040, 1200, 608, "Cafe Table"]],
+    [[202, 770, 472, "Coffee Counter"], [946, 1012, 460, "Armchair"], [1228, 1398, 493, "Table"], [348, 510, 590, "Cafe Table"], [1044, 1196, 590, "Cafe Table"]],
     [[42, 756, 467, "Court Railing"], [924, 1640, 467, "Court Railing"], [700, 990, 384, "Judge's Bench"]]
   ],
   park: [
     [[232, 402, 455, "Park Bench"], [1020, 1390, 382, "Stone Bridge"], [536, 624, 418, "Park Bench"]],
     [[1036, 1118, 488, "Jeep Hood"], [1128, 1340, 412, "Jeep Roof Rack"], [400, 520, 520, "Boulder"]],
     [[148, 240, 366, "Shelf Top"], [402, 494, 366, "Shelf Top"], [644, 768, 366, "Shelf Top"], [866, 1152, 497, "Checkout Counter"]],
-    [[568, 720, 508, "Mine Cart"], [1140, 1390, 398, "Rock Ledge"]],
+    [[568, 720, 508, "Mine Cart"], [1380, 1500, 406, "Rock Ledge"]],
     [[1050, 1450, 470, "Rope Bridge"]]
   ],
   citadel: [
@@ -76,6 +76,25 @@ const THEMES = {
     [[1256, 1430, 542, "Sedan Hood"], [1440, 1640, 488, "Sedan Roof"], [190, 256, 487, "Trash Can"], [752, 924, 464, "Ticket Booth"]]
   ]
 };
+
+// Slopes: planks and arches you can walk up and down. [strip, label, [[x, y], ...]] along the line the feet follow, on the 1680 px strip.
+const RAMPS = {
+  park: [
+    [3, "Plank Bridge", [[822, 562], [1000, 560], [1040, 553], [1100, 545], [1150, 531], [1200, 511], [1240, 492], [1290, 461], [1330, 427], [1372, 410]]],
+    [3, "Rope Bridge", [[826, 384], [945, 379], [1000, 388], [1050, 393], [1100, 391], [1150, 389], [1250, 394], [1372, 406], [1495, 406]]],
+    [4, "Stone Arch", [[560, 596], [700, 560], [800, 527], [924, 498], [1049, 472]]]
+  ]
+};
+
+export function buildRamps(theme, worldWidth) {
+  const out = [];
+  for (const [strip, label, pts] of RAMPS[theme] || []) for (let i = strip; i * 1540 < worldWidth; i += 5) {
+    const ramp = pts.map(([x, y]) => [i * 1540 + x, y]); if (ramp[ramp.length - 1][0] > worldWidth - 60) continue;
+    // y is far below the street, so everything that only knows flat platforms leaves it alone. The heroes read .ramp instead.
+    out.push({ x: ramp[0][0], y: 9000, w: ramp[ramp.length - 1][0] - ramp[0][0], h: 1, type: "awning", oneWay: true, ramp, label });
+  }
+  return out;
+}
 
 export function buildFurniture(theme, worldWidth) {
   const strips = theme === "city" ? CITY : THEMES[theme];

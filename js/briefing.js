@@ -4,11 +4,11 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=526";
-import { talkOpen } from "./beaks.js?v=526";
-import { drawPlanted, loadPlanted } from "./poses.js?v=526";
-import { StoryScene } from "./tower.js?v=526";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=526";
+import { sound } from "./audio.js?v=527";
+import { talkOpen } from "./beaks.js?v=527";
+import { drawPlanted, loadPlanted } from "./poses.js?v=527";
+import { StoryScene } from "./tower.js?v=527";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=527";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -26,6 +26,7 @@ export const BRIEFINGS = {
     TW(0, B("Caliban shut it down. He broke the transmitter into seven parts and gave one to each of his bosses. If nobody can talk, nobody can team up."), { cam: [0, 60, 1450] }),
     ID(TW(0, B("Now the only station on the air is his. See the red eyes on those thugs? That's Caliban's voice in their heads."), { thugs: "red" }), "tower_mind_1"),
     ID(TW(0, B("They're not bad. They're our neighbors. Bring them down, and they snap out of it."), { thugs: "free", hold: 5.8 }), "tower_mind_3"),
+    ID(TW(0, S("I set everybody's weapons to stun. Nobody gets hurt. It just knocks Caliban out of their heads.", "10"), { cam: [0, 105, 1400] }), "tower_mind_4"),
     TW(0, C("Then we go get them back. All seven.", "02")),
     ID(B("RATINI is running the boulevard for him from inside a giant scrap mech. Push east, take back the street, and turn that mech into a parking problem.", "ratini"), "brief_1_2"),
     B("He's also carrying the first tower part. That's the RECEIVER. Bring it home and we can start listening.", "ratini"),
@@ -59,7 +60,7 @@ export const BRIEFINGS = {
     ID(B("When you see red flares, move your tail. That's an airstrike. And watch the cranes for SPARKS-WELDER WASP.", "wasp"), "brief_3_2"),
     B("Fang has our AERIAL WIRE wrapped around his flagpole. Take it back.", "fang"),
     ID(B("The Dockside Rusty Tap is warm, dry and open. Gear up there, and then go sink him."), "brief_3_3"),
-    ID(S("The bikes won't fly in that storm. So I fixed us a boat. Mostly.", "10"), "boat_3_1"),
+    ID(S("So, the bikes won't fly in that storm. So I fixed us up with a boat. Well, at least it resembles a boat.", "10"), "boat_3_1"),
     ID(C("They got a general. We got a general. I like ours better.", "03"), "brief_3_4"),
     ID(S("Never did like cats. Never did like boats. Tonight I get both.", "06"), "brief_3_5"),
     ID(ALL("LET'S SINK THAT TIGER!"), "brief_3_6")
@@ -108,7 +109,7 @@ export const BRIEFINGS = {
     ID(B("He opened some kind of time rift in there. Mutants, dinosaurs, and BARREL-CHUCKER THE TOAD in the middle of it all.", "toad"), "brief_6_2"),
     ID(B("MORTAR-BACK THE TORTOISE is holding the far gate. When he starts shelling, keep moving and don't stop.", "tortoise"), "brief_6_3"),
     B("Mortar-Back is hauling the POWER TUBE around in that shell. Handle it like an egg. No offense.", "tortoise"),
-    ID(S("Dinosaurs. Big, loud and related to us. Every family's got a few.", "06"), "brief_6_4"),
+    ID(S("Dinosaurs. Big, loud and related to us. But hey, every family's got a crazy uncle, am I right?", "06"), "brief_6_4"),
     ID(T("Never race a turtle uphill! Unless you have legs!", "15"), "brief_6_5"),
     ID(ALL("TIME TO MAKE 'EM EXTINCT!"), "brief_6_6")
   ],
@@ -122,7 +123,7 @@ export const BRIEFINGS = {
     ID(B("On the steps you'll meet HOBART, Caliban's personal muscle. When he jumps, get out from under that shadow. When he charges, make him hit the wall.", "hobart"), "brief_7_3"),
     B("Hobart's got the last part, the HANDSET. Get that, and we can finally answer.", "hobart"),
     ID(P("Purple tights? Oh, this is going to be fun.", "18"), "brief_7_4"),
-    ID(C("He's big. We're mad. I like our odds.", "17"), "brief_7_5"),
+    ID(C("He's big. We're mad. I like our odds.", "03"), "brief_7_5"),
     ID(ALL("CITY HALL IS OURS!"), "brief_7_6")
   ],
   8: [
@@ -178,13 +179,13 @@ const NAMES = { blackpaw: ["GENERAL BLACKPAW", "#ffc845"], cockatoo: ["CAPTAIN C
 // Where the squad stands: x, feet y, size, which way they face, the poses they listen in (it changes from line to line), and the cheer.
 const SQUAD = [
   { id: "socrates", x: 122, y: 636, s: 0.9, f: 1, idle: ["01", "10", "03"], cheer: "11" },
-  { id: "cockatoo", x: 300, y: 664, s: 1.03, f: 1, idle: ["03", "17", "09"], cheer: "10" },
+  { id: "cockatoo", x: 300, y: 664, s: 1.03, f: 1, idle: ["03", "20", "09"], cheer: "10" },
   { id: "petra", x: 1146, y: 640, s: 0.82, f: -1, idle: ["01", "06", "09"], cheer: "16" },
   { id: "betto", x: 1000, y: 664, s: 0.98, f: -1, idle: ["20", "10", "09"], cheer: "07" }
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=526`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=527`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -218,7 +219,7 @@ export class Briefing {
     this.num = num; this.t = 0; this.show = null; this.showT = 0; this.key = num;
     this.dog = this.dogWas = (BRIEFINGS[num] || []).map((b) => ACT[b.id]).find(Boolean) || "table"; this.dogT = 9;
     for (const b of BRIEFINGS[num] || []) if (ACT[b.id]) roomOf(ACT[b.id]);
-    pic("assets/briefing/room_screen_arm.webp");
+    pic("assets/briefing/room_screen_arm.webp"); pic("assets/briefing/room_explain_arm.webp");
     if ((BRIEFINGS[num] || []).some((b) => b.thugs)) ["thugs_big", "thugs_free_big"].forEach((n) => pic(`assets/story/${n}.webp`));
     for (const b of BRIEFINGS[num] || []) if (b.show) pic(TARGETS[b.show][1]);
     for (const h of SQUAD) for (const n of [...h.idle, h.cheer]) loadPlanted(h.id, n);
@@ -290,8 +291,9 @@ export class Briefing {
     }
     this.screen(ctx, 84, 128, 372, 240, time, "left");
     this.screen(ctx, 850, 150, 350, 262, time, "right");
-    const arm = this.dog === "screen" && mix >= 1 && pic("assets/briefing/room_screen_arm.webp"); // his pointing arm goes in front of the screen
-    if (arm) ctx.drawImage(arm, 790 * K, 120 * K, 200 * K, 220 * K);
+    // his arm goes in front of the screens: [picture, x, y, width, height] in the painting
+    const reach = mix >= 1 && { screen: ["room_screen_arm", 790, 120, 200, 220], explain: ["room_explain_arm", 410, 310, 120, 130] }[this.dog], arm = reach && pic(`assets/briefing/${reach[0]}.webp`);
+    if (arm) ctx.drawImage(arm, reach[1] * K, reach[2] * K, reach[3] * K, reach[4] * K);
     SQUAD.forEach((h, i) => this.hero(ctx, assets, h, i, time, cheer, cheer || b.who === h.id ? open : 0));
     ctx.restore();
 

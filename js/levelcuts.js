@@ -3,12 +3,12 @@
 //   LEVEL CARD:     hard cut to the next level's painted title card -> straight into the action.
 // The art is assets/cards/level_1.webp to level_8.webp (16:9). Swap a file to change a card.
 
-import { sound } from "./audio.js?v=526";
+import { sound } from "./audio.js?v=527";
 
 const CARD_SECONDS = 3.4;
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const commas = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-const cardArt = (num) => `assets/cards/level_${num}.webp?v=526`;
+const cardArt = (num) => `assets/cards/level_${num}.webp?v=527`;
 
 export class LevelCuts {
   constructor(parent) {
@@ -25,7 +25,7 @@ export class LevelCuts {
   }
 
   begin(kind) { this.kind = kind; this.t = 0; this.last = performance.now(); this.armed = false; this.fired = new Set(); this.root.replaceChildren(); this.root.className = `cut-screen ${kind}`; }
-  hide() { this.kind = null; this.root.classList.add("hidden"); this.root.replaceChildren(); }
+  hide() { if (this.kind) sound.stopLevelFanfare(); this.kind = null; this.root.classList.add("hidden"); this.root.replaceChildren(); }
   once(key, at, fn) { if (this.t >= at && !this.fired.has(key)) { this.fired.add(key); fn(); } }
 
   // info: { num, title, stats: [[label, value, format]], rank, note, line: {name, text}, nextLabel }
@@ -45,7 +45,7 @@ export class LevelCuts {
     this.stamp = el("div", `cut-rank rank-${info.rank}`, r, info.rank);
     el("small", "", this.stamp, "RANK");
     if (info.part) { // the radio tower part you just won
-      this.part = el("div", "cut-part", r); const im = el("img", "", this.part); im.src = `assets/items/${info.part.art}.png?v=526`; im.alt = info.part.name;
+      this.part = el("div", "cut-part", r); const im = el("img", "", this.part); im.src = `assets/items/${info.part.art}.png?v=527`; im.alt = info.part.name;
       el("b", "", this.part, info.part.name); el("small", "", this.part, `TOWER PART ${info.part.num} OF 7`);
     } else this.part = null;
     this.foot = el("div", "cut-foot", box);

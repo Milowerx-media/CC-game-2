@@ -3,7 +3,7 @@
 // A pose that TALKS needs its mouth measured, in pixels of that picture: line = along the closed mouth from corner to corner, chin = the bottom
 // of the lower beak. Poses without a line still work, the mouth just stays the way it was drawn.
 // face = which way the character looks in the drawing: 1 right, -1 left. drawPose() flips him if you ask for the other way.
-import { PLANTED } from "./planted.js?v=526";
+import { PLANTED } from "./planted.js?v=527";
 const POSE = {
   blackpaw: { // redrawn December 2026 to match the war room: 640 tall, so about half the scale of the others
     "01": { f: "hands_behind_back", face: 1, line: [[106, 105.8], [116.5, 113.4], [132.3, 114.8], [149.2, 113.4], [159.5, 105.2]], chin: [132, 125.8] },
@@ -43,7 +43,7 @@ const pics = new Map();
 export function loadPose(who, n) {
   const key = who + n, p = POSE[who] && POSE[who][n];
   if (!p) return null;
-  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=526`; pics.set(key, i); }
+  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=527`; pics.set(key, i); }
   const i = pics.get(key);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -52,13 +52,29 @@ export function loadPose(who, n) {
 // Falls back to the ordinary drawing for the poses that don't have one (jumping, startled).
 export function loadPlanted(who, n) {
   if (!PLANTED[who] || !PLANTED[who][n]) return loadPose(who, n);
-  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/planted/${who}_${n}.webp?v=526`; pics.set(key, i); }
+  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/planted/${who}_${n}.webp?v=527`; pics.set(key, i); }
   const i = pics.get(key); return i.complete && i.naturalWidth ? i : null;
+}
+// The Captain blinks: x, y, half width, half height of both eyes in each drawing.
+const LIDS = {
+  planted: { "02": [265.7, 131.9, 4.6, 4.8, 273, 132.9, 3.6, 3], "03": [237.3, 122.3, 5.2, 4, 247.3, 122.8, 3.5, 3.7], "09": [246, 124.1, 5, 5.3, 255.3, 125.5, 3.4, 3.4], "12": [226.7, 132.4, 5.8, 6.2, 237.4, 129.6, 3.8, 5.2], "16": [273.9, 142.3, 5.4, 3.7, 283.9, 142.7, 3.6, 3], "20": [251.6, 139.1, 5.4, 4.6, 262.1, 139.9, 3.4, 3.4] },
+  pose: { "04": [127, 84.9, 5.4, 3.8, 115.1, 85.1, 3.4, 3.4], "11": [109.7, 89, 6.4, 8.4, 122.9, 82.6, 3.4, 4.4] }
+};
+function blink(ctx, who, e) {
+  if (who !== "cockatoo" || !e) return;
+  const t = performance.now() / 1000 % 3.3, k = t < 0.17 ? Math.sin(t / 0.17 * Math.PI) : t > 0.3 && t < 0.44 && performance.now() % 9900 < 3300 ? Math.sin((t - 0.3) / 0.14 * Math.PI) : 0; // now and then twice
+  if (k < 0.12) return;
+  for (let i = 0; i < 8; i += 4) {
+    const [x, y, w, h] = e.slice(i, i + 4);
+    ctx.save(); ctx.beginPath(); ctx.ellipse(x, y, w, h, 0, 0, 7); ctx.clip();
+    ctx.fillStyle = "#d9d6d8"; ctx.fillRect(x - w, y - h, w * 2, h * 2 * k);
+    ctx.strokeStyle = "#3a3536"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x - w, y - h * 1.1 + h * 1.55 * k); ctx.quadraticCurveTo(x, y - h * 0.6 + h * 1.55 * k, x + w, y - h * 1.1 + h * 1.55 * k); ctx.stroke(); ctx.restore();
+  }
 }
 export function drawPlanted(ctx, who, n, x, y, scale, face = 1, open = 0) {
   const p = PLANTED[who] && PLANTED[who][n]; if (!p) return drawPose(ctx, who, n, x, y, scale, face, open);
   const img = loadPlanted(who, n); if (!img) return false;
-  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.translate(-230, -390); ctx.drawImage(img, 0, 0); mouth(ctx, img, p, open); ctx.restore(); return true;
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.translate(-230, -390); ctx.drawImage(img, 0, 0); mouth(ctx, img, p, open); blink(ctx, who, LIDS.planted[n]); ctx.restore(); return true;
 }
 
 // open = how far the mouth is open, 0 to 1. Returns false while the picture is still loading.
@@ -69,6 +85,7 @@ export function drawPose(ctx, who, n, x, y, scale, face = 1, open = 0, lean = 0)
   ctx.save(); ctx.translate(x, y); ctx.rotate(lean); ctx.scale(scale * (p.face === face ? 1 : -1), scale); ctx.translate(-w / 2, -h);
   ctx.drawImage(img, 0, 0);
   mouth(ctx, img, p, open);
+  blink(ctx, who, LIDS.pose[n]);
   ctx.restore();
   return true;
 }

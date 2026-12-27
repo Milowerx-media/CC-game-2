@@ -2,8 +2,9 @@
 // Caliban broke the transmitter at Radio Free Wasteland into seven parts and gave one to each boss. Every part you win back clears up a voice in the static.
 // This file holds the parts, what the voice says, and the three painted scenes: the tower at night, the helicopter rescue and the closing card.
 // The dialogue is in js/briefing.js with everything else the squad says.
-import { sound } from "./audio.js?v=526";
-import { drawPlanted, drawPose, loadPlanted, loadPose } from "./poses.js?v=526";
+import { drawRadio, loadRadio } from "./radio.js?v=527";
+import { sound } from "./audio.js?v=527";
+import { drawPlanted, drawPose, loadPlanted, loadPose } from "./poses.js?v=527";
 
 // Level 1 to 7. art = a picture in assets/items for now. When the owner paints the real parts, change the art here and nothing else.
 export const PARTS = [
@@ -27,7 +28,7 @@ export const CHOPPER = { side: "assets/story/chopper_side.webp", rotor: "assets/
 
 const pics = new Map();
 export function art(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=526`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=527`; pics.set(src, i); }
   const i = pics.get(src); return i.complete && i.naturalWidth ? i : null;
 }
 const itemPic = (n) => art(`assets/items/${n}.png`);
@@ -83,6 +84,7 @@ const MOOD = { "02": "brave", "16": "worried", "12": "shrug", "15": "radio" };
 export class StoryScene {
   constructor() { this.cam = null; }
   preload(beats) {
+    loadRadio();
     for (const b of beats) {
       if (!b.scene) continue;
       if (b.pose) (b.scene === "tower" ? loadPlanted : loadPose)(b.who, b.pose);
@@ -183,7 +185,7 @@ export class StoryScene {
     ctx.restore();
     if (b.dark && b.sfx === "boom") { const f = Math.max(0, 1 - t / 0.5); ctx.fillStyle = `rgba(255,220,170,${f})`; ctx.fillRect(0, 0, 1280, 720); }
     if (!b.crowd && !b.lit && !b.send) this.slots(ctx, b, t, time);
-    if (b.who === "human") this.wave(ctx, b, time, open);
+    if (b.who === "human") { this.wave(ctx, b, time, open); drawRadio(ctx, 1085, 592, 236, t, time, open, clamp((b.parts || 0) / 7, 0.1, 1)); }
   }
 
   // The seven parts along the top.
@@ -239,7 +241,7 @@ export class StoryScene {
     if (boom && b.step < 3) { const q = (time * 0.7) % 1; ctx.globalAlpha = Math.sin(q * Math.PI) * 0.9; const s = 220 + q * 160; ctx.drawImage(boom, 1130 - s / 2, 470 - s / 2, s, s); ctx.globalAlpha = 1; }
     for (let i = 0; i < 26; i++) { ctx.fillStyle = i % 3 ? "rgba(255,170,80,0.8)" : "rgba(255,240,190,0.9)"; ctx.fillRect((i * 173 + time * 40) % 1280, 720 - ((time * (160 + i * 14) + i * 97) % 760), 3, 3 + (i % 3) * 2); }
     ctx.restore();
-    if (b.who === "human") this.wave(ctx, b, time, open);
+    if (b.who === "human") { this.wave(ctx, b, time, open); drawRadio(ctx, 1085, 592, 236, t, time, open, clamp((b.parts || 0) / 7, 0.1, 1)); }
   }
 
   chopper(ctx, x, y, time, beam) {

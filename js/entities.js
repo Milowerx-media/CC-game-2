@@ -1,8 +1,8 @@
-import { RUN_CYCLE } from "./sprites.js?v=526";
-import { devCheatDeath } from "./devmode.js?v=526";
-import { sound } from "./audio.js?v=526";
-import { wakeUp } from "./redeyes.js?v=526";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=526";
+import { RUN_CYCLE } from "./sprites.js?v=527";
+import { devCheatDeath } from "./devmode.js?v=527";
+import { sound } from "./audio.js?v=527";
+import { wakeUp } from "./redeyes.js?v=527";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=527";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -10,7 +10,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=526";
+} from "./level.js?v=527";
 
 const GRAVITY = 2150;
 
@@ -1074,8 +1074,16 @@ export class Player {
     this.onGround = false;
     this.y += this.vy * dt;
 
+    const lastRamp = this.onRamp; this.onRamp = null;
     if (this.vy >= 0) {
+      const foot = this.x + this.w * 0.5;
       for (const p of platforms) {
+        if (!p.ramp || foot < p.x || foot > p.x + p.w) continue;
+        let i = 0; while (i < p.ramp.length - 2 && foot > p.ramp[i + 1][0]) i++;
+        const [ax, ay] = p.ramp[i], [bx, by] = p.ramp[i + 1], sy = ay + (by - ay) * (foot - ax) / (bx - ax), stick = lastRamp === p || this.wasOnGround ? 26 : 12;
+        if (prevBottom <= sy + stick && this.y + this.h >= sy - (lastRamp === p ? 26 : 0)) { this.y = sy - this.h; this.vy = 0; this.onGround = true; this.onRamp = p; break; }
+      }
+      if (!this.onGround) for (const p of platforms) {
         const horiz = this.x + this.w - 5 > p.x && this.x + 5 < p.x + p.w;
         if (!horiz) continue;
         if (prevBottom <= p.y + 14 && this.y + this.h >= p.y) {
@@ -1569,8 +1577,8 @@ export class Enemy {
       this.scoreValue = 175;
       this.speed = 125;
     } else if (this.type === "turret") {
-      this.w = 52;
-      this.h = 44;
+      this.w = 58; // on a tall tripod: the gun is at chest height, so ordinary shots hit it
+      this.h = 128;
       this.x = spawn.x - this.w * 0.5;
       this.y = spawn.y - this.h;
       this.hp = 2;
@@ -1607,7 +1615,7 @@ export class Enemy {
     this.isBug = isIndoorBug;
     this.bugScale = isIndoorBug ? (spawn.bugScale || 1.0) : 1.0;
     // Half-size villains: shrink the body around its feet so it still stands on the ground.
-    this.sz = isIndoorBug ? 1 : (this.type === "drone" || this.type === "turret" ? GADGET_SIZE : thugSize(this));
+    this.sz = isIndoorBug ? 1 : (this.type === "turret" ? 1 : this.type === "drone" ? GADGET_SIZE : thugSize(this));
     if (this.sz !== 1) {
       const footX = this.x + this.w * 0.5, footY = this.y + this.h;
       this.w = Math.round(this.w * this.sz);
@@ -2529,9 +2537,11 @@ export class Enemy {
       if (Math.abs(this.vx) > this.speed + 20) {
         this.vx *= Math.pow(0.03, dt);
       } else {
-        if (this.x <= this.patrolMin) this.facing = 1;
-        if (this.x + this.w >= this.patrolMax) this.facing = -1;
-        this.vx = this.facing * this.speed;
+        // Which way he flies and which way he looks are two things. (They used to fight each other, and he shook on the spot.)
+        this.flyDir = this.flyDir || this.facing || -1;
+        if (this.x <= this.patrolMin) this.flyDir = 1;
+        if (this.x + this.w >= this.patrolMax) this.flyDir = -1;
+        this.vx += (this.flyDir * this.speed - this.vx) * Math.min(1, dt * 4.5);
       }
       this.x += this.vx * dt;
       // Clamp flying units (especially Horde Rush flyers!) inside arena bounds so knockback can never soft-lock 24/25!
@@ -2541,10 +2551,12 @@ export class Enemy {
       this.y = this.baseY + Math.sin(this.animTime * bobFreq) * bobAmp;
 
       if (dist < (this.hordeMember ? 900 : 580)) {
-        this.facing = Math.sign(dx) || this.facing;
+        this.lookT = Math.max(0, (this.lookT || 0) - dt);
+        if (Math.abs(dx) > 46 && Math.sign(dx) !== this.facing && this.lookT <= 0) { this.facing = Math.sign(dx); this.lookT = 0.55; }
         this.isRunning = true;
       } else {
         this.isRunning = false;
+        if (this.flyDir) this.facing = this.flyDir;
       }
       if (this.facing !== this.prevFacing) {
         this.turnFromFacing = this.prevFacing;
@@ -2603,10 +2615,10 @@ export class Enemy {
         if (this.fireTimer <= 0) {
           this.fireTimer = 1.95;
           projectiles.push({
-            x: this.cx + this.facing * 26 * this.sz,
-            y: this.y + 14 * this.sz,
+            x: this.cx + this.facing * 60,
+            y: this.y + this.h - 101,
             vx: this.facing * 430,
-            vy: 0,
+            vy: Math.max(-90, Math.min(130, (player.y + player.h * 0.45 - (this.y + this.h - 101)) / Math.max(120, dist) * 430)),
             r: 8,
             friendly: false,
             life: 2.6,

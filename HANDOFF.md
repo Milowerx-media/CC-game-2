@@ -7,6 +7,16 @@ Every thug is a citizen with Caliban's voice in his head, carried by his radio s
 New villains (`skin` in `js/entities.js`): Sir Barkington (every other shield thug), The Rusted Hound (every other sniper), Boomer Badger (the bomber).
 The Ratini/helmet backstory was tried in a separate copy (`CC-game-4 The Helmet`) and SIDELINED by the owner. Don't bring it back unless he asks.
 
+## v3.0.15 (December 26)
+- Voices: Betto (77 lines, Fish Audio, 1.7 semitones up) and all of Socrates (16 picks by the owner, the rest from Fish). Second takes are `<id>_alt.mp3`. Blackpaw re-rendered 0.8 semitones down with doubled starts cut.
+- js/storm.js toxic storm (weather only). js/radio.js radio + silhouette for the human voice. js/folkposes.js shopkeepers with 8 poses (Roxie, Chip, Doc Featherstone, Dr. Hoot, Madam Plume). js/tomcat.js jetpack cat.
+- furniture.js RAMPS = slopes for heroes only. renderer.js FRONT_PIECES = cut-outs of tables and pews drawn over the characters (assets/fg_*.webp).
+- Bosses: KO sheets assets/boss_<kind>_ko.webp, timing in bossanim.js KO_TIME/koPose. Pinfeather is the Captain's size and taunts.
+- Flyers: flyDir (movement) and facing (look) are separate; they used to fight and shake.
+- Turrets are 128 px tall on a tripod. Selling keeps its place in the list; healing items ask twice (holdHealing).
+- Talking: nobody is cut off. Quips wait or are skipped; the shop NEXT button waits for the line to end.
+- assets/music/level_complete.mp3 made with Gemini by the owner.
+
 ## v3.0.14 Gemini items, water and crates, thugs give you room, counters
 - New art: `assets/items/bazooka|flamethrower|repulsor_core|bobby_pins.png`, `assets/crates.webp` (5 faces, `CRATE_FACE` in renderer.js), `assets/hydrant_water.webp` (4 frames, `drawHydrantWater`). Cut by `tools/cut_gemini_items.py`.
 - Thugs: `TUNE.thugRoom` / `thugGap` in feel.js. One per side comes close enough to hit, the rest queue behind him (`queue`, set in game.js).

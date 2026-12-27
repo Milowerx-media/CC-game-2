@@ -1,4 +1,4 @@
-import { buildFurniture, perchVillains } from "./furniture.js?v=526";
+import { buildFurniture, buildRamps, perchVillains } from "./furniture.js?v=527";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -1560,7 +1560,7 @@ function buildChapterLevelData(levelIdx) {
     hordeArena,
     miniBossArena: mbArena,
     bossArena,
-    platforms: [platforms[0], ...awnings, ...furniture], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
+    platforms: [platforms[0], ...awnings, ...furniture, ...buildRamps(meta.theme, worldWidth)], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
   };
 }
 

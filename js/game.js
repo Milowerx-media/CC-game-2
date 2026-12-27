@@ -1,20 +1,24 @@
-import { loadBossAnim } from "./bossanim.js?v=526";
-import { Climb } from "./climb.js?v=526";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=526";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=526";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=526";
-import { FREED, updateFreed } from "./redeyes.js?v=526";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=526";
-import { AssetStore } from "./sprites.js?v=526";
-import { sound } from "./audio.js?v=526";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=526";
-import { voices } from "./voices.js?v=526";
-import { LockpickMinigame } from "./lockpick.js?v=526";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=526";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=526";
-import { BoatRun } from "./boatrun.js?v=526";
-import { LevelCuts } from "./levelcuts.js?v=526";
-import { DEV, DevTools } from "./devmode.js?v=526";
+import { drawRadio } from "./radio.js?v=527";
+import { KO, SHEETS } from "./bosssheets.js?v=527";
+import { KO_TIME, koPose } from "./bossanim.js?v=527";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=527";
+import { loadBossAnim } from "./bossanim.js?v=527";
+import { Climb } from "./climb.js?v=527";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=527";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=527";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=527";
+import { FREED, updateFreed } from "./redeyes.js?v=527";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=527";
+import { AssetStore } from "./sprites.js?v=527";
+import { sound } from "./audio.js?v=527";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=527";
+import { voices } from "./voices.js?v=527";
+import { LockpickMinigame } from "./lockpick.js?v=527";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=527";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=527";
+import { BoatRun } from "./boatrun.js?v=527";
+import { LevelCuts } from "./levelcuts.js?v=527";
+import { DEV, DevTools } from "./devmode.js?v=527";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -28,7 +32,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=526";
+} from "./level.js?v=527";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -46,10 +50,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=526";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=526";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=526";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=526";
+} from "./entities.js?v=527";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=527";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=527";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=527";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -76,11 +80,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=526";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=526";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=526";
+} from "./economy.js?v=527";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=527";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=527";
 
-export const GAME_VERSION = "v3.0.14";
+export const GAME_VERSION = "v3.0.15";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -2069,7 +2073,7 @@ function renderStoryBeat() {
   const isLast = state.storyIdx >= state.storyQueue.length - 1;
   if (ui.btnStoryNext) ui.btnStoryNext.textContent = isLast ? (state.storyNum === "end" ? "THE END (A / SPACE)" : "MOVE OUT! (A / SPACE)") : "NEXT (A / SPACE)";
   briefingScene.beat(beat);
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=526`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=527`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2378,6 +2382,7 @@ function prepareRide() {
 
 // The Climb (js/climb.js): the vertical level between Level 4 and the flight to the Sky-Fortress. floor = where to start after a knockout.
 let climbRun = null;
+const KO_KINDS = KO;
 const PINFEATHER_LINES = { 1: "Mind the gap! Hee hee hee!", 2: "Going up? I'm going BOOM!", 3: "I took out the stairs! And the lobby! And the plumbing!", 4: "Hold still! I'm trying to blow you up!" };
 const climbHooks = {
   ...skyHooks,
@@ -4304,6 +4309,8 @@ function renderPipboy() {
     pipState.selectedSource = "player";
     pipState.selectedId = null;
   }
+  // When the last one of something is sold or used, move on to the next item in the list, not back to the top (med packs are up there).
+  const keepAt = (list) => list[pipState.selectedId == null ? 0 : Math.min(pipState.selIndex || 0, list.length - 1)];
   let selItem = null;
   if (pipState.selectedSource === "player") {
     selItem = playerItems.find((i) => i.id === pipState.selectedId) || null;
@@ -4312,12 +4319,12 @@ function renderPipboy() {
   }
   if (!selItem) {
     if (pipState.selectedSource === "merchant" && isTrade && merchantStock.length > 0) {
-      pipState.selectedId = merchantStock[0].id;
-      selItem = merchantStock[0];
+      selItem = keepAt(merchantStock);
+      pipState.selectedId = selItem.id;
     } else if (playerItems.length > 0) {
       pipState.selectedSource = "player";
-      pipState.selectedId = playerItems[0].id;
-      selItem = playerItems[0];
+      selItem = pipState.selectedSource0 === "player" ? keepAt(playerItems) : playerItems[0];
+      pipState.selectedId = selItem.id;
       if (pipState.focusArea === "merchant" || pipState.focusArea === "actions") pipState.focusArea = "player";
     } else if (isTrade && merchantStock.length > 0) {
       pipState.selectedSource = "merchant";
@@ -4328,6 +4335,8 @@ function renderPipboy() {
       pipState.selectedId = null;
     }
   }
+  pipState.selectedSource0 = pipState.selectedSource;
+  if (selItem) pipState.selIndex = Math.max(0, (pipState.selectedSource === "merchant" ? merchantStock : playerItems).indexOf(selItem));
   pipState.selectedItemObj = selItem;
 
   // Render Left Column: YOUR PACK (2-column rich item cards on INV tab; sleek rows on TRADE tab!)
@@ -4685,6 +4694,7 @@ function greetFromShopkeeper(ses) {
   if (!voices.recorded(hello)) return;
   npc.greetClip = hello;
   npc.talkGestureTimer = 1.9;
+  npc.sayingLine = hello;
   voices.speakLine(hello, data.lines[0], npc.id);
 }
 
@@ -4715,7 +4725,8 @@ function openDialogue(npc) {
 }
 
 function closeDialogue() {
-  voices.stopSpeech();
+  // he may finish his sentence while you walk away
+  if (state.interior) state.interior.queued = 0;
   if (state.interior) {
     state.interior.activeNpc = null;
     state.interior.dialogueData = null;
@@ -4752,7 +4763,7 @@ function renderDialogueUI() {
   const lineId = npcLineId(npc, state.selectedHero, idx);
   // Already in the middle of saying it? Let them finish instead of starting over.
   if (!(idx === 0 && npc.greetClip === lineId && voices.isSpeakerTalking(npc.id))) voices.speakNpcLine(lineId, data.lines[idx], npc.id);
-  npc.greetClip = null;
+  npc.greetClip = null; npc.sayingLine = lineId;
   npc.readUntil = voices.audible(lineId) ? 0 : performance.now() + 500 + data.lines[idx].length * 52; // sound off: the mouth still shows who is speaking
 
   if (isLast && data.reward && !npc.giftGiven) {
@@ -4795,9 +4806,14 @@ function claimNpcReward() {
   closeDialogue();
 }
 
-function advanceDialogue() {
+function advanceDialogue(now = false) {
   const ses = state.interior;
   if (!ses || !ses.activeNpc || !ses.dialogueData) return;
+  // Still talking? The button waits: he finishes his sentence first, then it goes on by itself.
+  if (!now && voices.isSpeakerTalking(ses.activeNpc.id) && voices.audible(npcLineId(ses.activeNpc, state.selectedHero, ses.dialogueIndex))) {
+    ses.queued = performance.now(); ui.dlgNextBtn.textContent = "ONE MOMENT..."; return;
+  }
+  ses.queued = 0;
   const isLast = ses.dialogueIndex >= ses.dialogueData.lines.length - 1;
   if (!isLast) {
     ses.dialogueIndex++;
@@ -6069,6 +6085,16 @@ if (ui.pipCatTabs) {
     });
   });
 }
+// Med packs and food ask twice, so nobody sells one by mistake.
+function holdHealing(item) {
+  if (!/^heal/.test(item.useType || "")) return false;
+  const now = performance.now(), ok = pipState.sellAsk === item.id && now - pipState.sellAskAt < 4000 && now - pipState.sellAskAt > 250;
+  if (ok) { pipState.sellAskAt = now; return false; }
+  pipState.sellAsk = item.id; pipState.sellAskAt = now;
+  pipState.toast = `✚ ${item.name} HEALS YOU. PRESS SELL AGAIN TO SELL IT.`;
+  sound.playUiSelect(); renderPipboy();
+  return true;
+}
 if (ui.pipBtnPrimary) {
   ui.pipBtnPrimary.addEventListener("click", () => {
     const econ = state.econ;
@@ -6110,7 +6136,7 @@ if (ui.pipBtnPrimary) {
     } else if (pipState.canTrade) {
       const found = econ.items.find((i) => i.id === pipState.selectedId);
       const mVials = (econ.merchantVials && econ.merchantVials[storeId]) ?? 400;
-      if (!found || mVials < found.sellValue) return;
+      if (!found || mVials < found.sellValue || holdHealing(found)) return;
       const sold = removeLootItem(econ, found.id, 1);
       if (sold) {
         econ.vials += sold.sellValue;
@@ -6130,7 +6156,7 @@ if (ui.pipBtnSellStack) {
     const storeId = pipState.storeId;
     const found = econ.items.find((i) => i.id === pipState.selectedId);
     const mVials = (econ.merchantVials && econ.merchantVials[storeId]) ?? 400;
-    if (!found || mVials < found.sellValue) return;
+    if (!found || mVials < found.sellValue || holdHealing(found)) return;
     const sellQty = Math.min(found.qty, Math.floor(mVials / found.sellValue));
     if (sellQty <= 0) return;
     const sold = removeLootItem(econ, found.id, sellQty);
@@ -6556,7 +6582,7 @@ function updatePlaying(dt) {
     if (state.whisper <= 0) {
       const line = WHISPERS[state.levelIndex];
       sound.playStatic(2.6, state.levelIndex / 7);
-      voices.speakLine(`whisper_${state.levelIndex + 1}`, line, "human");
+      voices.speakLine(`whisper_${state.levelIndex + 1}`, line, "human"); state.radioT = 0;
       fx.addPopup(Math.max(state.cameraX + 200, p.footX), p.y - 46, `📻 ${line}`, "#7eefff", 22);
     }
   }
@@ -6729,6 +6755,9 @@ function updatePlaying(dt) {
       cfg = kind === "hobart" ? { style: "crash_fall", imgKey: "bossHobart", drawH: 282, line: "Nobody... beats... Hobart..." } : { style: "crash_fall", imgKey: "bossPinfeather", drawH: 204, line: "I may have used too much dynamite!" };
     }
 
+    if (KO_KINDS[kind]) cfg.style = "knockout";
+    else if (cfg.style === "crash_fall") cfg.style = "chair_crash";
+
     // Immediate celebratory explosion burst + flying armor plates!
     sound.playExplosion(true);
     fx.addShockwave(bx, by - 95, 195, "#ffae36");
@@ -6743,12 +6772,12 @@ function updatePlaying(dt) {
       drawH: cfg.drawH,
       line: cfg.line,
       x: bx,
-      y: cfg.style === "wasp_flyaway" ? Math.min(by - 90, bObj.cy || by - 120) : by,
-      mechX: bx,
+      y: cfg.style === "wasp_flyaway" ? Math.min(by - 90, bObj.cy || by - 120) : cfg.style === "chair_crash" ? Math.min(by - 20, bObj.y + bObj.h || by) : by,
+      kind, facing: bObj.facing || -1, mechX: bx,
       vx: cfg.style === "wasp_flyaway" ? 290 : cfg.style === "flee_run" ? 360 : 0,
       vy: cfg.style === "wasp_flyaway" ? -245 : 0,
       t: 0,
-      life: 2.85,
+      life: cfg.style === "knockout" || cfg.style === "chair_crash" ? KO_TIME.life : 2.85,
       sparkTimer: 0
     });
   };
@@ -7971,6 +8000,8 @@ function updatePlaying(dt) {
     }
   }
 
+  updateStorm(dt, (state.level.meta && state.level.meta.theme) || "city", !state.level.isHallway, Boolean((state.boss && state.boss.active && !state.boss.dead) || (state.miniBoss && state.miniBoss.active && !state.miniBoss.dead)));
+
   // Update Cinematic Boss Defeat Sequences (Shattered Mechs, Fleeing Villains, Spiraling Wasp, Heavy Crash-Falls!)
   for (let di = state.bossDefeats.length - 1; di >= 0; di--) {
     const seq = state.bossDefeats[di];
@@ -7997,6 +8028,27 @@ function updatePlaying(dt) {
       seq.x += seq.vx * dt;
       seq.y += seq.vy * dt;
       if (Math.random() < 0.5) fx.burstSparks(seq.x, seq.y - 80, 4, "#ffae36");
+    } else if (seq.style === "knockout") {
+      const p = koPose(seq.t), hx = seq.x - seq.facing * p.back, big = SHEETS[seq.kind].scale;
+      if (p.frame === 0 && Math.random() < 0.5) fx.burstSparks(hx, GROUND_Y - 200 * big, 3, "#ffd166");
+      if (p.frame === 1 && Math.random() < 0.16) fx.burstDust(hx, GROUND_Y, 3, "#d8cfc2");
+      if (p.frame === 2 && !seq.flung) { seq.flung = true; sound.playPunchSwing(); fx.burstDust(hx, GROUND_Y, 12, "#d8cfc2"); }
+      if (p.frame === 3 && !seq.crashed) {
+        seq.crashed = true; sound.playExplosion(big > 0.6); fx.shake(big > 0.6 ? 20 : 9, 0.42);
+        fx.burstDust(hx - 70, GROUND_Y, 20, "#d8cfc2"); fx.burstDust(hx + 70, GROUND_Y, 20, "#d8cfc2"); fx.addShockwave(hx, GROUND_Y - 10, 210 * big, "#ffd166"); fx.burstDebris(hx, GROUND_Y - 20, 14, ["#6b6258", "#8a7f70", "#4a535e"]);
+      }
+      if (seq.crashed && !seq.again && seq.t > KO_TIME.bounce) { seq.again = true; sound.playCutSlam(false); fx.shake(6, 0.16); fx.burstDust(hx, GROUND_Y, 14, "#d8cfc2"); }
+    } else if (seq.style === "chair_crash") {
+      // Caliban's chair coughs, tips, drops like a stone and lies there smoking with him in it
+      if (seq.t < 1.1) { seq.y += 14 * dt; if (Math.random() < 0.6) fx.burstSparks(seq.x + (Math.random() - 0.5) * 160, seq.y - 60 - Math.random() * 150, 4, "#ffae36"); if (Math.random() < 0.06) sound.playExplosion(false); }
+      else if (!seq.landed) {
+        seq.vy = (seq.vy || 60) + 1500 * dt; seq.y += seq.vy * dt;
+        if (seq.y >= GROUND_Y + 6) {
+          seq.y = GROUND_Y + 6; seq.hits = (seq.hits || 0) + 1; sound.playExplosion(seq.hits === 1); fx.shake(seq.hits === 1 ? 26 : 9, 0.5);
+          fx.burstDust(seq.x, GROUND_Y, seq.hits === 1 ? 40 : 14, "#d8cfc2"); if (seq.hits === 1) { fx.addShockwave(seq.x, GROUND_Y - 20, 260, "#ffae36"); fx.burstDebris(seq.x, GROUND_Y - 60, 50, ["#7a5436", "#d9a234", "#4a535e", "#ff7b1a"]); }
+          if (seq.hits >= 3) seq.landed = seq.t; else seq.vy = -330 / seq.hits;
+        }
+      } else if (Math.random() < 0.25) fx.burstSparks(seq.x + (Math.random() - 0.5) * 180, GROUND_Y - 50, 3, "#ff9f2e");
     } else {
       // Heavy crash-fall smoking sparks + pavement dust shock on impact!
       if (seq.t >= 0.52 && !seq.crashed) {
@@ -8010,6 +8062,16 @@ function updatePlaying(dt) {
     }
     if (seq.life <= 0) {
       state.bossDefeats.splice(di, 1);
+    }
+  }
+
+  // Dr. Pinfeather can't keep quiet: a taunt when he drops in, one when he arms the floor, and more in between.
+  if (state.boss.bossKind === "pinfeather" && state.boss.active && !state.boss.dead) {
+    const b = state.boss; b.sayT = (b.sayT ?? 1.3) - dt;
+    const say = (id, line) => { voices.speakLine(id, line, "pinfeather"); b.sayT = 9 + Math.random() * 3; };
+    if (!voices.isSpeakerTalking("pinfeather") && !(voices.speechActiveTimer > 0) && !b.isInIntro) {
+      if (b.state === "detonate" && b.step && b.sayT < 5.5) say("climb_1", PINFEATHER_LINES[1]);
+      else if (b.sayT <= 0) { b.sayN = ((b.sayN ?? -1) + 1) % 3; say(...[["climb_4", PINFEATHER_LINES[4]], ["climb_2", PINFEATHER_LINES[2]], ["climb_boom", "Ka-boom! Oh, I love my job!"]][b.sayN]); }
     }
   }
 
@@ -8787,6 +8849,7 @@ function frameLoop(ts) {
         y: Math.max(-1, Math.min(1, ((input.down || input.gpDown || input.gpDDown ? 1 : 0) - (input.up || input.gpUp || input.gpDUp ? 1 : 0)) + input.touchStickY))
       };
       updateInterior(dt, state.interior, moveVec, state.player);
+      if (state.interior.queued && state.interior.activeNpc && (!voices.isSpeakerTalking(state.interior.activeNpc.id) || performance.now() - state.interior.queued > 15000)) advanceDialogue(true);
       greetFromShopkeeper(state.interior);
       // Auto-exit smoothly if player walks onto the glowing exit mat while pressing Down (never during dialogue or entry grace!)
       if (
@@ -8865,6 +8928,11 @@ function frameLoop(ts) {
         bossDefeats: state.bossDefeats,
         showSpeechBubbles: gameSettings.speechBubbles
       });
+      if (state.radioT != null) { // the voice came out of the pocket radio
+        state.radioT += state.mode === "playing" ? dt : 0; const left = 3.6 - state.radioT, talk = voices.isSpeakerTalking("human");
+        if (left <= 0 && !talk) state.radioT = null;
+        else { ctx.save(); ctx.globalAlpha = 1; if (left < 0.5 && !talk) ctx.translate(-Math.max(0, 0.5 - left) * 560, 0); drawRadio(ctx, 132, 372, 150, state.radioT, state.time, talk ? talkOpen(state.time) : 0.2, state.levelIndex / 7); ctx.restore(); }
+      }
     }
 
     if (state.mode === "pipboy") {

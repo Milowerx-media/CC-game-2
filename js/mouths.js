@@ -1,7 +1,7 @@
 // Shopkeepers' mouths. While somebody is talking, his jaw drops with the words: the picture below the lip line slides down and the inside of the mouth shows.
 // lip = the line between the lips, chin = bottom of the jaw, base = where the picture stops stretching, d = widest drop. All in pixels of assets/npc_<name>.png.
 // If a picture is replaced, measure its mouth again.
-import { talkOpen } from "./beaks.js?v=526";
+import { talkOpen } from "./beaks.js?v=527";
 
 const M = {
   armadillo: { lip: [[92, 147], [104, 151], [115, 146], [126, 136], [137, 121]], chin: 160, base: 174, d: 8 },
@@ -25,6 +25,7 @@ const M = {
   // Side view, so her lower beak swings open on its hinge instead.
   flamingo: { swing: -0.2, hinge: [60, 48], low: [[61, 47], [45, 54], [37, 60], [31, 68], [28, 82], [27, 100], [32, 99], [34, 82], [38, 79], [46, 68], [57, 61], [63, 55]] }
 };
+export const addMouth = (key, m) => { M[key] = m; };
 const LEVELS = 6, cache = new Map(), K = 2;
 
 function build(img, m, open) {
@@ -34,7 +35,7 @@ function build(img, m, open) {
   if (m.swing) {
     const turn = () => { g.translate(...m.hinge); g.rotate(m.swing * open); g.translate(-m.hinge[0], -m.hinge[1]); };
     g.save(); g.globalCompositeOperation = "destination-out"; path(m.low); g.closePath(); g.fill(); g.restore();
-    g.save(); path([m.hinge, [45, 53], [37, 59], [40, 66], [48, 62]]); g.closePath(); g.fillStyle = "#5a1420"; g.fill(); g.restore();
+    g.save(); path(m.gap || [m.hinge, [45, 53], [37, 59], [40, 66], [48, 62]]); g.closePath(); g.fillStyle = "#5a1420"; g.fill(); g.restore();
     g.save(); turn(); path(m.low); g.closePath(); g.clip(); g.drawImage(img, 0, 0, w, h); g.restore();
     return c;
   }

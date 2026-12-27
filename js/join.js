@@ -4,7 +4,7 @@
 export const seats = { p1: null, p2: null };
 export const seated = () => Boolean(seats.p1 && seats.p2);
 
-const HEROES = [["cockatoo", "CAPTAIN COCKATOO", "01_hands_on_hips_smile"], ["petra", "PETRA", "02_arms_crossed_eyebrow"], ["socrates", "SOCRATES", "01_arms_crossed_frown"], ["betto", "BETTO", "06_curious_lean_forward"]];
+const HEROES = [["cockatoo", "CAPTAIN COCKATOO", "03_arms_crossed_smirk"], ["petra", "PETRA", "02_arms_crossed_eyebrow"], ["socrates", "SOCRATES", "01_arms_crossed_frown"], ["betto", "BETTO", "06_curious_lean_forward"]];
 const isPS = (id) => /sony|playstation|dualshock|dualsense|054c|wireless controller$/i.test(id) && !/xbox/i.test(id);
 export const padName = (id) => (isPS(id) ? "PLAYSTATION CONTROLLER" : /xbox|xinput|045e/i.test(id) ? "XBOX CONTROLLER" : "CONTROLLER");
 
@@ -87,7 +87,7 @@ export class JoinScreen {
     for (const s of ["p1", "p2"]) {
       const q = this.el.querySelector(`[data-seat=${s}]`), seat = seats[s], h = HEROES.find((x) => x[0] === this.hero[s]) || HEROES[0], $ = (c) => q.querySelector(c), turn = s === "p1" ? !seats.p1 : seats.p1 && !seats.p2;
       q.classList.toggle("in", Boolean(seat)); q.classList.toggle("next", Boolean(turn)); q.classList.toggle("ready", Boolean(this.ready[s]));
-      const src = `assets/poses/${h[0]}/${h[2]}.webp?v=526`; if (!$("img").src.endsWith(src)) $("img").src = src;
+      const src = `assets/poses/${h[0]}/${h[2]}.webp?v=527`; if (!$("img").src.endsWith(src)) $("img").src = src;
       $(".join-hero span").textContent = h[1];
       const same = seated() && seats.p1.kind === "pad" && seats.p2.kind === "pad" && padName(seats.p1.id) === padName(seats.p2.id);
       $(".join-dev").textContent = !seat ? (turn ? "PRESS A OR ✕ TO JOIN" : "WAITING") : seat.kind === "keys" ? "⌨️ KEYBOARD + MOUSE" : `🎮 ${padName(seat.id)}${same ? ` ${s === "p1" ? "ONE" : "TWO"}` : ""}`;

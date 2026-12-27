@@ -538,7 +538,7 @@ class SoundEngine {
       const now = typeof performance !== "undefined" ? performance.now() : Date.now();
       const speechDucked = now < this.duckUntil;
       const duckFactor = this.ducked ? 0.52 : speechDucked ? 0.58 : 1.0;
-      const targetVol = this.muted || this.musicMuted || this.musicPaused || this._hiddenPaused || this.masterVol <= 0.001 || this.musicVol <= 0.001
+      const targetVol = this.fanfare || this.muted || this.musicMuted || this.musicPaused || this._hiddenPaused || this.masterVol <= 0.001 || this.musicVol <= 0.001
         ? 0
         : Math.max(0, Math.min(1, this.desiredBaseVol * duckFactor * this.masterVol * this.musicVol));
 
@@ -1148,6 +1148,27 @@ class SoundEngine {
     g.gain.linearRampToValueAtTime(0.001, t + len); src.connect(f).connect(g).connect(this.sfxBus); src.start(t); src.stop(t + len + 0.05);
     this._tones("sine", [[1240, 0, 0.09, 0.05], [2100, 0.05, 0.06, 0.03]], 1.4);
   }
+  // Rain on the street, louder and softer with the storm (0 = off).
+  setRain(power) {
+    if (!this.ctx || !this.noisePink) return;
+    const want = this.muted ? 0 : power, t = this.ctx.currentTime;
+    if (!this._rain) {
+      if (want <= 0.01) return;
+      const src = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), hi = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+      src.buffer = this.noisePink; src.loop = true; f.type = "highpass"; f.frequency.value = 900; hi.type = "lowpass"; hi.frequency.value = 6500; g.gain.value = 0;
+      src.connect(f).connect(hi).connect(g).connect(this.sfxBus); src.start(); this._rain = { src, g };
+    }
+    this._rain.g.gain.setTargetAtTime(want * 0.13, t, 0.25);
+    if (want <= 0) { const r = this._rain; this._rain = null; r.src.stop(t + 1.6); }
+  }
+  // A crack, then a long low roll.
+  playThunder(power = 1) {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime, v = 0.35 + 0.65 * power;
+    this._playNoise(this.noiseWhite, t, 0.12, "highpass", 900, 300, 0.6, 0.13 * v, 0.001, true);
+    this._playNoise(this.noisePink, t + 0.05, 1.5, "lowpass", 420, 90, 0.8, 0.5 * v, 0.001, true);
+    [0.5, 0.95, 1.5].forEach((o, i) => this._playNoise(this.noisePink, t + o + Math.random() * 0.15, 1.3, "lowpass", 190, 55, 0.9, (0.42 - i * 0.1) * v, 0.001, true));
+  }
   // Mud closing over something big.
   playGurgle(len) {
     if (this.muted || !this.ctx || !this.noisePink) return;
@@ -1279,7 +1300,24 @@ class SoundEngine {
   }
 
   // v1.3: the LEVEL COMPLETE fanfare. Snare pickup, brass call, big held chord. About four seconds.
+  // The big one: a minute of orchestra (made with Gemini). It plays as long as the screen is up and fades when you move on.
   playLevelFanfare() {
+    if (this.muted) return;
+    this.stopLevelFanfare(0);
+    const vol = Math.min(1, 0.95 * this.masterVol * Math.max(this.musicMuted ? 0 : this.musicVol, 0));
+    if (vol <= 0.01) { this.playShortFanfare(); return; }
+    const a = new Audio("assets/music/level_complete.mp3?v=527"); a.volume = vol; this.fanfare = a; // the street music goes quiet while this is set
+    const fail = () => { if (this.fanfare === a) { this.fanfare = null; this.playShortFanfare(); } };
+    a.onerror = fail; a.onended = () => { if (this.fanfare === a) this.fanfare = null; };
+    const p = a.play(); if (p && p.catch) p.catch(fail);
+  }
+  stopLevelFanfare(sec = 0.7) {
+    const a = this.fanfare; this.fanfare = null; if (!a) return;
+    a.onerror = a.onended = null; const v = a.volume; let k = 1;
+    if (!sec) { a.pause(); return; }
+    const id = setInterval(() => { k -= 0.05 / sec; if (k <= 0) { clearInterval(id); a.pause(); } else a.volume = v * k; }, 50);
+  }
+  playShortFanfare() {
     if (this.muted || !this.ctx) return;
     const t0 = this.ctx.currentTime + 0.05;
     const brass = (f, at, dur, vol) => {

@@ -289,7 +289,7 @@ export const COMBAT_QUIPS = {
     ],
     combo: [
       { id: "betto_combo_01", text: "Two wrongs don't make a right, but three blasts make a pile of scrap!" },
-      { id: "betto_combo_02", text: "You can't spell 'victory' without 'beep'! Wait... yes you can!" },
+      { id: "betto_combo_02", text: "You can't spell 'victory' without 'snack'! Wait... yes you can!" },
       { id: "betto_combo_03", text: "Whoa! I'm basically a feathered tornado with good hair!" },
       { id: "betto_combo_04", text: "Three in a row! Do I win a giant stuffed bear now?!" },
       { id: "betto_combo_05", text: "Look Mom, no hands! Wait, I AM using my hands!" },
@@ -315,7 +315,7 @@ export const COMBAT_QUIPS = {
     ],
     super: [
       { id: "betto_super_01", text: "Early bird gets the worm—TURBO BIRD GETS EVERYBODY! STAMPEDE!" },
-      { id: "betto_super_02", text: "Beep beep—OUTTA MY WAY, SCIENCE COMING THROUGH!" },
+      { id: "betto_super_02", text: "Coming through! OUTTA MY WAY! SCIENCE HAS NO BRAKES!" },
       { id: "betto_super_03", text: "Engage brain-off, legs-max—SONIC STAMPEDE!" },
       { id: "betto_super_04", text: "Hold my canteen—I'm about to break the speed of silly!" }
     ],
@@ -352,6 +352,8 @@ function nextTake(id) {
 }
 
 const RECORDED_CLIPS = new Set([
+  // Betto (Fish Audio) and Sergeant Socrates (his own 16 picks + Fish Audio), December 26
+  "betto_boss_01", "betto_boss_01_alt", "betto_boss_02", "betto_boss_02_alt", "betto_boss_03", "betto_boss_03_alt", "betto_boss_04", "betto_boss_04_alt", "betto_combo_01", "betto_combo_01_alt", "betto_combo_02", "betto_combo_02_alt", "betto_combo_03", "betto_combo_03_alt", "betto_combo_04", "betto_combo_04_alt", "betto_combo_05", "betto_combo_05_alt", "betto_combo_06", "betto_combo_06_alt", "betto_combo_07", "betto_combo_07_alt", "betto_hurt_01", "betto_hurt_01_alt", "betto_hurt_02", "betto_hurt_02_alt", "betto_hurt_03", "betto_hurt_03_alt", "betto_hurt_04", "betto_hurt_04_alt", "betto_hurt_05", "betto_hurt_05_alt", "betto_hurt_06", "betto_hurt_06_alt", "betto_hurt_07", "betto_hurt_07_alt", "betto_kill_01", "betto_kill_01_alt", "betto_kill_02", "betto_kill_02_alt", "betto_kill_03", "betto_kill_03_alt", "betto_kill_04", "betto_kill_04_alt", "betto_kill_05", "betto_kill_05_alt", "betto_kill_06", "betto_kill_06_alt", "betto_kill_07", "betto_kill_07_alt", "betto_kill_08", "betto_kill_08_alt", "betto_kill_09", "betto_kill_09_alt", "betto_kill_10", "betto_kill_10_alt", "betto_kill_11", "betto_kill_11_alt", "betto_kill_12", "betto_kill_12_alt", "betto_kill_13", "betto_kill_13_alt", "betto_kill_14", "betto_kill_14_alt", "betto_kill_15", "betto_kill_15_alt", "betto_kill_16", "betto_kill_16_alt", "betto_kill_17", "betto_kill_17_alt", "betto_kill_18", "betto_kill_18_alt", "betto_kill_19", "betto_kill_19_alt", "betto_kill_20", "betto_kill_20_alt", "betto_miniboss_01", "betto_miniboss_01_alt", "betto_miniboss_02", "betto_miniboss_02_alt", "betto_miniboss_03", "betto_miniboss_03_alt", "betto_miniboss_04", "betto_miniboss_04_alt", "betto_powerup_01", "betto_powerup_01_alt", "betto_powerup_02", "betto_powerup_02_alt", "betto_powerup_03", "betto_powerup_03_alt", "betto_powerup_04", "betto_powerup_04_alt", "betto_powerup_05", "betto_powerup_05_alt", "betto_powerup_06", "betto_powerup_06_alt", "betto_start_01", "betto_start_01_alt", "betto_start_02", "betto_start_02_alt", "betto_start_03", "betto_start_03_alt", "betto_start_04", "betto_start_04_alt", "betto_start_05", "betto_start_05_alt", "betto_start_06", "betto_start_06_alt", "betto_start_07", "betto_start_07_alt", "betto_super_01", "betto_super_01_alt", "betto_super_02", "betto_super_02_alt", "betto_super_03", "betto_super_03_alt", "betto_super_04", "betto_super_04_alt", "betto_victory_01", "betto_victory_01_alt", "betto_victory_02", "betto_victory_02_alt", "betto_victory_03", "betto_victory_03_alt", "betto_victory_04", "betto_victory_04_alt", "boat_3_1", "brief_1_5", "brief_1_5_alt", "brief_2_5", "brief_2_5_alt", "brief_3_5", "brief_4_2", "brief_4_5", "brief_4_5_alt", "brief_5_5", "brief_5_5_alt", "brief_6_4", "brief_6_5", "brief_6_5_alt", "brief_8_4", "brief_8_4_alt", "brief_climb_4", "brief_climb_5", "brief_climb_5_alt", "flight_2", "flight_4", "flight_4_alt", "flight_7", "rescue_1", "rescue_1_alt", "rescue_3", "rescue_7", "rescue_bazooka_socrates", "rescue_bazooka_socrates_2", "rescue_bazooka_socrates_2_alt", "rescue_bazooka_socrates_alt", "rescue_betto", "rescue_betto_alt", "rescue_socrates", "rescue_socrates_alt", "socrates_boss_02", "socrates_boss_02_alt", "socrates_boss_03", "socrates_boss_03_alt", "socrates_boss_04", "socrates_boss_04_alt", "socrates_combo_03", "socrates_combo_03_alt", "socrates_combo_04", "socrates_combo_04_alt", "socrates_combo_05", "socrates_combo_05_alt", "socrates_combo_06", "socrates_combo_06_alt", "socrates_combo_07", "socrates_combo_07_alt", "socrates_hurt_03", "socrates_hurt_03_alt", "socrates_hurt_04", "socrates_hurt_04_alt", "socrates_hurt_05", "socrates_hurt_05_alt", "socrates_hurt_06", "socrates_hurt_06_alt", "socrates_hurt_07", "socrates_hurt_07_alt", "socrates_kill_06", "socrates_kill_06_alt", "socrates_kill_07", "socrates_kill_07_alt", "socrates_kill_08", "socrates_kill_08_alt", "socrates_kill_09", "socrates_kill_09_alt", "socrates_kill_10", "socrates_kill_10_alt", "socrates_kill_11", "socrates_kill_11_alt", "socrates_kill_12", "socrates_kill_12_alt", "socrates_kill_13", "socrates_kill_13_alt", "socrates_kill_14", "socrates_kill_14_alt", "socrates_kill_15", "socrates_kill_15_alt", "socrates_kill_16", "socrates_kill_16_alt", "socrates_kill_17", "socrates_kill_17_alt", "socrates_kill_18", "socrates_kill_18_alt", "socrates_kill_19", "socrates_kill_19_alt", "socrates_kill_20", "socrates_kill_20_alt", "socrates_miniboss_02", "socrates_miniboss_02_alt", "socrates_miniboss_03", "socrates_miniboss_03_alt", "socrates_miniboss_04", "socrates_miniboss_04_alt", "socrates_powerup_03", "socrates_powerup_03_alt", "socrates_powerup_04", "socrates_powerup_04_alt", "socrates_powerup_05", "socrates_powerup_05_alt", "socrates_powerup_06", "socrates_powerup_06_alt", "socrates_start_03", "socrates_start_04", "socrates_start_04_alt", "socrates_start_05", "socrates_start_05_alt", "socrates_start_06", "socrates_start_06_alt", "socrates_start_07", "socrates_start_07_alt", "socrates_super_02", "socrates_super_02_alt", "socrates_super_03", "socrates_super_03_alt", "socrates_super_04", "socrates_super_04_alt", "socrates_victory_01", "socrates_victory_01_alt", "socrates_victory_02", "socrates_victory_02_alt", "socrates_victory_03", "socrates_victory_03_alt", "socrates_victory_04", "socrates_victory_04_alt", "squad_relief_betto", "squad_relief_betto_alt", "squad_relief_socrates", "squad_relief_socrates_alt", "tower_2_1", "tower_2_3", "tower_2_3_alt", "tower_3_1", "tower_3_1_alt", "tower_3_3", "tower_6_1", "tower_6_3", "tower_6_3_alt", "tower_8_1", "tower_climb_1", "tower_climb_4", "tower_climb_4_alt", "tower_end_1", "tower_end_4", "tower_end_4_alt", "tower_mind_4", "tower_mind_4_alt",
   "tower_4_2_alt", "flight_6_alt",
   // Agent Petra, December 26
   "tower_2_4", "brief_2_4", "tower_3_6", "tower_4_2", "tower_climb_3", "brief_5_4", "rescue_2", "rescue_5", "tower_7_4", "brief_7_4", "tower_8_4", "boat_3", "flight_6", "petra_start_03", "petra_start_04", "petra_start_05", "petra_start_06", "petra_start_07", "petra_kill_06",
@@ -531,6 +533,7 @@ class VoiceManager {
         this.speakingSpeaker = null;
       }
     }
+    if (this.held && !(this.speechActiveTimer > 0)) { const h = this.held; this.held = null; if (performance.now() < h.until) this.sayCombatQuip(h.heroId, h.eventType, true); }
     if (this.activeQuip) {
       this.activeQuip.timer -= dt;
       if (this.activeQuip.timer <= 0) {
@@ -543,7 +546,9 @@ class VoiceManager {
     const bank = COMBAT_QUIPS[heroId] || COMBAT_QUIPS.cockatoo;
     const rawList = bank[eventType];
     if (!rawList || rawList.length === 0) return;
-    if (!force && (this.cooldown > 0 || this.isSpeakerTalking("ratini"))) return; // let Ratini finish his joke
+    if (!force && this.cooldown > 0) return;
+    // Nobody gets cut off, least of all by himself. Small remarks are skipped, big moments wait until the line is finished.
+    if (this.speechActiveTimer > 0 && this.speakingSpeaker) { if (force) this.held = { heroId, eventType, until: performance.now() + 9000 }; return; }
 
     // Prefer real recorded studio voice takes whenever available for this hero & event!
     const recordedPool = rawList.filter((ln) => RECORDED_CLIPS.has(ln.id));
@@ -592,7 +597,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=526`);
+      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=527`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;

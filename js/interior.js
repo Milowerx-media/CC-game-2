@@ -1,8 +1,9 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { HERO_SIZE } from "./entities.js?v=526";
-import { sound } from "./audio.js?v=526";
-import { talkingPicture } from "./mouths.js?v=526";
+import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=527";
+import { HERO_SIZE } from "./entities.js?v=527";
+import { sound } from "./audio.js?v=527";
+import { talkingPicture } from "./mouths.js?v=527";
 
 // Whose voice is playing? game.js tells us, and that shopkeeper's mouth moves.
 let npcTalks = () => false;
@@ -988,6 +989,7 @@ export function createInteriorSession(interiorId) {
   const tpl = INTERIORS[interiorId];
   if (!tpl) return null;
   tpl.npcs.forEach((npc, idx) => {
+    loadPoses(npc.id); npc.posed = null;
     if (npc.homeX === undefined) npc.homeX = npc.x;
     if (npc.homeY === undefined) npc.homeY = npc.y;
     npc.x = npc.homeX;
@@ -1142,7 +1144,8 @@ export function updateInterior(dt, session, moveVec, player) {
   let usingClickTarget = false;
   if (session.onCounter && !busy) { // up here you only walk left and right along the top. Tapping the floor gets you down.
     const c = COUNTERS[session.def.id], a = c.top[0][0], b = c.top[c.top.length - 1][0];
-    if (session.targetY !== null && session.targetY > session.py + 60) { interiorJump(session); vx = 0; }
+    session.downHeld = moveVec.y > 0.55 ? (session.downHeld || 0) + dt : 0;
+    if ((session.targetY !== null && session.targetY > session.py + 60) || session.downHeld > 0.09) { session.downHeld = 0; interiorJump(session); vx = 0; } // pull down to hop off the counter towards us
     else if (session.targetX !== null && !vx) { const d = Math.max(a, Math.min(b, session.targetX)) - session.px; if (Math.abs(d) > 6) vx = Math.sign(d); else session.targetX = session.targetY = null; }
     vy = 0; session.moving = Math.abs(vx) > 0.05; session.dirMode = session.moving ? "side" : session.dirMode === "back" ? "front" : session.dirMode;
     if (session.moving) {
@@ -1577,7 +1580,9 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
     assets.sheets &&
     assets.sheets[`${npc.walkSheetPrefix}Side`];
 
-  if (walkSheet && walkSheet.complete && walkSheet.naturalWidth > 0 && (isWalking || (walkSheet.naturalHeight <= 300 && !isNear && !isSpeaking && !talking)) && !npc.behindCounter) {
+  if (hasPoses(npc.id) && drawPosed(ctx, npc, renderH, time, { near: isNear || isSpeaking, talking, walking: isWalking, line: npc.sayingLine || "" })) {
+    // done: a full set of poses
+  } else if (walkSheet && walkSheet.complete && walkSheet.naturalWidth > 0 && (isWalking || (walkSheet.naturalHeight <= 300 && !isNear && !isSpeaking && !talking)) && !npc.behindCounter) {
     if (walkSheet.naturalHeight <= 300) {
       // Single-row HD multi-frame walking sprite strip (Captain Tusk 4-frame & Bolt 6-frame walk cycles — 100% solid opaque!)
       const numCols = Math.max(1, Math.round(walkSheet.naturalWidth / 256));

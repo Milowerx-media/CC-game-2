@@ -1,13 +1,13 @@
 // Two bosses drawn by the owner: DR. PINFEATHER (Level 5) and HOBART (Level 7). Behaviour and drawing are both in this file.
 // Every attack gives a warning first, and every fight has an opening: Pinfeather gets winded, Hobart gets dazed when he hits a wall.
-import { sound } from "./audio.js?v=526";
-import { bossAnim, loadBossAnim } from "./bossanim.js?v=526";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=526";
+import { sound } from "./audio.js?v=527";
+import { bossAnim, loadBossAnim } from "./bossanim.js?v=527";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=527";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pics = {};
 export function bossPic(name) {
-  if (!pics[name]) { pics[name] = new Image(); pics[name].src = `assets/${name}.webp?v=526`; }
+  if (!pics[name]) { pics[name] = new Image(); pics[name].src = `assets/${name}.webp?v=527`; }
   return pics[name].complete && pics[name].naturalWidth ? pics[name] : null;
 }
 
@@ -70,10 +70,10 @@ class SyndicateBoss {
 
 // LEVEL 5. Small, quick, and everything he owns explodes.
 export class DrPinfeatherBoss extends SyndicateBoss {
-  constructor(arena, maxHp = 165) { super("pinfeather", arena, maxHp, 150, 172); this.spark = "#ffd23f"; this.colors = ["#ffd23f", "#ff7b1a", "#d8392b", "#3f7f7d"]; }
+  constructor(arena, maxHp = 165) { super("pinfeather", arena, maxHp, 96, 116); this.spark = "#ffd23f"; this.colors = ["#ffd23f", "#ff7b1a", "#d8392b", "#3f7f7d"]; }
 
   toss(player, projectiles, fx, spread, time = 0.95) {
-    const x = this.cx + this.facing * 40, y = this.y + 40, tx = clamp(player.footX + spread, this.arenaLeft + 60, this.arenaRight - 60), g = 1040;
+    const x = this.cx + this.facing * 26, y = this.y + 26, tx = clamp(player.footX + spread, this.arenaLeft + 60, this.arenaRight - 60), g = 1040;
     projectiles.push({ x, y, vx: (tx - x) / time, vy: Math.min(-340, (GROUND_Y - 12 - y - 0.5 * g * time * time) / time), gravity: g, r: 14, friendly: false, isDynamite: true, landed: false, fuseTimer: this.angry ? 0.6 : 0.75, blastRadius: 98, spin: 0, life: 3.8, color: "#ff3b30" });
     sound.playPunchSwing(); fx.burstSparks(x, y, 8, "#ffd166");
   }
@@ -201,7 +201,7 @@ export function drawSyndicateBoss(ctx, b, time) {
   const an = bossAnim(b, time, GROUND_Y);
   if (an) {
     ctx.save(); ctx.translate(footX, footY + 6); ctx.scale(b.facing, 1); an.draw(ctx, b.hitFlash > 0); ctx.restore();
-    if (st === "dazed") for (let i = 0; i < 4; i++) { const a = time * 5 + i * 1.57, x = footX + Math.cos(a) * 46, y = footY - (hob ? 292 : 214) + Math.sin(a) * 10; ctx.fillStyle = "#ffe066"; ctx.font = "900 20px sans-serif"; ctx.textAlign = "center"; ctx.fillText("★", x, y); }
+    if (st === "dazed") for (let i = 0; i < 4; i++) { const a = time * 5 + i * 1.57, x = footX + Math.cos(a) * (hob ? 46 : 32), y = footY - (hob ? 292 : 142) + Math.sin(a) * 10; ctx.fillStyle = "#ffe066"; ctx.font = "900 20px sans-serif"; ctx.textAlign = "center"; ctx.fillText("★", x, y); }
     ctx.restore(); return;
   }
 
@@ -210,7 +210,7 @@ export function drawSyndicateBoss(ctx, b, time) {
   // Acting poses from the owner's cutscene set, for the moments that need a bit more acting. They fall back to the plain picture while loading.
   const pose = POSES[`${b.bossKind}_${st}`], act = pose && bossPic(pose), img = act || bossPic(name);
   if (img) {
-    const h = act ? act.naturalHeight * (hob ? 0.78 : 0.62) : hob ? 282 : name === "boss_pinfeather_attack" ? 212 : 204, w = h * img.naturalWidth / img.naturalHeight, step = side ? time * (st === "charge" || st === "scurry" ? 17 : 9) : 0;
+    const h = act ? act.naturalHeight * (hob ? 0.78 : 0.4) : hob ? 282 : name === "boss_pinfeather_attack" ? 136 : 131, w = h * img.naturalWidth / img.naturalHeight, step = side ? time * (st === "charge" || st === "scurry" ? 17 : 9) : 0;
     const face = Math.sign(b.vx) && side && st === "idle" ? Math.sign(b.vx) : b.facing;
     ctx.save();
     ctx.translate(footX + (st === "windup" || (st === "detonate" && !hob) ? Math.sin(time * 60) * 3 : 0), footY + 6 - Math.abs(Math.sin(step)) * (side ? 12 : 0));
