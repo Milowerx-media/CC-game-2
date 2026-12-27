@@ -2,6 +2,16 @@
 
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+## v3.0.16 (December 26, 2026)
+- Hover riders with poses: `POSED`, `act()`, `drawPosedHeavy()` in js/skyrun.js (Hobart, Dr. Pinfeather at the Captain's size: `assets/sky/p_*.webp`). Caliban: `assets/sky/p_caliban.webp`, 8 frames bent out of his two old pictures (Gemini would not paint him).
+- Bikes and boats: bombs on LT / L2 / G / right click / BOMB button (`dropBomb`, `moveBombs`, `burst`, `BOMB` = 3 carried, one back every 5 seconds). Both players.
+- Ratini's robot: js/ratini.js. Bare axle in the art, ONE spinning blade (`assets/ratini_blade.webp`). Used in the street fight, the getaway and the sky.
+- Guns: js/barrels.js bolts a glowing barrel (`assets/gun_barrels.webp`) onto the painted gun for whatever is active. js/reveal.js is the "look what you got" screen (safes and new guns); the main loop holds still while `reveal.active`.
+- Punch sounds: assets/sfx/punch_1.mp3 and punch_2.mp3 (Mike's files), `sound.playPunch()`.
+- Shopkeepers and the jetpack cat repainted in the 3D style; js/folkposes.js numbers re-measured. Betto's idle cell has two legs now.
+- Close-ups: `drawClose()` in js/poses.js, `closeUp()` in briefing.js, `squadClose()` in tower.js. Pictures: assets/story/close_*.webp.
+- The human's radio voice: tools/radio_voice.py. The radio picture drifts out of focus (js/radio.js).
+
 ## Mind control (Story Preview 4)
 Every thug is a citizen with Caliban's voice in his head, carried by his radio station (Caliban FM). They have glowing RED EYES. Beaten, the red goes out, they wake up and run home (parachutes on the rides). The bosses are bad on purpose. All of it is in `js/redeyes.js` (`EYES` = eye position in every drawing). No helmets on anybody.
 New villains (`skin` in `js/entities.js`): Sir Barkington (every other shield thug), The Rusted Hound (every other sniper), Boomer Badger (the bomber).

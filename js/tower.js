@@ -2,9 +2,9 @@
 // Caliban broke the transmitter at Radio Free Wasteland into seven parts and gave one to each boss. Every part you win back clears up a voice in the static.
 // This file holds the parts, what the voice says, and the three painted scenes: the tower at night, the helicopter rescue and the closing card.
 // The dialogue is in js/briefing.js with everything else the squad says.
-import { drawRadio, loadRadio } from "./radio.js?v=527";
-import { sound } from "./audio.js?v=527";
-import { drawPlanted, drawPose, loadPlanted, loadPose } from "./poses.js?v=527";
+import { drawRadio, loadRadio } from "./radio.js?v=528";
+import { sound } from "./audio.js?v=528";
+import { drawPlanted, drawPose, loadPlanted, loadPose, loadClose, hasClose, drawClose } from "./poses.js?v=528";
 
 // Level 1 to 7. art = a picture in assets/items for now. When the owner paints the real parts, change the art here and nothing else.
 export const PARTS = [
@@ -28,7 +28,7 @@ export const CHOPPER = { side: "assets/story/chopper_side.webp", rotor: "assets/
 
 const pics = new Map();
 export function art(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=527`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=528`; pics.set(src, i); }
   const i = pics.get(src); return i.complete && i.naturalWidth ? i : null;
 }
 const itemPic = (n) => art(`assets/items/${n}.png`);
@@ -88,6 +88,7 @@ export class StoryScene {
     for (const b of beats) {
       if (!b.scene) continue;
       if (b.pose) (b.scene === "tower" ? loadPlanted : loadPose)(b.who, b.pose);
+      if (TEAM[b.who]) loadClose(b.who, b.pose || "01");
       if (b.who === "cockatoo" && MOOD[b.pose]) art(`assets/story/captain_${b.mood || MOOD[b.pose]}.webp`);
       if (b.scene === "tower") { makeNight(); for (const k in TEAM) TEAM[k][4].forEach((n) => loadPlanted(k, n)); PARTS.forEach((p) => itemPic(p.art)); }
       if (b.crowd) CROWD.forEach(([n]) => art(`assets/npc_${n}.png`));
@@ -128,9 +129,20 @@ export class StoryScene {
     ctx.restore(); return true;
   }
 
+  // Everybody else gets a close-up too when it is their line, with the tower at night out of focus behind them.
+  squadClose(ctx, b, n, open) {
+    const T = TEAM[b.who], num = b.pose || (b.who === "blackpaw" ? "01" : null); if (!T || b.crowd || b.sfx || b.from || (b.who === "blackpaw" && (b.cam || b.thugs)) || !num || !hasClose(b.who, num) || !loadClose(b.who, num)) return false;
+    const c = this.soft || (this.soft = document.createElement("canvas")), left = T[3] > 0; c.width = 128; c.height = 72; const g = c.getContext("2d"), k = n.c.width / PW; g.imageSmoothingQuality = "high";
+    g.drawImage(n.c, (left ? 60 : 640) * k, 120 * k, 960 * k, 540 * k, 0, 0, 128, 72); ctx.imageSmoothingQuality = "high";
+    for (let i = 0; i < 4; i++) { ctx.globalAlpha = 1 / (i + 1); ctx.drawImage(c, (i % 2) * 14 - 24, (i >> 1) * 14 - 24, 1328, 768); } ctx.globalAlpha = 1;
+    const x = b.who === "blackpaw" ? 640 : left ? 520 : 760, v = ctx.createRadialGradient(x, 280, 60, x, 320, 820); v.addColorStop(0, "rgba(120,170,255,0.12)"); v.addColorStop(1, "rgba(4,6,16,0.7)"); ctx.fillStyle = v; ctx.fillRect(0, 0, 1280, 720);
+    return drawClose(ctx, b.who, num, x, 724, 690, T[3], open);
+  }
+
   tower(ctx, b, t, time, open) {
     if (b.who === "cockatoo" && this.captain(ctx, b, t, time, open)) return;
     const n = makeNight(); ctx.fillStyle = "#141a30"; ctx.fillRect(0, 0, 1280, 720); if (!n) return;
+    if (this.squadClose(ctx, b, n, open)) return;
     // Camera: x, y of the top left corner on the painting, and how wide the view is.
     const goal = (this.hold && this.cam) || b.cam || HOME, from = b.from || this.cam || goal, k = b.from ? ease(t / (b.pan || 9)) : 0.045;
     this.cam = b.from ? from.map((v, i) => v + (goal[i] - v) * k) : from.map((v, i) => v + (goal[i] - v) * k);

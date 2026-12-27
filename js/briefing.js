@@ -4,11 +4,11 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=527";
-import { talkOpen } from "./beaks.js?v=527";
-import { drawPlanted, loadPlanted } from "./poses.js?v=527";
-import { StoryScene } from "./tower.js?v=527";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=527";
+import { sound } from "./audio.js?v=528";
+import { talkOpen } from "./beaks.js?v=528";
+import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=528";
+import { StoryScene } from "./tower.js?v=528";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=528";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -185,7 +185,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=527`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=528`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -223,7 +223,7 @@ export class Briefing {
     if ((BRIEFINGS[num] || []).some((b) => b.thugs)) ["thugs_big", "thugs_free_big"].forEach((n) => pic(`assets/story/${n}.webp`));
     for (const b of BRIEFINGS[num] || []) if (b.show) pic(TARGETS[b.show][1]);
     for (const h of SQUAD) for (const n of [...h.idle, h.cheer]) loadPlanted(h.id, n);
-    for (const b of BRIEFINGS[num] || []) if (b.pose) loadPlanted(b.who, b.pose);
+    for (const b of BRIEFINGS[num] || []) if (b.pose) { loadPlanted(b.who, b.pose); loadClose(b.who, b.pose); }
     this.scene.preload(BRIEFINGS[num] || []); this.fresh = true;
     if (num !== "end" && num !== "rescue") pic(num === "climb" ? CLIMB_PIC : `assets/cards/level_${num}.webp`);
   }
@@ -270,10 +270,13 @@ export class Briefing {
       const f0 = Math.max(0, 1 - this.t / 0.45); if (f0 > 0) { ctx.fillStyle = `rgba(0,0,0,${f0})`; ctx.fillRect(0, 0, W, H); }
       return;
     }
+    // Cut to whoever is talking: a new line, a new shot, so nobody is seen snapping from one pose to another.
+    const near = this.closeOn(b);
+    if (near && this.closeUp(ctx, b, near, open)) { this.finish(ctx, b, cheer); return; }
     ctx.save();
-    // The camera eases in on whoever is talking, and shakes on the cheer.
-    const aim = b.who === "cockatoo" ? this.cam || [640, 360, 1.0] : b.who === "blackpaw" ? [690, 250, 1.07] : cheer ? [640, 400, 1.02] : [(SQUAD.find((h) => h.id === b.who) || { x: 1025 }).x, b.who === "vespera" ? 280 : 440, b.who === "vespera" ? 1.2 : 1.06];
-    this.cam = this.cam && this.t > 0.05 ? this.cam.map((v, i) => v + (aim[i] - v) * 0.06) : [640, 360, 1.0];
+    // General Blackpaw gets a wide shot when he points at things and a close one when he talks to them. Shakes on the cheer.
+    const tight = b.who === "blackpaw" && ["cross", "lean", "heart"].includes(this.dog) && this.dogT > 0.16;
+    this.cam = tight ? [645, this.dog === "lean" ? 128 : 78, 1.7] : b.who === "blackpaw" ? [690, 250, 1.07] : cheer ? [640, 400, 1.02] : b.who === "vespera" ? [1025, 280, 1.5] : [640, 360, 1];
     const [cx, cy, z] = this.cam, kick = cheer ? Math.max(0, 1 - this.beatT / 0.6) * 9 : 0;
     ctx.translate(cx + (Math.random() - 0.5) * kick, cy + (Math.random() - 0.5) * kick); ctx.scale(z, z); ctx.translate(-cx, -cy);
 
@@ -297,6 +300,23 @@ export class Briefing {
     SQUAD.forEach((h, i) => this.hero(ctx, assets, h, i, time, cheer, cheer || b.who === h.id ? open : 0));
     ctx.restore();
 
+    this.finish(ctx, b, cheer);
+  }
+
+  // Head and shoulders of one of the squad, with the war room out of focus behind.
+  closeOn(b) { const h = SQUAD.find((q) => q.id === b.who); return h && b.pose && hasClose(h.id, b.pose) ? h : null; }
+  closeUp(ctx, b, h, open) {
+    if (!loadClose(h.id, b.pose)) return false;
+    const room = roomOf(this.dog), c = this.soft || (this.soft = document.createElement("canvas")), left = h.f > 0;
+    if (room) {
+      c.width = 128; c.height = 72; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(room, left ? 0 : 560, 60, 784, 441, 0, 0, 128, 72);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; for (let i = 0; i < 4; i++) { ctx.globalAlpha = 1 / (i + 1); ctx.drawImage(c, (i % 2) * 14 - 24, (i >> 1) * 14 - 24, W + 48, H + 48); } ctx.globalAlpha = 1;
+    }
+    const g = ctx.createRadialGradient(left ? 520 : 760, 280, 60, left ? 520 : 760, 320, 820); g.addColorStop(0, "rgba(255,190,110,0.16)"); g.addColorStop(1, "rgba(6,8,14,0.72)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    return drawClose(ctx, h.id, b.pose, left ? 520 : 760, 724, 690, h.f, open);
+  }
+
+  finish(ctx, b, cheer) {
     // bottom shade, then the line
     const sh = ctx.createLinearGradient(0, 470, 0, H); sh.addColorStop(0, "rgba(6,8,12,0)"); sh.addColorStop(0.5, "rgba(6,8,12,0.72)"); sh.addColorStop(1, "rgba(6,8,12,0.95)");
     ctx.fillStyle = sh; ctx.fillRect(0, 470, W, 250);

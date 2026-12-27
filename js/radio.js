@@ -1,9 +1,10 @@
-// v3.0.15: the old radio and the shape of a person at a microphone. They show up whenever the human voice speaks,
+// v3.0.16: the old radio and the shape of a person at a microphone. They show up whenever the human voice speaks,
 // so you can see that the voice comes out of the radio. The better the tower works, the clearer the shape gets.
-import { art } from "./tower.js?v=527";
+import { art } from "./tower.js?v=528";
 const RADIO = "assets/briefing/radio.webp", MAN = "assets/briefing/human_silhouette.webp";
 export const loadRadio = () => { art(RADIO); art(MAN); };
 const pad = document.createElement("canvas"); pad.width = 520; pad.height = 400;
+const mist = document.createElement("canvas"), mist2 = document.createElement("canvas"); // the same picture very small: stretched back up it is out of focus (works in every browser)
 
 // x,y = middle of the radio's bottom edge, w = its width. t = seconds since the line started, open = mouth 0..1, clean = signal 0..1
 export function drawRadio(ctx, x, y, w, t, time, open, clean, man = true) {
@@ -25,7 +26,12 @@ export function drawRadio(ctx, x, y, w, t, time, open, clean, man = true) {
     g.globalAlpha = 1; g.fillStyle = "rgba(6,30,44,0.26)"; for (let i = (time * 22) % 6; i < H; i += 6) g.fillRect(0, i, W, 2);
     g.fillStyle = `rgba(220,255,255,${0.1 + (1 - clean) * 0.3})`; for (let i = 0; i < 10 + (1 - clean) * 60; i++) g.fillRect(Math.random() * W, Math.random() * H, 3 + Math.random() * 22, 2);
     g.globalCompositeOperation = "destination-in"; const m = g.createRadialGradient(W / 2, H / 2, W * 0.24, W / 2, H / 2, W * 0.49); m.addColorStop(0, "#000"); m.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = m; g.save(); g.translate(0, H * 0.115); g.scale(1, 0.77); g.fillRect(0, -H, W, H * 3); g.restore();
-    ctx.globalAlpha = e * lift * (0.9 + Math.sin(time * 31) * 0.05); ctx.drawImage(pad, cx - R, cy - R * H / W, R * 2, R * 2 * H / W); ctx.globalAlpha = e;
+    ctx.globalAlpha = e * lift * (0.9 + Math.sin(time * 31) * 0.05); 
+    // The picture drifts in and out of focus and never gets quite sharp. Now and then it nearly slips away.
+    const drift = 0.5 + 0.5 * Math.sin(time * 0.9) * Math.sin(time * 0.37 + 1.3), slip = Math.max(0, Math.sin(time * 0.61 + 2) - 0.8) * 3, blur = Math.min(1, 0.55 + drift * 0.35 + slip * 0.3 - clean * 0.12), n = Math.round(54 - blur * 34);
+    const soft = (c, k, src) => { c.width = k; c.height = Math.round(k * H / W); const q = c.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(src, 0, 0, c.width, c.height); return c; };
+    soft(mist, 130, pad); soft(mist2, n, mist); const a = ctx.globalAlpha * (1 - slip * 0.35), put = (src, dx, dy, al) => { ctx.globalAlpha = a * al; ctx.drawImage(src, cx - R + dx, cy - R * H / W + dy, R * 2, R * 2 * H / W); }, o = R / n;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; put(mist2, -o, -o, 0.9); put(mist2, o, o, 0.5); put(pad, Math.sin(time * 2.1) * 3 * blur, 0, 0.42 * (1 - blur) + 0.05); ctx.globalAlpha = e;
   }
   ctx.fillStyle = "rgba(0,0,0,0.42)"; ctx.beginPath(); ctx.ellipse(x, y - 2, w * 0.47, w * 0.035, 0, 0, 7); ctx.fill();
   const shake = open * 1.6; ctx.drawImage(img, x0 + (Math.random() - 0.5) * shake, y0 + (Math.random() - 0.5) * shake, w, h);

@@ -1,8 +1,8 @@
-import { RUN_CYCLE } from "./sprites.js?v=527";
-import { devCheatDeath } from "./devmode.js?v=527";
-import { sound } from "./audio.js?v=527";
-import { wakeUp } from "./redeyes.js?v=527";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=527";
+import { RUN_CYCLE } from "./sprites.js?v=528";
+import { devCheatDeath } from "./devmode.js?v=528";
+import { sound } from "./audio.js?v=528";
+import { wakeUp } from "./redeyes.js?v=528";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=528";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -10,7 +10,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=527";
+} from "./level.js?v=528";
 
 const GRAVITY = 2150;
 
@@ -563,7 +563,7 @@ export class Player {
     }
     this.scaleX = isSocrates ? 1.08 : 1.05; // no squash: he stays the same size as his run
     this.scaleY = isSocrates ? 0.94 : 1;
-    sound.playPunchSwing();
+    sound.playPunch();
     fx.addPunchArc(
       this.footX + this.facing * 44 * this.sz,
       this.y + 46 * this.sz,

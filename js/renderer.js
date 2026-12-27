@@ -1,19 +1,21 @@
-import { drawTomcat } from "./tomcat.js?v=527";
-import { drawStormSky, drawStormRain } from "./storm.js?v=527";
-import { drawKo } from "./bossanim.js?v=527";
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=527";
-import { bossAnim } from "./bossanim.js?v=527";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=527";
-import { drawFreed, drawFreedTalk } from "./redeyes.js?v=527";
-import { talkOpen } from "./beaks.js?v=527";
-import { HERO_SIZE, thugScale } from "./entities.js?v=527";
+import { drawRatini, loadRatini } from "./ratini.js?v=528";
+import { drawBarrel, barrelOf } from "./barrels.js?v=528";
+import { drawTomcat } from "./tomcat.js?v=528";
+import { drawStormSky, drawStormRain } from "./storm.js?v=528";
+import { drawKo } from "./bossanim.js?v=528";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=528";
+import { bossAnim } from "./bossanim.js?v=528";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=528";
+import { drawFreed, drawFreedTalk } from "./redeyes.js?v=528";
+import { talkOpen } from "./beaks.js?v=528";
+import { HERO_SIZE, thugScale } from "./entities.js?v=528";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=527";
+} from "./level.js?v=528";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -371,7 +373,7 @@ function drawPanoramaForegroundVehicles(ctx, assets, cameraX, W, theme) {
   ctx.restore();
 }
 
-// v3.0.15: tables, benches, carts, walls and cars painted at the very FRONT of a street (their feet are nearer to us than the
+// v3.0.16: tables, benches, carts, walls and cars painted at the very FRONT of a street (their feet are nearer to us than the
 // heroes' feet). Cut out and drawn again over the characters, so everyone walks behind them.
 // [strip, x, y, w, h] on the 1680 px strip. The matching tops to stand on are in furniture.js.
 const FRONT_PIECES = {
@@ -2067,7 +2069,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=527`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=528`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2331,7 +2333,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
 // Pictures only this file needs. null until they have loaded.
 const extraArt = new Map();
 function extra(src) {
-  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=527`; extraArt.set(src, im); }
+  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=528`; extraArt.set(src, im); }
   const im = extraArt.get(src); return im.complete && im.naturalWidth ? im : null;
 }
 if (typeof Image !== "undefined") { extra("assets/crates.webp"); extra("assets/hydrant_water.webp"); }
@@ -3637,12 +3639,11 @@ function drawBossDefeatSequence(ctx, assets, seq, time) {
 
   if (seq.style === "ratini_flee") {
     // 1) The mech shudders, then topples over backwards and lies there smoking (Ratini's seat is empty once he has jumped)
-    const out = seq.t > 0.4, fall = Math.max(0, Math.min(1, (seq.t - 0.55) / 0.8)), back = -seq.facing, shell = doorArt("ratini_mech_empty");
+    const out = seq.t > 0.4, fall = Math.max(0, Math.min(1, (seq.t - 0.55) / 0.8)), back = -seq.facing;
     ctx.save();
-    ctx.translate(seq.mechX + (seq.t < 0.55 ? Math.sin(seq.t * 90) * 5 : 0) + back * 26, GROUND_Y + 6 - Math.sin(fall * Math.PI * 0.5) * 34 * fall);
+    ctx.translate(seq.mechX + (seq.t < 0.55 ? Math.sin(seq.t * 90) * 5 : 0) + back * 26, GROUND_Y + 6 - Math.sin(fall * Math.PI * 0.5) * 118 * fall);
     ctx.rotate(back * fall * fall * 1.5);
-    if (out && shell) { ctx.scale(seq.facing * 1.68, 1.68); ctx.drawImage(shell, -110 - 26 * back * seq.facing / 1.68, -272); }
-    else assets.drawSpriteFrame(ctx, "ratiniMech", "f0", -26 * back, 0, { facing: seq.facing, scale: 1.68, tintAlpha: Math.floor(seq.t * 20) % 2 ? 0.6 : 0 });
+    ctx.translate(-26 * back, 0); drawRatini(ctx, { facing: seq.facing, pose: 7, empty: out, spin: seq.t < 1.2 ? time * 14 * (1.2 - seq.t) : 0, flash: !out && Math.floor(seq.t * 20) % 2 ? 0.5 : 0 });
     ctx.restore();
     if (fall >= 1) for (let i = 0; i < 6; i++) {
       const k = (seq.t * 0.7 + i / 6) % 1;
@@ -3987,96 +3988,22 @@ function drawMiniBoss(ctx, assets, mb, time) {
     ctx.fill();
   }
 
-  // === REAL 3D-RENDERED 6-FRAME RATINI TITAN MECH WALK CYCLE SPRITE SHEET! ===
-  if (assets && assets.sheets && assets.sheets.ratiniMech) {
-    const walking = Math.abs(mb.vx) > 22;
-    const frameIdx = walking
-      ? Math.floor(mb.runAnimTime * 1.15) % 6
-      : mb.state === "hopSlam"
-        ? 2
-        : mb.state === "stunned"
-          ? 1
-          : 0;
-    const frameName = `f${frameIdx}`;
-    const tilt = rushing ? mb.facing * 0.065 : mb.state === "stunned" ? -mb.facing * 0.05 : 0;
-    const breatheY = walking ? 1 : 1 + Math.sin(time * 5.2) * 0.014;
-    const breatheX = walking ? 1 : 1 - Math.sin(time * 5.2) * 0.01;
-    doorArt("ratini_mech_empty"); // have the empty cockpit ready for when he bails out
-
-    // Billowing multi-puff dark industrial exhaust smoke rising continuously from Ratini's rear stack!
-    const smokeBaseX = footX - mb.facing * 124;
-    const smokeBaseY = footY - 352;
+  // Ratini in his robot: a walk, a wind-up, a thrust and a hit, and one saw blade that really turns (js/ratini.js)
+  loadRatini();
+  {
+    const walking = Math.abs(mb.vx) > 22, S = mb.state;
+    const pose = S === "stunned" ? 7 : S === "sawRush" ? (rushing ? 6 : 5) : S === "hopSlam" ? (Math.abs(mb.vy || 0) > 40 ? 5 : 6) : S === "dynamiteToss" ? (Math.sin(time * 7) > 0 ? 5 : 6) : walking ? Math.floor(mb.runAnimTime * 0.8) % 4 : 4;
+    const tilt = rushing ? mb.facing * 0.065 : S === "stunned" ? -mb.facing * 0.04 : 0, breathe = walking ? 1 : 1 + Math.sin(time * 5.2) * 0.01, k = 1.4;
+    const smokeBaseX = footX - mb.facing * 96, smokeBaseY = footY - 425;
     for (let si = 0; si < 6; si++) {
-      const prog = ((time * 0.72 + si / 6) % 1);
-      const sx = smokeBaseX - mb.facing * (prog * 34) + Math.sin(time * 3.5 + si * 2.1) * (10 + prog * 16);
-      const sy = smokeBaseY - prog * 118;
-      const sr = 12 + prog * 34;
+      const prog = (time * 0.72 + si / 6) % 1;
       ctx.fillStyle = `rgba(38, 42, 48, ${((1 - prog) * 0.56).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(smokeBaseX - mb.facing * (prog * 34) + Math.sin(time * 3.5 + si * 2.1) * (10 + prog * 16), smokeBaseY - prog * 118, 12 + prog * 34, 0, Math.PI * 2); ctx.fill();
     }
-
-    // Draw towering 430px colossal Ratini Mech sprite!
-    assets.drawSpriteFrame(ctx, "ratiniMech", frameName, footX, footY + 6, {
-      facing: mb.facing,
-      scale: 1.68,
-      scaleX: breatheX,
-      scaleY: breatheY,
-      rotation: tilt,
-      tintAlpha: flash ? 0.72 : 0
-    });
-
-    // === LIVE SPINNING SERRATED SAW BLADE OVERLAY + GRINDING SPARKS! ===
-    const sawX = footX + mb.facing * 98;
-    const sawY = footY - 196;
-    const sawSpin = mb.sawAngle || time * (rushing ? 32 : 14);
-    ctx.save();
-    ctx.translate(sawX, sawY);
-    ctx.rotate(mb.facing * sawSpin);
-
-    // Metallic spin-blur motion sheen when revving or rushing!
-    const blurGrad = ctx.createRadialGradient(0, 0, 18, 0, 0, 56);
-    blurGrad.addColorStop(0, "rgba(220, 232, 245, 0)");
-    blurGrad.addColorStop(0.68, rushing ? "rgba(255, 224, 150, 0.34)" : "rgba(205, 218, 232, 0.16)");
-    blurGrad.addColorStop(1, "rgba(255, 190, 90, 0)");
-    ctx.fillStyle = blurGrad;
-    ctx.beginPath();
-    ctx.arc(0, 0, 56, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 14-tooth rotating weathered-steel serrated circular saw disc!
-    const bladeGrad = ctx.createRadialGradient(-8, -8, 6, 0, 0, 48);
-    bladeGrad.addColorStop(0, "#adb8c4");
-    bladeGrad.addColorStop(0.55, "#6b7682");
-    bladeGrad.addColorStop(0.85, "#424952");
-    bladeGrad.addColorStop(1, "#cfd8e3");
-    ctx.fillStyle = bladeGrad;
-    ctx.strokeStyle = "#171b21";
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    const teeth = 14;
-    for (let i = 0; i < teeth * 2; i++) {
-      const r = i % 2 === 0 ? 50 : 37;
-      const a = (i * Math.PI) / teeth + (i % 2 === 0 ? 0.08 : 0);
-      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Inner bolted hub & glowing hot-orange center core
-    ctx.fillStyle = "#3a404a";
-    ctx.beginPath();
-    ctx.arc(0, 0, 22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = rushing || enraged ? "#ff6b35" : "#d9822b";
-    ctx.beginPath();
-    ctx.arc(0, 0, 9, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.save(); ctx.translate(footX, footY + 6); ctx.rotate(tilt); ctx.scale(2 - breathe, breathe);
+    const saw = drawRatini(ctx, { facing: mb.facing, pose, spin: mb.sawAngle || time * (rushing ? 32 : 14), k, flash: flash ? 0.55 : 0, fast: rushing });
     ctx.restore();
+    const sawX = footX + (saw ? saw.x : mb.facing * 170), sawY = footY + 6 + (saw ? saw.y : -200);
 
     // Live flying golden-orange grinding sparks spraying off the spinning saw teeth!
     const sparkCount = rushing ? 10 : 5;
@@ -4097,7 +4024,7 @@ function drawMiniBoss(ctx, assets, mb, time) {
     ctx.globalAlpha = 1;
 
     // Live glowing red furnace eye pulse!
-    const eyeX = footX + mb.facing * 42;
+    const eyeX = footX + mb.facing * 45;
     const eyeY = footY - 224;
     const eyeR = enraged ? 34 : 22;
     const eyeGlow = ctx.createRadialGradient(eyeX, eyeY, 2, eyeX, eyeY, eyeR);
@@ -6095,6 +6022,10 @@ function drawPlayerArt(ctx, assets, player, time) {
       ctx.globalAlpha = 0.65;
       ctx.drawImage(assets.flashSheets[crouchImgKey], -drawW * anchorFracX + recoilX, -drawH, drawW, drawH);
     }
+    if (barrelOf(player)) {
+      const bx = useSocLeftCrouch ? (-drawW * anchorFracX + recoilX - 2) : (drawW * (1 - anchorFracX) + recoilX + 2), by = isSocrates ? -drawH * 0.59 : isBetto ? -drawH * 0.41 : isPetra ? -drawH * 0.53 : -drawH * 0.50;
+      drawBarrel(ctx, player, bx, by, useSocLeftCrouch ? -1 : 1, 0, isPetra ? 36 : isSocrates ? 70 : 82, time);
+    }
     // Crisp low muzzle flash right at the crouched upper gun barrel bore!
     if (player.muzzleFlashTimer > 0) {
       const mX = useSocLeftCrouch ? (-drawW * anchorFracX + recoilX - 2) : (drawW * (1 - anchorFracX) + recoilX + 2);
@@ -6399,6 +6330,7 @@ function drawPlayerArt(ctx, assets, player, time) {
       const muzzleDy = isSocrates ? 114 : isPetra ? 48 : isBetto ? 140 : 124;
       const bTipX = player.footX + player.facing * muzzleDx;
       const bTipY = player.footY - muzzleDy + Math.sin(aimRot) * (isPetra ? 11 : 26);
+      const grown = drawBarrel(ctx, player, bTipX - player.facing * (isBetto ? 36 : 0), bTipY - Math.sin(aimRot) * (isPetra ? 11 : 26) + (isBetto ? 12 : isPetra ? 4 : 0), player.facing, aimRot + (isSocrates ? -0.42 : 0), isPetra ? 36 : isSocrates ? 70 : 82, time);
       // Aim sightline when aiming UP at airborne foes or DOWN from rooftops!
       if (Math.abs(aimRot) > 0.18) {
         const wAng = player.facing === 1 ? aimRot : Math.PI - aimRot;
@@ -6423,6 +6355,7 @@ function drawPlayerArt(ctx, assets, player, time) {
         const mf = player.muzzleFlashTimer / 0.075;
         ctx.save();
         const col = player.hasGoldenCannon ? "rgba(255, 215, 72, 0.92)" : isSocrates ? "rgba(255, 184, 77, 0.90)" : isPetra ? "rgba(255, 110, 199, 0.88)" : isBetto ? "rgba(72, 240, 208, 0.88)" : "rgba(92, 238, 255, 0.88)";
+        if (grown) { const wa = player.facing === 1 ? aimRot : Math.PI - aimRot; ctx.translate(Math.cos(wa) * grown, Math.sin(wa) * grown); }
         const glow = ctx.createRadialGradient(bTipX, bTipY, 3, bTipX, bTipY, 36 * mf);
         glow.addColorStop(0, "#ffffff");
         glow.addColorStop(0.45, col);

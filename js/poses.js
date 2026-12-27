@@ -3,7 +3,7 @@
 // A pose that TALKS needs its mouth measured, in pixels of that picture: line = along the closed mouth from corner to corner, chin = the bottom
 // of the lower beak. Poses without a line still work, the mouth just stays the way it was drawn.
 // face = which way the character looks in the drawing: 1 right, -1 left. drawPose() flips him if you ask for the other way.
-import { PLANTED } from "./planted.js?v=527";
+import { PLANTED } from "./planted.js?v=528";
 const POSE = {
   blackpaw: { // redrawn December 2026 to match the war room: 640 tall, so about half the scale of the others
     "01": { f: "hands_behind_back", face: 1, line: [[106, 105.8], [116.5, 113.4], [132.3, 114.8], [149.2, 113.4], [159.5, 105.2]], chin: [132, 125.8] },
@@ -43,7 +43,7 @@ const pics = new Map();
 export function loadPose(who, n) {
   const key = who + n, p = POSE[who] && POSE[who][n];
   if (!p) return null;
-  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=527`; pics.set(key, i); }
+  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=528`; pics.set(key, i); }
   const i = pics.get(key);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -52,7 +52,7 @@ export function loadPose(who, n) {
 // Falls back to the ordinary drawing for the poses that don't have one (jumping, startled).
 export function loadPlanted(who, n) {
   if (!PLANTED[who] || !PLANTED[who][n]) return loadPose(who, n);
-  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/planted/${who}_${n}.webp?v=527`; pics.set(key, i); }
+  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/planted/${who}_${n}.webp?v=528`; pics.set(key, i); }
   const i = pics.get(key); return i.complete && i.naturalWidth ? i : null;
 }
 // The Captain blinks: x, y, half width, half height of both eyes in each drawing.
@@ -101,8 +101,24 @@ function swing(ctx, img, p, open) {
   ctx.save(); ctx.beginPath(); line(lip); line([...low].reverse(), true); ctx.closePath(); ctx.fillStyle = "#4a0f12"; ctx.fill(); ctx.clip(); // inside of the mouth, widest at the tip
   const m = low[Math.floor(low.length * 0.6)]; ctx.fillStyle = "#c9605f"; ctx.beginPath(); ctx.ellipse(m[0], m[1], wide * 0.26, 1 + open * 2, a + Math.atan2(tip[1] - hy, tip[0] - hx), 0, 7); ctx.fill(); ctx.restore();
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(a); ctx.translate(-hx, -hy); ctx.beginPath(); line(lip); // the lower beak itself: round the tip, along the chin, back to the hinge
-  ctx.quadraticCurveTo(tip[0], cy + 0.5, cx, cy + 0.8); ctx.quadraticCurveTo(hx + (cx - hx) * 0.35, hy + (cy - hy) * 0.8, hx, hy); ctx.closePath(); ctx.clip(); ctx.drawImage(img, 0, 0); ctx.restore();
+  ctx.quadraticCurveTo(tip[0], cy + 0.5, cx, cy + 0.8); ctx.quadraticCurveTo(hx + (cx - hx) * 0.35, hy + (cy - hy) * 0.8, hx, hy); ctx.closePath(); ctx.clip(); if (p.big) ctx.drawImage(img, 0, 0, ...p.big); else ctx.drawImage(img, 0, 0); ctx.restore();
   return true;
+}
+
+// Close-ups: head and shoulders, enlarged four times so they stay sharp (assets/story/close_*.webp). Numbers are the size of each crop in the pose's own pixels.
+const CLOSE_UP = {"socrates_10": [257, 190], "socrates_06": [253, 190], "socrates_14": [214, 190], "socrates_18": [265, 190], "betto_09": [196, 190], "betto_15": [226, 190], "betto_20": [180, 190], "betto_11": [261, 190], "petra_01": [171, 190], "petra_06": [174, 190], "petra_18": [166, 190], "petra_12": [205, 190], "cockatoo_02": [293, 190], "cockatoo_03": [189, 190], "cockatoo_11": [265, 190], "cockatoo_12": [272, 190], "cockatoo_15": [291, 190], "cockatoo_16": [239, 190], "cockatoo_20": [215, 190], "blackpaw_01": [262, 300], "blackpaw_02": [243, 300]};
+export function loadClose(who, n) {
+  const id = `${who}_${n}`; if (!CLOSE_UP[id]) return null;
+  const key = `close ${id}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/story/close_${id}.webp?v=528`; pics.set(key, i); }
+  const i = pics.get(key); return i.complete && i.naturalWidth ? i : null;
+}
+export const hasClose = (who, n) => Boolean(CLOSE_UP[`${who}_${n}`]);
+// x = middle, bottom = where the picture is cut off, tall = its height on the screen
+export function drawClose(ctx, who, n, x, bottom, tall, face, open) {
+  const img = loadClose(who, n); if (!img) return false;
+  const [w, h] = CLOSE_UP[`${who}_${n}`], p = POSE[who][n], k = tall / h;
+  ctx.save(); ctx.translate(x, bottom); ctx.scale(k * (p.face === face ? 1 : -1), k); ctx.translate(-w / 2, -h); ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, 0, 0, w, h); mouth(ctx, img, { ...p, big: [w, h] }, open); blink(ctx, who, LIDS.pose[n]); ctx.restore(); return true;
 }
 
 function mouth(ctx, img, p, open) {
@@ -118,7 +134,7 @@ function mouth(ctx, img, p, open) {
     const low = L.map(drop), top = Math.min(a[1], z[1]) - 1;
     // the lower beak, slid down
     ctx.save(); ctx.beginPath(); curve(low, true); ctx.quadraticCurveTo(z[0] - wide * 0.04, cy + d + 1.5, cx, cy + d + 1.5); ctx.quadraticCurveTo(a[0] + wide * 0.04, cy + d + 1.5, ...low[0]); ctx.clip();
-    ctx.drawImage(img, a[0] - 2, top, wide + 4, cy - top + 2, a[0] - 2, top + d, wide + 4, cy - top + 2); ctx.restore();
+    const q = p.big ? img.naturalWidth / p.big[0] : 1; ctx.drawImage(img, (a[0] - 2) * q, top * q, (wide + 4) * q, (cy - top + 2) * q, a[0] - 2, top + d, wide + 4, cy - top + 2); ctx.restore();
     // the inside of the mouth
     ctx.beginPath(); curve(L, true); curve([...low].reverse(), false); ctx.closePath(); ctx.fillStyle = "#4a0f12"; ctx.fill();
     ctx.save(); ctx.clip(); ctx.fillStyle = "#d8606a"; ctx.beginPath(); ctx.ellipse(cx, L[L.length >> 1][1] + d * 1.05, wide * 0.24, d * 0.42, 0, 0, 7); ctx.fill(); ctx.restore();

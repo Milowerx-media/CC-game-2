@@ -1,24 +1,26 @@
-import { drawRadio } from "./radio.js?v=527";
-import { KO, SHEETS } from "./bosssheets.js?v=527";
-import { KO_TIME, koPose } from "./bossanim.js?v=527";
-import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=527";
-import { loadBossAnim } from "./bossanim.js?v=527";
-import { Climb } from "./climb.js?v=527";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=527";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=527";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=527";
-import { FREED, updateFreed } from "./redeyes.js?v=527";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=527";
-import { AssetStore } from "./sprites.js?v=527";
-import { sound } from "./audio.js?v=527";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=527";
-import { voices } from "./voices.js?v=527";
-import { LockpickMinigame } from "./lockpick.js?v=527";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=527";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=527";
-import { BoatRun } from "./boatrun.js?v=527";
-import { LevelCuts } from "./levelcuts.js?v=527";
-import { DEV, DevTools } from "./devmode.js?v=527";
+import { drawRadio } from "./radio.js?v=528";
+import { KO, SHEETS } from "./bosssheets.js?v=528";
+import { KO_TIME, koPose } from "./bossanim.js?v=528";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=528";
+import { loadBossAnim } from "./bossanim.js?v=528";
+import { Climb } from "./climb.js?v=528";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=528";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=528";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=528";
+import { FREED, updateFreed } from "./redeyes.js?v=528";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=528";
+import { AssetStore } from "./sprites.js?v=528";
+import { sound } from "./audio.js?v=528";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=528";
+import { voices } from "./voices.js?v=528";
+import { Reveal } from "./reveal.js?v=528";
+import { BARRELS } from "./barrels.js?v=528";
+import { LockpickMinigame } from "./lockpick.js?v=528";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=528";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=528";
+import { BoatRun } from "./boatrun.js?v=528";
+import { LevelCuts } from "./levelcuts.js?v=528";
+import { DEV, DevTools } from "./devmode.js?v=528";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -32,7 +34,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=527";
+} from "./level.js?v=528";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -50,10 +52,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=527";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=527";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=527";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=527";
+} from "./entities.js?v=528";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=528";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=528";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=528";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -80,11 +82,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=527";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=527";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=527";
+} from "./economy.js?v=528";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=528";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=528";
 
-export const GAME_VERSION = "v3.0.15";
+export const GAME_VERSION = "v3.0.16";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -405,31 +407,23 @@ function openSafeLockpick(sf) {
         fx.shake(10, 0.25);
         addScore(tier ? tier.score : 500, cx, unlockedSafe.y - 20, "🔓 VAULT PICKED!");
         if (state.player) state.player.addSuper(25);
-        showBanner("🔓 VAULT UNLOCKED!", `${(unlockedSafe.label || "SYNDICATE SAFE").toUpperCase()} — RARE STASH & WATER VIALS!`, 2.4);
 
-        const safeCd = rollMileZeroCd(0.15);
-        if (safeCd) state.level.pickups.push(cdPickup(cx + 78, dropY, safeCd));
-        const rareItem = rollRandomScavengeItem(true);
-        state.level.pickups.push({
-          x: cx - 22,
-          y: dropY,
-          kind: "loot",
-          itemDef: rareItem,
-          bonusVials: tier ? tier.bonusVials : 18,
-          lootColor: CATEGORY_COLORS[rareItem.category] || "#ffd166"
-        });
-        const bType = BOMB_ORDER[Math.floor(Math.random() * BOMB_ORDER.length)];
-        const bDef = BOMB_CATALOG[bType];
-        state.level.pickups.push({
-          x: cx + 26,
-          y: dropY,
-          kind: "bomb",
-          bombType: bType,
-          qty: 2,
-          art: bDef.art,
-          shortName: bDef.shortName,
-          lootColor: bDef.color
-        });
+        // Everything in the safe goes straight in the pack, after each prize has had its moment on the reveal screen.
+        const safeCd = rollMileZeroCd(0.15), rareItem = rollRandomScavengeItem(true), vials = tier ? tier.bonusVials : 18;
+        const bType = BOMB_ORDER[Math.floor(Math.random() * BOMB_ORDER.length)], bDef = BOMB_CATALOG[bType];
+        const at = state.player ? { x: state.player.cx, y: state.player.footY } : { x: cx, y: dropY };
+        const give = [
+          { ...at, kind: "loot", itemDef: rareItem, bonusVials: vials, lootColor: CATEGORY_COLORS[rareItem.category] || "#ffd166" },
+          { ...at, kind: "bomb", bombType: bType, qty: 2, art: bDef.art, shortName: bDef.shortName, lootColor: bDef.color }
+        ];
+        const prizes = [
+          { art: `assets/items/${rareItem.art}.png`, name: rareItem.name, desc: rareItem.desc, tag: String(rareItem.rarity || "rare").toUpperCase(), color: CATEGORY_COLORS[rareItem.category] || "#ffd166", big: true },
+          { art: `assets/items/${bDef.art}.png`, name: `${bDef.name} x2`, desc: bDef.desc, tag: "BOMBS", color: bDef.color },
+          { art: "assets/items/water_vial.png", name: `${vials} WATER VIALS`, desc: "Clean water. The best money in Ellay.", tag: "VIALS", color: "#5ceeff" }
+        ];
+        if (safeCd) { give.push({ ...cdPickup(at.x, at.y, safeCd) }); prizes.push({ art: `assets/items/${safeCd.art}.png`, name: safeCd.name, desc: safeCd.desc, tag: "LEGENDARY", color: "#ffd166", big: true }); }
+        const lvl = state.level;
+        window.setTimeout(() => reveal.open({ safe: true, title: "FROM THE SAFE", prizes, done: () => { if (state.level === lvl && state.player) lvl.pickups.push(...give.map((g) => ({ ...g, x: state.player.cx, y: state.player.footY }))); } }), 0);
         triggerCampaignAutoSave("VAULT CRACKED");
       }
       setMode("playing");
@@ -1087,7 +1081,9 @@ function pollGamepad(dt = 1 / 60) {
   input.gpJumpHeld = curA;
   input.gpDashHeld = curB;
 
-  if (state.mode === "title") {
+  if (reveal.active) {
+    if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB) || (curStart && !gamepadState.prevStart)) reveal.press();
+  } else if (state.mode === "title") {
     const heroOrder = ["cockatoo", "petra", "socrates", "betto"];
     const actBtns = getTitleActionButtons();
     const navX = (input.gpRight || btn(15)) ? 1 : (input.gpLeft || btn(14)) ? -1 : 0;
@@ -1626,7 +1622,9 @@ function pollPlayer2Gamepad(dt = 1 / 60, forcedPad = null) {
     if (state.mode === "playing") { pauseReturnMode = "playing"; setMode("paused"); }
     else if (state.mode === "paused") setMode(pauseReturnMode || "playing");
   }
-  if (state.mode === "playing" && state.player2 && state.player2.coopReviveTimer <= 0) {
+  if (reveal.active) {
+    if (cA && !p2Gamepad.prevA) reveal.press();
+  } else if (state.mode === "playing" && state.player2 && state.player2.coopReviveTimer <= 0) {
     const p2 = state.player2;
     if (cA && !p2Gamepad.prevA) { sound.unlock(); p2.queueJump(); }
     if (!cA && p2Gamepad.prevA) p2.releaseJump();
@@ -1634,7 +1632,8 @@ function pollPlayer2Gamepad(dt = 1 / 60, forcedPad = null) {
     if (cB && !p2Gamepad.prevB) { sound.unlock(); p2.tryDash(fx); }
     if (cY && !p2Gamepad.prevY) { sound.unlock(); triggerP2SuperMove(); }
     if (cSwap && !p2Gamepad.prevSwap) { sound.unlock(); cycleP2Hero(); }
-    if (lt && !p2Gamepad.prevLT) {
+    if (lt && !p2Gamepad.prevLT && state.sky) { sound.unlock(); if (state.sky.dropBomb) state.sky.dropBomb(state.sky.riders[1]); }
+    else if (lt && !p2Gamepad.prevLT) {
       sound.unlock();
       // P2 throws a shared tactical bomb from P2's position!
       const econ = state.econ;
@@ -2073,7 +2072,7 @@ function renderStoryBeat() {
   const isLast = state.storyIdx >= state.storyQueue.length - 1;
   if (ui.btnStoryNext) ui.btnStoryNext.textContent = isLast ? (state.storyNum === "end" ? "THE END (A / SPACE)" : "MOVE OUT! (A / SPACE)") : "NEXT (A / SPACE)";
   briefingScene.beat(beat);
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=527`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=528`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2713,7 +2712,7 @@ function syncHeroIdentity() {
   if (ui.selectBetto) ui.selectBetto.classList.toggle("selected", state.selectedHero === "betto");
   if (ui.btnStart) {
     const lvl = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
-    ui.btnStart.textContent = `DEPLOY ${lvl.code} AS ${prof.name.toUpperCase()}`;
+    ui.btnStart.textContent = `DEPLOY ${state.pickClimb ? "LEVEL 4½" : lvl.code} AS ${prof.name.toUpperCase()}`;
   }
 }
 
@@ -3151,6 +3150,16 @@ function syncPauseFocus() {
 
 // === HARD CUTS BETWEEN LEVELS (the look lives in levelcuts.js) ===
 const cuts = new LevelCuts(ui.titleOverlay.parentElement);
+const reveal = new Reveal(ui.titleOverlay.parentElement); // "look what you got": safes and new guns. The game waits while it is up.
+// A new gun gets the whole screen the first time you find that kind in a level, and every time you buy one. After that it just snaps on, glowing.
+function gunReveal(kind, bought = false) {
+  const seen = state.level ? state.level.gunsSeen || (state.level.gunsSeen = {}) : {}, B = BARRELS[kind];
+  if (kind !== "bazooka" && !B) return;
+  if (seen[kind] && !bought) return;
+  seen[kind] = true;
+  resetTouchInputs(); input.shoot = input.mouseShoot = input.touchShoot = false;
+  reveal.open({ title: "NEW GUN!", prizes: [kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
+}
 if (document.fonts && document.fonts.load) document.fonts.load("400 40px CutHeadline").catch(() => {});
 
 // === DEVELOPER MODE (buttons and bug log live in devmode.js) ===
@@ -3440,7 +3449,7 @@ function cycleBombType(dir = 1) {
 }
 
 function throwActiveBomb() {
-  if (state.sky) return; // no bombs from the saddle
+  if (state.sky) { if (state.mode === "playing" && state.sky.dropBomb && state.sky.dropBomb(state.sky.riders[0])) rumbleGamepad(0.2, 0.3, 80); return; } // the bikes and boats carry their own
   if (state.mode !== "playing" || !state.player) return;
   if (!state.econ) state.econ = createEconomyState();
   if (!state.econ.bombs) state.econ.bombs = { frag: 4, cryo: 3, emp: 3, napalm: 2, plasma: 2, glue: 3 };
@@ -3806,21 +3815,21 @@ function applyEconomyEffect(effect, label) {
   const econ = state.econ;
   if (!p) return;
   if (effect === "rapid") {
-    p.rapidTimer = Math.max(p.rapidTimer, 30);
+    p.rapidTimer = Math.max(p.rapidTimer, 30); gunReveal("rapid", true);
     sound.playPowerup();
   } else if (effect === "mega") {
-    p.megaTimer = Math.max(p.megaTimer, 30);
+    p.megaTimer = Math.max(p.megaTimer, 30); gunReveal("mega", true);
     sound.playPowerup();
   } else if (effect === "super65" || effect === "super" || effect === "super40") {
     p.addSuper(effect === "super65" ? 65 : effect === "super40" ? 40 : 50);
     sound.playPowerup();
   } else if (effect === "rapid_super35") {
     p.rapidTimer = Math.max(p.rapidTimer, 30);
-    p.addSuper(35);
+    p.addSuper(35); gunReveal("rapid", true);
     sound.playPowerup();
   } else if (effect === "perm_dmg") {
     econ.bonusDamage = (econ.bonusDamage || 0) + 1;
-    p.bonusDamage = econ.bonusDamage;
+    p.bonusDamage = econ.bonusDamage; gunReveal(econ.bonusDamage >= 2 ? "rifle2" : "rifle1", true);
     sound.playPowerup();
   } else if (effect === "perm_purifier") {
     econ.hasPurifier = true;
@@ -3865,7 +3874,7 @@ function applyEconomyEffect(effect, label) {
     if (scavengeDef) {
       const res = addLootItem(econ, scavengeDef, 1);
       if (res && res.justUnlockedGoldenCannon) {
-        p.hasGoldenCannon = true;
+        p.hasGoldenCannon = true; gunReveal("gold", true);
         showBanner("🌟 ALL 8 RELICS COLLECTED!", "GOLDEN PHOENIX CANNON UNLOCKED (+2 PERMANENT FIREPOWER)!", 3.6);
       }
     }
@@ -3912,7 +3921,7 @@ function applyEconomyEffect(effect, label) {
   } else if (effect === "upgrade_plasma_core") {
     econ.plasmaCoreTier = (econ.plasmaCoreTier || 0) + 1;
     econ.bonusDamage = (econ.bonusDamage || 0) + 1;
-    p.bonusDamage = econ.bonusDamage;
+    p.bonusDamage = econ.bonusDamage; gunReveal(econ.bonusDamage >= 2 ? "rifle2" : "rifle1", true);
     sound.playPowerup();
   } else if (effect === "upgrade_repulsor") {
     econ.repulsorTier = Math.min(3, (econ.repulsorTier || 0) + 1);
@@ -4889,6 +4898,7 @@ window.addEventListener("keydown", (e) => {
   if (state.mode === "devnote") return; // typing a bug note
   if (e.metaKey || e.ctrlKey) return; // browser shortcuts (refresh, copy, new tab) are not game moves
   noteDevice("keyboard");
+  if (reveal.active) { e.preventDefault(); if (!e.repeat) reveal.press(); return; }
   if (e.code === "Enter" || e.code === "NumpadEnter") e.preventDefault(); // never press a leftover focused button as well
   if (DEV.on && !e.repeat && !e.metaKey && !e.ctrlKey) {
     if (e.code === "KeyL" && state.mode !== "title") { e.preventDefault(); devTools.openNote(); return; }
@@ -7345,6 +7355,7 @@ function updatePlaying(dt) {
         sound.playPowerup();
         fx.addShockwave(pk.x, pk.y, 92, "#ff5c4d");
         fx.burstSparks(pk.x, pk.y, 24, "#ffd166");
+        gunReveal("bazooka");
         fx.addPopup(pk.x, pk.y - 24, "🚀 BAZOOKA (×10) + PLASMA/GLUE BOMBS!", "#ffd166", 20);
         showBanner("HEAVY ORDNANCE EQUIPPED!", "10 BAZOOKA ROCKETS + TACTICAL BOMBS — BLAST 'EM!", 2.6);
         voices.sayCombatQuip(state.selectedHero, "powerup");
@@ -7354,6 +7365,7 @@ function updatePlaying(dt) {
         sound.playPowerup();
         fx.addShockwave(pk.x, pk.y, 95, "#ff6d1f");
         fx.burstSparks(pk.x, pk.y, 28, "#ffd166");
+        gunReveal("flame");
         fx.addPopup(pk.x, pk.y - 24, "🔥 FLAMETHROWER! ROAST 'EM!", "#ff9f2e", 21);
         showBanner("🔥 FLAMETHROWER EQUIPPED!", "HOLD FIRE TO UNLEASH A BLAZING STREAM OF FIRE!", 2.6);
         voices.sayCombatQuip(state.selectedHero, "powerup");
@@ -7369,6 +7381,7 @@ function updatePlaying(dt) {
         sound.playPowerup();
         fx.addShockwave(pk.x, pk.y, 68, "#5ceeff");
         fx.burstSparks(pk.x, pk.y, 16, "#5ceeff");
+        gunReveal("rapid");
         fx.addPopup(pk.x, pk.y - 20, "⚡ TRIPLE RAPID BLASTER!", "#7df9ff", 20);
         voices.sayCombatQuip(state.selectedHero, "powerup");
         rumbleGamepad(0.25, 0.45, 110);
@@ -7384,6 +7397,7 @@ function updatePlaying(dt) {
         sound.playPowerup();
         fx.addShockwave(pk.x, pk.y, 75, "#ffae36");
         fx.burstSparks(pk.x, pk.y, 18, "#ffd166");
+        gunReveal("mega");
         fx.addPopup(pk.x, pk.y - 20, "🔥 2× SUPER POWER!", "#ffd166", 20);
         voices.sayCombatQuip(state.selectedHero, "powerup");
         rumbleGamepad(0.35, 0.5, 140);
@@ -7415,7 +7429,7 @@ function updatePlaying(dt) {
           const res = addLootItem(state.econ, pk.itemDef, 1);
           celebrateCd(pk.itemDef);
           if (res && res.justUnlockedGoldenCannon) {
-            p.hasGoldenCannon = true;
+            p.hasGoldenCannon = true; gunReveal("gold", true);
             sound.playVictory();
             showBanner("🌟 ALL 8 RELICS COLLECTED!", "GOLDEN PHOENIX CANNON UNLOCKED (+2 PERMANENT FIREPOWER)!", 3.8);
           }
@@ -8814,7 +8828,9 @@ function frameLoop(ts) {
       console.error("Gamepad poll error:", gpErr);
     }
 
-    if (state.mode === "playing") {
+    if (reveal.active) {
+      reveal.update(dt); // everything else holds still
+    } else if (state.mode === "playing") {
       // Smooth fade-cut transition when entering/exiting infested hallways or climbing stairwell floors!
       if (state.hallTransition) {
         const tr = state.hallTransition;

@@ -84,6 +84,7 @@ class SoundEngine {
       if (AudioCtx) {
         this.ctx = new AudioCtx();
         this._initBus();
+        this._loadPunches();
       }
     }
     if (this.ctx && this.ctx.state !== "running") {
@@ -790,6 +791,24 @@ class SoundEngine {
     }
   }
 
+  // Mike's two punch recordings, picked at random (never the same one three times running).
+  _loadPunches() {
+    if (this.punches || !this.ctx) return;
+    this.punches = [];
+    [1, 2].forEach((n) => fetch(`assets/sfx/punch_${n}.mp3?v=528`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => this.punches.push(b)).catch(() => {}));
+  }
+  playPunch() {
+    if (this.muted || !this.ctx) return;
+    this._loadPunches();
+    if (!this.punches || !this.punches.length) { this.playPunchSwing(); return; }
+    let i = Math.floor(Math.random() * this.punches.length);
+    if (this.lastPunch && this.lastPunch[0] === i && this.lastPunch[1] === i) i = (i + 1) % this.punches.length;
+    this.lastPunch = [i, this.lastPunch ? this.lastPunch[0] : -1];
+    const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    src.buffer = this.punches[i]; src.playbackRate.value = 0.94 + Math.random() * 0.12; g.gain.value = 0.8;
+    src.connect(g).connect(this.sfxBus); src.start();
+  }
+
   playPunchSwing() {
     if (this.muted || !this.ctx) return;
     const t = this.ctx.currentTime;
@@ -1306,7 +1325,7 @@ class SoundEngine {
     this.stopLevelFanfare(0);
     const vol = Math.min(1, 0.95 * this.masterVol * Math.max(this.musicMuted ? 0 : this.musicVol, 0));
     if (vol <= 0.01) { this.playShortFanfare(); return; }
-    const a = new Audio("assets/music/level_complete.mp3?v=527"); a.volume = vol; this.fanfare = a; // the street music goes quiet while this is set
+    const a = new Audio("assets/music/level_complete.mp3?v=528"); a.volume = vol; this.fanfare = a; // the street music goes quiet while this is set
     const fail = () => { if (this.fanfare === a) { this.fanfare = null; this.playShortFanfare(); } };
     a.onerror = fail; a.onended = () => { if (this.fanfare === a) this.fanfare = null; };
     const p = a.play(); if (p && p.catch) p.catch(fail);

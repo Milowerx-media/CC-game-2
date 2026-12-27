@@ -4502,6 +4502,8 @@ kbd {
 @font-face { font-family: "CutHeadline"; src: url("assets/fonts/anton.woff2") format("woff2"); font-display: block; }
 .cut-screen { position: absolute; inset: 0; z-index: 60; overflow: hidden; background: #0b0a0c; box-shadow: 0 0 0 40px #0b0a0c; container-type: size; cursor: pointer; user-select: none; }
 .cut-screen.hidden { display: none; }
+#reveal-screen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 70; background: #080611; cursor: pointer; touch-action: none; }
+#reveal-screen.hidden { display: none; }
 .cut-bg, .cut-card-back { position: absolute; inset: -4%; background-size: cover; background-position: center; filter: blur(9px) brightness(0.52) saturate(1.2); }
 .cut-card-back { filter: blur(22px) brightness(0.4); }
 .cut-rays { position: absolute; left: 50%; top: 50%; width: 220cqmax; height: 220cqmax; margin: -110cqmax; opacity: 0.34; background: repeating-conic-gradient(rgba(255, 196, 84, 0.75) 0 9deg, rgba(255, 120, 40, 0) 9deg 18deg); -webkit-mask: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.5) 22%, transparent 48%); mask: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.5) 22%, transparent 48%); animation: cutSpin 46s linear infinite; }

@@ -3,9 +3,9 @@
 // You steer left and right, JUMP over what floats, DASH to ram, and the bow gun aims itself at whoever is ahead.
 // Heights: SEA is the waterline. swell() is the shape of the water, so boats ride the same waves you see.
 
-import { sound } from "./audio.js?v=527";
-import { SkyRun, FLIGHTS, FOES, FOE_SCALE, ART, BIKE, BODY, PLANE, project, courseKit, drawFire, clamp, lerp, ok } from "./skyrun.js?v=527";
-import { flapRider, talkOpen } from "./beaks.js?v=527";
+import { sound } from "./audio.js?v=528";
+import { SkyRun, FLIGHTS, FOES, FOE_SCALE, ART, BIKE, BODY, PLANE, project, courseKit, drawFire, clamp, lerp, ok } from "./skyrun.js?v=528";
+import { flapRider, talkOpen } from "./beaks.js?v=528";
 
 const W = 1280, H = 720, SEA = 30, TILE = 1280;
 const GRAVITY = 1750, HOP = 690, HOLD = 560; // HOLD = lighter gravity while you keep jump held on the way up
@@ -30,7 +30,7 @@ Object.assign(FOES, {
 });
 
 const PICS = ["boat_hero", "boat_enemy", "harbor", "shipwreck", "sea_mine", "sea_planks", "sea_crate", "sea_barrel"];
-function loadPics() { for (const n of PICS) if (!ART[n]) { ART[n] = new Image(); ART[n].src = `assets/story/${n}.webp?v=527`; } }
+function loadPics() { for (const n of PICS) if (!ART[n]) { ART[n] = new Image(); ART[n].src = `assets/story/${n}.webp?v=528`; } }
 
 // The shape of the water. u = distance along the harbor. It repeats every TILE so the waves can be painted once and slid along.
 const TAU = Math.PI * 2;
@@ -393,9 +393,9 @@ export class BoatRun extends SkyRun {
 
   drawHint(ctx, kind) {
     const [move, jump, dash, fire, sup] = { xbox: ["LEFT STICK", "A", "B", "RT", "Y"], playstation: ["LEFT STICK", "✕", "○", "R2", "△"], touch: ["STICK", "JUMP", "DASH", "FIRE", "SUPER"] }[kind] || ["A  D", "SPACE", "SHIFT", "CLICK or F", "R"];
-    const rows = [[move, "Speed up, slow down"], [jump, "Jump. Hold to go higher"], [dash, "Ram them"], [fire, "Bow gun. It aims itself"], [sup, "Super move"]];
+    const rows = [[move, "Speed up, slow down"], [jump, "Jump. Hold to go higher"], [dash, "Ram them"], [fire, "Bow gun. It aims itself"], [{ xbox: "LT", playstation: "L2", touch: "BOMB" }[kind] || "RIGHT CLICK or G", "Throw a bomb"], [sup, "Super move"]];
     ctx.globalAlpha = Math.min(1, this.teachT, (9.6 - this.teachT) * 3);
-    ctx.fillStyle = "rgba(10,14,20,0.82)"; ctx.beginPath(); ctx.roundRect(W / 2 - 225, 130, 450, 154, 12); ctx.fill();
+    ctx.fillStyle = "rgba(10,14,20,0.82)"; ctx.beginPath(); ctx.roundRect(W / 2 - 235, 130, 470, 181, 12); ctx.fill();
     ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2; ctx.stroke();
     rows.forEach(([k, v], i) => {
       ctx.font = "900 15px Inter, sans-serif"; ctx.fillStyle = "#ffd166"; ctx.textAlign = "right"; ctx.fillText(k, W / 2 - 40, 159 + i * 27);

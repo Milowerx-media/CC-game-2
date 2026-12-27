@@ -5,10 +5,11 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { sound } from "./audio.js?v=527";
-import { cheer, countFreed, drawChute } from "./redeyes.js?v=527";
-import { HERO_SIZE } from "./entities.js?v=527";
-import { flapRider, talkOpen } from "./beaks.js?v=527";
+import { drawRatini, loadRatini } from "./ratini.js?v=528";
+import { sound } from "./audio.js?v=528";
+import { cheer, countFreed, drawChute } from "./redeyes.js?v=528";
+import { HERO_SIZE } from "./entities.js?v=528";
+import { flapRider, talkOpen } from "./beaks.js?v=528";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -42,15 +43,17 @@ let artAsked = false;
 function loadArt() {
   if (artAsked) return;
   artAsked = true;
+  loadRatini();
   const names = ["bank", "cinema", "library", "school", "hospital", "police", "radio", "factory", "warehouse", "tower1", "tower2", "tower3", "bikes", "fire", "jetpack",
     "bg_sky", "bg_far", "bg_mid", "bg_roofs", "cloud_warm", "cloud_lavender", "cloud_wisp", "ob_water", "ob_board", "ob_stack", "ob_steeple", "boom",
     "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto", "turn_cockatoo", "turn_petra", "turn_socrates", "turn_betto",
-    "v_ratini", "v_blade", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "v_hobart", "v_pinfeather"];
+    "v_ratini", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "p_hobart", "p_pinfeather", "p_caliban"];
   for (const n of names) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=527`;
+    img.src = `assets/sky/${n}.webp?v=528`;
     ART[n] = img;
   }
+  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=528";
 }
 export const ok = (img) => img && img.complete && img.naturalWidth > 0;
 
@@ -302,16 +305,23 @@ export const FOES = {
   tire:   { sheet: "henchTire", hp: 6, score: 450, hold: 900, fire: 2.1, spread: true, size: 1.15 },
   ferret: { sheet: "henchFerret", hp: 4, score: 380, chase: 96, fire: 1.6 },
   // The big names ride hover disks. `tall` = height on screen. They take a beating and hang around until you win.
-  ratini:   { art: "v_ratini", name: "RATINI", hp: 30, score: 1500, hold: 930, fire: 1.5, tall: 176, blade: true },
+  ratini:   { art: "v_ratini", name: "RATINI", hp: 30, score: 1500, hold: 930, fire: 1.5, tall: 184 },
   gator:    { art: "v_gator", name: "SLUDGE GATOR", hp: 34, score: 1500, hold: 940, fire: 1.7, tall: 160, spread: true },
   fang:     { art: "v_fang", name: "GENERAL FANG", hp: 36, score: 1500, hold: 930, fire: 1.05, tall: 164 },
   ratchet:  { art: "v_ratchet", name: "LORD RATCHET", hp: 40, score: 1500, hold: 940, fire: 1.6, tall: 178, spread: true },
   grizz:    { art: "v_grizz", name: "OVERLORD GRIZZ", hp: 42, score: 1500, hold: 930, fire: 1.3, tall: 170 },
   tortoise: { art: "v_tortoise", name: "MORTAR-BACK TORTOISE", hp: 46, score: 1500, hold: 950, fire: 1.5, tall: 162, spread: true },
   lynx:     { art: "v_lynx", name: "RIOT-SHIELD LYNX", hp: 42, score: 1500, hold: 930, fire: 1.2, tall: 164 },
-  pinfeather: { art: "v_pinfeather", name: "DR. PINFEATHER", hp: 38, score: 1500, hold: 950, fire: 1.3, tall: 150, spread: true },
-  hobart:   { art: "v_hobart", name: "HOBART", hp: 50, score: 1500, hold: 920, fire: 1.0, tall: 178 }
+  pinfeather: { art: "p_pinfeather", name: "DR. PINFEATHER", hp: 38, score: 1500, hold: 950, fire: 1.3, tall: 118, spread: true, throws: "dynamite" },
+  hobart:   { art: "p_hobart", name: "HOBART", hp: 50, score: 1500, hold: 920, fire: 1.0, tall: 178, throws: "feather" }
 };
+// Riders with a whole set of poses, painted standing on their own disk. up = how many picture pixels from the disk to the top of the head.
+// 0 ready, 1 knees bent, 2 arm back, 3 lets it fly, 4 leans into the speed, 5 laughs, 6 takes a hit, 7 points and shouts / pushes the detonator
+const POSED = {
+  p_hobart: { w: 391, h: 339, ax: 205, ay: 291, up: 262, disk: 118 },
+  p_pinfeather: { w: 338, h: 327, ax: 178, ay: 281, up: 272, disk: 104 }
+};
+export const BOMB = { max: 3, refill: 5, blast: 175, dmg: 8 };
 export const FOE_SCALE = 0.52;
 
 // The owner's bike art: one cell per rider, top row faces right, bottom row faces left.
@@ -342,7 +352,7 @@ export class SkyRun {
     this.won = false;
     this.t = 0;
     this.speed = 300;
-    this.obs = []; this.foes = []; this.gifts = []; this.shots = []; this.booms = []; this.chutes = [];
+    this.obs = []; this.foes = []; this.gifts = []; this.shots = []; this.bombs = []; this.booms = []; this.chutes = [];
     const skip = (list) => { const i = list.findIndex((o) => o.d > this.dist + 900); return i < 0 ? list.length : i; };
     this.iO = Math.max(0, skip(this.course.obs)); if (cp === plan.boss) this.iO = this.course.obs.length;
     this.iF = Math.max(0, skip(this.course.foes)); if (cp === plan.boss) this.iF = this.course.foes.length;
@@ -426,6 +436,47 @@ export class SkyRun {
     }
     r.muzzle = 0.07;
     sound.playBlaster(rapid);
+  }
+
+  // The second weapon (left trigger): lobbed at whoever is ahead of you. Everything near the bang gets hit, and enemy shots in it are gone.
+  dropBomb(r) {
+    if (!r || r.down > 0 || this.done || (this.t < 1.3 && this.plan.flight)) return false;
+    if (r.bombs === undefined) r.bombs = BOMB.max;
+    if (r.bombs <= 0) { const at = project(r.x, r.alt, r.z); this.env.fx.addPopup(at.x, at.y - 120, "BOMBS RELOADING", "#ff8c66", 15); sound.playUiSelect(); return false; }
+    r.bombs--; if (!(r.bombT > 0)) r.bombT = BOMB.refill;
+    const x = r.x + 40 * r.face, alt = r.alt + 34;
+    let to = null, best = 1e9;
+    for (const e of this.foes) { const d = (e.x - x) * r.face; if (e.hp > 0 && !FOES[e.kind].loot && d > 40 && e.x < 1250 && d + Math.abs(e.alt - alt) * 0.6 < best) { best = d + Math.abs(e.alt - alt) * 0.6; to = [e.x, e.alt + 45]; } }
+    const b = this.boss; if (b && b.hp > 0 && b.intro <= 0 && (!to || this.foes.length === 0) && (b.x - x) * r.face > 40) to = [b.x, b.alt + 70];
+    if (!to) to = [x + 430 * r.face, Math.max(30, alt - 150)];
+    const T = clamp(Math.abs(to[0] - x) / 760, 0.34, 1.05);
+    this.bombs.push({ x, alt, z: r.z, vx: (to[0] - x) / T, va: (to[1] - alt) / T + 450 * T, fuse: T, spin: 0, r });
+    sound.playGrenadeLaunch ? sound.playGrenadeLaunch() : sound.playDash();
+    return true;
+  }
+
+  moveBombs(dt) {
+    for (const r of this.riders) {
+      if (r.bombs === undefined) { r.bombs = BOMB.max; r.bombT = 0; }
+      if (r.bombs < BOMB.max) { r.bombT -= dt; if (r.bombT <= 0) { r.bombs++; r.bombT = BOMB.refill; } }
+    }
+    for (const b of this.bombs) {
+      b.fuse -= dt; b.spin += dt * 9; b.va -= 900 * dt; b.x += b.vx * dt; b.alt += b.va * dt;
+      const boss = this.boss, near = (x, a, w, h) => Math.abs(x - b.x) < w && Math.abs(a - b.alt) < h;
+      if (b.fuse <= 0 || this.foes.some((e) => e.hp > 0 && near(e.x, e.alt + 48, 62, 62)) || (boss && boss.hp > 0 && boss.intro <= 0 && near(boss.x, boss.alt + 90, 90, 100))) this.burst(b);
+    }
+    this.bombs = this.bombs.filter((b) => !b.gone);
+  }
+
+  burst(b) {
+    const { fx, hooks } = this.env, at = project(b.x, b.alt, b.z), boss = this.boss;
+    b.gone = true; sound.playExplosion(true); fx.shake(11, 0.25); hooks.rumble(0.5, 0.7, 180);
+    fx.addShockwave(at.x, at.y, BOMB.blast * at.s, "#ffae36"); fx.addShockwave(at.x, at.y, BOMB.blast * 0.6 * at.s, "#ffffff"); fx.burstDebris(at.x, at.y, 18);
+    this.booms.push({ x: b.x, alt: b.alt, z: b.z, at: this.env.state.time, big: true });
+    const hit = (x, a, more = 0) => Math.hypot(x - b.x, a - b.alt) < BOMB.blast + more;
+    for (const e of [...this.foes]) if (hit(e.x, e.alt + 48, FOES[e.kind].art ? 30 : 0)) this.hitFoe(e, BOMB.dmg, b.r);
+    if (boss && boss.hp > 0 && boss.intro <= 0 && hit(boss.x, boss.alt + 90, 50)) this.hitBoss(BOMB.dmg, b.r);
+    this.shots = this.shots.filter((s) => s.good || !hit(s.x, s.alt));
   }
 
   superMove(r) {
@@ -553,6 +604,7 @@ export class SkyRun {
     this.foes = this.foes.filter((e) => e.hp > 0 && e.x > -260);
     if (this.boss) this.moveBoss(dt);
     this.moveShots(dt);
+    this.moveBombs(dt);
 
     // fallen riders
     const rs = this.riders;
@@ -622,7 +674,7 @@ export class SkyRun {
     const r = this.nearestRider(e);
     if (!r) return;
     const dir = r.x > e.x ? 1 : -1, dx = r.x - e.x, da = r.alt + BODY.mid - (e.alt + 48), T = Math.max(0.35, Math.abs(dx) / speed);
-    this.shots.push({ x: e.x + 50 * dir, alt: e.alt + 48, z: e.z, vx: speed * dir, va: clamp(da / T, -260, 260) + spread, good: false, life: 4, color: "#ffb347" });
+    this.shots.push({ x: e.x + 50 * dir, alt: e.alt + 48, z: e.z, vx: speed * dir, va: clamp(da / T, -260, 260) + spread, good: false, life: 4, color: "#ffb347", look: FOES[e.kind] && FOES[e.kind].throws, spin: Math.random() * 6 });
   }
 
   moveFoe(e, dt) {
@@ -798,6 +850,7 @@ export class SkyRun {
     for (const e of [...this.foes].sort((p, q) => q.maxHp - p.maxHp)) this.drawFoe(ctx, e, time); // bosses behind, small ones in front
     [...this.riders].reverse().forEach((r) => { if (r.down <= 0) this.drawRider(ctx, r, this.riders.indexOf(r), time); });
     for (const s of this.shots) this.drawShot(ctx, s);
+    for (const b of this.bombs) this.drawBomb(ctx, b, time);
     this.booms = this.booms.filter((x) => time - x.at < 0.5);
     for (const x of this.booms) this.drawBoom(ctx, x, time);
 
@@ -805,6 +858,7 @@ export class SkyRun {
     this.drawWeather(ctx, time);
     drawFX(ctx, fx);
     this.drawWarnings(ctx, time, inputKind);
+    if (!this.done) this.drawRack(ctx, inputKind);
     if (this.radioT > 0) { if (!this.env.captions || this.env.captions()) this.drawRadio(ctx); } // text only when the line can't be heard
     else if (this.hintT > 0) this.drawHint(ctx, inputKind);
     ctx.restore();
@@ -935,34 +989,99 @@ export class SkyRun {
   // One of the bosses on a hover disk, with the thruster fire pointing down.
   drawHeavy(ctx, e, time) {
     const def = FOES[e.kind], at = project(e.x, e.alt, e.z), img = ART[def.art];
+    if (e.kind === "ratini") { this.drawRobot(ctx, e, time, def, at); return; }
     if (!ok(img)) return;
+    if (POSED[def.art]) { this.drawPosedHeavy(ctx, e, time, def, POSED[def.art], img, at); return; }
     const h = def.tall, w = h * img.naturalWidth / img.naturalHeight, r = Math.max(56, w * 0.46);
     ctx.save();
     ctx.translate(at.x + (e.flash > 0 ? Math.sin(time * 90) * 3 : 0), at.y); ctx.scale(at.s, at.s); ctx.rotate(Math.sin(e.t * 1.7) * 0.03);
-    ctx.save(); ctx.translate(0, 10); ctx.rotate(Math.PI / 2); drawFire(ctx, "cruise", time, 92); ctx.restore();
-    const g = ctx.createLinearGradient(-r, 0, r, 0); g.addColorStop(0, "#3c4654"); g.addColorStop(0.45, "#c4d0dc"); g.addColorStop(1, "#465160");
-    ctx.fillStyle = "#1d232c"; ctx.beginPath(); ctx.ellipse(0, 7, r, r * 0.2, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = "#ff9d3c"; ctx.beginPath(); ctx.ellipse(0, 5, r * 0.98, r * 0.19, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.19, 0, 0, 7); ctx.fill();
+    this.disk(ctx, r, time);
     ctx.drawImage(img, -w * 0.5, -h + 7, w, h);
-    if (def.blade && ok(ART.v_blade)) { ctx.save(); ctx.translate(w * (0.215 - 0.5), -h + 7 + h * 0.525); ctx.rotate(time * 14); ctx.drawImage(ART.v_blade, -w * 0.21, -w * 0.21, w * 0.42, w * 0.42); ctx.restore(); }
     if (e.flash > 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.5; ctx.drawImage(img, -w * 0.5, -h + 7, w, h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; }
     ctx.fillStyle = "rgba(8,10,16,0.8)"; ctx.fillRect(-46, -h - 12, 92, 8); ctx.fillStyle = "#ff5a3c"; ctx.fillRect(-45, -h - 11, 90 * Math.max(0, e.hp / e.maxHp), 6);
     ctx.restore();
   }
 
+  // What a big rider is up to: wobble, wind up, throw, lean, laugh, get hit. Shared by all of them.
+  act(e, time) {
+    const a = e.act || (e.act = { t: time, x: e.x, v: 0, hurt: 0, calm: 0, laugh: 0, throwT: 0, pose: 0, held: 0, tilt: 0, pop: 0, seen: 0 }), dt = clamp(time - a.t, 0, 0.1); a.t = time; a.dt = dt;
+    if (dt > 0) a.v = lerp(a.v, (e.x - a.x) / dt, Math.min(1, dt * 6)); a.x = e.x;
+    for (const k of ["hurt", "calm", "laugh", "throwT", "pop"]) a[k] = Math.max(0, a[k] - dt);
+    if (e.flash > 0 && a.calm <= 0) { a.hurt = 0.34; a.calm = 1.7; } // a big reaction now and then, not on every bullet
+    if (e.atk > a.seen) a.throwT = 0.42; a.seen = e.atk || 0;
+    if (this.riders.some((r) => r.flash > 0.2) && a.laugh <= 0) a.laugh = 1.3;
+    let pose = Math.sin(e.t * 2.6) > 0.2 ? 1 : 0;
+    if (Math.sin(e.t * 0.83 + 2) > 0.86) pose = 7;
+    if (Math.abs(a.v) > 150) pose = 4;
+    if (a.laugh > 0) pose = 5;
+    if (e.fire < 0.34 && e.x < 1230 && e.x > 420) pose = 2;
+    if (a.throwT > 0) pose = 3;
+    if (a.hurt > 0) pose = 6;
+    a.held += dt; if (pose < 2 && a.pose < 2 && a.held < 0.5) pose = a.pose;
+    if (pose !== a.pose) { a.pose = pose; a.held = 0; a.pop = 0.14; }
+    a.tilt = lerp(a.tilt, clamp(a.v * 0.0007, -0.2, 0.2) + Math.sin(e.t * 1.7) * 0.045, Math.min(1, dt * 8));
+    return a;
+  }
+
+  disk(ctx, r, time) {
+    ctx.save(); ctx.translate(0, 10); ctx.rotate(Math.PI / 2); drawFire(ctx, "cruise", time, 92); ctx.restore();
+    const g = ctx.createLinearGradient(-r, 0, r, 0); g.addColorStop(0, "#3c4654"); g.addColorStop(0.45, "#c4d0dc"); g.addColorStop(1, "#465160");
+    ctx.fillStyle = "#1d232c"; ctx.beginPath(); ctx.ellipse(0, 7, r, r * 0.2, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ff9d3c"; ctx.beginPath(); ctx.ellipse(0, 5, r * 0.98, r * 0.19, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.19, 0, 0, 7); ctx.fill();
+  }
+
+  // Ratini flies in his whole robot, standing on a disk.
+  drawRobot(ctx, e, time, def, at) {
+    const a = this.act(e, time), pose = [4, 4, 5, 6, 4, 4, 7, 6][a.pose], h = def.tall, sq = 1 + Math.sin((a.pop / 0.14) * Math.PI) * 0.04, laugh = a.pose === 5 ? Math.abs(Math.sin(time * 13)) * 5 : 0;
+    ctx.save(); ctx.translate(at.x + (e.flash > 0 ? Math.sin(time * 90) * 3 : 0), at.y); ctx.scale(at.s, at.s); ctx.rotate(a.tilt); this.disk(ctx, 72, time);
+    ctx.save(); ctx.translate(0, 8 - laugh); ctx.scale(1 / sq, sq); drawRatini(ctx, { facing: -1, pose, spin: time * (a.throwT > 0 ? 30 : 15), k: h / 305, flash: e.flash > 0 ? 0.45 : 0, fast: a.throwT > 0 || a.pose === 2 }); ctx.restore();
+    ctx.fillStyle = "rgba(8,10,16,0.8)"; ctx.fillRect(-46, -h - 14, 92, 8); ctx.fillStyle = "#ff5a3c"; ctx.fillRect(-45, -h - 13, 90 * Math.max(0, e.hp / e.maxHp), 6);
+    ctx.restore();
+  }
+
+  drawPosedHeavy(ctx, e, time, def, S, img, at) {
+    const a = this.act(e, time), pose = a.pose, k = def.tall / S.up;
+    const sq = 1 + Math.sin((a.pop / 0.14) * Math.PI) * 0.05, bounce = pose === 5 ? Math.abs(Math.sin(time * 13)) * 5 : 0;
+    ctx.save(); ctx.translate(at.x + (e.flash > 0 ? Math.sin(time * 90) * 3 : 0), at.y); ctx.scale(at.s, at.s); ctx.rotate(a.tilt);
+    ctx.save(); ctx.translate(0, 8 * k + 4); ctx.rotate(Math.PI / 2); drawFire(ctx, "cruise", time, 92 * Math.max(0.75, k)); ctx.restore();
+    const put = () => ctx.drawImage(img, pose % 4 * S.w, (pose >> 2) * S.h, S.w, S.h, -S.ax * k, -S.ay * k - bounce, S.w * k, S.h * k);
+    ctx.save(); ctx.scale(1 / sq, sq); ctx.imageSmoothingQuality = "high"; put();
+    if (e.flash > 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.45; put(); } ctx.restore();
+    const h = def.tall; ctx.fillStyle = "rgba(8,10,16,0.8)"; ctx.fillRect(-46, -h - 16, 92, 8); ctx.fillStyle = "#ff5a3c"; ctx.fillRect(-45, -h - 15, 90 * Math.max(0, e.hp / e.maxHp), 6);
+    ctx.restore();
+  }
+
   drawBossArt(ctx, b, time) {
-    const { assets } = this.env, at = project(b.x, b.alt, b.z);
-    const img = b.atk > 0 || b.beam || (b.ram && !b.ram.back) ? assets.calibanHoverFire : assets.calibanHoverChair;
+    const at = project(b.x, b.alt, b.z), img = ART.p_caliban;
     if (!ok(img)) return;
-    const h = 232, w = h * img.naturalWidth / img.naturalHeight, charging = b.ram && b.ram.t < b.ram.warn;
+    // 0 sneers, 1 sits back, 2 leans in, 3 and 4 laugh, 5 fires the crest, 6 hit, 7 charges
+    const a = b.act || (b.act = { t: time, x: b.x, v: 0, hurt: 0, calm: 0, laugh: 0, tilt: 0, pose: 0, pop: 0 }), dt = clamp(time - a.t, 0, 0.1); a.t = time;
+    if (dt > 0) a.v = lerp(a.v, (b.x - a.x) / dt, Math.min(1, dt * 5)); a.x = b.x;
+    for (const k of ["hurt", "calm", "laugh", "pop"]) a[k] = Math.max(0, a[k] - dt);
+    if (b.flash > 0 && a.calm <= 0) { a.hurt = 0.32; a.calm = 1.9; }
+    if (this.riders.some((r) => r.flash > 0.2) && a.laugh <= 0) a.laugh = 1.6;
+    const talking = this.env.talking && this.env.talking("villain"), charging = b.ram && b.ram.t < b.ram.warn, dash = b.ram && !charging && !b.ram.back, ha = Math.sin(time * 15) > 0 ? 3 : 4;
+    let pose = [0, 1, 0, 2][Math.floor(time * 0.9) % 4];
+    if (talking) pose = talkOpen(time) > 0.35 ? 4 : 2;
+    if (a.laugh > 0) pose = ha;
+    if (b.atk > 0 || b.beam) pose = 5;
+    if (charging) pose = 1;
+    if (dash) pose = 7;
+    if (a.hurt > 0) pose = 6;
+    if (this.done) pose = Math.sin(time * 18) > 0 ? 6 : 3;
+    if (pose !== a.pose) { a.pose = pose; a.pop = 0.13; }
+    const lean = (dash ? -0.2 : charging ? 0.17 : 0) + clamp(a.v * 0.0005, -0.14, 0.14) + (b.beam ? -0.05 : 0) + Math.sin(time * 2) * 0.035; a.tilt = lerp(a.tilt, lean, Math.min(1, dt * 9));
+    const k = 232 / 325, w = 470, h = 360, sq = 1 + Math.sin((a.pop / 0.13) * Math.PI) * 0.03;
     ctx.save();
-    ctx.translate(at.x + (charging ? (Math.random() - 0.5) * 9 : 0), at.y - h * 0.46 * at.s); ctx.scale(at.s, at.s);
-    ctx.rotate((b.spin || 0) + Math.sin(time * 2) * 0.03 + (b.ram && !charging && !b.ram.back ? -0.16 : 0));
+    ctx.translate(at.x + (charging ? (Math.random() - 0.5) * 9 : 0) + (a.hurt > 0 ? a.hurt * 40 : 0), at.y - 107 * at.s); ctx.scale(at.s, at.s);
+    ctx.rotate((b.spin || 0) + a.tilt);
     ctx.scale(-1, 1); // the art faces right; he faces you
-    ctx.save(); ctx.translate(-w * 0.42, h * 0.33); ctx.scale(-1, 1); drawFire(ctx, b.ram ? "boost" : "cruise", time, b.ram ? 190 : 120); ctx.restore();
-    ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h);
-    if (b.flash > 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.5; ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; }
+    ctx.save(); ctx.translate(-107, 76); ctx.scale(-1, 1); drawFire(ctx, b.ram ? "boost" : "cruise", time, b.ram ? 190 : 120); ctx.restore();
+    ctx.scale(1 / sq, sq); ctx.imageSmoothingQuality = "high";
+    const put = () => ctx.drawImage(img, pose % 4 * w, (pose >> 2) * h, w, h, -(56 + 178) * k, -(30 + 162) * k, w * k, h * k);
+    put();
+    if (b.flash > 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.4; put(); }
     ctx.restore();
   }
 
@@ -991,10 +1110,51 @@ export class SkyRun {
     }
   }
 
+  drawBomb(ctx, b, time) {
+    const at = project(b.x, b.alt, b.z), img = ART.bomb;
+    ctx.save(); ctx.translate(at.x, at.y); ctx.rotate(b.spin); const n = 46 * at.s;
+    if (ok(img)) ctx.drawImage(img, -n / 2, -n / 2, n, n * img.naturalHeight / img.naturalWidth); else { ctx.fillStyle = "#23262d"; ctx.beginPath(); ctx.arc(0, 0, n * 0.4, 0, 7); ctx.fill(); }
+    ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = Math.sin(time * 40) > 0 ? "#ffd166" : "#ff7a2e"; ctx.beginPath(); ctx.arc(n * 0.18, -n * 0.46, 5 + Math.random() * 3, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  // How many bombs are left, bottom middle. The next one fills up like a clock.
+  drawRack(ctx, kind) {
+    const key = { xbox: "LT", playstation: "L2", touch: "BOMB" }[kind] || "G", two = this.riders.length > 1;
+    this.riders.forEach((r, i) => {
+      const x0 = W / 2 + (two ? (i ? 105 : -105) : 0), y = 694, n = r.bombs === undefined ? BOMB.max : r.bombs;
+      ctx.fillStyle = "rgba(8,12,18,0.72)"; ctx.beginPath(); ctx.roundRect(x0 - 92, y - 17, 184, 34, 17); ctx.fill();
+      ctx.font = "900 14px Inter, sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#ffd166"; ctx.fillText(two ? `P${i + 1} BOMBS` : `${key} BOMBS`, x0 - 78, y + 5);
+      for (let j = 0; j < BOMB.max; j++) {
+        const x = x0 + 24 + j * 25; ctx.fillStyle = "rgba(255,255,255,0.14)"; ctx.beginPath(); ctx.arc(x, y, 10, 0, 7); ctx.fill();
+        if (j < n) { if (ok(ART.bomb)) ctx.drawImage(ART.bomb, x - 12, y - 12, 24, 24); else { ctx.fillStyle = "#ffd166"; ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.fill(); } }
+        else if (j === n) { ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 9, -1.57, -1.57 + 6.28 * (1 - clamp((r.bombT || 0) / BOMB.refill, 0, 1))); ctx.stroke(); }
+      }
+    });
+  }
+
   drawShot(ctx, s) {
     const at = project(s.x, s.alt, s.z);
+    if (s.look) { this.drawThrown(ctx, s, at); return; }
     const w = 100 * at.s, h = 40 * at.s;
     ctx.drawImage(bolt(s.color, Boolean(s.good)), at.x - w / 2, at.y - h / 2, w, h);
+  }
+
+  // What the big two throw: Hobart's steel feathers and Pinfeather's dynamite.
+  drawThrown(ctx, s, at) {
+    ctx.save(); ctx.translate(at.x, at.y); ctx.scale(at.s, at.s);
+    if (s.look === "feather") {
+      ctx.rotate(Math.atan2(-s.va, s.vx)); const g = ctx.createLinearGradient(0, -8, 0, 8); g.addColorStop(0, "#f4f8fc"); g.addColorStop(0.5, "#9aa6b4"); g.addColorStop(1, "#5b6675");
+      ctx.fillStyle = "rgba(255,190,90,0.35)"; ctx.beginPath(); ctx.ellipse(-30, 0, 46, 7, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = g; ctx.strokeStyle = "#39424e"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(36, 0); ctx.quadraticCurveTo(8, -12, -30, -4); ctx.lineTo(-36, 0); ctx.lineTo(-30, 4); ctx.quadraticCurveTo(8, 12, 36, 0); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(-34, 0); ctx.stroke();
+    } else {
+      ctx.rotate(s.spin + s.life * 9); const g = ctx.createLinearGradient(0, -8, 0, 8); g.addColorStop(0, "#ff7a5e"); g.addColorStop(0.4, "#d42a22"); g.addColorStop(1, "#7e1210");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-24, -8, 48, 16, 4); ctx.fill(); ctx.fillStyle = "rgba(60,8,8,0.6)"; ctx.fillRect(-13, -8, 3, 16); ctx.fillRect(10, -8, 3, 16);
+      ctx.strokeStyle = "#c9a26a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(24, 0); ctx.quadraticCurveTo(32, -2, 34, -9); ctx.stroke();
+      ctx.globalCompositeOperation = "lighter"; for (const [q, c] of [[13, "rgba(255,120,40,0.55)"], [7, "rgba(255,220,120,0.95)"]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(35, -10, q * (0.8 + Math.random() * 0.5), 0, 7); ctx.fill(); }
+    }
+    ctx.restore();
   }
 
   drawGift(ctx, g, time) {
@@ -1021,17 +1181,17 @@ export class SkyRun {
 
   drawHint(ctx, kind) {
     const rows = {
-      xbox: [["LEFT STICK", "Fly up, down, forward, back"], ["A  /  B", "Also climb / dive"], ["RT", "Fire the cannons"], ["HOLD LEFT", "Turn and shoot behind you"], ["Y", "Super move"]],
-      playstation: [["LEFT STICK", "Fly up, down, forward, back"], ["✕  /  ○", "Also climb / dive"], ["R2", "Fire the cannons"], ["HOLD LEFT", "Turn and shoot behind you"], ["△", "Super move"]],
-      touch: [["STICK", "Fly up, down, forward, back"], ["JUMP / DASH", "Also climb / dive"], ["FIRE", "Fire the cannons"], ["HOLD LEFT", "Turn and shoot behind you"], ["SUPER", "Super move"]],
-      keyboard: [["W A S D", "Fly up, down, forward, back"], ["SPACE / SHIFT", "Also climb / dive"], ["CLICK or F", "Fire the cannons"], ["HOLD A", "Turn and shoot behind you"], ["R", "Super move"]]
+      xbox: [["LEFT STICK", "Fly up, down, forward, back"], ["A  /  B", "Also climb / dive"], ["RT", "Fire the cannons"], ["LT", "Throw a bomb"], ["HOLD LEFT", "Turn and shoot behind you"], ["Y", "Super move"]],
+      playstation: [["LEFT STICK", "Fly up, down, forward, back"], ["✕  /  ○", "Also climb / dive"], ["R2", "Fire the cannons"], ["L2", "Throw a bomb"], ["HOLD LEFT", "Turn and shoot behind you"], ["△", "Super move"]],
+      touch: [["STICK", "Fly up, down, forward, back"], ["JUMP / DASH", "Also climb / dive"], ["FIRE", "Fire the cannons"], ["BOMB", "Throw a bomb"], ["HOLD LEFT", "Turn and shoot behind you"], ["SUPER", "Super move"]],
+      keyboard: [["W A S D", "Fly up, down, forward, back"], ["SPACE / SHIFT", "Also climb / dive"], ["CLICK or F", "Fire the cannons"], ["RIGHT CLICK or G", "Throw a bomb"], ["HOLD A", "Turn and shoot behind you"], ["R", "Super move"]]
     }[kind] || [];
     ctx.globalAlpha = Math.min(1, this.hintT);
-    ctx.fillStyle = "rgba(10,14,20,0.82)"; ctx.beginPath(); ctx.roundRect(W / 2 - 225, 508, 450, 154, 12); ctx.fill();
+    ctx.fillStyle = "rgba(10,14,20,0.82)"; ctx.beginPath(); ctx.roundRect(W / 2 - 235, 484, 470, 181, 12); ctx.fill();
     ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2; ctx.stroke();
     rows.forEach(([k, v], i) => {
-      ctx.font = "900 15px Inter, sans-serif"; ctx.fillStyle = "#ffd166"; ctx.textAlign = "right"; ctx.fillText(k, W / 2 - 40, 537 + i * 27);
-      ctx.font = "600 15px Inter, sans-serif"; ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(v, W / 2 - 20, 537 + i * 27);
+      ctx.font = "900 15px Inter, sans-serif"; ctx.fillStyle = "#ffd166"; ctx.textAlign = "right"; ctx.fillText(k, W / 2 - 40, 513 + i * 27);
+      ctx.font = "600 15px Inter, sans-serif"; ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(v, W / 2 - 20, 513 + i * 27);
     });
     ctx.globalAlpha = 1;
   }
