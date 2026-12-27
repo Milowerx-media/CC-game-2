@@ -3,6 +3,12 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.29: Grounded opens with the whole team in the air
+- `js/squadrun.js` (SquadRun, a SkyRun with a script): poster, all four fly over Ellay, the Captain sends everybody off (Betto shrinks into the distance, Socrates climbs away at 45 degrees, Petra speeds off ahead), three waves of drones on parachutes (5, 7, 9), then flak brings you down while the General says `grounded_down`. It runs straight into `startGrounded(0, true)`; score carries over. SCRIPT and WAVES at the top hold the timing.
+- It replaces the old flight 7 and its boss. A knockout during the drones restarts at the drones (`flight.dist = 1`).
+- If somebody plays Betto, Petra or Socrates, the Captain takes that hero's way out.
+- Captain line `squad_break` ("Okay, team! Break off and search the city for the handset!") is caption only until Mike records it: add the mp3 to assets/voices and the id to RECORDED_CLIPS.
+
 ## v3.0.28: the General's real voice in Grounded
 
 - His 8 lines are Mike's own recordings (`blackpaw_added.wav`), cut from the last good take, same 3.3 semitone treatment as his other 41.

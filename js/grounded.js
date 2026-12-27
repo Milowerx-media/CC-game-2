@@ -4,12 +4,12 @@
 // Coordinates: x is along the valley, z is depth (0 = nearest the camera, 1 = far side), h is height above the valley floor.
 // On screen: across = x, down = GY - z * DEPTH - h. Nothing shrinks sideways with distance, so the ground can be painted once in tiles and slid along.
 // The layout is all in the lists below: HILLS, CRACKS, RAMPS, STUFF (wrecks and traps), CREW, SIGNS, LOOT, STOPS.
-import { sound } from "./audio.js?v=540";
-import { hiPic } from "./hires.js?v=540";
-import { KINDS, drawBurst, drawMagic } from "./magic.js?v=540";
-import { ART, BIKE, clamp, drawFire, lerp, ok, rideMagic } from "./skyrun.js?v=540";
-import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=540";
-import { flapRider, talkOpen } from "./beaks.js?v=540";
+import { sound } from "./audio.js?v=541";
+import { hiPic } from "./hires.js?v=541";
+import { KINDS, drawBurst, drawMagic } from "./magic.js?v=541";
+import { ART, BIKE, clamp, drawFire, lerp, ok, rideMagic } from "./skyrun.js?v=541";
+import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=541";
+import { flapRider, talkOpen } from "./beaks.js?v=541";
 
 const W = 1280, H = 720, GY = 628, DEPTH = 206, TAU = Math.PI * 2;
 const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
@@ -60,9 +60,9 @@ const A = {};
 const PICS = ["sky", "mid", "dirt", "car", "tires", "slab", "boulder", "bus", "tree", "sign", "barrels", "tower", "cage", "cage_front", "tent", "barrier", "mine", "rocks", "tread", "buggy", "bomber"];
 export function loadGroundArt() {
   if (A.sky) return;
-  for (const n of PICS) A[n] = hiPic(`assets/ground/${n}.webp?v=540`);
-  for (const n of ["bikes", "fire", "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto"]) if (!ART[n]) ART[n] = hiPic(`assets/sky/${n}.webp?v=540`);
-  for (const k in POSES) for (const i of [0, 1]) { const m = new Image(); m.src = `assets/poses/${k}/${POSES[k][i]}.webp?v=540`; A[`pose_${k}_${i}`] = m; }
+  for (const n of PICS) A[n] = hiPic(`assets/ground/${n}.webp?v=541`);
+  for (const n of ["bikes", "fire", "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto"]) if (!ART[n]) ART[n] = hiPic(`assets/sky/${n}.webp?v=541`);
+  for (const k in POSES) for (const i of [0, 1]) { const m = new Image(); m.src = `assets/poses/${k}/${POSES[k][i]}.webp?v=541`; A[`pose_${k}_${i}`] = m; }
 }
 
 // ---------------------------------------------------------------- the shape of the ground
@@ -165,7 +165,8 @@ export class Grounded {
   constructor(env) { loadGroundArt(); this.env = env; this.tiles = new Map(); }
 
   // stop = which checkpoint to start from. From RACE on, your friend is already free and the clock is running.
-  reset(stop = 0) {
+  // falling = you were just shot down in js/squadrun.js and the General is still talking
+  reset(stop = 0, falling = false) {
     this.stop = clamp(stop | 0, 0, STOPS.length - 1); this.dist = this.stop; this.t = 0; this.done = false; this.out = 0; this.won = false; this.boss = null;
     const [x0, name] = STOPS[this.stop];
     this.shots = []; this.puffs = []; this.flying = []; this.booms = []; this.bombs = []; this.planes = []; this.trail = []; this.lines = []; this.line = null; this.scorch = [];
@@ -181,7 +182,7 @@ export class Grounded {
     if (this.free) this.pal = { x: x0 - 260, z: 0.5, h: 0, ang: 0, fold: 1, vx: 0 };
     this.camH = road(x0 + 150); this.cam = x0 - 420; this.prep(true);
     this.env.hooks.zone(name); this.env.hooks.progress(this.stop / STOPS.length);
-    if (this.stop === 0) { this.say(0.15, "blackpaw", "Brace yourself, you're going down! The helium's gone, but those bikes have a tread on the back. Use it.", "down"); this.say(0.3, "blackpaw", `One of ours is missing. ${this.short()}'s signal is coming from that camp up ahead.`, `missing_${this.captive}`); }
+    if (this.stop === 0) { const down = "Brace yourself, you're going down! The helium's gone, but those bikes have a tread on the back. Use it."; if (falling) this.line = { who: "blackpaw", text: down, id: "grounded_down", t: 1, len: 4.6 }; else this.say(0.15, "blackpaw", down, "down"); this.say(0.3, "blackpaw", `One of ours is missing. ${this.short()}'s signal is coming from that camp up ahead.`, `missing_${this.captive}`); }
   }
   short() { return { cockatoo: "The Captain", petra: "Petra", socrates: "Socrates", betto: "Betto" }[this.captive]; }
   foe(kind, x, z, on = "", camp = 0) { const d = FOES[kind]; return { kind, x, z, hx: x, on, camp, hp: d.hp, h: groundH(x, z) + (on === "tower" ? 138 : 0), dir: -1, t: rnd(x) * 6, fire: 1 + rnd(x + 3) * 1.4, flash: 0, atk: 0, vx: 0, ang: 0 }; }
@@ -587,7 +588,7 @@ export class Grounded {
     const it = this.env.assets.items || {}, img = g.kind === "cd" ? it.cd_the_distance || this.cdPic() : it[{ vial: "water_vial", medkit: "medkit_pack", rapid: "battery_pack", shield: "shield_cell" }[g.kind]], s = g.kind === "vial" ? 34 : 54, gy = this.sy(g.z, groundH(g.x, g.z)), y = gy - 44 + Math.sin(t * 3 + g.x) * 5;
     ctx.fillStyle = "rgba(50,20,10,.3)"; ctx.beginPath(); ctx.ellipse(g.x, gy, s * 0.4, 6, 0, 0, 7); ctx.fill(); ctx.strokeStyle = g.kind === "vial" ? "rgba(92,238,255,.6)" : "#ffd166"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(g.x, y, s * 0.62, 0, 7); ctx.stroke(); if (ok(img)) ctx.drawImage(img, g.x - s / 2, y - s / 2, s, s);
   }
-  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=540"; } return A.cd; }
+  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=541"; } return A.cd; }
   drawFoe(ctx, e) {
     const { assets } = this.env, s = 1.06 - 0.2 * e.z, y = this.sy(e.z, e.h); ctx.save(); ctx.translate(e.x, y); ctx.scale(s, s);
     if (!e.on) { ctx.fillStyle = "rgba(50,20,10,.35)"; ctx.beginPath(); ctx.ellipse(0, 0, e.kind === "buggy" ? 130 : 34, e.kind === "buggy" ? 15 : 8, 0, 0, 7); ctx.fill(); }

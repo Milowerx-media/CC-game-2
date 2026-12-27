@@ -5,13 +5,13 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { drawRatini, loadRatini } from "./ratini.js?v=540";
-import { sound } from "./audio.js?v=540";
-import { hiPic } from "./hires.js?v=540";
-import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=540";
-import { cheer, countFreed, drawChute } from "./redeyes.js?v=540";
-import { HERO_SIZE } from "./entities.js?v=540";
-import { flapRider, talkOpen } from "./beaks.js?v=540";
+import { drawRatini, loadRatini } from "./ratini.js?v=541";
+import { sound } from "./audio.js?v=541";
+import { hiPic } from "./hires.js?v=541";
+import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=541";
+import { cheer, countFreed, drawChute } from "./redeyes.js?v=541";
+import { HERO_SIZE } from "./entities.js?v=541";
+import { flapRider, talkOpen } from "./beaks.js?v=541";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -51,9 +51,9 @@ function loadArt() {
     "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto", "turn_cockatoo", "turn_petra", "turn_socrates", "turn_betto",
     "v_ratini", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "p_hobart", "p_pinfeather", "p_caliban"];
   for (const n of names) {
-    ART[n] = hiPic(`assets/sky/${n}.webp?v=540`);
+    ART[n] = hiPic(`assets/sky/${n}.webp?v=541`);
   }
-  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=540";
+  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=541";
 }
 export const ok = (img) => img && img.complete && img.naturalWidth > 0;
 
@@ -972,7 +972,7 @@ export class SkyRun {
     if (r.flash > 0) { ctx.fillStyle = `rgba(255,70,50,${r.flash * 1.6})`; ctx.beginPath(); ctx.ellipse(0, -70, 132, 84, 0, 0, 7); ctx.fill(); }
     ctx.restore();
     ctx.globalAlpha = 1;
-    if (this.riders.length > 1) {
+    if (this.riders.length > 1 && !r.way) {
       const y = at.y - (BIKE.h + 24) * at.s;
       ctx.fillStyle = "rgba(8,12,18,0.85)"; ctx.fillRect(at.x - 15, y, 30, 17);
       ctx.fillStyle = i ? "#ffd166" : "#5ceeff"; ctx.font = "900 11px monospace"; ctx.textAlign = "center"; ctx.fillText(i ? "P2" : "P1", at.x, y + 13);

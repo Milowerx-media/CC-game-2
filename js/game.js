@@ -1,28 +1,29 @@
-import { drawRadio } from "./radio.js?v=540";
-import { KO, SHEETS } from "./bosssheets.js?v=540";
-import { KO_TIME, koPose } from "./bossanim.js?v=540";
-import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=540";
-import { loadBossAnim } from "./bossanim.js?v=540";
-import { Climb } from "./climb.js?v=540";
-import { Grounded } from "./grounded.js?v=540";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=540";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=540";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=540";
-import { FREED, updateFreed } from "./redeyes.js?v=540";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=540";
-import { AssetStore } from "./sprites.js?v=540";
-import { sound } from "./audio.js?v=540";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=540";
-import { voices } from "./voices.js?v=540";
-import { Reveal } from "./reveal.js?v=540";
-import { Credits } from "./credits.js?v=540";
-import { BARRELS } from "./barrels.js?v=540";
-import { LockpickMinigame } from "./lockpick.js?v=540";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=540";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=540";
-import { BoatRun } from "./boatrun.js?v=540";
-import { LevelCuts } from "./levelcuts.js?v=540";
-import { DEV, DevTools } from "./devmode.js?v=540";
+import { drawRadio } from "./radio.js?v=541";
+import { KO, SHEETS } from "./bosssheets.js?v=541";
+import { KO_TIME, koPose } from "./bossanim.js?v=541";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=541";
+import { loadBossAnim } from "./bossanim.js?v=541";
+import { Climb } from "./climb.js?v=541";
+import { Grounded } from "./grounded.js?v=541";
+import { SquadRun } from "./squadrun.js?v=541";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=541";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=541";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=541";
+import { FREED, updateFreed } from "./redeyes.js?v=541";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=541";
+import { AssetStore } from "./sprites.js?v=541";
+import { sound } from "./audio.js?v=541";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=541";
+import { voices } from "./voices.js?v=541";
+import { Reveal } from "./reveal.js?v=541";
+import { Credits } from "./credits.js?v=541";
+import { BARRELS } from "./barrels.js?v=541";
+import { LockpickMinigame } from "./lockpick.js?v=541";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=541";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=541";
+import { BoatRun } from "./boatrun.js?v=541";
+import { LevelCuts } from "./levelcuts.js?v=541";
+import { DEV, DevTools } from "./devmode.js?v=541";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -37,7 +38,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=540";
+} from "./level.js?v=541";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -55,14 +56,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=540";
-import { talkOpen } from "./beaks.js?v=540";
-import { KINDS, steerMagic } from "./magic.js?v=540";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=540";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=540";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=540";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=540";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=540";
+} from "./entities.js?v=541";
+import { talkOpen } from "./beaks.js?v=541";
+import { KINDS, steerMagic } from "./magic.js?v=541";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=541";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=541";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=541";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=541";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=541";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -89,11 +90,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=540";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=540";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=540";
+} from "./economy.js?v=541";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=541";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=541";
 
-export const GAME_VERSION = "v3.0.28";
+export const GAME_VERSION = "v3.0.29";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -1965,7 +1966,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=540`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=541`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2211,7 +2212,7 @@ function ratiniTalks(dt, health) {
 }
 
 // === LEVEL 8: HOVER BIKES (the level itself lives in skyrun.js) ===
-let skyRun = null, boatRun = null;
+let skyRun = null, boatRun = null, squadRun = null;
 const skyHooks = {
   zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 11 // ${name}`; },
   hp: () => { syncHpHud(); syncP2Hud(); syncPowerupHud(); },
@@ -2246,12 +2247,11 @@ const skyHooks = {
   // flights between levels
   halfway: (dist) => { state.flight.dist = dist; sound.playCheckpoint(); showBanner("CHECKPOINT", "HALFWAY THERE", 1.8); },
   arriving: (num) => {
-    if (num === 7) { sound.playExplosion(true); sound.playBossRoar(); fx.shake(26, 1.2); rumbleGamepad(1, 1, 700); showBanner("WE'RE HIT!", "GOING DOWN!", 2.4); return; } // City Hall's guns: see js/grounded.js
     sound.playVictory(); showBanner("NOW ARRIVING", CAMPAIGN_LEVELS[num - 1].title, 2.4); },
   arrived: () => {
     const shotDown = state.flight && state.flight.num === 7;
     state.flight = null; state.sky = null;
-    if (shotDown) { groundedCard(); return; }
+    if (shotDown) { startGrounded(0, true); return; } // js/squadrun.js: shot down over the city
     startGame(false, true);
     saveCampaignProgress(state); // keep the water vials picked up on the way
   },
@@ -2315,22 +2315,24 @@ const groundHooks = {
   zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 9 // ${name}`; },
   escaped: () => { state.flight = null; state.sky = null; startGame(false, true); saveCampaignProgress(state); }
 };
-function startGrounded(stop = 0) {
+function startGrounded(stop = 0, falling = false) {
   state.pickRide = "";
   state.flight = { num: 7, dist: stop, grounded: true };
   state.levelIndex = 6;
+  const kept = falling ? [state.score, state.kills] : [0, 0]; // the opening and the crash are one level
   prepareRide();
+  [state.score, state.kills] = kept;
   if (!groundRun) groundRun = new Grounded({ state, fx, assets, hooks: groundHooks, talking: (id) => voices.isSpeakerTalking(id), onStop: (i) => { state.flight.dist = i; triggerCampaignAutoSave("CHECKPOINT"); } });
-  groundRun.reset(stop);
+  groundRun.reset(stop, falling);
   state.sky = groundRun;
   sound.setBossMode(false); sound.setInteriorMode(false);
   ui.bossHud.classList.add("hidden");
   syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
   if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 9 / ${LEVELS_SHOWN}`;
   setMode("playing");
-  showBanner("LEVEL 9 // GROUNDED", stop ? "BACK ON THE BIKE!" : "HANG ON!", 2.4);
+  if (!falling) showBanner("LEVEL 9 // GROUNDED", stop ? "BACK ON THE BIKE!" : "HANG ON!", 2.4);
 }
-function groundedCard() { state.levelIndex = 6; setMode("levelcard"); cuts.card({ num: state.selectedHero === "betto" || (state.coopEnabled && state.p2Hero === "betto") ? "grounded_b" : "grounded", shown: 9, title: "GROUNDED", onDone: () => startGrounded() }); }
+function groundedCard() { state.levelIndex = 6; setMode("levelcard"); cuts.card({ num: state.selectedHero === "betto" || (state.coopEnabled && state.p2Hero === "betto") ? "grounded_b" : "grounded", shown: 9, title: "GROUNDED", onDone: () => startFlight(7) }); }
 
 // Rides that count as levels. key = data-ride on the title screen and "stage" in a save. idx = the level each one leads to.
 const RIDES = {
@@ -2348,21 +2350,23 @@ function startFlight(num, dist = 0) {
   state.flight = { num, dist };
   state.levelIndex = num - 1;
   const env = { state, fx, assets, hooks: skyHooks, talking: (id) => voices.isSpeakerTalking(id), captions: () => gameSettings.speechBubbles || voices.muted || !voices.ttsEnabled };
-  const byBoat = Boolean(FLIGHTS[num].boat);
+  const byBoat = Boolean(FLIGHTS[num].boat), squad = num === 7; // the way to City Hall is the opening of Grounded
   prepareRide();
   if (byBoat && !boatRun) boatRun = new BoatRun(env);
-  if (!byBoat && !skyRun) skyRun = new SkyRun(env);
-  const ride = byBoat ? boatRun : skyRun;
+  if (squad && !squadRun) squadRun = new SquadRun(env);
+  if (!byBoat && !squad && !skyRun) skyRun = new SkyRun(env);
+  const ride = byBoat ? boatRun : squad ? squadRun : skyRun;
   ride.reset(dist, num);
   state.sky = ride;
   sound.setBossMode(false); sound.setInteriorMode(false);
   ui.bossHud.classList.add("hidden");
   syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
-  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = byBoat ? `LEVEL 3 / ${LEVELS_SHOWN}` : "IN FLIGHT";
+  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = byBoat ? `LEVEL 3 / ${LEVELS_SHOWN}` : squad ? `LEVEL 9 / ${LEVELS_SHOWN}` : "IN FLIGHT";
   if (ui.zoneName) ui.zoneName.textContent = `NEXT STOP // ${CAMPAIGN_LEVELS[num - 1].title}`;
   setMode("playing");
-  showBanner(byBoat ? "LEVEL 3 // BOAT CHASE" : "NEXT STOP", CAMPAIGN_LEVELS[num - 1].title, 2.6);
-  if (!dist) voices.speakLine(`${byBoat ? "boat" : "flight"}_${num}`, FLIGHTS[num].line, FLIGHTS[num].who);
+  if (squad) { if (ui.zoneName) ui.zoneName.textContent = "LEVEL 9 // OVER THE CITY"; if (dist) showBanner("LEVEL 9 // GROUNDED", "BACK IN THE AIR!", 2); }
+  else showBanner(byBoat ? "LEVEL 3 // BOAT CHASE" : "NEXT STOP", CAMPAIGN_LEVELS[num - 1].title, 2.6);
+  if (!dist && !squad) voices.speakLine(`${byBoat ? "boat" : "flight"}_${num}`, FLIGHTS[num].line, FLIGHTS[num].who);
 }
 
 function updateSky(dt) {
@@ -2958,6 +2962,7 @@ function continueSavedCampaign() {
   syncScoreHud();
   syncCapsHud();
   if (saved.stage === "boat") { startFlight(3); return; }
+  if (saved.stage === "grounded" && !saved.climbFloor) { startFlight(7); return; }
   if (saved.stage === "grounded") { startGrounded(Math.max(0, Math.min(6, saved.climbFloor || 0))); return; }
   if (saved.stage === "climb") { startClimb(Math.max(0, Math.min(5, saved.climbFloor || 0))); return; }
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
@@ -3177,7 +3182,7 @@ function showLevelComplete(note = "") {
   cuts.complete({
     part: partOf(state.levelIndex), num: meta.shown, title: meta.title, rank, note: [`RANK ${rank}: +${prize} 💧`, bestLine, note].filter(Boolean).join("  •  "),
     line: beat ? { name: beat.speakerName, text: beat.text } : null,
-    nextLabel: next ? `${{ 3: "LEVEL 3: BOAT CHASE", 5: "LEVEL 6: THE CLIMB", 7: "FLY TO CITY HALL" }[next.num] || `${FLIGHTS[next.num] ? "FLY TO LEVEL" : "LEVEL"} ${next.shown}`} →  (A)` : "THE END →  (A)",
+    nextLabel: next ? `${{ 3: "LEVEL 3: BOAT CHASE", 5: "LEVEL 6: THE CLIMB", 7: "LEVEL 9: GROUNDED" }[next.num] || `${FLIGHTS[next.num] ? "FLY TO LEVEL" : "LEVEL"} ${next.shown}`} →  (A)` : "THE END →  (A)",
     stats: [
       ["SCORE", state.score],
       ["SET FREE", FREED.run],
@@ -3194,6 +3199,7 @@ function showLevelComplete(note = "") {
         // Blackpaw explains the next job, then everybody flies there. (Level 8 is a hover bike level already, so it starts right away.)
         if (next.num === 5) openBriefing("climb", () => startClimb()); // first you have to get up to the bikes
         else if (next.num === 6) openBriefing("rescue", () => openBriefing(6, () => startFlight(6))); // the Sky-Fortress is falling, and something comes to get them
+        else if (next.num === 7) openBriefing(7, () => groundedCard()); // all four fly out, the Captain gets shot down
         else openBriefing(next.num, () => { if (FLIGHTS[next.num]) startFlight(next.num); else startGame(false, true); });
       } else {
         // Last level: the full send-off, then the campaign victory screen.
@@ -3330,8 +3336,8 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
   if (fromCheckpoint && state.flight && state.flight.grounded) { startGrounded(state.flight.dist); helpingHand(); return; }
   if (fromCheckpoint && state.flight) { startFlight(state.flight.num, state.flight.dist); helpingHand(); return; }
   if (!fromCheckpoint && state.flight && state.flight.climb && (state.mode === "paused" || state.mode === "gameover")) { startClimb(0); return; } // RESTART RUN inside the climb
-  if (!fromCheckpoint && state.flight && state.flight.num === 3 && (state.mode === "paused" || state.mode === "gameover")) { startFlight(3); return; }
-  if (!fromCheckpoint && state.flight && state.flight.grounded && (state.mode === "paused" || state.mode === "gameover")) { startGrounded(0); return; }
+  if (!fromCheckpoint && state.flight && (state.flight.num === 3 || (state.flight.num === 7 && !state.flight.grounded)) && (state.mode === "paused" || state.mode === "gameover")) { startFlight(state.flight.num); return; }
+  if (!fromCheckpoint && state.flight && state.flight.grounded && (state.mode === "paused" || state.mode === "gameover")) { startFlight(7); return; }
   buildFreshRun(fromCheckpoint);
   if (fromCheckpoint) helpingHand();
   if (!fromCheckpoint && !skipBriefing && RIDES[state.pickRide]) { beginRide[state.pickRide](); return; }

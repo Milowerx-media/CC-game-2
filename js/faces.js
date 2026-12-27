@@ -1,8 +1,8 @@
 // Painted mouths and eyelids (Gemini, from the real drawings). Every face has one strip in assets/faces/<key>.webp:
 // where the mouth area is, then the mouth shut, half open and open, then the closed eyelids. js/facedata.js says where they go. v3.0.20
-import { FACES } from "./facedata.js?v=540";
+import { FACES } from "./facedata.js?v=541";
 const pics = {}, mixes = new Map();
-export const loadFace = (key) => { if (!FACES[key]) return null; if (!pics[key]) { pics[key] = new Image(); pics[key].src = `assets/faces/${key.replace("#", "_")}.webp?v=540`; } const i = pics[key]; return i.complete && i.naturalWidth > 0 ? i : null; };
+export const loadFace = (key) => { if (!FACES[key]) return null; if (!pics[key]) { pics[key] = new Image(); pics[key].src = `assets/faces/${key.replace("#", "_")}.webp?v=541`; } const i = pics[key]; return i.complete && i.naturalWidth > 0 ? i : null; };
 export const hasFace = (key) => Boolean(FACES[key]);
 // 0 shut, 1 half, 2 open
 export const mouthOf = (open) => (open < 0.1 ? 0 : open < 0.52 ? 1 : 2);
