@@ -5,7 +5,7 @@ const HUB = [[124, -141], [103, -123], [131, -143], [101, -123], [121, -138], [1
 const EMPTY = { ax: 300, k: 0.49 }; // the robot once he has jumped out: no pilot, no blade
 const FW = 360, FH = 380; // him on foot, facing right: 0-3 run, 4 leap, 5 lands, 6 shakes his fist, 7 smug
 const art = {};
-const pic = (n) => { if (!art[n]) { art[n] = new Image(); art[n].src = `assets/${n}.webp?v=534`; } const i = art[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
+const pic = (n) => { if (!art[n]) { art[n] = new Image(); art[n].src = `assets/${n}.webp?v=535`; } const i = art[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
 export const loadRatini = () => ["ratini_poses", "ratini_blade", "ratini_empty", "ratini_foot"].map(pic);
 export const RATINI_TALL = TALL;
 

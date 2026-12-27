@@ -1,8 +1,8 @@
 // v3.0.20: toxic storms. Every few minutes a green storm rolls over the street: neon green rain, lightning and thunder.
 // It builds up for a few seconds, lasts about a minute and fades away. It is weather only: it doesn't hurt anybody.
 // Lightning lights up the clouds around the bolt, never the whole screen (full-screen flashes hurt the eyes).
-import { sound } from "./audio.js?v=534";
-import { GROUND_Y } from "./level.js?v=534";
+import { sound } from "./audio.js?v=535";
+import { GROUND_Y } from "./level.js?v=535";
 
 export const STORM = { first: [70, 120], gap: [170, 280], length: 60, fadeIn: 6, fadeOut: 9 };
 const DRY = new Set(["subway"]); // underground

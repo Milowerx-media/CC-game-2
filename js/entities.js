@@ -1,9 +1,9 @@
-import { RUN_CYCLE } from "./sprites.js?v=534";
-import { devCheatDeath } from "./devmode.js?v=534";
-import { sound } from "./audio.js?v=534";
-import { magicOf, KINDS } from "./magic.js?v=534";
-import { wakeUp } from "./redeyes.js?v=534";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=534";
+import { RUN_CYCLE } from "./sprites.js?v=535";
+import { devCheatDeath } from "./devmode.js?v=535";
+import { sound } from "./audio.js?v=535";
+import { magicOf, KINDS } from "./magic.js?v=535";
+import { wakeUp } from "./redeyes.js?v=535";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=535";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -11,7 +11,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=534";
+} from "./level.js?v=535";
 
 const GRAVITY = 2150;
 
