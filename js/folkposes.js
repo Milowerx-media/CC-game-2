@@ -1,9 +1,16 @@
 // v3.0.20: shopkeepers with a whole set of poses (drawn by Gemini) instead of one picture that flips over.
 // Each sheet is 4 across, 2 down. The three-quarter drawings face LEFT and are mirrored to face right.
 // Turning around goes through the front view. While somebody talks he keeps ONE pose per sentence and only his mouth moves.
-import { talkingPicture, addMouth } from "./mouths.js?v=533";
+import { talkingPicture, addMouth } from "./mouths.js?v=534";
+import { withFace, mouthOf, blinking } from "./faces.js?v=534";
+import { talkOpen } from "./beaks.js?v=534";
 
 const SETS = {
+  // Harry and Andy (v3.0.22): sheets at twice the size (q: 2), painted mouths and blinks for every pose. Their walk is the 4 x 4 sheet npc_<name>_walk.png.
+  // 0 front, 1 waves, 2 explains, 3 air guitar, 4 shrugs, 5 makes a point, 6 holds a record, 7 paw on heart
+  harry: { src: "npc_harry_poses", q: 2, painted: true, w: 332, h: 353, ax: 178.75, foot: 349, tall: 356.9, front: 0, wave: 1, idle: [0, 6, 0, 3, 7], talk: [2, 5, 4, 0, 3, 7], near: 0, mouths: [] },
+  // 0 front, 1 waves, 2 explains, 3 glasses, 4 shrugs, 5 makes a point, 6 shows a gadget, 7 arms crossed
+  andy: { src: "npc_andy_poses", q: 2, painted: true, w: 325, h: 367, ax: 162.75, foot: 363, tall: 370.1, front: 0, wave: 1, idle: [0, 7, 6, 3], talk: [2, 5, 4, 0, 3, 6], near: 0, mouths: [] },
   // 0 hand on hip, 1 front, 2 waves, 3 explains, 4 front arms crossed, 5 front shrug, 6 clipboard, 7 thumbs up
   roxie: { src: "npc_roxie_poses", w: 265, h: 349, ax: 114, foot: 346, tall: 339, front: 1, wave: 2, idle: [0, 6, 4, 0, 6], talk: [3, 1, 7, 5], near: 0,
     mouths: [{"lip":[[119,87],[126,89.5],[134,89.5],[141,86],[147,80]],"chin":97,"base":106,"d":5.5},{"lip":[[114,79],[120,86],[130,89],[140,87],[148,81]],"chin":96,"base":105,"d":5.5},{"lip":[[90,87.5],[98,89],[106,87.5],[114,83],[120,78]],"chin":97,"base":106,"d":5.5},{"lip":[[94,86],[102,88],[109,87],[116,83],[121,79.5]],"chin":95,"base":104,"d":5.5},{"lip":[[95,80],[102,86],[111,88.5],[121,86.5],[129,80.5]],"chin":97,"base":106,"d":5.5},{"lip":[[100,76],[107,85],[118,88],[128,86.5],[136,82]],"chin":98,"base":107,"d":5.5},{"lip":[[92,84],[99,86.5],[106,87],[115,84.5],[123,79]],"chin":95,"base":104,"d":5.5},{"lip":[[89,86],[97,88.3],[104,88.3],[114,85.5],[120.5,80]],"chin":96,"base":105,"d":5.5}] },
@@ -24,9 +31,9 @@ const cells = {};
 for (const id in SETS) SETS[id].mouths.forEach((m, i) => m && addMouth(`${id}#${i}`, m));
 
 function cell(id, i) {
-  const S = SETS[id], got = cells[id] || (cells[id] = { img: Object.assign(new Image(), { src: `assets/${S.src}.webp?v=533` }), pics: [] });
+  const S = SETS[id], got = cells[id] || (cells[id] = { img: Object.assign(new Image(), { src: `assets/${S.src}.webp?v=534` }), pics: [] });
   if (!got.img.complete || !got.img.naturalWidth) return null;
-  if (!got.pics[i]) { const c = document.createElement("canvas"); c.width = S.w; c.height = S.h; c.getContext("2d").drawImage(got.img, i % 4 * S.w, (i >> 2) * S.h, S.w, S.h, 0, 0, S.w, S.h); got.pics[i] = c; }
+  if (!got.pics[i]) { const q = S.q || 1, W = S.w * q, H = S.h * q, c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(got.img, i % 4 * W, (i >> 2) * H, W, H, 0, 0, W, H); got.pics[i] = c; }
   return got.pics[i];
 }
 export const hasPoses = (id) => Boolean(SETS[id]);
@@ -34,7 +41,7 @@ export const loadPoses = (id) => { if (SETS[id]) cell(id, 0); };
 
 // Draws with the feet at 0,0. height = how tall he stands on the screen. Returns false while the sheet is loading.
 export function drawPosed(ctx, npc, height, time, { near, talking, walking, line }) {
-  const S = SETS[npc.id]; if (!S) return false;
+  const S = SETS[npc.id]; if (!S || (walking && !S.walk)) return false; // no walk in the set: he has a walk sheet of his own
   const a = npc.posed || (npc.posed = { face: npc.facing || 1, turn: 0, t: time, near: false, wave: 0, idle: 0, next: time + 4, line: null, pose: S.idle[0], say: 0 });
   const dt = Math.max(0, Math.min(0.1, time - a.t)); a.t = time;
   const want = npc.facing || 1;
@@ -50,7 +57,7 @@ export function drawPosed(ctx, npc, height, time, { near, talking, walking, line
   if (walking && S.walk) { i = S.walk[Math.floor((npc.stepPhase || 0) * 0.62) % S.walk.length]; a.face = want; a.turn = 0; }
   else if (a.turn > 0) i = S.front;
   const still = cell(npc.id, i); if (!still) return false;
-  const img = talkingPicture(`${npc.id}#${i}`, still, talking, time), k = height / S.tall, breath = walking ? 1 : 1 + Math.sin(time * 1.9 + npc.id.length) * 0.004;
+  const key = `folk${npc.id}#${i}`, img = S.painted ? withFace(key, key, still, S.w, S.h, { mouth: talking ? mouthOf(talkOpen(time)) : -1, lids: blinking(npc.id), k: S.q }) : talkingPicture(`${npc.id}#${i}`, still, talking, time), k = height / S.tall, breath = walking ? 1 : 1 + Math.sin(time * 1.9 + npc.id.length) * 0.004;
   ctx.save(); if (a.face > 0) ctx.scale(-1, 1);
   ctx.imageSmoothingQuality = "high"; ctx.drawImage(img, -S.ax * k, -S.foot * k * breath + 3, S.w * k, S.h * k * breath);
   ctx.restore(); return true;

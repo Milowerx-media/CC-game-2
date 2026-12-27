@@ -3,6 +3,12 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.22 (Dec 26, 2026)
+- **Harry's Records** (`records` room, Levels 1, 2, 5, 7) and **Andy's Tech Vault** (`techvault`, Levels 1, 3, 6), both painted with Gemini. Milo moved from the Bazaar to Harry's.
+- **Harry** (bulldog): vintage music gear, 12 rock stories, warms up like Milo (`econ.harryLikes`), gives `harrys_cd` on visit 5. **Andy** (bear): top shelf gear (`andy_*` effects in game.js), 20 IT and Google facts. Keep the facts true when adding more.
+- Their art: `npc_<name>_walk.png` (4 x 4: front, three-quarter, side, back), `npc_<name>_poses.webp` (4 x 2, twice the size), painted mouths and blinks per pose in `assets/faces/folk<name>_<pose>.webp`.
+- Clips still to record: `npc_harry_*` (32), `npc_andy_*` (22), and Petra's 42 lines in VOICE_SCRIPT.txt. All of Petra's older lines are re-recorded in her new voice.
+
 ## v3.0.21 (Dec 26, 2026)
 - **Milo speaks**: 30 lines in two takes each (`npc_milo_*`), in the voice of Mike Milo. He is in the credits as Milo too.
 

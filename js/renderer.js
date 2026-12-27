@@ -1,23 +1,23 @@
-import { hiCell } from "./hires.js?v=533";
-import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=533";
-import { drawBarrel, barrelOf } from "./barrels.js?v=533";
-import { drawTomcat } from "./tomcat.js?v=533";
-import { drawStormSky, drawStormRain } from "./storm.js?v=533";
-import { drawKo } from "./bossanim.js?v=533";
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=533";
-import { bossAnim } from "./bossanim.js?v=533";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=533";
-import { drawFreed } from "./redeyes.js?v=533";
-import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=533";
-import { talkOpen } from "./beaks.js?v=533";
-import { HERO_SIZE, thugScale } from "./entities.js?v=533";
+import { hiCell } from "./hires.js?v=534";
+import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=534";
+import { drawBarrel, barrelOf } from "./barrels.js?v=534";
+import { drawTomcat } from "./tomcat.js?v=534";
+import { drawStormSky, drawStormRain } from "./storm.js?v=534";
+import { drawKo } from "./bossanim.js?v=534";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=534";
+import { bossAnim } from "./bossanim.js?v=534";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=534";
+import { drawFreed } from "./redeyes.js?v=534";
+import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=534";
+import { talkOpen } from "./beaks.js?v=534";
+import { HERO_SIZE, thugScale } from "./entities.js?v=534";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=533";
+} from "./level.js?v=534";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2049,7 +2049,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=533`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=534`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2315,7 +2315,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
 // Pictures only this file needs. null until they have loaded.
 const extraArt = new Map();
 function extra(src) {
-  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=533`; extraArt.set(src, im); }
+  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=534`; extraArt.set(src, im); }
   const im = extraArt.get(src); return im.complete && im.naturalWidth ? im : null;
 }
 if (typeof Image !== "undefined") { extra("assets/crates.webp"); extra("assets/hydrant_water.webp"); }
