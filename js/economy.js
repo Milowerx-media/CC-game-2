@@ -1,4 +1,4 @@
-import { TUNE } from "./feel.js?v=531";
+import { TUNE } from "./feel.js?v=532";
 // Feather-Phone Wasteland Economy: Water Vials (💧), 40 Distinct Scavengeable Items,
 // Tailor-Made Merchant Inventories, and Ellay City Warp-Beacon Progress!
 
@@ -223,6 +223,13 @@ export const SCAVENGE_LOOT_TABLE = [
     art: "locket", colors: ["#dbe8f5", "#ff6699", "#7b8fa6"],
     sellValue: 32, weight: 0.2,
     desc: "Heart-shaped sterling heirloom inlaid with a tiny ruby gemstone."
+  },
+
+  { // Milo gives you this one himself, once he likes you. It is never found anywhere.
+    id: "milos_cd", name: "MILO'S OWN MILE ZERO CD", category: "relic", rarity: "legendary", cd: true, gift: true,
+    art: "cd_american_dream", colors: ["#c4564a", "#7fd6b4", "#1d2f57"],
+    sellValue: 1000, weight: 0.1,
+    desc: "His second copy. The one nobody touches. Worth 1,000 water, if you could ever part with it."
   },
 
   // === MILE ZERO CDS: the most valuable things in Ellay. `cd: true` keeps them out of ordinary loot rolls and SELL ALL. ===

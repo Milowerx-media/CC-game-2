@@ -1,22 +1,23 @@
-import { drawRatini, loadRatini } from "./ratini.js?v=531";
-import { drawBarrel, barrelOf } from "./barrels.js?v=531";
-import { drawTomcat } from "./tomcat.js?v=531";
-import { drawStormSky, drawStormRain } from "./storm.js?v=531";
-import { drawKo } from "./bossanim.js?v=531";
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=531";
-import { bossAnim } from "./bossanim.js?v=531";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=531";
-import { drawFreed } from "./redeyes.js?v=531";
-import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=531";
-import { talkOpen } from "./beaks.js?v=531";
-import { HERO_SIZE, thugScale } from "./entities.js?v=531";
+import { hiCell } from "./hires.js?v=532";
+import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=532";
+import { drawBarrel, barrelOf } from "./barrels.js?v=532";
+import { drawTomcat } from "./tomcat.js?v=532";
+import { drawStormSky, drawStormRain } from "./storm.js?v=532";
+import { drawKo } from "./bossanim.js?v=532";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=532";
+import { bossAnim } from "./bossanim.js?v=532";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=532";
+import { drawFreed } from "./redeyes.js?v=532";
+import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=532";
+import { talkOpen } from "./beaks.js?v=532";
+import { HERO_SIZE, thugScale } from "./entities.js?v=532";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=531";
+} from "./level.js?v=532";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -38,25 +39,10 @@ export class FXManager {
     this.particles = [];
     this.rings = [];
     this.slashes = [];
-    this.magic = []; warmMagic();
+    this.magic = []; this.flashes = []; warmMagic();
     this.popups = [];
-    this.embers = [];
     this.shakeTime = 0;
     this.shakeIntensity = 0;
-
-    // Pre-populate ambient drifting wintry nuclear-ash snow & warm fire embers
-    for (let i = 0; i < 65; i++) {
-      const isEmber = i < 24;
-      this.embers.push({
-        x: Math.random() * 1280,
-        y: Math.random() * 720,
-        vx: isEmber ? -14 - Math.random() * 24 : -12 - Math.random() * 22,
-        vy: isEmber ? -16 - Math.random() * 28 : 18 + Math.random() * 26,
-        size: isEmber ? 1.5 + Math.random() * 2.2 : 1.6 + Math.random() * 2.5,
-        isEmber,
-        phase: Math.random() * Math.PI * 2
-      });
-    }
   }
 
   shake(intensity, duration) {
@@ -75,6 +61,9 @@ export class FXManager {
   }
 
   addMagic(kind, x, y, size, life = 0.42) { this.magic.push({ kind, x, y, size, life, maxLife: life, spin: Math.random() * 6 }); if (this.magic.length > 40) this.magic.shift(); }
+
+  addGunFlash(x, y, angle, size = 1) { this.flashes.push({ x, y, angle, size, life: 0.055 }); }
+  addShell(x, y, dir) { this.particles.push({ x, y, vx: -dir * (70 + Math.random() * 90), vy: -190 - Math.random() * 90, size: 5, color: "#d9a441", gravity: 1000, bounceGround: true, rot: 0, vrot: 14, life: 0.9, maxLife: 0.9, shape: "rect" }); }
 
   addPunchArc(x, y, facing) {
     this.slashes.push({ x, y, facing, life: 0.16, maxLife: 0.16 });
@@ -217,6 +206,7 @@ export class FXManager {
       r.r = 8 + (r.maxR - 8) * (1 - Math.pow(1 - prog, 2));
     }
 
+    for (const f of this.flashes) f.life -= dt; this.flashes = this.flashes.filter((f) => f.life > 0);
     for (const m of this.magic) m.life -= dt;
     this.magic = this.magic.filter((m) => m.life > 0);
     for (let i = this.slashes.length - 1; i >= 0; i--) {
@@ -232,19 +222,6 @@ export class FXManager {
       if (pop.life <= 0) this.popups.splice(i, 1);
     }
 
-    for (const e of this.embers) {
-      e.phase += dt * 3;
-      e.x += (e.vx + Math.sin(e.phase) * 12) * dt;
-      e.y += e.vy * dt;
-      if (e.x < -10) e.x = 1290;
-      if (e.isEmber && e.y < -10) {
-        e.y = 730;
-        e.x = Math.random() * 1280;
-      } else if (!e.isEmber && e.y > 730) {
-        e.y = -10;
-        e.x = Math.random() * 1280;
-      }
-    }
   }
 }
 
@@ -354,8 +331,7 @@ function drawSeamCovers(ctx, theme, step, overlap, camX, W, doors) {
 // (fire truck y=616, radio car y=565, supply truck y=625, post van y=625, police car y=637, warehouse van y=626)
 // stays cleanly BEHIND the player and townsfolk so feet always match true perspective!
 const PANO_FG_VEHICLES = [
-  { key: "fg_cafe_car",      strip: 0, x: 2482, y: 472, w: 270, h: 202 }, // tires at y=651 (in front of GROUND_Y=636)
-  { key: "fg_clinic_car",    strip: 2, x: 892,  y: 532, w: 360, h: 180 }  // tires at y=711 (in front of GROUND_Y=636)
+  // The two old cut-out cars are gone: the street paintings already have those cars, so each one was there twice.
 ];
 
 function drawPanoramaForegroundVehicles(ctx, assets, cameraX, W, theme) {
@@ -379,7 +355,7 @@ function drawPanoramaForegroundVehicles(ctx, assets, cameraX, W, theme) {
   ctx.restore();
 }
 
-// v3.0.19: tables, benches, carts, walls and cars painted at the very FRONT of a street (their feet are nearer to us than the
+// v3.0.20: tables, benches, carts, walls and cars painted at the very FRONT of a street (their feet are nearer to us than the
 // heroes' feet). Cut out and drawn again over the characters, so everyone walks behind them.
 // [strip, x, y, w, h] on the 1680 px strip. The matching tops to stand on are in furniture.js.
 const FRONT_PIECES = {
@@ -1068,7 +1044,6 @@ export function renderGame(ctx, state) {
   ctx.restore(); // End world space
 
   // 16. Ambient Screen-Space Embers & Ash
-  drawEmbers(ctx, fx.embers, time);
 
   // 17. Rich Foreground Parallax Overlays panning right in FRONT of the player!
   // Suppressed inside hallways and during boss locks!
@@ -2074,7 +2049,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=531`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=532`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2338,7 +2313,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
 // Pictures only this file needs. null until they have loaded.
 const extraArt = new Map();
 function extra(src) {
-  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=531`; extraArt.set(src, im); }
+  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=532`; extraArt.set(src, im); }
   const im = extraArt.get(src); return im.complete && im.naturalWidth ? im : null;
 }
 if (typeof Image !== "undefined") { extra("assets/crates.webp"); extra("assets/hydrant_water.webp"); }
@@ -3325,7 +3300,7 @@ function drawEnemy(ctx, assets, en, time) {
       en.type === "spider" ? 44 : 32;
 
     // Grounded contact shadow or hovering thruster/wing shimmer for flying henchmen!
-    const catDrawn = en.type === "tomcat" && !en.skin && !(en.glueTimer > 0) && drawTomcat(ctx, en, time, footX, footY + Math.sin(time * 6.5 + en.id) * 4, spriteScale, flash);
+    const catDrawn = en.type === "tomcat" && !en.skin && !(en.glueTimer > 0) && drawTomcat(ctx, en, time, footX, footY, spriteScale, flash);
     if (en.type === "tomcat" || en.type === "drillDrone" || en.type === "tinPigeon") {
       if (en.type === "tomcat" && !catDrawn) {
         const flk = 0.8 + Math.sin(time * 40 + en.id) * 0.22;
@@ -3356,7 +3331,7 @@ function drawEnemy(ctx, assets, en, time) {
     const drawY = en.ambushState === "ceiling" ? en.y + 4 : footY + 3;
     const glueShakeX = en.glueTimer > 0 ? Math.sin((en.glueStrugglePhase || time * 26)) * 4.5 : 0;
     const glueTilt = en.glueTimer > 0 ? Math.sin((en.glueStrugglePhase || time * 26) * 0.85) * 0.12 : 0;
-    const isMoving = Math.abs(en.vx || 0) > 24 && (en.onGround || en.type === "tomcat" || en.type === "drillDrone" || en.type === "tinPigeon");
+    const isMoving = Math.abs(en.vx || 0) > 24 && !(en.still > 0.1) && (en.onGround || en.type === "tomcat" || en.type === "drillDrone" || en.type === "tinPigeon");
     const isFlyingHench = en.type === "tomcat" || en.type === "drillDrone" || en.type === "tinPigeon";
     const isRunning = Boolean(en.isRunning && isMoving);
 
@@ -3649,7 +3624,7 @@ function drawBossDefeatSequence(ctx, assets, seq, time) {
     ctx.save();
     ctx.translate(seq.mechX + (seq.t < 0.55 ? Math.sin(seq.t * 90) * 5 : 0) + back * 26, GROUND_Y + 6 - Math.sin(fall * Math.PI * 0.5) * 118 * fall);
     ctx.rotate(back * fall * fall * 1.5);
-    ctx.translate(-26 * back, 0); drawRatini(ctx, { facing: seq.facing, pose: 7, empty: out, spin: seq.t < 1.2 ? time * 14 * (1.2 - seq.t) : 0, flash: !out && Math.floor(seq.t * 20) % 2 ? 0.5 : 0 });
+    ctx.translate(-26 * back, 0); drawRatini(ctx, { facing: seq.facing, pose: 7, empty: out, k: 1.25, spin: time * 14, flash: !out && Math.floor(seq.t * 20) % 2 ? 0.5 : 0 });
     ctx.restore();
     if (fall >= 1) for (let i = 0; i < 6; i++) {
       const k = (seq.t * 0.7 + i / 6) % 1;
@@ -3661,7 +3636,9 @@ function drawBossDefeatSequence(ctx, assets, seq, time) {
       const j = Math.min(1, (seq.t - 0.4) / 0.8), x0 = seq.mechX, air = j < 1;
       const rx = air ? x0 + (seq.landX - x0) * j : seq.x, ry = GROUND_Y + 2 - (air ? 235 * (1 - j) + Math.sin(j * Math.PI) * 130 : 0);
       ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(rx, GROUND_Y + 3, 38, 8, 0, 0, 7); ctx.fill();
-      assets.drawSpriteFrame(ctx, "rat", air ? "run2" : seq.t < 1.3 ? "walk1" : `run${Math.floor(seq.t * 15) % 6}`, rx, ry, { facing: 1, scale: 0.8, rotation: air ? 0.16 : 0.05 });
+      const roll = (seq.t - 0.4) * 460; // the saw blade drops off and rolls away the other way
+      if (roll < 1500) drawLooseBlade(ctx, seq.mechX + seq.facing * (170 + roll), GROUND_Y - 54 - Math.max(0, 180 * (1 - (seq.t - 0.4) / 0.28)), seq.facing * roll / 58);
+      drawRatiniFoot(ctx, rx, ry + 2, { pose: air ? 4 : seq.t < 1.3 ? 5 : Math.floor(seq.t * 11) % 4 });
       seq.sayX = rx; seq.sayY = ry - 176;
     }
   } else if (seq.style === "wasp_flyaway" || seq.style === "flee_run") {
@@ -3999,8 +3976,8 @@ function drawMiniBoss(ctx, assets, mb, time) {
   {
     const walking = Math.abs(mb.vx) > 22, S = mb.state;
     const pose = S === "stunned" ? 7 : S === "sawRush" ? (rushing ? 6 : 5) : S === "hopSlam" ? (Math.abs(mb.vy || 0) > 40 ? 5 : 6) : S === "dynamiteToss" ? (Math.sin(time * 7) > 0 ? 5 : 6) : walking ? Math.floor(mb.runAnimTime * 0.8) % 4 : 4;
-    const tilt = rushing ? mb.facing * 0.065 : S === "stunned" ? -mb.facing * 0.04 : 0, breathe = walking ? 1 : 1 + Math.sin(time * 5.2) * 0.01, k = 1.4;
-    const smokeBaseX = footX - mb.facing * 96, smokeBaseY = footY - 425;
+    const tilt = rushing ? mb.facing * 0.065 : S === "stunned" ? -mb.facing * 0.04 : 0, breathe = walking ? 1 : 1 + Math.sin(time * 5.2) * 0.01, k = 1.25;
+    const smokeBaseX = footX - mb.facing * 108, smokeBaseY = footY - 440;
     for (let si = 0; si < 6; si++) {
       const prog = (time * 0.72 + si / 6) % 1;
       ctx.fillStyle = `rgba(38, 42, 48, ${((1 - prog) * 0.56).toFixed(3)})`;
@@ -5473,7 +5450,7 @@ function drawOutdoorTownsfolk(ctx, assets, folk, time) {
     if (facing === -1) ctx.scale(-1, 1);
     ctx.drawImage(
       npcWalkSheet,
-      col * 256, 2 * 256, 256, 256,
+      ...hiCell(npcWalkSheet, col * 256, 2 * 256, 256, 256),
       -cellDraw * 0.5, -cellDraw * (244 / 256), cellDraw, cellDraw
     );
     ctx.restore();
@@ -5506,7 +5483,7 @@ function drawOutdoorTownsfolk(ctx, assets, folk, time) {
     ctx.rotate(chatTilt);
     ctx.drawImage(
       npcWalkSheet,
-      0, 0, 256, 256,
+      ...hiCell(npcWalkSheet, 0, 0, 256, 256),
       -cellDraw * 0.5, -cellDraw * (244 / 256), cellDraw, cellDraw
     );
     ctx.restore();
@@ -7454,6 +7431,10 @@ function drawProjectile(ctx, assets, pr, time = 0) {
     ctx.restore();
     return;
   }
+  if (pr.isSlug) { // a real bullet: a short hot streak
+    ctx.translate(pr.x, pr.y); ctx.rotate(Math.atan2(pr.vy, pr.vx)); const g = ctx.createLinearGradient(-46, 0, 4, 0); g.addColorStop(0, "rgba(255,190,80,0)"); g.addColorStop(1, "rgba(255,240,190,0.95)");
+    ctx.fillStyle = g; ctx.fillRect(-46, -1.3, 48, 2.6); ctx.fillStyle = "#e0b060"; ctx.beginPath(); ctx.roundRect(-5, -2, 10, 4, 2); ctx.fill(); ctx.restore(); return;
+  }
   if (pr.isBullet) {
     // Sleek plasma blaster bolt rotated cleanly along any firing angle (horizontal, diagonal, or straight UP!)
     const angle = Math.atan2(pr.vy, pr.vx);
@@ -7494,6 +7475,11 @@ function drawProjectile(ctx, assets, pr, time = 0) {
 }
 
 export function drawWorldFX(ctx, fx) {
+  for (const f of fx.flashes) { // yellow and white, gone in a blink
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.angle); ctx.scale(f.size, f.size); ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(8, 0, 1, 8, 0, 34); g.addColorStop(0, "rgba(255,250,220,1)"); g.addColorStop(0.35, "rgba(255,200,90,0.75)"); g.addColorStop(1, "rgba(255,120,20,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(8, 0, 34, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff3c4"; ctx.beginPath(); ctx.moveTo(-3, -4); ctx.lineTo(18, -13); ctx.lineTo(15, -4); ctx.lineTo(44, 0); ctx.lineTo(15, 4); ctx.lineTo(18, 13); ctx.lineTo(-3, 4); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
   for (const m of fx.magic) drawBurst(ctx, m.kind, m.x, m.y, m.size, 1 - m.life / m.maxLife, m.spin);
   // Punch impact slash arcs
   for (const s of fx.slashes) {
@@ -7570,19 +7556,6 @@ export function drawWorldFX(ctx, fx) {
     ctx.restore();
   }
 
-}
-
-function drawEmbers(ctx, embers, time) {
-  ctx.save();
-  for (const e of embers) {
-    const pulse = 0.5 + Math.sin(time * 6 + e.phase) * 0.5;
-    ctx.globalAlpha = e.isEmber ? 0.55 + pulse * 0.4 : 0.45 + pulse * 0.25;
-    ctx.fillStyle = e.isEmber ? "#ff9f2e" : "#dce8f5";
-    ctx.beginPath();
-    ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
 }
 
 function drawGiantInsect(ctx, assets, en, time, flash) {
@@ -7971,6 +7944,7 @@ function drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor) 
     school:     ["lobby", "floor2", "penthouse"],
     industrial: ["industrial", "floor1", "penthouse"],
     market:     ["candystore", "diner", "penthouse"],
+    roxy:       ["roxyLobby", "roxyTheater"],
     cinema:     ["toystore", "floor1", "penthouse"],
     tenement:   ["lobby", "floor1", "penthouse"]
   };
@@ -7988,7 +7962,7 @@ function drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor) 
     // Draw the TRUE full-bleed 3D photorealistic Nano Banana hallway directly as the world background!
     // Left segment covers x=0..1280, feathered mirrored right segment blends seamlessly across x=820..2100!
     ctx.drawImage(hallImg, 0, 0, 1280, 720);
-    const rightSeg = getFeatheredHallStrip(hallImg);
+    const rightSeg = hallW > 1280 ? getFeatheredHallStrip(hallImg) : null;
     if (rightSeg) {
       ctx.drawImage(rightSeg, 820, 0, 1280, 720);
     }
@@ -8022,8 +7996,9 @@ function drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor) 
     const isNear = nearDoor === d;
     const pulse = 0.65 + Math.sin(time * 5.2) * 0.35;
     const cx = d.x + d.w * 0.5;
-    drawSideWallDoor(ctx, d, hallW, hallKey, isNear, time);
-    const signY = 278;
+    if (!d.plain) drawSideWallDoor(ctx, d, hallW, hallKey, isNear, time);
+    else if (isNear) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.16 + pulse * 0.1; const gl = ctx.createRadialGradient(cx, d.y - d.h * 0.5, 20, cx, d.y - d.h * 0.5, d.h * 0.75); gl.addColorStop(0, d.accent); gl.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gl; ctx.fillRect(cx - d.h, d.y - d.h * 1.3, d.h * 2, d.h * 1.5); ctx.restore(); }
+    const signY = d.plain ? (d.isStairsUp ? 196 : 372) : 278;
 
     ctx.fillStyle = isNear ? "rgba(8, 12, 18, 0.94)" : "rgba(8, 12, 18, 0.76)";
     ctx.strokeStyle = isNear ? d.accent : "rgba(255,255,255,0.34)";

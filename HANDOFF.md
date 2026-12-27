@@ -2,6 +2,16 @@
 
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.20 (Dec 26, 2026)
+- **Ratini** is now a little guy (a bit taller than the Captain) inside a huge robot. `js/ratini.js`: `drawRatini` (robot, `ratini_poses.webp`, faces right), `drawRatiniFoot` (`ratini_foot.webp`), `ratini_empty.webp`. The old rat art is only a small henchman (`riot`) and is never called Ratini. Heroes only say lines naming Ratini while he is on screen (`voices.ratiniHere`).
+- **Roxy**: two painted rooms, lobby then theater (`roxy: true` on the door, `hall_roxy_*.webp`, 1280 wide).
+- **Insect buildings use a real gun** (`player.realGun`, `playGunshot`, muzzle flash and shells). People are still only stunned.
+- **Painted mouths and blinks**: `js/faces.js`, `js/facedata.js` (generated), `assets/faces/`.
+- **Sharper art**: `assets/hi/` + `js/hiart.js` (made by `tools/make_hires.py` from upscaled copies). Computers load these, phones keep the small ones.
+- **Milo** warms up one step per visit (`econ.miloLikes`) and gives his Mile Zero CD on the fifth (`milos_cd`, sells for 1,000). New facts are chats 9 to 12. His clips are named `npc_milo_*`; not recorded yet.
+- Vortex bomb repainted, all voice clips leveled to the same loudness (-16 LUFS), Vespera voiced, floating embers gone, duplicate street cars gone, no size change on counter jumps, Bolt keeps one head.
+
 ## v3.0.19: magic instead of gunshots
 - `js/magic.js`: every gun throws its own magic. `KINDS` holds the picture cell, size, speed and behaviour; `magicOf(p)` picks the kind; `steerMagic` bends or wobbles a shot; `drawMagic`, `drawBurst`, `drawMisted` draw. Art by Gemini: `assets/fx_shots.webp`, `fx_bursts.webp`, `fx_mist.webp`.
 - Sounds cut from the owner's files: `assets/sfx/magic_*.mp3`, played by `sound.playMagic(kind)`, `playMagicHit`, `playMagicBoom`, `playWake`. Villains keep the old blaster sound.

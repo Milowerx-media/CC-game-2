@@ -1,19 +1,20 @@
 // Real walking, shooting and stomping drawings for the bosses, instead of one picture rocking back and forth.
 // Every sheet is 4 across, 4 down: two rows of walking, one row of shooting (brace, raise, fire, lower), one row of stomping (crouch, rear up, slam, recover).
 // All drawings face right and stand on the same ground line. Until a sheet has loaded, or if one is missing, the old picture is used.
-import { SHEETS, KO } from "./bosssheets.js?v=531";
+import { hiPic } from "./hires.js?v=532";
+import { SHEETS, KO } from "./bosssheets.js?v=532";
 
 const pics = {};
 function sheet(kind) {
   if (!SHEETS[kind]) return null;
-  if (!pics[kind]) { pics[kind] = new Image(); pics[kind].src = `assets/boss_${kind}_anim.webp?v=531`; }
+  if (!pics[kind]) { pics[kind] = hiPic(`assets/boss_${kind}_anim.webp?v=532`); }
   return pics[kind].complete && pics[kind].naturalWidth ? pics[kind] : null;
 }
 export const loadBossAnim = (kind) => { if (kind) { sheet(kind); koSheet(kind); } };
 const koPics = {};
 function koSheet(kind) {
   if (!KO[kind]) return null;
-  if (!koPics[kind]) { koPics[kind] = new Image(); koPics[kind].src = `assets/boss_${kind}_ko.webp?v=531`; }
+  if (!koPics[kind]) { koPics[kind] = new Image(); koPics[kind].src = `assets/boss_${kind}_ko.webp?v=532`; }
   return koPics[kind].complete && koPics[kind].naturalWidth ? koPics[kind] : null;
 }
 // The knockout, step by step: hit, stagger back, thrown off his feet, lands, bounces, stays down.
@@ -89,7 +90,7 @@ export function bossAnim(b, time, groundY) {
   return {
     mode: b.anim.mode, frame: i, muzzle: S.muzzle, firing: b.anim.kick > 0,
     draw(ctx, flash) {
-      const put = () => ctx.drawImage(img, c * S.w, r * S.h, S.w, S.h, -S.ax * k, -S.foot * k * breath, S.w * k, S.h * k * breath);
+      const q = img.q || 1, put = () => ctx.drawImage(img, c * S.w * q, r * S.h * q, S.w * q, S.h * q, -S.ax * k, -S.foot * k * breath, S.w * k, S.h * k * breath);
       put();
       if (flash) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.6; put(); ctx.restore(); }
     }

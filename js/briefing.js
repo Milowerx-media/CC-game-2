@@ -4,11 +4,12 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=531";
-import { talkOpen } from "./beaks.js?v=531";
-import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=531";
-import { StoryScene } from "./tower.js?v=531";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=531";
+import { faceOver } from "./faces.js?v=532";
+import { sound } from "./audio.js?v=532";
+import { talkOpen } from "./beaks.js?v=532";
+import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=532";
+import { StoryScene } from "./tower.js?v=532";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=532";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -190,7 +191,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=531`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=532`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -289,7 +290,7 @@ export class Briefing {
     if (room) {
       ctx.save(); ctx.scale(K, K); ctx.drawImage(room, 0, 0, 1344, 756);
       if (mix > 0 && mix < 1) { ctx.globalAlpha = mix; ctx.drawImage(next, 0, 0, 1344, 756); ctx.globalAlpha = 1; } // a quick dissolve from one pose to the next
-      else if (room === next) this.face(ctx, room, DOG[this.dog], b.who === "blackpaw" || cheer ? open : 0, time);
+      else if (room === next) this.face(ctx, room, DOG[this.dog], b.who === "blackpaw" || cheer ? open : 0, time, this.dog);
       // the hologram city breathes
       ctx.globalCompositeOperation = "lighter";
       ctx.translate(675, 610); ctx.scale(1, 0.42);
@@ -363,7 +364,8 @@ export class Briefing {
   }
 
   // Blackpaw's jaw drops with the words, and he blinks now and then.
-  face(ctx, room, dog, open, time) {
+  face(ctx, room, dog, open, time, name) {
+    if (name && faceOver(ctx, `blackpaw${name}`, open)) return;
     const { lip, chin, eyes, hinge } = dog, x0 = lip[0][0], wide = lip[lip.length - 1][0] - x0;
     const curve = (pts, more) => { if (more) ctx.lineTo(...pts[0]); else { ctx.beginPath(); ctx.moveTo(...pts[0]); } for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(...pts[i], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); ctx.lineTo(...pts[pts.length - 1]); };
     if (open > 0.03) {

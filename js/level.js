@@ -1,4 +1,4 @@
-import { buildFurniture, buildRamps, perchVillains } from "./furniture.js?v=531";
+import { buildFurniture, buildRamps, perchVillains } from "./furniture.js?v=532";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -36,11 +36,11 @@ export const CAMPAIGN_LEVELS = [
     problem: "Caliban's Syndicate detonated a solar-fission bomb in downtown Sector 07 and put Ratini and his giant Scrap-Mech in charge of the boulevard!",
     objective: "Fight east through the ruins, resupply inside The Rusty Tap, Metro Supply, Clinic & Chems, and Scrap & Repair, and scrap Ratini's Titan Mech at the end of the road!",
     threatTag: "THREAT: RATINI'S GIANT SCRAP-MECH",
-    miniBossName: "⚠ RATINI — COLOSSAL TITAN SCRAP-MECH",
+    miniBossName: "⚠ RATINI: COLOSSAL TITAN SCRAP-MECH",
     miniBossBannerSub: "LEVEL 1 FINAL BOSS",
     miniBossBannerMain: "COLOSSAL RATINI MECH — FLY OVER WITH SOCRATES'S PEG-JET!",
     miniBossHp: 105,
-    bossName: "⚠ RATINI — COLOSSAL TITAN SCRAP-MECH",
+    bossName: "⚠ RATINI: COLOSSAL TITAN SCRAP-MECH",
     bossBannerSub: "LEVEL 1 FINAL BOSS",
     bossBannerMain: "COLOSSAL RATINI MECH!",
     bossHp: 110,
@@ -654,7 +654,7 @@ const INFESTED_BUILDING_TEMPLATES = [
   { x: 2691, w: 108, doorTopY: 424, doorBotY: 596, jamb: "mound", name: "OLD ELLAY BAKERY",       sign: "BAKERY HALL",    accent: "#ffd166", floors: 2, wallTop: "#3b3024", wallBot: "#261f18", trim: "#d4a652", floorCol: "#40372e" },
   { x: 3594, w: 49, doorTopY: 438, doorBotY: 556, jamb: "leaf", name: "MOBILE TECH CORRIDORS",  sign: "TECH HALLS",     accent: "#7eefff", floors: 3, wallTop: "#1f2a38", wallBot: "#141b26", trim: "#4db8e8", floorCol: "#2b323d" },
   { x: 3910, w: 68, doorTopY: 422, doorBotY: 537, jamb: "leaf", name: "OLD ELLAY BANK VAULT",   sign: "OLD BANK",       accent: "#ffd166", floors: 3, wallTop: "#332e26", wallBot: "#1f1c17", trim: "#d9b452", floorCol: "#38332c" },
-  { x: 4360, w: 41, doorTopY: 448, doorBotY: 555, jamb: "leaf", name: "ROXY CINEMA BACKSTAGE",  sign: "ROXY CINEMA",    accent: "#ff5c8a", floors: 3, wallTop: "#3d1c28", wallBot: "#241017", trim: "#e04c7a", floorCol: "#38222a" },
+  { x: 4360, w: 41, doorTopY: 448, doorBotY: 555, jamb: "leaf", name: "THE ROXY",  sign: "ROXY CINEMA",    accent: "#ff5c8a", floors: 2, roxy: true, wallTop: "#3d1c28", wallBot: "#241017", trim: "#e04c7a", floorCol: "#38222a" },
   { x: 4722, w: 90,  doorTopY: 370, doorBotY: 568, name: "PUBLIC LIBRARY STACKS",  sign: "LIBRARY HALLS",  accent: "#8ee67e", floors: 3, wallTop: "#2c3028", wallBot: "#1a1e18", trim: "#84b86b", floorCol: "#333830" },
   { x: 5566, w: 62, doorTopY: 382, doorBotY: 460, jamb: "leaf", name: "HILLSIDE SCHOOL HALLS",  sign: "SCHOOL HALLS",   accent: "#f4b942", floors: 3, wallTop: "#362f24", wallBot: "#201c15", trim: "#d4a23b", floorCol: "#383228" },
   { x: 6130, w: 48, doorTopY: 383, doorBotY: 453, jamb: "leaf", name: "SUNRISE RETIREMENT",     sign: "SUNRISE HOME",   accent: "#6ee0c8", floors: 3, wallTop: "#253636", wallBot: "#182424", trim: "#58b8a6", floorCol: "#353d3d" },
@@ -719,7 +719,7 @@ function buildThemeInfestedDoors(theme, worldWidth, existingDoors = [], mbArena 
         name: tpl.name,
         sign: tpl.sign,
         accent: tpl.accent,
-        floors: tpl.floors,
+        floors: tpl.floors, roxy: tpl.roxy,
         palette: { wallTop: tpl.wallTop, wallBot: tpl.wallBot, trim: tpl.trim, floorCol: tpl.floorCol },
         integratedBackdrop: true
       });
@@ -755,7 +755,7 @@ function buildInfestedBuildingDoors(worldWidth, existingDoors = [], mbArena = nu
         name: tpl.name,
         sign: tpl.sign,
         accent: tpl.accent,
-        floors: tpl.floors,
+        floors: tpl.floors, roxy: tpl.roxy,
         palette: { wallTop: tpl.wallTop, wallBot: tpl.wallBot, trim: tpl.trim, floorCol: tpl.floorCol },
         integratedBackdrop: true
       });
@@ -767,7 +767,8 @@ function buildInfestedBuildingDoors(worldWidth, existingDoors = [], mbArena = nu
 export function createHallwayFloorData(door, floorNum = 1, levelIdx = 0) {
   const maxFloors = door.floors || 3;
   const floor = Math.max(1, Math.min(maxFloors, floorNum));
-  const hallW = 1960;
+  const roxy = Boolean(door.roxy); // the movie palace: a lobby, then the theater through the double doors. Each is one wide painting.
+  const hallW = roxy ? 1280 : 1960;
   const isTopFloor = floor >= maxFloors;
 
   // Deterministic building + floor hash so most buildings have ONE dedicated bug species per floor,
@@ -950,9 +951,15 @@ export function createHallwayFloorData(door, floorNum = 1, levelIdx = 0) {
     });
   }
 
+  if (roxy) {
+    crates.length = 0; crates.push(floor === 1 ? { x: 560, y: GROUND_Y - 46, w: 46, h: 46, loot: "medkit" } : { x: 610, y: GROUND_Y - 46, w: 46, h: 46, loot: "mega" });
+    Object.assign(doors[0], floor === 1 ? {} : { name: "BACK TO THE LOBBY", sign: "LOBBY" }, { plain: true, x: 34 });
+    if (doors[1]) Object.assign(doors[1], { plain: true, x: 962, w: 188, h: 270, name: "THROUGH THE DOUBLE DOORS", sign: "THEATER" });
+  }
+
   // Assign rich thematic run-down building archetype so every building interior looks & feels unique!
   const nm = `${door.name || ""} ${door.sign || ""} ${door.id || ""}`.toLowerCase();
-  const hallStyle =
+  const hallStyle = roxy ? "roxy" :
     nm.includes("bank") || nm.includes("vault") ? "bank" :
     nm.includes("hosp") || nm.includes("clinic") || nm.includes("med") || nm.includes("sunrise") ? "hospital" :
     nm.includes("school") || nm.includes("hillside") || nm.includes("library") ? "school" :
@@ -971,22 +978,22 @@ export function createHallwayFloorData(door, floorNum = 1, levelIdx = 0) {
     palette: door.palette || { wallTop: "#2c2824", wallBot: "#1c1916", trim: "#d49a42", floorCol: "#34302b" },
     meta: {
       num: floor,
-      title: `${door.name} — FLOOR ${floor}/${maxFloors}`,
-      shortTitle: `${door.sign} F${floor}`,
+      title: roxy ? (floor === 1 ? "THE ROXY: LOBBY" : "THE ROXY: THEATER") : `${door.name}, FLOOR ${floor}/${maxFloors}`,
+      shortTitle: roxy ? (floor === 1 ? "ROXY LOBBY" : "ROXY THEATER") : `${door.sign} F${floor}`,
       theme: "hallway"
     },
     worldWidth: hallW,
     // You stop where the side walls meet the floor. No stairs on the top floor means no wall on the right.
-    walkBounds: { left: 152, right: isTopFloor ? hallW - 30 : hallW - 152 },
-    zones: [{ startX: 0, name: `${door.name} // FLOOR ${floor} OF ${maxFloors} (${floorBannerLabel})` }],
+    walkBounds: { left: roxy ? 60 : 152, right: isTopFloor ? hallW - 30 : roxy ? hallW - 60 : hallW - 152 },
+    zones: [{ startX: 0, name: roxy ? `${floor === 1 ? "THE ROXY // LOBBY" : "THE ROXY // THEATER"} (${floorBannerLabel})` : `${door.name} // FLOOR ${floor} OF ${maxFloors} (${floorBannerLabel})` }],
     miniBossArena: { triggerX: 999999, left: 999999, right: 999999 },
     bossArena: { triggerX: 999999, left: 999999, right: 999999 },
     platforms: [{ x: -60, y: GROUND_Y, w: hallW + 120, h: 160, type: "street", oneWay: false }],
     crates,
     explosiveBarrels: [],
     pickups: [
-      { x: 840, y: GROUND_Y, kind: "cell" },
-      { x: 1360, y: GROUND_Y, kind: "medkit" }
+      { x: roxy ? 760 : 840, y: GROUND_Y, kind: "cell" },
+      { x: roxy ? 880 : 1360, y: GROUND_Y, kind: "medkit" }
     ],
     hazards: [],
     checkpoints: [],
@@ -1040,7 +1047,7 @@ function buildLevel1Data() {
     { x: 4200, y: GROUND_Y - 52, w: 36, h: 52 },
     { x: 4250, y: GROUND_Y - 52, w: 36, h: 52 },
     { x: 5995, y: GROUND_Y - 52, w: 36, h: 52 },
-    { x: 6320, y: GROUND_Y - 52, w: 36, h: 52 },
+    { x: 6545, y: GROUND_Y - 52, w: 36, h: 52 },
     { x: 9880, y: GROUND_Y - 52, w: 36, h: 52 },
     { x: 9935, y: GROUND_Y - 52, w: 36, h: 52 },
     { x: 12615, y: GROUND_Y - 52, w: 36, h: 52 },

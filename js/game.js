@@ -1,27 +1,27 @@
-import { drawRadio } from "./radio.js?v=531";
-import { KO, SHEETS } from "./bosssheets.js?v=531";
-import { KO_TIME, koPose } from "./bossanim.js?v=531";
-import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=531";
-import { loadBossAnim } from "./bossanim.js?v=531";
-import { Climb } from "./climb.js?v=531";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=531";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=531";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=531";
-import { FREED, updateFreed } from "./redeyes.js?v=531";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=531";
-import { AssetStore } from "./sprites.js?v=531";
-import { sound } from "./audio.js?v=531";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=531";
-import { voices } from "./voices.js?v=531";
-import { Reveal } from "./reveal.js?v=531";
-import { Credits } from "./credits.js?v=531";
-import { BARRELS } from "./barrels.js?v=531";
-import { LockpickMinigame } from "./lockpick.js?v=531";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=531";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=531";
-import { BoatRun } from "./boatrun.js?v=531";
-import { LevelCuts } from "./levelcuts.js?v=531";
-import { DEV, DevTools } from "./devmode.js?v=531";
+import { drawRadio } from "./radio.js?v=532";
+import { KO, SHEETS } from "./bosssheets.js?v=532";
+import { KO_TIME, koPose } from "./bossanim.js?v=532";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=532";
+import { loadBossAnim } from "./bossanim.js?v=532";
+import { Climb } from "./climb.js?v=532";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=532";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=532";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=532";
+import { FREED, updateFreed } from "./redeyes.js?v=532";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=532";
+import { AssetStore } from "./sprites.js?v=532";
+import { sound } from "./audio.js?v=532";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=532";
+import { voices } from "./voices.js?v=532";
+import { Reveal } from "./reveal.js?v=532";
+import { Credits } from "./credits.js?v=532";
+import { BARRELS } from "./barrels.js?v=532";
+import { LockpickMinigame } from "./lockpick.js?v=532";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=532";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=532";
+import { BoatRun } from "./boatrun.js?v=532";
+import { LevelCuts } from "./levelcuts.js?v=532";
+import { DEV, DevTools } from "./devmode.js?v=532";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -35,7 +35,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=531";
+} from "./level.js?v=532";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -53,11 +53,11 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=531";
-import { KINDS, steerMagic } from "./magic.js?v=531";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=531";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=531";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=531";
+} from "./entities.js?v=532";
+import { KINDS, steerMagic } from "./magic.js?v=532";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=532";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=532";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=532";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -84,11 +84,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=531";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=531";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=531";
+} from "./economy.js?v=532";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=532";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=532";
 
-export const GAME_VERSION = "v3.0.19";
+export const GAME_VERSION = "v3.0.20";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -2079,7 +2079,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=531`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=532`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -4559,13 +4559,14 @@ function loadHallwayFloor(hallDoor, floorNum, spawnSide = "left") {
   state.player.facing = spawnSide === "right" ? -1 : 1;
   bringPlayer2Along();
   state.cameraX = Math.max(0, Math.min(hallW - 1280, state.player.footX - 420));
-  if (ui.zoneName) ui.zoneName.textContent = `${hallDoor.name} // FLOOR ${floorNum} OF ${hallDoor.floors || 3} (INSECT NEST)`;
+  const roxy = hallDoor.roxy ? (floorNum === 1 ? "LOBBY" : "THEATER") : null;
+  if (ui.zoneName) ui.zoneName.textContent = roxy ? `THE ROXY // ${roxy} (INSECT NEST)` : `${hallDoor.name} // FLOOR ${floorNum} OF ${hallDoor.floors || 3} (INSECT NEST)`;
   sound.setBossMode(false);
   sound.setInteriorMode(false);
   syncMusicState();
   showBanner(
-    `${hallDoor.name} — FLOOR ${floorNum} OF ${hallDoor.floors || 3}`,
-    floorNum >= (hallDoor.floors || 3)
+    roxy ? `THE ROXY: ${roxy}` : `${hallDoor.name}, FLOOR ${floorNum} OF ${hallDoor.floors || 3}`,
+    roxy ? (floorNum === 1 ? "BUGS IN THE POPCORN! FIGHT YOUR WAY TO THE DOUBLE DOORS!" : "THE SHOW IS CRAWLING! CLEAR THE INSECTS & CRACK THE SAFE!") : floorNum >= (hallDoor.floors || 3)
       ? "TOP FLOOR! CLEAR THE GIANT INSECTS & PICK THE PENTHOUSE SAFE!"
       : "GIANT INSECT INFESTATION! FIGHT TO THE STAIRS ON THE RIGHT!",
     2.5
@@ -4730,6 +4731,10 @@ function npcLineId(npc, hero, idx) {
 
 function openDialogue(npc) {
   if (!state.interior || !npc) return;
+  if (npc.id === "milo") { // he likes you a little more every time you come by. One visit to the shop counts once.
+    if (npc.giftGiven && !state.interior.miloSeen) state.econ.miloLikes = (state.econ.miloLikes || 0) + 1;
+    npc.likes = state.econ.miloLikes || 0; npc.gaveCd = Boolean(state.econ.miloCd); npc.fresh = !state.interior.miloSeen; if (npc.giftGiven) state.interior.miloSeen = true;
+  }
   if (npc.nextChat) npc.nextChat();
   const data = npc.getDialogue(state.selectedHero, npc.giftGiven);
   state.interior.activeNpc = npc;
@@ -4788,7 +4793,7 @@ function renderDialogueUI() {
   npc.greetClip = null; npc.sayingLine = lineId;
   npc.readUntil = voices.audible(lineId) ? 0 : performance.now() + 500 + data.lines[idx].length * 52; // sound off: the mouth still shows who is speaking
 
-  if (isLast && data.reward && !npc.giftGiven) {
+  if (isLast && data.reward && (!npc.giftGiven || data.reward.type === "milos_cd")) {
     ui.dlgRewardBtn.textContent = data.reward.label;
     ui.dlgRewardBtn.classList.remove("hidden");
     ui.dlgNextBtn.textContent = "CLOSE";
@@ -4804,6 +4809,12 @@ function claimNpcReward() {
   if (!ses || !ses.activeNpc || !ses.dialogueData || !ses.dialogueData.reward) return;
   const npc = ses.activeNpc;
   const rw = ses.dialogueData.reward;
+  if (rw.type === "milos_cd") { // the big one
+    if (state.econ.miloCd) return; state.econ.miloCd = npc.gaveCd = true; const cd = SCAVENGE_LOOT_TABLE.find((i) => i.id === "milos_cd"), missing = ALBUMS.find((a) => !hasFoundCd(a.id));
+    addLootItem(state.econ, cd, 1); if (missing) markCdFound(missing.id); sound.playVictory(); fx.shake(6, 0.3); closeDialogue();
+    reveal.open({ prizes: [{ art: "assets/items/cd_american_dream.png", name: cd.name, desc: `${cd.desc}${missing ? ` It also unlocks ${missing.title} on every jukebox.` : ""}`, tag: "FROM MILO", color: "#ffd166", big: true }], done: () => {} });
+    triggerCampaignAutoSave("MILO'S CD"); return;
+  }
   if (npc.giftGiven) return;
   npc.giftGiven = true;
 
@@ -4844,7 +4855,7 @@ function advanceDialogue(now = false) {
     const pitch = npc.id === "bartender" ? 0.78 : npc.id === "roxie" || npc.id === "echo" ? 1.24 : 1.0;
     sound.playTalkBlip(pitch);
     renderDialogueUI();
-  } else if (ses.dialogueData.reward && !ses.activeNpc.giftGiven) {
+  } else if (ses.dialogueData.reward && (!ses.activeNpc.giftGiven || ses.dialogueData.reward.type === "milos_cd")) {
     claimNpcReward();
   } else {
     closeDialogue();
@@ -4863,7 +4874,7 @@ function openJukebox() {
 // Mile Zero CDs are rare. A roll that hits hands out one you have never found first.
 function rollMileZeroCd(chance) {
   if (Math.random() >= chance) return null;
-  const cds = SCAVENGE_LOOT_TABLE.filter((i) => i.cd), fresh = cds.filter((i) => !hasFoundCd(i.id)), pool = fresh.length ? fresh : cds;
+  const cds = SCAVENGE_LOOT_TABLE.filter((i) => i.cd && !i.gift), fresh = cds.filter((i) => !hasFoundCd(i.id)), pool = fresh.length ? fresh : cds;
   return pool[Math.floor(Math.random() * pool.length)];
 }
 const cdPickup = (x, y, def) => ({ x, y, kind: "loot", itemDef: def, bonusVials: 25, lootColor: "#ffd166" });
@@ -6225,7 +6236,7 @@ if (ui.btnMapTeleport) {
 if (ui.dlgRewardBtn) ui.dlgRewardBtn.addEventListener("click", () => claimNpcReward());
 if (ui.dlgNextBtn) ui.dlgNextBtn.addEventListener("click", () => {
   const ses = state.interior;
-  if (ses && ses.dialogueData && ses.dialogueIndex >= ses.dialogueData.lines.length - 1 && ses.dialogueData.reward && !ses.activeNpc.giftGiven) {
+  if (ses && ses.dialogueData && ses.dialogueIndex >= ses.dialogueData.lines.length - 1 && ses.dialogueData.reward && (!ses.activeNpc.giftGiven || ses.dialogueData.reward.type === "milos_cd")) {
     closeDialogue();
   } else {
     advanceDialogue();
@@ -6406,6 +6417,7 @@ function updatePlaying(dt) {
   p.update(dt, moveInput, lvl.platforms, activeArenaBounds, fx, lvl.ladders, lvlWorldW);
 
   // Continuous rapid-fire while holding Xbox RT / RB (or Left Mouse Click / F when no controller is attached)!
+  p.realGun = Boolean(lvl.isHallway); // only insects in there
   if (!p1Down && (input.mouseShoot || input.shoot || input.gpShoot || input.touchShoot)) {
     if (p.tryShoot(state.projectiles, fx) && input.gpShoot) {
       rumbleGamepad(0.1, 0.2, 45);
@@ -6624,7 +6636,7 @@ function updatePlaying(dt) {
     sound.playBossRoar();
     fx.shake(14, 0.45);
     showBanner("⚠ SYNDICATE HORDE AMBUSH! ⚠", `${state.horde.total} HENCHMEN RUSHING BOTH SIDES!`, 3.1);
-    voices.sayCombatQuip(state.selectedHero, "miniboss", true);
+    voices.sayCombatQuip(state.selectedHero, "start", true);
     rumbleGamepad(0.55, 0.55, 280);
     if (ui.hordePill) {
       ui.hordePill.textContent = `🔥 HORDE RUSH: ${state.horde.total} / ${state.horde.total} LEFT`;
@@ -6718,6 +6730,7 @@ function updatePlaying(dt) {
     if (ui.bossTitle) ui.bossTitle.textContent = lvlMeta.miniBossName;
     ui.bossHud.classList.remove("hidden");
     showBanner(lvlMeta.miniBossBannerSub, lvlMeta.miniBossBannerMain, 2.9);
+    voices.ratiniHere = state.miniBoss instanceof RatiniMiniBoss;
     voices.sayCombatQuip(state.selectedHero, "miniboss", true);
     rumbleGamepad(0.55, 0.6, 320);
   }
@@ -7545,7 +7558,7 @@ function updatePlaying(dt) {
     const def = BOMB_CATALOG[b.type] || BOMB_CATALOG.frag;
     const rad = Math.round((def.radius || 165) * 1.55 * boomSize);
     askFreeze(TUNE.freezeBlast);
-    sound.playExplosion(true);
+    if (b.type !== "plasma") sound.playExplosion(true);
     fx.addShockwave(b.x, b.y, rad * 0.55, "#ffffff");
     fx.addShockwave(b.x, b.y, rad * 0.95, def.color);
     fx.addShockwave(b.x, b.y, rad * 1.28, def.color);
@@ -7615,12 +7628,10 @@ function updatePlaying(dt) {
       });
     } else if (b.type === "plasma") {
       // Violet-Cyan Singularity Plasma Vortex: pulls thugs inward, shatters crates & melts bosses!
-      fx.burstSparks(b.x, b.y, 44, "#e879f9");
-      fx.burstDebris(b.x, b.y, 26, ["#d946ef", "#5ceeff", "#ffffff", "#7e22ce"]);
-      fx.addShockwave(b.x, b.y, rad * 1.18, "#d946ef");
-      fx.addShockwave(b.x, b.y, rad * 0.72, "#5ceeff");
-      fx.shake(15, 0.34);
-      fx.addPopup(b.x, b.y - 30, "🟣 PLASMA VORTEX!", "#f0abfc", 21);
+      fx.burstSparks(b.x, b.y, 26, "#e879f9");
+      fx.shake(9, 0.5); fx.addMagic("vortex", b.x, b.y - 26, rad * 2, 1.35); sound.playVortex();
+      for (const en of state.enemies) if (!en.dead && en.type !== "turret" && Math.abs(en.cx - b.x) <= rad * 1.15 && Math.abs(en.cy - b.y) <= rad) en.vx = (b.x - en.cx) * 3.4; // everybody slides toward the middle
+      fx.addPopup(b.x, b.y - 30, "PLASMA VORTEX!", "#f0abfc", 21);
       for (const c of state.level.crates) {
         if (c.broken) continue;
         if (Math.hypot(c.x + c.w * 0.5 - b.x, c.y + c.h * 0.5 - b.y) <= rad) {
@@ -8521,7 +8532,7 @@ function updatePlaying(dt) {
       p2MoveInput.floorTarget = p2MoveInput.down ? floorTargetFor(p2) : null;
       p2.update(dt, p2MoveInput, lvl.platforms, p2ArenaBounds, fx, lvl.ladders, lvlWorldW);
       const shotsBefore = state.projectiles.length;
-      if (p2Input.gpShoot) p2.tryShoot(state.projectiles, fx);
+      p2.realGun = Boolean(lvl.isHallway); if (p2Input.gpShoot) p2.tryShoot(state.projectiles, fx);
       for (let si = shotsBefore; si < state.projectiles.length; si++) state.projectiles[si].fromP2 = true;
 
       // Gentle camera rubber-band: if P2 falls behind the camera edge, feather-warp right beside P1!

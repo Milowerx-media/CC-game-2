@@ -1,9 +1,9 @@
-import { RUN_CYCLE } from "./sprites.js?v=531";
-import { devCheatDeath } from "./devmode.js?v=531";
-import { sound } from "./audio.js?v=531";
-import { magicOf, KINDS } from "./magic.js?v=531";
-import { wakeUp } from "./redeyes.js?v=531";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=531";
+import { RUN_CYCLE } from "./sprites.js?v=532";
+import { devCheatDeath } from "./devmode.js?v=532";
+import { sound } from "./audio.js?v=532";
+import { magicOf, KINDS } from "./magic.js?v=532";
+import { wakeUp } from "./redeyes.js?v=532";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=532";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -11,7 +11,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=531";
+} from "./level.js?v=532";
 
 const GRAVITY = 2150;
 
@@ -30,7 +30,7 @@ export function aabbOverlap(a, b) {
 export const HERO_SIZE = { cockatoo: 0.5, petra: 1, socrates: 0.5, betto: 0.5 };
 // Nobody on the street is smaller than Petra (86 px, hair and all). Every thug is drawn 211 px tall in his sheet; [picture scale, height on screen].
 const BIG = [0.9, 100], GUN = [0.76, 96], MID = [0.65, 92], LIGHT = [0.52, 89];
-const THUG = { brute: BIG, toad: BIG, tortoise: BIG, tireBruiser: BIG, pipeBadger: BIG, catTrooper: GUN, welderWasp: GUN, chainWolf: GUN, riotLynx: GUN, armadillo: GUN, saboteur: MID, mongrel: MID, pollenBeetle: MID, tomcat: MID, cricket: MID, mole: MID, buzzard: MID, tarantula: MID, panther: MID };
+const THUG = { riot: [0.46, 87], brute: BIG, toad: BIG, tortoise: BIG, tireBruiser: BIG, pipeBadger: BIG, catTrooper: GUN, welderWasp: GUN, chainWolf: GUN, riotLynx: GUN, armadillo: GUN, saboteur: MID, mongrel: MID, pollenBeetle: MID, tomcat: MID, cricket: MID, mole: MID, buzzard: MID, tarantula: MID, panther: MID };
 export function thugScale(en) { return en.skin ? (en.skin === "henchHound" ? 0.72 : 0.9) : (THUG[en.type] || LIGHT)[0]; }
 function thugSize(en) { return (en.skin ? (en.skin === "henchHound" ? 94 : 98) : (THUG[en.type] || LIGHT)[1]) / (211 * thugScale(en)); }
 export const GADGET_SIZE = 0.65;   // drones & turrets
@@ -338,9 +338,10 @@ export class Player {
     const dmg = isMega ? baseDmg * 2 : baseDmg;
 
     // Every gun throws its own kind of magic (js/magic.js)
-    const magic = magicOf(this), K = KINDS[magic];
+    // Indoors there are only insects, and those really get shot: an ordinary gun, ordinary bullets.
+    const magic = magicOf(this), K = KINDS[magic], slugs = this.realGun && magic !== "comet" && magic !== "mist";
     const reach = magic === "comet" || isPetra && this.crouching ? 0 : 30 * this.sz; // the flash goes at the end of whatever is bolted on
-    fx.addMagic(magic, barrelX + Math.cos(worldAngle) * reach, barrelY + Math.sin(worldAngle) * reach, magic === "comet" ? 150 : magic === "mist" ? 54 : 62, 0.16);
+    if (!slugs) fx.addMagic(magic, barrelX + Math.cos(worldAngle) * reach, barrelY + Math.sin(worldAngle) * reach, magic === "comet" ? 150 : magic === "mist" ? 54 : 62, 0.16);
 
     // BAZOOKA: a great comet of light, and everybody near where it lands wakes up
     if (this.bazookaAmmo > 0) {
@@ -372,6 +373,16 @@ export class Player {
       return true;
     }
 
+    if (slugs) {
+      const big = isMega || this.hasGoldenCannon || this.bonusDamage > 0, tipX = barrelX + Math.cos(worldAngle) * reach, tipY = barrelY + Math.sin(worldAngle) * reach;
+      for (const dAng of isRapid ? [-0.11, 0, 0.11] : [(Math.random() - 0.5) * 0.03]) {
+        const a = worldAngle + dAng;
+        projectiles.push({ x: tipX, y: tipY, vx: Math.cos(a) * 1500, vy: Math.sin(a) * 1500, r: big ? 7 : 5, friendly: true, isBullet: true, isSlug: true, damage: dmg, life: 0.8, color: "#ffd98a" });
+      }
+      fx.addGunFlash(tipX, tipY, worldAngle, big ? 1.3 : 1); fx.addShell(barrelX - this.facing * 16 * this.sz, barrelY, this.facing);
+      this.scaleX = 0.9; this.scaleY = 1.06; sound.playGunshot(big);
+      return true;
+    }
     const speed = (isRapid ? 980 : isSocrates ? 900 : 920) * K.speed, color = K.color, grow = this.bonusDamage >= 2 ? 1.35 : this.bonusDamage >= 1 ? 1.18 : 1; // a rifled barrel makes the magic bigger
     const spreadAngles = isRapid ? [-0.13, 0, 0.13] : [(Math.random() - 0.5) * 0.022];
     for (const dAng of spreadAngles) {
@@ -1758,7 +1769,7 @@ export class Enemy {
       fx.shake(8, 0.18);
       return true;
     } else {
-      if (src === "bullet") { sound.playMagicHit(); return false; } // magic lands softly
+      if (src === "bullet" && !this.isBug) { sound.playMagicHit(); return false; } // magic lands softly
       sound.playHit(false);
       fx.shake(5, 0.1);
       return false;
@@ -1792,7 +1803,7 @@ export class Enemy {
     if (!this.onGround) {
       return this.vy < -100 ? "jumpRise" : "jumpTuck";
     }
-    if (Math.abs(this.vx) > 35) {
+    if (Math.abs(this.vx) > 35 && !(this.still > 0.1)) {
       return RUN_CYCLE[Math.floor(this.runAnimTime) % RUN_CYCLE.length];
     }
     return "idle";
@@ -1873,7 +1884,13 @@ export class Enemy {
   }
 
   // Everything a villain does goes through here, so every attack gets a warning first.
+  // Up against the edge of his patch he used to keep running on the spot, which looked like shaking. Now he stands.
   update(dt, player, projectiles, fx) {
+    const x0 = this.x; this.think(dt, player, projectiles, fx);
+    this.still = Math.abs(this.vx || 0) > 24 && Math.abs(this.x - x0) < 14 * dt ? (this.still || 0) + dt : 0;
+  }
+
+  think(dt, player, projectiles, fx) {
     const view = Enemy.view, warn = this.warnTime, face = this.facing;
     // Nobody shoots from off screen.
     if ((this.x + this.w < view.left || this.x > view.right) && this.fireTimer < warn + 0.06) this.fireTimer = warn + 0.06;

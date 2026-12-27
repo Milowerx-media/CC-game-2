@@ -5,12 +5,13 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { drawRatini, loadRatini } from "./ratini.js?v=531";
-import { sound } from "./audio.js?v=531";
-import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=531";
-import { cheer, countFreed, drawChute } from "./redeyes.js?v=531";
-import { HERO_SIZE } from "./entities.js?v=531";
-import { flapRider, talkOpen } from "./beaks.js?v=531";
+import { drawRatini, loadRatini } from "./ratini.js?v=532";
+import { sound } from "./audio.js?v=532";
+import { hiPic } from "./hires.js?v=532";
+import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=532";
+import { cheer, countFreed, drawChute } from "./redeyes.js?v=532";
+import { HERO_SIZE } from "./entities.js?v=532";
+import { flapRider, talkOpen } from "./beaks.js?v=532";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -50,11 +51,9 @@ function loadArt() {
     "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto", "turn_cockatoo", "turn_petra", "turn_socrates", "turn_betto",
     "v_ratini", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "p_hobart", "p_pinfeather", "p_caliban"];
   for (const n of names) {
-    const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=531`;
-    ART[n] = img;
+    ART[n] = hiPic(`assets/sky/${n}.webp?v=532`);
   }
-  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=531";
+  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=532";
 }
 export const ok = (img) => img && img.complete && img.naturalWidth > 0;
 
@@ -1042,7 +1041,7 @@ export class SkyRun {
   drawRobot(ctx, e, time, def, at) {
     const a = this.act(e, time), pose = [4, 4, 5, 6, 4, 4, 7, 6][a.pose], h = def.tall, sq = 1 + Math.sin((a.pop / 0.14) * Math.PI) * 0.04, laugh = a.pose === 5 ? Math.abs(Math.sin(time * 13)) * 5 : 0;
     ctx.save(); ctx.translate(at.x + (e.flash > 0 ? Math.sin(time * 90) * 3 : 0), at.y); ctx.scale(at.s, at.s); ctx.rotate(a.tilt); this.disk(ctx, 72, time);
-    ctx.save(); ctx.translate(0, 8 - laugh); ctx.scale(1 / sq, sq); drawRatini(ctx, { facing: -1, pose, spin: time * (a.throwT > 0 ? 30 : 15), k: h / 305, flash: e.flash > 0 ? 0.45 : 0, fast: a.throwT > 0 || a.pose === 2 }); ctx.restore();
+    ctx.save(); ctx.translate(0, 8 - laugh); ctx.scale(1 / sq, sq); drawRatini(ctx, { facing: -1, pose, spin: time * (a.throwT > 0 ? 30 : 15), k: h / 350, flash: e.flash > 0 ? 0.45 : 0, fast: a.throwT > 0 || a.pose === 2 }); ctx.restore();
     ctx.fillStyle = "rgba(8,10,16,0.8)"; ctx.fillRect(-46, -h - 14, 92, 8); ctx.fillStyle = "#ff5a3c"; ctx.fillRect(-45, -h - 13, 90 * Math.max(0, e.hp / e.maxHp), 6);
     ctx.restore();
   }

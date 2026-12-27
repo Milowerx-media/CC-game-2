@@ -1,8 +1,8 @@
 // What comes out of the guns. Nobody gets shot in this game: every gun throws a bit of magic that breaks Caliban's spell.
-// Pictures painted with Gemini: shots 340x240 (4 x 2), bursts 320x320 (4 x 2), mist 280x280 (4 x 2). v3.0.19
+// Pictures painted with Gemini: shots 340x240 (4 x 2), bursts 320x320 (4 x 2), mist 280x280 (4 x 2). v3.0.20
 const pics = {};
-const art = (n) => { if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/fx_${n}.webp?v=531`; } const i = pics[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
-export const warmMagic = () => { art("shots"); art("bursts"); art("mist"); };
+const art = (n) => { if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/fx_${n}.webp?v=532`; } const i = pics[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
+export const warmMagic = () => { art("shots"); art("bursts"); art("mist"); art("vortex"); };
 
 // cell = which picture. nose = where the head of it sits across the cell. len = how long it is on screen. speed is times the hero's own.
 export const KINDS = {
@@ -58,12 +58,22 @@ function drawMist(ctx, x, y, r, seed, time, left) {
 
 // The flash at the end of the gun, and the bloom where it lands. k runs 0 to 1.
 export function drawBurst(ctx, kind, x, y, size, k, spin = 0) {
+  if (kind === "vortex") { drawVortex(ctx, x, y, size, k); return; }
   if (kind === "mist") { drawMist(ctx, x, y, size * 0.34, spin % 1, k * 2, 1 - k); return; }
   const pic = art("bursts"), K = KINDS[kind]; if (!pic || !K) return;
   const d = size * (0.35 + 0.65 * (1 - (1 - k) ** 3)), round = kind !== "wind" && kind !== "phoenix" ? 1 : 0.6;
   ctx.save(); ctx.translate(x, y); ctx.rotate(spin + k * 1.1 * round); ctx.globalAlpha = Math.min(1, (1 - k) * 1.7);
   const put = () => ctx.drawImage(pic, K.cell % 4 * 320, (K.cell / 4 | 0) * 320, 320, 320, -d / 2, -d / 2, d, d);
   put(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha *= 0.6; put(); ctx.restore();
+}
+
+// The Plasma Vortex Bomb: a spark, a whirlpool that opens and spins, pulls itself shut, and lets go. Seen a little from above.
+function drawVortex(ctx, x, y, size, k) {
+  const pic = art("vortex"); if (!pic) return; const S = 360;
+  const cell = (i, d, turn, a, flat) => { if (a <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(1, flat); ctx.rotate(turn); ctx.globalAlpha = Math.min(1, a); const put = () => ctx.drawImage(pic, i % 4 * S, (i >> 2) * S, S, S, -d / 2, -d / 2, d, d); put(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha *= 0.45; put(); ctx.restore(); };
+  const spin = k * 19;
+  if (k < 0.78) { const s = k / 0.78 * 6.4, i = Math.min(6, Math.floor(s)), f = s - Math.floor(s), g = i < 6 ? size : size * (1 - f * 0.6); cell(i, g, spin, 1 - Math.max(0, f - 0.6) * 1.2, 0.62); if (i < 6) cell(i + 1, size, spin, (f - 0.35) * 1.6, 0.62); }
+  else { const q = (k - 0.78) / 0.22; cell(7, size * (0.55 + q * 0.85), 0.2, (1 - q) * 1.5, 0.85); }
 }
 
 // Blue mist curling round somebody it has caught

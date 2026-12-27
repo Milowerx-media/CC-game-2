@@ -1,9 +1,10 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=531";
-import { HERO_SIZE } from "./entities.js?v=531";
-import { sound } from "./audio.js?v=531";
-import { talkingPicture } from "./mouths.js?v=531";
+import { hiCell } from "./hires.js?v=532";
+import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=532";
+import { HERO_SIZE } from "./entities.js?v=532";
+import { sound } from "./audio.js?v=532";
+import { talkingPicture, paintedFace } from "./mouths.js?v=532";
 
 // Whose voice is playing? game.js tells us, and that shopkeeper's mouth moves.
 let npcTalks = () => false;
@@ -927,8 +928,20 @@ const MILO_CHATS = [
   ["1987. Two guys pick the same art school. If one of them picks a different school, there's no Mile Zero.", "I don't like to think about it."],
   ["People come in here and ask me about Caliban. I say, have you heard Silver Lining? It's track three on Love and Anger.", "Then they leave. Works every time."],
   ["Art school, and then a band. That makes sense to me. A drawing and a song are the same thing. It's all timing.", "If you find a Mile Zero CD out there, I pay fair. If you scratch it, we're going to have a talk."],
-  ["Everybody loves the big explosion. You know what's hard? A guy sitting still, thinking. Try drawing that.", "I've been working on mine for six years. He's almost done thinking."]
+  ["Everybody loves the big explosion. You know what's hard? A guy sitting still, thinking. Try drawing that.", "I've been working on mine for six years. He's almost done thinking."],
+  ["Mile Zero is Mike Milo on lead vocals, guitars and keyboards, and Harry McLaughlin on guitars, bass, keyboards and some vocals."],
+  ["Mile Zero has been making their own brand of experimental rock music since 1988, and the days of stringing two boom boxes together in the living room of a rented house in Randolph, New Jersey, near where they attended art school."],
+  ["They eventually stepped up to a Tascam 4-track tape machine."],
+  ["Since 2015, and long since relocated to Southern California, Mile Zero has used duct tape, elbow grease and DAW software to create recordings for the sheer fun of it."]
 ];
+// How he says hello the first time you talk to him on each visit. He warms up: the number is how many visits it takes.
+const MILO_HELLOS = [
+  [1, "npc_milo_warm_1", "You came back. Huh. Most people don't."],
+  [2, "npc_milo_warm_2", "You again. Don't touch the records."],
+  [3, "npc_milo_warm_3", "Oh, it's you. I didn't even hide this time."],
+  [4, "npc_milo_warm_4", "There you are. I saved you the good spot by the speaker. Don't make it weird."]
+];
+const MILO_GIFT = 5, MILO_FRIEND = ["npc_milo_friend", "There's my favorite customer. Don't tell the others."];
 
 // Milo stands on the Bazaar floor, not on the furniture, so he can stroll around. He has a walk in all four directions.
 INTERIORS.bazaar.npcs.push({
@@ -944,7 +957,13 @@ INTERIORS.bazaar.npcs.push({
       clips: ["npc_milo_hello_1", "npc_milo_hello_new_2"],
       reward: { type: "heal_shield", label: "TAKE THE SNACK HE WASN'T GOING TO EAT (FULL HP + SHIELD)" }
     };
-    return { lines: MILO_CHATS[this.chat], clips: MILO_CHATS[this.chat].map((_, i) => `npc_milo_chat_${this.chat + 1}_${i + 1}`), reward: null };
+    if ((this.likes || 0) >= MILO_GIFT && !this.gaveCd) return {
+      lines: ["Okay. Hold out your hands. Both of them.", "This is my second copy. The one nobody touches. It's Mile Zero, and I want you to have it.", "Don't thank me. Just play it loud."],
+      clips: ["npc_milo_gift_1", "npc_milo_gift_2", "npc_milo_gift_3"], reward: { type: "milos_cd", label: "TAKE MILO'S MILE ZERO CD (WORTH 1,000 WATER)" }
+    };
+    const lines = [...MILO_CHATS[this.chat]], clips = lines.map((_, i) => `npc_milo_chat_${this.chat + 1}_${i + 1}`);
+    if (this.fresh) { const h = this.gaveCd ? MILO_FRIEND : (MILO_HELLOS.find((q) => q[0] === this.likes) || []).slice(1); if (h.length) { clips.unshift(h[0]); lines.unshift(h[1]); } }
+    return { lines, clips, reward: null };
   }
 });
 
@@ -972,11 +991,11 @@ export function interiorJump(session) {
   if (session.onCounter) {
     let to;
     if (c.floor) to = [...c.floor].sort((a, b) => Math.hypot(a[0] - x0, a[1] - y0) - Math.hypot(b[0] - x0, b[1] - y0))[0];
-    else { const y = wb.minY + 8, lim = getPerspectiveLimits(wb, y); to = [Math.max(lim.minX, Math.min(lim.maxX, x0)), y]; }
+    else { const y = session.stood ? session.stood[1] : wb.minY + 8, lim = getPerspectiveLimits(wb, y); to = [Math.max(lim.minX, Math.min(lim.maxX, x0)), y]; }
     session.hop = { t: 0, x0, y0, x1: to[0], y1: to[1], land: "floor", high: 34 };
   } else {
     const ends = c && [c.top[0][0], c.top[c.top.length - 1][0]], x = c && Math.max(ends[0] + 6, Math.min(ends[1] - 6, x0)), y = c && topY(c, x);
-    if (c && y < y0 && Math.hypot(x - x0, y - y0) < REACH) session.hop = { t: 0, x0, y0, x1: x, y1: y, land: "counter", high: 52 };
+    if (c && y < y0 && Math.hypot(x - x0, y - y0) < REACH) { session.stood = [x0, y0]; session.hop = { t: 0, x0, y0, x1: x, y1: y, land: "counter", high: 52 }; }
     else session.hop = { t: 0, land: "hop", high: 46 };
   }
   sound.playJump(false);
@@ -1518,7 +1537,7 @@ export function renderInterior(ctx, session, assets, player, time, cameraZoom = 
 
 function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "keyboard") {
   const s = npc.scale || 0.88;
-  const talking = npcTalks(npc), still = assets.npcs && npc.sprite ? assets.npcs[npc.sprite] : null, img = talkingPicture(npc.sprite, still, talking, time);
+  const talking = npcTalks(npc), still = assets.npcs && npc.sprite ? assets.npcs[npc.sprite] : null, img = talkingPicture(npc.sprite, still, talking, time, (time + (npc.id || "n").charCodeAt(0) * 0.91) % 3.9 < 0.14);
   // Bigger, bolder character presence inside every room — zero idle pulsing!
   const renderH = 232 * s;
   const isWalking = npc.aiState === "walk";
@@ -1598,17 +1617,17 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
 
   if (hasPoses(npc.id) && drawPosed(ctx, npc, renderH, time, { near: isNear || isSpeaking, talking, walking: isWalking, line: npc.sayingLine || "" })) {
     // done: a full set of poses
-  } else if (walkSheet && walkSheet.complete && walkSheet.naturalWidth > 0 && (isWalking || (walkSheet.naturalHeight <= 300 && !isNear && !isSpeaking && !talking)) && !npc.behindCounter) {
-    if (walkSheet.naturalHeight <= 300) {
+  } else if (walkSheet && walkSheet.complete && walkSheet.naturalWidth > 0 && (isWalking || (walkSheet.naturalHeight / (walkSheet.q || 1) <= 300 && !isNear && !isSpeaking && !talking)) && !npc.behindCounter) {
+    if (walkSheet.naturalHeight / (walkSheet.q || 1) <= 300) {
       // Single-row HD multi-frame walking sprite strip (Captain Tusk 4-frame & Bolt 6-frame walk cycles — 100% solid opaque!)
-      const numCols = Math.max(1, Math.round(walkSheet.naturalWidth / 256));
+      const numCols = Math.max(1, Math.round(walkSheet.naturalWidth / (walkSheet.q || 1) / 256));
       const col = isWalking ? Math.floor((npc.stepPhase || 0) * 1.25) % numCols : 0;
       const stdCell = renderH * 1.06;
       ctx.save();
       if (facing === -1) ctx.scale(-1, 1);
       ctx.drawImage(
         walkSheet,
-        col * 256, 0, 256, 256,
+        ...hiCell(walkSheet, col * 256, 0, 256, 256),
         -stdCell * 0.5, -stdCell * (244 / 256) + 4, stdCell, stdCell
       );
       ctx.restore();
@@ -1623,7 +1642,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
       const stdCell = renderH * 1.04;
       ctx.drawImage(
         walkSheet,
-        col * 256, row * 256, 256, 256,
+        ...hiCell(walkSheet, col * 256, row * 256, 256, 256),
         -stdCell * 0.5, -stdCell * (244 / 256) + 4, stdCell, stdCell
       );
       ctx.restore();
@@ -1745,7 +1764,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
       const lidH = Math.max(2.5, drawH * 0.036 * roomBlink);
       const lidW = Math.max(4, drawW * 0.072);
       ctx.fillStyle = spec.lidColor || "#5c4632";
-      for (const eye of spec.eyes || []) {
+      if (!paintedFace(npc.sprite)) for (const eye of spec.eyes || []) {
         if (!eye) continue;
         const ex = -drawW * 0.5 + (eye.u ?? 0.5) * drawW;
         const ey = topY + (eye.v ?? 0.2) * drawH;
@@ -1896,6 +1915,19 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
   ctx.restore();
 }
 
+// Jumping on and off a counter crosses the back of the room, where everybody is drawn small. In the air his size goes evenly from one end of the jump to the other.
+function heroScale(session) {
+  const at = (y) => getPerspectiveLimits(session.def.walkBounds, y), h = session.hop, lim = at(session.py);
+  if (session.onCounter && !h) return { ...lim, scale: at(landing(session, session.px)[1]).scale };
+  if (!h || h.land === "hop") return lim;
+  if (h.land !== "floor") return { ...lim, scale: at(h.y0).scale };
+  const from = at(landing(session, h.x0)[1]).scale, to = at(h.y1).scale, q = Math.min(1, h.t); return { ...lim, scale: from + (to - from) * q };
+}
+// Where you come down if you step off the counter here
+function landing(session, x0) {
+  const c = COUNTERS[session.def.id], wb = session.def.walkBounds; if (session.stood) return session.stood;
+  if (c && c.floor) return [...c.floor].sort((a, b) => Math.abs(a[0] - x0) - Math.abs(b[0] - x0))[0]; return [x0, wb.minY + 8];
+}
 function drawInteriorHero(ctx, session, assets, player, time) {
   const s = HERO_SIZE[player.characterId] || 1;
   ctx.save();
@@ -1905,7 +1937,7 @@ function drawInteriorHero(ctx, session, assets, player, time) {
 }
 
 function drawInteriorHeroArt(ctx, session, assets, player, time) {
-  const lim = getPerspectiveLimits(session.def.walkBounds, session.py);
+  const lim = heroScale(session);
   const isPetra = player.characterId === "petra";
   const isSocrates = player.characterId === "socrates";
   const isBetto = player.characterId === "betto";
@@ -1973,19 +2005,19 @@ function drawInteriorHeroArt(ctx, session, assets, player, time) {
     (isSocrates && session.dirMode === "3q") ? -session.facing :
     session.facing;
   const isHdSide = sheetKey === "heroSide" || sheetKey === "heroArmorSide" || sheetKey === "petraSide" || sheetKey === "socratesSide" || sheetKey === "socratesSideLeft";
-  const heroScale = isHdSide
+  const artScale = isHdSide
     ? (isSocrates ? 0.425 : isPetra ? 0.190 : 0.545)
     : (isSocrates ? 0.69 : isPetra ? 0.23 : 0.66); // matched to the side view's height
 
   const drawn = assets.drawSpriteFrame(ctx, sheetKey, frame, session.px, session.py + 6, {
     facing: drawFacing,
-    scale: heroScale * lim.scale
+    scale: artScale * lim.scale
   });
   if (!drawn) {
     // Graceful fallback if secondary 360° walk sheet is still streaming on mobile!
     const fallbackDrawn = assets.drawSpriteFrame(ctx, `${prefix}Back`, "idle", session.px, session.py + 6, {
       facing: 1,
-      scale: heroScale * lim.scale
+      scale: artScale * lim.scale
     });
     if (!fallbackDrawn && player.profile) {
       assets.drawSpriteFrame(ctx, player.profile.sheet, "idle", session.px, session.py + 6, {
@@ -2016,12 +2048,9 @@ const NPC_PORTRAIT_SPECS = {
     ]
   },
   owl: {
-    cropFrac: 0.44, offsetY: 8, pivotU: 0.50, pivotV: 0.30,
+    cropFrac: 0.5, offsetY: 8, pivotU: 0.49, pivotV: 0.30,
     lidColor: "#e8dfd2", creaseColor: "#5c4d3c",
-    eyes: [
-      { u: 0.395, v: 0.142, rx: 0.062, ry: 0.032 },
-      { u: 0.585, v: 0.142, rx: 0.062, ry: 0.032 }
-    ]
+    eyes: [{ u: 0.371, v: 0.172, rx: 0.055, ry: 0.036 }, { u: 0.612, v: 0.172, rx: 0.055, ry: 0.036 }]
   },
   walrus: {
     cropFrac: 0.46, offsetY: 10, pivotU: 0.48, pivotV: 0.32,
@@ -2040,11 +2069,9 @@ const NPC_PORTRAIT_SPECS = {
     ]
   },
   flamingo: {
-    cropFrac: 0.42, offsetY: 6, pivotU: 0.48, pivotV: 0.28,
+    cropFrac: 0.44, offsetY: 6, pivotU: 0.4, pivotV: 0.28,
     lidColor: "#f28ca8", creaseColor: "#6e263b",
-    eyes: [
-      { u: 0.465, v: 0.095, rx: 0.044, ry: 0.024 }
-    ]
+    eyes: [{ u: 0.288, v: 0.078, rx: 0.05, ry: 0.019 }, { u: 0.457, v: 0.074, rx: 0.05, ry: 0.019 }]
   },
   turtle: {
     cropFrac: 0.42, offsetY: 14, pivotU: 0.50, pivotV: 0.32,
@@ -2079,12 +2106,9 @@ const NPC_PORTRAIT_SPECS = {
     ]
   },
   sheep: {
-    cropFrac: 0.46, offsetY: 10, pivotU: 0.50, pivotV: 0.34,
+    cropFrac: 0.46, offsetY: 10, pivotU: 0.5, pivotV: 0.34,
     lidColor: "#f2e1d4", creaseColor: "#5e4138",
-    eyes: [
-      { u: 0.448, v: 0.180, rx: 0.052, ry: 0.024 },
-      { u: 0.592, v: 0.178, rx: 0.052, ry: 0.024 }
-    ]
+    eyes: [{ u: 0.389, v: 0.184, rx: 0.067, ry: 0.025 }, { u: 0.664, v: 0.184, rx: 0.067, ry: 0.025 }]
   },
   robot: {
     cropFrac: 0.46, offsetY: 12, pivotU: 0.48, pivotV: 0.36,
@@ -2165,7 +2189,7 @@ export function renderDialoguePortrait(canvas, npc, assets, time) {
   const ctx = canvas.getContext("2d");
   const W = canvas.width;
   const H = canvas.height;
-  const img = talkingPicture(npc.sprite, assets.npcs && npc.sprite ? assets.npcs[npc.sprite] : null, npcTalks(npc), time);
+  const cyc = (time + (npc.id || "a").charCodeAt(0) * 0.7) % 3.6, painted = paintedFace(npc.sprite), img = talkingPicture(npc.sprite, assets.npcs && npc.sprite ? assets.npcs[npc.sprite] : null, npcTalks(npc), time, cyc < 0.14);
   const spec = NPC_PORTRAIT_SPECS[npc.sprite] || NPC_PORTRAIT_SPECS.dog;
 
   ctx.clearRect(0, 0, W, H);
@@ -2260,7 +2284,7 @@ export function renderDialoguePortrait(canvas, npc, assets, time) {
 
   // 4. Draw smooth animated eyelids right over the character's eyes during blinks!
   if (blink > 0.05) {
-    for (const eye of spec.eyes) {
+    if (!painted) for (const eye of spec.eyes) {
       const ex = -pivotLocalX + img.width * eye.u * scale;
       const ey = -pivotLocalY + img.height * eye.v * scale;
       const rx = img.width * eye.rx * scale;

@@ -352,6 +352,8 @@ function nextTake(id) {
 }
 
 const RECORDED_CLIPS = new Set([
+  // Vespera Vermin (Fish Audio, "Energetic Radio Host"), December 26
+  "tower_3_5", "tower_3_5_alt", "tower_6_4", "tower_6_4_alt",
   // Emperor Caliban (Fish Audio, "Deep Voice"), December 26
   "tower_8_3", "tower_8_3_alt", "caliban_intro", "caliban_intro_alt", "caliban_half", "caliban_half_alt", "defeat_caliban", "defeat_caliban_alt",
   // Betto (Fish Audio) and Sergeant Socrates (his own 16 picks + Fish Audio), December 26
@@ -466,7 +468,7 @@ class VoiceManager {
     } catch {}
     if (this.currentAudio) {
       try {
-        this.currentAudio.volume = Math.max(0, Math.min(1, 0.92 * this.voiceVol * this.masterVol));
+        this.currentAudio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       } catch {}
     }
     return this.voiceVol;
@@ -476,7 +478,7 @@ class VoiceManager {
     this.masterVol = Math.max(0, Math.min(1, Number(v) || 0));
     if (this.currentAudio) {
       try {
-        this.currentAudio.volume = Math.max(0, Math.min(1, 0.92 * this.voiceVol * this.masterVol));
+        this.currentAudio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       } catch {}
     }
   }
@@ -546,13 +548,14 @@ class VoiceManager {
 
   sayCombatQuip(heroId, eventType, force = false) {
     const bank = COMBAT_QUIPS[heroId] || COMBAT_QUIPS.cockatoo;
-    const rawList = bank[eventType];
-    if (!rawList || rawList.length === 0) return;
+    const all = bank[eventType];
+    if (!all || all.length === 0) return;
     if (!force && this.cooldown > 0) return;
     // Nobody gets cut off, least of all by himself. Small remarks are skipped, big moments wait until the line is finished.
     if (this.speechActiveTimer > 0 && this.speakingSpeaker) { if (force) this.held = { heroId, eventType, until: performance.now() + 9000 }; return; }
 
     // Prefer real recorded studio voice takes whenever available for this hero & event!
+    const rawList = all.filter((ln) => this.ratiniHere || !/ratini/i.test(ln.text)); if (!rawList.length) return; // nobody talks to Ratini unless he is standing there
     const recordedPool = rawList.filter((ln) => RECORDED_CLIPS.has(ln.id));
     let list = recordedPool.length > 0 ? recordedPool : rawList;
     const said = this.said || (this.said = []), entered = this.entered || (this.entered = new Set());
@@ -599,7 +602,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=531`);
+      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=532`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;
@@ -656,7 +659,7 @@ class VoiceManager {
           const profile = this._voiceProfile(speaker);
           utter.pitch = profile.pitch;
           utter.rate = profile.rate;
-          utter.volume = Math.max(0, Math.min(1, 0.78 * this.voiceVol * this.masterVol));
+          utter.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
           const chosen = this._pickVoice(profile.female, profile.deep);
           if (chosen) utter.voice = chosen;
           const startedAt = typeof performance !== "undefined" ? performance.now() : Date.now();

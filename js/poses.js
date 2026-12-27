@@ -3,7 +3,10 @@
 // A pose that TALKS needs its mouth measured, in pixels of that picture: line = along the closed mouth from corner to corner, chin = the bottom
 // of the lower beak. Poses without a line still work, the mouth just stays the way it was drawn.
 // face = which way the character looks in the drawing: 1 right, -1 left. drawPose() flips him if you ask for the other way.
-import { PLANTED } from "./planted.js?v=531";
+import { PLANTED } from "./planted.js?v=532";
+import { withFace, hasFace, mouthOf, blinking } from "./faces.js?v=532";
+import { SHIFT } from "./facedata.js?v=532";
+import { hiPic } from "./hires.js?v=532";
 const POSE = {
   blackpaw: { // redrawn December 2026 to match the war room: 640 tall, so about half the scale of the others
     "01": { f: "hands_behind_back", face: 1, line: [[106, 105.8], [116.5, 113.4], [132.3, 114.8], [149.2, 113.4], [159.5, 105.2]], chin: [132, 125.8] },
@@ -40,10 +43,16 @@ const POSE = {
   }
 };
 const pics = new Map();
+// Drawings with the mouth wide open: while somebody else is talking they close it.
+const LOUD = new Set(["cockatoo02", "cockatoo15", "petra03", "petra18"]);
+function faced(id, who, n, img, w, h, open, k, at) {
+  const key = who + n, m = open > 0.02 ? mouthOf(open) : LOUD.has(key) ? 0 : -1;
+  return withFace(id, key, img, w, h, { mouth: m, lids: blinking(key), k, at });
+}
 export function loadPose(who, n) {
   const key = who + n, p = POSE[who] && POSE[who][n];
   if (!p) return null;
-  if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/${who}/${n}_${p.f}.webp?v=531`; pics.set(key, i); }
+  if (!pics.has(key)) { const i = hiPic(`assets/poses/${who}/${n}_${p.f}.webp?v=532`); pics.set(key, i); }
   const i = pics.get(key);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -52,7 +61,7 @@ export function loadPose(who, n) {
 // Falls back to the ordinary drawing for the poses that don't have one (jumping, startled).
 export function loadPlanted(who, n) {
   if (!PLANTED[who] || !PLANTED[who][n]) return loadPose(who, n);
-  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/poses/planted/${who}_${n}.webp?v=531`; pics.set(key, i); }
+  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = hiPic(`assets/poses/planted/${who}_${n}.webp?v=532`); pics.set(key, i); }
   const i = pics.get(key); return i.complete && i.naturalWidth ? i : null;
 }
 // The Captain blinks: x, y, half width, half height of both eyes in each drawing.
@@ -71,21 +80,21 @@ function blink(ctx, who, e) {
     ctx.strokeStyle = "#3a3536"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x - w, y - h * 1.1 + h * 1.55 * k); ctx.quadraticCurveTo(x, y - h * 0.6 + h * 1.55 * k, x + w, y - h * 1.1 + h * 1.55 * k); ctx.stroke(); ctx.restore();
   }
 }
-export function drawPlanted(ctx, who, n, x, y, scale, face = 1, open = 0) {
-  const p = PLANTED[who] && PLANTED[who][n]; if (!p) return drawPose(ctx, who, n, x, y, scale, face, open);
-  const img = loadPlanted(who, n); if (!img) return false;
-  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.translate(-230, -390); ctx.drawImage(img, 0, 0); mouth(ctx, img, p, open); blink(ctx, who, LIDS.planted[n]); ctx.restore(); return true;
+export function drawPlanted(ctx, who, n, x, y, scale, face1 = 1, open = 0) {
+  const p = PLANTED[who] && PLANTED[who][n]; if (!p) return drawPose(ctx, who, n, x, y, scale, face1, open);
+  const img = loadPlanted(who, n); if (!img) return false; const new_ = hasFace(who + n) && SHIFT[who + n];
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.translate(-230, -390); ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(new_ ? faced(`planted ${who}${n}`, who, n, img, 460, 400, open, 2.4, new_) : img, 0, 0, 460, 400); if (!new_) { mouth(ctx, img, { ...p, big: [460, 400] }, open); blink(ctx, who, LIDS.planted[n]); } ctx.restore(); return true;
 }
 
 // open = how far the mouth is open, 0 to 1. Returns false while the picture is still loading.
 export function drawPose(ctx, who, n, x, y, scale, face = 1, open = 0, lean = 0) {
   const img = loadPose(who, n);
   if (!img) return false;
-  const p = POSE[who][n], w = img.naturalWidth, h = img.naturalHeight;
+  const p = POSE[who][n], w = img.naturalWidth / (img.q || 1), h = img.naturalHeight / (img.q || 1), new_ = hasFace(who + n);
   ctx.save(); ctx.translate(x, y); ctx.rotate(lean); ctx.scale(scale * (p.face === face ? 1 : -1), scale); ctx.translate(-w / 2, -h);
-  ctx.drawImage(img, 0, 0);
-  mouth(ctx, img, p, open);
-  blink(ctx, who, LIDS.pose[n]);
+  ctx.imageSmoothingQuality = "high"; ctx.drawImage(new_ ? faced(`pose ${who}${n}`, who, n, img, w, h, open, 2.4) : img, 0, 0, w, h);
+  if (!new_) { mouth(ctx, img, { ...p, big: [w, h] }, open); blink(ctx, who, LIDS.pose[n]); }
   ctx.restore();
   return true;
 }
@@ -109,7 +118,7 @@ function swing(ctx, img, p, open) {
 const CLOSE_UP = {"socrates_10": [257, 190], "socrates_06": [253, 190], "socrates_14": [214, 190], "socrates_18": [265, 190], "betto_09": [196, 190], "betto_15": [226, 190], "betto_20": [180, 190], "betto_11": [261, 190], "petra_01": [171, 190], "petra_06": [174, 190], "petra_18": [166, 190], "petra_12": [205, 190], "cockatoo_02": [293, 190], "cockatoo_03": [189, 190], "cockatoo_11": [265, 190], "cockatoo_12": [272, 190], "cockatoo_15": [291, 190], "cockatoo_16": [239, 190], "cockatoo_20": [215, 190], "blackpaw_01": [262, 300], "blackpaw_02": [243, 300]};
 export function loadClose(who, n) {
   const id = `${who}_${n}`; if (!CLOSE_UP[id]) return null;
-  const key = `close ${id}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/story/close_${id}.webp?v=531`; pics.set(key, i); }
+  const key = `close ${id}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/story/close_${id}.webp?v=532`; pics.set(key, i); }
   const i = pics.get(key); return i.complete && i.naturalWidth ? i : null;
 }
 export const hasClose = (who, n) => Boolean(CLOSE_UP[`${who}_${n}`]);
@@ -118,7 +127,7 @@ export function drawClose(ctx, who, n, x, bottom, tall, face, open) {
   const img = loadClose(who, n); if (!img) return false;
   const [w, h] = CLOSE_UP[`${who}_${n}`], p = POSE[who][n], k = tall / h;
   ctx.save(); ctx.translate(x, bottom); ctx.scale(k * (p.face === face ? 1 : -1), k); ctx.translate(-w / 2, -h); ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(img, 0, 0, w, h); mouth(ctx, img, { ...p, big: [w, h] }, open); blink(ctx, who, LIDS.pose[n]); ctx.restore(); return true;
+  const new_ = hasFace(who + n); ctx.drawImage(new_ ? faced(`close ${who}${n}`, who, n, img, w, h, open, img.naturalWidth / w) : img, 0, 0, w, h); if (!new_ || who + n === "cockatoo02") blink(ctx, who, LIDS.pose[n]); if (!new_) mouth(ctx, img, { ...p, big: [w, h] }, open); ctx.restore(); return true;
 }
 
 function mouth(ctx, img, p, open) {
