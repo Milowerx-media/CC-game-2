@@ -4558,7 +4558,7 @@ kbd {
 .cut-party .cut-foot { margin-top: 1.2cqh; }
 .cut-party .cut-line { font-size: max(12px, 2.3cqh); } .cut-party .cut-note { margin-top: 0.4cqh; font-size: max(11px, 2.2cqh); } .cut-party .cut-btns { margin-top: 1.1cqh; }
 .cut-party .cut-btns button { min-height: 34px; padding: 0.9cqh 2cqw; }
-.cut-rank.cut-medal { right: 4cqw; top: 14cqh; width: 38cqh; height: 36cqh; border: 0; border-radius: 0; background: url("assets/story/medals.webp?v=538") 0 0 / 500% 100% no-repeat; filter: drop-shadow(0 0 3cqh rgba(255, 214, 110, 0.85)) drop-shadow(0 1cqh 1cqh rgba(0, 0, 0, 0.6)); transform: rotate(8deg) scale(3); }
+.cut-rank.cut-medal { right: 4cqw; top: 14cqh; width: 38cqh; height: 36cqh; border: 0; border-radius: 0; background: url("assets/story/medals.webp?v=539") 0 0 / 500% 100% no-repeat; filter: drop-shadow(0 0 3cqh rgba(255, 214, 110, 0.85)) drop-shadow(0 1cqh 1cqh rgba(0, 0, 0, 0.6)); transform: rotate(8deg) scale(3); }
 .cut-rank.cut-medal.on { transform: rotate(8deg); }
 .cut-rank.cut-medal b { position: absolute; left: 0; right: 0; top: 63%; transform: translateY(-50%); text-align: center; font: 400 12cqh/1 "CutHeadline", Impact, sans-serif; color: #4a1c06; text-shadow: 0 0.25cqh 0 rgba(255, 246, 205, 0.85); }
 .cut-medal.rank-B b { color: #13204e; } .cut-medal.rank-C b { color: #3a1408; }

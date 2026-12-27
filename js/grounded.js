@@ -4,12 +4,12 @@
 // Coordinates: x is along the valley, z is depth (0 = nearest the camera, 1 = far side), h is height above the valley floor.
 // On screen: across = x, down = GY - z * DEPTH - h. Nothing shrinks sideways with distance, so the ground can be painted once in tiles and slid along.
 // The layout is all in the lists below: HILLS, CRACKS, RAMPS, STUFF (wrecks and traps), CREW, SIGNS, LOOT, STOPS.
-import { sound } from "./audio.js?v=538";
-import { hiPic } from "./hires.js?v=538";
-import { KINDS, drawBurst, drawMagic } from "./magic.js?v=538";
-import { ART, BIKE, clamp, drawFire, lerp, ok, rideMagic } from "./skyrun.js?v=538";
-import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=538";
-import { flapRider, talkOpen } from "./beaks.js?v=538";
+import { sound } from "./audio.js?v=539";
+import { hiPic } from "./hires.js?v=539";
+import { KINDS, drawBurst, drawMagic } from "./magic.js?v=539";
+import { ART, BIKE, clamp, drawFire, lerp, ok, rideMagic } from "./skyrun.js?v=539";
+import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=539";
+import { flapRider, talkOpen } from "./beaks.js?v=539";
 
 const W = 1280, H = 720, GY = 628, DEPTH = 206, TAU = Math.PI * 2;
 const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
@@ -60,9 +60,9 @@ const A = {};
 const PICS = ["sky", "mid", "dirt", "car", "tires", "slab", "boulder", "bus", "tree", "sign", "barrels", "tower", "cage", "cage_front", "tent", "barrier", "mine", "rocks", "tread", "buggy", "bomber"];
 export function loadGroundArt() {
   if (A.sky) return;
-  for (const n of PICS) A[n] = hiPic(`assets/ground/${n}.webp?v=538`);
-  for (const n of ["bikes", "fire", "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto"]) if (!ART[n]) ART[n] = hiPic(`assets/sky/${n}.webp?v=538`);
-  for (const k in POSES) for (const i of [0, 1]) { const m = new Image(); m.src = `assets/poses/${k}/${POSES[k][i]}.webp?v=538`; A[`pose_${k}_${i}`] = m; }
+  for (const n of PICS) A[n] = hiPic(`assets/ground/${n}.webp?v=539`);
+  for (const n of ["bikes", "fire", "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto"]) if (!ART[n]) ART[n] = hiPic(`assets/sky/${n}.webp?v=539`);
+  for (const k in POSES) for (const i of [0, 1]) { const m = new Image(); m.src = `assets/poses/${k}/${POSES[k][i]}.webp?v=539`; A[`pose_${k}_${i}`] = m; }
 }
 
 // ---------------------------------------------------------------- the shape of the ground
@@ -176,12 +176,12 @@ export class Grounded {
     this.clock = this.free ? (this.stop === RACE ? FUSE : 32) : 0; this.nextBomb = 2; this.waves = 0;
     this.riders = []; this.syncRiders();
     const mine = this.riders.map((r) => r.p.characterId); this.captive = CATCH.find((n) => !mine.includes(n)) || "betto";
-    this.crash = this.stop === 0 ? 2.6 : 0; this.hintT = this.stop === 0 ? 11 : 0;
+    this.fade = 0; this.crash = this.stop === 0 ? 2.6 : 0; this.hintT = this.stop === 0 ? 11 : 0;
     this.riders.forEach((r, i) => { this.place(r, x0 - i * 130, i ? 0.22 : 0.55); if (this.crash) { r.h += 760 + i * 200; r.vx = 190; r.vh = -160; r.air = true; r.fold = 0; r.crash = true; } });
     if (this.free) this.pal = { x: x0 - 260, z: 0.5, h: 0, ang: 0, fold: 1, vx: 0 };
     this.camH = road(x0 + 150); this.cam = x0 - 420; this.prep(true);
     this.env.hooks.zone(name); this.env.hooks.progress(this.stop / STOPS.length);
-    if (this.stop === 0) { this.say(3.1, "blackpaw", "You're down! The helium's gone, but those bikes have a tread at the back. Use it.", "down"); this.say(0.3, "blackpaw", `One of ours is missing. ${this.short()}'s signal is coming from that camp up ahead.`, "missing"); }
+    if (this.stop === 0) { this.say(3.1, "blackpaw", "You're down! The helium's gone, but those bikes have a tread at the back. Use it.", "down"); this.say(0.3, "blackpaw", `One of ours is missing. ${this.short()}'s signal is coming from that camp up ahead.`, `missing_${this.captive}`); }
   }
   short() { return { cockatoo: "The Captain", petra: "Petra", socrates: "Socrates", betto: "Betto" }[this.captive]; }
   foe(kind, x, z, on = "", camp = 0) { const d = FOES[kind]; return { kind, x, z, hx: x, on, camp, hp: d.hp, h: groundH(x, z) + (on === "tower" ? 138 : 0), dir: -1, t: rnd(x) * 6, fire: 1 + rnd(x + 3) * 1.4, flash: 0, atk: 0, vx: 0, ang: 0 }; }
@@ -213,7 +213,7 @@ export class Grounded {
 
   say(wait, who, text, id) { this.lines.push({ wait, who, text, id: `grounded_${id}` }); }
   talk(dt) {
-    if (this.line) { this.line.t += dt; if (this.line.t > this.line.len) this.line = null; }
+    if (this.line) { this.line.t += dt; if (this.line.t > this.line.len && !(this.line.t < 14 && this.env.talking && this.env.talking(this.line.who))) this.line = null; }
     if (!this.line && this.lines.length) {
       const n = this.lines[0]; n.wait -= dt; if (n.wait > 0) return;
       this.lines.shift(); this.line = { ...n, t: 0, len: Math.max(2.8, 1.2 + n.text.length * 0.052) }; if (this.env.hooks.say) this.env.hooks.say(n.id, n.text, n.who);
@@ -446,7 +446,7 @@ export class Grounded {
     this.shakeT = Math.max(0, (this.shakeT || 0) - dt);
     if (!this.free || this.gate >= 1 && this.pal) return; this.openT += dt;
     if (!this.pal && this.openT > 2.6) this.pal = { x: CAMP + 170, z: 0.62, h: groundH(CAMP + 170, 0.62), ang: 0, fold: 1, vx: 0, wait: true };
-    if (this.openT > 8.6 && !this.gate) { this.gate = 0.001; this.clock = FUSE; sound.playBossRoar(); this.env.hooks.banner("BOMBERS INCOMING!", "GET OUT OF THE VALLEY!", 3); this.env.fx.shake(8, 0.5); this.reach(RACE); }
+    if (!this.gate && (this.openT > 24 || this.line && this.line.id === "grounded_bombers")) { this.gate = 0.001; this.clock = FUSE; sound.playBossRoar(); this.env.hooks.banner("BOMBERS INCOMING!", "GET OUT OF THE VALLEY!", 3); this.env.fx.shake(8, 0.5); this.reach(RACE); }
     if (this.gate) this.gate = Math.min(1, this.gate + dt * 0.9);
   }
   race(dt) {
@@ -489,7 +489,8 @@ export class Grounded {
     [...this.riders, this.pal].forEach((r, i) => { r.vx = lerp(r.vx || 0, k > 0 ? 200 + k * k * 70 : 170, Math.min(1, dt * 3)); r.x += r.vx * dt; r.roll = (r.roll || 0) + r.vx * dt; const g = groundH(r.x, r.z); r.fold = clamp(1 - k * 1.7, 0, 1); r.fly = k > 0.1; r.h = k > 0 ? Math.max(g, Math.min(g + 250 - i * 60, r.h + clamp(k * 200, 0, 170) * dt)) : g; r.ang = lerp(r.ang, k > 0 ? (r.h - g > 200 ? -0.04 : -0.2) : -Math.atan((groundH(r.x + 58, r.z) - groundH(r.x - 58, r.z)) / 116), Math.min(1, dt * 5)); if (k <= 0 && Math.random() < dt * 14) this.dust(r.x - 66, r.z, r.h, 1, 0.7); });
     for (const [at, x, s] of [[2.0, 120, 1.5], [2.3, 420, 1.9], [2.55, 760, 2.2], [2.9, 260, 2.8], [3.1, 940, 2.4], [3.4, 560, 3.2]]) if (was < at && this.out >= at) { sound.playExplosion(true); fx.shake(20, 0.5); hooks.rumble(0.8, 0.9, 240); this.booms.push({ x: this.cam + x, z: 0.8, h: groundH(this.cam + x, 0.8), t: 0, size: s }); }
     this.camH += (road(this.cam + 600) - this.camH) * Math.min(1, dt * 3); if (k <= 0) this.cam += 110 * dt; else this.cam += (150 + k * 40) * dt;
-    if (this.out > 5.2 && !this.won) { this.won = true; hooks.escaped(); }
+    if (this.out > 5.2 && !this.line && !this.lines.length) this.fade = (this.fade || 0) + dt;
+    if (this.fade > 0.8 && !this.won) { this.won = true; hooks.escaped(); }
   }
   devNextSection() {
     if (this.stop >= STOPS.length - 1) { this.arrive(); return; }
@@ -547,7 +548,7 @@ export class Grounded {
     // near dust and the dark lower edge, then the words
     const g = ctx.createLinearGradient(0, H - 130, 0, H); g.addColorStop(0, "rgba(40,16,8,0)"); g.addColorStop(1, "rgba(40,16,8,.5)"); ctx.fillStyle = g; ctx.fillRect(0, H - 130, W, 130);
     if (this.flat) { ctx.fillStyle = `rgba(255,236,200,${Math.min(1, this.flat * 1.6)})`; ctx.fillRect(0, 0, W, H); }
-    if (this.done && this.out > 4.5) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, (this.out - 4.5) * 1.6)})`; ctx.fillRect(0, 0, W, H); }
+    if (this.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, this.fade * 1.6)})`; ctx.fillRect(0, 0, W, H); }
     if (this.clock > 0) this.drawClock(ctx, t);
     if (this.line) this.drawLine(ctx); else if (this.hintT > 0 && !this.crash) this.drawHint(ctx, inputKind);
   }
@@ -586,7 +587,7 @@ export class Grounded {
     const it = this.env.assets.items || {}, img = g.kind === "cd" ? it.cd_the_distance || this.cdPic() : it[{ vial: "water_vial", medkit: "medkit_pack", rapid: "battery_pack", shield: "shield_cell" }[g.kind]], s = g.kind === "vial" ? 34 : 54, gy = this.sy(g.z, groundH(g.x, g.z)), y = gy - 44 + Math.sin(t * 3 + g.x) * 5;
     ctx.fillStyle = "rgba(50,20,10,.3)"; ctx.beginPath(); ctx.ellipse(g.x, gy, s * 0.4, 6, 0, 0, 7); ctx.fill(); ctx.strokeStyle = g.kind === "vial" ? "rgba(92,238,255,.6)" : "#ffd166"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(g.x, y, s * 0.62, 0, 7); ctx.stroke(); if (ok(img)) ctx.drawImage(img, g.x - s / 2, y - s / 2, s, s);
   }
-  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=538"; } return A.cd; }
+  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=539"; } return A.cd; }
   drawFoe(ctx, e) {
     const { assets } = this.env, s = 1.06 - 0.2 * e.z, y = this.sy(e.z, e.h); ctx.save(); ctx.translate(e.x, y); ctx.scale(s, s);
     if (!e.on) { ctx.fillStyle = "rgba(50,20,10,.35)"; ctx.beginPath(); ctx.ellipse(0, 0, e.kind === "buggy" ? 130 : 34, e.kind === "buggy" ? 15 : 8, 0, 0, 7); ctx.fill(); }
@@ -644,7 +645,7 @@ export class Grounded {
     ctx.textAlign = "center"; ctx.fillStyle = "#ffb347"; ctx.font = "900 12px Inter, sans-serif"; ctx.fillText("BOMBERS HIT IN", 0, -11); ctx.fillStyle = hot ? "#ff7a5c" : "#fff"; ctx.font = "900 28px Inter, sans-serif"; ctx.fillText(`${Math.floor(c / 60)}:${String(c % 60).padStart(2, "0")}`, 0, 18); ctx.restore();
   }
   drawLine(ctx) {
-    const { who, text, t, len } = this.line; ctx.save(); ctx.globalAlpha = clamp(Math.min(t * 5, (len - t) * 4), 0, 1); ctx.font = "600 18px Inter, sans-serif"; const rows = [""];
+    const { who, text, t } = this.line; ctx.save(); ctx.globalAlpha = clamp(t * 5, 0, 1); ctx.font = "600 18px Inter, sans-serif"; const rows = [""];
     for (const w of text.split(" ")) { const q = `${rows[rows.length - 1]} ${w}`.trim(); if (ctx.measureText(q).width > 700) rows.push(w); else rows[rows.length - 1] = q; }
     const h = 44 + rows.length * 25, y = 700 - h; ctx.fillStyle = "rgba(10,14,20,0.88)"; ctx.beginPath(); ctx.roundRect(W / 2 - 385, y, 770, h, 12); ctx.fill(); ctx.strokeStyle = COLORS[who]; ctx.lineWidth = 2; ctx.stroke();
     ctx.textAlign = "left"; ctx.fillStyle = COLORS[who]; ctx.font = "900 13px Inter, sans-serif"; ctx.fillText(NAMES[who], W / 2 - 362, y + 25); ctx.fillStyle = "#fff"; ctx.font = "600 18px Inter, sans-serif"; rows.forEach((q, i) => ctx.fillText(q, W / 2 - 362, y + 50 + i * 25)); ctx.restore();

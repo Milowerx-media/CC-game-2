@@ -1,28 +1,28 @@
-import { drawRadio } from "./radio.js?v=538";
-import { KO, SHEETS } from "./bosssheets.js?v=538";
-import { KO_TIME, koPose } from "./bossanim.js?v=538";
-import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=538";
-import { loadBossAnim } from "./bossanim.js?v=538";
-import { Climb } from "./climb.js?v=538";
-import { Grounded } from "./grounded.js?v=538";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=538";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=538";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=538";
-import { FREED, updateFreed } from "./redeyes.js?v=538";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=538";
-import { AssetStore } from "./sprites.js?v=538";
-import { sound } from "./audio.js?v=538";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=538";
-import { voices } from "./voices.js?v=538";
-import { Reveal } from "./reveal.js?v=538";
-import { Credits } from "./credits.js?v=538";
-import { BARRELS } from "./barrels.js?v=538";
-import { LockpickMinigame } from "./lockpick.js?v=538";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=538";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=538";
-import { BoatRun } from "./boatrun.js?v=538";
-import { LevelCuts } from "./levelcuts.js?v=538";
-import { DEV, DevTools } from "./devmode.js?v=538";
+import { drawRadio } from "./radio.js?v=539";
+import { KO, SHEETS } from "./bosssheets.js?v=539";
+import { KO_TIME, koPose } from "./bossanim.js?v=539";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=539";
+import { loadBossAnim } from "./bossanim.js?v=539";
+import { Climb } from "./climb.js?v=539";
+import { Grounded } from "./grounded.js?v=539";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=539";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=539";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=539";
+import { FREED, updateFreed } from "./redeyes.js?v=539";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=539";
+import { AssetStore } from "./sprites.js?v=539";
+import { sound } from "./audio.js?v=539";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=539";
+import { voices } from "./voices.js?v=539";
+import { Reveal } from "./reveal.js?v=539";
+import { Credits } from "./credits.js?v=539";
+import { BARRELS } from "./barrels.js?v=539";
+import { LockpickMinigame } from "./lockpick.js?v=539";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=539";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=539";
+import { BoatRun } from "./boatrun.js?v=539";
+import { LevelCuts } from "./levelcuts.js?v=539";
+import { DEV, DevTools } from "./devmode.js?v=539";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -37,7 +37,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=538";
+} from "./level.js?v=539";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -55,14 +55,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=538";
-import { talkOpen } from "./beaks.js?v=538";
-import { KINDS, steerMagic } from "./magic.js?v=538";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=538";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=538";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=538";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=538";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=538";
+} from "./entities.js?v=539";
+import { talkOpen } from "./beaks.js?v=539";
+import { KINDS, steerMagic } from "./magic.js?v=539";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=539";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=539";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=539";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=539";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=539";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -89,11 +89,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=538";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=538";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=538";
+} from "./economy.js?v=539";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=539";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=539";
 
-export const GAME_VERSION = "v3.0.26";
+export const GAME_VERSION = "v3.0.27";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -1965,7 +1965,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=538`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=539`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
