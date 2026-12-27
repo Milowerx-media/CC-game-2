@@ -9,7 +9,7 @@ export const BARRELS = {
   rifle2: { cell: 5, glow: "255,80,60", name: "HEAVY RIFLED BARREL", desc: "Even stronger shots, for good." }
 };
 let img = null;
-export const barrelArt = () => { if (!img) { img = new Image(); img.src = "assets/gun_barrels.webp?v=535"; } return img.complete && img.naturalWidth > 0 ? img : null; };
+export const barrelArt = () => { if (!img) { img = new Image(); img.src = "assets/gun_barrels.webp?v=536"; } return img.complete && img.naturalWidth > 0 ? img : null; };
 export function barrelOf(p) {
   if (!p || p.bazookaAmmo > 0) return null;
   return p.flamethrowerTimer > 0 ? "flame" : p.megaTimer > 0 ? "mega" : p.rapidTimer > 0 ? "rapid" : p.hasGoldenCannon ? "gold" : p.bonusDamage >= 2 ? "rifle2" : p.bonusDamage >= 1 ? "rifle1" : null;

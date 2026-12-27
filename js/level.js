@@ -1,4 +1,4 @@
-import { buildFurniture, buildRamps, perchVillains } from "./furniture.js?v=535";
+import { buildFurniture, buildRamps, perchVillains } from "./furniture.js?v=536";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -664,6 +664,8 @@ const INFESTED_BUILDING_TEMPLATES = [
 
 // Real doorway templates for Levels 2-5 custom 5-strip 1680x720 panoramas (THEME_PANO_CYCLE_W = 7700px)!
 // Every entrance sits strictly over a real visible doorway, archway, tunnel camp, or steel hatch in the 3D strip.
+// These doors hide a villain hideout to raid (js/raid.js) instead of insects.
+const RAIDS = new Set(["PRECINCT #7 CELLS", "PIER CAFE BACKROOMS", "CITADEL FOUNDRY VAULT", "HIGH COURT CHAMBERS"]);
 const THEME_INFESTED_TEMPLATES = {
   subway: [
     { x: 1050, w: 155, doorTopY: 295, doorBotY: 500, name: "DEEP MINE TUNNEL CAMP",   sign: "MINE TUNNEL",   accent: "#45e6a8", floors: 2, wallTop: "#1a2f2c", wallBot: "#101f1d", trim: "#45e6a8", floorCol: "#253330" },
@@ -719,7 +721,7 @@ function buildThemeInfestedDoors(theme, worldWidth, existingDoors = [], mbArena 
         name: tpl.name,
         sign: tpl.sign,
         accent: tpl.accent,
-        floors: tpl.floors, roxy: tpl.roxy,
+        floors: tpl.floors, roxy: tpl.roxy, raid: RAIDS.has(tpl.name),
         palette: { wallTop: tpl.wallTop, wallBot: tpl.wallBot, trim: tpl.trim, floorCol: tpl.floorCol },
         integratedBackdrop: true
       });
@@ -755,7 +757,7 @@ function buildInfestedBuildingDoors(worldWidth, existingDoors = [], mbArena = nu
         name: tpl.name,
         sign: tpl.sign,
         accent: tpl.accent,
-        floors: tpl.floors, roxy: tpl.roxy,
+        floors: tpl.floors, roxy: tpl.roxy, raid: RAIDS.has(tpl.name),
         palette: { wallTop: tpl.wallTop, wallBot: tpl.wallBot, trim: tpl.trim, floorCol: tpl.floorCol },
         integratedBackdrop: true
       });

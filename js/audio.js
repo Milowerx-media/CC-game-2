@@ -795,13 +795,13 @@ class SoundEngine {
   _loadPunches() {
     if (this.punches || !this.ctx) return;
     this.punches = [];
-    [1, 2].forEach((n) => fetch(`assets/sfx/punch_${n}.mp3?v=535`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => this.punches.push(b)).catch(() => {}));
+    [1, 2].forEach((n) => fetch(`assets/sfx/punch_${n}.mp3?v=536`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => this.punches.push(b)).catch(() => {}));
   }
   // The magic: short pieces cut from the owner's sound files (assets/sfx/magic_*.mp3)
   _loadMagic() {
     if (this.magic || !this.ctx) return;
     this.magic = {};
-    ["shot", "poof", "burst", "arrive", "super", "free1", "free2", "free3", "mist"].forEach((n) => fetch(`assets/sfx/magic_${n}.mp3?v=535`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.magic[n] = b; }).catch(() => {}));
+    ["shot", "poof", "burst", "arrive", "super", "free1", "free2", "free3", "mist"].forEach((n) => fetch(`assets/sfx/magic_${n}.mp3?v=536`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.magic[n] = b; }).catch(() => {}));
   }
   _magic(n, vol = 0.5, rate = 1, vary = 0.05, dur = 0) {
     if (this.muted || !this.ctx) return false;
@@ -1380,7 +1380,7 @@ class SoundEngine {
     this.stopLevelFanfare(0);
     const vol = Math.min(1, 0.95 * this.masterVol * Math.max(this.musicMuted ? 0 : this.musicVol, 0));
     if (vol <= 0.01) { this.playShortFanfare(); return; }
-    const a = new Audio("assets/music/level_complete.mp3?v=535"); a.volume = vol; this.fanfare = a; // the street music goes quiet while this is set
+    const a = new Audio("assets/music/level_complete.mp3?v=536"); a.volume = vol; this.fanfare = a; // the street music goes quiet while this is set
     const fail = () => { if (this.fanfare === a) { this.fanfare = null; this.playShortFanfare(); } };
     a.onerror = fail; a.onended = () => { if (this.fanfare === a) this.fanfare = null; };
     const p = a.play(); if (p && p.catch) p.catch(fail);

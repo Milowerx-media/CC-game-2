@@ -3,6 +3,13 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.24: breakable walls and room raids
+- `js/blocks.js`: `Grid`, 40 px blocks (brick, concrete, wood, steel, glass, door, sandbag, crate). `level.grids` holds them. Heroes, villains, shots, bombs, barrels and fists all go through it. Pieces with nothing holding them fall and stun whoever is under them. `addHuts()` puts huts and sandbag walls on empty stretches of every street.
+- `js/raid.js`: hideouts. `PLANS` are the four buildings (easy to add more), `RaidPlan` is the plan screen, `raidThink` is what villains see and hear, `updateRaid` the alarm, prisoners and stars. Doors with `raid: true` (names in `RAIDS` in `js/level.js`): Level 1 Precinct #7, Level 3 Pier Cafe, Level 4 Foundry Vault, Level 7 High Court.
+- Stars: everyone free and every villain out, never hurt, no alarm. Water 15 / 30 / 50, once per run.
+- Hold down and punch to break the floor under you. Punch an unaware villain from behind for a quiet knockout. Raids use the magic guns, not the real gun.
+- Art by Gemini: `raid_blocks.webp`, `raid_rooms.webp`, `raid_hostages.webp`.
+
 ## v3.0.23 (Dec 26, 2026)
 - Petra is fully voiced: her last 42 lines are in (one take each).
 

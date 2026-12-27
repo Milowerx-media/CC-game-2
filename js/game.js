@@ -1,27 +1,27 @@
-import { drawRadio } from "./radio.js?v=535";
-import { KO, SHEETS } from "./bosssheets.js?v=535";
-import { KO_TIME, koPose } from "./bossanim.js?v=535";
-import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=535";
-import { loadBossAnim } from "./bossanim.js?v=535";
-import { Climb } from "./climb.js?v=535";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=535";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=535";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=535";
-import { FREED, updateFreed } from "./redeyes.js?v=535";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=535";
-import { AssetStore } from "./sprites.js?v=535";
-import { sound } from "./audio.js?v=535";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=535";
-import { voices } from "./voices.js?v=535";
-import { Reveal } from "./reveal.js?v=535";
-import { Credits } from "./credits.js?v=535";
-import { BARRELS } from "./barrels.js?v=535";
-import { LockpickMinigame } from "./lockpick.js?v=535";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=535";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=535";
-import { BoatRun } from "./boatrun.js?v=535";
-import { LevelCuts } from "./levelcuts.js?v=535";
-import { DEV, DevTools } from "./devmode.js?v=535";
+import { drawRadio } from "./radio.js?v=536";
+import { KO, SHEETS } from "./bosssheets.js?v=536";
+import { KO_TIME, koPose } from "./bossanim.js?v=536";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=536";
+import { loadBossAnim } from "./bossanim.js?v=536";
+import { Climb } from "./climb.js?v=536";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=536";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=536";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=536";
+import { FREED, updateFreed } from "./redeyes.js?v=536";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=536";
+import { AssetStore } from "./sprites.js?v=536";
+import { sound } from "./audio.js?v=536";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=536";
+import { voices } from "./voices.js?v=536";
+import { Reveal } from "./reveal.js?v=536";
+import { Credits } from "./credits.js?v=536";
+import { BARRELS } from "./barrels.js?v=536";
+import { LockpickMinigame } from "./lockpick.js?v=536";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=536";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=536";
+import { BoatRun } from "./boatrun.js?v=536";
+import { LevelCuts } from "./levelcuts.js?v=536";
+import { DEV, DevTools } from "./devmode.js?v=536";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -35,7 +35,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=535";
+} from "./level.js?v=536";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -53,11 +53,13 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=535";
-import { KINDS, steerMagic } from "./magic.js?v=535";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=535";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=535";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=535";
+} from "./entities.js?v=536";
+import { KINDS, steerMagic } from "./magic.js?v=536";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=536";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=536";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=536";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=536";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=536";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -84,11 +86,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=535";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=535";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=535";
+} from "./economy.js?v=536";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=536";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=536";
 
-export const GAME_VERSION = "v3.0.23";
+export const GAME_VERSION = "v3.0.24";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -1086,7 +1088,9 @@ function pollGamepad(dt = 1 / 60) {
   input.gpDashHeld = curB;
 
   if (onTop()) {
-    if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB) || (curStart && !gamepadState.prevStart)) onTop().press();
+    if (onTop().move) { const d = input.gpRight || btn(15) ? 1 : input.gpLeft || btn(14) ? -1 : 0; if (d && d !== gamepadState.planDir) onTop().move(d); gamepadState.planDir = d; }
+    if (onTop().move && curB && !gamepadState.prevB) onTop().close(null);
+    else if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB) || (curStart && !gamepadState.prevStart)) onTop().press();
   } else if (state.mode === "title") {
     const heroOrder = ["cockatoo", "petra", "socrates", "betto"];
     const actBtns = getTitleActionButtons();
@@ -2079,7 +2083,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=535`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=536`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2481,6 +2485,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   const prevScore = preserveRunStats ? state.score : fromCheckpoint ? Math.floor(state.score * 0.8) : 0;
 
   state.level = createLevelData(state.levelIndex);
+  addHuts(state.level, state.levelIndex, HUT_THUGS[state.levelIndex] || HUT_THUGS[0]);
   const meta = state.level.meta || CAMPAIGN_LEVELS[0];
   if (assets && assets.ensureThemePanorama && meta.theme && meta.theme !== "city") {
     assets.ensureThemePanorama(meta.theme);
@@ -3161,7 +3166,8 @@ function syncPauseFocus() {
 // === HARD CUTS BETWEEN LEVELS (the look lives in levelcuts.js) ===
 const cuts = new LevelCuts(ui.titleOverlay.parentElement);
 const credits = new Credits(ui.titleOverlay.parentElement); // js/credits.js. Add #credits to the address to watch them
-const onTop = () => (reveal.active ? reveal : credits.active ? credits : null); // a screen that covers the game and holds it still
+const plan = new RaidPlan(ui.titleOverlay.parentElement); // the plan of a hideout, before a raid (js/raid.js)
+const onTop = () => (reveal.active ? reveal : credits.active ? credits : plan.active ? plan : null); // a screen that covers the game and holds it still
 const reveal = new Reveal(ui.titleOverlay.parentElement); // "look what you got": safes and new guns. The game waits while it is up.
 // A new gun gets the whole screen the first time you find that kind in a level, and every time you buy one. After that it just snaps on, glowing.
 function gunReveal(kind, bought = false) {
@@ -3677,7 +3683,7 @@ function movePhoneSelectionX(dir) {
 
 function spawnCrateDrops(c, targetPickups) {
   const cx = c.x + c.w * 0.5;
-  const cy = GROUND_Y;
+  const cy = c.y + c.h; // on whatever floor the crate stood
   // Clean single primary drop per crate (only 25% chance of an extra salvage piece — no multi-item loot explosions!)
   targetPickups.push({ x: cx, y: cy, kind: c.loot });
   if (Math.random() < 0.25) {
@@ -3733,7 +3739,7 @@ function spawnEnemyLootDrop(en) {
   const base = 1 + heat + Math.floor(Math.random() * 2);
   state.level.pickups.push({
     x: en.cx,
-    y: GROUND_Y,
+    y: state.level.isRaid ? en.y + en.h : GROUND_Y,
     kind: "loot",
     itemDef: item,
     bonusVials: hasPurifier ? base + 1 : base,
@@ -4581,8 +4587,40 @@ function loadHallwayFloor(hallDoor, floorNum, spawnSide = "left") {
   );
 }
 
+const HUT_THUGS = [["riot", "catTrooper"], ["mole", "riot"], ["catTrooper", "mongrel"], ["greaseRat", "riot"], ["riotLynx", "ferret"], ["cricket", "toad"], ["catTrooper", "chainWolf"]];
+// === ROOM RAIDS (js/raid.js): the plan first, then in through the door, the back wall or the roof ===
+const raidApi = {
+  state, fx, heroes: () => [state.player, state.player2].filter((h) => h && h.hp > 0 && !(h.coopReviveTimer > 0)),
+  spawn: (s) => new Enemy(s), banner: (a, b, s) => showBanner(a, b, s), score: (n, x, y, t) => addScore(n, x, y, t),
+  stars: (n, R) => {
+    const water = [0, 15, 30, 50][n]; state.econ.vials += water; syncCapsHud(); state.player.hp = Math.min(state.player.maxHp, state.player.hp + 1); syncHpHud(); addScore(1000 * n, state.player.footX, state.player.y - 40, "BUILDING CLEAR!");
+    sound.playShortFanfare(); showBanner(`+${water} WATER${R.hurt ? "" : ", NOT A SCRATCH"}${R.alarm ? "" : ", NO ALARM"}`, `${"★".repeat(n)}${"☆".repeat(3 - n)} BUILDING CLEAR`, 4.5);
+  }
+};
+const burst = (g, hit, hero) => burstDoor(state.level, g, hit, hero, raidApi);
+function planRaid(door) {
+  const key = `L${state.levelIndex}_${door.id}_raid`; let entry = state.hallFloorsCache[key];
+  if (!entry) { const level = buildRaid(door, state.levelIndex, (state.level.meta && state.level.meta.theme) || "city", [0, 0, 1, 2, 0, 0, 3][state.levelIndex] || 0); entry = state.hallFloorsCache[key] = { level, enemies: level.enemySpawns.map((s) => new Enemy(s)) }; entry.level.raid.foes = entry.enemies; }
+  if (entry.level.raid.done) { showBanner("NOBODY LEFT IN THERE", "ALREADY CLEARED", 2); return; }
+  plan.open(entry.level, (way) => {
+    input.left = input.right = input.up = input.down = input.shoot = input.mouseShoot = false; resetTouchInputs();
+    if (!way) return;
+    startHallFadeTransition(() => {
+      const st = state, p = st.player;
+      st.streetSnapshot = { level: st.level, enemies: st.enemies, miniBoss: st.miniBoss, boss: st.boss, arenaLocked: st.arenaLocked, miniBossLocked: st.miniBossLocked, returnX: door.x + door.w * 0.5, zoneText: ui.zoneName ? ui.zoneName.textContent : "" };
+      st.level = entry.level; st.enemies = entry.enemies; st.miniBoss = null; st.boss = { active: false, dead: true, x: 99999, y: 0, w: 1, h: 1, cx: 99999, cy: 0 };
+      st.projectiles = []; st.shockwaves = []; st.bombs = []; st.firePools = []; st.arenaLocked = st.miniBossLocked = false; st.rescueAlly = null; if (ui.hordePill) ui.hordePill.classList.add("hidden");
+      p.vx = p.vy = 0; p.onLadder = false; p.activeLadder = null; p.crouching = false; startAt(st.level, way, p); bringPlayer2Along();
+      st.level.raid.hp = undefined; st.cameraX = Math.max(0, Math.min(st.level.worldWidth - 1280, p.footX - (way === "wall" ? 860 : 420)));
+      if (ui.zoneName) ui.zoneName.textContent = `${door.name} // RAID`; sound.setBossMode(false); sound.setInteriorMode(false); syncMusicState();
+      showBanner("FREE EVERY PRISONER", way === "door" ? "PUNCH THE DOOR IN!" : way === "wall" ? "STAND BACK..." : "DROP THROUGH THE GLASS", 2.6);
+    });
+  });
+}
+
 function enterHallwayBuilding(door) {
   state.doorWalk = null;
+  if (door.raid) { planRaid(door); return; }
   if (!state.streetSnapshot) {
     state.streetSnapshot = {
       level: state.level,
@@ -4612,6 +4650,7 @@ function changeHallwayFloor(door) {
 
 function exitHallwayToStreet() {
   if (!state.streetSnapshot) return;
+  FREED.indoors = false;
   sound.playDoorExit();
   startHallFadeTransition(() => {
     const snap = state.streetSnapshot;
@@ -4932,7 +4971,7 @@ window.addEventListener("keydown", (e) => {
   if (state.mode === "devnote") return; // typing a bug note
   if (e.metaKey || e.ctrlKey) return; // browser shortcuts (refresh, copy, new tab) are not game moves
   noteDevice("keyboard");
-  if (onTop()) { e.preventDefault(); if (!e.repeat) onTop().press(); return; }
+  if (onTop()) { e.preventDefault(); if (!e.repeat) { if (onTop().key) onTop().key(e.code); else onTop().press(); } return; }
   if (e.code === "Enter" || e.code === "NumpadEnter") e.preventDefault(); // never press a leftover focused button as well
   if (DEV.on && !e.repeat && !e.metaKey && !e.ctrlKey) {
     if (e.code === "KeyL" && state.mode !== "title") { e.preventDefault(); devTools.openNote(); return; }
@@ -6312,8 +6351,19 @@ function floorTargetFor(body) {
   return best && { x: best.cx, y: best.cy };
 }
 
+// A fist from behind, before he knows you are there: out like a light, and nobody hears it.
+function quietHit(lvl, en, hero) {
+  if (!lvl.raid || !isCalm(en) || en.stunTimer > 0) return false;
+  if (Math.sign(hero.footX - en.cx) === en.facing) return false;
+  en.shieldHp = 0; fx.addPopup(en.cx, en.y - 34, "QUIET ONE!", "#9fe8ff", 20); return true;
+}
+function crushedBy(en) { // bricks on the head
+  en.applyStatus("stun", 2); en.dazed = true; if (en.damage(3, 0, fx)) { state.kills++; bumpCombo(); addScore(en.scoreValue, en.cx, en.y - 14, "TIMBER!"); spawnEnemyLootDrop(en); } else fx.addPopup(en.cx, en.y - 14, "BONK!", "#ffd166", 18);
+}
+
 // === UPDATE LOOP ===
 function updatePlaying(dt) {
+  if (state.slowmo > 0) { state.slowmo -= dt; dt *= 0.38; }
   state.runTime += dt;
 
   // Hitstop freeze frames for juicy melee impacts
@@ -6424,10 +6474,12 @@ function updatePlaying(dt) {
     p.jumpBufferTimer = 0; p.dashTimer = 0; p.punchTimer = 0; p.invulnTimer = Math.max(p.invulnTimer, 0.2);
   }
   moveInput.floorTarget = moveInput.down ? floorTargetFor(p) : null;
-  p.update(dt, moveInput, lvl.platforms, activeArenaBounds, fx, lvl.ladders, lvlWorldW);
+  const wasX = p.x, wasY = p.y; p.holdDown = Boolean(moveInput.down);
+  p.update(dt, moveInput, ledges(lvl, p), activeArenaBounds, fx, lvl.ladders, lvlWorldW);
+  if (lvl.grids) heroMeetsBlocks(lvl, p, wasX, wasY, fx, burst);
 
   // Continuous rapid-fire while holding Xbox RT / RB (or Left Mouse Click / F when no controller is attached)!
-  p.realGun = Boolean(lvl.isHallway); // only insects in there
+  p.realGun = Boolean(lvl.isHallway && !lvl.isRaid); // only insects in there
   if (!p1Down && (input.mouseShoot || input.shoot || input.gpShoot || input.touchShoot)) {
     if (p.tryShoot(state.projectiles, fx) && input.gpShoot) {
       rumbleGamepad(0.1, 0.2, 45);
@@ -6915,10 +6967,11 @@ function updatePlaying(dt) {
   };
   const blowBarrel = (b) => {
     b.exploded = true;
-    if (Math.random() < TUNE.barrelVials) lvl.pickups.push({ x: b.x + b.w * 0.5, y: GROUND_Y, kind: "cell" });
+    if (Math.random() < TUNE.barrelVials) lvl.pickups.push({ x: b.x + b.w * 0.5, y: b.y + b.h, kind: "cell" });
     const bx = b.x + b.w * 0.5;
     const by = b.y + b.h * 0.5;
     const rad = 165 * boomSize;
+    if (lvl.grids) { blastGrids(lvl, bx, by, 118, fx); hears(lvl, bx, by, 900); }
     sound.playExplosion(true);
     fx.addShockwave(bx, by, rad, "#ff5436");
     fx.burstDebris(bx, by, 28, ["#e0312b", "#ffae36", "#ffd166", "#2b2f38"]);
@@ -7257,6 +7310,7 @@ function updatePlaying(dt) {
   // Melee Punch Hitbox Interactions!
   const punchBox = p.punchHitbox;
   if (punchBox) {
+    if (lvl.grids && punchGrids(lvl, p, punchBox, p.profile.punchDamage || 1, fx, burst)) { state.hitstop = 0.03; rumbleGamepad(0.4, 0.4, 90); if (lvl.raid) hears(lvl, p.footX, p.footY - 50, 260); }
     // 0. Punch explosive fuel barrels -> CHAIN BOOM!
     if (lvl.explosiveBarrels) {
       for (const b of lvl.explosiveBarrels) {
@@ -7324,7 +7378,7 @@ function updatePlaying(dt) {
       if (en.dead || en.flankWaiting || p.punchHitIds.has(en.id)) continue;
       if (aabbOverlap(punchBox, en)) {
         p.punchHitIds.add(en.id);
-        const killed = en.damage(punchDmg, p.facing, fx, "punch");
+        const killed = en.damage(quietHit(lvl, en, p) ? 99 : punchDmg, p.facing, fx, "punch");
         state.hitstop = killed ? 0.055 : 0.04;
         rumbleGamepad(killed ? 0.55 : 0.3, 0.45, killed ? 130 : 80);
         if (killed) {
@@ -7523,6 +7577,8 @@ function updatePlaying(dt) {
   }
 
   updateFreed(dt);
+  if (lvl.grids) for (const g of lvl.grids) { if (lvl.raid && !g.onBreak) g.onBreak = (x, y, k) => hears(lvl, x, y, k === "blast" ? 900 : k === "G" ? 230 : 300); g.update(dt, state.enemies, fx, crushedBy); }
+  if (lvl.raid) updateRaid(dt, lvl, raidApi);
   // Update Enemies, Enemy Punches & Contact Damage
   // Who is first in line on each side of the hero he is after?
   for (const h of [p, state.player2]) {
@@ -7539,7 +7595,9 @@ function updatePlaying(dt) {
     const p1Up = p.hp > 0 && !(p.coopReviveTimer > 0);
     const target = mateUp && (!p1Up || Math.abs(mate.footX - en.cx) < Math.abs(p.footX - en.cx)) ? mate : p;
     en.after = target.characterId;
-    en.update(dt, target, state.projectiles, fx);
+    const enX = en.x;
+    if (lvl.raid) raidThink(en, dt, target, state.projectiles, fx, lvl); else en.update(dt, target, state.projectiles, fx);
+    if (lvl.grids) { const hit = villainMeetsBlocks(lvl, en, enX, dt); if (hit && !(en.stunTimer > 0) && (hit.k === "D" || !lvl.raid) && !isCalm(en)) { en.wallT = (en.wallT || 0) + dt; if (en.wallT > 0.5) { en.wallT = 0; for (const g of lvl.grids) if (g === en.onBlocks) for (let r = hit.r; r > hit.r - 3; r--) g.hit(hit.c, r, 2, fx); } } if (isCalm(en)) continue; }
     if (en.flankWaiting) continue;
 
     const enemyPunch = en.punchHitbox;
@@ -7569,6 +7627,7 @@ function updatePlaying(dt) {
     const rad = Math.round((def.radius || 165) * 1.55 * boomSize);
     askFreeze(TUNE.freezeBlast);
     if (b.type !== "plasma") sound.playExplosion(true);
+    if (lvl.grids) { if (b.type !== "glue" && b.type !== "cryo" && b.type !== "emp") blastGrids(lvl, b.x, b.y, Math.min(150, rad * 0.5), fx); hears(lvl, b.x, b.y, 900); }
     fx.addShockwave(b.x, b.y, rad * 0.55, "#ffffff");
     fx.addShockwave(b.x, b.y, rad * 0.95, def.color);
     fx.addShockwave(b.x, b.y, rad * 1.28, def.color);
@@ -7683,7 +7742,7 @@ function updatePlaying(dt) {
       if (en.dead) continue;
       if (Math.hypot(en.cx - b.x, en.cy - b.y) <= rad) {
         if (b.type === "cryo") en.applyStatus("freeze", def.freezeDur || 4.5);
-        if (b.type === "emp") en.applyStatus("stun", def.stunDur || 4.0);
+        if (b.type === "emp") en.dazed = false, en.applyStatus("stun", def.stunDur || 4.0);
         if (b.type === "napalm") en.applyStatus("burn", def.burnDur || 4.5);
         if (b.type === "glue") en.applyStatus("glue", def.glueDur || 4.8);
         const dmg = b.type === "emp" && en.isRobotic ? (def.robotDamage || 6) : (def.damage || 3);
@@ -7736,7 +7795,7 @@ function updatePlaying(dt) {
     b.rot += b.spin * dt;
     b.fuse -= dt;
 
-    let hitNow = b.fuse <= 0 || b.y >= GROUND_Y - 12;
+    let hitNow = b.fuse <= 0 || b.y >= GROUND_Y - 12 || Boolean(lvl.grids && solidAt(lvl, b.x, b.y));
     if (!hitNow) {
       for (const en of state.enemies) {
         if (!en.dead && Math.hypot(en.cx - b.x, en.cy - b.y) < 44) { hitNow = true; break; }
@@ -8200,6 +8259,7 @@ function updatePlaying(dt) {
   const magicTargets = () => aims || (aims = [...state.enemies.filter((e) => !e.dead && !e.flankWaiting).map((e) => ({ id: e.id, x: e.cx, y: e.cy })), ...[state.boss, state.miniBoss].filter((b) => b && b.active && !b.dead).map((b) => ({ id: b.id, x: b.cx, y: b.cy }))]);
   const detonateMortar = (pr) => {
     const rad = (pr.blastRadius || 130) * boomSize;
+    if (lvl.grids) { blastGrids(lvl, pr.x, pr.y, Math.min(120, rad * 0.7), fx); hears(lvl, pr.x, pr.y, 900); }
     askFreeze(TUNE.freezeBlast);
     if (pr.magic) { sound.playMagicBoom(); fx.addMagic(pr.magic, pr.x, pr.y, rad * 2.2, 0.62); fx.addShockwave(pr.x, pr.y, rad, "#a78bff"); fx.burstSparks(pr.x, pr.y, 26, "#c9b8ff"); }
     else { sound.playExplosion(true); fx.addShockwave(pr.x, pr.y, rad, "#ffb84d"); fx.burstDebris(pr.x, pr.y, 18, ["#ffb84d", "#ffd166", "#ff6b2b", "#4a515c"]); }
@@ -8293,6 +8353,15 @@ function updatePlaying(dt) {
     pr.x += pr.vx * dt;
     pr.y += pr.vy * dt;
     pr.life -= dt;
+
+    if (lvl.grids) { // walls stop shots, and shots chip walls
+      const wall = shotMeets(lvl, pr, pr.x - pr.vx * dt, pr.y - pr.vy * dt);
+      if (wall) {
+        pr.x = wall.x; pr.y = wall.y;
+        if (pr.isMortar) detonateMortar(pr); else { const n = pr.friendly ? pr.damage ?? 2 : 1; wall.g.hit(wall.c, wall.r, n, fx); if (pr.friendly) { wall.g.hit(wall.c, wall.r - 1, n * 0.5, fx); wall.g.hit(wall.c, wall.r + 1, n * 0.5, fx); } }
+        if (!(pr.piercing && !solidAt(lvl, wall.x, wall.y))) { if (pr.friendly) landMagic(pr); state.projectiles.splice(i, 1); continue; }
+      }
+    }
 
     // Gravity bombs/mortars/bouncing saw-gears & sludge barrels hit or bounce off the street!
     if (pr.gravity && pr.y >= GROUND_Y - 6) {
@@ -8540,9 +8609,11 @@ function updatePlaying(dt) {
         aimY: p2Input.gpAimY
       };
       p2MoveInput.floorTarget = p2MoveInput.down ? floorTargetFor(p2) : null;
-      p2.update(dt, p2MoveInput, lvl.platforms, p2ArenaBounds, fx, lvl.ladders, lvlWorldW);
+      const p2x = p2.x, p2y = p2.y; p2.holdDown = Boolean(p2MoveInput.down);
+      p2.update(dt, p2MoveInput, ledges(lvl, p2), p2ArenaBounds, fx, lvl.ladders, lvlWorldW);
+      if (lvl.grids) heroMeetsBlocks(lvl, p2, p2x, p2y, fx, burst);
       const shotsBefore = state.projectiles.length;
-      p2.realGun = Boolean(lvl.isHallway); if (p2Input.gpShoot) p2.tryShoot(state.projectiles, fx);
+      p2.realGun = Boolean(lvl.isHallway && !lvl.isRaid); if (p2Input.gpShoot) p2.tryShoot(state.projectiles, fx);
       for (let si = shotsBefore; si < state.projectiles.length; si++) state.projectiles[si].fromP2 = true;
 
       // Gentle camera rubber-band: if P2 falls behind the camera edge, feather-warp right beside P1!
@@ -8616,6 +8687,7 @@ function updatePlaying(dt) {
       // P2 Talon Punch melee hits against enemies, crates, barrels & bosses!
       const p2Punch = p2.punchHitbox;
       if (p2Punch) {
+        if (lvl.grids && punchGrids(lvl, p2, p2Punch, p2.profile.punchDamage || 1, fx, burst) && lvl.raid) hears(lvl, p2.footX, p2.footY - 50, 260);
         const p2Dmg = (p2.profile.punchDamage || 1) + (p2.bonusDamage || 0);
         for (const cr of lvl.crates) {
           if (cr.broken) continue;
@@ -8635,7 +8707,7 @@ function updatePlaying(dt) {
           if (en.dead || en.flankWaiting || p2.punchHitIds.has(en.id)) continue;
           if (aabbOverlap(p2Punch, en)) {
             p2.punchHitIds.add(en.id);
-            const killed = en.damage(p2Dmg, p2.facing, fx, "punch");
+            const killed = en.damage(quietHit(lvl, en, p2) ? 99 : p2Dmg, p2.facing, fx, "punch");
             p2.addSuper(killed ? 16 : 8);
             if (killed) {
               state.kills++;

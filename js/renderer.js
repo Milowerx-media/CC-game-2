@@ -1,23 +1,24 @@
-import { hiCell } from "./hires.js?v=535";
-import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=535";
-import { drawBarrel, barrelOf } from "./barrels.js?v=535";
-import { drawTomcat } from "./tomcat.js?v=535";
-import { drawStormSky, drawStormRain } from "./storm.js?v=535";
-import { drawKo } from "./bossanim.js?v=535";
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=535";
-import { bossAnim } from "./bossanim.js?v=535";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=535";
-import { drawFreed } from "./redeyes.js?v=535";
-import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=535";
-import { talkOpen } from "./beaks.js?v=535";
-import { HERO_SIZE, thugScale } from "./entities.js?v=535";
+import { hiCell } from "./hires.js?v=536";
+import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=536";
+import { drawBarrel, barrelOf } from "./barrels.js?v=536";
+import { drawTomcat } from "./tomcat.js?v=536";
+import { drawStormSky, drawStormRain } from "./storm.js?v=536";
+import { drawKo } from "./bossanim.js?v=536";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=536";
+import { bossAnim } from "./bossanim.js?v=536";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=536";
+import { drawFreed } from "./redeyes.js?v=536";
+import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=536";
+import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=536";
+import { talkOpen } from "./beaks.js?v=536";
+import { HERO_SIZE, thugScale } from "./entities.js?v=536";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=535";
+} from "./level.js?v=536";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -514,7 +515,7 @@ export function renderGame(ctx, state) {
   // 2. SEAMLESS 1.0x STITCHED HD CITY PANORAMA BOULEVARD (or Multi-Floor Infested Hallway Corridor!)
   const isOppositeSide = Boolean(level && level.isOppositeSide);
   if (isHallway) {
-    drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor);
+    if (level.isRaid) drawRaidBack(ctx, level, cameraX, W, time); else drawHallwayInterior(ctx, assets, level, cameraX, time, W, H, nearDoor);
   } else if (usePhotoGround) {
     ctx.save();
     if (isOppositeSide) {
@@ -777,6 +778,7 @@ export function renderGame(ctx, state) {
     drawFireHazard(ctx, hz, time);
   }
 
+  if (level.grids) { if (!level.isRaid) for (const g of level.grids) g.drawBack(ctx, cameraX, W); reView(); }
   // 7. Destructible Crates & Explosive Fuel Barrels!
   for (const c of level.crates) {
     if (c.broken) continue;
@@ -788,7 +790,7 @@ export function renderGame(ctx, state) {
       if (b.exploded) continue;
       if (b.x + b.w < cameraX - 80 || b.x > cameraX + W + 80) continue;
       drawExplosiveBarrel(ctx, assets, b, time);
-      drawBlastHint(ctx, b, 165 * (player.blastCore ? TUNE.blastCore : 1), enemies, time);
+      if (!level.isRaid || raidLit(level, b.x, b.y)) drawBlastHint(ctx, b, 165 * (player.blastCore ? TUNE.blastCore : 1), enemies, time);
     }
   }
   // 7b. Secret Armored Syndicate Safes (Clickable to Pick Lock!) & Interactive Destructible Street Props
@@ -823,6 +825,7 @@ export function renderGame(ctx, state) {
   }
 
   reView();
+  if (level.isRaid) { drawRaidPeople(ctx, level, time); reView(); }
   drawFreed(ctx, assets, time);
   // 9. Enemies
   for (const en of enemies) {
@@ -832,6 +835,8 @@ export function renderGame(ctx, state) {
   }
 
   reView();
+  if (level.isRaid) { drawRaidDark(ctx, level); reView(); }
+  if (level.grids) { for (const g of level.grids) g.draw(ctx, cameraX, W, time); reView(); }
   // 10a. Mid-Level Mini-Boss (Ratini in Armored Scrap-Mech & Chapter Mid-Bosses!)
   if (miniBoss && !miniBoss.dead && miniBoss.active && miniBoss.x < cameraX + W + 280) {
     ctx.save();
@@ -1058,6 +1063,7 @@ export function renderGame(ctx, state) {
 
   ctx.restore();
 
+  if (level.isRaid) drawRaidHud(ctx, level, W);
   // 19. Crisp black fade-cut overlay when climbing stairwell floors or entering/exiting infested hallways!
   if (hallFade > 0.01) {
     ctx.setTransform(cs, 0, 0, cs, 0, 0);
@@ -2049,7 +2055,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=535`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=536`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2070,7 +2076,7 @@ function tintedArt(name, tint) {
 }
 
 function drawRealDoor(ctx, d, isNear, time) {
-  const bugs = Boolean(d.isDungeon), w = d.w, cx = d.x + w * 0.5, base = d.doorBotY, h = base - d.doorTopY;
+  const bugs = Boolean(d.isDungeon && !d.raid), w = d.w, cx = d.x + w * 0.5, base = d.doorBotY, h = base - d.doorTopY;
   const lamp = doorArt(bugs ? "door_lamp_red" : "door_lamp_green");
   if (d.jamb === "mound") {
     const pile = tintedArt(`door_mound${d.mound}`, MOUND_TINT[d.theme]), k = h / 344; // the timber opening takes a 216 x 344 door
@@ -2079,10 +2085,10 @@ function drawRealDoor(ctx, d, isNear, time) {
       ctx.drawImage(pile, cx - pile.width * k * 0.5, base - (pile.height - MOUND_SILL[d.mound - 1]) * k, pile.width * k, pile.height * k);
     }
   }
-  const leaf = d.jamb === "painted" ? null : d.jamb === "bay" ? doorArt("door_bay") : doorArt(bugs ? "door_bugs" : /ARMORY|VAULT|BANK/.test(d.name || "") ? "door_vault" : "door_shop"), over = leaf && bugs && d.jamb !== "bay" ? w * 0.07 : 0; // the planks stick out past the frame
+  const leaf = d.jamb === "painted" ? null : d.jamb === "bay" ? doorArt("door_bay") : doorArt(bugs ? "door_bugs" : d.raid || /ARMORY|VAULT|BANK/.test(d.name || "") ? "door_vault" : "door_shop"), over = leaf && bugs && d.jamb !== "bay" ? w * 0.07 : 0; // the planks stick out past the frame
   if (leaf) ctx.drawImage(leaf, d.x - over, d.doorTopY, w + over * 2, h);
   // light over the door and on the ground, so it reads from across the street
-  const rgb = bugs ? "255,64,48" : "120,255,130", pulse = (isNear ? 0.38 : 0.22) + Math.sin(time * (bugs ? 5 : 2)) * 0.05, reach = Math.min(110, 46 + w * 0.6);
+  const rgb = bugs ? "255,64,48" : d.raid ? "90,170,255" : "120,255,130", pulse = (isNear ? 0.38 : 0.22) + Math.sin(time * (bugs ? 5 : 2)) * 0.05, reach = Math.min(110, 46 + w * 0.6);
   const lampY = d.doorTopY - 12, glow = ctx.createRadialGradient(cx, lampY, 4, cx, lampY + 14, reach);
   glow.addColorStop(0, `rgba(${rgb},${pulse})`); glow.addColorStop(1, `rgba(${rgb},0)`);
   ctx.fillStyle = glow; ctx.fillRect(cx - reach, lampY - reach, reach * 2, reach * 2.2);
@@ -2143,7 +2149,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
     const topY = (d.doorTopY || (d.y - 175)) - 24;
     const bob = isNear ? Math.sin(time * 6.5) * 3 : 0;
     const badgeY = Math.max(58, topY - 18 + bob);
-    const badgeText = isNear ? `[Y / E] ENTER ${d.name}` : d.sign;
+    const badgeText = isNear ? `[Y / E] ${d.raid ? "RAID" : "ENTER"} ${d.name}` : d.raid ? `RAID: ${d.sign}` : d.sign;
     ctx.font = isNear ? "900 12px monospace" : "800 10px monospace";
     ctx.textAlign = "center";
     const pw = ctx.measureText(badgeText).width + (isNear ? 22 : 16);
@@ -2315,7 +2321,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
 // Pictures only this file needs. null until they have loaded.
 const extraArt = new Map();
 function extra(src) {
-  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=535`; extraArt.set(src, im); }
+  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=536`; extraArt.set(src, im); }
   const im = extraArt.get(src); return im.complete && im.naturalWidth ? im : null;
 }
 if (typeof Image !== "undefined") { extra("assets/crates.webp"); extra("assets/hydrant_water.webp"); }
@@ -3530,7 +3536,7 @@ function drawEnemy(ctx, assets, en, time) {
     ctx.font = "900 10px monospace";
     ctx.textAlign = "center";
     ctx.fillStyle = "#e2a8ff";
-    ctx.fillText("⚡ EMP STUNNED", en.cx, en.y - (en.freezeTimer > 0 ? 30 : 18));
+    ctx.fillText(en.dazed ? "DAZED" : "⚡ EMP STUNNED", en.cx, en.y - (en.freezeTimer > 0 ? 30 : 18));
     ctx.restore();
   }
 

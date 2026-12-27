@@ -2,7 +2,7 @@
 // Whoever it gets hold of has glowing red eyes and fights for him. That is every thug in the game. The bosses do it on purpose.
 // Bring one of them down and the red goes out: whoever is underneath wakes up, jumps for joy and runs home.
 // EYES says where the eyes are in every drawing of every villain sheet (cells are 256 x 256): [size, walk, run, turn, attack], each frame x,y for every eye. 0 = you can't see them.
-import { sound } from "./audio.js?v=535";
+import { sound } from "./audio.js?v=536";
 
 const EYES = {
   henchHound: [1, [[160,64],[164,82],[160,63],[160,64],[164,82],[160,66]], [[160,64],[164,82],[160,63],[160,64],[164,82],[160,66]], [[147,65],0,0,0,[110,66]], [[134,64],[128,68],[156,70],[156,63]]],
@@ -59,7 +59,7 @@ const SHEET_OF = { brute: "henchBrute", ferret: "henchFerret", saboteur: "henchS
   greaseRat: "henchGrease", tinPigeon: "henchPigeon", armadillo: "henchArmadillo", tarantula: "henchTarantula", pipeBadger: "henchBadger2" };
 const GROUND = 620;
 
-export const FREED = { list: [], run: 0 }; // run = how many this level
+export const FREED = { list: [], run: 0, indoors: false }; // run = how many this level
 
 export const sheetOf = (type) => SHEET_OF[type] || null;
 export function countFreed() { FREED.run++; }
@@ -79,7 +79,7 @@ export function wakeUp(en, fx) {
 // Everybody again, happy and empty handed: assets/freed_cheer.webp, 224 x 240 a drawing, 16 across, 6 drawings each: fist up, jumping, and 4 of running.
 const CHEER = ["armadillo", "badger2", "barkington", "boomer", "buzzard", "cricket", "drill", "ferret", "grease", "hound", "lynx", "mole", "mongrel", "newt", "pigeon", "pollen", "saboteur", "scout", "static", "tarantula", "tire", "toad", "tomcat", "tortoise", "welder", "wolf"];
 let cheerArt = null;
-if (typeof Image !== "undefined") { cheerArt = new Image(); cheerArt.src = "assets/freed_cheer.webp?v=535"; }
+if (typeof Image !== "undefined") { cheerArt = new Image(); cheerArt.src = "assets/freed_cheer.webp?v=536"; }
 // false = no such drawing (or not loaded yet), so use the old one
 export function drawCheer(ctx, sheet, pose, scale, tilt = 0) {
   const i = CHEER.indexOf(sheet.slice(5).toLowerCase()); if (i < 0 || !cheerArt || !cheerArt.naturalWidth) return false;
@@ -98,7 +98,8 @@ export function updateFreed(dt) {
     if (q.y < q.floor) { q.vy += 1300 * dt; q.y = Math.min(q.floor, q.y + q.vy * dt); if (q.y < q.floor) continue; }
     const before = q.p; q.p += dt;
     if (before < SHAKE && q.p >= SHAKE) { q.boom = q.t; cheer(); }
-    if (q.p > RUN) q.x += Math.min(1, (q.p - RUN) / 0.25) * q.pace * dt;
+    if (FREED.indoors && q.p > RUN) q.p = Math.max(q.p, GONE - 0.35); // indoors he just slips away
+    else if (q.p > RUN) q.x += Math.min(1, (q.p - RUN) / 0.25) * q.pace * dt;
   }
   FREED.list = FREED.list.filter((q) => q.p < GONE && q.t < GONE + 3);
 }
