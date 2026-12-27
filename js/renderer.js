@@ -2119,7 +2119,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
   ctx.save();
   const bx = d.x;
   const by = d.y - d.h;
-  const isTrader = d.id === "tavern" || d.id === "outpost" || d.id === "bazaar";
+  const isTrader = d.id === "tavern" || d.id === "outpost" || d.id === "bazaar" || d.id === "records" || d.id === "techvault";
   const isSupply = d.id === "supply" || d.id === "clinic" || d.id === "repair" || d.id === "armory";
   const previewMap = {
     tavern: assets.interiorBar || assets.interiorTrader,
@@ -2128,6 +2128,8 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
     repair: assets.interiorRepair,
     armory: assets.interiorArmory,
     bazaar: assets.interiorBazaar,
+    records: assets.interiorRecords,
+    techvault: assets.interiorTechvault,
     outpost: assets.interiorTrader,
     bunker: assets.interiorHideout
   };

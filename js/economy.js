@@ -232,6 +232,26 @@ export const SCAVENGE_LOOT_TABLE = [
     desc: "His second copy. The one nobody touches. Worth 1,000 water, if you could ever part with it."
   },
 
+  { // Harry's gift, once you are friends. Never found anywhere.
+    id: "harrys_cd", name: "HARRY'S MILE ZERO CD", category: "relic", rarity: "legendary", cd: true, gift: true,
+    art: "cd_the_distance", colors: ["#ffb45c", "#7fd6b4", "#1d2f57"],
+    sellValue: 1000, weight: 0.1,
+    desc: "Best thing in the shop, says Harry, and he owns nine accordions. Worth 1,000 water, if you could ever part with it."
+  },
+  // Harry's collectibles. Filed under tech so the count of 8 relics for the Phoenix Cannon stays 8.
+  {
+    id: "four_track", name: "FOUR-TRACK TAPE MACHINE", category: "tech", rarity: "rare",
+    art: "four_track", colors: ["#ffb45c", "#7eefff", "#3a2718"],
+    sellValue: 62, weight: 3.5,
+    desc: "Four tracks is plenty, says Harry."
+  },
+  {
+    id: "old_synth", name: "ANALOG SYNTHESIZER", category: "tech", rarity: "rare",
+    art: "old_synth", colors: ["#ffb45c", "#7eefff", "#3a2718"],
+    sellValue: 78, weight: 5,
+    desc: "Goes out of tune when it rains."
+  },
+
   // === MILE ZERO CDS: the most valuable things in Ellay. `cd: true` keeps them out of ordinary loot rolls and SELL ALL. ===
   {
     id: "cd_american_dream", name: "MILE ZERO: MY AMERICAN DREAM", category: "relic", rarity: "legendary", cd: true,
@@ -427,6 +447,130 @@ export const BOMB_CATALOG = {
 // Individual Character Merchant Profiles — EVERY character in Ellay has their own specialty,
 // Water Vial budget, stock size (some carry only 3 items!), and unique signature goods!
 export const MERCHANT_PROFILES = {
+  andy: {
+    id: "andy",
+    merchantName: "ANDY",
+    shopTitle: "ANDY'S TECH VAULT",
+    specialty: "HIGH-END WEAPONS & TECH",
+    shortTag: "HIGH-END WEAPONS & TECH",
+    startVials: 1500,
+    accent: "#4fd8ff",
+    stock: [
+      {
+        id: "andy_overcharger", name: "TWIN-CORE OVERCHARGER", category: "weapons", rarity: "legendary",
+        art: "plasma_barrel", colors: ["#4fd8ff", "#ffd166", "#14283a"], price: 520, weight: 3,
+        stat: "PERMANENT +2 FIREPOWER",
+        desc: "Two plasma cores where the manual says one. The manual is wrong. Lasts forever.",
+        effect: "andy_dmg",
+        maxPurchases: 1
+      },
+      {
+        id: "andy_exosuit", name: "CARBON-WEAVE EXOSUIT", category: "armor", rarity: "legendary",
+        art: "armor_vest", colors: ["#4fd8ff", "#ffd166", "#14283a"], price: 460, weight: 4,
+        stat: "PERMANENT +4 MAX HP",
+        desc: "Lighter than a T-shirt. Tougher than a bank. Costs like one too.",
+        effect: "andy_hp",
+        maxPurchases: 1
+      },
+      {
+        id: "andy_quantum_cell", name: "QUANTUM POWER CELL", category: "weapons", rarity: "epic",
+        art: "fusion_cell", colors: ["#4fd8ff", "#ffd166", "#14283a"], price: 180, weight: 1.2,
+        stat: "TRIPLE POWER FOR 90 SECONDS",
+        desc: "Three times the punch for three times as long. Do not shake.",
+        effect: "andy_mega"
+      },
+      {
+        id: "andy_vortex_case", name: "CASE OF 10 VORTEX BOMBS", category: "weapons", rarity: "epic",
+        art: "bomb_plasma", colors: ["#4fd8ff", "#ffd166", "#14283a"], price: 190, weight: 8,
+        stat: "+10 VORTEX BOMBS",
+        desc: "A briefcase full of tiny black holes. Do not check it as luggage.",
+        effect: "andy_bombs"
+      },
+      {
+        id: "andy_force_field", name: "FORCE FIELD, BUSINESS EDITION", category: "armor", rarity: "epic",
+        art: "shield_cell", colors: ["#4fd8ff", "#ffd166", "#14283a"], price: 150, weight: 1.5,
+        stat: "FULL HP + 3 SHIELDS",
+        desc: "The home edition has ads.",
+        effect: "andy_shield"
+      },
+      {
+        id: "andy_super_battery", name: "MILITARY SUPER BATTERY", category: "tech", rarity: "rare",
+        art: "super_battery", colors: ["#4fd8ff", "#ffd166", "#14283a"], price: 120, weight: 1,
+        stat: "FULL SUPER METER",
+        desc: "Zero to a hundred before you finish reading the warranty.",
+        effect: "andy_super"
+      }
+    ]
+  },
+  harry: {
+    id: "harry",
+    merchantName: "HARRY",
+    shopTitle: "HARRY'S VINTAGE GEAR",
+    specialty: "OLD MUSIC EQUIPMENT",
+    shortTag: "VINTAGE MUSIC GEAR",
+    startVials: 420,
+    accent: "#ffb45c",
+    stock: [
+      {
+        id: "harry_tube_amp", name: "WARM TUBE AMP", category: "weapons", rarity: "epic",
+        art: "tube_amp", colors: ["#ffb45c", "#7eefff", "#3a2718"], price: 46, weight: 6,
+        stat: "TRIPLE POWER",
+        desc: "Hum included. Plug it in and everything you own gets louder.",
+        effect: "mega"
+      },
+      {
+        id: "harry_old_guitar", name: "SUNBURST ELECTRIC GUITAR", category: "weapons", rarity: "rare",
+        art: "old_guitar", colors: ["#ffb45c", "#7eefff", "#3a2718"], price: 40, weight: 3.2,
+        stat: "+65 SUPER CHARGE",
+        desc: "One power chord and your super move is nearly ready.",
+        effect: "super65"
+      },
+      {
+        id: "harry_fuzz_pedal", name: "FUZZ PEDAL", category: "weapons", rarity: "uncommon",
+        art: "fuzz_pedal", colors: ["#ffb45c", "#7eefff", "#3a2718"], price: 18, weight: 0.8,
+        stat: "RAPID FIRE",
+        desc: "Makes one note sound like a swarm of bees. Harry says that is the point.",
+        effect: "rapid"
+      },
+      {
+        id: "harry_headphones", name: "BIG OLD HEADPHONES", category: "armor", rarity: "uncommon",
+        art: "headphones", colors: ["#ffb45c", "#7eefff", "#3a2718"], price: 26, weight: 0.6,
+        stat: "+2 ENERGY SHIELDS",
+        desc: "So padded that you cannot hear trouble, and trouble cannot hurt you. Twice.",
+        effect: "shield2"
+      },
+      {
+        id: "harry_stage_mic", name: "CHROME STAGE MICROPHONE", category: "aid", rarity: "uncommon",
+        art: "stage_mic", colors: ["#ffb45c", "#7eefff", "#3a2718"], price: 20, weight: 0.9,
+        stat: "+40 SUPER CHARGE",
+        desc: "Is this thing on? It is now.",
+        effect: "super40"
+      },
+      {
+        id: "harry_boom_box", name: "TWIN-CASSETTE BOOM BOX", category: "aid", rarity: "rare",
+        art: "boom_box", colors: ["#ffb45c", "#7eefff", "#3a2718"], price: 30, weight: 4,
+        stat: "FULL HEALTH",
+        desc: "Side one fixes everything. Side two is polka.",
+        effect: "heal_full"
+      },
+      {
+        id: "harry_four_track", name: "FOUR-TRACK TAPE MACHINE", category: "relic", rarity: "rare",
+        art: "four_track", colors: ["#ffb45c", "#7eefff", "#3a2718"], price: 60, weight: 3.5,
+        stat: "COLLECTIBLE (STASH)",
+        desc: "Every fader works if you hit it. Collectors pay well for these.",
+        effect: "stash:four_track",
+        maxPurchases: 1
+      },
+      {
+        id: "harry_old_synth", name: "ANALOG SYNTHESIZER", category: "relic", rarity: "rare",
+        art: "old_synth", colors: ["#ffb45c", "#7eefff", "#3a2718"], price: 75, weight: 5,
+        stat: "COLLECTIBLE (STASH)",
+        desc: "Goes out of tune when it rains. So does Harry.",
+        effect: "stash:old_synth",
+        maxPurchases: 1
+      }
+    ]
+  },
   milo: {
     id: "milo",
     merchantName: "MILO",
@@ -1639,6 +1783,8 @@ export const STORE_DEFAULT_MERCHANT = {
   repair: "brutus",
   armory: "strider",
   bazaar: "mane",
+  records: "harry",
+  techvault: "andy",
   outpost: "brutus",
   bunker: "mane"
 };
@@ -1674,7 +1820,9 @@ export const NPC_MERCHANT_MAP = {
   sarge: "mane",
   armory_lion: "mane",
   bazaar_lion: "mane",
-  milo: "milo"
+  milo: "milo",
+  harry: "harry",
+  andy: "andy"
 };
 
 export function resolveMerchantId(npc = null, storeId = "tavern") {

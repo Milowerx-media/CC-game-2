@@ -70,7 +70,7 @@ AGENT PETRA: 42 LINES
 11. Tag, you're scrapped!
      petra_kill_17.mp3
 
-12. Swift, silent, and seriously deadly!
+12. Swift, silent, and seriously good!
      petra_kill_18.mp3
 
 13. That's what happens when you step into my lane!
@@ -115,7 +115,7 @@ AGENT PETRA: 42 LINES
 
 --- Picking up a power-up ---
 
-25. Just my size, and deadly!
+25. Just my size, and just my style!
      petra_powerup_03.mp3
 
 26. Upgraded and ready to shred!

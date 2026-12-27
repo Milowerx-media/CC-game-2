@@ -836,6 +836,35 @@ export const INTERIORS = {
     ]
   },
 
+  records: { // Harry's record shop (painted with Gemini). Harry and Milo both stroll around the floor.
+    id: "records",
+    artKey: "interiorRecords",
+    name: "HARRY'S RECORDS & VINTAGE GEAR",
+    subtitle: "SAFE ZONE // VINYL, CDS AND OLD MUSIC GEAR",
+    streetX: 3594,
+    accentColor: "#ffb45c",
+    walkBounds: { minY: 514, maxY: 676, leftAtTop: 330, rightAtTop: 985, leftAtBottom: 190, rightAtBottom: 1090, scaleAtTop: 0.92, scaleAtBottom: 1.48 },
+    jukebox: { art: "supply", ix: 326, iy: 372, iw: 98.67, ih: 134.67, x: 375, y: 439, w: 64, h: 100, standX: 384, standY: 526, r: 58 },
+    spawn: { x: 640, y: 648 },
+    exitZone: { x: 545, y: 644, w: 190, h: 48 },
+    fgOverlays: [],
+    sunbeams: [{ x1: 590, x2: 760, yTop: 40, yBot: 600 }, { x1: 770, x2: 900, yTop: 40, yBot: 600 }],
+    npcs: []
+  },
+  techvault: { // Andy's place: an old server room in a bank vault (painted with Gemini). The best gear in the city, at the worst prices.
+    id: "techvault",
+    artKey: "interiorTechvault",
+    name: "ANDY'S TECH VAULT",
+    subtitle: "SAFE ZONE // HIGH-END WEAPONS AND TECH",
+    streetX: 14350,
+    accentColor: "#4fd8ff",
+    walkBounds: { minY: 494, maxY: 676, leftAtTop: 395, rightAtTop: 905, leftAtBottom: 170, rightAtBottom: 1110, scaleAtTop: 0.88, scaleAtBottom: 1.48 },
+    spawn: { x: 640, y: 648 },
+    exitZone: { x: 545, y: 644, w: 190, h: 48 },
+    fgOverlays: [],
+    sunbeams: [],
+    npcs: []
+  },
   bazaar: {
     id: "bazaar",
     artKey: "interiorBazaar",
@@ -943,10 +972,10 @@ const MILO_HELLOS = [
 ];
 const MILO_GIFT = 5, MILO_FRIEND = ["npc_milo_friend", "There's my favorite customer. Don't tell the others."];
 
-// Milo stands on the Bazaar floor, not on the furniture, so he can stroll around. He has a walk in all four directions.
-INTERIORS.bazaar.npcs.push({
+// Milo hangs out in Harry's record shop and strolls around. He has a walk in all four directions.
+INTERIORS.records.npcs.push({
   id: "milo", sprite: "milo", name: "MILO", role: "Records & Movies",
-  x: 440, y: 586, interactX: 490, interactY: 596, scale: 0.98, interactRadius: 118, patrolRangeX: 90, patrolRangeY: 34,
+  x: 500, y: 612, interactX: 540, interactY: 622, scale: 0.98, interactRadius: 118, patrolRangeX: 90, patrolRangeY: 34,
   behindCounter: false, accent: "#e0483a", talked: false, giftGiven: false,
   // Two subjects: animation, and Mile Zero. The first hello is always the same; after that every visit is the next one of MILO_CHATS.
   chat: 0, chatOpen: false, chats: MILO_CHATS,
@@ -967,6 +996,89 @@ INTERIORS.bazaar.npcs.push({
   }
 });
 
+// Harry runs the record shop. He fixes old music gear and tells you rock trivia. Every fact here was checked: keep it that way when adding more.
+const HARRY_CHATS = [
+  ["Around 1940, Les Paul bolted a neck and two pickups onto a four by four chunk of pine. One of the first solid electric guitars. He called it the Log.", "Folks just stared at it. So he sawed a regular guitar in half and stuck the sides on. Now it looked like a guitar, and everybody was happy. That's show business."],
+  ["1964. Dave Davies of the Kinks wants a nastier sound. So he takes a razor blade to the speaker in his little amp. That's You Really Got Me.", "I've got six amps with torn speakers back there. I call them vintage."],
+  ["The fuzz pedal started with an accident. Nashville, 1960. The recording console goes bad in the middle of a Marty Robbins song, and the solo comes out like a swarm of bees.", "They kept it in. Then somebody built a box that does it on purpose. Never fix a thing till you've heard it broken."],
+  ["People will tell you Billy Joel's 52nd Street was the first CD ever sold. Close. It was one of the first fifty, all on the same day. Japan. October first, 1982.", "A fella comes in every week to argue about it. Nice fella. Wrong, but nice."],
+  ["The Dark Side of the Moon stayed on the Billboard album chart for 741 weeks. That's over fourteen years.", "I've had leftovers that long. They were not as good."],
+  ["Jimi Hendrix was left-handed. He took right-handed guitars, flipped them over, and strung them the other way around.", "I tried that once. I put my back out."],
+  ["1948, Columbia brings out the long playing record. A year later, RCA answers with the little 45. They called it the war of the speeds.", "Both sides won. Only war I ever liked."],
+  ["First video MTV ever played? August first, 1981. Video Killed the Radio Star, by the Buggles. Somebody over there had a sense of humor.", "And yet here we are, looking for a radio."],
+  ["Keith Richards says he wrote the riff for Satisfaction in his sleep. He woke up, played back the tape, and there it was. Then a whole lot of snoring.", "I leave a tape running every night. So far it's all snoring."],
+  ["That spooky, wobbly sound on Good Vibrations? Everybody says theremin. It's its cousin, the electro-theremin. You slide a knob instead of waving your paws in the air.", "I had one. Milo sat on it."],
+  ["Queen stacked so many voices on Bohemian Rhapsody that the tape was wearing out. Hold it up to the light and you could see right through it.", "Three guys singing, and it sounds like an opera house. That's not a trick. That's stubborn."],
+  ["Four tracks is plenty. Mile Zero started out with two boom boxes strung together, then stepped up to a four-track tape machine. You'd be amazed what you can do when you can't do much.", "That's the best advice in the shop, and it's free."]
+];
+const HARRY_HELLOS = [
+  [1, "npc_harry_warm_1", "Hey, you came back! Pull up a crate."],
+  [2, "npc_harry_warm_2", "There you are. I was just telling Milo a story. He left."],
+  [3, "npc_harry_warm_3", "Good to see you, kid. I fixed that amp. Then I broke it better."],
+  [4, "npc_harry_warm_4", "I heard the door and hoped it was you. Sit, sit."]
+];
+const HARRY_FRIEND = ["npc_harry_friend", "My favorite set of ears! Come in, come in."];
+INTERIORS.records.npcs.push({
+  id: "harry", sprite: "harry", name: "HARRY", role: "Vintage Music Gear",
+  x: 800, y: 586, interactX: 750, interactY: 600, scale: 0.98, interactRadius: 118, patrolRangeX: 110, patrolRangeY: 40,
+  behindCounter: false, accent: "#ffb45c", talked: false, giftGiven: false,
+  chat: 0, chatOpen: false, chats: HARRY_CHATS,
+  nextChat() { if (!this.giftGiven) return; if (this.chatOpen) this.chat = (this.chat + 1) % HARRY_CHATS.length; this.chatOpen = true; },
+  getDialogue(heroId, giftGiven) {
+    if (!giftGiven) return {
+      lines: ["Come on in. Mind the crates. And don't take the owl personally, he's like that with everybody.", "I'm Harry. I fix up old music gear, and I talk too much about rock and roll. Stick around."],
+      clips: ["npc_harry_hello_1", "npc_harry_hello_2"],
+      reward: { type: "heal_shield", label: "TAKE HALF OF HARRY'S SANDWICH (FULL HP + SHIELD)" }
+    };
+    if ((this.likes || 0) >= MILO_GIFT && !this.gaveCd) return {
+      lines: ["Hang on. I've been saving something for you. It's right here under the counter.", "Mile Zero. Best thing I own, and I own nine accordions. It ought to go to somebody who listens.", "Go on, take it. And play it on the good speakers."],
+      clips: ["npc_harry_gift_1", "npc_harry_gift_2", "npc_harry_gift_3"], reward: { type: "harrys_cd", label: "TAKE HARRY'S MILE ZERO CD (WORTH 1,000 WATER)" }
+    };
+    const lines = [...HARRY_CHATS[this.chat]], clips = lines.map((_, i) => `npc_harry_chat_${this.chat + 1}_${i + 1}`);
+    if (this.fresh) { const h = this.gaveCd ? HARRY_FRIEND : (HARRY_HELLOS.find((q) => q[0] === this.likes) || []).slice(1); if (h.length) { clips.unshift(h[0]); lines.unshift(h[1]); } }
+    return { lines, clips, reward: null };
+  }
+});
+
+// Andy sells the most expensive weapons and tech in the city, and he cannot stop telling you about computers. Facts checked: keep it that way.
+const ANDY_CHATS = [
+  ["The first actual computer bug was a moth. Harvard, 1947. They pulled it out of a relay and taped it into the logbook. I use a flyswatter. Two hundred water."],
+  ["Before it was Google, it was called BackRub. True story. Imagine telling somebody, hang on, let me BackRub that."],
+  ["Google is a misspelling. A googol is a one with a hundred zeros after it. Coincidentally, that's also my price list."],
+  ["Google's first storage rack was built out of LEGO bricks. Ten hard drives, forty gigabytes in all. I respect that. I wouldn't sell it, but I respect it."],
+  ["In 1999 the Google guys offered to sell the whole company for a million dollars, and they'd have taken seven hundred and fifty thousand. Excite said no. And that is why I never haggle."],
+  ["The first Google Doodle was an out of office message. August, 1998. The founders went to Burning Man and put a little stick man in the logo."],
+  ["Gmail launched on April Fools' Day, 2004, with a whole gigabyte of free space. People thought it was a prank."],
+  ["Google used to rent goats to mow the lawn. Real goats. Best tech support I ever heard of. They eat the ticket."],
+  ["There's a life-size T. rex skeleton at Google headquarters. His name is Stan. The staff used to dress him up in pink flamingos. Sorry, nobody tell Madam Plume."],
+  ["The first message ever sent over the internet's grandfather was supposed to be login. It sent the L and the O, and then it crashed. 1969. Not much has changed."],
+  ["The first webcam pointed at a coffee pot. Cambridge, England. Nobody wanted to walk all that way and find it empty. That's not laziness, that's engineering."],
+  ["The first computer mouse was made of wood. Doug Engelbart, 1964. I have a very nice walnut one. You can't afford it."],
+  ["First dot com name ever registered was symbolics dot com. March 15th, 1985. Mine was Andy dot com, slash expensive."],
+  ["Wi-Fi doesn't stand for anything. Somebody just liked how it sounded. I spent a whole week looking it up. On Wi-Fi."],
+  ["Bluetooth is named after a Viking king. Harald Bluetooth. He united Denmark and Norway. I still can't get my speaker to unite with my phone."],
+  ["We use the at sign in email because of Ray Tomlinson. 1971. He looked down at the keyboard, and it was the one nobody was using."],
+  ["Control, alt, delete was one engineer's shortcut. David Bradley, at IBM. He said he may have invented it, but Bill Gates made it famous."],
+  ["IBM's first gigabyte-sized disk drive came out in 1980. It was as big as a refrigerator and weighed over five hundred pounds. Delivery was extra."],
+  ["The computer that took astronauts to the moon had about four kilobytes of working memory. My toaster has more. My toaster has never been to the moon."],
+  ["Ask me the most useful thing in thirty years of IT? Turn it off. Wait. Turn it on again. That one's free. Everything else in here is not."]
+];
+INTERIORS.techvault.npcs.push({
+  id: "andy", sprite: "andy", name: "ANDY", role: "High-End Weapons & Tech",
+  x: 760, y: 570, interactX: 710, interactY: 584, scale: 1.06, interactRadius: 124, patrolRangeX: 130, patrolRangeY: 40,
+  behindCounter: false, accent: "#4fd8ff", talked: false, giftGiven: false,
+  chat: 0, chatOpen: false, chats: ANDY_CHATS,
+  nextChat() { if (!this.giftGiven) return; if (this.chatOpen) this.chat = (this.chat + 1) % ANDY_CHATS.length; this.chatOpen = true; },
+  getDialogue(heroId, giftGiven) {
+    if (!giftGiven) return {
+      lines: ["Hey hey! Welcome to the Tech Vault! I'm Andy. Everything you see is top of the line, and priced like it.", "First one's on the house. After that, bring water. Bring a lot of water."],
+      clips: ["npc_andy_hello_1", "npc_andy_hello_2"],
+      reward: { type: "heal_shield", label: "TAKE ANDY'S FREE SAMPLE (FULL HP + SHIELD)" }
+    };
+    return { lines: [...ANDY_CHATS[this.chat]], clips: [`npc_andy_chat_${this.chat + 1}`], reward: null };
+  }
+});
+
 for (const room of Object.values(INTERIORS)) {
   for (const npc of room.npcs || []) {
     npc.hidesFeet = BEHIND.has(npc.id); // no shadow or ring on the floor: the counter is in the way
@@ -978,7 +1090,8 @@ for (const room of Object.values(INTERIORS)) {
 const COUNTERS = {
   tavern: { top: [[96, 447], [430, 452], [545, 434], [700, 407]], floor: [[640, 604], [742, 512]] },
   supply: { top: [[480, 410], [690, 410]] }, bunker: { top: [[676, 505], [772, 505]] }, outpost: { top: [[560, 396], [772, 396]] },
-  clinic: { top: [[482, 408], [696, 408]] }, repair: { top: [[430, 405], [636, 405]] }, armory: { top: [[374, 466], [908, 466]], floor: [[400, 640], [640, 640], [900, 640]] }, bazaar: { top: [[592, 436], [690, 436]] }
+  clinic: { top: [[482, 408], [696, 408]] }, repair: { top: [[430, 405], [636, 405]] }, armory: { top: [[374, 466], [908, 466]], floor: [[400, 640], [640, 640], [900, 640]] }, bazaar: { top: [[592, 436], [690, 436]] },
+  records: { top: [[545, 384], [900, 384]] }, techvault: { top: [[452, 402], [842, 402]] }
 };
 const topY = (c, x) => { const t = c.top; let i = 0; while (i < t.length - 2 && x > t[i + 1][0]) i++; const [ax, ay] = t[i], [bx, by] = t[i + 1]; return ay + (by - ay) * Math.min(1, Math.max(0, (x - ax) / (bx - ax))); };
 const HOP = 0.42, REACH = 225;
@@ -1805,7 +1918,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
   ctx.save();
   const hasReward = !npc.giftGiven && [
     "bartender", "scavenger", "roxie", "bolt", "sarge", "doc", "wrench", "vex", "barnaby", "maggie",
-    "clinic_doc", "repair_bull", "repair_bolt", "repair_tusk", "armory_strider", "armory_lion", "bazaar_lion", "milo"
+    "clinic_doc", "repair_bull", "repair_bolt", "repair_tusk", "armory_strider", "armory_lion", "bazaar_lion", "milo", "harry", "andy"
   ].includes(npc.id);
   const topOffset = npc.behindCounter
     ? (npc.useCounterSurfaceY ? renderH * 1.15 * (npc.counterShowFrac || 0.56) + 14 : renderH * 0.72)
@@ -2031,6 +2144,8 @@ function drawInteriorHeroArt(ctx, session, assets, player, time) {
 
 // Per-NPC portrait framing & exact eye coordinates (normalized 0..1 on tight PNG) for live blinking & head-tilting!
 const NPC_PORTRAIT_SPECS = {
+  andy: { cropFrac: 0.44, offsetY: 8, pivotU: 0.50, pivotV: 0.24, lidColor: "#7a4f35", creaseColor: "#3a2418", eyes: [{ u: 0.45, v: 0.112, rx: 0.026, ry: 0.012 }, { u: 0.565, v: 0.112, rx: 0.026, ry: 0.012 }] },
+  harry: { cropFrac: 0.44, offsetY: 8, pivotU: 0.50, pivotV: 0.24, lidColor: "#c98a4e", creaseColor: "#6b431f", eyes: [{ u: 0.41, v: 0.118, rx: 0.04, ry: 0.014 }, { u: 0.594, v: 0.118, rx: 0.04, ry: 0.014 }] },
   milo: {
     cropFrac: 0.44, offsetY: 8, pivotU: 0.50, pivotV: 0.28,
     lidColor: "#a3796a", creaseColor: "#4a3024",

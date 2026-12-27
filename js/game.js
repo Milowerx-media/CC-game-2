@@ -3826,7 +3826,15 @@ function applyEconomyEffect(effect, label) {
   const p = state.player;
   const econ = state.econ;
   if (!p) return;
-  if (effect === "rapid") {
+  if (effect.startsWith("andy_")) { // Andy's top shelf
+    if (effect === "andy_dmg") { econ.bonusDamage = (econ.bonusDamage || 0) + 2; p.bonusDamage = econ.bonusDamage; gunReveal("rifle2", true); }
+    else if (effect === "andy_hp") { econ.bonusMaxHp = (econ.bonusMaxHp || 0) + 4; p.bonusMaxHp = econ.bonusMaxHp; p.maxHp = (p.profile.maxHp || 4) + econ.bonusMaxHp; p.hp = p.maxHp; }
+    else if (effect === "andy_mega") { p.megaTimer = Math.max(p.megaTimer, 90); gunReveal("mega", true); }
+    else if (effect === "andy_bombs") { for (let i = 0; i < 5; i++) applyEconomyEffect("bomb_plasma", label); }
+    else if (effect === "andy_shield") { p.hp = p.maxHp; p.shieldCharges = Math.max(3, p.shieldCharges || 0); }
+    else p.addSuper(100);
+    sound.playPowerup();
+  } else if (effect === "rapid") {
     p.rapidTimer = Math.max(p.rapidTimer, 30); gunReveal("rapid", true);
     sound.playPowerup();
   } else if (effect === "mega") {
@@ -4731,9 +4739,10 @@ function npcLineId(npc, hero, idx) {
 
 function openDialogue(npc) {
   if (!state.interior || !npc) return;
-  if (npc.id === "milo") { // he likes you a little more every time you come by. One visit to the shop counts once.
-    if (npc.giftGiven && !state.interior.miloSeen) state.econ.miloLikes = (state.econ.miloLikes || 0) + 1;
-    npc.likes = state.econ.miloLikes || 0; npc.gaveCd = Boolean(state.econ.miloCd); npc.fresh = !state.interior.miloSeen; if (npc.giftGiven) state.interior.miloSeen = true;
+  if (npc.id === "milo" || npc.id === "harry") { // they like you a little more every time you come by. One visit to the shop counts once.
+    const ses = state.interior, seen = ses.met || (ses.met = {}), likes = `${npc.id}Likes`;
+    if (npc.giftGiven && !seen[npc.id]) state.econ[likes] = (state.econ[likes] || 0) + 1;
+    npc.likes = state.econ[likes] || 0; npc.gaveCd = Boolean(state.econ[`${npc.id}Cd`]); npc.fresh = !seen[npc.id]; if (npc.giftGiven) seen[npc.id] = true;
   }
   if (npc.nextChat) npc.nextChat();
   const data = npc.getDialogue(state.selectedHero, npc.giftGiven);
@@ -4793,7 +4802,7 @@ function renderDialogueUI() {
   npc.greetClip = null; npc.sayingLine = lineId;
   npc.readUntil = voices.audible(lineId) ? 0 : performance.now() + 500 + data.lines[idx].length * 52; // sound off: the mouth still shows who is speaking
 
-  if (isLast && data.reward && (!npc.giftGiven || data.reward.type === "milos_cd")) {
+  if (isLast && data.reward && (!npc.giftGiven || isCdGift(data.reward))) {
     ui.dlgRewardBtn.textContent = data.reward.label;
     ui.dlgRewardBtn.classList.remove("hidden");
     ui.dlgNextBtn.textContent = "CLOSE";
@@ -4809,11 +4818,11 @@ function claimNpcReward() {
   if (!ses || !ses.activeNpc || !ses.dialogueData || !ses.dialogueData.reward) return;
   const npc = ses.activeNpc;
   const rw = ses.dialogueData.reward;
-  if (rw.type === "milos_cd") { // the big one
-    if (state.econ.miloCd) return; state.econ.miloCd = npc.gaveCd = true; const cd = SCAVENGE_LOOT_TABLE.find((i) => i.id === "milos_cd"), missing = ALBUMS.find((a) => !hasFoundCd(a.id));
+  if (isCdGift(rw)) { // the big one
+    const had = `${npc.id}Cd`, who = npc.name; if (state.econ[had]) return; state.econ[had] = npc.gaveCd = true; const cd = SCAVENGE_LOOT_TABLE.find((i) => i.id === rw.type), missing = ALBUMS.find((a) => !hasFoundCd(a.id));
     addLootItem(state.econ, cd, 1); if (missing) markCdFound(missing.id); sound.playVictory(); fx.shake(6, 0.3); closeDialogue();
-    reveal.open({ prizes: [{ art: "assets/items/cd_american_dream.png", name: cd.name, desc: `${cd.desc}${missing ? ` It also unlocks ${missing.title} on every jukebox.` : ""}`, tag: "FROM MILO", color: "#ffd166", big: true }], done: () => {} });
-    triggerCampaignAutoSave("MILO'S CD"); return;
+    reveal.open({ prizes: [{ art: `assets/items/${cd.art}.png`, name: cd.name, desc: `${cd.desc}${missing ? ` It also unlocks ${missing.title} on every jukebox.` : ""}`, tag: `FROM ${who}`, color: "#ffd166", big: true }], done: () => {} });
+    triggerCampaignAutoSave(`${who}'S CD`); return;
   }
   if (npc.giftGiven) return;
   npc.giftGiven = true;
@@ -4855,7 +4864,7 @@ function advanceDialogue(now = false) {
     const pitch = npc.id === "bartender" ? 0.78 : npc.id === "roxie" || npc.id === "echo" ? 1.24 : 1.0;
     sound.playTalkBlip(pitch);
     renderDialogueUI();
-  } else if (ses.dialogueData.reward && (!ses.activeNpc.giftGiven || ses.dialogueData.reward.type === "milos_cd")) {
+  } else if (ses.dialogueData.reward && (!ses.activeNpc.giftGiven || isCdGift(ses.dialogueData.reward))) {
     claimNpcReward();
   } else {
     closeDialogue();
@@ -4871,6 +4880,7 @@ function openJukebox() {
   jukebox.show();
 }
 
+const isCdGift = (rw) => Boolean(rw) && (rw.type === "milos_cd" || rw.type === "harrys_cd");
 // Mile Zero CDs are rare. A roll that hits hands out one you have never found first.
 function rollMileZeroCd(chance) {
   if (Math.random() >= chance) return null;
@@ -6236,7 +6246,7 @@ if (ui.btnMapTeleport) {
 if (ui.dlgRewardBtn) ui.dlgRewardBtn.addEventListener("click", () => claimNpcReward());
 if (ui.dlgNextBtn) ui.dlgNextBtn.addEventListener("click", () => {
   const ses = state.interior;
-  if (ses && ses.dialogueData && ses.dialogueIndex >= ses.dialogueData.lines.length - 1 && ses.dialogueData.reward && (!ses.activeNpc.giftGiven || ses.dialogueData.reward.type === "milos_cd")) {
+  if (ses && ses.dialogueData && ses.dialogueIndex >= ses.dialogueData.lines.length - 1 && ses.dialogueData.reward && (!ses.activeNpc.giftGiven || isCdGift(ses.dialogueData.reward))) {
     closeDialogue();
   } else {
     advanceDialogue();

@@ -775,6 +775,8 @@ export class AssetStore {
       loadTo("assets/fg_clinic_desk.png?v=533", (img) => { this.fgClinicDesk = img; }),
       loadTo("assets/fg_bazaar_desk.png?v=533", (img) => { this.fgBazaarDesk = img; }),
       loadTo("assets/fg_trader_desk.png?v=533", (img) => { this.fgTraderDesk = img; }),
+      loadTo("assets/interior_techvault.webp?v=533", (img) => { this.interiorTechvault = img; }),
+      loadTo("assets/interior_records.webp?v=533", (img) => { this.interiorRecords = img; }),
       loadTo("assets/interior_bazaar.png?v=533", (img) => { this.interiorBazaar = img; }),
       loadTo("assets/interior_hideout.png?v=533", (img) => { this.interiorHideout = img; }),
       loadTo("assets/interior_trader.png?v=533", (img) => { this.interiorTrader = img; }),
@@ -803,6 +805,8 @@ export class AssetStore {
       loadTo("assets/npc_owl.png?v=533", (img) => { this.npcs.owl = img; }),
       loadTo("assets/npc_walrus.png?v=533", (img) => { this.npcs.walrus = img; }),
       loadTo("assets/npc_armadillo.png?v=533", (img) => { this.npcs.armadillo = img; }),
+      loadTo("assets/npc_andy.png?v=533", (img) => { this.npcs.andy = img; }),
+      loadTo("assets/npc_harry.png?v=533", (img) => { this.npcs.harry = img; }),
       loadTo("assets/npc_milo.png?v=533", (img) => { this.npcs.milo = img; }),
       loadTo("assets/npc_flamingo.png?v=533", (img) => { this.npcs.flamingo = img; }),
       loadTo("assets/ext_factory.png?v=43", (img) => { this.exteriors.factory = img; }),
@@ -834,7 +838,8 @@ export class AssetStore {
       "water_vial", "medkit_pack", "super_battery", "scrap_crate",
       "cd_american_dream", "cd_love_and_anger", "cd_the_distance",
       "bomb_frag", "bomb_cryo", "bomb_emp", "bomb_napalm", "bomb_plasma", "bomb_glue",
-      "bazooka", "flamethrower", "repulsor_core", "bobby_pins"
+      "bazooka", "flamethrower", "repulsor_core", "bobby_pins",
+      "tube_amp", "old_guitar", "four_track", "old_synth", "stage_mic", "headphones", "boom_box", "fuzz_pedal"
     ];
     const npcWalkKeys = ["cow", "bull", "lion", "tiger", "hawk", "badger", "mouse", "bluebird", "walrus", "robot", "milo"];
     const npcActKeys = ["bull", "lion", "tiger", "hawk", "badger", "bluebird"];

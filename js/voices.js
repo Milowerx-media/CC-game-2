@@ -199,7 +199,7 @@ export const COMBAT_QUIPS = {
       { id: "petra_kill_15", text: "Take a seat and watch how it's done!" },
       { id: "petra_kill_16", text: "Syndicate really scrapes the bottom of the barrel, huh?" },
       { id: "petra_kill_17", text: "Tag—you're scrapped!" },
-      { id: "petra_kill_18", text: "Swift, silent, and seriously deadly!" },
+      { id: "petra_kill_18", text: "Swift, silent, and seriously good!" },
       { id: "petra_kill_19", text: "That's what happens when you step into my lane!" },
       { id: "petra_kill_20", text: "Case closed!" }
     ],
@@ -224,7 +224,7 @@ export const COMBAT_QUIPS = {
     powerup: [
       { id: "petra_powerup_01", text: "Oh yeah—now we're talking!" },
       { id: "petra_powerup_02", text: "Ooh, this is gonna be fun!" },
-      { id: "petra_powerup_03", text: "Just my size—and deadly!" },
+      { id: "petra_powerup_03", text: "Just my size—and just my style!" },
       { id: "petra_powerup_04", text: "Upgraded and ready to shred!" },
       { id: "petra_powerup_05", text: "Now that's a serious piece of tech!" },
       { id: "petra_powerup_06", text: "Watch out boys—Petra's supercharged!" }

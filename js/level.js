@@ -1176,9 +1176,12 @@ function buildLevel1Data() {
   const doors = [
     { id: "repair", x: 1283, y: GROUND_Y, w: 157, h: 350, doorTopY: 312, doorBotY: 512, jamb: "bay", name: "SCRAP & REPAIR GARAGE", sign: "SCRAP & REPAIR", accent: "#ffae36", integratedBackdrop: true },
     { id: "supply", x: 1850, y: GROUND_Y, w: 66, h: 350, doorTopY: 414, doorBotY: 543, jamb: "leaf", name: "METRO SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff", integratedBackdrop: true },
+    { id: "records", x: 14034, y: GROUND_Y, w: 49, h: 350, doorTopY: 438, doorBotY: 556, jamb: "leaf", name: "HARRY'S RECORDS & VINTAGE GEAR", sign: "HARRY'S RECORDS", accent: "#ffb45c", integratedBackdrop: true },
+    { id: "records", x: 3594, y: GROUND_Y, w: 49, h: 350, doorTopY: 438, doorBotY: 556, jamb: "leaf", name: "HARRY'S RECORDS & VINTAGE GEAR", sign: "HARRY'S RECORDS", accent: "#ffb45c", integratedBackdrop: true },
     { id: "tavern", x: 3140, y: GROUND_Y, w: 89, h: 350, doorTopY: 402, doorBotY: 560, jamb: "leaf", name: "THE RUSTY TAP // CAFE BAR", sign: "THE RUSTY TAP", accent: "#ff9f2e", integratedBackdrop: true },
     { id: "clinic", x: 6660, y: GROUND_Y, w: 62, h: 350, doorTopY: 423, doorBotY: 520, jamb: "leaf", name: "COUNTY HOSPITAL // CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878", integratedBackdrop: true },
     { id: "armory", x: 9221, y: GROUND_Y, w: 129, h: 350, doorTopY: 336, doorBotY: 499, jamb: "bay", name: "WAREHOUSE ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a", integratedBackdrop: true },
+    { id: "techvault", x: 14350, y: GROUND_Y, w: 68, h: 350, doorTopY: 422, doorBotY: 537, jamb: "leaf", name: "ANDY'S TECH VAULT", sign: "ANDY'S TECH VAULT", accent: "#4fd8ff", integratedBackdrop: true },
     { id: "bazaar", x: 13580, y: GROUND_Y, w: 89, h: 350, doorTopY: 402, doorBotY: 560, jamb: "leaf", name: "ELLAY GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8", integratedBackdrop: true }
   ];
 
@@ -1346,11 +1349,13 @@ function buildChapterLevelData(levelIdx) {
   // in each level's custom 5-strip 1680x720 3D panorama (THEME_PANO_STEP = 1540px, 5-strip cycle = 7700px)!
   const doorThemes = {
     1: [
+      { id: "records", x: 8750, w: 155, doorTopY: 295, doorBotY: 500, name: "HARRY'S RECORDS & VINTAGE GEAR", sign: "HARRY'S RECORDS", accent: "#ffb45c" },
       { id: "repair", x: 2280, w: 200, doorTopY: 268, doorBotY: 506, name: "SUBWAY SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffae36" },
       { id: "bazaar", x: 7380, w: 165, doorTopY: 310, doorBotY: 550, name: "UNDERGROUND GRAND BAZAAR", sign: "GRAND BAZAAR", accent: "#45e6a8" },
       { id: "armory", x: 9980, w: 200, doorTopY: 268, doorBotY: 506, name: "SUBWAY ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
     ],
     2: [
+      { id: "techvault", x: 1785, w: 130, doorTopY: 310, doorBotY: 525, name: "ANDY'S TECH VAULT", sign: "ANDY'S TECH VAULT", accent: "#4fd8ff" },
       { id: "repair", x: 1005, w: 175, doorTopY: 280, doorBotY: 485, name: "HARBOR SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" },
       { id: "tavern", x: 2305, w: 150, doorTopY: 315, doorBotY: 505, name: "DOCKSIDE RUSTY TAP BAR", sign: "THE RUSTY TAP", accent: "#5ceeff" },
       { id: "armory", x: 5360, w: 200, doorTopY: 268, doorBotY: 506, name: "HARBOR ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" }
@@ -1361,16 +1366,19 @@ function buildChapterLevelData(levelIdx) {
       { id: "clinic", x: 7510, w: 130, doorTopY: 300, doorBotY: 540, name: "FOUNDRY CLINIC & CHEMS", sign: "CLINIC & CHEMS", accent: "#67e878" }
     ],
     4: [
+      { id: "records", x: 8475, w: 150, doorTopY: 315, doorBotY: 540, name: "HARRY'S RECORDS & VINTAGE GEAR", sign: "HARRY'S RECORDS", accent: "#ffb45c" },
       { id: "repair", x: 2280,  w: 200, doorTopY: 268, doorBotY: 506, name: "AIRSHIP SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#ffae36" },
       { id: "armory", x: 9980,  w: 200, doorTopY: 268, doorBotY: 506, name: "AIRSHIP ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" },
       { id: "bazaar", x: 11530, w: 190, doorTopY: 320, doorBotY: 520, name: "STOWAWAY CREW BAZAAR", sign: "CREW BAZAAR", accent: "#ffd166" }
     ],
     5: [
+      { id: "techvault", x: 5260, w: 140, doorTopY: 300, doorBotY: 540, name: "ANDY'S TECH VAULT", sign: "ANDY'S TECH VAULT", accent: "#4fd8ff" },
       { id: "repair", x: 1080,  w: 185, doorTopY: 290, doorBotY: 520, name: "PARK RANGER SCRAP & REPAIR", sign: "SCRAP & REPAIR", accent: "#7eff4d" },
       { id: "supply", x: 3560,  w: 175, doorTopY: 315, doorBotY: 535, name: "RUINED MALL SUPPLY & TRADE", sign: "SUPPLY & TRADE", accent: "#5ceeff" },
       { id: "clinic", x: 10140, w: 155, doorTopY: 300, doorBotY: 540, name: "PARK QUARANTINE CLINIC", sign: "CLINIC & CHEMS", accent: "#67e878" }
     ],
     6: [
+      { id: "records", x: 11120, w: 140, doorTopY: 310, doorBotY: 545, name: "HARRY'S RECORDS & VINTAGE GEAR", sign: "HARRY'S RECORDS", accent: "#ffb45c" },
       { id: "repair", x: 2280,  w: 185, doorTopY: 270, doorBotY: 520, name: "CITADEL FRONTLINE REPAIR", sign: "SCRAP & REPAIR", accent: "#ffd166" },
       { id: "armory", x: 8420,  w: 185, doorTopY: 290, doorBotY: 525, name: "CITY HALL ARMORY & AMMO", sign: "ARMORY & AMMO", accent: "#ff5c7a" },
       { id: "bazaar", x: 11380, w: 185, doorTopY: 310, doorBotY: 530, name: "RESISTANCE FINAL BAZAAR", sign: "FINAL BAZAAR", accent: "#45e6a8" }
