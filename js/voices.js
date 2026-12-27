@@ -352,6 +352,8 @@ function nextTake(id) {
 }
 
 const RECORDED_CLIPS = new Set([
+  // Milo (his own voice: Mike Milo, through Fish Audio), December 26. Two takes of every line.
+  "npc_milo_hello_1", "npc_milo_hello_1_alt", "npc_milo_hello_new_2", "npc_milo_hello_new_2_alt", "npc_milo_warm_1", "npc_milo_warm_1_alt", "npc_milo_warm_2", "npc_milo_warm_2_alt", "npc_milo_warm_3", "npc_milo_warm_3_alt", "npc_milo_warm_4", "npc_milo_warm_4_alt", "npc_milo_friend", "npc_milo_friend_alt", "npc_milo_gift_1", "npc_milo_gift_1_alt", "npc_milo_gift_2", "npc_milo_gift_2_alt", "npc_milo_gift_3", "npc_milo_gift_3_alt", "npc_milo_chat_1_1", "npc_milo_chat_1_1_alt", "npc_milo_chat_1_2", "npc_milo_chat_1_2_alt", "npc_milo_chat_2_1", "npc_milo_chat_2_1_alt", "npc_milo_chat_2_2", "npc_milo_chat_2_2_alt", "npc_milo_chat_3_1", "npc_milo_chat_3_1_alt", "npc_milo_chat_3_2", "npc_milo_chat_3_2_alt", "npc_milo_chat_4_1", "npc_milo_chat_4_1_alt", "npc_milo_chat_4_2", "npc_milo_chat_4_2_alt", "npc_milo_chat_5_1", "npc_milo_chat_5_1_alt", "npc_milo_chat_5_2", "npc_milo_chat_5_2_alt", "npc_milo_chat_6_1", "npc_milo_chat_6_1_alt", "npc_milo_chat_6_2", "npc_milo_chat_6_2_alt", "npc_milo_chat_7_1", "npc_milo_chat_7_1_alt", "npc_milo_chat_7_2", "npc_milo_chat_7_2_alt", "npc_milo_chat_8_1", "npc_milo_chat_8_1_alt", "npc_milo_chat_8_2", "npc_milo_chat_8_2_alt", "npc_milo_chat_9_1", "npc_milo_chat_9_1_alt", "npc_milo_chat_10_1", "npc_milo_chat_10_1_alt", "npc_milo_chat_11_1", "npc_milo_chat_11_1_alt", "npc_milo_chat_12_1", "npc_milo_chat_12_1_alt",
   // Vespera Vermin (Fish Audio, "Energetic Radio Host"), December 26
   "tower_3_5", "tower_3_5_alt", "tower_6_4", "tower_6_4_alt",
   // Emperor Caliban (Fish Audio, "Deep Voice"), December 26
@@ -602,7 +604,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=532`);
+      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=533`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;

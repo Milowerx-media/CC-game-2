@@ -3,13 +3,16 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.21 (Dec 26, 2026)
+- **Milo speaks**: 30 lines in two takes each (`npc_milo_*`), in the voice of Mike Milo. He is in the credits as Milo too.
+
 ## v3.0.20 (Dec 26, 2026)
 - **Ratini** is now a little guy (a bit taller than the Captain) inside a huge robot. `js/ratini.js`: `drawRatini` (robot, `ratini_poses.webp`, faces right), `drawRatiniFoot` (`ratini_foot.webp`), `ratini_empty.webp`. The old rat art is only a small henchman (`riot`) and is never called Ratini. Heroes only say lines naming Ratini while he is on screen (`voices.ratiniHere`).
 - **Roxy**: two painted rooms, lobby then theater (`roxy: true` on the door, `hall_roxy_*.webp`, 1280 wide).
 - **Insect buildings use a real gun** (`player.realGun`, `playGunshot`, muzzle flash and shells). People are still only stunned.
 - **Painted mouths and blinks**: `js/faces.js`, `js/facedata.js` (generated), `assets/faces/`.
 - **Sharper art**: `assets/hi/` + `js/hiart.js` (made by `tools/make_hires.py` from upscaled copies). Computers load these, phones keep the small ones.
-- **Milo** warms up one step per visit (`econ.miloLikes`) and gives his Mile Zero CD on the fifth (`milos_cd`, sells for 1,000). New facts are chats 9 to 12. His clips are named `npc_milo_*`; not recorded yet.
+- **Milo** warms up one step per visit (`econ.miloLikes`) and gives his Mile Zero CD on the fifth (`milos_cd`, sells for 1,000). New facts are chats 9 to 12.
 - Vortex bomb repainted, all voice clips leveled to the same loudness (-16 LUFS), Vespera voiced, floating embers gone, duplicate street cars gone, no size change on counter jumps, Bolt keeps one head.
 
 ## v3.0.19: magic instead of gunshots

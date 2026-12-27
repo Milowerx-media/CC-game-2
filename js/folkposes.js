@@ -1,7 +1,7 @@
 // v3.0.20: shopkeepers with a whole set of poses (drawn by Gemini) instead of one picture that flips over.
 // Each sheet is 4 across, 2 down. The three-quarter drawings face LEFT and are mirrored to face right.
 // Turning around goes through the front view. While somebody talks he keeps ONE pose per sentence and only his mouth moves.
-import { talkingPicture, addMouth } from "./mouths.js?v=532";
+import { talkingPicture, addMouth } from "./mouths.js?v=533";
 
 const SETS = {
   // 0 hand on hip, 1 front, 2 waves, 3 explains, 4 front arms crossed, 5 front shrug, 6 clipboard, 7 thumbs up
@@ -24,7 +24,7 @@ const cells = {};
 for (const id in SETS) SETS[id].mouths.forEach((m, i) => m && addMouth(`${id}#${i}`, m));
 
 function cell(id, i) {
-  const S = SETS[id], got = cells[id] || (cells[id] = { img: Object.assign(new Image(), { src: `assets/${S.src}.webp?v=532` }), pics: [] });
+  const S = SETS[id], got = cells[id] || (cells[id] = { img: Object.assign(new Image(), { src: `assets/${S.src}.webp?v=533` }), pics: [] });
   if (!got.img.complete || !got.img.naturalWidth) return null;
   if (!got.pics[i]) { const c = document.createElement("canvas"); c.width = S.w; c.height = S.h; c.getContext("2d").drawImage(got.img, i % 4 * S.w, (i >> 2) * S.h, S.w, S.h, 0, 0, S.w, S.h); got.pics[i] = c; }
   return got.pics[i];
