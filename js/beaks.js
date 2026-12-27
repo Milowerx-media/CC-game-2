@@ -1,23 +1,28 @@
 // Talking beaks. Every box is [x, y, width, height] of the beak inside one frame of a side-on hero sheet, measured on the art.
 // If a sheet is replaced, measure its beaks again and update the row. Order: f0 to f5, then idle.
 const BOX = {
-  "heroSide": [[255, 154, 34, 39], [258, 152, 34, 40], [240, 140, 35, 38], [237, 154, 35, 40], [230, 153, 30, 39], [230, 146, 27, 39], [240, 140, 35, 38]],
-  "heroArmorSide": [[228, 125, 33, 34], [228, 131, 34, 35], [216, 125, 34, 35], [208, 127, 34, 34], [200, 126, 33, 35], [200, 126, 34, 34], [200, 126, 34, 34]],
-  "petraSide": [[240, 150, 30, 20], [241, 148, 30, 20], [241, 147, 29, 20], [241, 149, 30, 20], [241, 148, 30, 20], [242, 148, 29, 20], [241, 148, 30, 20]],
-  "bettoSide": [[171, 75, 84, 36], [171, 79, 83, 36], [171, 75, 81, 36], [171, 76, 83, 37], [173, 79, 82, 34], [171, 75, 83, 36], [171, 79, 83, 36]],
-  "socratesSide": [[258, 117, 19, 21], [260, 121, 19, 22], [262, 114, 19, 22], [263, 118, 19, 22], [260, 121, 19, 22], [258, 113, 19, 22], [260, 117, 19, 22]],
-  "socratesSideLeft": [[173, 113, 22, 32], [170, 117, 22, 32], [167, 110, 22, 32], [167, 114, 22, 32], [170, 117, 22, 32], [172, 109, 22, 32], [170, 113, 22, 32]],
+  "heroSide": [[193, 103, 29, 32], [195, 120, 29, 32], [192, 104, 29, 32], [195, 102, 29, 32], [196, 122, 29, 32], [192, 106, 29, 32], [192, 104, 29, 32]],
+  "heroArmorSide": [[193, 103, 29, 32], [195, 120, 29, 32], [192, 104, 29, 32], [195, 102, 29, 32], [196, 122, 29, 32], [192, 106, 29, 32], [192, 104, 29, 32]],
+  "petraSide": [[218, 118, 20, 14], [220, 135, 20, 14], [219, 115, 20, 14], [218, 121, 20, 14], [219, 139, 20, 14], [219, 115, 20, 14], [219, 115, 20, 14]],
+  "bettoSide": [[139, 95, 70, 30], [145, 119, 70, 30], [142, 94, 70, 30], [139, 93, 70, 30], [145, 117, 70, 30], [140, 94, 70, 30], [142, 94, 70, 30]],
+  "socratesSide": [[243, 115, 18, 25], [244, 112, 18, 25], [246, 108, 18, 25], [242, 130, 18, 25], [243, 107, 18, 25], [244, 108, 18, 25], [232, 122, 18, 25]],
+  "heroAct": [0, 0, 0, 0, 0, 0, [230, 103, 29, 32]],
+  "petraAct": [0, 0, 0, 0, 0, 0, [250, 115, 20, 14]],
+  "socratesAct": [0, 0, 0, 0, 0, 0, [244, 122, 18, 25]],
+  "bettoAct": [0, 0, 0, 0, 0, 0, [203, 95, 70, 30]],
+  "heroArmorAct": [0, 0, 0, 0, 0, 0, [230, 103, 29, 32]],
   "bikes": [[348, 105, 25, 25], [340, 141, 26, 16], [328, 105, 20, 28], [366, 119, 28, 30]]
 };
 // Shape of the mouth inside the box, in fractions: hinge, end of the mouth line, and the outline of the lower beak.
 const HAWK = { a: 0.76, hinge: [0.05, 0.55], end: [0.68, 0.71], low: [[0.05, 0.55], [0.68, 0.71], [0.5, 1.03], [0.24, 1.03], [0.05, 0.7]] };
 const SHAPE = {
-  heroSide: HAWK, heroArmorSide: HAWK,
-  petraSide: { a: 0.5, hinge: [0.04, 0.42], end: [0.92, 0.74], low: [[0.04, 0.42], [0.92, 0.74], [0.6, 1.06], [0.18, 1.0]] },
-  bettoSide: { a: 0.3, hinge: [0.2, 0.42], end: [0.97, 0.7], low: [[0.2, 0.42], [0.97, 0.7], [0.9, 1.04], [0.5, 1.04], [0.2, 0.8]] },
-  socratesSide: { a: 0.7, hinge: [0, 0.52], end: [0.72, 0.7], low: [[0, 0.52], [0.72, 0.7], [0.55, 1.04], [0.15, 1.04]] },
+  heroSide: HAWK, heroArmorSide: HAWK, heroAct: HAWK, heroArmorAct: HAWK,
+  petraSide: { a: 0.3, hinge: [0.04, 0.42], end: [0.92, 0.74], low: [[0.04, 0.42], [0.92, 0.74], [0.6, 1.06], [0.18, 1.0]] },
+  bettoSide: { a: 0.17, hinge: [0.15, 0.3], end: [0.72, 0.7], low: [[0.15, 0.3], [0.42, 0.58], [0.72, 0.7], [0.6, 0.95], [0.22, 0.92], [0.02, 0.55]] },
+  socratesSide: { a: 0.12, drop: 0.2, hinge: [0.05, 0.6], end: [0.8, 0.62], low: [[0.05, 0.6], [0.8, 0.62], [0.72, 0.95], [0.4, 1.12], [0.12, 0.95]] },
   socratesSideLeft: { drop: 0.34, hinge: [0.16, 0.56], end: [0.84, 0.56], low: [[0.12, 0.56], [0.88, 0.56], [0.72, 1.0], [0.28, 1.0]] }
 };
+SHAPE.petraAct = SHAPE.petraSide; SHAPE.socratesAct = SHAPE.socratesSide; SHAPE.bettoAct = SHAPE.bettoSide;
 const RIDERS = [HAWK, { a: 0.6, hinge: [0.04, 0.53], end: [0.78, 0.86], low: [[0.04, 0.53], [0.78, 0.86], [0.55, 1.08], [0.22, 0.98]] }, SHAPE.socratesSide,
   { a: 0.34, hinge: [-0.05, -0.1], end: [0.85, 0.72], low: [[-0.5, -0.1], [0.05, 0.05], [0.6, 0.6], [1.05, 1.0], [0.6, 1.05], [-0.3, 0.6]] }]; // Betto is already grinning, so he just opens wider
 
@@ -41,7 +46,8 @@ function flap(ctx, img, sx, sy, box, shape, open) {
   // the lower beak itself, swung open
   ctx.translate(hx, hy + drop); ctx.rotate(ang); ctx.translate(-hx, -hy);
   ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.clip();
-  ctx.drawImage(img, sx + bx - w * 0.6, sy + by - h * 0.2, w * 1.8, h * 1.4, bx - w * 0.6, by - h * 0.2, w * 1.8, h * 1.4);
+  const q = img.q || 1; // the sharper copies are twice the size
+  ctx.drawImage(img, (sx + bx - w * 0.6) * q, (sy + by - h * 0.2) * q, w * 1.8 * q, h * 1.4 * q, bx - w * 0.6, by - h * 0.2, w * 1.8, h * 1.4);
   ctx.restore();
 }
 

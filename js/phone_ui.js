@@ -2,7 +2,7 @@
 // 1. Live animated full-color vector art showcase for all 40 scavenge items + merchant gear!
 // 2. Full-color interactive City of ELLAY Map with Socrates's Pocket Warp-Beacon Teleport!
 // 3. Hardware bezel analog H2O / Signal gauge!
-import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS } from "./economy.js?v=536";
+import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS } from "./economy.js?v=537";
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -1435,7 +1435,7 @@ export function drawStatHeroPortrait(canvas, assets, heroId = "cockatoo", time =
     heroId === "petra" ? "petra3q" :
     heroId === "socrates" ? "socrates3q" : "hero3q";
   const breathY = Math.sin(time * 2.5) * 2.5;
-  const heroScale = heroId === "socrates" ? 0.64 : heroId === "petra" ? 0.56 : 0.58;
+  const heroScale = heroId === "socrates" ? 0.6 : heroId === "petra" ? 0.56 : 0.58;
 
   // Ground hologram pedestal shadow
   ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
@@ -1449,7 +1449,7 @@ export function drawStatHeroPortrait(canvas, assets, heroId = "cockatoo", time =
   ctx.stroke();
 
   if (heroId === "betto") {
-    const bWalk = assets && assets.npcWalk && assets.npcWalk.bluebird;
+    const bWalk = assets && assets.npcWalk && assets.npcWalk.betto;
     const bStill = assets && assets.npcs && assets.npcs.bluebird;
     if (bWalk && bWalk.complete && bWalk.naturalWidth > 0) {
       const cw = bWalk.naturalWidth / 4;

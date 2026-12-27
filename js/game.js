@@ -1,27 +1,27 @@
-import { drawRadio } from "./radio.js?v=536";
-import { KO, SHEETS } from "./bosssheets.js?v=536";
-import { KO_TIME, koPose } from "./bossanim.js?v=536";
-import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=536";
-import { loadBossAnim } from "./bossanim.js?v=536";
-import { Climb } from "./climb.js?v=536";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=536";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=536";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=536";
-import { FREED, updateFreed } from "./redeyes.js?v=536";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=536";
-import { AssetStore } from "./sprites.js?v=536";
-import { sound } from "./audio.js?v=536";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=536";
-import { voices } from "./voices.js?v=536";
-import { Reveal } from "./reveal.js?v=536";
-import { Credits } from "./credits.js?v=536";
-import { BARRELS } from "./barrels.js?v=536";
-import { LockpickMinigame } from "./lockpick.js?v=536";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=536";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=536";
-import { BoatRun } from "./boatrun.js?v=536";
-import { LevelCuts } from "./levelcuts.js?v=536";
-import { DEV, DevTools } from "./devmode.js?v=536";
+import { drawRadio } from "./radio.js?v=537";
+import { KO, SHEETS } from "./bosssheets.js?v=537";
+import { KO_TIME, koPose } from "./bossanim.js?v=537";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=537";
+import { loadBossAnim } from "./bossanim.js?v=537";
+import { Climb } from "./climb.js?v=537";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=537";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=537";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=537";
+import { FREED, updateFreed } from "./redeyes.js?v=537";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=537";
+import { AssetStore } from "./sprites.js?v=537";
+import { sound } from "./audio.js?v=537";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=537";
+import { voices } from "./voices.js?v=537";
+import { Reveal } from "./reveal.js?v=537";
+import { Credits } from "./credits.js?v=537";
+import { BARRELS } from "./barrels.js?v=537";
+import { LockpickMinigame } from "./lockpick.js?v=537";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=537";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=537";
+import { BoatRun } from "./boatrun.js?v=537";
+import { LevelCuts } from "./levelcuts.js?v=537";
+import { DEV, DevTools } from "./devmode.js?v=537";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -35,7 +35,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=536";
+} from "./level.js?v=537";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -53,13 +53,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=536";
-import { KINDS, steerMagic } from "./magic.js?v=536";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=536";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=536";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=536";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=536";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=536";
+} from "./entities.js?v=537";
+import { talkOpen } from "./beaks.js?v=537";
+import { KINDS, steerMagic } from "./magic.js?v=537";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=537";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=537";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=537";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=537";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=537";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -86,11 +87,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=536";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=536";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=536";
+} from "./economy.js?v=537";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=537";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=537";
 
-export const GAME_VERSION = "v3.0.24";
+export const GAME_VERSION = "v3.0.25";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -1867,73 +1868,17 @@ function drawStudioPortraitToCanvas(canvasEl, heroId, accent = "#5ceeff") {
   return true;
 }
 
-// Animated 4-Hero Facial Spec (normalized 0..1 on 360x400 portrait_cockatoo/petra/socrates/betto.jpg)
-// Uses a true Cut-Jaw + Re-Stamped Upper-Beak Mask rig so every hero's mouth opens STRICTLY BEHIND their upper beak (zero sticker look!)
+// The talking faces: pixels of assets/portrait_*.jpg (360 x 400). seam = the mouth line from the corner to the tip, low = the lower beak.
+// The lower beak swings open round the corner of the mouth (turn, in radians) and slides down (drop, in pixels).
 const HERO_TALK_FACE_SPECS = {
-  cockatoo: {
-    zoom: 1.55, focusU: 0.44, focusV: 0.31,
-    lidColor: "#e8e4dc",
-    eyes: [{ u: 0.416, v: 0.270, rx: 0.022, ry: 0.015 }, { u: 0.451, v: 0.270, rx: 0.022, ry: 0.015 }],
-    mouth: {
-      jawDropMax: 0.024,
-      jawSlice: [0.405, 0.338, 0.478, 0.412],
-      cavity: { u: 0.442, v: 0.348, rx: 0.030, ry: 0.022, inner: "#2e0c09", tongue: "#c94b5d" },
-      // Exact upper-beak bottom contour (including sharp left orange hook tip at u=0.400,v=0.382!) re-stamped ON TOP!
-      upperMask: [
-        [0.360, 0.220], [0.515, 0.220], [0.492, 0.354],
-        [0.464, 0.344], [0.438, 0.337], [0.417, 0.354],
-        [0.402, 0.382], [0.360, 0.382]
-      ]
-    }
-  },
-  petra: {
-    zoom: 1.15, focusU: 0.50, focusV: 0.46,
-    lidColor: "#b86ad9",
-    eyes: [{ u: 0.370, v: 0.422, rx: 0.072, ry: 0.044 }, { u: 0.625, v: 0.422, rx: 0.072, ry: 0.044 }],
-    mouth: {
-      jawDropMax: 0.040,
-      jawSlice: [0.380, 0.516, 0.618, 0.618],
-      cavity: { u: 0.500, v: 0.548, rx: 0.095, ry: 0.038, inner: "#380b1c", tongue: "#d9536f" },
-      // Exact V-pointed golden upper beak (left smile corner -> center downward beak tip at v=0.579 -> right smile corner) re-stamped ON TOP!
-      upperMask: [
-        [0.340, 0.420], [0.660, 0.420], [0.624, 0.510],
-        [0.584, 0.534], [0.544, 0.558], [0.500, 0.579],
-        [0.456, 0.558], [0.416, 0.534], [0.374, 0.508]
-      ]
-    }
-  },
-  socrates: {
-    zoom: 1.48, focusU: 0.60, focusV: 0.24,
-    lidColor: "#b8321e",
-    eyes: [{ u: 0.685, v: 0.215, rx: 0.036, ry: 0.028 }],
-    mouth: {
-      jawDropMax: 0.022,
-      jawSlice: [0.590, 0.248, 0.642, 0.316],
-      cavity: { u: 0.616, v: 0.264, rx: 0.021, ry: 0.018, inner: "#2b0a08", tongue: "#b84452" },
-      // Exact hooked owl upper beak (arching seam + right downward hook at u=0.638,v=0.288) re-stamped ON TOP!
-      upperMask: [
-        [0.575, 0.180], [0.675, 0.180], [0.665, 0.288],
-        [0.635, 0.288], [0.626, 0.256], [0.614, 0.246],
-        [0.593, 0.270], [0.575, 0.270]
-      ]
-    }
-  },
-  betto: {
-    zoom: 1.52, focusU: 0.53, focusV: 0.24,
-    lidColor: "#4a8ad4",
-    eyes: [{ u: 0.512, v: 0.184, rx: 0.026, ry: 0.022 }, { u: 0.585, v: 0.205, rx: 0.028, ry: 0.020 }],
-    mouth: {
-      jawDropMax: 0.026,
-      jawSlice: [0.464, 0.298, 0.566, 0.352],
-      cavity: { u: 0.512, v: 0.306, rx: 0.042, ry: 0.020, inner: "#360e0b", tongue: "#d9536f", lowerBillRim: "#e89e18" },
-      // Betto's ENTIRE bulbous yellow upper duck bill (all the way down to bottom rim at v=0.312!) re-stamped ON TOP so nothing ever draws over his upper bill!
-      upperMask: [
-        [0.400, 0.130], [0.660, 0.130], [0.640, 0.274],
-        [0.586, 0.268], [0.558, 0.303], [0.510, 0.312],
-        [0.468, 0.303], [0.436, 0.268], [0.400, 0.268]
-      ]
-    }
-  }
+  cockatoo: { zoom: 1.6, focusU: 0.57, focusV: 0.42, lidColor: "#ece9e4", eyes: [[196, 131, 9, 9.5], [214, 131, 5, 8.5]], turn: 0.34, drop: 1,
+    seam: [[181, 152], [190, 155], [205, 161], [221, 174]], low: [[214, 180], [207, 189], [199, 185], [190, 174]] },
+  petra: { zoom: 1.12, focusU: 0.68, focusV: 0.55, lidColor: "#d58a9b", eyes: [[217, 227, 36, 21], [306, 228, 17, 21]], turn: 0.16, drop: 5,
+    seam: [[242, 267], [256, 271], [270, 273], [302, 277]], low: [[294, 286], [283, 290], [268, 289], [254, 281]] },
+  socrates: { zoom: 1.4, focusU: 0.64, focusV: 0.33, lidColor: "#b8321e", eyes: [[277, 126, 21, 17]], turn: 0, drop: 9,
+    seam: [[225, 160], [233, 157], [243, 157], [252, 163], [255, 167]], low: [[250, 179], [243, 188], [235, 185], [228, 177], [224, 167]] },
+  betto: { zoom: 1.15, focusU: 0.68, focusV: 0.5, lidColor: "#6aa6dc", eyes: [[223, 175, 25, 31], [267, 176, 8, 26]], turn: 0.17, drop: 2,
+    seam: [[188, 218], [205, 234], [230, 246], [260, 255], [290, 257], [301, 255]], low: [[298, 262], [270, 270], [243, 278], [218, 281], [196, 263], [184, 240]] }
 };
 
 function drawAnimatedHeroFaceCanvas(canvasEl, heroId, isSpeaking, time) {
@@ -1950,8 +1895,8 @@ function drawAnimatedHeroFaceCanvas(canvasEl, heroId, isSpeaking, time) {
   const talkBob = isSpeaking ? Math.sin(time * 13) * 1.8 : Math.sin(time * 2.2 + heroId.length) * 0.6;
   const dw = img.naturalWidth * baseScale;
   const dh = img.naturalHeight * baseScale;
-  const dx = W * 0.5 - (spec.focusU || 0.5) * dw;
-  const dy = H * 0.44 - (spec.focusV || 0.35) * dh + talkBob;
+  const dx = Math.min(0, Math.max(W - dw, W * 0.5 - (spec.focusU || 0.5) * dw));
+  const dy = Math.min(-1, Math.max(H - dh + 1, H * 0.44 - (spec.focusV || 0.35) * dh)) + (isSpeaking ? 0 : talkBob);
 
   g.save();
   g.beginPath();
@@ -1959,78 +1904,16 @@ function drawAnimatedHeroFaceCanvas(canvasEl, heroId, isSpeaking, time) {
   g.clip();
   g.drawImage(img, dx, dy, dw, dh);
 
-  // 1) Behind-Upper-Beak Cut-Jaw Lip-Sync (ONLY active while the character's voice line is actively speaking!)
-  if (isSpeaking && spec.mouth) {
-    const syllable = Math.max(0, Math.min(1, Math.sin(time * 16.5) * 0.62 + Math.sin(time * 25.8) * 0.44));
-    if (syllable > 0.06) {
-      const m = spec.mouth;
-      const dropPx = (m.jawDropMax || 0.026) * dh * syllable;
-
-      // Step A: Shift the portrait's real painted lower mandible / chin downward by dropPx!
-      if (m.jawSlice) {
-        const [u0, v0, u1, v1] = m.jawSlice;
-        const sx = u0 * img.naturalWidth;
-        const sy = v0 * img.naturalHeight;
-        const sw = (u1 - u0) * img.naturalWidth;
-        const sh = (v1 - v0) * img.naturalHeight;
-        const tx = dx + u0 * dw;
-        const ty = dy + v0 * dh + dropPx;
-        const tw = (u1 - u0) * dw;
-        const th = (v1 - v0) * dh;
-        g.save();
-        g.beginPath();
-        g.ellipse(tx + tw * 0.5, ty + th * 0.46, tw * 0.50, th * 0.52, 0, 0, Math.PI * 2);
-        g.clip();
-        g.drawImage(img, sx, sy, sw, sh, tx, ty, tw, th);
-        g.restore();
-      }
-
-      // Step B: Draw warm dark inner mouth cavity + tongue tucked underneath the upper beak seam
-      if (m.cavity) {
-        const cx = dx + m.cavity.u * dw;
-        const cy = dy + m.cavity.v * dh + dropPx * 0.42;
-        const crx = m.cavity.rx * dw * (0.86 + syllable * 0.14);
-        const cry = Math.max(1.6, m.cavity.ry * dh * (0.35 + syllable * 0.65));
-
-        if (m.cavity.lowerBillRim) {
-          // Betto's golden lower duck-bill mandible hinging down underneath his upper bill
-          g.fillStyle = m.cavity.lowerBillRim;
-          g.beginPath();
-          g.ellipse(cx, cy + cry * 0.36, crx * 1.06, cry * 0.96, 0, 0, Math.PI);
-          g.fill();
-        }
-
-        g.save();
-        g.beginPath();
-        g.ellipse(cx, cy, crx, cry, 0, 0, Math.PI * 2);
-        g.clip();
-        g.fillStyle = m.cavity.inner || "#2e0c09";
-        g.fillRect(cx - crx - 2, cy - cry - 2, crx * 2 + 4, cry * 2 + 4);
-        if (m.cavity.tongue) {
-          g.fillStyle = m.cavity.tongue;
-          g.beginPath();
-          g.ellipse(cx, cy + cry * 0.58, crx * 0.55, Math.max(1.2, cry * 0.46), 0, 0, Math.PI * 2);
-          g.fill();
-        }
-        g.restore();
-      }
-
-      // Step C: Re-stamp the portrait's REAL painted UPPER BEAK ON TOP so the mouth opens 100% BEHIND the upper beak!
-      if (m.upperMask && m.upperMask.length >= 3) {
-        g.save();
-        g.beginPath();
-        m.upperMask.forEach(([pu, pv], idx) => {
-          const px = dx + pu * dw;
-          const py = dy + pv * dh;
-          if (idx === 0) g.moveTo(px, py);
-          else g.lineTo(px, py);
-        });
-        g.closePath();
-        g.clip();
-        g.drawImage(img, dx, dy, dw, dh);
-        g.restore();
-      }
-    }
+  // Talking: only while his recording plays
+  const at = ([x, y]) => [dx + x * dw / 360, dy + y * dh / 400], open = isSpeaking ? talkOpen(time) : 0;
+  if (open > 0.04) {
+    const [hx, hy] = spec.seam[0], an = spec.turn * open, dn = spec.drop * open;
+    const swing = ([x, y]) => [hx + (x - hx) * Math.cos(an) - (y - hy) * Math.sin(an), hy + (x - hx) * Math.sin(an) + (y - hy) * Math.cos(an) + dn];
+    const path = (pts) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...at(p)) : g.moveTo(...at(p)))); g.closePath(); };
+    const moved = spec.seam.map(swing), low = spec.seam.concat(spec.low);
+    g.fillStyle = "#3a0d10"; path(spec.seam.concat([...moved].reverse())); g.fill();
+    const mid = moved[Math.floor(moved.length / 2)], [tx, ty] = at(mid); g.save(); path(spec.seam.concat([...moved].reverse())); g.clip(); g.fillStyle = "#cf5a66"; g.beginPath(); g.ellipse(tx, ty, 13 * dw / 360, 4.5 * dh / 400, an, 0, 7); g.fill(); g.restore();
+    g.save(); path(low.map(swing)); g.clip(); const [cx, cy] = at([hx, hy + dn]), [ox, oy] = at([hx, hy]); g.translate(cx, cy); g.rotate(an); g.translate(-ox, -oy); g.drawImage(img, dx, dy, dw, dh); g.restore();
   }
 
   // 2) Organic staggered eye blink across all 4 heroes (drawn AFTER upperMask so blinks are never overwritten!)
@@ -2040,11 +1923,8 @@ function drawAnimatedHeroFaceCanvas(canvasEl, heroId, isSpeaking, time) {
   if (blinkAmt > 0.08) {
     g.fillStyle = spec.lidColor;
     for (const eye of spec.eyes) {
-      const ex = dx + eye.u * dw;
-      const ey = dy + eye.v * dh;
-      g.beginPath();
-      g.ellipse(ex, ey, eye.rx * dw, Math.max(1.5, eye.ry * dh * blinkAmt), 0, 0, Math.PI * 2);
-      g.fill();
+      const [ex, ey] = at(eye), rx = eye[2] * dw / 360, ry = eye[3] * dh / 400;
+      g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2); g.save(); g.clip(); g.fillRect(ex - rx, ey - ry, rx * 2, ry * 2 * blinkAmt); g.restore();
     }
   }
 
@@ -2083,7 +1963,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=536`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=537`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2755,14 +2635,14 @@ function drawHeroThumbnails() {
   if (ui.thumbSocrates && !drawStudioPortraitToCanvas(ui.thumbSocrates, "socrates")) {
     const g = ui.thumbSocrates.getContext("2d");
     g.clearRect(0, 0, ui.thumbSocrates.width, ui.thumbSocrates.height);
-    if (!assets.drawSpriteFrame(g, "socrates3q", "idle", 38, 84, { facing: 1, scale: 0.3 })) {
+    if (!assets.drawSpriteFrame(g, "socrates3q", "idle", 38, 84, { facing: 1, scale: 0.27 })) {
       assets.drawSpriteFrame(g, "socratesSide", "idle", 38, 84, { facing: 1, scale: 0.3 });
     }
   }
   if (ui.thumbBetto && !drawStudioPortraitToCanvas(ui.thumbBetto, "betto")) {
     const g = ui.thumbBetto.getContext("2d");
     g.clearRect(0, 0, ui.thumbBetto.width, ui.thumbBetto.height);
-    const bWalk = assets.npcWalk && assets.npcWalk.bluebird;
+    const bWalk = assets.npcWalk && assets.npcWalk.betto;
     const bStill = assets.npcs && assets.npcs.bluebird;
     if (bWalk && bWalk.complete && bWalk.naturalWidth > 0) {
       const cw = bWalk.naturalWidth / 4;

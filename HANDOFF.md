@@ -3,6 +3,15 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.25: the four heroes repainted
+- The playing art now matches the cutscenes and posters: the Captain in gold armor, Petra blonde in green, Socrates and Betto sharper. All by Gemini. Decision by Mike (Dec 27): cutscene look everywhere.
+- New `js/heroart.js` + `assets/<hero>_act_sheet.png`: idle, jump, fall, kneel, wind-up, punch, dash, hurt. `heroPose()` picks one; walking still uses the side sheets. `TIP` = end of the gun per drawing.
+- Wearing armor turns the Captain's gold to steel (`hero_armor_*`, made from the same drawings).
+- Shop and ladder views have 7 cells (6 steps + standing). Betto has his own `npc_betto_walk.png`; the blue NPC Strider keeps the old one. Socrates mirrors when he faces left (`socratesSideLeft` is no longer loaded).
+- `portrait_*.jpg` repainted; the talking portrait swings the painted lower beak (`HERO_TALK_FACE_SPECS`, pixel coordinates).
+- Petra from behind is her standing drawing with the legs moved by hand: Gemini refused that sheet.
+- Build scripts (outside the repo): hero2.py (cut out), buildheroes.py, shopsheets.py.
+
 ## v3.0.24: breakable walls and room raids
 - `js/blocks.js`: `Grid`, 40 px blocks (brick, concrete, wood, steel, glass, door, sandbag, crate). `level.grids` holds them. Heroes, villains, shots, bombs, barrels and fists all go through it. Pieces with nothing holding them fall and stun whoever is under them. `addHuts()` puts huts and sandbag walls on empty stretches of every street.
 - `js/raid.js`: hideouts. `PLANS` are the four buildings (easy to add more), `RaidPlan` is the plan screen, `raidThink` is what villains see and hear, `updateRaid` the alarm, prisoners and stars. Doors with `raid: true` (names in `RAIDS` in `js/level.js`): Level 1 Precinct #7, Level 3 Pier Cafe, Level 4 Foundry Vault, Level 7 High Court.

@@ -1,24 +1,25 @@
-import { hiCell } from "./hires.js?v=536";
-import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=536";
-import { drawBarrel, barrelOf } from "./barrels.js?v=536";
-import { drawTomcat } from "./tomcat.js?v=536";
-import { drawStormSky, drawStormRain } from "./storm.js?v=536";
-import { drawKo } from "./bossanim.js?v=536";
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=536";
-import { bossAnim } from "./bossanim.js?v=536";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=536";
-import { drawFreed } from "./redeyes.js?v=536";
-import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=536";
-import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=536";
-import { talkOpen } from "./beaks.js?v=536";
-import { HERO_SIZE, thugScale } from "./entities.js?v=536";
+import { hiCell } from "./hires.js?v=537";
+import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=537";
+import { drawBarrel, barrelOf } from "./barrels.js?v=537";
+import { drawTomcat } from "./tomcat.js?v=537";
+import { drawStormSky, drawStormRain } from "./storm.js?v=537";
+import { drawKo } from "./bossanim.js?v=537";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=537";
+import { bossAnim } from "./bossanim.js?v=537";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=537";
+import { drawFreed } from "./redeyes.js?v=537";
+import { ART_SCALE, gunTip, heroPose } from "./heroart.js?v=537";
+import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=537";
+import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=537";
+import { talkOpen } from "./beaks.js?v=537";
+import { HERO_SIZE, thugScale } from "./entities.js?v=537";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=536";
+} from "./level.js?v=537";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2055,7 +2056,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=536`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=537`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2321,7 +2322,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
 // Pictures only this file needs. null until they have loaded.
 const extraArt = new Map();
 function extra(src) {
-  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=536`; extraArt.set(src, im); }
+  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=537`; extraArt.set(src, im); }
   const im = extraArt.get(src); return im.complete && im.naturalWidth ? im : null;
 }
 if (typeof Image !== "undefined") { extra("assets/crates.webp"); extra("assets/hydrant_water.webp"); }
@@ -3764,8 +3765,8 @@ function drawSquadReliefAllyArt(ctx, assets, mate, time) {
       scale: 0.595 * 1.18,
       rotation: f * 0.08
     });
-  } else if (isBetto && assets.npcWalk && assets.npcWalk.bluebird && assets.npcWalk.bluebird.complete) {
-    const bSheet = assets.npcWalk.bluebird;
+  } else if (isBetto && assets.npcWalk && assets.npcWalk.betto && assets.npcWalk.betto.complete) {
+    const bSheet = assets.npcWalk.betto;
     const cw = bSheet.naturalWidth / 4;
     const ch = bSheet.naturalHeight / 4;
     const col = Math.floor(time * 9) % 4;
@@ -5603,8 +5604,8 @@ function drawRescueAllyArt(ctx, assets, ally, time) {
       scale: 0.595 * 1.18,
       rotation: ally.phase === "leave" ? ally.facing * 0.14 : 0
     });
-  } else if (ally.heroId === "betto" && assets.npcWalk && assets.npcWalk.bluebird && assets.npcWalk.bluebird.complete) {
-    const img = assets.npcWalk.bluebird;
+  } else if (ally.heroId === "betto" && assets.npcWalk && assets.npcWalk.betto && assets.npcWalk.betto.complete) {
+    const img = assets.npcWalk.betto;
     const cw = img.naturalWidth / 4;
     const ch = img.naturalHeight / 4;
     const col = ally.phase === "deliver" ? 0 : Math.floor(time * 10) % 4;
@@ -5748,7 +5749,7 @@ function drawHeroSpeechBubble(ctx, player, quip, minVisTopY = 70) {
 
 // The back-view sheets are drawn smaller than the side-view sheets, so each needs its own scale to
 // come out the same height on screen. If a *_back_sheet.png is replaced: side height x side scale x 1.18 / back height.
-const BACK_VIEW_SCALE = { cockatoo: 0.80, petra: 0.278, socrates: 0.82 };
+const BACK_VIEW_SCALE = { cockatoo: 0.80, petra: 0.278, socrates: 0.6565 };
 
 function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
   const d = doorWalk.door;
@@ -5766,7 +5767,7 @@ function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
   const isPetra = charId === "petra";
   const isBetto = charId === "betto";
   const backSheet = isSoc ? "socratesBack" : isPetra ? "petraBack" : "heroBack";
-  const frameCount = isSoc ? 5 : 6;
+  const frameCount = 6;
   const frameIdx = Math.floor(time * 13) % frameCount;
   const frameName = `f${frameIdx}`;
   const bodySize = HERO_SIZE[charId] || 1;
@@ -5779,8 +5780,8 @@ function drawPlayerWalkingIntoDoor(ctx, assets, player, doorWalk, time) {
   ctx.ellipse(curX, curY + 2, 28 * depthScale, 6.5 * depthScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (isBetto && assets.npcWalk && assets.npcWalk.bluebird && assets.npcWalk.bluebird.complete) {
-    const img = assets.npcWalk.bluebird;
+  if (isBetto && assets.npcWalk && assets.npcWalk.betto && assets.npcWalk.betto.complete) {
+    const img = assets.npcWalk.betto;
     const cw = img.naturalWidth / 4;
     const ch = img.naturalHeight / 4;
     const col = Math.floor(time * 10) % 4;
@@ -5945,9 +5946,9 @@ function drawPlayerArt(ctx, assets, player, time) {
   let usingCustomCrouchArt = false;
   let usingLadderBackView = false;
   if (player.onLadder) {
-    if (isBetto && assets.npcWalk && assets.npcWalk.bluebird && assets.npcWalk.bluebird.complete) {
+    if (isBetto && assets.npcWalk && assets.npcWalk.betto && assets.npcWalk.betto.complete) {
       usingLadderBackView = true;
-      const bSheet = assets.npcWalk.bluebird;
+      const bSheet = assets.npcWalk.betto;
       const cw = bSheet.naturalWidth / 4;
       const ch = bSheet.naturalHeight / 4;
       const col = Math.floor(Math.abs(player.climbAnimTime || 0) * 1.3) % 4;
@@ -5961,7 +5962,7 @@ function drawPlayerArt(ctx, assets, player, time) {
     } else {
       // Use the exact same back-view shop walk sprite when climbing steel ladders!
       const backKey = isSocrates ? "socratesBack" : isPetra ? "petraBack" : "heroBack";
-      const backFrames = isSocrates ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
+      const backFrames = ["f0", "f1", "f2", "f3", "f4", "f5"];
       const climbIdx = Math.floor(Math.abs(player.climbAnimTime || 0) * 1.45) % backFrames.length;
       const backScale = isSocrates ? BACK_VIEW_SCALE.socrates : isPetra ? BACK_VIEW_SCALE.petra : BACK_VIEW_SCALE.cockatoo;
       if (assets.sheets && assets.sheets[backKey]) {
@@ -5987,12 +5988,23 @@ function drawPlayerArt(ctx, assets, player, time) {
     (hasConformedArmor && assets.heroArmorCrouch && assets.heroArmorCrouch.complete && assets.heroArmorCrouch.naturalWidth > 0)
       ? "heroArmorCrouch"
       : "heroCrouch";
-  const activeCrouchImg = crouchImgKey && assets[crouchImgKey] && assets[crouchImgKey].complete && assets[crouchImgKey].naturalWidth > 0
+  // Standing, jumping, falling, kneeling, punching, dashing, hurt: one drawing each (js/heroart.js). Walking goes on below.
+  const actKey = isPetra ? "petraAct" : isSocrates ? "socratesAct" : isBetto ? "bettoAct" : hasConformedArmor && assets.sheets.heroArmorAct ? "heroArmorAct" : "heroAct";
+  const turning = !isPetra && !isSocrates && !isBetto && (player.turnTimer || 0) > 0 && player.onGround && !player.crouching && player.punchTimer <= 0;
+  const actPose = assets.sheets && assets.sheets[actKey] && !usingLadderBackView && !turning ? heroPose(player) : null;
+  const activeCrouchImg = !actPose && crouchImgKey && assets[crouchImgKey] && assets[crouchImgKey].complete && assets[crouchImgKey].naturalWidth > 0
     ? assets[crouchImgKey]
     : null;
 
   if (usingLadderBackView) {
     // Already rendered back-view ladder climbing sprite above!
+  } else if (actPose) {
+    usingBakedWeaponArt = true;
+    const kick = player.muzzleFlashTimer > 0 ? -player.facing * (isPetra ? 2 : 5) : 0;
+    assets.drawSpriteFrame(ctx, actKey, actPose, player.footX + kick, player.footY + 4, {
+      facing: player.facing || 1, scale: ART_SCALE[player.characterId] * HERO_SIZE_BOOST, scaleX: player.scaleX, scaleY: player.scaleY * breathY,
+      rotation: actPose === "jump" || actPose === "fall" ? rot : 0, tintAlpha: player.hurtTimer > 0.12 ? 0.65 : 0
+    });
   } else if (activeCrouchImg) {
     usingCustomCrouchArt = true;
     const img = activeCrouchImg;
@@ -6048,7 +6060,7 @@ function drawPlayerArt(ctx, assets, player, time) {
     const isMoving = player.onGround && Math.abs(player.vx) > 26;
     const spdRatio = Math.min(1.6, Math.abs(player.vx) / 280);
     const runLean = isMoving ? player.facing * Math.min(0.11, spdRatio * 0.07) : 0;
-    const strideBob = isMoving ? Math.abs(Math.sin(player.runAnimTime * Math.PI * 0.65)) * (2.5 + spdRatio * 2.5) : 0;
+    const strideBob = 0; // the new walk drawings already rise and fall
     if (hasBettoHD) {
       usingBakedWeaponArt = true;
       const walkFrames = ["f0", "f1", "f2", "f3", "f4", "f5"];
@@ -6252,7 +6264,7 @@ function drawPlayerArt(ctx, assets, player, time) {
     const wBlend = useNewSideWalk ? (wPos - Math.floor(wPos)) : 0;
     // Smooth athletic forward lean & subtle stride cadence bounce as speed rises!
     const runLean = useNewSideWalk ? player.facing * Math.min(0.095, spdRatio * 0.058) : 0;
-    const strideBob = useNewSideWalk ? Math.abs(Math.sin(player.runAnimTime * Math.PI * 0.65)) * (2.2 + spdRatio * 2.0) : 0;
+    const strideBob = 0; // the new walk drawings already rise and fall
     // Both Captain Cockatoo (and Armored variant!) AND Petra now use 2400x420 HD walk sheets physically holding their rifles in both hands!
     usingBakedWeaponArt = true;
     // Captain Cockatoo is the largest muscular hero (~245px); Petra is petite (~86px, ~1/3 Captain's size)!
@@ -6314,14 +6326,14 @@ function drawPlayerArt(ctx, assets, player, time) {
 
   // Tactical 3D Plasma Blaster OR Baked-In HD Rifle/Cannon Muzzle Flash!
   // All 4 Heroes now hold their weapons physically in their HD sprite sheets (unless carrying Socrates's special rescue Bazooka)!
-  if (!usingCustomCrouchArt && player.punchTimer <= 0 && !player.onLadder) {
+  if (!usingCustomCrouchArt && player.punchTimer <= 0 && !player.onLadder && actPose !== "hurt") {
     if (usingBakedWeaponArt && (player.bazookaAmmo || 0) <= 0) {
-      const aimRot = player.crouching ? 0 : (player.visualAimAngle || 0);
-      const muzzleDx = isSocrates ? 82 : isPetra ? 39 : isBetto ? 94 : 94;
-      const muzzleDy = isSocrates ? 114 : isPetra ? 48 : isBetto ? 140 : 124;
+      const aimRot = player.crouching ? 0 : (player.visualAimAngle || 0), tip = gunTip(player.characterId, actPose, Math.max(0, activeWalkFrame));
+      const muzzleDx = tip ? tip.dx : isSocrates ? 82 : isPetra ? 39 : isBetto ? 94 : 94;
+      const muzzleDy = tip ? tip.dy : isSocrates ? 114 : isPetra ? 48 : isBetto ? 140 : 124;
       const bTipX = player.footX + player.facing * muzzleDx;
       const bTipY = player.footY - muzzleDy + Math.sin(aimRot) * (isPetra ? 11 : 26);
-      const grown = drawBarrel(ctx, player, bTipX - player.facing * (isBetto ? 36 : 0), bTipY - Math.sin(aimRot) * (isPetra ? 11 : 26) + (isBetto ? 12 : isPetra ? 4 : 0), player.facing, aimRot + (isSocrates ? -0.42 : 0), isPetra ? 36 : isSocrates ? 70 : 82, time);
+      const grown = drawBarrel(ctx, player, bTipX - player.facing * (tip ? 4 : isBetto ? 36 : 0), bTipY - Math.sin(aimRot) * (isPetra ? 11 : 26) + (tip ? 0 : isBetto ? 12 : isPetra ? 4 : 0), player.facing, aimRot + (isSocrates && !["idle", "dash", "kneel"].includes(actPose) ? -0.28 : 0), isPetra ? 36 : isSocrates ? 70 : 82, time);
       // Aim sightline when aiming UP at airborne foes or DOWN from rooftops!
       if (Math.abs(aimRot) > 0.18) {
         const wAng = player.facing === 1 ? aimRot : Math.PI - aimRot;
@@ -6347,13 +6359,13 @@ function drawPlayerArt(ctx, assets, player, time) {
         ctx.save();
         const col = player.hasGoldenCannon ? "rgba(255, 215, 72, 0.92)" : isSocrates ? "rgba(255, 184, 77, 0.90)" : isPetra ? "rgba(255, 110, 199, 0.88)" : isBetto ? "rgba(72, 240, 208, 0.88)" : "rgba(92, 238, 255, 0.88)";
         if (grown) { const wa = player.facing === 1 ? aimRot : Math.PI - aimRot; ctx.translate(Math.cos(wa) * grown, Math.sin(wa) * grown); }
-        const glow = ctx.createRadialGradient(bTipX, bTipY, 3, bTipX, bTipY, 36 * mf);
+        const big = isPetra ? 20 : 36, glow = ctx.createRadialGradient(bTipX, bTipY, 2, bTipX, bTipY, big * mf);
         glow.addColorStop(0, "#ffffff");
         glow.addColorStop(0.45, col);
         glow.addColorStop(1, "rgba(255,255,255,0)");
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(bTipX, bTipY, 36 * mf, 0, Math.PI * 2);
+        ctx.arc(bTipX, bTipY, big * mf, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }

@@ -1,10 +1,10 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { hiCell } from "./hires.js?v=536";
-import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=536";
-import { HERO_SIZE } from "./entities.js?v=536";
-import { sound } from "./audio.js?v=536";
-import { talkingPicture, paintedFace } from "./mouths.js?v=536";
+import { hiCell } from "./hires.js?v=537";
+import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=537";
+import { HERO_SIZE } from "./entities.js?v=537";
+import { sound } from "./audio.js?v=537";
+import { talkingPicture, paintedFace } from "./mouths.js?v=537";
 
 // Whose voice is playing? game.js tells us, and that shopkeeper's mouth moves.
 let npcTalks = () => false;
@@ -2065,7 +2065,7 @@ function drawInteriorHeroArt(ctx, session, assets, player, time) {
   const drawShopArmor = () => {};
 
   if (isBetto) {
-    const walkImg = assets && assets.npcWalk && assets.npcWalk.bluebird;
+    const walkImg = assets && assets.npcWalk && assets.npcWalk.betto;
     if (walkImg && walkImg.complete && walkImg.naturalWidth > 0) {
       const cw = walkImg.naturalWidth / 4;
       const ch = walkImg.naturalHeight / 4;
@@ -2108,19 +2108,18 @@ function drawInteriorHeroArt(ctx, session, assets, player, time) {
   const useSocLeftInside = Boolean(isSocrates && dirSuffix === "Side" && session.facing === -1 && assets.sheets && assets.sheets.socratesSideLeft);
   const sheetKey = wearConformedCC ? "heroArmorSide" : useSocLeftInside ? "socratesSideLeft" : `${prefix}${dirSuffix}`;
 
-  const walkCycle = (isSocrates && sheetKey !== "socratesSide" && sheetKey !== "socratesSideLeft") ? ["f0", "f1", "f2", "f3", "f4"] : ["f0", "f1", "f2", "f3", "f4", "f5"];
+  const walkCycle = ["f0", "f1", "f2", "f3", "f4", "f5"];
   const frame = session.moving
     ? walkCycle[Math.floor(session.runAnimTime) % walkCycle.length]
     : "idle";
   // Front and Rear are symmetrical straight-on views (no flip); socratesSideLeft already faces left showing his good arm!
   const drawFacing =
     (session.dirMode === "back" || session.dirMode === "front" || useSocLeftInside) ? 1 :
-    (isSocrates && session.dirMode === "3q") ? -session.facing :
     session.facing;
   const isHdSide = sheetKey === "heroSide" || sheetKey === "heroArmorSide" || sheetKey === "petraSide" || sheetKey === "socratesSide" || sheetKey === "socratesSideLeft";
   const artScale = isHdSide
     ? (isSocrates ? 0.425 : isPetra ? 0.190 : 0.545)
-    : (isSocrates ? 0.69 : isPetra ? 0.23 : 0.66); // matched to the side view's height
+    : (isSocrates ? 0.5525 : isPetra ? 0.23 : 0.66); // matched to the side view's height
 
   const drawn = assets.drawSpriteFrame(ctx, sheetKey, frame, session.px, session.py + 6, {
     facing: drawFacing,

@@ -1,9 +1,9 @@
-import { RUN_CYCLE } from "./sprites.js?v=536";
-import { devCheatDeath } from "./devmode.js?v=536";
-import { sound } from "./audio.js?v=536";
-import { magicOf, KINDS } from "./magic.js?v=536";
-import { wakeUp } from "./redeyes.js?v=536";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=536";
+import { RUN_CYCLE } from "./sprites.js?v=537";
+import { devCheatDeath } from "./devmode.js?v=537";
+import { sound } from "./audio.js?v=537";
+import { magicOf, KINDS } from "./magic.js?v=537";
+import { wakeUp } from "./redeyes.js?v=537";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=537";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -11,7 +11,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=536";
+} from "./level.js?v=537";
 
 const GRAVITY = 2150;
 
@@ -327,8 +327,8 @@ export class Player {
       ? (isPetra ? 15 : isSocrates ? 24 : 26)
       : (isPetra ? 13 : isSocrates ? 22 : isBetto ? 26 : 28));
     const pivotY = this.crouching
-      ? this.footY - this.sz * (isPetra ? 37 : isSocrates ? 96 : isBetto ? 93 : 110)
-      : this.footY - this.sz * (isPetra ? 48 : isSocrates ? 114 : isBetto ? 140 : 124);
+      ? this.footY - this.sz * (isPetra ? 38 : isSocrates ? 95 : isBetto ? 112 : 115)
+      : this.footY - this.sz * (isPetra ? 53 : isSocrates ? 98 : isBetto ? 152 : 138);
     const barrelLen = this.sz * (this.crouching
       ? (isPetra ? 24 : 58)
       : (isPetra ? 26 : isSocrates ? 62 : isBetto ? 68 : 66));
