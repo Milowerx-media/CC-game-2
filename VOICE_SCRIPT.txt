@@ -1,6 +1,6 @@
 CAPTAIN COCKATOO: LINES TO RECORD
 
-195 lines to record. 382 are already recorded and are not listed.
+209 lines to record. 382 are already recorded and are not listed.
 
 General Blackpaw is first, starting with the opening of the game.
 
@@ -16,6 +16,7 @@ The gray line above a line is what somebody says just before it, so you know wha
   RATINI: 2
   THE BOSSES, ONE LINE EACH WHEN THEY ARE BEATEN: 11
   EVERYBODY SHOUTS TOGETHER: 10
+  MILO, RECORDS & MOVIES: 18
   SPARKS, WEAPONS TINKER: 5
   OLD MAN PIP, JUKEBOX REGULAR: 16
   BESSIE, NEIGHBORHOOD BAKER: 16
@@ -30,7 +31,6 @@ The gray line above a line is what somebody says just before it, so you know wha
   CAPTAIN TUSK, HEAVY ARMOR WELDER: 4
   SARGE SHELL, ARMORY QUARTERMASTER: 6
   MAJOR MANE, OPERATIONS COMMANDER: 4
-  MILO, RECORDS & MOVIES: 4
 
 ==================================================
 AGENT PETRA: 42 LINES
@@ -359,6 +359,68 @@ All four heroes at once, big and loud.
      (Captain Cockatoo: For Ellay! And everybody who ever hid under a table from that cat!)
 10. LET'S GO KICK HIS ASS!
      brief_8_6.mp3
+
+==================================================
+MILO, RECORDS & MOVIES: 18 LINES
+==================================================
+
+--- After you take the gift ---
+
+1. Mile Zero. I own every record. Two copies. One to play, and one nobody touches.
+     npc_milo_chat_1_1.mp3
+
+2. Here's one for you. Mike Milo and Harry McLaughlin, the two main guys? They met in art school. Way back in 1987.
+     npc_milo_chat_1_2.mp3
+
+3. Animation is twenty-four pictures a second. Somebody drew those. With a pencil. Then people blink and miss it.
+     npc_milo_chat_2_1.mp3
+
+4. A good walk cycle tells you more about a guy than his whole life story. Yours is fine. Little stiff.
+     npc_milo_chat_2_2.mp3
+
+5. You want to know where to start? My American Dream. Then Love and Anger. Then The Distance. Then do it again.
+     npc_milo_chat_3_1.mp3
+
+6. Put one on the jukebox. I'll pretend I'm not smiling.
+     npc_milo_chat_3_2.mp3
+
+7. Squash and stretch. That's the whole secret. A ball that doesn't squash is just a circle moving around.
+     npc_milo_chat_4_1.mp3
+
+8. I made a flipbook about it. No, you can't hold it.
+     npc_milo_chat_4_2.mp3
+
+9. 1987. Two guys pick the same art school. If one of them picks a different school, there's no Mile Zero.
+     npc_milo_chat_5_1.mp3
+
+10. I don't like to think about it.
+     npc_milo_chat_5_2.mp3
+
+11. People come in here and ask me about Caliban. I say, have you heard Silver Lining? It's track three on Love and Anger.
+     npc_milo_chat_6_1.mp3
+
+12. Then they leave. Works every time.
+     npc_milo_chat_6_2.mp3
+
+13. Art school, and then a band. That makes sense to me. A drawing and a song are the same thing. It's all timing.
+     npc_milo_chat_7_1.mp3
+
+14. If you find a Mile Zero CD out there, I pay fair. If you scratch it, we're going to have a talk.
+     npc_milo_chat_7_2.mp3
+
+15. Everybody loves the big explosion. You know what's hard? A guy sitting still, thinking. Try drawing that.
+     npc_milo_chat_8_1.mp3
+
+16. I've been working on mine for six years. He's almost done thinking.
+     npc_milo_chat_8_2.mp3
+
+--- When you meet ---
+
+17. Oh. A customer. In the daytime. Great.
+     npc_milo_hello_1.mp3
+
+18. Name's Milo. I talk about two things. Animation, and Mile Zero. Pick one.
+     npc_milo_hello_new_2.mp3
 
 ==================================================
 SPARKS, WEAPONS TINKER: 5 LINES
@@ -831,23 +893,3 @@ MAJOR MANE, OPERATIONS COMMANDER: 4 LINES
 
 4. During the final boss battle, all three of your teammates will rush in with relief drops to back you up!
      npc_armory_lion_again_2.mp3
-
-==================================================
-MILO, RECORDS & MOVIES: 4 LINES
-==================================================
-
---- When you meet ---
-
-1. Oh. A customer. In the daytime. Great.
-     npc_milo_hello_1.mp3
-
-2. Name's Milo. Records, movies, coffee. I'd say browse, but you already are.
-     npc_milo_hello_2.mp3
-
---- After you take the gift ---
-
-3. If you find any Mile Zero CDs out there, I pay fair. If you scratch them, we're going to have a talk.
-     npc_milo_again_1.mp3
-
-4. Put something good on the jukebox. Please.
-     npc_milo_again_2.mp3

@@ -1,4 +1,4 @@
-// What you picked up, bolted onto the front of the gun: six glowing barrels (painted with Gemini). v3.0.16
+// What you picked up, bolted onto the front of the gun: six glowing barrels (painted with Gemini). v3.0.17
 const CW = 400, CH = 230, FROM = 104;
 export const BARRELS = {
   rapid: { cell: 0, glow: "92,220,255", name: "TRIPLE BLASTER", desc: "Three barrels. Three shots at once." },
@@ -9,7 +9,7 @@ export const BARRELS = {
   rifle2: { cell: 5, glow: "255,80,60", name: "HEAVY RIFLED BARREL", desc: "Even stronger shots, for good." }
 };
 let img = null;
-export const barrelArt = () => { if (!img) { img = new Image(); img.src = "assets/gun_barrels.webp?v=528"; } return img.complete && img.naturalWidth > 0 ? img : null; };
+export const barrelArt = () => { if (!img) { img = new Image(); img.src = "assets/gun_barrels.webp?v=529"; } return img.complete && img.naturalWidth > 0 ? img : null; };
 export function barrelOf(p) {
   if (!p || p.bazookaAmmo > 0) return null;
   return p.flamethrowerTimer > 0 ? "flame" : p.megaTimer > 0 ? "mega" : p.rapidTimer > 0 ? "rapid" : p.hasGoldenCannon ? "gold" : p.bonusDamage >= 2 ? "rifle2" : p.bonusDamage >= 1 ? "rifle1" : null;

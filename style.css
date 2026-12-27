@@ -4502,8 +4502,8 @@ kbd {
 @font-face { font-family: "CutHeadline"; src: url("assets/fonts/anton.woff2") format("woff2"); font-display: block; }
 .cut-screen { position: absolute; inset: 0; z-index: 60; overflow: hidden; background: #0b0a0c; box-shadow: 0 0 0 40px #0b0a0c; container-type: size; cursor: pointer; user-select: none; }
 .cut-screen.hidden { display: none; }
-#reveal-screen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 70; background: #080611; cursor: pointer; touch-action: none; }
-#reveal-screen.hidden { display: none; }
+#reveal-screen, #credits-screen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 70; background: #080611; cursor: pointer; touch-action: none; }
+#reveal-screen.hidden, #credits-screen.hidden { display: none; }
 .cut-bg, .cut-card-back { position: absolute; inset: -4%; background-size: cover; background-position: center; filter: blur(9px) brightness(0.52) saturate(1.2); }
 .cut-card-back { filter: blur(22px) brightness(0.4); }
 .cut-rays { position: absolute; left: 50%; top: 50%; width: 220cqmax; height: 220cqmax; margin: -110cqmax; opacity: 0.34; background: repeating-conic-gradient(rgba(255, 196, 84, 0.75) 0 9deg, rgba(255, 120, 40, 0) 9deg 18deg); -webkit-mask: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.5) 22%, transparent 48%); mask: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.5) 22%, transparent 48%); animation: cutSpin 46s linear infinite; }
@@ -4543,6 +4543,26 @@ kbd {
 @keyframes cutFlash { from { opacity: 1; } to { opacity: 0; } }
 @container (max-aspect-ratio: 1/1) { .cut-stats { flex-wrap: wrap; justify-content: center; } .cut-stat { min-width: 36cqw; } .cut-rank { top: 9.5cqh; right: 3cqw; width: 10cqh; height: 10cqh; font-size: 5.6cqh; border-width: 0.6cqh; } .cut-rank small { font-size: 1.2cqh; bottom: 0.7cqh; } .cut-btns { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { .cut-rays, .cut-screen.shake, .cut-card-img { animation: none; } .cut-flash { display: none; } .cut-slam.on, .cut-rank.on { animation: none; } }
+
+/* v3.0.17: the victory party */
+.cut-feathers { object-fit: cover; }
+.cut-party { justify-content: flex-start; padding-top: 2.4cqh; padding-bottom: 1.6cqh; }
+.cut-party .cut-sub { font-size: 2.9cqh; text-shadow: 0 2px 0 #3a1408, 0 0 14px rgba(0, 0, 0, 0.9); }
+.cut-party .cut-slam { line-height: 1.12; }
+.cut-party .cut-slam-1 { font-size: min(9.5cqh, 9cqw); }
+.cut-party .cut-slam-2 { font-size: min(20cqh, 15cqw); margin-top: -1.2cqh; }
+.cut-gap { flex: 1 1 auto; min-height: 30cqh; }
+.cut-party .cut-stats { margin-top: 0; }
+.cut-party .cut-stat { padding: 0.8cqh 1cqw; background: linear-gradient(180deg, rgba(58, 26, 12, 0.9), rgba(18, 8, 10, 0.9)); box-shadow: 0 0 18px rgba(255, 170, 60, 0.35); }
+.cut-party .cut-stat strong { font-size: 4cqh; }
+.cut-party .cut-foot { margin-top: 1.2cqh; }
+.cut-party .cut-line { font-size: max(12px, 2.3cqh); } .cut-party .cut-note { margin-top: 0.4cqh; font-size: max(11px, 2.2cqh); } .cut-party .cut-btns { margin-top: 1.1cqh; }
+.cut-party .cut-btns button { min-height: 34px; padding: 0.9cqh 2cqw; }
+.cut-rank.cut-medal { right: 4cqw; top: 14cqh; width: 38cqh; height: 36cqh; border: 0; border-radius: 0; background: url("assets/story/medals.webp?v=529") 0 0 / 500% 100% no-repeat; filter: drop-shadow(0 0 3cqh rgba(255, 214, 110, 0.85)) drop-shadow(0 1cqh 1cqh rgba(0, 0, 0, 0.6)); transform: rotate(8deg) scale(3); }
+.cut-rank.cut-medal.on { transform: rotate(8deg); }
+.cut-rank.cut-medal b { position: absolute; left: 0; right: 0; top: 63%; transform: translateY(-50%); text-align: center; font: 400 12cqh/1 "CutHeadline", Impact, sans-serif; color: #4a1c06; text-shadow: 0 0.25cqh 0 rgba(255, 246, 205, 0.85); }
+.cut-medal.rank-B b { color: #13204e; } .cut-medal.rank-C b { color: #3a1408; }
+@container (max-aspect-ratio: 1/1) { .cut-rank.cut-medal { width: 17cqh; height: 16cqh; top: 24cqh; right: 2cqw; } .cut-rank.cut-medal b { font-size: 5cqh; } }
 
 /* === DEVELOPER MODE (js/devmode.js) === */
 .dev-bar { position: absolute; left: 10px; top: 30%; z-index: 70; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }

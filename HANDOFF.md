@@ -2,6 +2,13 @@
 
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+## v3.0.17 (December 26, 2026)
+- Credits: js/credits.js. Names are in `CREDITS` at the top; a sixth voice starts a second page. Paintings: assets/story/credit_*.webp (Gemini). Plays after the end story, before the final score. Open the game with `#credits` on the address and click once to watch only the credits.
+- LEVEL COMPLETE: js/levelcuts.js draws a party (assets/story/victory.webp, cheer_*.webp, medals.webp: S, A, B, C, spare iron).
+- Cutscene captions are off by default (Settings, `gameSettings.captions`). They still show for a line that has no recording, or when voices are off.
+- Level 1 opening: roll call right after Blackpaw's first line, using recorded street lines (`*_start_*`).
+- Milo: `MILO_CHATS` in js/interior.js, animation and Mile Zero only. Recording names npc_milo_chat_<chat>_<line>.
+
 ## v3.0.16 (December 26, 2026)
 - Hover riders with poses: `POSED`, `act()`, `drawPosedHeavy()` in js/skyrun.js (Hobart, Dr. Pinfeather at the Captain's size: `assets/sky/p_*.webp`). Caliban: `assets/sky/p_caliban.webp`, 8 frames bent out of his two old pictures (Gemini would not paint him).
 - Bikes and boats: bombs on LT / L2 / G / right click / BOMB button (`dropBomb`, `moveBombs`, `burst`, `BOMB` = 3 carried, one back every 5 seconds). Both players.

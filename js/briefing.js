@@ -4,11 +4,11 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { sound } from "./audio.js?v=528";
-import { talkOpen } from "./beaks.js?v=528";
-import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=528";
-import { StoryScene } from "./tower.js?v=528";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=528";
+import { sound } from "./audio.js?v=529";
+import { talkOpen } from "./beaks.js?v=529";
+import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=529";
+import { StoryScene } from "./tower.js?v=529";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=529";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -22,6 +22,11 @@ const TW = (parts, b, more = {}) => ({ ...b, scene: "tower", parts, ...more }), 
 export const BRIEFINGS = {
   1: [
     ID(B("Squad, eyes on me. General Blackpaw here. Caliban's Syndicate just bombed downtown Ellay to rubble, and they think nobody's coming to stop them.", "caliban"), "brief_1_1"),
+    // Roll call: everybody checks in, in their own words. These are lines they already recorded for the start of a level.
+    ID(S("Sergeant Socrates, reporting for demolition duty!", "10"), "socrates_start_07"),
+    ID(P("Agent Petra on the clock. Syndicate's worst nightmare!", "18"), "petra_start_07"),
+    ID(T("Today's forecast: 100% chance of me looking awesome and kinda confused!", "20"), "betto_start_05"),
+    ID(C("Cockatoo is in the building! Everybody look busy!", "03"), "cockatoo_start_07"),
     TW(0, B("This is Radio Free Wasteland. The humans built it. For years it was one voice everybody in Ellay could hear."), { cam: [150, 0, 1150] }),
     TW(0, B("Caliban shut it down. He broke the transmitter into seven parts and gave one to each of his bosses. If nobody can talk, nobody can team up."), { cam: [0, 60, 1450] }),
     ID(TW(0, B("Now the only station on the air is his. See the red eyes on those thugs? That's Caliban's voice in their heads."), { thugs: "red" }), "tower_mind_1"),
@@ -185,7 +190,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=528`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=529`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -264,9 +269,9 @@ export class Briefing {
       this.scene.draw(ctx, b, this.beatT, time, open);
       if (b.scene === "card") return;
       if (b.thugs) this.thugs(ctx, assets, b.thugs, this.beatT, time);
-      const shade = ctx.createLinearGradient(0, 540, 0, H); shade.addColorStop(0, "rgba(6,8,12,0)"); shade.addColorStop(0.5, "rgba(6,8,12,0.72)"); shade.addColorStop(1, "rgba(6,8,12,0.94)");
-      ctx.fillStyle = shade; ctx.fillRect(0, 540, W, 180);
-      if (cheer) this.shout(ctx, b.text); else this.caption(ctx, b);
+      const shade = ctx.createLinearGradient(0, 540, 0, H); if (!cheer && this.words === false) ctx.globalAlpha = 0; shade.addColorStop(0, "rgba(6,8,12,0)"); shade.addColorStop(0.5, "rgba(6,8,12,0.72)"); shade.addColorStop(1, "rgba(6,8,12,0.94)");
+      ctx.fillStyle = shade; ctx.fillRect(0, 540, W, 180); ctx.globalAlpha = 1;
+      if (cheer) this.shout(ctx, b.text); else if (this.words !== false) this.caption(ctx, b);
       const f0 = Math.max(0, 1 - this.t / 0.45); if (f0 > 0) { ctx.fillStyle = `rgba(0,0,0,${f0})`; ctx.fillRect(0, 0, W, H); }
       return;
     }
@@ -319,8 +324,8 @@ export class Briefing {
   finish(ctx, b, cheer) {
     // bottom shade, then the line
     const sh = ctx.createLinearGradient(0, 470, 0, H); sh.addColorStop(0, "rgba(6,8,12,0)"); sh.addColorStop(0.5, "rgba(6,8,12,0.72)"); sh.addColorStop(1, "rgba(6,8,12,0.95)");
-    ctx.fillStyle = sh; ctx.fillRect(0, 470, W, 250);
-    if (cheer) this.shout(ctx, b.text); else this.caption(ctx, b);
+    ctx.globalAlpha = !cheer && this.words === false ? 0.3 : 1; ctx.fillStyle = sh; ctx.fillRect(0, 470, W, 250); ctx.globalAlpha = 1;
+    if (cheer) this.shout(ctx, b.text); else if (this.words !== false) this.caption(ctx, b);
     ctx.textAlign = "left"; ctx.font = "900 15px Inter, sans-serif"; ctx.fillStyle = "#ffc845";
     ctx.fillText(this.num === "end" ? "WAR ROOM // MISSION COMPLETE" : this.num === "climb" ? "WAR ROOM // THE CLIMB" : `WAR ROOM // LEVEL ${this.num} BRIEFING`, 34, 38);
     const f = Math.max(0, 1 - this.t / 0.45); if (f > 0) { ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }

@@ -1,9 +1,9 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=528";
-import { HERO_SIZE } from "./entities.js?v=528";
-import { sound } from "./audio.js?v=528";
-import { talkingPicture } from "./mouths.js?v=528";
+import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=529";
+import { HERO_SIZE } from "./entities.js?v=529";
+import { sound } from "./audio.js?v=529";
+import { talkingPicture } from "./mouths.js?v=529";
 
 // Whose voice is playing? game.js tells us, and that shopkeeper's mouth moves.
 let npcTalks = () => false;
@@ -918,17 +918,33 @@ const BEHIND = new Set(["bartender", "roxie", "barnaby", "clinic_doc", "repair_b
 INTERIORS.bazaar.npcs.push(...INTERIORS.outpost.npcs.filter((n) => n.id === "maggie").map((n) => Object.assign(n, { x: 868, y: 566, interactX: 800, interactY: 590, interactRadius: 118, patrolRangeX: 34, patrolRangeY: 14 })));
 INTERIORS.outpost.npcs = INTERIORS.outpost.npcs.filter((n) => n.id !== "maggie");
 
+// What Milo has to say. The band facts come from Mike Milo, who would know.
+const MILO_CHATS = [
+  ["Mile Zero. I own every record. Two copies. One to play, and one nobody touches.", "Here's one for you. Mike Milo and Harry McLaughlin, the two main guys? They met in art school. Way back in 1987."],
+  ["Animation is twenty-four pictures a second. Somebody drew those. With a pencil. Then people blink and miss it.", "A good walk cycle tells you more about a guy than his whole life story. Yours is fine. Little stiff."],
+  ["You want to know where to start? My American Dream. Then Love and Anger. Then The Distance. Then do it again.", "Put one on the jukebox. I'll pretend I'm not smiling."],
+  ["Squash and stretch. That's the whole secret. A ball that doesn't squash is just a circle moving around.", "I made a flipbook about it. No, you can't hold it."],
+  ["1987. Two guys pick the same art school. If one of them picks a different school, there's no Mile Zero.", "I don't like to think about it."],
+  ["People come in here and ask me about Caliban. I say, have you heard Silver Lining? It's track three on Love and Anger.", "Then they leave. Works every time."],
+  ["Art school, and then a band. That makes sense to me. A drawing and a song are the same thing. It's all timing.", "If you find a Mile Zero CD out there, I pay fair. If you scratch it, we're going to have a talk."],
+  ["Everybody loves the big explosion. You know what's hard? A guy sitting still, thinking. Try drawing that.", "I've been working on mine for six years. He's almost done thinking."]
+];
+
 // Milo stands on the Bazaar floor, not on the furniture, so he can stroll around. He has a walk in all four directions.
 INTERIORS.bazaar.npcs.push({
   id: "milo", sprite: "milo", name: "MILO", role: "Records & Movies",
   x: 440, y: 586, interactX: 490, interactY: 596, scale: 0.98, interactRadius: 118, patrolRangeX: 90, patrolRangeY: 34,
   behindCounter: false, accent: "#e0483a", talked: false, giftGiven: false,
+  // Two subjects: animation, and Mile Zero. The first hello is always the same; after that every visit is the next one of MILO_CHATS.
+  chat: 0, chatOpen: false, chats: MILO_CHATS,
+  nextChat() { if (!this.giftGiven) return; if (this.chatOpen) this.chat = (this.chat + 1) % MILO_CHATS.length; this.chatOpen = true; },
   getDialogue(heroId, giftGiven) {
     if (!giftGiven) return {
-      lines: ["Oh. A customer. In the daytime. Great.", "Name's Milo. Records, movies, coffee. I'd say browse, but you already are."],
+      lines: ["Oh. A customer. In the daytime. Great.", "Name's Milo. I talk about two things. Animation, and Mile Zero. Pick one."],
+      clips: ["npc_milo_hello_1", "npc_milo_hello_new_2"],
       reward: { type: "heal_shield", label: "TAKE THE SNACK HE WASN'T GOING TO EAT (FULL HP + SHIELD)" }
     };
-    return { lines: ["If you find any Mile Zero CDs out there, I pay fair. If you scratch them, we're going to have a talk.", "Put something good on the jukebox. Please."], reward: null };
+    return { lines: MILO_CHATS[this.chat], clips: MILO_CHATS[this.chat].map((_, i) => `npc_milo_chat_${this.chat + 1}_${i + 1}`), reward: null };
   }
 });
 

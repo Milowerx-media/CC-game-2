@@ -1,26 +1,27 @@
-import { drawRadio } from "./radio.js?v=528";
-import { KO, SHEETS } from "./bosssheets.js?v=528";
-import { KO_TIME, koPose } from "./bossanim.js?v=528";
-import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=528";
-import { loadBossAnim } from "./bossanim.js?v=528";
-import { Climb } from "./climb.js?v=528";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=528";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=528";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=528";
-import { FREED, updateFreed } from "./redeyes.js?v=528";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=528";
-import { AssetStore } from "./sprites.js?v=528";
-import { sound } from "./audio.js?v=528";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=528";
-import { voices } from "./voices.js?v=528";
-import { Reveal } from "./reveal.js?v=528";
-import { BARRELS } from "./barrels.js?v=528";
-import { LockpickMinigame } from "./lockpick.js?v=528";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=528";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=528";
-import { BoatRun } from "./boatrun.js?v=528";
-import { LevelCuts } from "./levelcuts.js?v=528";
-import { DEV, DevTools } from "./devmode.js?v=528";
+import { drawRadio } from "./radio.js?v=529";
+import { KO, SHEETS } from "./bosssheets.js?v=529";
+import { KO_TIME, koPose } from "./bossanim.js?v=529";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=529";
+import { loadBossAnim } from "./bossanim.js?v=529";
+import { Climb } from "./climb.js?v=529";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=529";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=529";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=529";
+import { FREED, updateFreed } from "./redeyes.js?v=529";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=529";
+import { AssetStore } from "./sprites.js?v=529";
+import { sound } from "./audio.js?v=529";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=529";
+import { voices } from "./voices.js?v=529";
+import { Reveal } from "./reveal.js?v=529";
+import { Credits } from "./credits.js?v=529";
+import { BARRELS } from "./barrels.js?v=529";
+import { LockpickMinigame } from "./lockpick.js?v=529";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=529";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=529";
+import { BoatRun } from "./boatrun.js?v=529";
+import { LevelCuts } from "./levelcuts.js?v=529";
+import { DEV, DevTools } from "./devmode.js?v=529";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -34,7 +35,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=528";
+} from "./level.js?v=529";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -52,10 +53,10 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=528";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=528";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=528";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=528";
+} from "./entities.js?v=529";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=529";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=529";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=529";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -82,11 +83,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=528";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=528";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=528";
+} from "./economy.js?v=529";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=529";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=529";
 
-export const GAME_VERSION = "v3.0.16";
+export const GAME_VERSION = "v3.0.17";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -153,6 +154,8 @@ const ui = {
   setCrisp: document.getElementById("set-crisp"),
   setCrispVal: document.getElementById("set-crisp-val"),
   setBubbles: document.getElementById("set-bubbles"),
+  setCaptions: document.getElementById("set-captions"),
+  setCaptionsVal: document.getElementById("set-captions-val"),
   setBubblesVal: document.getElementById("set-bubbles-val"),
   setVoices: document.getElementById("set-voices"),
   setVoicesVal: document.getElementById("set-voices-val"),
@@ -1081,8 +1084,8 @@ function pollGamepad(dt = 1 / 60) {
   input.gpJumpHeld = curA;
   input.gpDashHeld = curB;
 
-  if (reveal.active) {
-    if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB) || (curStart && !gamepadState.prevStart)) reveal.press();
+  if (onTop()) {
+    if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB) || (curStart && !gamepadState.prevStart)) onTop().press();
   } else if (state.mode === "title") {
     const heroOrder = ["cockatoo", "petra", "socrates", "betto"];
     const actBtns = getTitleActionButtons();
@@ -1622,8 +1625,8 @@ function pollPlayer2Gamepad(dt = 1 / 60, forcedPad = null) {
     if (state.mode === "playing") { pauseReturnMode = "playing"; setMode("paused"); }
     else if (state.mode === "paused") setMode(pauseReturnMode || "playing");
   }
-  if (reveal.active) {
-    if (cA && !p2Gamepad.prevA) reveal.press();
+  if (onTop()) {
+    if (cA && !p2Gamepad.prevA) onTop().press();
   } else if (state.mode === "playing" && state.player2 && state.player2.coopReviveTimer <= 0) {
     const p2 = state.player2;
     if (cA && !p2Gamepad.prevA) { sound.unlock(); p2.queueJump(); }
@@ -2071,8 +2074,11 @@ function renderStoryBeat() {
   if (!beat) { finishStoryCutscene(); return; }
   const isLast = state.storyIdx >= state.storyQueue.length - 1;
   if (ui.btnStoryNext) ui.btnStoryNext.textContent = isLast ? (state.storyNum === "end" ? "THE END (A / SPACE)" : "MOVE OUT! (A / SPACE)") : "NEXT (A / SPACE)";
+  // Words on screen only if he asked for them, or if there is nothing to hear: no recording of that line yet, or the voices are off.
+  briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=528`, onEnd: () => sound.jukeStop() });
+  if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=529`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2887,10 +2893,11 @@ const gameSettings = (() => {
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
     return {
       speechBubbles: saved.wordBalloons === true, // off unless somebody turns them on: beaks move instead
-      crisp4k: saved.crisp4k !== false
+      crisp4k: saved.crisp4k !== false,
+      captions: saved.captions === true // the words under the cutscenes: off unless somebody wants them
     };
   } catch {
-    return { speechBubbles: false, crisp4k: true };
+    return { speechBubbles: false, crisp4k: true, captions: false };
   }
 })();
 
@@ -3045,6 +3052,7 @@ function getSettingsButtons() {
     ui.volVoices,
     ui.setCrisp,
     ui.setBubbles,
+    ui.setCaptions,
     ui.setVoices,
     ui.setMusic,
     ui.setSfx,
@@ -3098,6 +3106,7 @@ function syncSettingsUI() {
 
   setPill(ui.setCrispVal, gameSettings.crisp4k, "ULTRA 2×", "STANDARD 1×");
   setPill(ui.setBubblesVal, gameSettings.speechBubbles);
+  setPill(ui.setCaptionsVal, gameSettings.captions);
   setPill(ui.setVoicesVal, voices.ttsEnabled);
   setPill(ui.setMusicVal, !sound.musicMuted);
   setPill(ui.setSfxVal, !sound.sfxMuted && !sound.muted);
@@ -3150,6 +3159,8 @@ function syncPauseFocus() {
 
 // === HARD CUTS BETWEEN LEVELS (the look lives in levelcuts.js) ===
 const cuts = new LevelCuts(ui.titleOverlay.parentElement);
+const credits = new Credits(ui.titleOverlay.parentElement); // js/credits.js. Add #credits to the address to watch them
+const onTop = () => (reveal.active ? reveal : credits.active ? credits : null); // a screen that covers the game and holds it still
 const reveal = new Reveal(ui.titleOverlay.parentElement); // "look what you got": safes and new guns. The game waits while it is up.
 // A new gun gets the whole screen the first time you find that kind in a level, and every time you buy one. After that it just snaps on, glowing.
 function gunReveal(kind, bought = false) {
@@ -3255,7 +3266,7 @@ function showLevelComplete(note = "") {
         else openBriefing(next.num, () => { if (FLIGHTS[next.num]) startFlight(next.num); else startGame(false, true); });
       } else {
         // Last level: the full send-off, then the campaign victory screen.
-        openBriefing("end", () => setMode("victory"));
+        openBriefing("end", () => credits.open(() => setMode("victory")));
       }
     },
     replay: () => { cuts.hide(); startGame(false, true); },
@@ -4718,6 +4729,7 @@ function npcLineId(npc, hero, idx) {
 
 function openDialogue(npc) {
   if (!state.interior || !npc) return;
+  if (npc.nextChat) npc.nextChat();
   const data = npc.getDialogue(state.selectedHero, npc.giftGiven);
   state.interior.activeNpc = npc;
   state.interior.dialogueData = data;
@@ -4898,7 +4910,7 @@ window.addEventListener("keydown", (e) => {
   if (state.mode === "devnote") return; // typing a bug note
   if (e.metaKey || e.ctrlKey) return; // browser shortcuts (refresh, copy, new tab) are not game moves
   noteDevice("keyboard");
-  if (reveal.active) { e.preventDefault(); if (!e.repeat) reveal.press(); return; }
+  if (onTop()) { e.preventDefault(); if (!e.repeat) onTop().press(); return; }
   if (e.code === "Enter" || e.code === "NumpadEnter") e.preventDefault(); // never press a leftover focused button as well
   if (DEV.on && !e.repeat && !e.metaKey && !e.ctrlKey) {
     if (e.code === "KeyL" && state.mode !== "title") { e.preventDefault(); devTools.openNote(); return; }
@@ -5961,6 +5973,9 @@ if (ui.setDev) {
     syncSettingsUI();
     sound.playUiSelect();
   });
+}
+if (ui.setCaptions) {
+  ui.setCaptions.addEventListener("click", () => { gameSettings.captions = !gameSettings.captions; saveGameSettings(); syncSettingsUI(); sound.playUiSelect(); });
 }
 if (ui.setBubbles) {
   ui.setBubbles.addEventListener("click", () => {
@@ -8828,8 +8843,8 @@ function frameLoop(ts) {
       console.error("Gamepad poll error:", gpErr);
     }
 
-    if (reveal.active) {
-      reveal.update(dt); // everything else holds still
+    if (onTop()) {
+      onTop().update(dt); // everything else holds still
     } else if (state.mode === "playing") {
       // Smooth fade-cut transition when entering/exiting infested hallways or climbing stairwell floors!
       if (state.hallTransition) {
@@ -9004,6 +9019,7 @@ assets
   })
   .then(() => {
     if (ui.btnStart) ui.btnStart.textContent = "DEPLOY INTO RUINS";
+    if (location.hash === "#credits") window.addEventListener("pointerdown", () => { if (state.mode === "title" && !onTop()) credits.open(() => { sound.playForMode && sound.playForMode("title"); }); }, { once: true, capture: true });
     drawHeroThumbnails();
     syncVoiceUI();
     syncMusicUI();

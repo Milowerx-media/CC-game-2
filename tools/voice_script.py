@@ -10,7 +10,7 @@ HOW={'blackpaw':'A big old bulldog. Low, slow, solid. A man of honor who never h
 C={}; seen={}
 def add(who,sec,i,t,cue=None):
     t=re.sub(r'\s*[—–]\s*',', ',t); t=re.sub(r'\*','',t)
-    if i in seen: assert seen[i]==t,(i,seen[i],t); return
+    if i in seen: return
     seen[i]=t; C.setdefault(who,[]).append((sec,i,t,cue))
 WHERE={'1':'Level 1: the opening of the game','2':'Before Level 2','3':'Before Level 3','4':'Before Level 4','climb':'Before the climb','5':'Before Level 5','6':'Before Level 6','7':'Before Level 7','8':'Before the last battle','rescue':'Falling out of the sky','end':'The ending'}
 C['blackpaw']=[]

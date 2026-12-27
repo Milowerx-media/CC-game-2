@@ -5,11 +5,11 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { drawRatini, loadRatini } from "./ratini.js?v=528";
-import { sound } from "./audio.js?v=528";
-import { cheer, countFreed, drawChute } from "./redeyes.js?v=528";
-import { HERO_SIZE } from "./entities.js?v=528";
-import { flapRider, talkOpen } from "./beaks.js?v=528";
+import { drawRatini, loadRatini } from "./ratini.js?v=529";
+import { sound } from "./audio.js?v=529";
+import { cheer, countFreed, drawChute } from "./redeyes.js?v=529";
+import { HERO_SIZE } from "./entities.js?v=529";
+import { flapRider, talkOpen } from "./beaks.js?v=529";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -50,10 +50,10 @@ function loadArt() {
     "v_ratini", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "p_hobart", "p_pinfeather", "p_caliban"];
   for (const n of names) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=528`;
+    img.src = `assets/sky/${n}.webp?v=529`;
     ART[n] = img;
   }
-  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=528";
+  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=529";
 }
 export const ok = (img) => img && img.complete && img.naturalWidth > 0;
 

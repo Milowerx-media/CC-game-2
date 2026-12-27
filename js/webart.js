@@ -168,7 +168,6 @@ export const WEB_ART = new Set([
 "assets/petra_side_sheet.png",
 "assets/prop_barrel.png",
 "assets/rat_sheet.png",
-"assets/ratini_mech_sheet.png",
 "assets/safe_syndicate.png",
 "assets/socrates_3q_sheet.png",
 "assets/socrates_back_sheet.png",
