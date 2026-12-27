@@ -1,11 +1,11 @@
-// v3.0.18: the jetpack cat, drawn sharp and with real poses (made with Gemini): hovers, speeds along, turns through a front view,
+// v3.0.19: the jetpack cat, drawn sharp and with real poses (made with Gemini): hovers, speeds along, turns through a front view,
 // winds up, throws, gets knocked back, laughs. Everything is measured from the middle of his jacket.
-import { redEye } from "./redeyes.js?v=530";
+import { redEye } from "./redeyes.js?v=531";
 const W = 298, H = 332, AX = 160, AY = 168, FEET = 155, TALL = 318;
 const EYES = [[23, -89, 62, -90], [13, -89, 50, -87], [100, -61], [-22, -85, 19, -84], [-11, -88, 28, -92], [32, -85, 67, -83], [], []];
 const JETS = [[-68, 45], [-87, 40], [-78, 14], [-65, 52, 66, 54], [-69, 55], [-85, 36], [-72, 78], [-66, 63]];
 let img = null;
-export const loadTomcat = () => { if (!img && typeof Image !== "undefined") { img = new Image(); img.src = "assets/hench_tomcat_poses.webp?v=530"; } };
+export const loadTomcat = () => { if (!img && typeof Image !== "undefined") { img = new Image(); img.src = "assets/hench_tomcat_poses.webp?v=531"; } };
 
 export function drawTomcat(ctx, en, time, x, footY, scale, flash) {
   loadTomcat(); if (!img || !img.complete || !img.naturalWidth) return false;

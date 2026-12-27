@@ -1,27 +1,27 @@
-import { drawRadio } from "./radio.js?v=530";
-import { KO, SHEETS } from "./bosssheets.js?v=530";
-import { KO_TIME, koPose } from "./bossanim.js?v=530";
-import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=530";
-import { loadBossAnim } from "./bossanim.js?v=530";
-import { Climb } from "./climb.js?v=530";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=530";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=530";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=530";
-import { FREED, updateFreed } from "./redeyes.js?v=530";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=530";
-import { AssetStore } from "./sprites.js?v=530";
-import { sound } from "./audio.js?v=530";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=530";
-import { voices } from "./voices.js?v=530";
-import { Reveal } from "./reveal.js?v=530";
-import { Credits } from "./credits.js?v=530";
-import { BARRELS } from "./barrels.js?v=530";
-import { LockpickMinigame } from "./lockpick.js?v=530";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=530";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=530";
-import { BoatRun } from "./boatrun.js?v=530";
-import { LevelCuts } from "./levelcuts.js?v=530";
-import { DEV, DevTools } from "./devmode.js?v=530";
+import { drawRadio } from "./radio.js?v=531";
+import { KO, SHEETS } from "./bosssheets.js?v=531";
+import { KO_TIME, koPose } from "./bossanim.js?v=531";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=531";
+import { loadBossAnim } from "./bossanim.js?v=531";
+import { Climb } from "./climb.js?v=531";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=531";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=531";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=531";
+import { FREED, updateFreed } from "./redeyes.js?v=531";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=531";
+import { AssetStore } from "./sprites.js?v=531";
+import { sound } from "./audio.js?v=531";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=531";
+import { voices } from "./voices.js?v=531";
+import { Reveal } from "./reveal.js?v=531";
+import { Credits } from "./credits.js?v=531";
+import { BARRELS } from "./barrels.js?v=531";
+import { LockpickMinigame } from "./lockpick.js?v=531";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=531";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=531";
+import { BoatRun } from "./boatrun.js?v=531";
+import { LevelCuts } from "./levelcuts.js?v=531";
+import { DEV, DevTools } from "./devmode.js?v=531";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -35,7 +35,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=530";
+} from "./level.js?v=531";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -53,10 +53,11 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=530";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=530";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=530";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=530";
+} from "./entities.js?v=531";
+import { KINDS, steerMagic } from "./magic.js?v=531";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=531";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=531";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=531";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -83,11 +84,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=530";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=530";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=530";
+} from "./economy.js?v=531";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=531";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=531";
 
-export const GAME_VERSION = "v3.0.18";
+export const GAME_VERSION = "v3.0.19";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -2078,7 +2079,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=530`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=531`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2847,7 +2848,7 @@ function syncPowerupHud() {
   if (p.flamethrowerTimer > 0) {
     const pct = Math.min(100, (p.flamethrowerTimer / 14) * 100);
     chips.push(
-      `<div class="pu-chip pu-mega" style="border-color:#ff6d1f;color:#ffe699">🔥 FLAMETHROWER <div class="pu-bar"><div class="pu-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#ff4d1a,#ffd166)"></div></div></div>`
+      `<div class="pu-chip pu-mega" style="border-color:#5cc8ff;color:#d9f5ff">MIST BLASTER <div class="pu-bar"><div class="pu-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#3f8cff,#a8f0ff)"></div></div></div>`
     );
   }
   if (p.rapidTimer > 0) {
@@ -7378,11 +7379,11 @@ function updatePlaying(dt) {
       } else if (pk.kind === "flamethrower") {
         p.flamethrowerTimer = Math.max(p.flamethrowerTimer || 0, 14.0);
         sound.playPowerup();
-        fx.addShockwave(pk.x, pk.y, 95, "#ff6d1f");
-        fx.burstSparks(pk.x, pk.y, 28, "#ffd166");
+        fx.addShockwave(pk.x, pk.y, 95, "#5cc8ff");
+        fx.burstSparks(pk.x, pk.y, 28, "#a8f0ff");
         gunReveal("flame");
-        fx.addPopup(pk.x, pk.y - 24, "🔥 FLAMETHROWER! ROAST 'EM!", "#ff9f2e", 21);
-        showBanner("🔥 FLAMETHROWER EQUIPPED!", "HOLD FIRE TO UNLEASH A BLAZING STREAM OF FIRE!", 2.6);
+        fx.addPopup(pk.x, pk.y - 24, "MIST BLASTER!", "#9fe8ff", 21);
+        showBanner("MIST BLASTER!", "HOLD FIRE TO ROLL OUT A CLOUD OF BLUE MIST!", 2.6);
         voices.sayCombatQuip(state.selectedHero, "powerup");
         rumbleGamepad(0.42, 0.55, 160);
       } else if (pk.kind === "medkit") {
@@ -7931,7 +7932,7 @@ function updatePlaying(dt) {
     const dropLabels = {
       medkit: "+2 HEALTH PACK DROPPED!",
       bazooka: "🚀 BAZOOKA + PLASMA & GLUE BOMBS!",
-      flamethrower: "🔥 FLAMETHROWER SUPPLY DROP!"
+      flamethrower: "MIST BLASTER SUPPLY DROP!"
     };
     teammates.forEach((heroId, idx) => {
       const targetOffset = 155 + idx * 145;
@@ -7954,7 +7955,7 @@ function updatePlaying(dt) {
       });
     });
     sound.playPowerup();
-    showBanner("🦅 FULL SQUAD RELIEF!", "ALL 3 TEAMMATES ARE RUSHING IN WITH MEDKITS, BAZOOKA & FLAMETHROWER!", 3.2);
+    showBanner("🦅 FULL SQUAD RELIEF!", "ALL 3 TEAMMATES ARE RUSHING IN WITH MEDKITS, BAZOOKA & MIST BLASTER!", 3.2);
     voices.speakLine(`squad_relief_${teammates[0] || "socrates"}`, "Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!", teammates[0] || "socrates");
   };
 
@@ -7985,7 +7986,7 @@ function updatePlaying(dt) {
           const dropX = Math.max(state.cameraX + 90, Math.min(state.cameraX + 1140, mate.x + 28));
           state.level.pickups.push({ x: dropX, y: GROUND_Y, kind: mate.dropKind });
           sound.playPickup(true);
-          fx.addShockwave(dropX, GROUND_Y - 22, 76, mate.dropKind === "flamethrower" ? "#ff6d1f" : mate.dropKind === "bazooka" ? "#ffd166" : "#67e878");
+          fx.addShockwave(dropX, GROUND_Y - 22, 76, mate.dropKind === "flamethrower" ? "#5cc8ff" : mate.dropKind === "bazooka" ? "#ffd166" : "#67e878");
           fx.addPopup(dropX, GROUND_Y - 46, mate.dropLabel, "#ffd166", 17);
         }
       }
@@ -8010,9 +8011,10 @@ function updatePlaying(dt) {
           damage: 2,
           color: mate.heroId === "petra" ? "#ff6ec7" : mate.heroId === "socrates" ? "#ffd166" : "#5ceeff",
           isBullet: true,
+          magic: mate.heroId === "petra" ? "ribbon" : mate.heroId === "socrates" ? "orb" : mate.heroId === "betto" ? "curl" : "wind",
           life: 1.4
         });
-        sound.playLaser(false);
+        sound.playMagic(mate.heroId === "petra" ? "ribbon" : mate.heroId === "socrates" ? "orb" : mate.heroId === "betto" ? "curl" : "wind");
       }
       mate.holdTimer -= dt;
       if (mate.holdTimer <= 0) {
@@ -8171,12 +8173,15 @@ function updatePlaying(dt) {
     }
   }
 
+  // Where the magic lands it blooms. The mist blooms only now and then, there is so much of it.
+  const landMagic = (pr) => { const K = pr.magic && KINDS[pr.magic]; if (!K || pr.isMortar || (pr.magic === "mist" && Math.random() < 0.6)) return; fx.addMagic(pr.magic, pr.x, pr.y, K.burst * (pr.size || 1)); };
+  let aims = null; // who a seeking shot can bend toward, worked out once a frame and only if one is in the air
+  const magicTargets = () => aims || (aims = [...state.enemies.filter((e) => !e.dead && !e.flankWaiting).map((e) => ({ id: e.id, x: e.cx, y: e.cy })), ...[state.boss, state.miniBoss].filter((b) => b && b.active && !b.dead).map((b) => ({ id: b.id, x: b.cx, y: b.cy }))]);
   const detonateMortar = (pr) => {
     const rad = (pr.blastRadius || 130) * boomSize;
     askFreeze(TUNE.freezeBlast);
-    sound.playExplosion(true);
-    fx.addShockwave(pr.x, pr.y, rad, "#ffb84d");
-    fx.burstDebris(pr.x, pr.y, 18, ["#ffb84d", "#ffd166", "#ff6b2b", "#4a515c"]);
+    if (pr.magic) { sound.playMagicBoom(); fx.addMagic(pr.magic, pr.x, pr.y, rad * 2.2, 0.62); fx.addShockwave(pr.x, pr.y, rad, "#a78bff"); fx.burstSparks(pr.x, pr.y, 26, "#c9b8ff"); }
+    else { sound.playExplosion(true); fx.addShockwave(pr.x, pr.y, rad, "#ffb84d"); fx.burstDebris(pr.x, pr.y, 18, ["#ffb84d", "#ffd166", "#ff6b2b", "#4a515c"]); }
     fx.shake(12, 0.24);
     for (const c of state.level.crates) {
       if (c.broken) continue;
@@ -8262,6 +8267,7 @@ function updatePlaying(dt) {
       continue;
     }
 
+    if (pr.magic) steerMagic(pr, dt, magicTargets());
     if (pr.gravity) pr.vy += pr.gravity * dt;
     pr.x += pr.vx * dt;
     pr.y += pr.vy * dt;
@@ -8408,6 +8414,8 @@ function updatePlaying(dt) {
             if (pr.setsBurn) {
               en.applyStatus("burn", 3.5);
             }
+            if (pr.setsMist) en.applyStatus("mist", 3);
+            if (pr.magic && (pr.pierceLeft > 0)) landMagic(pr);
             en.blockedShot = false;
             const killed = en.damage(dmg, Math.sign(pr.vx) || p.facing, fx, pr.isRocketFist ? "punch" : pr.piercing ? undefined : "bullet");
             if (en.blockedShot) { hit = true; break; }
@@ -8464,7 +8472,7 @@ function updatePlaying(dt) {
           if (!pr.piercing) hit = true;
         }
       }
-      if (hit) state.projectiles.splice(i, 1);
+      if (hit) { landMagic(pr); state.projectiles.splice(i, 1); }
     }
   }
 
@@ -8570,7 +8578,7 @@ function updatePlaying(dt) {
             fx.addPopup(p2.footX, p2.y - 24, "P2 BAZOOKA (×10)!", "#ffd166", 15);
           } else if (pk.kind === "flamethrower") {
             p2.flamethrowerTimer = Math.max(p2.flamethrowerTimer || 0, 14);
-            fx.addPopup(p2.footX, p2.y - 24, "P2 FLAMETHROWER!", "#ff9f2e", 15);
+            fx.addPopup(p2.footX, p2.y - 24, "P2 MIST BLASTER!", "#9fe8ff", 15);
           } else if (pk.kind === "repulsor") {
             p.repulsorCharges = (p.repulsorCharges || 0) + 3; // the blast belongs to Player 1, so it goes to the team
             p.repulsorCooldown = 0;

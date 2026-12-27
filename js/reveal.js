@@ -1,11 +1,11 @@
 // "Look what you got!" The game holds still, and every prize gets its own moment: rays, a big picture, a name and a fanfare.
-// Used when a safe opens and when you find or buy a gun. Any button moves on. v3.0.18
-import { sound } from "./audio.js?v=530";
-import { barrelArt, BARRELS } from "./barrels.js?v=530";
+// Used when a safe opens and when you find or buy a gun. Any button moves on. v3.0.19
+import { sound } from "./audio.js?v=531";
+import { barrelArt, BARRELS } from "./barrels.js?v=531";
 
 const W = 1280, H = 720, HOLD = 2.7;
 const pics = {};
-const pic = (src) => { if (!pics[src]) { pics[src] = new Image(); pics[src].src = `${src}?v=530`; } const i = pics[src]; return i.complete && i.naturalWidth > 0 ? i : null; };
+const pic = (src) => { if (!pics[src]) { pics[src] = new Image(); pics[src].src = `${src}?v=531`; } const i = pics[src]; return i.complete && i.naturalWidth > 0 ? i : null; };
 const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const back = (t) => { t = Math.min(1, Math.max(0, t)) - 1; return 1 + 2.7 * t * t * t + 1.7 * t * t; };
 
@@ -31,7 +31,7 @@ export class Reveal {
     this.i++; this.t = 0;
     if (this.i > this.list.length || (this.i === this.list.length && this.list.length === 1)) { this.close(); return; }
     const p = this.list[this.i]; if (!p) { sound.playPowerup(); return; } // everything together, one last look
-    sound.playPowerup(); if (p.barrel || p.big) { if (this.i > 0 || this.safe) sound.playShortFanfare(); sound.playExplosion(false); }
+    sound.playPowerup(); if (p.barrel || p.big) { if (this.i > 0 || this.safe) sound.playShortFanfare(); sound.playMagicBoom(); }
     const c = p.color || "#ffd166";
     for (let i = 0; i < 46; i++) { const a = Math.random() * 6.28, v = 260 + Math.random() * 520; this.bits.push({ x: W / 2, y: 320, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, r: 3 + Math.random() * 6, t: 0.9 + Math.random() * 0.8, c: Math.random() < 0.5 ? c : "#fff3c4", s: Math.random() * 6 }); }
   }

@@ -1,10 +1,10 @@
-// Ratini's robot (v3.0.18, painted with Gemini). The arm ends in a bare axle and there is exactly ONE saw blade: this one, and it really spins.
+// Ratini's robot (v3.0.19, painted with Gemini). The arm ends in a bare axle and there is exactly ONE saw blade: this one, and it really spins.
 // Drawn facing LEFT. 0-3 walk, 4 ready, 5 winds up, 6 thrusts, 7 knocked back.
 const W = 310, H = 333, AX = 167, AY = 321, TALL = 305;
 const HUB = [[-124, -113], [-122, -116], [-122, -112], [-123, -115], [-123, -160], [-129, -246], [-148, -194], [-108, -233]];
 const EMPTY = { ax: 206, hub: [-177.5, -243], k: 2 / 3 };
 const art = {};
-const pic = (n) => { if (!art[n]) { art[n] = new Image(); art[n].src = `assets/${n}.webp?v=530`; } const i = art[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
+const pic = (n) => { if (!art[n]) { art[n] = new Image(); art[n].src = `assets/${n}.webp?v=531`; } const i = art[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
 export const loadRatini = () => ["ratini_poses", "ratini_blade", "ratini_empty"].map(pic);
 export const RATINI_TALL = TALL;
 

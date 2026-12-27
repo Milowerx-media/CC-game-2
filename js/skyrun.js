@@ -5,11 +5,12 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { drawRatini, loadRatini } from "./ratini.js?v=530";
-import { sound } from "./audio.js?v=530";
-import { cheer, countFreed, drawChute } from "./redeyes.js?v=530";
-import { HERO_SIZE } from "./entities.js?v=530";
-import { flapRider, talkOpen } from "./beaks.js?v=530";
+import { drawRatini, loadRatini } from "./ratini.js?v=531";
+import { sound } from "./audio.js?v=531";
+import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=531";
+import { cheer, countFreed, drawChute } from "./redeyes.js?v=531";
+import { HERO_SIZE } from "./entities.js?v=531";
+import { flapRider, talkOpen } from "./beaks.js?v=531";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -50,10 +51,10 @@ function loadArt() {
     "v_ratini", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "p_hobart", "p_pinfeather", "p_caliban"];
   for (const n of names) {
     const img = new Image();
-    img.src = `assets/sky/${n}.webp?v=530`;
+    img.src = `assets/sky/${n}.webp?v=531`;
     ART[n] = img;
   }
-  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=530";
+  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=531";
 }
 export const ok = (img) => img && img.complete && img.naturalWidth > 0;
 
@@ -123,6 +124,8 @@ function clouds(ctx, plane, dist, time, more = 0) {
   ctx.globalAlpha = 1;
 }
 
+// On the rides you keep your own magic, or the Triple Blaster or Power Cannon you came with. The bazooka and the mist stay home.
+export const rideMagic = (p) => { const k = magicOf({ characterId: p.characterId, megaTimer: p.megaTimer, rapidTimer: p.rapidTimer, hasGoldenCannon: p.hasGoldenCannon }); return p.rapidTimer > 0 ? "spark" : k; };
 // Glowing bolts, drawn once and reused. (Canvas shadows every frame are what made shooting stutter.)
 const bolts = new Map();
 function bolt(color, good) {
@@ -428,14 +431,14 @@ export class SkyRun {
   shoot(r) {
     const p = r.p;
     if (r.cd > 0 || r.down > 0) return;
-    const rapid = p.rapidTimer > 0;
+    const rapid = p.rapidTimer > 0, magic = rideMagic(p);
     r.cd = (p.profile.shootCooldown || 0.2) * (rapid ? 0.62 : 0.9);
     const dmg = (p.profile.bulletDamage || 1) + (p.bonusDamage || 0) + (p.hasGoldenCannon ? 2 : 0);
     for (const va of rapid ? [-90, 0, 90] : [0]) {
-      this.shots.push({ x: r.x + NOSE_X * r.face, alt: r.alt + NOSE_ALT, z: r.z, vx: 1180 * r.face, va, good: true, dmg, r, life: 1.3, color: p.profile.bulletColor || "#5ceeff" });
+      this.shots.push({ x: r.x + NOSE_X * r.face, alt: r.alt + NOSE_ALT, z: r.z, vx: 1180 * r.face, va, good: true, dmg, r, life: 1.3, color: KINDS[magic].color, magic, born: 1.3, seed: Math.random() });
     }
     r.muzzle = 0.07;
-    sound.playBlaster(rapid);
+    r.kind = magic; sound.playMagic(magic);
   }
 
   // The second weapon (left trigger): lobbed at whoever is ahead of you. Everything near the bang gets hit, and enemy shots in it are gone.
@@ -499,8 +502,8 @@ export class SkyRun {
     if (e.hp <= 0) return;
     const { fx, hooks } = this.env, at = project(e.x, e.alt, e.z);
     e.hp -= dmg; e.flash = 0.12;
-    if (e.hp > 0) { sound.playHit(false); fx.burstSparks(at.x, at.y - 30, 8, "#ffd166"); return; }
-    sound.playExplosion(false);
+    if (e.hp > 0) { sound.playMagicHit(); fx.addMagic(r && r.kind || "wind", at.x, at.y - 46, 76 * at.s); fx.burstSparks(at.x, at.y - 30, 5, "#ffffff"); return; }
+    fx.addMagic(r && r.kind || "wind", at.x, at.y - 48, 150 * at.s); if (!FOES[e.kind].sheet) sound.playExplosion(false);
     if (FOES[e.kind].sheet) { countFreed(); sound.playWake(); cheer(); this.chutes.push({ sheet: FOES[e.kind].sheet, x: e.x, alt: e.alt + 30, t: 0 }); if (this.chutes.length > 7) this.chutes.shift(); }
     fx.addShockwave(at.x, at.y - 48, 84 * at.s, "#ff9f2e");
     fx.burstDebris(at.x, at.y - 48, 16);
@@ -963,7 +966,7 @@ export class SkyRun {
     }
     if (r.muzzle > 0) {
       ctx.save(); ctx.translate(BIKE.w * (spot.nose - 0.5) - face * 5, -BIKE.h * (1 - BIKE.noseY)); ctx.scale(face, 1);
-      if (ok(ART.fire)) ctx.drawImage(ART.fire, 0, 0, FIRE.w, FIRE.h, 0, -30, 120, 60);
+      drawBurst(ctx, r.kind || "wind", 14, 0, 88, 1 - r.muzzle / 0.07);
       ctx.restore();
     }
     if (p.shieldCharges > 0) { ctx.strokeStyle = "rgba(139,242,153,0.8)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, -72, 146, 92, 0, 0, 7); ctx.stroke(); }
@@ -1140,6 +1143,7 @@ export class SkyRun {
   drawShot(ctx, s) {
     const at = project(s.x, s.alt, s.z);
     if (s.look) { this.drawThrown(ctx, s, at); return; }
+    if (s.magic && drawMagic(ctx, s.magic, at.x, at.y, Math.atan2(-(s.va || 0), s.vx), { size: at.s * 1.05, age: s.born - s.life, time: this.t, seed: s.seed })) return;
     const w = 100 * at.s, h = 40 * at.s;
     ctx.drawImage(bolt(s.color, Boolean(s.good)), at.x - w / 2, at.y - h / 2, w, h);
   }

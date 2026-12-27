@@ -3,9 +3,10 @@
 // You steer left and right, JUMP over what floats, DASH to ram, and the bow gun aims itself at whoever is ahead.
 // Heights: SEA is the waterline. swell() is the shape of the water, so boats ride the same waves you see.
 
-import { sound } from "./audio.js?v=530";
-import { SkyRun, FLIGHTS, FOES, FOE_SCALE, ART, BIKE, BODY, PLANE, project, courseKit, drawFire, clamp, lerp, ok } from "./skyrun.js?v=530";
-import { flapRider, talkOpen } from "./beaks.js?v=530";
+import { sound } from "./audio.js?v=531";
+import { KINDS, drawBurst } from "./magic.js?v=531";
+import { rideMagic, SkyRun, FLIGHTS, FOES, FOE_SCALE, ART, BIKE, BODY, PLANE, project, courseKit, drawFire, clamp, lerp, ok } from "./skyrun.js?v=531";
+import { flapRider, talkOpen } from "./beaks.js?v=531";
 
 const W = 1280, H = 720, SEA = 30, TILE = 1280;
 const GRAVITY = 1750, HOP = 690, HOLD = 560; // HOLD = lighter gravity while you keep jump held on the way up
@@ -30,7 +31,7 @@ Object.assign(FOES, {
 });
 
 const PICS = ["boat_hero", "boat_enemy", "harbor", "shipwreck", "sea_mine", "sea_planks", "sea_crate", "sea_barrel"];
-function loadPics() { for (const n of PICS) if (!ART[n]) { ART[n] = new Image(); ART[n].src = `assets/story/${n}.webp?v=530`; } }
+function loadPics() { for (const n of PICS) if (!ART[n]) { ART[n] = new Image(); ART[n].src = `assets/story/${n}.webp?v=531`; } }
 
 // The shape of the water. u = distance along the harbor. It repeats every TILE so the waves can be painted once and slid along.
 const TAU = Math.PI * 2;
@@ -184,12 +185,12 @@ export class BoatRun extends SkyRun {
   shoot(r) {
     const p = r.p;
     if (r.cd > 0 || r.down > 0) return;
-    const rapid = p.rapidTimer > 0, g = this.gunAt(r), a = this.aim(r);
+    const rapid = p.rapidTimer > 0, magic = rideMagic(p), g = this.gunAt(r), a = this.aim(r);
     r.cd = (p.profile.shootCooldown || 0.2) * (rapid ? 0.62 : 0.9); r.ang = a;
     const dmg = (p.profile.bulletDamage || 1) + (p.bonusDamage || 0) + (p.hasGoldenCannon ? 2 : 0);
-    for (const s of rapid ? [-0.08, 0, 0.08] : [0]) this.shots.push({ x: g.x + 34, alt: g.alt + Math.sin(a) * 30, z: r.z, vx: Math.cos(a + s) * 1180, va: Math.sin(a + s) * 1180, good: true, dmg, r, life: 1.3, color: p.profile.bulletColor || "#5ceeff" });
+    for (const s of rapid ? [-0.08, 0, 0.08] : [0]) this.shots.push({ x: g.x + 34, alt: g.alt + Math.sin(a) * 30, z: r.z, vx: Math.cos(a + s) * 1180, va: Math.sin(a + s) * 1180, good: true, dmg, r, life: 1.3, color: KINDS[magic].color, magic, born: 1.3, seed: Math.random() });
     r.muzzle = 0.07;
-    sound.playBlaster(rapid);
+    r.kind = magic; sound.playMagic(magic);
   }
 
   // -------------------------------------------------------------- everybody else
@@ -341,7 +342,7 @@ export class BoatRun extends SkyRun {
       ctx.drawImage(art, sx, 0, BIKE.cw, BIKE.ch, 0, 0, BIKE.cw, BIKE.ch);
       if (this.env.talking && this.env.talking(p.characterId)) flapRider(ctx, art, col, sx, talkOpen(time));
     });
-    if (r.muzzle > 0 && ok(ART.fire)) { ctx.save(); ctx.translate((b.gun[0] - 0.5) * w - 14, (b.gun[1] - b.line + 0.02) * h); ctx.scale(-1, 1); ctx.rotate((r.ang || 0) + Math.PI); ctx.drawImage(ART.fire, 0, 0, 300, 150, 0, -26, 100, 52); ctx.restore(); }
+    if (r.muzzle > 0) { ctx.save(); ctx.translate((b.gun[0] - 0.5) * w - 14, (b.gun[1] - b.line + 0.02) * h); ctx.scale(-1, 1); ctx.rotate((r.ang || 0) + Math.PI); drawBurst(ctx, r.kind || "wind", 14, 0, 88, 1 - r.muzzle / 0.07); ctx.restore(); }
     if (p.shieldCharges > 0) { ctx.strokeStyle = "rgba(139,242,153,0.8)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, -62, 176, 104, 0, 0, 7); ctx.stroke(); }
     if (r.flash > 0) { ctx.fillStyle = `rgba(255,70,50,${r.flash * 1.6})`; ctx.beginPath(); ctx.ellipse(0, -52, 160, 88, 0, 0, 7); ctx.fill(); }
     ctx.restore(); ctx.globalAlpha = 1;

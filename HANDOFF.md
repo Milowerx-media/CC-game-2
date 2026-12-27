@@ -2,6 +2,12 @@
 
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+## v3.0.19: magic instead of gunshots
+- `js/magic.js`: every gun throws its own magic. `KINDS` holds the picture cell, size, speed and behaviour; `magicOf(p)` picks the kind; `steerMagic` bends or wobbles a shot; `drawMagic`, `drawBurst`, `drawMisted` draw. Art by Gemini: `assets/fx_shots.webp`, `fx_bursts.webp`, `fx_mist.webp`.
+- Sounds cut from the owner's files: `assets/sfx/magic_*.mp3`, played by `sound.playMagic(kind)`, `playMagicHit`, `playMagicBoom`, `playWake`. Villains keep the old blaster sound.
+- The flamethrower is now the Mist Blaster (blue mist). Inside the code the pickup is still called `flamethrower`.
+- Nothing floats over freed citizens any more. Credits: Emperor Caliban, Bernard Worthington.
+
 ## v3.0.18 (December 26, 2026)
 - Emperor Caliban has his voice: Fish Audio library voice "Deep Voice" by Samuel Oheneba Ache... (id e422370a73e4439b8ccc10d58b78819b). It is NOT in Fish's Licensed list; Mike chose it knowing that. To swap him: 8 files, tower_8_3, caliban_intro, caliban_half, defeat_caliban, each with an _alt second reading.
 - His lines are quieter now, he waits for the heroes to finish talking, and he says his last line in Level 8.

@@ -1,21 +1,22 @@
-import { drawRatini, loadRatini } from "./ratini.js?v=530";
-import { drawBarrel, barrelOf } from "./barrels.js?v=530";
-import { drawTomcat } from "./tomcat.js?v=530";
-import { drawStormSky, drawStormRain } from "./storm.js?v=530";
-import { drawKo } from "./bossanim.js?v=530";
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=530";
-import { bossAnim } from "./bossanim.js?v=530";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=530";
-import { drawFreed, drawFreedTalk } from "./redeyes.js?v=530";
-import { talkOpen } from "./beaks.js?v=530";
-import { HERO_SIZE, thugScale } from "./entities.js?v=530";
+import { drawRatini, loadRatini } from "./ratini.js?v=531";
+import { drawBarrel, barrelOf } from "./barrels.js?v=531";
+import { drawTomcat } from "./tomcat.js?v=531";
+import { drawStormSky, drawStormRain } from "./storm.js?v=531";
+import { drawKo } from "./bossanim.js?v=531";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=531";
+import { bossAnim } from "./bossanim.js?v=531";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=531";
+import { drawFreed } from "./redeyes.js?v=531";
+import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=531";
+import { talkOpen } from "./beaks.js?v=531";
+import { HERO_SIZE, thugScale } from "./entities.js?v=531";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=530";
+} from "./level.js?v=531";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -37,6 +38,7 @@ export class FXManager {
     this.particles = [];
     this.rings = [];
     this.slashes = [];
+    this.magic = []; warmMagic();
     this.popups = [];
     this.embers = [];
     this.shakeTime = 0;
@@ -71,6 +73,8 @@ export class FXManager {
   addShockwave(x, y, maxR, color = "#ffb74d") {
     this.rings.push({ x, y, r: 8, maxR, color, life: 0.28, maxLife: 0.28 });
   }
+
+  addMagic(kind, x, y, size, life = 0.42) { this.magic.push({ kind, x, y, size, life, maxLife: life, spin: Math.random() * 6 }); if (this.magic.length > 40) this.magic.shift(); }
 
   addPunchArc(x, y, facing) {
     this.slashes.push({ x, y, facing, life: 0.16, maxLife: 0.16 });
@@ -213,6 +217,8 @@ export class FXManager {
       r.r = 8 + (r.maxR - 8) * (1 - Math.pow(1 - prog, 2));
     }
 
+    for (const m of this.magic) m.life -= dt;
+    this.magic = this.magic.filter((m) => m.life > 0);
     for (let i = this.slashes.length - 1; i >= 0; i--) {
       this.slashes[i].life -= dt;
       if (this.slashes[i].life <= 0) this.slashes.splice(i, 1);
@@ -373,7 +379,7 @@ function drawPanoramaForegroundVehicles(ctx, assets, cameraX, W, theme) {
   ctx.restore();
 }
 
-// v3.0.18: tables, benches, carts, walls and cars painted at the very FRONT of a street (their feet are nearer to us than the
+// v3.0.19: tables, benches, carts, walls and cars painted at the very FRONT of a street (their feet are nearer to us than the
 // heroes' feet). Cut out and drawn again over the characters, so everyone walks behind them.
 // [strip, x, y, w, h] on the 1680 px strip. The matching tops to stand on are in furniture.js.
 const FRONT_PIECES = {
@@ -1052,7 +1058,6 @@ export function renderGame(ctx, state) {
 
   // 14b. Warnings before attacks, and openings after big boss moves
   const viewL = cameraX - activeZoomT.tx / activeZoomT.zoom;
-  drawFreedTalk(ctx, viewL, viewL + W / activeZoomT.zoom);
   drawEnemyWarnings(ctx, enemies, time, viewL, viewL + W / activeZoomT.zoom);
   drawBossWarnings(ctx, miniBoss, time);
   drawBossWarnings(ctx, boss, time);
@@ -2069,7 +2074,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=530`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=531`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2333,7 +2338,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
 // Pictures only this file needs. null until they have loaded.
 const extraArt = new Map();
 function extra(src) {
-  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=530`; extraArt.set(src, im); }
+  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=531`; extraArt.set(src, im); }
   const im = extraArt.get(src); return im.complete && im.naturalWidth ? im : null;
 }
 if (typeof Image !== "undefined") { extra("assets/crates.webp"); extra("assets/hydrant_water.webp"); }
@@ -2475,7 +2480,7 @@ function drawPickup(ctx, pk, time, assets) {
   };
 
   if (pk.kind === "bazooka" && drawPaintedItem("bazooka", "#ff8a3c", 86, "BAZOOKA + BOMBS", 0.27)) return;
-  if (pk.kind === "flamethrower" && drawPaintedItem("flamethrower", "#ff7a2e", 78, "FLAMETHROWER", 0.27)) return;
+  if (pk.kind === "flamethrower" && drawPaintedItem("flamethrower", "#5cc8ff", 78, "MIST BLASTER", 0.27)) return;
   if (pk.kind === "repulsor" && drawPaintedItem("repulsor_core", "#5ceeff", 44, "REPULSOR x3", 0.47)) return;
   if (pk.kind === "bazooka") {
     // Socrates's Heavy Wasteland Bazooka Crate resting solidly on the street!
@@ -2582,7 +2587,7 @@ function drawPickup(ctx, pk, time, assets) {
 
     ctx.font = "900 10px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
-    const lbl = "🔥 FLAMETHROWER!";
+    const lbl = "MIST BLASTER!";
     const tw = ctx.measureText(lbl).width + 12;
     ctx.fillStyle = "rgba(22, 10, 8, 0.92)";
     ctx.strokeStyle = "#ff9f2e";
@@ -2853,7 +2858,7 @@ function drawPickup(ctx, pk, time, assets) {
 
     ctx.font = "900 10px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
-    const lbl = "🔥 FLAMETHROWER!";
+    const lbl = "MIST BLASTER!";
     const tw = ctx.measureText(lbl).width + 12;
     ctx.fillStyle = "rgba(22, 10, 8, 0.92)";
     ctx.strokeStyle = "#ff9f2e";
@@ -3552,7 +3557,8 @@ function drawEnemy(ctx, assets, en, time) {
     ctx.restore();
   }
 
-  if (en.burnTimer > 0) {
+  if (en.burnTimer > 0 && en.misted) drawMisted(ctx, en.cx, en.y + en.h, en.w, en.h, time);
+  else if (en.burnTimer > 0) {
     ctx.save();
     for (let f = 0; f < 4; f++) {
       const fx = en.x + 12 + (f / 3) * (en.w - 24);
@@ -7066,22 +7072,7 @@ function drawHeroBlaster(ctx, assets, player, time, activeWalkFrame = -1) {
 function drawProjectile(ctx, assets, pr, time = 0) {
   if (pr.isSteelFeather) { drawSteelFeather(ctx, pr); return; }
   ctx.save();
-  if (pr.isFlameJet) {
-    // Expanding Volumetric 3D Flamethrower Cone Fireball!
-    const age = 1 - Math.max(0, Math.min(1, pr.life / (pr.maxLife || 0.44)));
-    const rad = (pr.r || 16) * (0.85 + age * 1.65);
-    const fg = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, rad);
-    fg.addColorStop(0, age < 0.35 ? "rgba(255, 255, 235, 0.96)" : "rgba(255, 224, 110, 0.85)");
-    fg.addColorStop(0.42, "rgba(255, 138, 28, 0.82)");
-    fg.addColorStop(0.75, "rgba(225, 48, 18, 0.45)");
-    fg.addColorStop(1, "rgba(60, 22, 16, 0)");
-    ctx.fillStyle = fg;
-    ctx.beginPath();
-    ctx.arc(pr.x, pr.y, rad, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    return;
-  }
+  if (pr.magic && drawMagic(ctx, pr.magic, pr.x, pr.y, Math.atan2(pr.vy, pr.vx), { size: pr.magic === "mist" ? pr.r : pr.size || 1, age: pr.age || 0, time, seed: pr.seed || 0, left: pr.maxLife ? Math.max(0, pr.life / pr.maxLife) : 1 })) { ctx.restore(); return; }
   if (pr.isDynamite) {
     // 3D Pixar-style bundled red TNT Dynamite with sizzling live spark fuse & ground blast-radius warning ring!
     if (pr.landed) {
@@ -7503,6 +7494,7 @@ function drawProjectile(ctx, assets, pr, time = 0) {
 }
 
 export function drawWorldFX(ctx, fx) {
+  for (const m of fx.magic) drawBurst(ctx, m.kind, m.x, m.y, m.size, 1 - m.life / m.maxLife, m.spin);
   // Punch impact slash arcs
   for (const s of fx.slashes) {
     const t = s.life / s.maxLife;

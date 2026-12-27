@@ -1,8 +1,9 @@
-import { RUN_CYCLE } from "./sprites.js?v=530";
-import { devCheatDeath } from "./devmode.js?v=530";
-import { sound } from "./audio.js?v=530";
-import { wakeUp } from "./redeyes.js?v=530";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=530";
+import { RUN_CYCLE } from "./sprites.js?v=531";
+import { devCheatDeath } from "./devmode.js?v=531";
+import { sound } from "./audio.js?v=531";
+import { magicOf, KINDS } from "./magic.js?v=531";
+import { wakeUp } from "./redeyes.js?v=531";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=531";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -10,7 +11,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=530";
+} from "./level.js?v=531";
 
 const GRAVITY = 2150;
 
@@ -299,7 +300,7 @@ export class Player {
     // Piercing Rounds: ordinary shots go through two villains and hit a third.
     if (this.pierce) for (let i = first; i < projectiles.length; i++) {
       const pr = projectiles[i];
-      if (pr.friendly && !pr.isMortar && !pr.piercing) { pr.pierceLeft = 2; pr.hitIds = pr.hitIds || new Set(); }
+      if (pr.friendly && !pr.isMortar && !pr.piercing) { pr.pierceLeft = (pr.pierceLeft || 0) + 2; pr.hitIds = pr.hitIds || new Set(); }
     }
     return fired;
   }
@@ -336,93 +337,59 @@ export class Player {
     const baseDmg = (prof.bulletDamage || 1) + (this.bonusDamage || 0) + (this.hasGoldenCannon ? 2 : 0);
     const dmg = isMega ? baseDmg * 2 : baseDmg;
 
-    // HEAVY WASTELAND BAZOOKA MODE (brought by Sergeant Socrates during Ratini's fight!)
+    // Every gun throws its own kind of magic (js/magic.js)
+    const magic = magicOf(this), K = KINDS[magic];
+    const reach = magic === "comet" || isPetra && this.crouching ? 0 : 30 * this.sz; // the flash goes at the end of whatever is bolted on
+    fx.addMagic(magic, barrelX + Math.cos(worldAngle) * reach, barrelY + Math.sin(worldAngle) * reach, magic === "comet" ? 150 : magic === "mist" ? 54 : 62, 0.16);
+
+    // BAZOOKA: a great comet of light, and everybody near where it lands wakes up
     if (this.bazookaAmmo > 0) {
       this.bazookaAmmo--;
       this.shootCooldown = isRapid ? 0.28 : 0.38;
-      const rocketSpd = 820;
-      const rocketDmg = isMega ? 10 : 6;
       projectiles.push({
-        x: barrelX,
-        y: barrelY,
-        vx: Math.cos(worldAngle) * rocketSpd,
-        vy: Math.sin(worldAngle) * rocketSpd,
-        gravity: 0,
-        r: 14,
-        friendly: true,
-        isBullet: true,
-        isMortar: true,
-        isBazooka: true,
-        blastRadius: 150,
-        damage: rocketDmg,
-        life: 1.9,
-        color: "#ff5c4d"
+        x: barrelX, y: barrelY, vx: Math.cos(worldAngle) * 820, vy: Math.sin(worldAngle) * 820, gravity: 0, r: 16,
+        friendly: true, isBullet: true, isMortar: true, isBazooka: true, blastRadius: 150, damage: isMega ? 10 : 6, life: 1.9, color: K.color, magic, seed: Math.random()
       });
       this.scaleX = 0.84;
       this.scaleY = 1.12;
-      sound.playExplosion(false);
-      fx.burstSparks(barrelX, barrelY, 14, "#ffd166");
-      fx.burstDust(pivotX - this.facing * 26 * this.sz, pivotY, 8, "#d4c8b8"); // Bazooka rear backblast!
-      fx.shake(5, 0.12);
+      sound.playMagic(magic);
+      fx.burstSparks(barrelX, barrelY, 14, K.color);
+      fx.burstDust(pivotX - this.facing * 26 * this.sz, pivotY, 8, "#c9c4e8");
+      fx.shake(4, 0.1);
       return true;
     }
 
-    // RARE VOLUMETRIC FLAMETHROWER MODE (roaring continuous cone of fireballs + ignites burn status!)
+    // MIST BLASTER: a rolling cloud of blue mist. It slows down, spreads out, and keeps working on whoever it touches.
     if (this.flamethrowerTimer > 0) {
       this.shootCooldown = 0.068;
       this.shootTimer = 0.25;
-      const spread = (Math.random() - 0.5) * 0.22;
-      const fAng = worldAngle + spread;
-      const fSpd = 560 + Math.random() * 140;
-      const fDmg = isMega ? 2 : 1;
+      const fAng = worldAngle + (Math.random() - 0.5) * 0.24, fSpd = 720 + Math.random() * 180;
       projectiles.push({
-        x: barrelX,
-        y: barrelY,
-        vx: Math.cos(fAng) * fSpd,
-        vy: Math.sin(fAng) * fSpd - 22,
-        gravity: -40,
-        r: 14 + Math.random() * 6,
-        friendly: true,
-        isBullet: true,
-        isFlameJet: true,
-        setsBurn: true,
-        damage: fDmg,
-        life: 0.44,
-        maxLife: 0.44,
-        color: Math.random() < 0.5 ? "#ff9f2e" : "#ff5c2e"
+        x: barrelX + Math.cos(worldAngle) * reach, y: barrelY + Math.sin(worldAngle) * reach, vx: Math.cos(fAng) * fSpd, vy: Math.sin(fAng) * fSpd, gravity: 0, r: 13 + Math.random() * 6,
+        friendly: true, isBullet: true, isMistJet: true, setsMist: true, damage: isMega ? 2 : 1, life: 0.56, maxLife: 0.56, color: K.color, magic, seed: Math.random()
       });
-      if (Math.random() < 0.55) {
-        fx.burstSparks(barrelX, barrelY, 2, "#ffd166");
-      }
-      if (Math.random() < 0.35) sound.playBlaster(false);
+      sound.playMagic(magic);
       return true;
     }
 
-    const speed = isRapid ? 980 : isSocrates ? 880 : 920;
-    const color = isMega ? "#ffd166" : isRapid ? "#5ceeff" : prof.bulletColor;
-
+    const speed = (isRapid ? 980 : isSocrates ? 900 : 920) * K.speed, color = K.color, grow = this.bonusDamage >= 2 ? 1.35 : this.bonusDamage >= 1 ? 1.18 : 1; // a rifled barrel makes the magic bigger
     const spreadAngles = isRapid ? [-0.13, 0, 0.13] : [(Math.random() - 0.5) * 0.022];
     for (const dAng of spreadAngles) {
       const a = worldAngle + dAng;
-      projectiles.push({
-        x: barrelX,
-        y: barrelY,
-        vx: Math.cos(a) * speed,
-        vy: Math.sin(a) * speed,
-        r: isSocrates ? (isMega ? 10 : 7) : (isMega ? 8 : 5),
-        friendly: true,
-        isBullet: true,
-        damage: dmg,
-        life: 1.15,
-        color
-      });
+      const pr = {
+        x: barrelX, y: barrelY, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+        r: Math.max(K.r || 0, isSocrates ? (isMega ? 10 : 7) : (isMega ? 8 : 5)) * (grow > 1 ? 1.12 : 1),
+        friendly: true, isBullet: true, damage: dmg, life: Math.max(1.15, 1.06 / K.speed), color, magic, size: grow, seed: Math.random()
+      };
+      if (K.through) { pr.pierceLeft = K.through; pr.hitIds = new Set(); }
+      projectiles.push(pr);
     }
 
     // Subtle recoil squash & sparks
     this.scaleX = 0.92;
     this.scaleY = 1.05;
-    sound.playBlaster(isRapid);
-    fx.burstSparks(barrelX, barrelY, isRapid ? 9 : 6, color);
+    sound.playMagic(magic);
+    fx.burstSparks(barrelX, barrelY, isRapid ? 6 : 4, color);
     return true;
   }
 
@@ -588,7 +555,7 @@ export class Player {
         life: 0.46,
         color: "#ff9f2e"
       });
-      sound.playBlaster(false);
+      sound.playMagic("orb");
       fx.burstSparks(launchX, launchY, 12, "#ffae36");
       fx.addPopup(launchX, launchY - 24, "ROCKET PUNCH!", "#ffb84d", 15);
     }
@@ -1694,6 +1661,9 @@ export class Enemy {
       this.stunTimer = Math.max(this.stunTimer, dur);
       this.vx = 0;
     } else if (kind === "burn") {
+      this.burnTimer = Math.max(this.burnTimer, dur); this.misted = false;
+    } else if (kind === "mist") {
+      if (this.burnTimer <= 0) this.misted = true;
       this.burnTimer = Math.max(this.burnTimer, dur);
     } else if (kind === "glue") {
       this.glueTimer = Math.max(this.glueTimer, dur);
@@ -1788,6 +1758,7 @@ export class Enemy {
       fx.shake(8, 0.18);
       return true;
     } else {
+      if (src === "bullet") { sound.playMagicHit(); return false; } // magic lands softly
       sound.playHit(false);
       fx.shake(5, 0.1);
       return false;
@@ -1951,8 +1922,8 @@ export class Enemy {
       if (this.burnTick >= 0.72) {
         this.burnTick = 0;
         if (fx) {
-          fx.burstSparks(this.cx, this.cy - 10, 6, "#ff7b1a");
-          fx.addPopup(this.cx, this.y - 8, "🔥 -1", "#ff9f2e", 13);
+          fx.burstSparks(this.cx, this.cy - 10, 6, this.misted ? "#7fdcff" : "#ff7b1a");
+          fx.addPopup(this.cx, this.y - 8, this.misted ? "-1" : "🔥 -1", this.misted ? "#9fe8ff" : "#ff9f2e", 13);
         }
         this.damage(1, 0, fx);
         if (this.dead) return;

@@ -2,7 +2,7 @@
 // Whoever it gets hold of has glowing red eyes and fights for him. That is every thug in the game. The bosses do it on purpose.
 // Bring one of them down and the red goes out: whoever is underneath wakes up, jumps for joy and runs home.
 // EYES says where the eyes are in every drawing of every villain sheet (cells are 256 x 256): [size, walk, run, turn, attack], each frame x,y for every eye. 0 = you can't see them.
-import { sound } from "./audio.js?v=530";
+import { sound } from "./audio.js?v=531";
 
 const EYES = {
   henchHound: [1, [[160,64],[164,82],[160,63],[160,64],[164,82],[160,66]], [[160,64],[164,82],[160,63],[160,64],[164,82],[160,66]], [[147,65],0,0,0,[110,66]], [[134,64],[128,68],[156,70],[156,63]]],
@@ -57,11 +57,9 @@ export function drawEyes(ctx, sheet, f, dx, dy) {
 const SHEET_OF = { brute: "henchBrute", ferret: "henchFerret", saboteur: "henchSaboteur", scout: "henchScout", mongrel: "henchMongrel", cricket: "henchCricket", tomcat: "henchTomcat", welderWasp: "henchWelder", toad: "henchToad", mole: "henchMole",
   buzzard: "henchBuzzard", tortoise: "henchTortoise", staticSpider: "henchStatic", chainWolf: "henchWolf", tireBruiser: "henchTire", pollenBeetle: "henchPollen", riotLynx: "henchLynx", drillDrone: "henchDrill", hazmatNewt: "henchNewt",
   greaseRat: "henchGrease", tinPigeon: "henchPigeon", armadillo: "henchArmadillo", tarantula: "henchTarantula", pipeBadger: "henchBadger2" };
-const TALK = ["I'm free!", "Woo hoo!", "Thank you!", "My head is my own!", "Yes! YES!", "I'm a baker!", "You woke me up!", "I'm going home!", "Whose gun is this?", "No more Caliban FM!", "Go get him!", "What day is it?"];
 const GROUND = 620;
 
 export const FREED = { list: [], run: 0 }; // run = how many this level
-let talkAt = 0, talkN = 0;
 
 export const sheetOf = (type) => SHEET_OF[type] || null;
 export function countFreed() { FREED.run++; }
@@ -72,19 +70,16 @@ export function wakeUp(en, fx) {
   countFreed();
   sound.playWake();
   if (fx) { fx.burstSparks(en.cx, en.y + 10, 16, "#ff3a22"); fx.addShockwave(en.cx, en.y + 12, 60, "#ff4a34"); fx.shake(6, 0.12); }
-  const foot = en.y + en.h, flyer = en.type === "tomcat" || en.type === "drillDrone" || en.type === "tinPigeon", now = performance.now();
-  let say = null;
-  if (now - talkAt > 2600) say = TALK[talkN++ % TALK.length];
-  if (say) talkAt = now;
+  const foot = en.y + en.h, flyer = en.type === "tomcat" || en.type === "drillDrone" || en.type === "tinPigeon";
   if (FREED.list.length > 11) FREED.list.shift();
-  FREED.list.push({ sheet, x: en.cx, y: foot, floor: flyer || !en.onGround ? GROUND : foot, vy: 0, t: 0, p: 0, boom: null, seed: Math.random() * 90, pace: 300 + Math.random() * 110, scale: (en.drawScale || 0.65) * (en.sz || 1), say });
+  FREED.list.push({ sheet, x: en.cx, y: foot, floor: flyer || !en.onGround ? GROUND : foot, vy: 0, t: 0, p: 0, boom: null, seed: Math.random() * 90, pace: 300 + Math.random() * 110, scale: (en.drawScale || 0.65) * (en.sz || 1) });
   return true;
 }
 
 // Everybody again, happy and empty handed: assets/freed_cheer.webp, 224 x 240 a drawing, 16 across, 6 drawings each: fist up, jumping, and 4 of running.
 const CHEER = ["armadillo", "badger2", "barkington", "boomer", "buzzard", "cricket", "drill", "ferret", "grease", "hound", "lynx", "mole", "mongrel", "newt", "pigeon", "pollen", "saboteur", "scout", "static", "tarantula", "tire", "toad", "tomcat", "tortoise", "welder", "wolf"];
 let cheerArt = null;
-if (typeof Image !== "undefined") { cheerArt = new Image(); cheerArt.src = "assets/freed_cheer.webp?v=530"; }
+if (typeof Image !== "undefined") { cheerArt = new Image(); cheerArt.src = "assets/freed_cheer.webp?v=531"; }
 // false = no such drawing (or not loaded yet), so use the old one
 export function drawCheer(ctx, sheet, pose, scale, tilt = 0) {
   const i = CHEER.indexOf(sheet.slice(5).toLowerCase()); if (i < 0 || !cheerArt || !cheerArt.naturalWidth) return false;
@@ -157,29 +152,6 @@ export function drawFreed(ctx, assets, time) {
     ctx.restore();
     if (q.boom != null) drawConfetti(ctx, q.bx ?? (q.bx = q.x), q.floor - tall * 0.8, q.t - q.boom, q.seed, q.floor);
   }
-}
-
-// The FREE! tag and what they say, drawn on top of everybody
-export function drawFreedTalk(ctx, left, right) {
-  for (const q of FREED.list) {
-    if (q.p < SHAKE) continue;
-    const h = hopAt(q.p), top = q.y - 222 * q.scale - (h >= 0 ? Math.sin(h * Math.PI) * 46 : 0), k = Math.min(1, (q.p - SHAKE) / 0.14), fade = Math.min(1, (GONE - q.p) / 0.35);
-    ctx.save(); ctx.globalAlpha = fade; ctx.translate(q.x, top - 14); ctx.scale(k * (1.35 - 0.35 * Math.min(1, (q.p - SHAKE) / 0.3)), k);
-    ctx.fillStyle = "#1fae55"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(-39, -12, 78, 24, 12); ctx.fill(); ctx.stroke();
-    ctx.lineWidth = 3.5; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(-24, 5); ctx.lineTo(-16, -5); ctx.stroke();
-    ctx.fillStyle = "#ffffff"; ctx.font = "900 14px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("FREE!", 11, 5); ctx.restore();
-    if (q.say && q.p > 0.5 && q.p < RUN + 0.75) balloon(ctx, q.x, top - 38, q.say, 14, left, right);
-  }
-}
-
-function balloon(ctx, x, y, text, size, left = -1e9, right = 1e9) {
-  ctx.save(); ctx.font = `800 ${size}px Inter, sans-serif`; ctx.textAlign = "center";
-  const w = ctx.measureText(text).width + 20, h = size + 13;
-  const m = Math.max(left + w / 2 + 8, Math.min(right - w / 2 - 8, x)); // stay on the screen
-  ctx.fillStyle = "#fffdf4"; ctx.strokeStyle = "#1a1410"; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.roundRect(m - w / 2, y - h, w, h, 9); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x - 6, y - 1.5); ctx.lineTo(x, y + 8); ctx.lineTo(x + 6, y - 1.5); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x, y + 8); ctx.lineTo(x + 6, y); ctx.stroke();
-  ctx.fillStyle = "#1a1410"; ctx.fillText(text, m, y - h / 2 + size * 0.36); ctx.restore();
 }
 
 // ---------------------------------------------------------------- parachutes, for the rides

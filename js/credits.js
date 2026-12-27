@@ -1,26 +1,27 @@
 // The credits, at the very end of the game. TO ADD A NAME: add a line to CREDITS below, nothing else needs to change.
-// Cards fade one into the next. The last one fades to black. A press moves to the next card, holding still for a moment first. v3.0.18
-import { sound } from "./audio.js?v=530";
+// Cards fade one into the next. The last one fades to black. A press moves to the next card, holding still for a moment first. v3.0.19
+import { sound } from "./audio.js?v=531";
 
 export const CREDITS = [
   { kind: "title", secs: 5, lines: ["CAPTAIN COCKATOO"], art: "assets/story/victory.webp" },
   { kind: "big", secs: 6, small: "CREATED, WRITTEN, DESIGNED AND DIRECTED BY", lines: ["MIKE MILO"], art: "assets/story/credit_director.webp", x: 850, wide: 760 },
   { kind: "big", secs: 5, small: "CODED BY", lines: ["CLAUDE", "ANTHROPIC"], art: "assets/story/credit_code.webp", x: 560 },
-  // face = which close-up picture (assets/story/close_*.webp). A sixth name starts a second page by itself.
+  // face = which close-up picture (assets/story/close_*.webp). A seventh name starts a second page by itself.
   { kind: "voices", secs: 9, small: "VOICES", art: "assets/story/credit_voices.webp", x: 705, cast: [
     { role: "CAPTAIN COCKATOO", name: "MIKE MILO", face: "cockatoo_02" },
     { role: "SOCRATES", name: "HORATIO VAN SOLDERMAN", face: "socrates_10" },
     { role: "PETRA", name: "BEVERLY WASHINGTON", face: "petra_01" },
     { role: "BETTO", name: "DAVID SAUNDERS", face: "betto_09" },
-    { role: "GENERAL BLACKPAW", name: "MIKE MILO", face: "blackpaw_01" }
+    { role: "GENERAL BLACKPAW", name: "MIKE MILO", face: "blackpaw_01" },
+    { role: "EMPEROR CALIBAN", name: "BERNARD WORTHINGTON", face: "caliban_01" }
   ] },
   { kind: "hollywood", secs: 7, small: "MADE IN", lines: ["HOLLYWOOD"], art: "assets/story/credit_hollywood.webp" }
 ];
 export const CREDITS_SONG = "love_03_silver_lining.mp3"; // Mile Zero
 
-const W = 1280, H = 720, FADE = 0.9, BLACK = 2.6, PER_PAGE = 5;
+const W = 1280, H = 720, FADE = 0.9, BLACK = 2.6, PER_PAGE = 6;
 const pics = {};
-const pic = (src) => { if (!pics[src]) { pics[src] = new Image(); pics[src].src = `${src}?v=530`; } const i = pics[src]; return i.complete && i.naturalWidth > 0 ? i : null; };
+const pic = (src) => { if (!pics[src]) { pics[src] = new Image(); pics[src].src = `${src}?v=531`; } const i = pics[src]; return i.complete && i.naturalWidth > 0 ? i : null; };
 const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
 function pages() {
@@ -39,7 +40,7 @@ export class Credits {
     this.list = pages(); this.i = 0; this.t = 0; this.time = 0; this.black = -1; this.done = done; this.active = true; this.canvas.classList.remove("hidden");
     for (const c of this.list) { if (c.art) pic(c.art); for (const p of c.cast || []) pic(`assets/story/close_${p.face}.webp`); }
     if (document.fonts && document.fonts.load) document.fonts.load('60px "CutHeadline"').catch(() => {});
-    sound.jukePlay({ key: `mz_${CREDITS_SONG}`, url: `assets/music/mile_zero/${CREDITS_SONG}?v=530`, onEnd: () => sound.jukeStop() });
+    sound.jukePlay({ key: `mz_${CREDITS_SONG}`, url: `assets/music/mile_zero/${CREDITS_SONG}?v=531`, onEnd: () => sound.jukeStop() });
     this.draw();
   }
   press() { if (!this.active || this.black >= 0 || this.t < 0.9) return; this.t = Math.max(this.t, this.list[this.i].secs - FADE); }
@@ -102,4 +103,4 @@ export class Credits {
   }
 }
 // Where the face is in each close-up: middle across, middle down, how much of the width to show
-const FACE = { cockatoo_02: [0.53, 0.5, 0.42], socrates_10: [0.5, 0.36, 0.62], petra_01: [0.5, 0.5, 0.75], betto_09: [0.55, 0.3, 0.62], blackpaw_01: [0.5, 0.3, 0.55] };
+const FACE = { cockatoo_02: [0.53, 0.5, 0.42], socrates_10: [0.5, 0.36, 0.62], petra_01: [0.5, 0.5, 0.75], betto_09: [0.55, 0.3, 0.62], blackpaw_01: [0.5, 0.3, 0.55], caliban_01: [0.56, 0.52, 0.5] };

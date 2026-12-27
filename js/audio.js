@@ -84,7 +84,7 @@ class SoundEngine {
       if (AudioCtx) {
         this.ctx = new AudioCtx();
         this._initBus();
-        this._loadPunches();
+        this._loadPunches(); this._loadMagic();
       }
     }
     if (this.ctx && this.ctx.state !== "running") {
@@ -795,7 +795,48 @@ class SoundEngine {
   _loadPunches() {
     if (this.punches || !this.ctx) return;
     this.punches = [];
-    [1, 2].forEach((n) => fetch(`assets/sfx/punch_${n}.mp3?v=530`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => this.punches.push(b)).catch(() => {}));
+    [1, 2].forEach((n) => fetch(`assets/sfx/punch_${n}.mp3?v=531`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => this.punches.push(b)).catch(() => {}));
+  }
+  // The magic: short pieces cut from the owner's sound files (assets/sfx/magic_*.mp3)
+  _loadMagic() {
+    if (this.magic || !this.ctx) return;
+    this.magic = {};
+    ["shot", "poof", "burst", "arrive", "super", "free1", "free2", "free3", "mist"].forEach((n) => fetch(`assets/sfx/magic_${n}.mp3?v=531`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.magic[n] = b; }).catch(() => {}));
+  }
+  _magic(n, vol = 0.5, rate = 1, vary = 0.05, dur = 0) {
+    if (this.muted || !this.ctx) return false;
+    this._loadMagic(); const b = this.magic[n]; if (!b) return false;
+    const t = this.ctx.currentTime, src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    src.buffer = b; src.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * vary); g.gain.value = vol;
+    if (dur) { g.gain.setValueAtTime(vol, t + dur * 0.5); g.gain.linearRampToValueAtTime(0, t + dur); }
+    src.connect(g).connect(this.sfxBus); src.start(); if (dur) src.stop(t + dur + 0.02);
+    return true;
+  }
+  // One voice for every gun
+  playMagic(kind) {
+    if (this.muted || !this.ctx) return;
+    if (kind === "mist") { this._mist(); return; }
+    let ok = true;
+    if (kind === "wind") ok = this._magic("shot", 0.42, 1);
+    else if (kind === "ribbon") ok = this._magic("shot", 0.36, 1.42);
+    else if (kind === "orb") { ok = this._magic("poof", 0.62, 0.92); this._magic("shot", 0.24, 0.66); }
+    else if (kind === "curl") { ok = this._magic("poof", 0.44, 1.65, 0.16); this._magic("shot", 0.2, 1.15, 0.12); }
+    else if (kind === "spark") { ok = this._magic("shot", 0.34, 1.75, 0.08); this._tones("triangle", [[1568, 0, 0.05, 0.03], [2093, 0.035, 0.06, 0.025]], 0.4); }
+    else if (kind === "star") { ok = this._magic("burst", 0.5, 1.12, 0.05, 0.55); this._magic("poof", 0.55, 0.78); }
+    else if (kind === "phoenix") { ok = this._magic("shot", 0.36, 0.86); this._tones("triangle", [[1047, 0, 0.08, 0.05], [1319, 0.05, 0.08, 0.05], [1568, 0.1, 0.16, 0.045]], 0.6); }
+    else if (kind === "comet") { ok = this._magic("burst", 0.8, 0.82, 0.03); this._magic("poof", 0.8, 0.6); }
+    if (!ok) this._tones("triangle", [[880, 0, 0.06, 0.08], [1320, 0.03, 0.08, 0.06]], 0.6);
+  }
+  playMagicHit() { const n = this.ctx ? this.ctx.currentTime : 0; if (n - (this.lastSoft || 0) < 0.05) return; this.lastSoft = n; this._magic("poof", 0.3, 1.9, 0.12, 0.2); }
+  playMagicBoom() { this._magic("free3", 0.95, 0.72, 0.03); this._magic("burst", 0.55, 0.9, 0.03); }
+  // The mist hisses for as long as the trigger is held
+  _mist() {
+    this._loadMagic(); const b = this.magic && this.magic.mist, t = this.ctx.currentTime; if (!b) return;
+    if (!this.mistOn || t > this.mistOn.end) {
+      const src = this.ctx.createBufferSource(), g = this.ctx.createGain(); src.buffer = b; src.loop = true; src.loopStart = 1.5; src.loopEnd = 3; src.playbackRate.value = 1.15;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.42, t + 0.06); src.connect(g).connect(this.sfxBus); src.start(t, 1.5); this.mistOn = { src, g, end: 0 };
+    }
+    const m = this.mistOn; m.end = t + 0.42; m.g.gain.cancelScheduledValues(t + 0.06); m.g.gain.setValueAtTime(0.42, t + 0.14); m.g.gain.linearRampToValueAtTime(0, t + 0.4); m.src.stop(m.end);
   }
   playPunch() {
     if (this.muted || !this.ctx) return;
@@ -1196,7 +1237,7 @@ class SoundEngine {
     for (let k = 0; k < len; k += 0.09) { f.frequency.linearRampToValueAtTime(130 + Math.random() * 330 * (1 - k / len * 0.6), t + k + 0.05); g.gain.linearRampToValueAtTime(0.55 + Math.random() * 0.45, t + k + 0.03); g.gain.linearRampToValueAtTime(0.18, t + k + 0.085); }
     g.gain.linearRampToValueAtTime(0.001, t + len + 0.12); src.connect(f).connect(g).connect(this.sfxBus); src.start(t); src.stop(t + len + 0.2);
   }
-  playWake() { this._tones("square", [[1240, 0, 0.05, 0.08], [880, 0.05, 0.07, 0.07]]); this._tones("triangle", [[523, 0.12, 0.1, 0.1], [784, 0.2, 0.16, 0.1]]); } // helmet pops off, somebody wakes up
+  playWake() { const n = 1 + ((this.freeN = (this.freeN || 0) + 1) % 3); if (this._magic(`free${n}`, 0.85, 1, 0.04)) return; this._tones("square", [[1240, 0, 0.05, 0.08], [880, 0.05, 0.07, 0.07]]); this._tones("triangle", [[523, 0.12, 0.1, 0.1], [784, 0.2, 0.16, 0.1]]); } // helmet pops off, somebody wakes up
   // Somebody is free: ta-da-da-DAAA with a crackle of party poppers. full = false is just a little chime, for when several wake up at once.
   playFreed(full) {
     if (!full) { this._tones("triangle", [[1047, 0, 0.09, 0.08], [1319, 0.07, 0.16, 0.08]]); return; }
@@ -1269,6 +1310,7 @@ class SoundEngine {
   playSuperMove(charId = "cockatoo") {
     if (this.muted || !this.ctx) return;
     const t = this.ctx.currentTime;
+    this._magic("burst", 0.6, 1); this._magic("free1", 0.5, 0.9);
     // Dramatic power-surge sub-drop + heroic synth chord + signature FX!
     const sub = this.ctx.createOscillator();
     const sg = this.ctx.createGain();
@@ -1325,7 +1367,7 @@ class SoundEngine {
     this.stopLevelFanfare(0);
     const vol = Math.min(1, 0.95 * this.masterVol * Math.max(this.musicMuted ? 0 : this.musicVol, 0));
     if (vol <= 0.01) { this.playShortFanfare(); return; }
-    const a = new Audio("assets/music/level_complete.mp3?v=530"); a.volume = vol; this.fanfare = a; // the street music goes quiet while this is set
+    const a = new Audio("assets/music/level_complete.mp3?v=531"); a.volume = vol; this.fanfare = a; // the street music goes quiet while this is set
     const fail = () => { if (this.fanfare === a) { this.fanfare = null; this.playShortFanfare(); } };
     a.onerror = fail; a.onended = () => { if (this.fanfare === a) this.fanfare = null; };
     const p = a.play(); if (p && p.catch) p.catch(fail);

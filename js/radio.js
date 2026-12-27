@@ -1,6 +1,6 @@
-// v3.0.18: the old radio and the shape of a person at a microphone. They show up whenever the human voice speaks,
+// v3.0.19: the old radio and the shape of a person at a microphone. They show up whenever the human voice speaks,
 // so you can see that the voice comes out of the radio. The better the tower works, the clearer the shape gets.
-import { art } from "./tower.js?v=530";
+import { art } from "./tower.js?v=531";
 const RADIO = "assets/briefing/radio.webp", MAN = "assets/briefing/human_silhouette.webp";
 export const loadRadio = () => { art(RADIO); art(MAN); };
 const pad = document.createElement("canvas"); pad.width = 520; pad.height = 400;

@@ -5,8 +5,10 @@
 // The layout is all in the lists below: SLABS (concrete floors with holes), DECKS, LADDERS, BEAMS, PLANKS, HOOKS, GIRDER, SIGNS.
 //
 // THE HOOK RULE (from the owner): you can only grab a hook while it is swinging TOWARD you. See canGrab().
-import { sound } from "./audio.js?v=530";
-import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=530";
+import { sound } from "./audio.js?v=531";
+import { KINDS, drawMagic } from "./magic.js?v=531";
+import { rideMagic } from "./skyrun.js?v=531";
+import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=531";
 
 const W = 1280, H = 720, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -33,8 +35,8 @@ const A = {}, ART = { r0: "hall_industrial.jpg", r1: "hall_floor2.jpg", r2: "hal
   ride_cockatoo: "sky/ride_cockatoo.webp", ride_petra: "sky/ride_petra.webp", ride_socrates: "sky/ride_socrates.webp", ride_betto: "sky/ride_betto.webp" };
 export function loadClimbArt() {
   if (A.r0) return;
-  for (const k in ART) { A[k] = new Image(); A[k].src = `assets/${ART[k]}?v=530`; }
-  for (const k in HANG) { A["hang_" + k] = new Image(); A["hang_" + k].src = `assets/poses/${HANG[k].f}.webp?v=530`; }
+  for (const k in ART) { A[k] = new Image(); A[k].src = `assets/${ART[k]}?v=531`; }
+  for (const k in HANG) { A["hang_" + k] = new Image(); A["hang_" + k].src = `assets/poses/${HANG[k].f}.webp?v=531`; }
 }
 const ok = (i) => i && i.complete && i.naturalWidth > 0;
 
@@ -217,9 +219,9 @@ export class Climb {
     if ((inp.aim && inp.shoot) || inp.stick) if (Math.abs(Math.cos(a)) > 0.15 && !r.hook) p.facing = Math.cos(a) > 0 ? 1 : -1;
     const rel = Math.atan2(Math.sin(a), Math.abs(Math.cos(a))); p.aimAngle = rel; p.visualAimAngle = lerp(p.visualAimAngle || 0, clamp(rel, -1.1, 0.8), 0.3);
     if (!inp.shoot || r.cd > 0 || p.crouching && !p.onGround) return;
-    const rapid = p.rapidTimer > 0; r.cd = (p.profile.shootCooldown || 0.2) * (rapid ? 0.6 : 1); p.muzzleFlashTimer = 0.075; p.shootTimer = 0.4; sound.playBlaster(rapid);
+    const rapid = p.rapidTimer > 0; r.cd = (p.profile.shootCooldown || 0.2) * (rapid ? 0.6 : 1); p.muzzleFlashTimer = 0.075; p.shootTimer = 0.4; const magic = r.kind = rideMagic(p); sound.playMagic(magic); this.env.fx.addMagic(magic, cx + Math.cos(a) * 62, cy + Math.sin(a) * 48, 62, 0.16);
     const dmg = (p.profile.bulletDamage || 1) + (p.bonusDamage || 0) + (p.hasGoldenCannon ? 2 : 0);
-    for (const s of rapid ? [-0.12, 0, 0.12] : [0]) this.shots.push({ x: cx + Math.cos(a) * 44, y: cy + Math.sin(a) * 30, vx: Math.cos(a + s) * 900, vy: Math.sin(a + s) * 900, good: true, dmg, r, life: 0.95, color: p.profile.bulletColor || "#5ceeff" });
+    for (const s of rapid ? [-0.12, 0, 0.12] : [0]) this.shots.push({ x: cx + Math.cos(a) * 44, y: cy + Math.sin(a) * 30, vx: Math.cos(a + s) * 900, vy: Math.sin(a + s) * 900, good: true, dmg, r, life: 0.95, color: KINDS[magic].color, magic, seed: Math.random() });
   }
 
   superMove(r) {
@@ -232,7 +234,7 @@ export class Climb {
   hurt(r, dir) { const { fx, hooks } = this.env, p = r.p, vx = p.vx; if (r.down > 0 || this.done) return false; const hit = p.takeDamage(1, dir, fx); if (r.hook || r.lad) p.vx = vx; if (hit) { this.buzz(r, 0.5, 0.5, 160); if (r === this.riders[0]) hooks.quip("hurt"); } hooks.hp(); return hit; }
   hit(e, dmg, r) {
     if (e.hp <= 0) return; const { fx, hooks } = this.env; e.hp -= dmg; e.flash = 0.12; const y = e.y - 55;
-    if (e.hp > 0) { sound.playHit(false); fx.burstSparks(e.x, y, 8, "#ffd166"); return; }
+    fx.addMagic(r && r.kind || "wind", e.x, y, e.hp > 0 ? 84 : 150); if (e.hp > 0) { sound.playMagicHit(); fx.burstSparks(e.x, y, 5, "#ffffff"); return; }
     countFreed(); sound.playWake(); cheer(); this.flying.push({ kind: e.kind, x0: e.x, y0: e.y, x: e.x, y: e.y, vx: 150 * (Math.random() < 0.5 ? -1 : 1), vy: -330, a: 0, dir: e.dir, t: 0 }); fx.addShockwave(e.x, y, 80, "#ff9f2e"); fx.burstSparks(e.x, y - 40, 14, "#ff5a3c"); fx.shake(5, 0.12); hooks.kill(FOES[e.kind].score, e.x, y - 30); if (r) r.p.addSuper(12);
   }
 
@@ -424,7 +426,7 @@ export class Climb {
     for (const e of this.foes) if (vis(e.y - 130, e.y)) this.drawFoe(ctx, e, assets);
     for (const q of this.flying) { if (q.x0 != null) drawConfetti(ctx, q.x0, q.y0 - 70, q.t, q.x0 % 50, 1e9, 18); ctx.save(); ctx.translate(q.x, q.y - 55); ctx.rotate(q.a); ctx.translate(0, 55); assets.drawSpriteFrame(ctx, FOES[q.kind].sheet, "run2", 0, 0, { facing: q.dir, scale: 0.5, bare: true }); ctx.restore(); }
     if (!this.done) this.riders.forEach((r) => { if (r.down <= 0) this.drawHero(ctx, r, time); });
-    for (const s of this.shots) { ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(Math.atan2(s.vy, s.vx)); ctx.fillStyle = s.color; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 26 : 13, s.good ? 7 : 11, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 19 : 8, s.good ? 3.6 : 7, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 13 : 4.5, s.good ? 2 : 4, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    for (const s of this.shots) { if (s.magic && drawMagic(ctx, s.magic, s.x, s.y, Math.atan2(s.vy, s.vx), { age: 0.95 - s.life, time: this.t, seed: s.seed })) continue; ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(Math.atan2(s.vy, s.vx)); ctx.fillStyle = s.color; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 26 : 13, s.good ? 7 : 11, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 19 : 8, s.good ? 3.6 : 7, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(0, 0, s.good ? 13 : 4.5, s.good ? 2 : 4, 0, 0, 7); ctx.fill(); ctx.restore(); }
     for (const q of this.puffs) { const k = q.t / q.life; ctx.fillStyle = `rgba(150,132,112,${0.34 * Math.min(1, q.t * 4) * (1 - k)})`; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.6 + k * 1.3), 0, 7); ctx.fill(); }
     drawFX(ctx, fx);
     ctx.restore();
@@ -446,7 +448,7 @@ export class Climb {
     c.strokeStyle = "#d99b22"; c.lineWidth = 9; c.beginPath(); c.moveTo(-20, cy); c.lineTo(W + 20, cy); c.moveTo(-20, cy + 56); c.lineTo(W + 20, cy + 56); c.stroke(); c.lineWidth = 5; c.beginPath(); for (let i = -20; i < W; i += 56) { c.moveTo(i, cy + 56); c.lineTo(i + 28, cy); c.lineTo(i + 56, cy + 56); } c.stroke();
   }
   drawLoot(c, g, t) { const { assets } = this.env, it = assets.items || {}, img = g.kind === "cd" ? it.cd_the_distance || this.cdPic() : it[{ vial: "water_vial", medkit: "medkit_pack", rapid: "battery_pack" }[g.kind]], s = g.kind === "cd" ? 58 : g.kind === "vial" ? 32 : 42, y = g.y - 34 + Math.sin(t * 3 + g.x) * 4; c.strokeStyle = g.kind === "vial" ? "rgba(92,238,255,.6)" : "#ffd166"; c.lineWidth = g.kind === "vial" ? 1.8 : 3; c.beginPath(); c.arc(g.x, y, s * 0.68, 0, 7); c.stroke(); if (ok(img)) c.drawImage(img, g.x - s / 2, y - s / 2, s, s); }
-  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=530"; } return A.cd; }
+  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=531"; } return A.cd; }
   drawBikes(c, t) {
     // The rest of the squad waits on the bikes. When you get there you mount up and everybody guns it.
     const mine = this.riders.map((r) => r.p.characterId), crew = ["petra", "betto", "socrates", "cockatoo"].filter((n) => !mine.includes(n)), k = this.done ? Math.max(0, this.outro - 0.7) : 0, go = k * k * 620;
