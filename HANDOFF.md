@@ -3,6 +3,12 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.32 (Dec 27, 2026)
+- **Skyscrapers**: `PACE` 1.22 speeds up the whole climb. A ladder on every row, double jump (`airJump` in climb.js), furniture sized to the heroes, faster throws, things raining from the sky all the time, and a hole through every floor so you can fall all the way down (the 100 floor one has a solid floor every 12 rows and at the market).
+- **Creatures are rare now**: one a street, 40 % chance at the top of a building. They drop from the sky, burst up through the road or leap in from the side (`Beast.enter`), with a freeze and slow motion when they land. `WILD.seen` keeps kinds from repeating.
+- **Socrates and Pinfeather**: 7 dad jokes, 4 takes each (`socrates_pin_01..07`, plus b, c, d). `pinBag` in voices.js deals them out.
+- **Title screen**: up and down go to the second row of levels (`titleUpDown`).
+
 ## v3.0.31 (Dec 27, 2026)
 - **Creatures**: `js/beasts.js`, 24 of Mike's designs from "The Secret book of monsters and aliens". `Beast extends Enemy`, lives in `state.enemies` with `en.beast` set, so every gun, bomb and fist already works on it. `updateBeasts` (called after `stompGiants`) picks where one appears: about every 2150 px of street, once in the middle of each horde rush, and once on each building floor. It charges, skids, roars, turns and charges again (4 or 5 times), then leaves. It hits heroes (1) and Syndicate (3, thrown and stunned). Villains go for it if it is closer than the hero (`closerBeast`), and their shots and fists hurt it. Land on its back to bounce off.
   - Art: `assets/beasts/<kind>.webp`, 3 x 2 drawings (run, run, run / attack, hurt, knocked out), facing right. Numbers in table `B`. `LEVELS` says which street has which.

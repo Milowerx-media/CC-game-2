@@ -352,14 +352,17 @@ function nextTake(id) {
 }
 
 // What the heroes shout at one certain boss (js/game.js sets voices.bossKind). Everybody else gets the lines from the bank above that fit anybody.
-const BOSS_QUIPS = { pinfeather: {
-  socrates: [
-    { id: "socrates_pin_01", text: "Doctor Pinfeather! A doctor of WHAT, exactly? Bad ideas?" }, { id: "socrates_pin_02", text: "I've seen birthday candles scarier than you, Pinfeather!" },
-    { id: "socrates_pin_03", text: "Your fuse is short, your legs are short, and your day is about to get a lot shorter!" }, { id: "socrates_pin_04", text: "I was defusing bombs before you were an egg!" },
-    { id: "socrates_pin_05", text: "Put the dynamite down and fight like a soldier, you overstuffed feather duster!" }, { id: "socrates_pin_06", text: "That's not science! That's littering!" }, { id: "socrates_pin_07", text: "Hold still, Pinfeather! It's MY turn to blow YOU up!" }
-  ] } };
+// Socrates and his dad jokes, four takes of each: '' and b are the soldier, c and d the grandpa. PIN_BAG deals them out so no joke comes back before the other six.
+const PIN_JOKES = ["Doctor Pinfeather, huh? What are you a doctor of? Bad ideas?", "I've seen birthday candles scarier than you, Pinfeather!", "You know, Doc, you've got a real short fuse. Short legs, too!", "I was defusing bombs before you were an egg!", "Careful with that dynamite, Doc. You'll blow your whole career!", "That's not science, soldier. That's littering.", "What do you call a bird with dynamite? A fire quacker!"];
+const PIN_TAKES = ["", "b", "c", "d"], BOSS_QUIPS = { pinfeather: { socrates: PIN_JOKES.flatMap((text, i) => PIN_TAKES.map((q) => ({ id: `socrates_pin_0${i + 1}${q}`, text }))) } };
+const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pinBag = () => { // the soldier starts, the grandpa sneaks in between
+  const takes = PIN_JOKES.map((_, i) => { const [a, b] = mix(["", "b"]), [c, d] = mix(["c", "d"]); return i % 2 ? [a, c, b, d] : [a, b, c, d]; }), out = []; let last = -1;
+  for (let n = 0; n < 4; n++) { const o = mix([0, 1, 2, 3, 4, 5, 6]); if (o[0] === last) o.push(o.shift()); last = o[6]; for (const j of o) out.push(`socrates_pin_0${j + 1}${takes[j][n]}`); } return out.reverse();
+};
 const ABOUT_CALIBAN = /caliban|\bcat\b|chair|throne|warlord|honcho/i; // only for his ears
 export const RECORDED_CLIPS = new Set([
+  "socrates_pin_01", "socrates_pin_01b", "socrates_pin_01c", "socrates_pin_01d", "socrates_pin_02", "socrates_pin_02b", "socrates_pin_02c", "socrates_pin_02d", "socrates_pin_03", "socrates_pin_03b", "socrates_pin_03c", "socrates_pin_03d", "socrates_pin_04", "socrates_pin_04b", "socrates_pin_04c", "socrates_pin_04d", "socrates_pin_05", "socrates_pin_05b", "socrates_pin_05c", "socrates_pin_05d", "socrates_pin_06", "socrates_pin_06b", "socrates_pin_06c", "socrates_pin_06d", "socrates_pin_07", "socrates_pin_07b", "socrates_pin_07c", "socrates_pin_07d",
   // Grounded (Fish Audio), December 27. The General's 8 lines are Mike's own recordings.
   "grounded_down", "grounded_missing_betto", "grounded_missing_socrates", "grounded_missing_petra", "grounded_slow", "grounded_crack", "grounded_camp", "grounded_bombers", "grounded_flatten", "grounded_thanks_betto", "grounded_helium_betto", "grounded_thanks_socrates", "grounded_helium_socrates", "grounded_thanks_petra", "grounded_helium_petra",
   // Milo (his own voice: Mike Milo, through Fish Audio), December 26. Two takes of every line.
@@ -585,6 +588,7 @@ class VoiceManager {
     if (!bag.length) {
       bag = list.map((ln) => ln.id);
       for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+      if (list[0].id.startsWith("socrates_pin")) bag = pinBag().filter((id) => bag.includes(id));
     }
     const pick = bag.pop(); this.bags.set(key, bag);
     const line = list.find((ln) => ln.id === pick);
@@ -617,7 +621,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=543`);
+      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=544`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;

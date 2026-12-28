@@ -1,34 +1,34 @@
-import { drawRadio } from "./radio.js?v=543";
-import { KO, SHEETS } from "./bosssheets.js?v=543";
-import { KO_TIME, koPose } from "./bossanim.js?v=543";
-import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=543";
-import { loadBossAnim } from "./bossanim.js?v=543";
-import { Climb } from "./climb.js?v=543";
-import { Grounded } from "./grounded.js?v=543";
-import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=543";
-import { walkDepth } from "./depth.js?v=543";
-import { Sylvan } from "./sylvan.js?v=543";
-import { closerBeast, updateBeasts } from "./beasts.js?v=543";
-import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=543";
-import { SquadRun } from "./squadrun.js?v=543";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=543";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=543";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=543";
-import { FREED, updateFreed } from "./redeyes.js?v=543";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=543";
-import { AssetStore } from "./sprites.js?v=543";
-import { sound } from "./audio.js?v=543";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=543";
-import { RECORDED_CLIPS, voices } from "./voices.js?v=543";
-import { Reveal } from "./reveal.js?v=543";
-import { Credits } from "./credits.js?v=543";
-import { BARRELS } from "./barrels.js?v=543";
-import { LockpickMinigame } from "./lockpick.js?v=543";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=543";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=543";
-import { BoatRun } from "./boatrun.js?v=543";
-import { LevelCuts } from "./levelcuts.js?v=543";
-import { DEV, DevTools } from "./devmode.js?v=543";
+import { drawRadio } from "./radio.js?v=544";
+import { KO, SHEETS } from "./bosssheets.js?v=544";
+import { KO_TIME, koPose } from "./bossanim.js?v=544";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=544";
+import { loadBossAnim } from "./bossanim.js?v=544";
+import { Climb } from "./climb.js?v=544";
+import { Grounded } from "./grounded.js?v=544";
+import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=544";
+import { walkDepth } from "./depth.js?v=544";
+import { Sylvan } from "./sylvan.js?v=544";
+import { closerBeast, updateBeasts } from "./beasts.js?v=544";
+import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=544";
+import { SquadRun } from "./squadrun.js?v=544";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=544";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=544";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=544";
+import { FREED, updateFreed } from "./redeyes.js?v=544";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=544";
+import { AssetStore } from "./sprites.js?v=544";
+import { sound } from "./audio.js?v=544";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=544";
+import { RECORDED_CLIPS, voices } from "./voices.js?v=544";
+import { Reveal } from "./reveal.js?v=544";
+import { Credits } from "./credits.js?v=544";
+import { BARRELS } from "./barrels.js?v=544";
+import { LockpickMinigame } from "./lockpick.js?v=544";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=544";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=544";
+import { BoatRun } from "./boatrun.js?v=544";
+import { LevelCuts } from "./levelcuts.js?v=544";
+import { DEV, DevTools } from "./devmode.js?v=544";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -43,7 +43,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=543";
+} from "./level.js?v=544";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -61,14 +61,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=543";
-import { talkOpen } from "./beaks.js?v=543";
-import { KINDS, steerMagic } from "./magic.js?v=543";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=543";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=543";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=543";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=543";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=543";
+} from "./entities.js?v=544";
+import { talkOpen } from "./beaks.js?v=544";
+import { KINDS, steerMagic } from "./magic.js?v=544";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=544";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=544";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=544";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=544";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=544";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -96,11 +96,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=543";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=543";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=543";
+} from "./economy.js?v=544";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=544";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=544";
 
-export const GAME_VERSION = "v3.0.31";
+export const GAME_VERSION = "v3.0.32";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -698,6 +698,16 @@ function getTitleActionButtons() {
   ].filter(Boolean);
 }
 
+// Up and down on the title screen. The levels wrap onto two rows (the buttons sometimes too), so first look for something in the next line
+// of the same group, closest underneath, and only then go on to the next group.
+function titleUpDown(dy) {
+  const g = gamepadState, pills = ui.levelSelect ? Array.from(ui.levelSelect.querySelectorAll(".lvl-pill")) : [], btns = getTitleActionButtons(), box = (el) => el.getBoundingClientRect();
+  const next = (list, from) => { const a = box(from), x = a.left + a.width / 2, far = list.map((el) => [el, box(el)]).filter(([, b]) => (b.top - a.top) * dy > a.height * 0.5); if (!far.length) return null; const line = Math.min(...far.map(([, b]) => (b.top - a.top) * dy)); return far.filter(([, b]) => (b.top - a.top) * dy < line + 6).sort(([, b], [, c]) => Math.abs(b.left + b.width / 2 - x) - Math.abs(c.left + c.width / 2 - x))[0][0]; };
+  if (g.titleRow === 1) { const now = pills.find((el) => el.classList.contains("selected")) || pills[0], to = now && next(pills, now); if (to) { selectLevel(Number(to.dataset.level), true, to.dataset.ride || ""); return; } }
+  if (g.titleRow === 2 && btns.length) { const now = btns[g.titleBtnIdx % btns.length], to = next(btns, now); if (to) { g.titleBtnIdx = btns.indexOf(to); return; } }
+  g.titleRow = (g.titleRow + dy + 3) % 3;
+}
+
 function syncTitleGamepadFocus() {
   const heroCards = [ui.selectCockatoo, ui.selectPetra, ui.selectSocrates, ui.selectBetto].filter(Boolean);
   const lvlPills = ui.levelSelect ? Array.from(ui.levelSelect.querySelectorAll(".lvl-pill")) : [];
@@ -1109,7 +1119,7 @@ function pollGamepad(dt = 1 / 60) {
     const navY = (input.gpDown || curDDown) ? 1 : (input.gpUp || curDUp) ? -1 : 0;
 
     if (navY !== 0 && navY !== gamepadState.prevNavY) {
-      gamepadState.titleRow = (gamepadState.titleRow + navY + 3) % 3;
+      titleUpDown(navY);
       syncTitleGamepadFocus();
       sound.playUiSelect();
     }
@@ -1974,7 +1984,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=543`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=544`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2335,7 +2345,7 @@ function startTower(floor = 0, again = false) {
   if (!towerRun) towerRun = new Highrise({ state, fx, assets, hooks: towerHooks, drawPlayer, onFloor: (i) => { state.flight.dist = i; if (state.econ) state.econ.tower = `${state.levelIndex}:${i}`; triggerCampaignAutoSave("CHECKPOINT"); } });
   if (!floor && st.econ && String(st.econ.tower || "").startsWith(`${idx}:`)) { floor = Math.min(TOWERS[idx].plan.length - 1, Number(st.econ.tower.split(":")[1]) || 0); st.flight.dist = floor; } // you had already climbed this far
   towerRun.reset(floor, idx); st.sky = towerRun; sound.setBossMode(false); sound.setInteriorMode(false); syncHpHud(); syncP2Hud(); syncPowerupHud();
-  setMode("playing"); showBanner(floor ? "BACK ON THE WALL" : "THE ROAD IS GONE", floor ? towerRun.floorName(floor) : "CLIMB! WATCH FOR FALLING FURNITURE!", 2.8);
+  setMode("playing"); showBanner(floor ? "BACK ON THE WALL" : "THE ROAD IS GONE", floor ? towerRun.floorName(floor) : "CLIMB! WATCH THE SKY!", 2.8);
 }
 let pushT = 0;
 function checkRoad(dt) { // walk into the wreck across the road and up you go
@@ -3181,7 +3191,7 @@ function gunReveal(kind, bought = false) {
   if (seen[kind] && !bought) return;
   seen[kind] = true;
   resetTouchInputs(); input.shoot = input.mouseShoot = input.touchShoot = false;
-  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=543`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
+  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=544`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
 }
 if (document.fonts && document.fonts.load) document.fonts.load("400 40px CutHeadline").catch(() => {});
 
@@ -5053,11 +5063,11 @@ window.addEventListener("keydown", (e) => {
     } else if (e.code === "Digit4") {
       selectHero("betto");
     } else if (e.code === "ArrowUp" || e.code === "KeyW") {
-      gamepadState.titleRow = (gamepadState.titleRow + 2) % 3;
+      titleUpDown(-1);
       syncTitleGamepadFocus();
       sound.playUiSelect();
     } else if (e.code === "ArrowDown" || e.code === "KeyS") {
-      gamepadState.titleRow = (gamepadState.titleRow + 1) % 3;
+      titleUpDown(1);
       syncTitleGamepadFocus();
       sound.playUiSelect();
     } else if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "ArrowRight" || e.code === "KeyD") {
@@ -6411,7 +6421,7 @@ const beastApi = {
   state,
   live: () => [state.player, state.player2].filter((h) => h && h.hp > 0 && !(h.coopReviveTimer > 0) && !h.deep),
   locked: () => Boolean(state.miniBossLocked || state.arenaLocked || state.hallTransition || state.interior || state.doorWalk),
-  banner: (sub, main) => showBanner(sub, main, 1.9),
+  reveal: (b) => { state.slowmo = 0.42; state.hitstop = 0.07; sound.playExplosion(true); sound.playCreature(b.pitch(), 1.2); rumbleGamepad(1, 1, 420); showBanner("WHOA! WHAT IS THAT?!", b.beast.name, 1.9); },
   trampled: (en) => { fx.addPopup(en.cx, en.y - 12, "TRAMPLED!", "#ffb84d", 15); spawnEnemyLootDrop(en); },
   smash: (b) => {
     const L = state.level; for (const c of L.crates || []) if (!c.broken && aabbOverlap(c, b)) { c.broken = true; sound.playCrateBreak(); fx.burstDebris(c.x + c.w / 2, c.y + c.h / 2, 12, ["#9c6b3b", "#66401e", "#ffd166"]); spawnCrateDrops(c, L.pickups); }

@@ -5,10 +5,10 @@
 // The layout is all in the lists below: SLABS (concrete floors with holes), DECKS, LADDERS, BEAMS, PLANKS, HOOKS, GIRDER, SIGNS.
 //
 // THE HOOK RULE (from the owner): you can only grab a hook while it is swinging TOWARD you. See canGrab().
-import { sound } from "./audio.js?v=543";
-import { KINDS, drawMagic } from "./magic.js?v=543";
-import { rideMagic } from "./skyrun.js?v=543";
-import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=543";
+import { sound } from "./audio.js?v=544";
+import { KINDS, drawMagic } from "./magic.js?v=544";
+import { rideMagic } from "./skyrun.js?v=544";
+import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=544";
 
 const W = 1280, H = 720, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -35,8 +35,8 @@ export const A = {}; const ART = { r0: "hall_industrial.jpg", r1: "hall_floor2.j
   ride_cockatoo: "sky/ride_cockatoo.webp", ride_petra: "sky/ride_petra.webp", ride_socrates: "sky/ride_socrates.webp", ride_betto: "sky/ride_betto.webp" };
 export function loadClimbArt() {
   if (A.r0) return;
-  for (const k in ART) { A[k] = new Image(); A[k].src = `assets/${ART[k]}?v=543`; }
-  for (const k in HANG) { A["hang_" + k] = new Image(); A["hang_" + k].src = `assets/poses/${HANG[k].f}.webp?v=543`; }
+  for (const k in ART) { A[k] = new Image(); A[k].src = `assets/${ART[k]}?v=544`; }
+  for (const k in HANG) { A["hang_" + k] = new Image(); A["hang_" + k].src = `assets/poses/${HANG[k].f}.webp?v=544`; }
 }
 export const ok = (i) => i && i.complete && i.naturalWidth > 0;
 
@@ -163,7 +163,7 @@ export class Climb {
     }
     // on a ladder
     if (r.lad) {
-      const [x, yb, yt] = r.lad, v = (inp.down ? 1 : 0) - (inp.up ? 1 : 0); let y = p.footY + v * 235 * dt;
+      const [x, yb, yt] = r.lad, v = (inp.down ? 1 : 0) - (inp.up ? 1 : 0); let y = p.footY + v * (this.ladderSpeed || 235) * dt; r.air = false;
       this.setFeet(r, lerp(p.footX, x, Math.min(1, dt * 18)), clamp(y, yt, yb)); p.vx = 0; p.vy = 0; p.onLadder = true; p.onGround = false; p.crouching = false;
       if (v) { const b = Math.floor(p.climbAnimTime); p.climbAnimTime += dt * 7.5; if (Math.floor(p.climbAnimTime) % 3 === 0 && Math.floor(p.climbAnimTime) !== b) sound.playLadderStep(); }
       if (r.buf > 0) { r.lad = null; p.onLadder = false; r.buf = 0; p.vy = dx ? -430 : 0; p.vx = dx * 270; r.nolad = 0.3; if (dx) { p.facing = dx; sound.playJump(); } }
@@ -192,6 +192,8 @@ export class Climb {
       if (inp.down && r.ground && r.ground[3] !== "slab") { r.drop = 0.28; r.buf = 0; r.coyote = 0; } // down + jump drops through a deck
       else { p.vy = JUMP; r.buf = 0; r.coyote = 0; r.cut = true; sound.playJump(); p.scaleX = 0.94; p.scaleY = 1.06; }
     }
+    else if (this.airJump && r.buf > 0 && !g && r.coyote <= 0 && !r.air) { r.air = true; r.buf = 0; p.vy = p.profile.doubleJumpVel || -700; if (dx) p.vx = dx * Math.max(Math.abs(p.vx), RUN); sound.playJump(); fx.addShockwave(p.footX, p.footY - 6, 46, "#c8f4ff"); fx.burstFeathers(p.footX, p.footY - 40, 5, p.profile.featherPalette); }
+    if (g) r.air = false;
     if (r.cut && !inp.climb && p.vy < -300) { p.vy *= 0.55; r.cut = false; } // let go early for a short hop
     const top = Math.abs(p.vy) < 90 ? 0.72 : 1; // hangs a touch at the top of the jump
     p.vy = Math.min(880, p.vy + GRAV * top * dt);
@@ -452,7 +454,7 @@ export class Climb {
     c.strokeStyle = "#d99b22"; c.lineWidth = 9; c.beginPath(); c.moveTo(-20, cy); c.lineTo(W + 20, cy); c.moveTo(-20, cy + 56); c.lineTo(W + 20, cy + 56); c.stroke(); c.lineWidth = 5; c.beginPath(); for (let i = -20; i < W; i += 56) { c.moveTo(i, cy + 56); c.lineTo(i + 28, cy); c.lineTo(i + 56, cy + 56); } c.stroke();
   }
   drawLoot(c, g, t) { const { assets } = this.env, it = assets.items || {}, img = g.kind === "cd" ? it.cd_the_distance || this.cdPic() : it[{ vial: "water_vial", medkit: "medkit_pack", rapid: "battery_pack" }[g.kind]], s = g.kind === "cd" ? 58 : g.kind === "vial" ? 32 : 42, y = g.y - 34 + Math.sin(t * 3 + g.x) * 4; c.strokeStyle = g.kind === "vial" ? "rgba(92,238,255,.6)" : "#ffd166"; c.lineWidth = g.kind === "vial" ? 1.8 : 3; c.beginPath(); c.arc(g.x, y, s * 0.68, 0, 7); c.stroke(); if (ok(img)) c.drawImage(img, g.x - s / 2, y - s / 2, s, s); }
-  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=543"; } return A.cd; }
+  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=544"; } return A.cd; }
   drawBikes(c, t) {
     // The rest of the squad waits on the bikes. When you get there you mount up and everybody guns it.
     const mine = this.riders.map((r) => r.p.characterId), crew = ["petra", "betto", "socrates", "cockatoo"].filter((n) => !mine.includes(n)), k = this.done ? Math.max(0, this.outro - 0.7) : 0, go = k * k * 620;

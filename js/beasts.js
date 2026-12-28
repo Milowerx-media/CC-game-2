@@ -1,10 +1,12 @@
 // THE SECRET BOOK OF MONSTERS AND ALIENS: Mike Milo's creatures, loose in the city.
-// One comes in like a bull, runs down heroes and Syndicate alike, skids round and comes back. After a few charges it leaves,
+// They are rare, and nobody warns you: one a street at most, now and then one at the top of a building. It drops out of the sky,
+// bursts up through the road or leaps in from the side.
+// Then it goes like a bull, runs down heroes and Syndicate alike, skids round and comes back. After a few charges it leaves,
 // unless somebody knocks it out. You can jump over them, and land on their backs.
 // Art: assets/beasts/<kind>.webp, six drawings 3 x 2, facing right, feet on the bottom line: run, run, run / attack, hurt, knocked out.
-import { Enemy } from "./entities.js?v=543";
-import { GROUND_Y } from "./level.js?v=543";
-import { sound } from "./audio.js?v=543";
+import { Enemy } from "./entities.js?v=544";
+import { GROUND_Y } from "./level.js?v=544";
+import { sound } from "./audio.js?v=544";
 
 const D = 1.7; // the art is drawn this much bigger than the game shows it
 //             name, cell w, cell h, height, length, speed, toughness
@@ -39,10 +41,10 @@ const LEVELS = [ // which street has which
   ["rhino", "dayfronger", "wartdeer", "pitlizard"], ["skilotten", "glizzen", "bedrosian", "androxa"], ["forwarder", "deathflower", "hutasius", "desorcius"], ["grognid", "axflax", "vendlesneeve", "beuborn"],
   ["batonian", "goat", "petulian", "sneed"], ["kliniac", "alagalasaur", "fozklep", "wartdeer"], ["xathrax", "rhino", "grognid", "bedrosian"], []
 ];
-const pics = {}; const pic = (k) => { if (!pics[k]) { pics[k] = new Image(); pics[k].src = `assets/beasts/${k}.webp?v=543`; } const i = pics[k]; return i.complete && i.naturalWidth ? i : null; };
+const pics = {}; const pic = (k) => { if (!pics[k]) { pics[k] = new Image(); pics[k].src = `assets/beasts/${k}.webp?v=544`; } const i = pics[k]; return i.complete && i.naturalWidth ? i : null; };
 const rnd = (a, b) => a + Math.random() * (b - a), hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-export const WILD = { downs: [], level: null, spots: [], n: 0, soon: null, hordeDone: false };
+export const WILD = { downs: [], level: null, spots: [], soon: null, seen: [] };
 
 export class Beast extends Enemy {
   constructor(kind, x, dir, size = 1, tough = 0) {
@@ -54,13 +56,20 @@ export class Beast extends Enemy {
     this.hp = this.maxHp = Math.round(b.hp * (size < 1 ? 0.6 : 1)) + tough; this.scoreValue = 900; this.speed = b.speed * (size < 1 ? 0.82 : 1); this.contactDamage = 1;
     this.facing = this.visualFacing = dir; this.vx = dir * this.speed; this.state = "run"; this.left = 4; this.runT = 0; this.stateT = 0; this.flinch = 0; this.wasHit = {}; this.speed0 = this.speed; this.characterId = "beast"; this.turnTimer = 0;
   }
+  // how: "drop" out of the sky, "burst" up through the ground, "leap" in from the side
+  enter(how) { this.how = how; this.state = "enter"; this.stateT = 9; this.onGround = false; this.vx = 0; if (how === "drop") { this.y = Math.min(0, GROUND_Y - 900) - this.h; this.vy = 500; } else if (how === "burst") { this.y = GROUND_Y + 30; this.vy = -1050; } else { this.y = GROUND_Y - this.h - 120; this.vy = -560; this.vx = this.facing * 760; } }
+  land(fx) {
+    this.state = "roar"; this.stateT = 0.95; this.vx = this.vy = 0; this.y = GROUND_Y - this.h; this.onGround = true; this.squash = 0.35; Beast.world.landed(this);
+    if (fx) { fx.shake(24, 0.6); fx.addShockwave(this.cx, GROUND_Y - 6, 230, "#ffcf7a"); fx.burstDust(this.cx, GROUND_Y, 34, "#cbbba4"); fx.burstDebris(this.cx, GROUND_Y - 10, 22, ["#8d7d6c", "#5c5047", "#3b332c"]); }
+    for (const o of Beast.world.foes()) if (o !== this && !o.dead && !o.beast && !o.flankWaiting && Math.abs(o.cx - this.cx) < 210 && Math.abs(o.y + o.h - GROUND_Y) < 120) { const d = Math.sign(o.cx - this.cx) || 1; if (o.damage(2, d, fx)) Beast.world.trampled(o); else if (o.type !== "turret") { o.repulseVx = d * 560; if (o.onGround !== undefined) { o.vy = -380; o.onGround = false; } o.applyStatus("stun", 1.4); } }
+  }
   get footX() { return this.x + this.w / 2; }
   get footY() { return this.y + this.h; }
   get hitbox() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
   get punchHitbox() { return null; }
 
   damage(amount, dir, fx, src) {
-    if (this.dead) return false;
+    if (this.dead || this.state === "enter") return false;
     this.hp -= this.freezeTimer > 0 ? Math.ceil(amount * 1.5) : amount; this.hitFlash = 0.14; this.flinch += amount; if (src === "syndicate") this.spite = 3;
     if (fx) fx.burstSparks(this.cx, this.cy, 8, "#ffd98a");
     if (this.hp <= 0) {
@@ -75,6 +84,10 @@ export class Beast extends Enemy {
   pitch() { return Math.max(0.6, Math.min(1.5, 190 / (this.beast.tall * this.size))); }
 
   update(dt, target, projectiles, fx) {
+    if (this.state === "enter") {
+      this.animTime += dt; this.vy += 2300 * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.warnLeft = 0;
+      if (this.vy > 0 && this.y + this.h >= GROUND_Y) this.land(fx); return;
+    }
     if (this.freezeTimer > 0 || this.stunTimer > 0 || this.glueTimer > 0) { this.think(dt, target, projectiles, fx); return; } // frozen, stunned and glued like anybody
     this.animTime += dt; this.hitFlash = Math.max(0, this.hitFlash - dt); this.stateT -= dt; this.flinch = Math.max(0, this.flinch - dt * 1.5); this.squash = Math.max(0, (this.squash || 0) - dt);
     if (this.burnTimer > 0) { this.burnTimer -= dt; this.burnTick += dt; if (this.burnTick > 0.72) { this.burnTick = 0; if (this.damage(1, 0, fx)) return; } }
@@ -116,35 +129,32 @@ export class Beast extends Enemy {
 }
 Beast.world = { all: () => [], foes: () => [], trampled: () => {}, min: 0, max: 1e6 };
 
-const banner = (name) => (/^[AEIOU]/.test(name) ? "AN " : "A ") + name + "!";
-// Called every frame of play. api: { state, live(), busy(), locked(), banner(sub, main), smash(beast), trampled(en), aabb }
+// Called every frame of play. api: { state, live(), locked(), reveal(beast), smash(beast), trampled(en) }
 export function updateBeasts(dt, fx, api) {
   const st = api.state, L = st.level, p = st.player; if (!L || !p) return;
   if (WILD.level !== L) { // a new street or a new floor of a building
-    WILD.level = L; WILD.downs = []; WILD.soon = null; WILD.n = 0; WILD.hordeDone = false; WILD.spots = [];
-    const set = LEVELS[st.levelIndex] || [];
-    if (L.isRaid || L.isSky || !set.length) WILD.set = [];
-    else if (L.isHallway) { // the buildings have them too: every kind gets a turn, one a floor
-      const key = `${st.levelIndex}${L.hallDoor && L.hallDoor.id}${Math.round((L.hallDoor && L.hallDoor.x) || 0)}`; let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-      WILD.set = [KINDS_OF_BEAST[(h + (L.hallFloor || 1) * 7) % KINDS_OF_BEAST.length]]; WILD.spots = [L.worldWidth * 0.42];
-    } else {
-      WILD.set = set; const end = Math.min(L.bossArena && L.bossArena.left < 9e5 ? L.bossArena.left : 9e9, L.worldWidth || 9e9) - 700; for (let x = st.levelIndex ? 1500 : 2500; x < end; x += 2150) WILD.spots.push(x);
-      if (st.levelIndex === 0) for (const k of set) pic(k);
+    WILD.level = L; WILD.downs = []; WILD.soon = null; WILD.spots = [];
+    let set = LEVELS[st.levelIndex] || []; if (L.isRaid || L.isSky) set = [];
+    if (L.isHallway) { // only at the top of a building, and only now and then
+      const top = !(L.doors || []).some((d) => d.isStairsUp); set = set.length && top && Math.random() < 0.4 ? KINDS_OF_BEAST : []; WILD.spots = [L.worldWidth * rnd(0.38, 0.6)];
+    } else { // one a street, never in the same place twice
+      const end = Math.min(L.bossArena && L.bossArena.left < 9e5 ? L.bossArena.left : 9e9, L.worldWidth || 9e9) - 900; WILD.spots = [rnd(st.levelIndex ? 1900 : 4300, end)];
     }
-    WILD.spots = WILD.spots.filter((x) => x > p.footX + 60); for (const k of WILD.set) pic(k);
+    const fresh = set.filter((k) => !WILD.seen.includes(k)), from = fresh.length ? fresh : set; WILD.next = from[Math.floor(Math.random() * from.length)] || null; if (WILD.next) pic(WILD.next);
+    if (!(WILD.spots[0] > p.footX + 60)) WILD.spots = [];
   }
   const live = api.live(), foes = st.enemies, wild = foes.filter((e) => e.beast && !e.dead);
-  Beast.world = { all: () => [...live, ...foes.filter((e) => !e.dead && !e.beast && !e.flankWaiting && Math.abs(e.cx - p.footX) < 900)], foes: () => foes, trampled: api.trampled, min: 0, max: L.worldWidth || 1e6 };
-  if (WILD.set.length && !wild.length && !WILD.soon && !api.locked()) {
-    let go = false; if (WILD.spots.length && p.footX >= WILD.spots[0]) { WILD.spots.shift(); go = true; }
-    if (!L.isHallway && st.horde && st.horde.active && !WILD.hordeDone && st.horde.spawned >= 9) { WILD.hordeDone = true; go = true; } // right in the middle of a rush
-    if (go) { const kind = WILD.set[WILD.n++ % WILD.set.length]; pic(kind); WILD.soon = { kind, t: 1.5, dir: Math.random() < 0.7 ? -1 : 1 }; const b = B[kind]; api.banner("LOOK OUT! SOMETHING IS LOOSE!", banner(b.name)); sound.playCreature(Math.max(0.6, 190 / b.tall), 0.7); }
+  Beast.world = { all: () => [...live, ...foes.filter((e) => !e.dead && !e.beast && !e.flankWaiting && Math.abs(e.cx - p.footX) < 900)], foes: () => foes, trampled: api.trampled, landed: api.reveal, min: 0, max: L.worldWidth || 1e6 };
+  if (WILD.next && !wild.length && !WILD.soon && !api.locked() && WILD.spots.length && p.footX >= WILD.spots[0]) {
+    WILD.spots.shift(); const how = L.isHallway ? (Math.random() < 0.5 ? "burst" : "drop") : ["drop", "burst", "leap"][Math.floor(Math.random() * 3)];
+    WILD.soon = { kind: WILD.next, how, t: 0.8, x: Math.max(260, Math.min((L.worldWidth || 1e6) - 260, p.footX + (p.facing || 1) * rnd(300, 400))) }; WILD.seen.push(WILD.next); if (WILD.seen.length > 20) WILD.seen.shift();
   }
-  if (WILD.soon) {
-    const s = WILD.soon; s.t -= dt; if (Math.random() < dt * 9) fx.shake(3, 0.1);
+  if (WILD.soon) { // under a second to wonder what that shaking is
+    const s = WILD.soon; s.t -= dt; if (Math.random() < dt * 14) fx.shake(4 + (0.8 - s.t) * 8, 0.1); if (s.how === "burst" && Math.random() < dt * 40) fx.burstDust(s.x + rnd(-70, 70), GROUND_Y, 3, "#cbbba4");
     if (s.t <= 0 && api.locked()) WILD.soon = null;
     else if (s.t <= 0 && pic(s.kind)) {
-      const v = Enemy.view, x = s.dir < 0 ? v.right + 170 : v.left - 170; const en = new Beast(s.kind, x, s.dir, L.isHallway ? 0.82 : 1, Math.round((st.levelIndex || 0) * 1.5)); if (L.isHallway) en.left = 5; foes.push(en); sound.playCreature(en.pitch(), 1); WILD.soon = null;
+      const v = Enemy.view, side = p.facing || 1, x = s.how === "leap" ? (side > 0 ? v.right + 120 : v.left - 120) : s.x, dir = x > p.footX ? -1 : 1; const en = new Beast(s.kind, x, dir, L.isHallway ? 0.82 : 1, Math.round((st.levelIndex || 0) * 1.5)); if (L.isHallway) en.left = 5; en.enter(s.how); foes.push(en); WILD.soon = null;
+      if (s.how === "burst") { sound.playExplosion(true); fx.shake(18, 0.4); fx.burstDebris(s.x, GROUND_Y - 6, 30, ["#8d7d6c", "#5c5047", "#3b332c", "#a99a86"]); } else sound.playCreature(en.pitch(), 0.8);
     }
   }
   for (const b of wild) {
@@ -180,6 +190,10 @@ export function drawBeast(ctx, en, time) {
   const b = en.beast, foot = en.y + en.h, stuck = en.freezeTimer > 0 || en.stunTimer > 0 || en.glueTimer > 0;
   const step = en.runT % 3, i = en.state === "hurt" || stuck ? 4 : en.state === "roar" ? 3 : en.state === "skid" ? 2 : en.near < 150 && en.near > -60 ? 3 : Math.floor(step);
   const bob = en.state === "run" && !stuck ? Math.abs(Math.sin(en.runT * 1.05)) * 9 : 0, tilt = en.state === "roar" ? Math.sin(time * 40) * 0.012 : en.state === "run" && !stuck ? Math.sin(en.runT * 2.1) * 0.03 * en.facing : 0;
+  if (en.state === "enter") { // on the way in: the shadow first, and nothing below the road
+    const up = Math.max(0, Math.min(1, (GROUND_Y - foot) / 700)); ctx.save(); ctx.fillStyle = `rgba(0,0,0,${0.55 - up * 0.35})`; ctx.beginPath(); ctx.ellipse(en.cx, GROUND_Y + 3, b.len * (0.5 - up * 0.3) * en.size, 10, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.rect(en.cx - 700, GROUND_Y - 3000, 1400, 3004); ctx.clip(); frame(ctx, en.kind, 3, en.cx, foot, en.facing, en.size, 0, en.how === "burst" ? -0.12 * en.facing : 0); ctx.restore(); return;
+  }
   ctx.save(); ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(en.cx, GROUND_Y + 3, b.len * 0.42 * en.size, 9, 0, 0, 7); ctx.fill(); ctx.restore();
   ctx.save(); if (en.freezeTimer > 0) ctx.filter = "saturate(0.4) brightness(1.25) hue-rotate(150deg)"; frame(ctx, en.kind, i, en.cx, foot - bob, en.facing, en.size, en.squash || 0, tilt); ctx.restore();
   if (en.hitFlash > 0) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.55; frame(ctx, en.kind, i, en.cx, foot - bob, en.facing, en.size, en.squash || 0, tilt); ctx.restore(); }

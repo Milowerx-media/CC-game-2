@@ -3,7 +3,7 @@ import sys; sys.path.insert(0,'/home/claude'); from tw import *
 g=G(1280,720); lv=[int(sys.argv[1])] if len(sys.argv)>1 else [0,2,5,6]; god=int(sys.argv[2]) if len(sys.argv)>2 else 1
 BOT="""(()=>{ clearInterval(window.BOT); window.LOG={hits:0,wob:0,got:0,kos:0,row:0}; let jt=0;
 window.BOT=setInterval(()=>{ const s=T.state.sky,I=T.input,p=T.state.player; if(!s||!s.plats||s.done){I.left=I.right=I.up=I.down=I.spaceJumpHeld=false;return}
- if(%d)p.hp=4; if(GOD2)s.items=s.items.filter(q=>q.t<0); const r=s.riders[0]; if(r.tum>.6)LOG.hits++; if(r.wob>.4)LOG.wob++;
+ if(%d)p.hp=4; if(GOD2)s.items=s.items.filter(q=>q.t<0); const r=s.riders[0]; if(r.tum>.4)LOG.hits++; if(r.wob>.4)LOG.wob++;
  I.left=I.right=I.up=I.shoot=false; const x=p.footX,y=p.footY,row=Math.floor((-y+6)/196); LOG.row=Math.max(LOG.row,row); jt--; if(jt<=0)I.spaceJumpHeld=false;
  if(row<s.T.rows&&s.foes.some(e=>!e.dead&&Math.abs(e.y-y)<60&&(e.x-x)*p.facing>0&&Math.abs(e.x-x)<420))I.shoot=true;
  if(r.lad){I.up=true;return}
@@ -19,7 +19,7 @@ for i in lv:
     g.level(i,'cockatoo'); g.e(f"(()=>{{T.state.enemies=[];T.x('startTower(0)')}})()"); g.e(BOT); t=time.time(); n=0; last=0
     while time.time()-t<(420 if i==6 else 200):
         g.w(400)
-        if i==lv[0] and time.time()-last>9: last=time.time(); g.shot(f'b{n}'); n+=1
+        if i==lv[0] and time.time()-last>4: last=time.time(); g.shot(f'b{n}'); n+=1
         st=g.e("[!!T.state.sky,T.state.mode]")
         if not st[0] or st[1]!='playing': break
     print('level',i,'done' if not st[0] else 'STUCK '+st[1],round(time.time()-t),'s',g.e("[LOG,T.state.player.hp,T.state.player.footX]"),g.err[:3],flush=True)
