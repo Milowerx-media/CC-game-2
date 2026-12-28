@@ -3,6 +3,18 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.38: Level 3 is HARBOR FIGHT, a 3D boat battle (js/harborride.js, js/harbor/)
+- Replaces the side view Boat Chase. You drive freely over 3D waves: three waves of boats, then Sludge Gator. The save name is still `boat` and the inside number is still flight 3, so old saves work.
+- `js/harborride.js` is what the game talks to (same calls as the other rides). It downloads the 3D part during the Level 3 briefing, and frees the graphics memory when you leave.
+- If 3D won't start, `js/boatrun.js` (the old Boat Chase) plays instead. Keep that file. Test it with `window.NO_3D = 1`.
+- `js/harbor/harborrun.js`: the level. Tune `RULES`, `FOES` (hp = hits) and `ROUNDS` at the top. `STOPS` = checkpoints (wave 3 and Gator).
+- `js/harbor/sea.js`: `WAVES` sets how rough the sea is. `height()` and the shader use the same formula: never change one alone. `js/harbor/models.js`: boats, wrecks, ramps, characters.
+- Three.js r180 (MIT license, notice is in the file) is in `js/harbor/three.*.min.js`. No other game's code was used. Hull pictures in `assets/harbor/` are cut from our own `boat_hero`, `boat_enemy` and `shipwreck`.
+- Two players share one boat: Player 1 drives and shoots, Player 2 has the bow gun. A knocked out driver hands over the wheel for 8 seconds.
+- Hop = jump button, boost and ram = dash, stomp = land on a boat, ramps + left/right = barrel roll.
+- STILL NEEDED: Betto from behind (`assets/betto_back_sheet.png`, 7 across, 240 x 340 each, like Petra's). Until then he stands sideways. Hook it up in `HEROES` in models.js.
+- Not tested on a real phone, real controller or real graphics card yet. It lowers its own resolution when a machine is slow.
+
 ## v3.0.37: The Showdown, rebuilt as a slugfest (js/mech.js, js/mechcrew.js)
 - No more joints to aim for and no beacon. Any hit counts: shield first, then the robot itself. Limbs fall off Caliban at 75, 52, 32 and 15 percent (`BREAKS`). `wornPic` paints cracks and holes over the art as either robot wears out.
 - No ammunition. Everything makes heat (`warm`, `HEAT`). At 100 a robot overloads (`overload`) and stands still, shield off, for up to 5 seconds. Betto or Blackpaw bring ours back sooner (`filled`).
