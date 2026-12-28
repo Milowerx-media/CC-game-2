@@ -3,12 +3,14 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
-## Ratini's Ring: test level, NOT in the game yet (ring.html, js/ring.js, assets/ring/)
-- A boxing match, Captain against Ratini, for a radio part. Open `ring.html` on its own; nothing in the game links to it or loads it.
-- Tune it at the top of js/ring.js: `HERO`, `ROUNDS` (health, guard, warning time, count speed, moves) and `MOVES` (damage, reach). Three hits in a row make him swing back and nothing stops that swing (`mad`, `armor`).
-- `RAT` = where his fists and eyes are in each drawing of `ratini_foot.webp`. The gloves are drawn by code. `bent()` bends a picture while the feet stay put.
-- STILL NEEDED: boxing poses for Ratini and the Captain, and recordings of Ratini's new lines (captions show until then).
-- Not tested on a real phone or a real controller yet.
+## Ratini's Ring v1.3: test level, NOT in the game yet (ring.html, js/ring.js, assets/ring/)
+- A boxing match, Captain against Ratini, for a radio part. Open `ring.html` on its own; nothing in the game links to it or loads it. It has its own version number (`VERSION` in js/ring.js; also raise `?v=` in ring.html).
+- v1.3: depth and circling. `z` = front to back. Hold up or down and they circle (`orbit`). `apart()` keeps them from overlapping, lets the Captain shove Ratini, and turns them side on when somebody swings. The Captain uses his front, 3/4 and back sheets while circling. Big swings can be sidestepped (`R.aim`).
+- v1.2: body blow and uppercut (`PUNCH`), named combos (`COMBOS`), corner scenes between rounds (`CORNER`, `drawCorner`): he hides a horseshoe, then a brick, in his glove (`load`). Finishing a combo knocks it out.
+- Tune: `HERO`, `PUNCH`, `COMBOS`, `ROUNDS`, `MOVES`. The same punch over and over makes him swing back and nothing stops that swing (`mad`, `armor`).
+- `RAT` = where his fists and eyes are in each drawing of `ratini_foot.webp`. The gloves are drawn by code. `bent()` bends a picture while the feet stay put. Fighters are drawn as if the Captain is on the left and mirrored when he isn't (`dir`).
+- STILL NEEDED: Ratini from the front and back, boxing poses for both, recordings of the new lines (captions show until then).
+- Not tested on a real phone or a real controller by Claude.
 
 ## v3.0.40: The Showdown, shields that hug the robots
 - `drawShield` in js/mechcrew.js: no more oval. Every frame it takes the robot's own outline, swells it and lights the edge. Faint while the shield is up, bright when it is held, a white flash where it is hit, stutters when it is nearly gone. Three small canvases (`makeSkin`), smaller on phones.
