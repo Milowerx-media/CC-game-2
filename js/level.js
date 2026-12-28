@@ -1,4 +1,4 @@
-import { buildFurniture, buildRamps, perchVillains } from "./furniture.js?v=544";
+import { buildFurniture, buildRamps, perchVillains } from "./furniture.js?v=545";
 // 5-Chapter Story Campaign for Captain Cockatoo & the Feathered Freedom Fighters!
 // Includes Golden Feathered Freedom Badges (5 per level), Explosive Fuel Barrels,
 // Enterable Safe-Zone Buildings, Giant Mid-Level Mini-Bosses, and Final Boss Arenas!
@@ -23,7 +23,7 @@ export const ZONES = [
   { startX: 15000, name: "LEVEL 1 // CRATER CITADEL", title: "CRATER CITADEL" }
 ];
 
-export const LEVELS_SHOWN = 11; // 8 streets plus the Boat Chase (3), The Climb (6) and Grounded (9)
+export const LEVELS_SHOWN = 12; // 8 streets plus the Boat Chase (3), The Climb (6), Grounded (9) and The Showdown (12)
 export const CAMPAIGN_LEVELS = [
   {
     id: 0,

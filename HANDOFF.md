@@ -3,6 +3,66 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.33 The Showdown
+
+- New Level 12: two giant robots fight in the city. `js/mech.js` (fight, `JOINTS`, `CORE`, `HOLDS` = how far his bar drops per limb) and `js/bricks.js` (buildings that break block by block). Art in `assets/mech/`. Player 1 drives, players 2 to 4 take the cannon, fist and plane.
+- New story: the tower hacks Caliban's private channel. `js/briefing.js` (`CAL()` = Caliban on the radio, `PX()` = a painting from `assets/story/`), `js/tower.js`.
+- Grappling hook, two per skyscraper (`js/highrise.js`). Boat chase: smaller boats, ramps, saved crew swim or fly off (`js/boatrun.js`). Storm: thunder clips `assets/sfx/thunder_*.mp3`, green glow (`js/storm.js`).
+
+### Lines still to record (captions show until then)
+
+- Betto | `s2_2_2` | Is that Caliban? He sounds bossy even when he whispers.
+- Betto | `s2_3_3` | A really, really big chicken?
+- Betto | `s2_7_3` | So we can't turn it off?
+- Betto | `s2_9_5` | It's YOU, Captain! It's a giant YOU!
+- Betto | `s2_c_2` | That's not a building. That's a KITTY. That's a really big, really angry KITTY.
+- Betto | `s2_e_2` | They're using his robot to fix the houses!
+- Betto | `s2_r_1` | It's the guys we saved! They came back for US!
+- Caliban | `mech_cal_1` | You built a toy? How adorable. I built a throne that walks!
+- Caliban | `mech_cal_2` | That was my FAVORITE arm!
+- Caliban | `mech_cal_3` | I don't need arms to crush you!
+- Caliban | `mech_cal_4` | I can do this on ONE LEG!
+- Caliban | `mech_cal_5` | Legs are for peasants!
+- Caliban | `mech_cal_6` | No! NO! This city is MINE!
+- Caliban | `s2_9_1` | You thought THAT was my throne? That was a CHAIR. THIS is my throne!
+- Caliban | `s2_e_3` | This is humiliating.
+- Caliban, on the radio | `s2_2_1` | Gator? It's me. Yes, on the private channel. My furnace runs hot. I want every drop of cooling water in that subway by Friday.
+- Caliban, on the radio | `s2_3_1` | Fang, where is my steel? I want the legs FIRST. Forty stories do not stand up by themselves.
+- Caliban, on the radio | `s2_4_1` | Ratchet, melt the whole harbor if you must. I want armor no bird can peck through.
+- Caliban, on the radio | `s2_6_2` | Sleep, my pets. Lift. Weld. Build. Your emperor is almost ready.
+- Caliban, on the radio | `s2_8_1` | Did you enjoy my little show? Oh, I knew you were listening. I WANTED you to hear the end coming.
+- Caliban, on the radio | `s2_c_3` | When it wakes, I will burn this city down to the ground. And then I will build it back up. In MY image.
+- Caliban, on the radio | `whisper_2` | Where is my water, Gator?
+- Caliban, on the radio | `whisper_3` | Faster with those legs!
+- Caliban, on the radio | `whisper_4` | Hotter, Ratchet. Hotter!
+- Caliban, on the radio | `whisper_5` | Is the head ready yet?
+- Caliban, on the radio | `whisper_6` | Soon, my pets. Soon.
+- Caliban, on the radio | `whisper_7` | Fire up the furnace. It is time.
+- General Blackpaw | `s2_1_1` | But he's got a second channel. A private one. That's where the real orders go out, and that's where he hides whatever turns their eyes red.
+- General Blackpaw | `s2_4_3` | The TUNING COIL is in there with him. Get it, and we can follow that signal to wherever he's hiding it.
+- General Blackpaw | `s2_7_4` | Then we knock it down.
+- General Blackpaw | `s2_7_5` | Hobart's got the last part, the HANDSET. With that, we can talk to every home in Ellay at once.
+- General Blackpaw | `s2_9_2` | He's walking on the city. Everything we freed is under his feet.
+- General Blackpaw | `s2_c_4` | So that's what the thugs are for. He put them to sleep so they'd build it for him.
+- General Blackpaw | `s2_e_4` | You wanted to rebuild it, Your Majesty. So sweep.
+- Petra | `s2_1_2` | So we rebuild the tower, listen in, and pull the plug.
+- Petra | `s2_2_3` | That's the private channel. He doesn't know we're on it. So what does one cat need a furnace that big for?
+- Petra | `s2_3_2` | Legs? What's forty stories tall and has LEGS?
+- Petra | `s2_6_3` | That's it. That's the voice in their heads. One more push and we can jam it.
+- Petra | `s2_7_2` | He moved the signal. It isn't in a studio anymore. It's inside the robot.
+- Petra | `s2_9_3` | Please, somebody tell me we have a plan.
+- Petra | `s2_c_1` | I followed the signal to a foundry that isn't on any map. You all need to see this.
+- Petra | `s2_e_1` | Look at their eyes. All of them. He's out of their heads for good.
+- Socrates | `s2_4_2` | Steel, cooling water, armor plate. He's not running a radio station. He's building something.
+- Socrates | `s2_6_1` | Signal board's in. Now we can hear everything he tells them. Even the quiet part.
+- Socrates | `s2_7_1` | Good news and bad news. The tower can jam him now. But only for a minute.
+- Socrates | `s2_9_4` | Remember how I kept asking you for spare parts?
+- Socrates | `s2_9_6` | Triple F. Captain, you're in the head. I've got the fist. Petra's got the cannon. Betto, you fly cover.
+- Socrates | `s2_9_7` | And nobody touches my coffee.
+- Socrates | `s2_c_5` | He's got a giant robot. You know what I've got? Forty years of spare parts.
+- Socrates | `s2_r_2` | Fight with honor, kid. Sometimes it comes back with a helicopter.
+- Vespera | `s2_3_4` | Good evening, Ellay! Vespera Vermin here on Caliban FM. Those big booms at night? Thunder, darlings. Only thunder. Go back to sleep, little birds.
+
 ## v3.0.32 (Dec 27, 2026)
 - **Skyscrapers**: `PACE` 1.22 speeds up the whole climb. A ladder on every row, double jump (`airJump` in climb.js), furniture sized to the heroes, faster throws, things raining from the sky all the time, and a hole through every floor so you can fall all the way down (the 100 floor one has a solid floor every 12 rows and at the market).
 - **Creatures are rare now**: one a street, 40 % chance at the top of a building. They drop from the sky, burst up through the road or leap in from the side (`Beast.enter`), with a freeze and slow motion when they land. `WILD.seen` keeps kinds from repeating.

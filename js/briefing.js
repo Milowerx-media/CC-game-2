@@ -4,20 +4,24 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { faceOver } from "./faces.js?v=544";
-import { sound } from "./audio.js?v=544";
-import { talkOpen } from "./beaks.js?v=544";
-import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=544";
-import { StoryScene } from "./tower.js?v=544";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=544";
+import { faceOver } from "./faces.js?v=545";
+import { sound } from "./audio.js?v=545";
+import { talkOpen } from "./beaks.js?v=545";
+import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=545";
+import { StoryScene } from "./tower.js?v=545";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=545";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
 
 // === THE RADIO TOWER ===
-// Lines with TW(parts, line) play in front of the tower at night with that many parts bolted on. HU() is the voice on the radio.
+// The story: Caliban hypnotizes the city over the radio. The squad rebuilds the old tower to break into his private channel, piece by piece,
+// and what they hear is worse than they thought: he is building a robot forty stories tall.
+// Lines with TW(parts, line) play in front of the tower at night with that many parts bolted on. CAL() is Caliban on the private channel, PX() a painting.
 // These have their own recording names, tower_<level>_<line>, so the numbers of the older lines never change.
 const HU = (text) => ({ who: "human", text }), V = (text) => ({ who: "villain", text }), VV = (text) => ({ who: "vespera", text, show: "vespera" }), ID = (b, id) => ({ ...b, id });
+const CAL = (text) => ({ who: "villain", text, radio: true }); // Caliban on his private channel: he has no idea they are listening
+const PX = (art, b, more = {}) => ({ ...b, scene: "pic", art, ...more }); // a painting from assets/story, with a slow move across it
 const TW = (parts, b, more = {}) => ({ ...b, scene: "tower", parts, ...more }), RS = (step, b, more = {}) => ({ ...b, scene: "rescue", step, ...more });
 
 export const BRIEFINGS = {
@@ -28,43 +32,43 @@ export const BRIEFINGS = {
     ID(P("Agent Petra on the clock. Syndicate's worst nightmare!", "18"), "petra_start_07"),
     ID(T("Today's forecast: 100% chance of me looking awesome and kinda confused!", "20"), "betto_start_05"),
     ID(C("Cockatoo is in the building! Everybody look busy!", "03"), "cockatoo_start_07"),
-    TW(0, B("This is Radio Free Wasteland. The humans built it. For years it was one voice everybody in Ellay could hear."), { cam: [150, 0, 1150] }),
-    TW(0, B("Caliban shut it down. He broke the transmitter into seven parts and gave one to each of his bosses. If nobody can talk, nobody can team up."), { cam: [0, 60, 1450] }),
+    ID(TW(0, B("This is Radio Free Wasteland. The humans built it. For years it was one voice everybody in Ellay could hear."), { cam: [150, 0, 1150] }), "tower_1_1"),
+    ID(TW(0, B("Caliban shut it down. He broke the transmitter into seven parts and gave one to each of his bosses. If nobody can talk, nobody can team up."), { cam: [0, 60, 1450] }), "tower_1_2"),
     ID(TW(0, B("Now the only station on the air is his. See the red eyes on those thugs? That's Caliban's voice in their heads."), { thugs: "red" }), "tower_mind_1"),
     ID(TW(0, B("They're not bad. They're our neighbors. Bring them down, and they snap out of it."), { thugs: "free", hold: 5.8 }), "tower_mind_3"),
     ID(TW(0, S("I set everybody's weapons to stun. Nobody gets hurt. It just knocks Caliban out of their heads.", "10"), { cam: [0, 105, 1400] }), "tower_mind_4"),
-    TW(0, C("Then we go get them back. All seven.", "02")),
+    ID(TW(0, B("But he's got a second channel. A private one. That's where the real orders go out, and that's where he hides whatever turns their eyes red."), { cam: [150, 0, 1150] }), "s2_1_1"),
+    ID(TW(0, P("So we rebuild the tower, listen in, and pull the plug.", "06")), "s2_1_2"),
+    ID(TW(0, C("Then we go get them back. All seven.", "02")), "tower_1_3"),
     ID(B("RATINI is running the boulevard for him from inside a giant scrap mech. Push east, take back the street, and turn that mech into a parking problem.", "ratini"), "brief_1_2"),
-    B("He's also carrying the first tower part. That's the RECEIVER. Bring it home and we can start listening.", "ratini"),
+    ID(B("He's also carrying the first tower part. That's the RECEIVER. Bring it home and we can start listening.", "ratini"), "tower_1_4"),
     ID(B("Shops are open, and any Syndicate safe you crack is yours. But remember who we are. We fight with honor, and nobody gets left behind."), "brief_1_3"),
     ID(C("They say giants built this city. Nobody's ever seen one. But somebody has to have built all this stuff!", "12"), "brief_1_4"),
     ID(T("Remember, team: if you stand behind a wall, the bad guys can't see you. And neither can you!", "09"), "brief_1_5"),
     ID(ALL("LET'S GO KICK SOME ASS!"), "brief_1_6")
   ],
   2: [
-    TW(1, S("Receiver's in. Don't get excited. All you'll ever hear on this thing is static.", "06"), { sfx: "install" }),
-    TW(1, HU("...hello...?"), { cam: [120, 0, 1000] }),
-    TW(1, T("The static just said hello.", "09")),
-    TW(1, P("That isn't one of ours. And it isn't Syndicate.", "18")),
+    ID(TW(1, S("Receiver's in. Don't get excited. All you'll ever hear on this thing is static.", "06"), { sfx: "install" }), "tower_2_1"),
+    ID(TW(1, CAL("Gator? It's me. Yes, on the private channel. My furnace runs hot. I want every drop of cooling water in that subway by Friday."), { cam: [120, 0, 1000] }), "s2_2_1"),
+    ID(TW(1, T("Is that Caliban? He sounds bossy even when he whispers.", "09")), "s2_2_2"),
+    ID(TW(1, P("That's the private channel. He doesn't know we're on it. So what does one cat need a furnace that big for?", "18")), "s2_2_3"),
     ID(B("Nice work up top. Ratini ran for the subways, and SLUDGE GATOR burst the cooling mains down there. The whole metro is glowing.", "gator"), "brief_2_1"),
     ID(B("CABLE-WHIP TARANTULA is waiting halfway in. Get past that whip, then go after Gator's toxic tanks.", "tarantula"), "brief_2_2"),
-    B("Gator's sitting on the tower's POWER CELL. Get it, and maybe we can hear the rest.", "gator"),
+    ID(B("Gator's sitting on the tower's POWER CELL. Get it, and maybe we can hear the rest.", "gator"), "tower_2_5"),
     ID(B("The Grand Bazaar is still trading underground, so stock up. And nobody drink the water."), "brief_2_3"),
     ID(P("Flooded, radioactive and full of reptiles. I've been on worse dates.", "06"), "brief_2_4"),
     ID(T("What if I already drank the water?", "09"), "brief_2_5"),
     ID(ALL("SEE YA LATER, ALLIGATOR!"), "brief_2_6")
   ],
   3: [
-    TW(2, T("I left it a sandwich. In case it's hungry.", "09"), { sfx: "install" }),
-    TW(2, HU("Hello? ...anybody..."), { cam: [120, 0, 1000] }),
-    TW(2, S("Could be a trap. In my day, every voice on the radio was a trap.", "06")),
-    TW(2, C("Or somebody's lost.", "16")),
-    VV("Good evening, Ellay! Vespera Vermin here on Caliban FM. That voice you heard? Static. There's nobody out there. Go home, little birds."),
-    P("She's awfully loud about something that isn't there.", "01"),
+    ID(TW(2, CAL("Fang, where is my steel? I want the legs FIRST. Forty stories do not stand up by themselves."), { sfx: "install", cam: [120, 0, 1000] }), "s2_3_1"),
+    ID(TW(2, P("Legs? What's forty stories tall and has LEGS?", "18")), "s2_3_2"),
+    ID(TW(2, T("A really, really big chicken?", "09")), "s2_3_3"),
+    ID(VV("Good evening, Ellay! Vespera Vermin here on Caliban FM. Those big booms at night? Thunder, darlings. Only thunder. Go back to sleep, little birds."), "s2_3_4"),
     ID(B("That show is how he gets in their heads. When our tower's back on the air, we drown him out for good."), "tower_mind_2"),
     ID(B("There's a storm over Scrap Harbor, and GENERAL FANG has locked down the piers. He wears a general's uniform with no honor in it. I take that personally.", "fang"), "brief_3_1"),
     ID(B("When you see red flares, move your tail. That's an airstrike. And watch the cranes for SPARKS-WELDER WASP.", "wasp"), "brief_3_2"),
-    B("Fang has our AERIAL WIRE wrapped around his flagpole. Take it back.", "fang"),
+    ID(B("Fang has our AERIAL WIRE wrapped around his flagpole. Take it back.", "fang"), "tower_3_7"),
     ID(B("The Dockside Rusty Tap is warm, dry and open. Gear up there, and then go sink him."), "brief_3_3"),
     ID(S("So, the bikes won't fly in that storm. So I fixed us up with a boat. Well, at least it resembles a boat.", "10"), "boat_3_1"),
     ID(C("They got a general. We got a general. I like ours better.", "03"), "brief_3_4"),
@@ -72,23 +76,23 @@ export const BRIEFINGS = {
     ID(ALL("LET'S SINK THAT TIGER!"), "brief_3_6")
   ],
   4: [
-    TW(3, HU("Hello? Is anybody out there?"), { sfx: "install", cam: [120, 0, 1000] }),
-    TW(3, P("It's asking a question, and it wants an answer.", "01")),
-    TW(3, C("We can't. We can hear it, but we can't talk back. Not until we have every part.", "12")),
+    ID(TW(3, CAL("Ratchet, melt the whole harbor if you must. I want armor no bird can peck through."), { sfx: "install", cam: [120, 0, 1000] }), "s2_4_1"),
+    ID(TW(3, S("Steel, cooling water, armor plate. He's not running a radio station. He's building something.", "06")), "s2_4_2"),
     ID(B("Socrates, you may want to sit down for this. LORD RATCHET stole your old foundry and bolted himself into a steam suit.", "ratchet"), "brief_4_1"),
     ID(S("That's MY foundry! I'm going to take him apart and label the pieces!", "10"), "brief_4_2"),
-    B("The TUNING COIL is in there with him. Without it, that voice stays a whisper.", "ratchet"),
+    ID(B("The TUNING COIL is in there with him. Get it, and we can follow that signal to wherever he's hiding it.", "ratchet"), "s2_4_3"),
     ID(B("Jump his saw blades and stay clear of the lightning. TIRE-ROLLER BRUISER is working the floor, so keep your toes in.", "bruiser"), "brief_4_3"),
     ID(B("There's a Sky-Elevator at the far end. It goes straight up to the hover bikes. That's our way to Caliban's airship."), "brief_4_4"),
     ID(T("Safety tip: molten lava is just spicy soup you can only drink zero times!", "15"), "brief_4_5"),
     ID(ALL("LET'S BREAK SOME GEARS!"), "brief_4_6")
   ],
   climb: [
-    TW(4, S("Tuning coil's in. I built that coil myself, forty years ago. Still the best part in there.", "10"), { sfx: "install" }),
-    TW(4, HU("...if you can hear this..."), { cam: [120, 0, 1000] }),
-    TW(4, P("I traced it. It's coming from past the edge of every map we have.", "06")),
-    TW(4, T("What's past the edge of the map?", "09")),
-    TW(4, C("The humans.", "16"), { cam: [420, 0, 900] }),
+    ID(TW(4, S("Tuning coil's in. I built that coil myself, forty years ago. Still the best part in there.", "10"), { sfx: "install" }), "tower_climb_1"),
+    ID(TW(4, P("I followed the signal to a foundry that isn't on any map. You all need to see this.", "06")), "s2_c_1"),
+    ID(PX("mech_foundry", T("That's not a building. That's a KITTY. That's a really big, really angry KITTY.", "11"), { sfx: "boom", hold: 4.5, from: [0.5, 0.92, 2.2], to: [0.5, 0.3, 1.5] }), "s2_c_2"),
+    ID(PX("mech_foundry", CAL("When it wakes, I will burn this city down to the ground. And then I will build it back up. In MY image."), { from: [0.5, 0.22, 2.4], to: [0.5, 0.5, 1.02] }), "s2_c_3"),
+    ID(PX("mech_foundry", B("So that's what the thugs are for. He put them to sleep so they'd build it for him."), { from: [0.18, 0.9, 2.3], to: [0.82, 0.9, 2.3] }), "s2_c_4"),
+    ID(TW(4, S("He's got a giant robot. You know what I've got? Forty years of spare parts.", "10"), { cam: [0, 105, 1400] }), "s2_c_5"),
     ID(B("Change of plan. DR. PINFEATHER got to the Sky-Elevator before we did. It's in about nine thousand pieces.", "pinfeather"), "brief_climb_1"),
     ID(B("The hover bikes are on the roof of that tower, and the only way up is to climb. He's wired the building, so don't stop to enjoy the view.", "pinfeather"), "brief_climb_2"),
     ID(B("You'll see hooks on chains. Grab one when it's swinging towards you, never when it's swinging away. Then let go and catch the next."), "brief_climb_3"),
@@ -99,47 +103,44 @@ export const BRIEFINGS = {
   5: [
     ID(B("There she is. Caliban's Sky-Fortress, ten thousand feet up, with a second bomb on board. OVERLORD GRIZZ has the flight deck.", "grizz"), "brief_5_1"),
     ID(B("And DR. PINFEATHER got there ahead of us. Loves dynamite, hates everybody. He's wired the whole bridge to blow.", "pinfeather"), "brief_5_2"),
-    B("He's got the SIGNAL BOARD on him. Try not to blow it up. He will try to blow you up.", "pinfeather"),
+    ID(B("He's got the SIGNAL BOARD on him. Try not to blow it up. He will try to blow you up.", "pinfeather"), "tower_5_1"),
     ID(B("When the floor lights up under you, don't be standing on it. Shut him down before he shuts us down.", "pinfeather"), "brief_5_3"),
     ID(P("Short fuse, big mouth. My favorite kind of target.", "01"), "brief_5_4"),
     ID(T("Falling ten thousand feet doesn't hurt at all. It's the stopping!", "20"), "brief_5_5"),
     ID(ALL("WE'LL KICK HIS ASS OUT OF THE SKY!"), "brief_5_6")
   ],
   6: [
-    TW(5, S("So this tower called a human machine out of the sky. All I did was tighten a bolt.", "10"), { sfx: "install" }),
-    TW(5, HU("...say something... please..."), { cam: [120, 0, 1000] }),
-    TW(5, T("It said please. Monsters don't say please.", "09")),
-    VV("All right, so there's a voice. But those were GIANTS, darlings. Do you really want them back?"),
-    C("I'd like to ask 'em myself.", "03"),
+    ID(TW(5, S("Signal board's in. Now we can hear everything he tells them. Even the quiet part.", "10"), { sfx: "install" }), "s2_6_1"),
+    ID(TW(5, CAL("Sleep, my pets. Lift. Weld. Build. Your emperor is almost ready."), { cam: [120, 0, 1000] }), "s2_6_2"),
+    ID(TW(5, P("That's it. That's the voice in their heads. One more push and we can jam it.", "18")), "s2_6_3"),
     ID(B("Good news: the fortress is down. Bad news: Caliban bailed out in an escape pod and landed in the old botanical park.", "caliban"), "brief_6_1"),
     ID(B("He opened some kind of time rift in there. Mutants, dinosaurs, and BARREL-CHUCKER THE TOAD in the middle of it all.", "toad"), "brief_6_2"),
     ID(B("MORTAR-BACK THE TORTOISE is holding the far gate. When he starts shelling, keep moving and don't stop.", "tortoise"), "brief_6_3"),
-    B("Mortar-Back is hauling the POWER TUBE around in that shell. Handle it like an egg. No offense.", "tortoise"),
+    ID(B("Mortar-Back is hauling the POWER TUBE around in that shell. Handle it like an egg. No offense.", "tortoise"), "tower_6_6"),
     ID(S("Dinosaurs. Big, loud and related to us. But hey, every family's got a crazy uncle, am I right?", "06"), "brief_6_4"),
     ID(T("Never race a turtle uphill! Unless you have legs!", "15"), "brief_6_5"),
     ID(ALL("TIME TO MAKE 'EM EXTINCT!"), "brief_6_6")
   ],
   7: [
-    TW(6, HU("...we've been calling... for so long..."), { sfx: "install", cam: [120, 0, 1000] }),
-    TW(6, C("They've been out there alone this whole time. And they never stopped calling.", "16")),
-    TW(6, B("Caliban's heard it too. He heard it first. That's why he broke the tower.")),
-    TW(6, P("He's not scared of us. He's scared of them.", "01")),
+    ID(TW(6, S("Good news and bad news. The tower can jam him now. But only for a minute.", "06"), { sfx: "install" }), "s2_7_1"),
+    ID(TW(6, P("He moved the signal. It isn't in a studio anymore. It's inside the robot.", "01")), "s2_7_2"),
+    ID(TW(6, T("So we can't turn it off?", "09")), "s2_7_3"),
+    ID(TW(6, B("Then we knock it down.")), "s2_7_4"),
     ID(B("This is the big one. Caliban is holed up in City Hall and he's running out of places to hide. RIOT-SHIELD THE LYNX is on the gate.", "lynx"), "brief_7_1"),
     ID(B("Don't waste shots on that shield. Get behind him, or use a bomb."), "brief_7_2"),
     ID(B("On the steps you'll meet HOBART, Caliban's personal muscle. When he jumps, get out from under that shadow. When he charges, make him hit the wall.", "hobart"), "brief_7_3"),
-    B("Hobart's got the last part, the HANDSET. Get that, and we can finally answer.", "hobart"),
+    ID(B("Hobart's got the last part, the HANDSET. With that, we can talk to every home in Ellay at once.", "hobart"), "s2_7_5"),
     ID(P("Purple tights? Oh, this is going to be fun.", "18"), "brief_7_4"),
     ID(C("He's big. We're mad. I like our odds.", "03"), "brief_7_5"),
     ID(ALL("CITY HALL IS OURS!"), "brief_7_6")
   ],
   8: [
-    TW(7, S("That's all seven. Would you look at that. She's lit up like a birthday cake.", "10"), { sfx: "lights", from: [560, 60, 1150], cam: [0, 60, 1450], pan: 6 }),
-    TW(7, HU("Hello? Is anybody out there? If you can hear this, say something. We've been calling for so"), { cam: [120, 0, 1000], cut: true }),
-    TW(7, V("Oh, no, no. Nobody answers that call... but me."), { dark: true, sfx: "boom", team: { cockatoo: "11", petra: "12", socrates: "18", betto: "11" }, cam: [0, 105, 1400] }),
-    TW(7, P("He took the whole transmitter! It's on the throne!", "18"), { dark: true, team: { cockatoo: "11", petra: "12", socrates: "14", betto: "11" } }),
-    TW(7, C("Then that's where we're going.", "02"), { dark: true }),
+    ID(TW(7, S("That's all seven. Would you look at that. She's lit up like a birthday cake.", "10"), { sfx: "lights", from: [560, 60, 1150], cam: [0, 60, 1450], pan: 6 }), "tower_8_1"),
+    ID(TW(7, CAL("Did you enjoy my little show? Oh, I knew you were listening. I WANTED you to hear the end coming."), { dark: true, sfx: "boom", team: { cockatoo: "11", petra: "12", socrates: "18", betto: "11" }, cam: [0, 105, 1400] }), "s2_8_1"),
+    ID(TW(7, P("He took the whole transmitter! It's on the throne!", "18"), { dark: true, team: { cockatoo: "11", petra: "12", socrates: "14", betto: "11" } }), "tower_8_4"),
+    ID(TW(7, C("Then that's where we're going.", "02"), { dark: true }), "tower_8_5"),
     ID(B("Every goon with a jetpack is covering him. Climb, dive, keep firing. If one gets behind you, hold back and swing around.", "hobart"), "brief_8_2"),
-    B("When that throne lights up, find the gap in the flames. Bring him down, but bring that transmitter home in one piece. You too.", "caliban"),
+    ID(B("When that throne lights up, find the gap in the flames. Bring him down, but bring that transmitter home in one piece. You too.", "caliban"), "tower_8_6"),
     ID(T("I'm a bird, riding a bike, that flies. This is the best day of my life.", "20"), "brief_8_4"),
     ID(C("For Ellay! And everybody who ever hid under a table from that cat!", "20"), "brief_8_5"),
     ID(ALL("LET'S GO KICK HIS ASS!"), "brief_8_6")
@@ -148,25 +149,31 @@ export const BRIEFINGS = {
     ID(RS(0, T("Is it just me, or is the ground getting bigger?", "11")), "rescue_1"),
     ID(RS(1, P("The bikes are gone, the ship's going down, and I just did my hair. Anybody got a plan?", "12")), "rescue_2"),
     ID(RS(2, S("In my day the plan was: don't crash.", "14")), "rescue_3"),
-    ID(RS(3, C("What is THAT?", "11"), { sfx: "chopper", hold: 4 }), "rescue_4"),
-    ID(RS(4, P("It's human! But look at the cockpit. There's nobody flying it!", "12"), { sfx: "chopper" }), "rescue_5"),
-    ID(RS(5, HU("...hear this... say something..."), { parts: 4 }), "rescue_6"),
-    ID(RS(6, S("Same voice. Our tower woke this thing up!", "18")), "rescue_7"),
-    ID(RS(7, ALL("EVERYBODY IN!"), { sfx: "chopper", hold: 3.4 }), "rescue_8")
+    ID(RS(2, C("What is THAT?", "11"), { sfx: "chopper", hold: 3 }), "rescue_4"),
+    ID(PX("chopper_friends", T("It's the guys we saved! They came back for US!", "11"), { sfx: "chopper", hold: 4.5, from: [0.34, 0.5, 2.0], to: [0.52, 0.5, 1.02] }), "s2_r_1"),
+    ID(PX("chopper_friends", S("Fight with honor, kid. Sometimes it comes back with a helicopter.", "10"), { from: [0.62, 0.6, 1.7], to: [0.5, 0.5, 1.1] }), "s2_r_2"),
+    ID(PX("chopper_friends", ALL("EVERYBODY IN!"), { sfx: "chopper", hold: 3 }), "rescue_8")
+  ],
+  showdown: [
+    ID(PX("mech_foundry", V("You thought THAT was my throne? That was a CHAIR. THIS is my throne!"), { sfx: "boom", hold: 4, from: [0.5, 0.16, 3], to: [0.5, 0.5, 1.02] }), "s2_9_1"),
+    ID(B("He's walking on the city. Everything we freed is under his feet.", "caliban"), "s2_9_2"),
+    ID(P("Please, somebody tell me we have a plan.", "12"), "s2_9_3"),
+    ID(S("Remember how I kept asking you for spare parts?", "10"), "s2_9_4"),
+    ID(PX("mech_reveal", T("It's YOU, Captain! It's a giant YOU!", "11"), { sfx: "lights", hold: 5, from: [0.45, 0.95, 2.3], to: [0.52, 0.22, 1.9] }), "s2_9_5"),
+    ID(PX("mech_reveal", S("Triple F. Captain, you're in the head. I've got the fist. Petra's got the cannon. Betto, you fly cover.", "10"), { from: [0.52, 0.3, 1.8], to: [0.5, 0.5, 1.02] }), "s2_9_6"),
+    ID(S("And nobody touches my coffee.", "06"), "s2_9_7"),
+    ID(PX("mech_poster", ALL("LET'S GO KICK HIS ASS!"), { hold: 3 }), "brief_8_6")
   ],
   end: [
-    ID(B("Command to squad. The throne is down. Caliban is finished. Ellay is free."), "brief_end_1"),
+    ID(PX("ending_sunrise", B("Command to squad. The throne is down. Caliban is finished. Ellay is free."), { from: [0.5, 0.2, 2.2], to: [0.5, 0.5, 1.02] }), "brief_end_1"),
+    ID(TW(7, P("Look at their eyes. All of them. He's out of their heads for good.", "08"), { thugs: "free", hold: 5 }), "s2_e_1"),
     ID(TW(7, S("Transmitter's back where it belongs. Go on, Captain. It's your call.", "10"), { sfx: "install", cam: [0, 90, 1350] }), "tower_end_1"),
     ID(TW(7, C("Ellay, this is Captain Cockatoo. Caliban is gone. You can come out now. You're safe.", "15"), { send: true, cam: [0, 80, 1350] }), "tower_end_2"),
     ID(TW(7, B("Look at them. That's what we were fighting for. You did it with honor, every one of you."), { crowd: true, empty: true, sfx: "lights", music: "love_03_silver_lining.mp3", from: [900, 120, 1380], cam: [2690, 120, 1380], pan: 10, hold: 11 }), "tower_end_3"),
+    ID(PX("ending_sunrise", T("They're using his robot to fix the houses!", "11"), { from: [0.24, 0.72, 2.1], to: [0.78, 0.72, 2.1], pan: 7, hold: 6 }), "s2_e_2"),
+    ID(PX("ending_broom", V("This is humiliating."), { hold: 3.6, from: [0.42, 0.5, 1.9], to: [0.44, 0.5, 1.6] }), "s2_e_3"),
+    ID(PX("ending_broom", B("You wanted to rebuild it, Your Majesty. So sweep."), { hold: 4.5, from: [0.44, 0.5, 1.6], to: [0.5, 0.5, 1.02] }), "s2_e_4"),
     ID(TW(7, T("Can we keep the music on? This is the best day of my life.", "20"), { lit: true, cam: [0, 90, 1500] }), "tower_end_4"),
-    ID(TW(7, HU("Hello? ...Did somebody... Is somebody there?"), { lit: true, quiet: true, cam: [120, 0, 1000], team: { cockatoo: "11", petra: "12", socrates: "18", betto: "13" } }), "tower_end_5"),
-    ID(TW(7, C("We hear you! This is Ellay. Who is this?", "15"), { lit: true, send: true, cam: [0, 80, 1350] }), "tower_end_6"),
-    ID(TW(7, HU("Oh, thank goodness. We saw one of our old helicopters wake up, and we hoped. We thought everyone was gone."), { lit: true, cam: [120, 0, 1000] }), "tower_end_7"),
-    ID(TW(7, HU("Who are you?"), { lit: true }), "tower_end_8"),
-    ID(TW(7, C("Uh, Captain Cockatoo? I'm, uh... I'm a bird.", "12"), { mood: "radio", lit: true, send: true, cam: [0, 80, 1350] }), "tower_end_9"),
-    ID(TW(7, HU("...A bird?"), { lit: true, hold: 3.6, cam: [120, 0, 1000] }), "tower_end_10"),
-    ID(TW(7, HU("Stay right there. We're coming home."), { lit: true, hold: 5, cam: [160, 0, 760], team: { cockatoo: "04", petra: "08", socrates: "10", betto: "08" } }), "tower_end_11"),
     { who: "none", text: "", scene: "card", hold: 8, id: "tower_end_12" }
   ]
 };
@@ -191,7 +198,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=544`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=545`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -428,7 +435,7 @@ export class Briefing {
   }
 
   caption(ctx, b) {
-    const [name, color] = NAMES[b.who]; if (b.who === "human" && this.num === "end" && this.beatT > 0) NAMES.human[0] = "A HUMAN VOICE"; else if (this.num !== "end") NAMES.human[0] = "VOICE ON THE RADIO";
+    const [who, color] = NAMES[b.who], name = b.radio ? `${who}, PRIVATE CHANNEL` : who;
     ctx.textAlign = "left"; ctx.font = "900 19px Inter, sans-serif"; ctx.fillStyle = color; const low = b.scene ? 34 : 0; ctx.fillText(name, 180, 592 + low);
     ctx.font = "600 25px Inter, sans-serif"; ctx.fillStyle = "#fff";
     let row = "", y = 626 + low;

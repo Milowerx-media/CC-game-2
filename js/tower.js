@@ -1,25 +1,25 @@
 // THE RADIO TOWER: the story that runs through the whole game.
 // Caliban broke the transmitter at Radio Free Wasteland into seven parts and gave one to each boss. Every part you win back clears up a voice in the static.
-// This file holds the parts, what the voice says, and the three painted scenes: the tower at night, the helicopter rescue and the closing card.
+// This file holds the parts, what the voice says, and the painted scenes: the tower at night, the falling Sky-Fortress, the big paintings and the closing card.
 // The dialogue is in js/briefing.js with everything else the squad says.
-import { drawRadio, loadRadio } from "./radio.js?v=544";
-import { sound } from "./audio.js?v=544";
-import { drawPlanted, drawPose, loadPlanted, loadPose, loadClose, hasClose, drawClose } from "./poses.js?v=544";
+import { drawRadio, loadRadio } from "./radio.js?v=545";
+import { sound } from "./audio.js?v=545";
+import { drawPlanted, drawPose, loadPlanted, loadPose, loadClose, hasClose, drawClose } from "./poses.js?v=545";
 
 // Level 1 to 7. art = a picture in assets/items for now. When the owner paints the real parts, change the art here and nothing else.
 export const PARTS = [
   { name: "THE RECEIVER", art: "sonar_chip", got: "NOW WE CAN LISTEN" },
   { name: "THE POWER CELL", art: "super_battery", got: "THE LIGHTS ARE COMING BACK" },
-  { name: "THE AERIAL WIRE", art: "copper_spool", got: "NOW WE CAN REACH FARTHER" },
+  { name: "THE AERIAL WIRE", art: "copper_spool", got: "HIS CHANNEL IS CLEARER" },
   { name: "THE TUNING COIL", art: "brass_coil", got: "THE STATIC IS CLEARING" },
-  { name: "THE SIGNAL BOARD", art: "circuit_board", got: "SOMETHING JUST WOKE UP" },
-  { name: "THE POWER TUBE", art: "radio_tube", got: "WE CAN ALMOST HEAR IT ALL" },
-  { name: "THE HANDSET", art: "walkie_talkie", got: "NOW WE CAN ANSWER" }
+  { name: "THE SIGNAL BOARD", art: "circuit_board", got: "NOW WE HEAR EVERYTHING" },
+  { name: "THE POWER TUBE", art: "radio_tube", got: "WE CAN JAM HIM" },
+  { name: "THE HANDSET", art: "walkie_talkie", got: "NOW ALL OF ELLAY CAN HEAR US" }
 ];
 export const partOf = (levelIndex) => PARTS[levelIndex] ? { ...PARTS[levelIndex], num: levelIndex + 1 } : null;
 
-// What crackles out of the radio halfway through a level (Level 2 to 7).
-export const WHISPERS = { 1: "...hello...?", 2: "...anybody...?", 3: "...out there...?", 4: "...if you can hear this...", 5: "...say something...", 6: "...calling for so long..." };
+// What the pocket radio picks up from Caliban's private channel halfway through a level (Level 2 to 7).
+export const WHISPERS = { 1: "Where is my water, Gator?", 2: "Faster with those legs!", 3: "Hotter, Ratchet. Hotter!", 4: "Is the head ready yet?", 5: "Soon, my pets. Soon.", 6: "Fire up the furnace. It is time." };
 
 // The helicopter (made with Gemini). side = facing right, front = facing left, both without blades. rotor = the blades alone.
 // hub, tail, light = where the rotor, tail rotor and search light sit, as a fraction of the picture's width and height.
@@ -28,7 +28,7 @@ export const CHOPPER = { side: "assets/story/chopper_side.webp", rotor: "assets/
 
 const pics = new Map();
 export function art(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=544`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=545`; pics.set(src, i); }
   const i = pics.get(src); return i.complete && i.naturalWidth ? i : null;
 }
 const itemPic = (n) => art(`assets/items/${n}.png`);
@@ -92,6 +92,7 @@ export class StoryScene {
       if (b.who === "cockatoo" && MOOD[b.pose]) art(`assets/story/captain_${b.mood || MOOD[b.pose]}.webp`);
       if (b.scene === "tower") { makeNight(); for (const k in TEAM) TEAM[k][4].forEach((n) => loadPlanted(k, n)); PARTS.forEach((p) => itemPic(p.art)); }
       if (b.crowd) CROWD.forEach(([n]) => art(`assets/npc_${n}.png`));
+      if (b.scene === "pic") art(`assets/story/${b.art}.webp`);
       if (b.scene === "rescue") { ["assets/sky/bg_sky.webp", "assets/sky/cloud_warm.webp", "assets/sky/cloud_lavender.webp", "assets/sky/boom.webp", "assets/pano_sky_0.jpg", CHOPPER.side, CHOPPER.rotor, CHOPPER.front].filter(Boolean).forEach(art); }
     }
   }
@@ -99,7 +100,7 @@ export class StoryScene {
   // Sounds that go with a line, played once when it starts.
   start(b, first) {
     this.b = b; if (first) this.cam = null;
-    if (b.who === "human") sound.playStatic(b.text.length * 0.07 + 0.8, clamp((b.parts || 0) / 7, 0.1, 1));
+    if (b.who === "human" || b.radio) sound.playStatic(b.text.length * 0.07 + 0.8, clamp((b.parts || 0) / 7, 0.1, 1));
     if (b.sfx === "install") sound.playInstall();
     if (b.sfx === "lights") sound.playPowerUp();
     if (b.sfx === "boom") { sound.playExplosion(true); sound.playStatic(1.6, 0); }
@@ -110,6 +111,7 @@ export class StoryScene {
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
     if (b.scene === "tower") this.tower(ctx, b, t, time, open);
     else if (b.scene === "rescue") this.rescue(ctx, b, t, time, open);
+    else if (b.scene === "pic") this.painting(ctx, b, t, time, open);
     else this.card(ctx, b, t);
   }
 
@@ -176,7 +178,7 @@ export class StoryScene {
       const on = 0.35 + 0.65 * Math.max(0, Math.sin(time * 2.4 - i * 0.7)), g = ctx.createRadialGradient(x, y, 1, x, y, 54); g.addColorStop(0, `rgba(255,120,90,${on})`); g.addColorStop(0.25, `rgba(255,50,30,${on * 0.6})`); g.addColorStop(1, "rgba(255,30,20,0)"); ctx.fillStyle = g; ctx.fillRect(x - 54, y - 54, 108, 108);
     });
     // rings off the dish: coming in when the voice talks, going out when the Captain answers
-    if (parts && (b.who === "human" || b.send)) {
+    if (parts && (b.radio || b.send)) {
       ctx.lineWidth = 4;
       for (let i = 0; i < 5; i++) { const q = ((b.send ? 1 : -1) * time * 0.45 + i / 5 + 1e4) % 1, r = 30 + q * 620; ctx.strokeStyle = `rgba(${b.send ? "255,214,110" : "110,230,255"},${(1 - q) * (0.2 + parts * 0.07)})`; ctx.beginPath(); ctx.arc(DISH[0], DISH[1], r, -0.35, 1.0); ctx.stroke(); }
     }
@@ -197,7 +199,16 @@ export class StoryScene {
     ctx.restore();
     if (b.dark && b.sfx === "boom") { const f = Math.max(0, 1 - t / 0.5); ctx.fillStyle = `rgba(255,220,170,${f})`; ctx.fillRect(0, 0, 1280, 720); }
     if (!b.crowd && !b.lit && !b.send) this.slots(ctx, b, t, time);
-    if (b.who === "human") { this.wave(ctx, b, time, open); drawRadio(ctx, 1085, 592, 236, t, time, open, clamp((b.parts || 0) / 7, 0.1, 1)); }
+    if (b.who === "human" || b.radio) { this.wave(ctx, b, time, open); drawRadio(ctx, 1085, 592, 236, t, time, open, clamp((b.parts || 0) / 7, 0.1, 1)); }
+  }
+
+  // One of the big paintings. from and to = [where to look across, where to look down, how close], from 0 to 1 and 1 = the whole picture.
+  painting(ctx, b, t, time, open) {
+    const im = art(`assets/story/${b.art}.webp`); ctx.fillStyle = "#07070b"; ctx.fillRect(0, 0, 1280, 720); if (!im) return; const f = b.from || [0.5, 0.5, 1.02], g = b.to || [0.5, 0.5, 1.1], k = ease(t / (b.pan || 6)), [x, y, z] = f.map((v, i) => v + (g[i] - v) * k), w = 1280 * z, h = Math.max(720 * z, w * im.naturalHeight / im.naturalWidth), kick = b.sfx === "boom" ? Math.max(0, 1 - t / 0.9) * 16 : 0;
+    ctx.drawImage(im, clamp(640 - x * w, 1280 - w, 0) + (Math.random() - 0.5) * kick, clamp(360 - y * h, 720 - h, 0) + (Math.random() - 0.5) * kick, w, h);
+    ctx.globalCompositeOperation = "lighter"; for (let i = 0; i < 22; i++) { ctx.fillStyle = i % 3 ? "rgba(255,170,80,0.55)" : "rgba(255,240,190,0.6)"; ctx.fillRect((i * 173 + time * 24 + Math.sin(time + i) * 20) % 1280, 720 - ((time * (40 + i * 5) + i * 97) % 760), 2 + (i % 3), 2 + (i % 3)); } ctx.globalCompositeOperation = "source-over";
+    const v = ctx.createRadialGradient(640, 340, 300, 640, 360, 820); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.55)"); ctx.fillStyle = v; ctx.fillRect(0, 0, 1280, 720);
+    if (b.radio) { this.wave(ctx, { parts: 5 }, time, open); drawRadio(ctx, 1085, 592, 236, t, time, open, 0.7); }
   }
 
   // The seven parts along the top.
@@ -253,7 +264,7 @@ export class StoryScene {
     if (boom && b.step < 3) { const q = (time * 0.7) % 1; ctx.globalAlpha = Math.sin(q * Math.PI) * 0.9; const s = 220 + q * 160; ctx.drawImage(boom, 1130 - s / 2, 470 - s / 2, s, s); ctx.globalAlpha = 1; }
     for (let i = 0; i < 26; i++) { ctx.fillStyle = i % 3 ? "rgba(255,170,80,0.8)" : "rgba(255,240,190,0.9)"; ctx.fillRect((i * 173 + time * 40) % 1280, 720 - ((time * (160 + i * 14) + i * 97) % 760), 3, 3 + (i % 3) * 2); }
     ctx.restore();
-    if (b.who === "human") { this.wave(ctx, b, time, open); drawRadio(ctx, 1085, 592, 236, t, time, open, clamp((b.parts || 0) / 7, 0.1, 1)); }
+    if (b.who === "human" || b.radio) { this.wave(ctx, b, time, open); drawRadio(ctx, 1085, 592, 236, t, time, open, clamp((b.parts || 0) / 7, 0.1, 1)); }
   }
 
   chopper(ctx, x, y, time, beam) {
@@ -295,7 +306,7 @@ export class StoryScene {
 
   card(ctx, b, t) {
     ctx.fillStyle = "#05060a"; ctx.fillRect(0, 0, 1280, 720); ctx.textAlign = "center"; ctx.fillStyle = "#fff";
-    ctx.globalAlpha = ease((t - 0.6) / 1.2); ctx.font = "400 74px CutHeadline, Impact, sans-serif"; ctx.fillStyle = "#ffd35c"; ctx.fillText("THEY'RE COMING HOME", 640, 340);
+    ctx.globalAlpha = ease((t - 0.6) / 1.2); ctx.font = "400 74px CutHeadline, Impact, sans-serif"; ctx.fillStyle = "#ffd35c"; ctx.fillText("ELLAY IS HOME AGAIN", 640, 340);
     ctx.globalAlpha = ease((t - 2.4) / 1.2); ctx.font = "800 24px Inter, sans-serif"; ctx.fillStyle = "#d6deee"; ctx.fillText("CAPTAIN COCKATOO WILL RETURN", 640, 400);
     ctx.globalAlpha = 1; ctx.textAlign = "left";
   }

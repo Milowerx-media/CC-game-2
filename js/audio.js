@@ -795,13 +795,13 @@ class SoundEngine {
   _loadPunches() {
     if (this.punches || !this.ctx) return;
     this.punches = [];
-    [1, 2].forEach((n) => fetch(`assets/sfx/punch_${n}.mp3?v=544`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => this.punches.push(b)).catch(() => {}));
+    [1, 2].forEach((n) => fetch(`assets/sfx/punch_${n}.mp3?v=545`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => this.punches.push(b)).catch(() => {}));
   }
   // The magic: short pieces cut from the owner's sound files (assets/sfx/magic_*.mp3)
   _loadMagic() {
     if (this.magic || !this.ctx) return;
     this.magic = {};
-    ["shot", "poof", "burst", "arrive", "super", "free1", "free2", "free3", "mist"].forEach((n) => fetch(`assets/sfx/magic_${n}.mp3?v=544`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.magic[n] = b; }).catch(() => {}));
+    ["shot", "poof", "burst", "arrive", "super", "free1", "free2", "free3", "mist"].forEach((n) => fetch(`assets/sfx/magic_${n}.mp3?v=545`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.magic[n] = b; }).catch(() => {}));
   }
   _magic(n, vol = 0.5, rate = 1, vary = 0.05, dur = 0) {
     if (this.muted || !this.ctx) return false;
@@ -1248,7 +1248,7 @@ class SoundEngine {
     if (want <= 0) { const r = this._rain; this._rain = null; r.src.stop(t + 1.6); }
   }
   // Real thunder, six recordings Mike picked (assets/sfx/thunder_1..5 are claps, 6 is one long roll), never the same one twice in a row.
-  _loadThunder() { if (this.claps || !this.ctx) return; this.claps = {}; for (let n = 1; n <= 6; n++) fetch(`assets/sfx/thunder_${n}.mp3?v=544`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.claps[n] = b; }).catch(() => {}); }
+  _loadThunder() { if (this.claps || !this.ctx) return; this.claps = {}; for (let n = 1; n <= 6; n++) fetch(`assets/sfx/thunder_${n}.mp3?v=545`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.claps[n] = b; }).catch(() => {}); }
   playThunder(power = 1) {
     if (this.muted || !this.ctx) return;
     this._loadThunder(); const have = Object.keys(this.claps).filter((n) => n !== this.lastClap && (n !== "6" || !(this.ctx.currentTime < (this.rollTill || 0))));
@@ -1261,6 +1261,12 @@ class SoundEngine {
     this._playNoise(this.noisePink, t + 0.05, 1.5, "lowpass", 420, 90, 0.8, 0.5 * v, 0.001, true);
     [0.5, 0.95, 1.5].forEach((o, i) => this._playNoise(this.noisePink, t + o + Math.random() * 0.15, 1.3, "lowpass", 190, 55, 0.9, (0.42 - i * 0.1) * v, 0.001, true));
   }
+  // The giant robots
+  playStomp(v = 1) { if (this.muted || !this.ctx) return; const t = this.ctx.currentTime; this._playNoise(this.noisePink, t, 0.5, "lowpass", 260, 45, 0.9, 0.85 * v, 0.001, true); this._tones("sine", [[62, 0, 0.42, 0.5 * v], [41, 0.03, 0.6, 0.35 * v]], 0.55); this._playNoise(this.noiseWhite, t + 0.02, 0.12, "bandpass", 1500, 500, 1, 0.12 * v, 0.001); }
+  playMechHit(v = 1, dull = false) { if (this.muted || !this.ctx) return; const t = this.ctx.currentTime, k = Math.min(1.4, 0.5 + v * 0.6); this._playNoise(this.noiseWhite, t, 0.09, "bandpass", 2600, 700, 0.8, 0.4 * k, 0.001); this._playNoise(this.noisePink, t, 0.55, "lowpass", 520, 60, 0.9, 0.9 * k, 0.001, true); if (!dull) this._tones("square", [[196, 0, 0.5, 0.05 * k], [311, 0.01, 0.42, 0.04 * k], [523, 0.015, 0.3, 0.03 * k], [741, 0.02, 0.22, 0.02 * k]], 0.96); this._tones("sine", [[70, 0, 0.4, 0.5 * k]], 0.5); }
+  playMechGun() { if (this.muted || !this.ctx) return; const t = this.ctx.currentTime; this._playNoise(this.noiseWhite, t, 0.09, "bandpass", this._vary(1300, 0.1), 300, 0.9, 0.24, 0.001); this._tones("triangle", [[150, 0, 0.1, 0.2]], 0.4); }
+  playMechBeam(len = 1.4) { if (this.muted || !this.ctx) return; const t = this.ctx.currentTime; this._playNoise(this.noisePink, t, len, "bandpass", 500, 1400, 0.8, 0.6, 0.05, true); this._tones("sawtooth", [[55, 0, len, 0.16], [82, 0, len, 0.12], [110, 0.05, len, 0.08]], 1.5); }
+  playCrumble(len = 1.6) { if (this.muted || !this.ctx) return; const t = this.ctx.currentTime; this._playNoise(this.noisePink, t, len, "lowpass", 700, 80, 0.7, 0.9, 0.001, true); for (let i = 0; i < 12; i++) this._playNoise(this.noiseWhite, t + Math.random() * len * 0.8, 0.07 + Math.random() * 0.1, "bandpass", 500 + Math.random() * 1800, 200, 1.2, 0.05 + Math.random() * 0.12, 0.001); }
   // Mud closing over something big.
   playGurgle(len) {
     if (this.muted || !this.ctx || !this.noisePink) return;
@@ -1410,7 +1416,7 @@ class SoundEngine {
     this.stopLevelFanfare(0);
     const vol = Math.min(1, 0.95 * this.masterVol * Math.max(this.musicMuted ? 0 : this.musicVol, 0));
     if (vol <= 0.01) { this.playShortFanfare(); return; }
-    const a = new Audio("assets/music/level_complete.mp3?v=544"); a.volume = vol; this.fanfare = a; // the street music goes quiet while this is set
+    const a = new Audio("assets/music/level_complete.mp3?v=545"); a.volume = vol; this.fanfare = a; // the street music goes quiet while this is set
     const fail = () => { if (this.fanfare === a) { this.fanfare = null; this.playShortFanfare(); } };
     a.onerror = fail; a.onended = () => { if (this.fanfare === a) this.fanfare = null; };
     const p = a.play(); if (p && p.catch) p.catch(fail);

@@ -1,7 +1,7 @@
-// v3.0.20: the old radio and the shape of a person at a microphone. They show up whenever the human voice speaks,
+// v3.0.20: the old radio and the shape of Caliban at his microphone. They show up whenever his private channel comes through,
 // so you can see that the voice comes out of the radio. The better the tower works, the clearer the shape gets.
-import { art } from "./tower.js?v=544";
-const RADIO = "assets/briefing/radio.webp", MAN = "assets/briefing/human_silhouette.webp";
+import { art } from "./tower.js?v=545";
+const RADIO = "assets/briefing/radio.webp", MAN = "assets/briefing/caliban_silhouette.webp";
 export const loadRadio = () => { art(RADIO); art(MAN); };
 const pad = document.createElement("canvas"); pad.width = 520; pad.height = 400;
 const mist = document.createElement("canvas"), mist2 = document.createElement("canvas"); // the same picture very small: stretched back up it is out of focus (works in every browser)

@@ -1,11 +1,11 @@
 // Room raids: look at the plan of a hideout, pick your way in, burst through the door, free the prisoners. v3.0.24
 // The building is one big grid from blocks.js, so every wall and floor in it can go.
-import { GROUND_Y } from "./level.js?v=544";
-import { sound } from "./audio.js?v=544";
-import { Grid, T, blastGrids } from "./blocks.js?v=544";
-import { FREED } from "./redeyes.js?v=544";
+import { GROUND_Y } from "./level.js?v=545";
+import { sound } from "./audio.js?v=545";
+import { Grid, T, blastGrids } from "./blocks.js?v=545";
+import { FREED } from "./redeyes.js?v=545";
 
-const pics = {}, V = "?v=544";
+const pics = {}, V = "?v=545";
 const pic = (n) => { if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/${n}.webp${V}`; } const i = pics[n]; return i.complete && i.naturalWidth ? i : null; };
 const TOP = GROUND_Y - 11 * T, MID = GROUND_Y - 6 * T; // roof and upstairs floor
 const X0 = 480;
