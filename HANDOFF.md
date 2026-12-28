@@ -3,7 +3,7 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
-## NEXT VERSION (goes on top of v3.0.38, Harbor Fight): one face per hero, first sharpened art, a rougher Grounded
+## v3.0.39: one face per hero, first sharpened art, a rougher Grounded
 
 **Faces (js/poses.js).** Owner's rule: the eyes must stay registered. Mouth and blink pictures used to be whole repainted heads, so eyes, goggle and brows changed with every mouth. Now `assets/story/talk_*.webp` is always the close-up itself with ONLY the beak (or eyelids) swapped, made by `tools/sharpen/onehead.py`. Never use a whole generated head for a mouth.
 - `drawTalker()` keeps the eyes on the same spot of the screen when a pose changes (`EYES`). Measure a new close-up and add it there.
@@ -12,9 +12,22 @@
 
 **Sharpened art.** `tools/sharpen/putback.py` (line up, match colours, cut out) then `apply.py`. In so far: hero poses, the Captain's four close-up paintings, credits, victory, cheers, helicopter, two flyers.
 - LOOK at every picture next to the original before using it. The sharpener invents things. Rejected: Vespera (got a library), medals (gibberish lettering), thugs, v_fang, v_grizz, v_ratchet, v_lynx, Petra 09, Captain 09, Betto 02, 07, 19 and cheer.
-- Waiting: hover bikes and bosses. Their frames were sharpened one by one, so check that details don't flicker from frame to frame. js/skyrun.js draws the bikes with fixed cell sizes and doesn't know about double size sheets yet.
+- Hover bikes (`ride_*`, `bikes`, `turn_*`) and the flying bosses (`p_*`): `putback.py`, then `stills.py` (whatever doesn't move in the original comes from ONE sharpened frame, so nothing flickers), then `socbike.py` (one goggle for Socrates: the turnaround used to have two). `hiCell` in js/skyrun.js handles the double size sheets.
+- Waiting: the bosses on foot. Their heads move in every frame, so check that details don't change from frame to frame.
 
 **Grounded (js/grounded.js).** Bridges wider and in the middle of the road; `GRACE` = how far past the edge you can hang; let go of up/down and the bike pulls back onto the planks. Six gaps you can only clear with the boost (`CRACKS` with null + a full width `RAMPS`). 41 villains instead of 13 (`CREW.push`). 31 patches of loose rock instead of 7 that kick the bike around at speed (`r.kick`). Holding right in a jump no longer tips you into a wipeout. The bomber clock is 66 seconds. The ground no longer smears into stripes on the high hills.
+
+## v3.0.38: Level 3 is HARBOR FIGHT, a 3D boat battle (js/harborride.js, js/harbor/)
+- Replaces the side view Boat Chase. You drive freely over 3D waves: three waves of boats, then Sludge Gator. The save name is still `boat` and the inside number is still flight 3, so old saves work.
+- `js/harborride.js` is what the game talks to (same calls as the other rides). It downloads the 3D part during the Level 3 briefing, and frees the graphics memory when you leave.
+- If 3D won't start, `js/boatrun.js` (the old Boat Chase) plays instead. Keep that file. Test it with `window.NO_3D = 1`.
+- `js/harbor/harborrun.js`: the level. Tune `RULES`, `FOES` (hp = hits) and `ROUNDS` at the top. `STOPS` = checkpoints (wave 3 and Gator).
+- `js/harbor/sea.js`: `WAVES` sets how rough the sea is. `height()` and the shader use the same formula: never change one alone. `js/harbor/models.js`: boats, wrecks, ramps, characters.
+- Three.js r180 (MIT license, notice is in the file) is in `js/harbor/three.*.min.js`. No other game's code was used. Hull pictures in `assets/harbor/` are cut from our own `boat_hero`, `boat_enemy` and `shipwreck`.
+- Two players share one boat: Player 1 drives and shoots, Player 2 has the bow gun. A knocked out driver hands over the wheel for 8 seconds.
+- Hop = jump button, boost and ram = dash, stomp = land on a boat, ramps + left/right = barrel roll.
+- STILL NEEDED: Betto from behind (`assets/betto_back_sheet.png`, 7 across, 240 x 340 each, like Petra's). Until then he stands sideways. Hook it up in `HEROES` in models.js.
+- Not tested on a real phone, real controller or real graphics card yet. It lowers its own resolution when a machine is slow.
 
 ## v3.0.37: The Showdown, rebuilt as a slugfest (js/mech.js, js/mechcrew.js)
 - No more joints to aim for and no beacon. Any hit counts: shield first, then the robot itself. Limbs fall off Caliban at 75, 52, 32 and 15 percent (`BREAKS`). `wornPic` paints cracks and holes over the art as either robot wears out.
