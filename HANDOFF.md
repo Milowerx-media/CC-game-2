@@ -3,6 +3,14 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.35 The Feathernator
+
+- The fight is in `js/mech.js` (bodies, moves, Caliban), `js/mechcrew.js` (opening movie, triggers and ammunition, Betto's bathtub, Blackpaw's beacon, arms that come off, radio chatter) and `js/mechlines.js` (what they shout).
+- Left trigger = Socrates (6 rockets), right trigger = Petra (44 shells), RB / E = the bomb on the head. `FULL` and `GAP` in `mechcrew.js`. Betto has to leave the picture to fetch more.
+- His joints take no damage until the beacon goes up after about 20 seconds. `INTRO` = the timing of the opening.
+- `js/bricks.js`: the street has no end. Buildings are made when you get close and remembered with their holes. `drawFront` = ruins in front of the camera.
+- Cockpit scenes: `SEAT()` in `js/briefing.js`, `seat()` and `ROOMS` in `js/tower.js`. New art script: tools are not in the repo, pictures are in `assets/mech` and `assets/story`.
+
 ## v3.0.34 The squad tells the story
 
 - Briefings are a conversation now (`js/briefing.js`): Betto asks, Petra has the intel, Socrates knows the machines, the Captain decides, Blackpaw opens and says what matters. Name cards in the first briefing: `WHO(line, "ROLE")`.
@@ -34,6 +42,27 @@
 - Betto | `s3_7_2` | How do I shoot a guy who's all shield?
 - Betto | `s3_9_2` | Please, somebody tell me we have a plan.
 - Betto | `s3_c_2` | Then how do we get up to the hover bikes?
+- Betto | `s4_0_1` | Do I get a robot arm too? What do I get? Is that a BATHTUB?
+- Betto | `s4_behind_1` | Behind you! No, the other behind you!
+- Betto | `s4_behind_2` | Captain! Turn around! Turn AROUND!
+- Betto | `s4_cat_1` | Uh, guys? Who ordered the giant cat?
+- Betto | `s4_fetch_1` | I'm on it! What was it again?
+- Betto | `s4_fetch_2` | Back in a second! Nobody win without me!
+- Betto | `s4_fetch_3` | Going shopping! Anybody want a snack?
+- Betto | `s4_heavy_1` | I got the big one! It's heavy! Is it supposed to tick?
+- Betto | `s4_heavy_2` | Mega bomb coming through! Don't sneeze!
+- Betto | `s4_hide_t_1` | I shot him! He went CLANG! Is that good?
+- Betto | `s4_hit_t_1` | What do you call a robot with bad knees? Anything you want, he can't catch you!
+- Betto | `s4_hit_t_2` | I'm helping! Am I helping?
+- Betto | `s4_hit_t_3` | What do you call a giant cat? Um. SIR?
+- Betto | `s4_hit_t_4` | Why did the robot cross the road? Because we threw him!
+- Betto | `s4_hit_t_5` | I shot the orange thing! It was the good orange thing, right?
+- Betto | `s4_load_c_1` | Bomb's in the hat! I repeat, there's a bomb in your hat!
+- Betto | `s4_load_c_2` | Head's loaded, Captain! That sounded better in MY head!
+- Betto | `s4_load_p_1` | Bullets for Petra! Sign here!
+- Betto | `s4_load_p_2` | Fresh bullets! They're still warm!
+- Betto | `s4_load_s_1` | Rockets for the Sergeant! Pointy side out, right?
+- Betto | `s4_load_s_2` | Special delivery! No tipping! The robot might fall over!
 - Caliban | `mech_cal_1` | You built a toy? How adorable. I built a throne that walks!
 - Caliban | `mech_cal_2` | That was my FAVORITE arm!
 - Caliban | `mech_cal_3` | I don't need arms to crush you!
@@ -55,7 +84,16 @@
 - Caliban, on the radio | `s2_8_1` | Did you enjoy my little show? Oh, I knew you were listening. I WANTED you to hear the end coming.
 - Caliban, on the radio | `s2_c_3` | When it wakes, I will burn this city down to the ground. And then I will build it back up. In MY image.
 - Captain | `s3_7_1` | Then we knock it down.
+- Captain | `s4_0_3` | Everything we love is standing on these streets. So nobody gets past us. Not tonight.
+- Captain | `s4_bomb_1` | Hats off, Caliban!
+- Captain | `s4_bomb_2` | This one's from all of Ellay!
+- Captain | `s4_dry_c_1` | No bomb in the hat! Betto, I need another one!
+- Captain | `s4_hide_c_1` | He's got to have a weak spot. Find me his joints!
+- Captain | `s4_limb_1` | One less thing to hit us with!
+- Captain | `s4_limb_2` | It's coming off! Don't let up!
+- Captain | `s4_seen_1` | There! The orange! Hit everything that glows!
 - General Blackpaw | `s2_e_4` | You wanted to rebuild it, Your Majesty. So sweep.
+- General Blackpaw | `s4_beacon_1` | Hold on, squad. I'm lighting him up.
 - Petra | `s2_2_3` | That's the private channel. He doesn't know we're on it. So what does one cat need a furnace that big for?
 - Petra | `s2_3_2` | Legs? What's forty stories tall and has LEGS?
 - Petra | `s2_6_3` | That's it. That's the voice in their heads. One more push and we can jam it.
@@ -76,12 +114,21 @@
 - Petra | `s3_9_1` | He's walking on the city. Everything we freed is under his feet.
 - Petra | `s3_c_1` | So that's what the thugs are for. They're asleep, and they're building it for him.
 - Petra | `s3_c_4` | Hooks on chains. Grab one when it swings at you, let go, catch the next. It's a trapeze, with dynamite.
+- Petra | `s4_0_5` | Finally, a gun that goes with my hair.
+- Petra | `s4_back_p_1` | Did you miss me? Of course you did.
+- Petra | `s4_dry_p_1` | I'm empty! Betto, sweetie, bullets!
+- Petra | `s4_dry_p_2` | Click? I don't do click. Reload me!
+- Petra | `s4_hide_p_1` | I'm hitting him and nothing's happening!
+- Petra | `s4_hide_q_1` | I can't see them. It's all smoke and armor out here!
+- Petra | `s4_hit_p_1` | That's working! Keep him still!
+- Petra | `s4_hit_p_2` | Right in the shoulder pad. Those are SO last century.
+- Petra | `s4_hit_p_3` | He felt that one!
+- Petra | `s4_off_p_1` | Excuse me! That was attached! Fine. I fly better alone!
 - Socrates | `s2_4_2` | Steel, cooling water, armor plate. He's not running a radio station. He's building something.
 - Socrates | `s2_6_1` | Signal board's in. Now we can hear everything he tells them. Even the quiet part.
 - Socrates | `s2_7_1` | Good news and bad news. The tower can jam him now. But only for a minute.
 - Socrates | `s2_9_4` | Remember how I kept asking you for spare parts?
-- Socrates | `s2_9_6` | Triple F. Captain, you're in the head. I've got the fist. Petra's got the cannon. Betto, you fly cover.
-- Socrates | `s2_9_7` | And nobody touches my coffee.
+- Socrates | `s2_9_6` | I call him the FEATHERNATOR. Captain, you're in the head. I've got the left arm, Petra's got the right. Betto, you bring the ammo.
 - Socrates | `s2_c_5` | He's got a giant robot. You know what I've got? Forty years of spare parts.
 - Socrates | `s2_r_2` | Fight with honor, kid. Sometimes it comes back with a helicopter.
 - Socrates | `s3_1_3` | Then he broke my transmitter into seven parts and gave one to each of his bosses. If nobody can talk, nobody can team up.
@@ -96,6 +143,17 @@
 - Socrates | `s3_7_4` | Then it's HOBART, Caliban's muscle. When he jumps, get out from under that shadow. When he charges, make him hit the wall.
 - Socrates | `s3_7_5` | He's got the last part, the HANDSET. With that, we can talk to every home in Ellay at once.
 - Socrates | `s3_c_3` | We climb, kid. All the way to the roof. He wired the whole building, so don't stop to enjoy the view.
+- Socrates | `s4_0_2` | It's a FLYING bathtub. And nobody touches my coffee.
+- Socrates | `s4_0_4` | Forty years of spare parts and no manual. If something beeps, don't tell me.
+- Socrates | `s4_back_s_1` | Fist's back on. Nobody tell the warranty people.
+- Socrates | `s4_dry_s_1` | I'm out! Where's my ammo, kid?
+- Socrates | `s4_dry_s_2` | Fist's empty! Betto! Rockets! Now!
+- Socrates | `s4_hide_s_1` | My rockets bounce right off! What's he made of, bad manners?
+- Socrates | `s4_hit_s_1` | Direct hit! Write that one down!
+- Socrates | `s4_hit_s_2` | That's coming loose! I know loose when I hear it!
+- Socrates | `s4_hit_s_3` | Now we're cooking!
+- Socrates | `s4_off_s_1` | He took my arm off! I'm IN the arm! Good thing I made it fly!
+- Socrates | `s4_wreck_1` | I'll fix that building later.
 - Vespera | `s2_3_4` | Good evening, Ellay! Vespera Vermin here on Caliban FM. Those big booms at night? Thunder, darlings. Only thunder. Go back to sleep, little birds.
 
 ## v3.0.32 (Dec 27, 2026)

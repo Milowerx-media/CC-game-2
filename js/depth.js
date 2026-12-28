@@ -2,7 +2,7 @@
 // 1) On any street, hold up or down to step a little away from or toward the camera (zoff, 0 to LANE). Only the drawing moves, so fights work as before.
 // 2) Some paintings have real paths in them. SCENES lists where you may walk (WALK), what stands in front (HIDE) and what is hidden back there (LOOT),
 //    in the painting's own pixels (2520 x 1080). From the back of the street, keep holding up at an opening (OPEN) and you walk right in.
-import { sound } from "./audio.js?v=546";
+import { sound } from "./audio.js?v=547";
 
 const GROUND = 636, LANE = 40, K = 1.5, STEP = 1540; // one painting is 1680 x 720 on the street and starts every STEP
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

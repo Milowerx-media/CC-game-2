@@ -5,12 +5,12 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { faceOver } from "./faces.js?v=546";
-import { sound } from "./audio.js?v=546";
-import { talkOpen } from "./beaks.js?v=546";
-import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=546";
-import { StoryScene } from "./tower.js?v=546";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=546";
+import { faceOver } from "./faces.js?v=547";
+import { sound } from "./audio.js?v=547";
+import { talkOpen } from "./beaks.js?v=547";
+import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=547";
+import { StoryScene } from "./tower.js?v=547";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=547";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -24,6 +24,7 @@ const HU = (text) => ({ who: "human", text }), V = (text) => ({ who: "villain", 
 const CAL = (text) => ({ who: "villain", text, radio: true }); // Caliban on his private channel: he has no idea they are listening
 const PX = (art, b, more = {}) => ({ ...b, scene: "pic", art, ...more }); // a painting from assets/story, with a slow move across it
 const WHO = (b, role) => ({ ...b, role }); // the name card the first time somebody opens his mouth
+const SEAT = (room, b) => ({ ...b, scene: "seat", room }); // 0 the head, 1 the left arm, 2 the right arm. js/tower.js moves the camera from one to the next
 const TW = (parts, b, more = {}) => ({ ...b, scene: "tower", parts, ...more }), RS = (step, b, more = {}) => ({ ...b, scene: "rescue", step, ...more });
 
 export const BRIEFINGS = {
@@ -173,9 +174,15 @@ export const BRIEFINGS = {
     ID(T("Please, somebody tell me we have a plan.", "11"), "s3_9_2"),
     ID(S("Remember how I kept asking you for spare parts?", "10"), "s2_9_4"),
     ID(PX("mech_reveal", T("It's YOU, Captain! It's a giant YOU!", "11"), { sfx: "lights", hold: 5, from: [0.45, 0.95, 2.3], to: [0.52, 0.22, 1.9] }), "s2_9_5"),
-    ID(PX("mech_reveal", S("Triple F. Captain, you're in the head. I've got the fist. Petra's got the cannon. Betto, you fly cover.", "10"), { from: [0.52, 0.3, 1.8], to: [0.5, 0.5, 1.02] }), "s2_9_6"),
-    ID(S("And nobody touches my coffee.", "06"), "s2_9_7"),
+    ID(PX("mech_reveal", S("I call him the FEATHERNATOR. Captain, you're in the head. I've got the left arm, Petra's got the right. Betto, you bring the ammo.", "10"), { from: [0.52, 0.3, 1.8], to: [0.5, 0.5, 1.02] }), "s2_9_6"),
+    ID(T("Do I get a robot arm too? What do I get? Is that a BATHTUB?", "11"), "s4_0_1"),
+    ID(S("It's a FLYING bathtub. And nobody touches my coffee.", "06"), "s4_0_2"),
     ID(PX("mech_poster", ALL("LET'S GO KICK HIS ASS!"), { hold: 3 }), "brief_8_6")
+  ],
+  cockpit: [ // inside the Feathernator: the Captain in the head, down to Socrates in the left arm, over to Petra in the right one
+    ID(SEAT(0, C("Everything we love is standing on these streets. So nobody gets past us. Not tonight.", "02")), "s4_0_3"),
+    ID(SEAT(1, S("Forty years of spare parts and no manual. If something beeps, don't tell me.", "10")), "s4_0_4"),
+    ID(SEAT(2, P("Finally, a gun that goes with my hair.", "18")), "s4_0_5")
   ],
   end: [
     ID(PX("ending_sunrise", B("Command to squad. The throne is down. Caliban is finished. Ellay is free."), { from: [0.5, 0.2, 2.2], to: [0.5, 0.5, 1.02] }), "brief_end_1"),
@@ -211,7 +218,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=546`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=547`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -251,7 +258,7 @@ export class Briefing {
     for (const h of SQUAD) for (const n of [...h.idle, h.cheer]) loadPlanted(h.id, n);
     for (const b of BRIEFINGS[num] || []) if (b.pose) { loadPlanted(b.who, b.pose); loadClose(b.who, b.pose); }
     this.scene.preload(BRIEFINGS[num] || []); this.fresh = true;
-    if (num !== "end" && num !== "rescue") pic(num === "climb" ? CLIMB_PIC : `assets/cards/level_${num}.webp`);
+    if (num !== "end" && num !== "rescue" && num !== "cockpit") pic(num === "climb" ? CLIMB_PIC : `assets/cards/level_${num}.webp`);
   }
 
   beat(b) {

@@ -1,12 +1,13 @@
 // Buildings that break brick by brick, for the giant robot fight (js/mech.js).
 // Every building is a painting cut into small squares. Knock a square off and it flies away as a real little block, with a front, a side and a top, and you see the rooms behind it.
 // Hit the same spot harder and the rooms go too. When too little is left to hold up a floor, everything above it tips over, falls, and breaks apart on whoever is underneath.
-import { sound } from "./audio.js?v=546";
+import { sound } from "./audio.js?v=547";
 
 const CELL = 20, SIZE = 1.5, G = 4300, MAX = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? 170 : 430; // CELL = pixels of painting per brick, SIZE = how big the paintings stand in the street
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
-const LOOK = { b_tower: ["#8d7a62", "#5a4a3c"], b_hotel: ["#a08e70", "#6a5a46"], b_brick: ["#7d3a28", "#4f2419"], b_bank: ["#69737a", "#3a4248"] };
-const PLAN = [["b_brick", -3150], ["b_tower", -2300], ["b_hotel", -1480], ["b_bank", -420], ["b_brick", 420], ["b_hotel", 1250], ["b_tower", 2230], ["b_bank", 2950]];
+const LOOK = { b_tower: ["#8d7a62", "#5a4a3c"], b_hotel: ["#a08e70", "#6a5a46"], b_brick: ["#7d3a28", "#4f2419"], b_bank: ["#69737a", "#3a4248"], b_theater: ["#a8885c", "#5e4630"], b_green: ["#5c7d6c", "#33493f"] };
+const NAMES = ["b_brick", "b_tower", "b_hotel", "b_theater", "b_bank", "b_green"], STEP = 880, KEEP = 5600; // the street goes on forever: one lot every STEP, built when you get close, remembered when you leave
+const lot = (i) => ({ x: i * STEP + 440 + Math.sin(i * 12.9) * 50, name: NAMES[[0, 1, 3, 2, 4, 5, 1, 0, 3, 5, 2, 4][((i % 12) + 12) % 12]] });
 
 export class Bricks {
   constructor() { this.list = []; this.puffs = []; }
@@ -46,6 +47,7 @@ class Building {
     d.drawImage(front, 0, 0); d.globalCompositeOperation = "source-in"; d.fillStyle = "#2b211f"; d.fillRect(0, 0, w, h);
     const px = f.getImageData(0, 0, w, h).data; this.S = new Uint8Array(this.cols * this.rows); this.full = new Array(this.rows).fill(0); for (let r = 0; r < this.rows; r++) for (let c = 0; c < this.cols; c++) { let n = 0; for (const [a, b] of [[5, 5], [15, 5], [10, 10], [5, 15], [15, 15]]) { const X = c * CELL + a, Y = r * CELL + b; if (X < w && Y < h && px[(Y * w + X) * 4 + 3] > 120) n++; } if (n > 2) { this.S[r * this.cols + c] = 2; this.full[r]++; } }
     this.x = this.cx - (w * SIZE) / 2; this.top = -h * SIZE; this.ready = true;
+    if (this.was) { const O = this.was; for (let r = 0; r < this.rows; r++) for (let c = 0; c < this.cols; c++) { const k = r * this.cols + c; if (O[k] < this.S[k]) { this.hole(f, c, r); if (!O[k]) { this.hole(i, c, r); this.hole(d, c, r); } this.S[k] = O[k]; } } this.was = null; }
   }
   get left() { return this.x; } get right() { return this.x + this.w * SIZE; }
   hole(ctx, c, r) { const x = c * CELL, y = r * CELL; ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.beginPath(); const j = (n) => Math.sin((c * 7.3 + r * 13.7 + n) * 91.7) * 2.6; ctx.moveTo(x - 1 + j(1), y - 1 + j(2)); ctx.lineTo(x + CELL + 1 + j(3), y - 1 + j(4)); ctx.lineTo(x + CELL + 1 + j(5), y + CELL + 1 + j(6)); ctx.lineTo(x - 1 + j(7), y + CELL + 1 + j(8)); ctx.closePath(); ctx.fill(); ctx.restore(); }
@@ -82,13 +84,26 @@ class Building {
 }
 
 export class City {
-  constructor(bricks, pic) { this.bricks = bricks; this.pic = pic; this.list = PLAN.map(([n, x]) => new Building(n, x, this)); this.onFall = () => {}; this.targets = null; }
-  update(dt) { const i = this.pic("inside"); let one = true; for (const b of this.list) { if (!b.ready && i && one) { const f = this.pic(b.name); if (f) { b.build(f, i); one = false; } } b.update(dt); } }
+  constructor(bricks, pic) { this.bricks = bricks; this.pic = pic; this.list = []; this.past = new Map(); this.onFall = () => {}; this.targets = null; this.fill(0); }
+  fill(x) { // lots near the camera get a building, far ones are packed away with their holes
+    for (const b of this.list) if (Math.abs(b.cx - x) > KEEP + 900 && !b.fall) { b.out = true; if (b.ready) this.past.set(b.i, b.S); } if (this.list.some((b) => b.out)) this.list = this.list.filter((b) => !b.out);
+    for (let i = Math.floor((x - KEEP) / STEP); i <= Math.ceil((x + KEEP) / STEP); i++) if (!this.list.some((b) => b.i === i)) { const q = lot(i), b = new Building(q.name, q.x, this); b.i = i; b.was = this.past.get(i) || null; this.list.push(b); }
+  }
+  update(dt) { const i = this.pic("inside"); let one = true; for (const b of this.list.slice().sort((a, b) => Math.abs(a.cx - (this.eye || 0)) - Math.abs(b.cx - (this.eye || 0)))) { if (!b.ready && i && one) { const f = this.pic(b.name); if (f) { b.build(f, i); one = false; } } b.update(dt); } }
   touch(x, y, f) { return this.targets ? this.targets(x, y, f) : false; }
   at(x, pad = 0) { return this.list.filter((b) => b.ready && x > b.left - pad && x < b.right + pad && !b.fall); }
   slam(x, y, v, dir) { let n = 0; for (const b of this.at(x)) { n += b.hit(x, y, 260, dir, 0.5, v / 1200); n += b.hit(x - dir * 30, y - 260, 170, dir, 0.3, 1); n += b.hit(x, y + 270, 190, dir, 0.3, 1); } return n > 8; }
   punch(x, y, r, dir, push) { let n = 0; for (const b of this.at(x, 40)) { n += b.hit(x, y, r, dir, 0.55); if (push && n > 3) b.topple(dir); } return n > 3; }
   shot(x, y, r, dir, s) { if (s && s.wall > 1) return false; for (const b of this.at(x)) { if (Math.random() > (r > 60 ? 1 : 0.1)) continue; const n = b.hit(x, y, r, dir, r > 60 ? 0.4 : 0.2, 0.7); if (n) { if (s) s.wall = (s.wall || 0) + 1; return true; } } return false; }
   rattle(x, r) { for (const b of this.list) if (Math.abs(b.cx - x) < r) b.wob = Math.min(1, b.wob + 0.4); }
+  // Now and then a ruin stands right in front of you. It slides by faster than the street, dark and out of focus, and lets you see through when the fight goes on behind it.
+  drawFront(c, cam, who, dt) {
+    const T = 1.6, gap = 3900; this.see = this.see || {};
+    for (let j = Math.floor((cam.x - 3200) / gap); j <= Math.ceil((cam.x + 3200) / gap); j++) {
+      const name = NAMES[((j * 7 % 6) + 6) % 6], img = this.pic(name); if (!img) continue; const sh = (this.shade = this.shade || {})[name] || (this.shade[name] = (() => { const q = document.createElement("canvas"); q.width = Math.round(img.naturalWidth / 3); q.height = Math.round(img.naturalHeight / 3); const g = q.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, q.width, q.height); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(20,11,18,.8)"; g.fillRect(0, 0, q.width, q.height); return q; })());
+      const x0 = j * gap + 2100 + Math.sin(j * 5.3) * 500, x = cam.x + (x0 - cam.x) * T, w = img.naturalWidth * 2.5, h = img.naturalHeight * 2.5; if (Math.abs(x - cam.x) > 640 / cam.z + w) { this.see[j] = 1; continue; }
+      const hid = who.some((m) => Math.abs(m - x) < w / 2 + 160); this.see[j] = clamp((this.see[j] ?? 1) + (hid ? -dt * 1.6 : dt * 2), 0.38, 1); c.globalAlpha = this.see[j]; c.drawImage(sh, x - w / 2, 620 - h, w, h); c.globalAlpha = 1;
+    }
+  }
   draw(c, L, R) { for (const b of this.list) if (b.ready && b.right > L - 900 && b.left < R + 900) b.draw(c); }
 }
