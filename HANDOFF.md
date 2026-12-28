@@ -3,6 +3,9 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.40: The Showdown, shields that hug the robots
+- `drawShield` in js/mechcrew.js: no more oval. Every frame it takes the robot's own outline, swells it and lights the edge. Faint while the shield is up, bright when it is held, a white flash where it is hit, stutters when it is nearly gone. Three small canvases (`makeSkin`), smaller on phones.
+
 ## v3.0.39: one face per hero, first sharpened art, a rougher Grounded
 
 **Faces (js/poses.js).** Owner's rule: the eyes must stay registered. Mouth and blink pictures used to be whole repainted heads, so eyes, goggle and brows changed with every mouth. Now `assets/story/talk_*.webp` is always the close-up itself with ONLY the beak (or eyelids) swapped, made by `tools/sharpen/onehead.py`. Never use a whole generated head for a mouth.

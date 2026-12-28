@@ -1,13 +1,18 @@
 // The crew of the Feathernator (js/mech.js): the opening, who shoots what, ammunition, Betto and his flying bathtub, Blackpaw's beacon, arms that fly off, and what everybody shouts.
 // These are methods of the Showdown, kept in their own file. this.K holds the painted pieces and numbers of mech.js.
-import { sound } from "./audio.js?v=551";
-import { ok } from "./skyrun.js?v=551";
-import { HUE, LINES } from "./mechlines.js?v=551";
-import { drawClose, drawFace, loadClose } from "./poses.js?v=551";
-import { talkOpen } from "./beaks.js?v=551";
+import { sound } from "./audio.js?v=552";
+import { ok } from "./skyrun.js?v=552";
+import { HUE, LINES } from "./mechlines.js?v=552";
+import { drawClose, drawFace, loadClose } from "./poses.js?v=552";
+import { talkOpen } from "./beaks.js?v=552";
 
 const W = 1280, H = 720, RAD = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (t) => (t = clamp(t, 0, 1), t * t * (3 - 2 * t)), rnd = (a, b) => a + Math.random() * (b - a);
+// Three little canvases for the shields: the robot's shape, that shape swollen, and a tiny blurry one
+function makeSkin() {
+  const phone = window.matchMedia && window.matchMedia("(pointer: coarse)").matches, k = phone ? 0.17 : 0.3, w = Math.round(2300 * k), h = Math.round(1950 * k) + 60, make = (a, b) => { const c = document.createElement("canvas"); c.width = a; c.height = b; return { c, g: c.getContext("2d") }; };
+  return { w, h, k, body: make(w, h), hull: make(w, h), soft: make(Math.round(w / 9), Math.round(h / 9)) };
+}
 export const FULL = { gun: 48, fist: 6 }; // how much fits in Petra's cannon and Socrates's fist
 const WHO = { gun: "PETRA", fist: "SOCRATES", ray: "EYES", chest: "CHEST", hand: "HIT", storm: "STORM" }, HEAT = { gun: 1.25, fist: 5.5 }; // what each shot adds to the heat
 const GAP = { gun: 0.14, fist: 0.65 }, AWAY = 9, RAY = 6; // seconds between shots, how long the arms fly on their own, how long the eyes need to charge
@@ -46,7 +51,7 @@ export const crew = {
     const T = this.cine.t, h = this.hero, b = this.boss2; if (T < INTRO.out) { const k = ease(T / INTRO.out); return [lerp(h.x + 250, h.x + 40, k), lerp(-760, -640, k), lerp(2, 0.5, k), 99]; } if (T < INTRO.fly) return [h.x + 40, -640, 0.5, 3]; if (!this.cine.down) { const k = ease((T - INTRO.fly) / 1.6); return [lerp(h.x, 420, k), lerp(-640, b.held ? -1640 : -1300, k), lerp(0.5, 0.2, k), 3]; } return [120, -640, 0.4, 3];
   },
   drawCine(ctx) { // Petra's gun room shrinks into the cannon arm
-    const c = this.cine; if (!c || c.t > 1.1) return; if (!this.room) { this.room = new Image(); this.room.src = "assets/story/mech_gunroom.webp?v=551"; } if (!ok(this.room)) return; const k = ease(c.t / 1.1), p = this.toScreen(...this.hero.at(this.hero.J.arms ? this.hero.J.arms.near.E : [0, -700])), w = lerp(1500, 120, k), h = w * 9 / 16; ctx.save(); ctx.globalAlpha = 1 - ease((k - 0.45) / 0.55); ctx.drawImage(this.room, lerp(W / 2, p[0], k) - w / 2, lerp(H / 2, p[1], k) - h / 2, w, h); ctx.restore();
+    const c = this.cine; if (!c || c.t > 1.1) return; if (!this.room) { this.room = new Image(); this.room.src = "assets/story/mech_gunroom.webp?v=552"; } if (!ok(this.room)) return; const k = ease(c.t / 1.1), p = this.toScreen(...this.hero.at(this.hero.J.arms ? this.hero.J.arms.near.E : [0, -700])), w = lerp(1500, 120, k), h = w * 9 / 16; ctx.save(); ctx.globalAlpha = 1 - ease((k - 0.45) / 0.55); ctx.drawImage(this.room, lerp(W / 2, p[0], k) - w / 2, lerp(H / 2, p[1], k) - h / 2, w, h); ctx.restore();
   },
   drawHeli(c, x, y, a, dir, time, k = 0.72, flash = 0) {
     const { P, pic } = this.K, im = pic("heli"), p = P.heli; if (!im) return; c.save(); c.translate(x, y); c.scale(dir * k, k); c.rotate(a); c.translate(-p.a[0], -p.a[1]); if (flash > 0) c.globalAlpha = 0.5; c.drawImage(im, 0, 0, p.w, p.h);
@@ -129,9 +134,26 @@ export const crew = {
     if (!(this.chest > 0)) return; const h = this.hero, S = h.joint("core"), f = h.face; c.save(); c.globalCompositeOperation = "lighter"; if (this.chest > 0.85) { const r = 90 + (1.25 - this.chest) * 700, g = c.createRadialGradient(...S, 8, ...S, r); g.addColorStop(0, "rgba(255,250,215,1)"); g.addColorStop(1, "rgba(255,190,40,0)"); c.fillStyle = g; c.fillRect(S[0] - r, S[1] - r, r * 2, r * 2); }
     else { const k = Math.min(1, (0.85 - this.chest) * 9, this.chest * 7), D = this.chestTo || 2600; for (const [w, col] of [[210, "rgba(255,180,30,.4)"], [120, "rgba(255,210,60,.7)"], [52, "rgba(255,252,225,.98)"]]) { const q = w * k * (0.9 + Math.sin(time * 55) * 0.1); c.fillStyle = col; c.beginPath(); c.moveTo(S[0], S[1] - q * 0.35); c.lineTo(S[0] + f * D, S[1] - q * 0.55); c.lineTo(S[0] + f * D, S[1] + q * 0.55); c.lineTo(S[0], S[1] + q * 0.35); c.fill(); } } c.restore();
   },
+  // The shield is a skin of light that hugs the robot, whatever he is doing: his own outline this frame, swollen a little, with a bright edge.
+  // Faint while it is up, blazing when he holds it, white where it takes a hit, and it stutters when it is nearly gone.
   drawShield(c, m, time) {
-    const me = m === this.hero; if (m.shield <= 0 || m.hot > 0 || m.gone) return; const a = m.block ? 0.95 : m.shHit > 0 ? m.shHit * 2.4 : 0; if (a <= 0.02) return; const y = m.y - 640, R = 560, V = 740, k = 0.4 + 0.6 * m.shield / m.shMax, col = me ? "110,150,255" : "255,110,50"; c.save(); c.translate(m.x, y); c.scale(R, V); const g = c.createRadialGradient(0, 0, 0.45, 0, 0, 1); g.addColorStop(0, `rgba(${col},${0.06 * a})`); g.addColorStop(0.8, `rgba(${col},${0.28 * a * k})`); g.addColorStop(1, `rgba(${col},${0.75 * a * k})`); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore();
-    c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = `rgba(${me ? "200,215,255" : "255,205,160"},${a * 0.9})`; c.lineWidth = 9 + Math.sin(time * 22) * 3; c.beginPath(); c.ellipse(m.x, y, R, V, 0, 0, 7); c.stroke(); c.restore();
+    if (m.shield <= 0 || m.hot > 0 || m.gone || m.dead > 0) return; const me = m === this.hero, left = clamp(m.shield / m.shMax, 0, 1), hit = clamp(m.shHit / 0.3, 0, 1), S = this.skin || (this.skin = makeSkin());
+    let a = Math.max(m.block ? 0.85 : 0.34, hit * 0.8); m.shGlow = lerp(m.shGlow === undefined ? a : m.shGlow, a, a > (m.shGlow || 0) ? 0.5 : 0.12); a = m.shGlow * (0.55 + 0.45 * left) * (0.93 + 0.07 * Math.sin(time * 6)); if (left < 0.3 && Math.sin(time * 47) + Math.sin(time * 31) > 0.9) a *= 0.35;
+    const { w, h, k, body, hull, soft } = S, X = m.x - w / k / 2, Y = m.y - (h - 60) / k, col = me ? [96, 150, 255] : [255, 104, 44], hot = me ? [214, 230, 255] : [255, 224, 180], rgb = (q, o) => `rgba(${q},${o})`;
+    // 1. his shape, in one flat color
+    let g = body.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, w, h); g.setTransform(k, 0, 0, k, -X * k, -Y * k); const was = [m.jets, m.power, m.flash, m.pilot]; m.jets = m.power = m.flash = 0; g.save(); m.draw(g, time, null); g.restore(); [m.jets, m.power, m.flash, m.pilot] = was;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-in"; g.fillStyle = rgb(col, 1); g.fillRect(0, 0, w, h);
+    // 2. the same shape grown outwards, hollowed out so the edge is what glows
+    const r = (m.block ? 40 : 30) * k * (1 + hit * 0.5); g = hull.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, w, h); for (let i = 0; i < 10; i++) g.drawImage(body.c, Math.cos(i / 10 * 6.2832) * r, Math.sin(i / 10 * 6.2832) * r);
+    g.globalCompositeOperation = "source-atop"; // energy running up through it
+    for (let i = 0; i < 5; i++) { const y = h - ((time * 150 + i * h / 5) % h), b = h * 0.075, q = g.createLinearGradient(0, y - b, 0, y + b); q.addColorStop(0, rgb(hot, 0)); q.addColorStop(0.5, rgb(hot, 0.85)); q.addColorStop(1, rgb(hot, 0)); g.fillStyle = q; g.fillRect(0, y - b, w, b * 2); }
+    if (hit > 0) { g.fillStyle = `rgba(255,255,255,${hit * 0.45})`; g.fillRect(0, 0, w, h); }
+    g.globalCompositeOperation = "destination-out"; g.globalAlpha = m.block ? 0.9 : 0.94; g.drawImage(body.c, 0, 0); g.globalAlpha = 1;
+    // 3. a small copy, stretched back up, is the halo
+    g = soft.g; g.globalCompositeOperation = "copy"; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(hull.c, 0, 0, soft.c.width, soft.c.height); g.globalCompositeOperation = "source-over";
+    c.save(); c.globalCompositeOperation = "lighter"; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; const W2 = w / k, H2 = h / k;
+    for (const [grow, o] of [[1.06, 0.34], [1.02, 0.4]]) { c.globalAlpha = Math.min(1, o * a); c.drawImage(soft.c, X - W2 * (grow - 1) / 2, Y - H2 * (grow - 1) * 0.62, W2 * grow, H2 * grow); }
+    c.globalAlpha = Math.min(1, a); c.drawImage(hull.c, X, Y, W2, H2); c.restore();
   },
   drawWear(c, m, time) { // fire coming out of the cracks, and red hot when he has overloaded
     const J = m.J; if (!J || !J.core) return; const k = m.wear || 0; c.save(); c.globalCompositeOperation = "lighter"; const fire = (p, s) => { const [x, y] = m.at(p); for (const [w, h, col] of [[60, 190, "rgba(255,70,10,.5)"], [38, 130, "rgba(255,160,40,.65)"], [18, 70, "rgba(255,240,190,.8)"]]) { const q = h * s * (0.8 + Math.random() * 0.4), z = w * s; c.fillStyle = col; c.beginPath(); c.moveTo(x - z / 2, y); c.quadraticCurveTo(x - z * 0.5, y - q * 0.5, x + Math.sin(time * 14 + x) * 14, y - q); c.quadraticCurveTo(x + z * 0.5, y - q * 0.5, x + z / 2, y); c.fill(); } };
@@ -178,7 +200,7 @@ export const crew = {
   drawPilot(c, n, time) {
     const W3 = { h_head: ["cockatoo", "20", 128, 180, 47, 1], h_gun: ["petra", "18", 112, 64, 47, 1], h_fist: ["socrates", "10", 104, 76, 47, 1], v_head: ["caliban", "01", 204, 106, 42, -1] }[n]; if (!W3) return; const [who, pose, x, y, r, f] = W3, talk = this.talk && this.talk.who === who ? talkOpen(time) : 0, col = who === "caliban" ? "255,80,40" : "110,235,255";
     c.save(); c.translate(x, y); c.fillStyle = "#17110f"; c.beginPath(); c.arc(0, 0, r + 9, 0, 7); c.fill(); c.strokeStyle = who === "caliban" ? "#b0402a" : "#c9973f"; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, r + 5, 0, 7); c.stroke(); c.save(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.clip(); const g = c.createLinearGradient(0, -r, 0, r); g.addColorStop(0, `rgba(${col},.55)`); g.addColorStop(1, "#1c2a33"); c.fillStyle = "#22303a"; c.fillRect(-r, -r, r * 2, r * 2); c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2);
-    if (who === "caliban") { if (!this.catPic) { this.catPic = new Image(); this.catPic.src = "assets/story/close_caliban_01.webp?v=551"; } const i = this.catPic; if (ok(i)) { const w = i.naturalWidth, s = w * 0.56; c.save(); c.scale(-1, 1); c.drawImage(i, w * 0.6 - s / 2, i.naturalHeight * 0.5 - s / 2, s, s, -r, -r, r * 2, r * 2); c.restore(); } } else drawFace(c, who, pose, 0, 4, r * 2.15, f, talk);
+    if (who === "caliban") { if (!this.catPic) { this.catPic = new Image(); this.catPic.src = "assets/story/close_caliban_01.webp?v=552"; } const i = this.catPic; if (ok(i)) { const w = i.naturalWidth, s = w * 0.56; c.save(); c.scale(-1, 1); c.drawImage(i, w * 0.6 - s / 2, i.naturalHeight * 0.5 - s / 2, s, s, -r, -r, r * 2, r * 2); c.restore(); } } else drawFace(c, who, pose, 0, 4, r * 2.15, f, talk);
     c.fillStyle = "rgba(255,255,255,.2)"; c.beginPath(); c.ellipse(-r * 0.35, -r * 0.5, r * 0.5, r * 0.2, -0.6, 0, 7); c.fill(); c.restore(); c.restore();
   },
 

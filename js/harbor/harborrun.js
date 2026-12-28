@@ -2,13 +2,13 @@
 // The 3D picture is drawn on its own canvas and copied onto the game's canvas. Hearts, score, vials, bombs, supers, weapons and saving are the game's own.
 //   sea.js = waves, sky, wakes.   models.js = boats, wrecks, ramps, characters.   ../harborride.js = loading, and the fallback without 3D.
 import * as THREE from "./three.module.min.js";
-import { sea, height, U, makeSea, Wake } from "./sea.js?v=551";
-import { TEX, FACES, loadArt, loadHero, freeArt, speedboat, wreck, ramp, Card } from "./models.js?v=551";
-import { sound } from "../audio.js?v=551";
-import { KINDS } from "../magic.js?v=551";
-import { rideMagic, SkyRun, FLIGHTS, BOMB } from "../skyrun.js?v=551";
-import { cheer, countFreed, drawCheer } from "../redeyes.js?v=551";
-import { hiPic } from "../hires.js?v=551";
+import { sea, height, U, makeSea, Wake } from "./sea.js?v=552";
+import { TEX, FACES, loadArt, loadHero, freeArt, speedboat, wreck, ramp, Card } from "./models.js?v=552";
+import { sound } from "../audio.js?v=552";
+import { KINDS } from "../magic.js?v=552";
+import { rideMagic, SkyRun, FLIGHTS, BOMB } from "../skyrun.js?v=552";
+import { cheer, countFreed, drawCheer } from "../redeyes.js?v=552";
+import { hiPic } from "../hires.js?v=552";
 
 const W = 1280, H = 720;
 const RULES = { cruise: .72, speed: 23, boost: 38, turn: 1.25, hop: 7.8, reach: 165, arena: 330, bombHurt: 9, safe: 1.15 };
@@ -119,7 +119,7 @@ export class HarborRun {
     this.wrecks = [[150, 62, .5, 78, 7, -.6, .1], [-130, 120, 2.2, 62, 19, -.4, -.14], [40, -170, 1.3, 88, 31, -1.1, .07], [-190, -90, -.4, 56, 43, -.2, .2]].map(([x, z, h, L, seed, sink, tilt]) => { const g = wreck(L, seed); g.position.set(x, sink, z); g.rotation.set(-.045, h, tilt, "YXZ"); S.add(g); return { x, z, h, L: L * .47, W: L * .085, g }; });
     this.ramps = [[58, -22, Math.PI / 2], [-20, 86, .4], [-84, -58, 3.6], [118, 150, -1.2], [190, -60, 2.4]].map(([x, z, h]) => { const g = ramp(); g.rotation.order = "YXZ"; S.add(g); return { x, z, h, L: 6.2, W: 2.9, g }; });
     this.crews = {}; this.saveTex = {}; this.boomGeo = new THREE.PlaneGeometry(1, 1); this.ringGeo = new THREE.RingGeometry(.93, 1, 40, 1).rotateX(-Math.PI / 2); this.floats = []; this.loot = []; this.bombs = []; this.blobs = []; this.saved = []; this.booms = []; this.later = [];
-    this.rings = ["ring_tube", "ring_life", "ring_duck"].map((n) => hiPic(`assets/story/${n}.webp?v=551`)); this.ready = true;
+    this.rings = ["ring_tube", "ring_life", "ring_duck"].map((n) => hiPic(`assets/story/${n}.webp?v=552`)); this.ready = true;
   }
 
   // Leaving the harbor gives all the graphics memory back.
