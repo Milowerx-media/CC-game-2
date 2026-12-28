@@ -171,8 +171,8 @@ export const BRIEFINGS = {
     ID(TW(7, C("Ellay, this is Captain Cockatoo. Caliban is gone. You can come out now. You're safe.", "15"), { send: true, cam: [0, 80, 1350] }), "tower_end_2"),
     ID(TW(7, B("Look at them. That's what we were fighting for. You did it with honor, every one of you."), { crowd: true, empty: true, sfx: "lights", music: "love_03_silver_lining.mp3", from: [900, 120, 1380], cam: [2690, 120, 1380], pan: 10, hold: 11 }), "tower_end_3"),
     ID(PX("ending_sunrise", T("They're using his robot to fix the houses!", "11"), { from: [0.24, 0.72, 2.1], to: [0.78, 0.72, 2.1], pan: 7, hold: 6 }), "s2_e_2"),
-    ID(PX("ending_broom", V("This is humiliating."), { hold: 3.6, from: [0.42, 0.5, 1.9], to: [0.44, 0.5, 1.6] }), "s2_e_3"),
-    ID(PX("ending_broom", B("You wanted to rebuild it, Your Majesty. So sweep."), { hold: 4.5, from: [0.44, 0.5, 1.6], to: [0.5, 0.5, 1.02] }), "s2_e_4"),
+    ID(PX("ending_broom", V("This is humiliating."), { hold: 3.6, from: [0.35, 0.44, 2], to: [0.38, 0.46, 1.6] }), "s2_e_3"),
+    ID(PX("ending_broom", B("You wanted to rebuild it, Your Majesty. So sweep."), { hold: 4.5, from: [0.68, 0.3, 1.5], to: [0.5, 0.5, 1.02] }), "s2_e_4"),
     ID(TW(7, T("Can we keep the music on? This is the best day of my life.", "20"), { lit: true, cam: [0, 90, 1500] }), "tower_end_4"),
     { who: "none", text: "", scene: "card", hold: 8, id: "tower_end_12" }
   ]
