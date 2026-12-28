@@ -1305,6 +1305,17 @@ class SoundEngine {
     });
   }
 
+  // A creature bellows: a growl that opens up and sinks, with breath in it. pitch 1 is a big dog, 0.6 is a rhino.
+  playCreature(pitch = 1, vol = 1) {
+    if (this.muted || !this.ctx) return; const t = this.ctx.currentTime, d = 0.95 / Math.sqrt(pitch), out = this.ctx.createGain(), f = this.ctx.createBiquadFilter(), sh = this.ctx.createWaveShaper(); sh.curve = this.distortionCurve;
+    f.type = "bandpass"; f.Q.value = 1.1; f.frequency.setValueAtTime(260 * pitch, t); f.frequency.linearRampToValueAtTime(820 * pitch, t + d * 0.3); f.frequency.exponentialRampToValueAtTime(200 * pitch, t + d);
+    out.gain.setValueAtTime(0.001, t); out.gain.linearRampToValueAtTime(0.5 * vol, t + 0.07); out.gain.setValueAtTime(0.5 * vol, t + d * 0.5); out.gain.exponentialRampToValueAtTime(0.001, t + d);
+    const shake = this.ctx.createOscillator(), depth = this.ctx.createGain(), am = this.ctx.createGain(); shake.type = "triangle"; shake.frequency.setValueAtTime(34, t); shake.frequency.linearRampToValueAtTime(21, t + d); depth.gain.value = 0.45; am.gain.value = 0.55; shake.connect(depth).connect(am.gain); shake.start(t); shake.stop(t + d);
+    for (const [m, v] of [[1, 0.5], [1.49, 0.3], [0.5, 0.45]]) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = "sawtooth"; g.gain.value = v; o.frequency.setValueAtTime(this._vary(92 * pitch * m, 0.05), t); o.frequency.linearRampToValueAtTime(138 * pitch * m, t + d * 0.25); o.frequency.exponentialRampToValueAtTime(58 * pitch * m, t + d); o.connect(g).connect(sh); o.start(t); o.stop(t + d + 0.02); }
+    sh.connect(am).connect(f).connect(out).connect(this.sfxBus); if (this.reverbSend) out.connect(this.reverbSend);
+    this._playNoise(this.noisePink, t, d * 0.8, "bandpass", 700 * pitch, 300 * pitch, 0.9, 0.22 * vol, 0.001);
+  }
+
   playBossRoar() {
     if (this.muted || !this.ctx) return;
     const t = this.ctx.currentTime;

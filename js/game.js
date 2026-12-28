@@ -8,6 +8,7 @@ import { Grounded } from "./grounded.js?v=542";
 import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=542";
 import { walkDepth } from "./depth.js?v=542";
 import { Sylvan } from "./sylvan.js?v=542";
+import { closerBeast, updateBeasts } from "./beasts.js?v=542";
 import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=542";
 import { SquadRun } from "./squadrun.js?v=542";
 import { Briefing, BRIEFINGS } from "./briefing.js?v=542";
@@ -6405,6 +6406,18 @@ const depthApi = {
   }
 };
 // Land on somebody huge and you bounce off his head
+// The creatures (js/beasts.js): what they may know about the game, and what they knock over on the way through.
+const beastApi = {
+  state,
+  live: () => [state.player, state.player2].filter((h) => h && h.hp > 0 && !(h.coopReviveTimer > 0) && !h.deep),
+  locked: () => Boolean(state.miniBossLocked || state.arenaLocked || state.hallTransition || state.interior || state.doorWalk),
+  banner: (sub, main) => showBanner(sub, main, 1.9),
+  trampled: (en) => { fx.addPopup(en.cx, en.y - 12, "TRAMPLED!", "#ffb84d", 15); spawnEnemyLootDrop(en); },
+  smash: (b) => {
+    const L = state.level; for (const c of L.crates || []) if (!c.broken && aabbOverlap(c, b)) { c.broken = true; sound.playCrateBreak(); fx.burstDebris(c.x + c.w / 2, c.y + c.h / 2, 12, ["#9c6b3b", "#66401e", "#ffd166"]); spawnCrateDrops(c, L.pickups); }
+    if (L.grids && Math.abs(b.vx) > 200 && !(b.wallT > state.time)) { b.wallT = state.time + 0.12; for (const g of L.grids) if (g.near(b.cx, 90)) { blastGrids(L, b.cx + b.facing * b.w * 0.5, b.cy, 70, fx); break; } }
+  }
+};
 function stompGiants(dt) {
   for (const p of [state.player, state.player2]) {
     if (!p || p.hp <= 0 || p.deep || p.onLadder || p.coopReviveTimer > 0) continue;
@@ -7658,12 +7671,12 @@ function updatePlaying(dt) {
     const mate = state.player2;
     const mateUp = mate && mate.hp > 0 && !(mate.coopReviveTimer > 0);
     const p1Up = p.hp > 0 && !(p.coopReviveTimer > 0);
-    const target = mateUp && (!p1Up || Math.abs(mate.footX - en.cx) < Math.abs(p.footX - en.cx)) ? mate : p;
+    const hero = mateUp && (!p1Up || Math.abs(mate.footX - en.cx) < Math.abs(p.footX - en.cx)) ? mate : p, target = closerBeast(en, hero);
     en.after = target.characterId;
     if (target.deep) { en.flash = 0; continue; } // he slipped away into the picture: they lost him
     const enX = en.x;
     if (lvl.raid) raidThink(en, dt, target, state.projectiles, fx, lvl); else en.update(dt, target, state.projectiles, fx);
-    if (lvl.grids) { const hit = villainMeetsBlocks(lvl, en, enX, dt); if (hit && !(en.stunTimer > 0) && (hit.k === "D" || !lvl.raid) && !isCalm(en)) { en.wallT = (en.wallT || 0) + dt; if (en.wallT > 0.5) { en.wallT = 0; for (const g of lvl.grids) if (g === en.onBlocks) for (let r = hit.r; r > hit.r - 3; r--) g.hit(hit.c, r, 2, fx); } } if (isCalm(en)) continue; }
+    if (lvl.grids && !en.beast) { const hit = villainMeetsBlocks(lvl, en, enX, dt); if (hit && !(en.stunTimer > 0) && (hit.k === "D" || !lvl.raid) && !isCalm(en)) { en.wallT = (en.wallT || 0) + dt; if (en.wallT > 0.5) { en.wallT = 0; for (const g of lvl.grids) if (g === en.onBlocks) for (let r = hit.r; r > hit.r - 3; r--) g.hit(hit.c, r, 2, fx); } } if (isCalm(en)) continue; }
     if (en.flankWaiting) continue;
 
     const enemyPunch = en.punchHitbox;
@@ -7676,7 +7689,8 @@ function updatePlaying(dt) {
       }
     }
 
-    if (en.freezeTimer <= 0 && en.stunTimer <= 0 && aabbOverlap(p.hitbox, en)) {
+    const onBack = en.giant && !p.onGround && p.vy > 0 && p.footY < en.y + 44; // coming down on a big back: stompGiants takes it from here
+    if (!onBack && en.freezeTimer <= 0 && en.stunTimer <= 0 && !(en.beast && en.state !== "run") && aabbOverlap(p.hitbox, en)) {
       const dir = p.footX < en.cx ? -1 : 1;
       if (p.takeDamage(enDmg, dir, fx)) {
         state.combo = 0;
@@ -9038,7 +9052,7 @@ function frameLoop(ts) {
           }
         }
       } else {
-        if (state.sky) updateSky(dt); else { updatePlaying(dt); stompGiants(dt); checkRoad(dt); }
+        if (state.sky) updateSky(dt); else { updatePlaying(dt); stompGiants(dt); updateBeasts(dt, fx, beastApi); checkRoad(dt); }
       }
     } else if (state.mode === "lockpick") {
       safeGame.update(dt);

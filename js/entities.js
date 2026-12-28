@@ -1894,11 +1894,11 @@ export class Enemy {
   // Everything a villain does goes through here, so every attack gets a warning first.
   // Up against the edge of his patch he used to keep running on the spot, which looked like shaking. Now he stands.
   update(dt, player, projectiles, fx) {
-    const x0 = this.x; this.think(dt, player, projectiles, fx);
+    const x0 = this.x; this.warned(dt, player, projectiles, fx);
     this.still = Math.abs(this.vx || 0) > 24 && Math.abs(this.x - x0) < 14 * dt ? (this.still || 0) + dt : 0;
   }
 
-  think(dt, player, projectiles, fx) {
+  warned(dt, player, projectiles, fx) {
     const view = Enemy.view, warn = this.warnTime, face = this.facing;
     // Nobody shoots from off screen.
     if ((this.x + this.w < view.left || this.x > view.right) && this.fireTimer < warn + 0.06) this.fireTimer = warn + 0.06;

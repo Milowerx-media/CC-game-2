@@ -12,6 +12,7 @@ import { drawFreed } from "./redeyes.js?v=542";
 import { ART_SCALE, gunTip, heroPose } from "./heroart.js?v=542";
 import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=542";
 import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=542";
+import { drawBeast, drawBeastDowns } from "./beasts.js?v=542";
 import { drawDust, drawInside, placed } from "./depth.js?v=542";
 import { drawDeadEnd } from "./highrise.js?v=542";
 import { talkOpen } from "./beaks.js?v=542";
@@ -826,10 +827,12 @@ export function renderGame(ctx, state) {
   reView();
   if (level.isRaid) { drawRaidPeople(ctx, level, time); reView(); }
   drawFreed(ctx, assets, time);
+  drawBeastDowns(ctx, cameraX, W, time);
   // 9. Enemies
   for (const en of enemies) {
     if (en.dead) continue;
-    if (en.x + en.w < cameraX - 120 || en.x > cameraX + W + 120) continue;
+    if (en.x + en.w < cameraX - 180 || en.x > cameraX + W + 180) continue;
+    if (en.beast) { drawBeast(ctx, en, time); drawBubbled(ctx, en, time); continue; }
     drawEnemy(ctx, assets, en, time); drawBubbled(ctx, en, time);
   }
 
