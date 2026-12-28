@@ -3,6 +3,17 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.31 (Dec 27, 2026)
+- **Creatures**: `js/beasts.js`, 24 of Mike's designs from "The Secret book of monsters and aliens". `Beast extends Enemy`, lives in `state.enemies` with `en.beast` set, so every gun, bomb and fist already works on it. `updateBeasts` (called after `stompGiants`) picks where one appears: about every 2150 px of street, once in the middle of each horde rush, and once on each building floor. It charges, skids, roars, turns and charges again (4 or 5 times), then leaves. It hits heroes (1) and Syndicate (3, thrown and stunned). Villains go for it if it is closer than the hero (`closerBeast`), and their shots and fists hurt it. Land on its back to bounce off.
+  - Art: `assets/beasts/<kind>.webp`, 3 x 2 drawings (run, run, run / attack, hurt, knocked out), facing right. Numbers in table `B`. `LEVELS` says which street has which.
+- **Attack warnings are back**: since v3.0.20 `Enemy` had two methods called `think`, so the wind-up before a shot or a swing never ran. The first is now `warned`.
+- **Skyscrapers** (`js/highrise.js`): plans F S B X M; City Hall's MIDTOWN SPIRE has 100 floors with Syndicate fortresses, rope bridges, swinging hooks, a foreman on the roof and Pip's Sky Market halfway. The climbed floor is saved.
+- **Shadowed Sylvan** (`js/sylvan.js`): the home base, from the map. 8 things to build. Saved in localStorage `cc_sylvan_v1`.
+- **Six homemade guns** (`js/arsenal.js`), one kind or two per street.
+- **Each shop once** (`SHOPS_HERE` in `js/level.js`).
+- **Time-Warp Park**: half the villains are giants you can jump on.
+- **Pinfeather** is Socrates's size. Seven new insults wait for recording: ids `socrates_pin_01..07`, they play once the ids are in `RECORDED_CLIPS`.
+
 ## v3.0.30: skyscraper climbs, walking into the picture, real dust, why water is money
 - `js/highrise.js` (Highrise, a Climb): halfway through Sector 07, Shadow-Cat Docks, Time-Warp Park and City Hall the road is buried under a collapsed tower. Walk into it and you climb the skyscraper: ladders, broken ledges, balconies. TOWERS lists where, how tall, how busy. Every third row is solid and a checkpoint. BIG things cost a heart and drop you a floor, SMALL ones make you wobble, PRIZES (gold ring) are caught. Roof crew, then the zip line. `clearRoad` / `holdRoad` / `drawDeadEnd` are the wreck on the street; `startTower` / `leaveTower` / `checkRoad` in game.js. The street stays loaded behind it. `state.flight.tower` marks it.
 - The door raids are off (RAIDS in level.js is empty; the code in js/raid.js is still there). Those doors are bug buildings again.

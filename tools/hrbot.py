@@ -5,9 +5,10 @@ BOT="""(()=>{ clearInterval(window.BOT); window.LOG={hits:0,wob:0,got:0,kos:0,ro
 window.BOT=setInterval(()=>{ const s=T.state.sky,I=T.input,p=T.state.player; if(!s||!s.plats||s.done){I.left=I.right=I.up=I.down=I.spaceJumpHeld=false;return}
  if(%d)p.hp=4; if(GOD2)s.items=s.items.filter(q=>q.t<0); const r=s.riders[0]; if(r.tum>.6)LOG.hits++; if(r.wob>.4)LOG.wob++;
  I.left=I.right=I.up=I.shoot=false; const x=p.footX,y=p.footY,row=Math.floor((-y+6)/196); LOG.row=Math.max(LOG.row,row); jt--; if(jt<=0)I.spaceJumpHeld=false;
+ if(row<s.T.rows&&s.foes.some(e=>!e.dead&&Math.abs(e.y-y)<60&&(e.x-x)*p.facing>0&&Math.abs(e.x-x)<420))I.shoot=true;
  if(r.lad){I.up=true;return}
  if(r.hook){ const h=r.hook,row0=Math.floor((-(h.y+h.L+100)+6)/196),d0=row0%%2===0?1:-1; I[d0>0?'right':'left']=true; if(r.snap<=0&&h.vx*d0>60&&(h.tx-640)*d0>90&&jt<-4){I.spaceJumpHeld=true;jt=10} return }
- if(row>=s.T.rows){ I.shoot=true; const f=s.foes.filter(e=>e.top)[0]; const tx=f?f.x+(f.x>x?-200:200):1140; if(f){ if(Math.abs(tx-x)>40){I[tx>x?'right':'left']=true}else p.facing=Math.sign(f.x-x) } else I.right=true; return }
+ if(row>=s.T.rows){ I.shoot=true; const f=s.foes.filter(e=>e.top)[0]; window.TK=(window.TK||0)+1; const tx=f?Math.max(280,Math.min(1010,f.x+(f.x>x?-200:200))):1140; if(f){ if(TK%%6===0)I[f.x>x?'right':'left']=true; else if(Math.abs(tx-x)>60)I[tx>x?'right':'left']=true } else I.right=true; return }
  const Y=-row*196, L=s.ladders.find(l=>l[1]===Y), S=s.stepList.find(q=>q[1]===Y-98), ex=L?L[0]:S?S[0]:x, on=S&&Math.abs(y-(Y-98))<4;
  if(on){ if(jt<-4){I.spaceJumpHeld=true;jt=14} return }
  const d=ex-x; if(Math.abs(d)>12)I[d>0?'right':'left']=true;

@@ -1,4 +1,4 @@
-import { TUNE } from "./feel.js?v=542";
+import { TUNE } from "./feel.js?v=543";
 // Feather-Phone Wasteland Economy: Water Vials (💧), 40 Distinct Scavengeable Items,
 // Tailor-Made Merchant Inventories, and Ellay City Warp-Beacon Progress!
 
@@ -751,6 +751,24 @@ export const MERCHANT_PROFILES = {
         desc: "Bessie's legendary home-cooked feast box! Completely refills Armor HP & boosts +25% Super!",
         effect: "heal_full_super"
       }
+    ]
+  },
+
+  // Halfway up the 100 floors: what a climber needs.
+  skypip: {
+    id: "skypip",
+    merchantName: "OLD MAN PIP",
+    shopTitle: "THE SKY MARKET",
+    specialty: "SUPPLIES FOR THE CLIMB",
+    shortTag: "CLIMBING GEAR",
+    startVials: 180,
+    accent: "#8be4c9",
+    stock: [
+      { id: "sky_soup", name: "NOODLE SOUP, 44TH FLOOR", category: "aid", rarity: "common", art: "cram_tin", colors: ["#ff7b3a", "#ffd166", "#fff3d6"], price: 10, weight: 0.6, stat: "RESTORE +4 HP", desc: "Hot, salty and hauled up forty-four floors in a bucket. Restores +4 HP.", effect: "heal4" },
+      { id: "sky_feast", name: "PENTHOUSE PICNIC", category: "aid", rarity: "rare", art: "medkit_pack", colors: ["#ffae36", "#ffe066", "#8c4a1c"], price: 22, weight: 0.6, stat: "FULL HP + 25% SUPER", desc: "Everything Pip found in the penthouse kitchen. Fills your armor and gets your super going.", effect: "heal_full_super" },
+      { id: "sky_shield", name: "WINDOW WASHER'S SHIELD", category: "tech", rarity: "uncommon", art: "shield_cell", colors: ["#5ceeff", "#2f8f7a", "#eef6ff"], price: 20, weight: 0.6, stat: "+2 SHIELD CHARGES", desc: "Stops the next two hits. Handy when somebody upstairs throws a sofa.", effect: "shield2" },
+      { id: "sky_frags", name: "3x ROOFTOP FRAG BOMBS", category: "weapons", rarity: "uncommon", art: "bomb_frag", colors: ["#8f9a5b", "#ffd166", "#4a5232"], price: 14, weight: 0.6, stat: "+3 FRAG BOMBS", desc: "Clears a landing in a hurry.", effect: "bomb_frag" },
+      { id: "sky_rapid", name: "OVERCLOCKED TRIGGER", category: "weapons", rarity: "rare", art: "super_battery", colors: ["#ffb84d", "#ff6b2b", "#4a2414"], price: 18, weight: 0.6, stat: "RAPID FIRE", desc: "The rest of the way up is worse. Shoot faster.", effect: "rapid" }
     ]
   },
 
@@ -1795,6 +1813,7 @@ export const NPC_MERCHANT_MAP = {
   scavenger: "sparks",
   bazaar_sparks: "sparks",
   pip: "pip",
+  skypip: "skypip",
   bessie: "bessie",
   bazaar_cow: "bessie",
   roxie: "roxie",
