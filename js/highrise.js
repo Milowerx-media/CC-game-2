@@ -9,12 +9,14 @@ import { A, Climb, FOES, ladder, ok, tube } from "./climb.js?v=542";
 const W = 1280, H = 720, ROW = 196, X0 = 90, X1 = 1190; // the building goes from X0 to X1
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (n) => { const x = Math.sin(n * 91.7) * 43758.5; return x - Math.floor(x); };
+// plan = what each stretch of three rows is made of: F the burned front, S scaffolding, B the split (hooks and rope bridges), X Syndicate fortress, M the market.
 export const TOWERS = {
-  0: { x: 10480, rows: 9, wall: "wall1", busy: 1, name: "THE HOLLOW TOWER", crew: ["henchGrease", "henchFerret"] },
-  2: { x: 10600, rows: 12, wall: "wall2", busy: 1.05, name: "HARBOR EXCHANGE", crew: ["henchMongrel", "henchMole"] },
-  5: { x: 8900, rows: 12, wall: "wall1", busy: 1.12, name: "THE GRAND ELLAY HOTEL", crew: ["henchCricket", "henchToad"] },
-  6: { x: 9900, rows: 15, wall: "wall2", busy: 1.2, name: "MIDTOWN SPIRE", crew: ["henchLynx", "henchWolf"] }
+  0: { x: 10480, plan: "FSBX", stories: 24, wall: "wall1", busy: 1, name: "THE HOLLOW TOWER", crew: ["henchGrease", "henchFerret"] },
+  2: { x: 10600, plan: "FBSXB", stories: 40, wall: "wall2", busy: 1.05, name: "HARBOR EXCHANGE", crew: ["henchMongrel", "henchMole"] },
+  5: { x: 8900, plan: "SFXBX", stories: 40, wall: "wall1", busy: 1.12, name: "THE GRAND ELLAY HOTEL", crew: ["henchCricket", "henchToad"] },
+  6: { x: 9900, plan: "FSBXFSBMXBSFXBSX", stories: 100, wall: "wall2", busy: 1.2, name: "MIDTOWN SPIRE", crew: ["henchLynx", "henchWolf"] }
 };
+for (const k in TOWERS) TOWERS[k].rows = TOWERS[k].plan.length * 3;
 const WIN = { wall1: { x: [192, 340, 491, 640, 791, 942, 1089], top: 145, sill: 37, w: 64 }, wall2: { x: [173, 329, 483, 639, 793, 949, 1104], top: 156, sill: 40, w: 70 } };
 const BIG = { couch: [176, 121], tv: [106, 120], bike: [150, 136], trike: [122, 114], chandelier: [98, 126], chair: [68, 100] };
 const SMALL = { toaster: [62, 56], plates: [58, 38], book: [48, 50] };
@@ -22,6 +24,8 @@ const PRIZES = { cd: [50, 50], pad: [62, 50], mags: [54, 55], bottle: [22, 70] }
 const SIZE = { ...BIG, ...SMALL, ...PRIZES, tire: [58, 72] };
 const SHOUTS = ["HEADS UP!", "TRASH DAY!", "CATCH!", "MOVING OUT!", "SPRING CLEANING!", "GOING DOWN?", "OOPS!", "FREE COUCH!"];
 FOES.hr0 = { sheet: "henchGrease", hp: 2, score: 250 }; FOES.hr1 = { sheet: "henchFerret", hp: 2, score: 250 };
+FOES.hrg = { sheet: "henchFerret", hp: 3, score: 300, gun: 2.1 }; FOES.hrf = { sheet: "henchPigeon", hp: 2, score: 300, gun: 2.6, fly: true }; FOES.boss = { sheet: "henchBrute", hp: 46, score: 4000 };
+const SPLIT = [500, 780]; // the hole down the middle of a split stretch
 
 export function loadTowerArt() { if (A.hr_wreck) return; for (const n of ["wall1", "wall2", "couch", "tv", "tire", "chandelier", "chair", "toaster", "bike", "trike", "pad", "bottle", "plates", "book", "mags", "balcony", "wreck"]) { const i = (A[`hr_${n}`] = new Image()); i.src = `assets/tower/${n}.webp?v=542`; } }
 
@@ -31,36 +35,56 @@ export class Highrise extends Climb {
   // idx = the street (0 to 7), floor = which floor to start from
   reset(floor = 0, idx = this.idx || 0) {
     const T = (this.T = TOWERS[idx] || TOWERS[0]); if (this.idx !== idx) this.tiles = {}; this.idx = idx; this.floors = T.rows / 3; this.roof = -T.rows * ROW;
-    FOES.hr0.sheet = T.crew[0]; FOES.hr1.sheet = T.crew[1]; this.win = WIN[T.wall]; this.lay(idx);
+    FOES.hr0.sheet = T.crew[0]; FOES.hr1.sheet = T.crew[1]; FOES.hrg.sheet = T.crew[1]; this.win = WIN[T.wall]; this.lay(idx);
     this.floor = clamp(floor, 0, this.floors); this.dist = this.floor; this.t = 0; this.done = false; this.outro = 0; this.won = false; this.boss = null;
-    this.shots = []; this.barrels = []; this.puffs = []; this.flying = []; this.hooks = []; this.planks = []; this.items = []; this.slow = 0; this.blast = 0; this.rain = 5; this.roofOpen = false; this.cdOut = false; this.shoutAt = 0;
+    this.shots = []; this.barrels = []; this.puffs = []; this.flying = []; this.hooks = this.hookList.map(([x, y, L], i) => ({ x, y, L, i, amp: 0.62, ph: i % 2 ? Math.PI : 0, near: new Map(), cool: 0 })); this.hooks.forEach((h) => this.place(h)); this.planks = this.plankList.map(([x, y]) => ({ x, y, hit: 0, fall: 0, back: 0 })); this.wave = 9; this.items = []; this.slow = 0; this.blast = 0; this.rain = 5; this.roofOpen = false; this.cdOut = false; this.shoutAt = 0;
     const y0 = -this.floor * 3 * ROW; this.foes = this.crewList.filter((c) => c[1] >= this.floor * 3).map(([x, row, i]) => { const e = this.foe(i % 2 ? "hr1" : "hr0", x, -row * ROW - this.win.sill + 22, x, x, "window"); e.row = row; e.i = i; e.fire = 0.6 + rnd(i) * 1.2; return e; });
-    const ry = this.roof; for (const [k, x, a, b, job] of [["hr0", 900, 760, 1060, "barrels"], ["hr1", 620, 480, 760], ["hr0", 420, 300, 560], ["hr1", 1000, 860, 1120]].slice(0, T.busy > 1.1 ? 4 : 3)) { const e = this.foe(k, x, ry, a, b, job); e.hp = 3; e.top = true; this.foes.push(e); }
+    for (const [k, x, row, a, b, job] of this.guards) if (row >= this.floor * 3) { const e = this.foe(k, x, -row * ROW - (FOES[k].fly ? 90 : 0), a, b, job || ""); e.row = row; this.foes.push(e); }
+    const ry = this.roof; for (const [k, x, a, b, job] of [["hr0", 900, 760, 1060, "barrels"], ["hrg", 620, 480, 760], ["hr0", 420, 300, 560], ["hrg", 1000, 860, 1120]].slice(0, T.busy > 1.1 ? 4 : 3)) { const e = this.foe(k, x, ry, a, b, job); e.hp = 3; e.top = true; this.foes.push(e); }
+    if (T.plan.length > 4) { const e = this.foe("boss", 760, ry, 240, 1040, "boss"); e.top = true; e.big = 1.05; e.hp = T.plan.length > 9 ? 60 : 30; e.max = e.hp; this.foes.push(e); } // the foreman runs the roof
     this.loot = this.lootList.filter((l) => l[2] <= y0).map(([kind, x, y]) => ({ kind, x, y }));
     this.riders = []; this.syncRiders(true); this.cam = this.aimCam();
     this.env.hooks.zone(this.floorName(this.floor)); this.env.hooks.progress(this.floor / this.floors);
   }
-  floorName(i) { return i <= 0 ? this.T.name : i >= this.floors ? "THE ROOF" : `FLOOR ${i * 12 - 3}`; }
+  floorName(i) { return i <= 0 ? this.T.name : i >= this.floors ? "THE ROOF" : (this.T.plan[i] === "M" ? "THE SKY MARKET, " : "") + `FLOOR ${Math.max(2, Math.round(i / this.floors * this.T.stories))}`; }
 
   // The way up. Rows go right, then left, then right. Ladders and balcony steps take turns; the ledges in between are broken.
   lay(idx) {
-    const n = this.T.rows, plats = [], lads = [], steps = [], crew = [], loot = [], R = (k) => rnd(k + idx * 57); let from = 200;
+    const T = this.T, n = T.rows, plats = [], lads = [], steps = [], crew = [], loot = [], guards = [], hooks = [], planks = [], bags = [], R = (k) => rnd(k + idx * 57); this.market = null; let from = 200;
     for (let r = 0; r < n; r++) {
-      const y = -r * ROW, right = r % 2 === 0, floor = r % 3 === 0, exit = right ? [864, 1012, 940][Math.floor(R(r) * 3)] : [267, 416, 340][Math.floor(R(r) * 3)];
-      if (r > 0) { // the ledge you walk along, with holes to jump
+      const kind = T.plan[Math.floor(r / 3)], y = -r * ROW, right = r % 2 === 0, floor = r % 3 === 0, exit = right ? [864, 1012, 940][Math.floor(R(r) * 3)] : [267, 416, 340][Math.floor(R(r) * 3)], split = kind === "B" && !floor;
+      if (r > 0) {
         let x = X0 + 14; const end = X1 - 14;
-        if (!floor) for (const g of r > 7 && R(r * 3) > 0.45 ? [510, 740] : [560 + R(r * 5) * 130]) { const w = 92 + R(r * 7 + g) * 22; plats.push([x, g - w / 2, y, "deck"]); x = g + w / 2; }
-        plats.push([x, end, y, floor ? "slab" : "deck"]);
+        if (split) { // two halves of a building. One row has a hook to swing on, the next a broken rope bridge.
+          plats.push([x, SPLIT[0], y, "deck"], [SPLIT[1], end, y, "deck"]); if (r % 3 === 1) hooks.push([640, y - 2 * ROW + 34, 2 * ROW - 134]); else for (const px of [502, 548, 688, 734]) planks.push([px, y]);
+        } else if (kind === "S" && !floor) { // scaffolding: short decks with gaps, and planks that give way
+          for (const [a, b] of [[104, 330], [390, 610], [670, 890], [950, 1176]]) plats.push([a, b, y, "deck"]); for (const px of [338, 898]) planks.push([px, y]); if (r % 3 === 2) { plats.push([430, 570, y - 98, "deck"]); steps.push([500, y - 98, 1]); loot.push(["vial", 480, y - 98], ["vial", 524, y - 98]); }
+        } else {
+          if (!floor && kind !== "M") for (const g of r > 7 && R(r * 3) > 0.45 ? [510, 740] : [560 + R(r * 5) * 130]) { const w = 92 + R(r * 7 + g) * 22; plats.push([x, g - w / 2, y, "deck"]); x = g + w / 2; }
+          plats.push([x, end, y, floor ? "slab" : "deck"]);
+        }
       }
-      if (r % 3 === 1 || (r % 3 === 2 && R(r * 11) > 0.6)) { const s = right ? 1 : -1; steps.push([exit, y - 98]); plats.push([exit - 84, exit + 84, y - 98, "deck"]); from = exit; void s; } // a balcony halfway: two jumps
+      if (kind !== "B" && kind !== "M" && kind !== "S" && (r % 3 === 1 || (r % 3 === 2 && R(r * 11) > 0.6))) { steps.push([exit, y - 98]); plats.push([exit - 84, exit + 84, y - 98, "deck"]); from = exit; } // a balcony halfway: two jumps
       else { lads.push([exit, y, y - ROW]); from = exit; }
-      if (r >= 1) { const free = this.win.x.map((x, i) => [x, i]).filter(([x]) => Math.abs(x - exit) > 120); const a = Math.floor(R(r * 13) * free.length); crew.push([free[a][0], r + 1 > n - 1 ? r : r + 1, r * 2]); if (this.T.busy > 1.04 && r % 2) crew.push([free[(a + 3) % free.length][0], Math.min(n - 1, r + 1), r * 2 + 1]); }
-      if (r % 2) loot.push(["vial", right ? 420 : 860, y], ["vial", right ? 460 : 820, y]); if (r % 6 === 4) loot.push(["medkit", right ? 1110 : 170, y]);
+      if (kind === "M") { if (floor) this.market = [660, y]; if (r % 3 === 1) loot.push(["medkit", 200, y], ["rapid", 1080, y]); continue; }
+      const winRow = r + 1 > n - 1 ? r : r + 1, nextSplit = T.plan[Math.floor(winRow / 3)] === "B" || T.plan[Math.floor(winRow / 3)] === "S";
+      if (r >= 1 && kind !== "S") { const free = this.win.x.filter((x) => Math.abs(x - exit) > 120 && (!nextSplit || x < 470 || x > 810)), a = Math.floor(R(r * 13) * free.length); if (free.length) { crew.push([free[a], winRow, r * 2]); if (T.busy > 1.04 && r % 2) crew.push([free[(a + 3) % free.length], Math.min(n - 1, r + 1), r * 2 + 1]); } }
+      if (r >= 2) { // the Syndicate lives here, and they are not happy to see you
+        const put = (k, a, b, job) => guards.push([k, (a + b) / 2 + (R(r + a) - 0.5) * (b - a) * 0.5, r, a, b, job]), away = right ? [150, 440] : [830, 1130], mid = right ? [830, 1130] : [150, 440];
+        if (kind === "X") { put(r % 3 ? "hrg" : "hr0", ...away, r % 3 === 1 ? "" : "barrels"); put(r % 2 ? "hr1" : "hrg", ...mid); if (r % 3 === 2) guards.push(["hrf", 640, r, 300, 980]); bags.push([right ? 470 : 800, y]); }
+        else if (kind === "S") { put(r % 2 ? "hr0" : "hrg", ...(r % 2 ? [680, 880] : [400, 600])); if (r % 3 === 1) put("hr1", 960, 1130); }
+        else if (kind === "B") { if (!floor) put(r % 3 === 1 ? "hrg" : "hr0", ...(right ? [830, 1130] : [150, 440])); if (r % 3 === 2) guards.push(["hrf", 640, r, 400, 880]); }
+        else if (r % 2 || r > 10) put(r % 4 === 1 ? "hrg" : "hr0", ...away);
+      }
+      if (r % 2) loot.push(["vial", right ? 420 : 860, y], ["vial", right ? 460 : 820, y]); if (r % 6 === 4) loot.push(["medkit", right ? 1110 : 170, y]); if (r % 9 === 7) loot.push(["rapid", right ? 170 : 1110, y]);
     }
-    plats.push([X0, X1, this.roof, "slab"]); this.plats = plats; this.ladders = lads; this.stepList = steps; this.crewList = crew; this.lootList = loot; void from;
+    plats.push([X0, X1, this.roof, "slab"]); this.plats = plats; this.ladders = lads; this.stepList = steps; this.crewList = crew; this.lootList = loot; this.guards = guards; this.hookList = hooks; this.plankList = planks; this.bags = bags; void from;
     this.all = [...plats, ...lads.map(([x, , y]) => [x - 40, x + 40, y, "top"]), [0, W, 0, "slab"]];
   }
-  floorsAt() { return this.all; }
+  floorsAt() { // only what is near the heroes, plus the loose planks that are still there
+    if (this.nearAt !== this.t) { this.nearAt = this.t; const u = this.up(), y = u.length ? u[0].p.footY : 0; this.nearAll = this.all.filter((f) => Math.abs(f[2] - y) < 1300); }
+    const out = this.nearAll.slice(); for (const k of this.planks) if (k.fall <= 0) out.push([k.x, k.x + 44, k.y, "plank", k]); return out;
+  }
   spawn(r, i = 0) { this.setFeet(r, (this.floor % 2 ? 1060 : 190) + i * 50, -this.floor * 3 * ROW); r.p.vx = r.p.vy = 0; r.p.facing = this.floor % 2 ? -1 : 1; r.lad = r.hook = null; r.wob = r.tum = 0; r.p.onLadder = r.p.crouching = false; }
   aimCam() { const u = this.up(); if (!u.length) return this.cam || 0; const y = Math.min(...u.map((r) => r.p.footY)) * 0.65 + Math.max(...u.map((r) => r.p.footY)) * 0.35; return clamp(y - 470, this.roof - 500, 90 - H); }
 
@@ -82,23 +106,24 @@ export class Highrise extends Climb {
     if (this.roofOpen && this.up().some((r) => r.p.footY <= this.roof + 4 && r.p.footX > 1090)) this.arrive();
   }
   step(dt, inputs, first) {
+    this.moveHooks(dt); for (const h of this.hooks) for (const r of this.up()) this.watch(h, r, dt); this.movePlanks(dt);
     this.riders.forEach((r, i) => {
       let inp = inputs[i] || {}; r.wob = Math.max(0, (r.wob || 0) - dt); r.tum = Math.max(0, (r.tum || 0) - dt);
       if (r.wob > 0 || r.tum > 0) inp = {};
       this.move(r, first || !inp.super ? inp : { ...inp, super: false }, dt);
     });
-    this.moveCrew(dt); this.moveItems(dt); this.moveBarrels(dt); this.moveShots(dt); this.pick();
+    this.moveCrew(dt); this.moveItems(dt); this.moveBarrels(dt); if (this.barrels.length) this.barrels = this.barrels.filter((b) => b.y < this.cam + H + 160); this.moveShots(dt); this.pick();
   }
   reach(i) {
     const { fx, hooks, onFloor } = this.env; this.floor = this.dist = i; hooks.progress(i / this.floors); hooks.zone(this.floorName(i)); sound.playCheckpoint(); hooks.banner("CHECKPOINT", this.floorName(i), 1.8); void fx;
     for (const r of this.riders) if (r.p.hp > 0) r.p.hp = Math.min(r.p.maxHp, r.p.hp + 1); hooks.hp(); if (onFloor) onFloor(i);
-    if (i === this.floors) { this.items = this.items.filter((q) => PRIZES[q.k]); this.foes = this.foes.filter((e) => e.top); }
+    if (i === this.floors) { this.items = this.items.filter((q) => PRIZES[q.k]); this.foes = this.foes.filter((e) => e.top); const B = this.foes.find((e) => e.big); if (B) hooks.banner("THE FOREMAN", "THIS IS HIS ROOF!", 2.4); }
   }
 
   // ---------------------------------------------------------------- the crew in the windows, and what they throw
   moveCrew(dt) {
     const windows = this.foes.filter((e) => e.job === "window"), rest = this.foes.filter((e) => e.job !== "window"), u = this.up();
-    this.foes = rest; if (this.floor === this.floors) super.moveFoes(dt); this.foes = this.foes.concat(windows.filter((e) => e.hp > 0)); if (!u.length) return;
+    this.foes = rest; super.moveFoes(dt); this.moveBoss(dt); this.foes = this.foes.concat(windows.filter((e) => e.hp > 0)); if (!u.length) return;
     const lead = u.reduce((a, b) => (a.p.footY < b.p.footY ? a : b)), hy = lead.p.footY; // only the three closest windows above you are busy at once
     const near = windows.filter((e) => e.y < hy + 40 && hy - e.y < 640).sort((a, b) => b.y - a.y).slice(0, this.T.busy > 1.1 ? 3 : 2);
     for (const e of windows) {
@@ -111,6 +136,22 @@ export class Highrise extends Climb {
     // Nobody left at the windows? There is always something loose up there.
     this.rain -= dt; if (this.rain <= 0 && this.floor < this.floors) { this.rain = near.length ? 7 : 3.4; const x = clamp(lead.p.footX + (Math.random() - 0.5) * 380, 170, 1110); this.items.push(this.item(Math.random() < 0.3 ? this.prize() : Object.keys(BIG)[Math.floor(Math.random() * 6)], x, Math.max(this.roof - 60, this.cam - 110), 0, 60)); }
   }
+  // The foreman: huge, throws two barrels at a time, stamps when you are close. Jump over the shock.
+  moveBoss(dt) {
+    const e = this.foes.find((q) => q.big); if (!e || this.floor !== this.floors) return; const r = this.up().sort((a, b) => Math.abs(a.p.footX - e.x) - Math.abs(b.p.footX - e.x))[0]; if (!r) return; const { fx, state } = this.env;
+    e.t += 0; e.dir = Math.sign(r.p.footX - e.x) || 1; e.walk = Math.abs(r.p.footX - e.x) > 150 && !(e.atk > 0); if (e.walk) e.x = clamp(e.x + e.dir * 74 * dt, 200, 1060); e.cd = (e.cd ?? 1.6) - dt;
+    if (e.cd <= 0) { const near = Math.abs(r.p.footX - e.x) < 230; e.atk = 0.5; e.cd = near ? 1.9 : 1.5; if (near) { e.stamp = 0.42; } else { for (const v of [240, 400]) this.barrels.push({ x: e.x + e.dir * 60, y: e.y - 90, vx: e.dir * v, vy: -260 - v * 0.4, a: 0 }); sound.playPunchSwing(); } }
+    if (e.stamp > 0 && (e.stamp -= dt) <= 0) { sound.playExplosion(false); fx.shake(16, 0.4); fx.addShockwave(e.x, e.y - 6, 250, "#ff9f2e"); fx.burstDust(e.x, e.y, 26, "#cfc2b0"); for (const q of this.up()) if (q.p.onGround && Math.abs(q.p.footX - e.x) < 250) this.hurt(q, Math.sign(q.p.footX - e.x) || 1); }
+    for (const s of this.shots) if (s.good && s.life > 0 && Math.abs(s.x - e.x) < 62 && s.y > e.y - 215 && s.y < e.y) { this.hit(e, s.dmg, s.r); s.life = 0; }
+    for (const q of this.up()) { const b = q.p.punchHitbox; if (b && !q.p.punchHitIds.has(e) && Math.abs(q.p.footX - e.x) < 130) { q.p.punchHitIds.add(e); this.hit(e, 3, q); state.hitstop = 0.03; } }
+  }
+  drawFoe(c, e, assets) {
+    if (!e.big) return super.drawFoe(c, e, assets); const f = e.stamp > 0 || e.atk > 0.2 ? "atk1" : e.walk ? `run${Math.floor(this.t * 6) % 4}` : "run0"; c.save(); c.fillStyle = "rgba(0,0,0,.4)"; c.beginPath(); c.ellipse(e.x, e.y + 2, 80, 10, 0, 0, 7); c.fill(); c.translate(e.x, e.y); c.scale(e.dir, 1); assets.drawSpriteFrame(c, FOES.boss.sheet, f, 0, 0, { facing: 1, scale: e.big, tintAlpha: e.flash > 0 ? 0.6 : 0 }); c.restore();
+    const w = 150, k = clamp(e.hp / e.max, 0, 1); c.fillStyle = "rgba(10,6,6,.8)"; c.fillRect(e.x - w / 2 - 3, e.y - 252, w + 6, 13); c.fillStyle = "#ff5c4d"; c.fillRect(e.x - w / 2, e.y - 249, w * k, 7);
+  }
+  // The market: a shop in the middle of the fortress. Press the use button at the counter.
+  get prompt() { const r = this.up()[0]; return this.market && r && r.p.onGround && Math.abs(r.p.footX - this.market[0]) < 120 && Math.abs(r.p.footY - this.market[1]) < 8 ? "TRADE" : ""; }
+  press() { if (this.prompt) this.env.hooks.trade(); }
   prize() { if (!this.cdOut && Math.random() < 0.4) { this.cdOut = true; return "cd"; } return ["pad", "mags", "bottle", "bottle"][Math.floor(Math.random() * 4)]; }
   choose() { const q = Math.random(); if (q < 0.2) return this.prize(); if (q < 0.38) return "tire"; if (q < 0.66) return Object.keys(SMALL)[Math.floor(Math.random() * 3)]; return Object.keys(BIG)[Math.floor(Math.random() * 6)]; }
   item(k, x, y, vx, vy) { return { k, x, y, vx, vy, a: (Math.random() - 0.5) * 0.5, va: (Math.random() - 0.5) * (BIG[k] ? 2.4 : 9), hp: BIG[k] ? 5 : k === "tire" ? 3 : 1, t: 0, hit: new Set() }; }
@@ -175,16 +216,26 @@ export class Highrise extends Climb {
   tile(i, scale) {
     const key = `${i}|${scale}`; if (this.tiles[key]) return this.tiles[key]; if (!ok(A[`hr_${this.T.wall}`]) || !ok(A.hr_balcony) || !ok(A.hr_wreck)) return null;
     for (const k in this.tiles) if (!k.endsWith(`|${scale}`)) delete this.tiles[k];
-    const c = document.createElement("canvas"), y0 = 90 - (i + 1) * 720; c.width = W * scale; c.height = 720 * scale; const g = c.getContext("2d"); g.scale(scale, scale); g.translate(0, -y0); this.still(g, y0, y0 + 720); return (this.tiles[key] = c);
+    const c = document.createElement("canvas"), y0 = 90 - (i + 1) * 720; c.width = W * scale; c.height = 720 * scale; const g = c.getContext("2d"); g.scale(scale, scale); g.translate(0, -y0); this.still(g, y0, y0 + 720); for (const q in this.tiles) if (Math.abs(parseInt(q) - i) > 2) delete this.tiles[q]; return (this.tiles[key] = c);
   }
   still(c, vy, vb) {
     const vis = (a, b) => b > vy - 160 && a < vb + 160, wall = A[`hr_${this.T.wall}`], th = 3 * ROW, warm = this.T.wall === "wall1";
-    for (let y = 0; y > this.roof; y -= th) if (vis(y - th, y)) c.drawImage(wall, X0, y - th, X1 - X0, th + 0.7);
+    this.T.plan.split("").forEach((kind, i) => {
+      const y = -i * th; if (!vis(y - th, y)) return; const put = () => c.drawImage(wall, X0, y - th, X1 - X0, th + 0.7);
+      if (kind === "B") { c.save(); c.beginPath(); for (const [a, s] of [[SPLIT[0] - 8, 1], [SPLIT[1] + 8, -1]]) { const out = s > 0 ? X0 : X1; c.moveTo(out, y - th); for (let q = 0; q <= 14; q++) c.lineTo(a + s * (rnd(q + i * 9 + a) - 0.3) * 34 * (q % 14 ? 1 : 0), y - th + (th * q) / 14); c.lineTo(out, y + 1); c.closePath(); } c.clip(); put(); c.restore();
+        c.strokeStyle = "#8a4a2c"; c.lineWidth = 3; for (let q = 0; q < 12; q++) for (const [a, s] of [[SPLIT[0], 1], [SPLIT[1], -1]]) { const yy = y - th + 30 + q * 46; c.beginPath(); c.moveTo(a - s * 10, yy); c.quadraticCurveTo(a + s * 14, yy - 4, a + s * (18 + rnd(q + a) * 18), yy + 16); c.stroke(); } for (const [a, s] of [[SPLIT[0], -1], [SPLIT[1], 1]]) { const g = c.createLinearGradient(a, 0, a + s * 70, 0); g.addColorStop(0, "rgba(10,6,8,.6)"); g.addColorStop(1, "rgba(10,6,8,0)"); c.fillStyle = g; c.fillRect(Math.min(a, a + s * 70), y - th, 70, th); } }
+      else { put(); if (kind === "S") { c.fillStyle = "rgba(14,10,12,.42)"; c.fillRect(X0, y - th, X1 - X0, th); for (const x of [112, 326, 394, 606, 674, 886, 954, 1168]) tube(c, x, y, x, y - th, 9, 1); for (let q = 0; q < 3; q++) for (const [a, b] of [[112, 326], [394, 606], [674, 886], [954, 1168]]) tube(c, (q + a) % 2 ? a : b, y - q * ROW, (q + a) % 2 ? b : a, y - (q + 1) * ROW, 6, 1); }
+        if (kind === "X") { c.fillStyle = "rgba(60,6,10,.2)"; c.fillRect(X0, y - th, X1 - X0, th); for (const [x, q] of [[266, 0.12], [640, 0.42], [1014, 0.12]]) banner(c, x, y - th + th * q); for (let x = X0 + 20; x < X1 - 10; x += 150) { tube(c, x, y - th + 34, x + 16, y - th + 4, 5, 1); } }
+        if (kind === "M") { const g = c.createLinearGradient(0, y - ROW, 0, y); g.addColorStop(0, "rgba(255,170,70,.05)"); g.addColorStop(1, "rgba(255,170,70,.32)"); c.fillStyle = g; c.fillRect(X0, y - ROW * 1.6, X1 - X0, ROW * 1.6); } }
+    });
     for (const [x, s] of [[X0, 1], [X1, -1]]) if (vis(this.roof, 0)) { const g = c.createLinearGradient(x, 0, x + s * 46, 0); g.addColorStop(0, "rgba(10,8,14,.62)"); g.addColorStop(1, "rgba(10,8,14,0)"); c.fillStyle = g; c.fillRect(Math.min(x, x + s * 46), this.roof, 46, -this.roof); }
     if (vis(-40, 90)) { c.fillStyle = "#4a4038"; c.fillRect(0, 0, W, 100); const g = c.createLinearGradient(0, 0, 0, 90); g.addColorStop(0, "#8d7d6c"); g.addColorStop(0.12, "#5c5047"); g.addColorStop(1, "#2a2420"); c.fillStyle = g; c.fillRect(0, 0, W, 100); c.drawImage(A.hr_wreck, 1010, -400, 330, 410); c.save(); c.scale(-1, 1); c.drawImage(A.hr_wreck, -110, -170, 190, 180); c.restore(); }
     for (const [a, b, y, k] of this.plats) if (vis(y - 20, y + 60) && y !== this.roof && !this.stepList.some((s) => s[1] === y)) ledge(c, a, b, y, k === "slab", warm);
-    for (const [x, y] of this.stepList) if (vis(y - 70, y + 70)) c.drawImage(A.hr_balcony, x - 92, y - 62, 184, 128);
+    for (const [x, y, plain] of this.stepList) if (plain) { if (vis(y - 10, y + 40)) { ledge(c, x - 70, x + 70, y, false, true); tube(c, x - 60, y + 14, x - 60, y + 98, 7, 1); tube(c, x + 60, y + 14, x + 60, y + 98, 7, 1); } } else if (vis(y - 70, y + 70)) c.drawImage(A.hr_balcony, x - 92, y - 62, 184, 128);
     for (const [x, a, b] of this.ladders) if (vis(b - 50, a)) { c.fillStyle = "rgba(8,5,4,.5)"; c.fillRect(x - 32, b - 44, 64, a - b + 44); ladder(c, x, a, b); c.strokeStyle = "rgba(255,208,110,.85)"; c.lineWidth = 2.5; for (const q of [x - 21, x + 21]) { c.beginPath(); c.moveTo(q, a); c.lineTo(q, b - 45); c.stroke(); } }
+    for (const [x, y] of this.bags) if (vis(y - 60, y)) sandbags(c, x, y);
+    this.T.plan.split("").forEach((kind, i) => { if (kind !== "B") return; const y = -(i * 3 + 2) * ROW; if (vis(y - 80, y + 60)) for (const s of [0, 1]) { c.strokeStyle = "#a9875a"; c.lineWidth = 5; const a = s ? SPLIT[1] : SPLIT[0], b = s ? 690 : 590; c.beginPath(); c.moveTo(a, y - 52); c.quadraticCurveTo((a + b) / 2, y - 30, b, y - 34); c.moveTo(a, y + 12); c.quadraticCurveTo((a + b) / 2, y + 22, b, y + 12); c.stroke(); c.lineWidth = 2.5; for (let q = 0; q < 4; q++) { const x = lerp(a, b, q / 4); c.beginPath(); c.moveTo(x, y - 48 + q * 4); c.lineTo(x, y + 14); c.stroke(); } c.beginPath(); c.moveTo(b, y + 12); c.quadraticCurveTo(b + (s ? -8 : 8), y + 50, b + (s ? 4 : -4), y + 78); c.stroke(); } });
+    if (this.market && vis(this.market[1] - 200, this.market[1])) stall(c, ...this.market);
     for (let i = 1; i < this.floors; i++) { const y = -i * 3 * ROW; if (vis(y, y + 60)) plate(c, i % 2 ? 1100 : 180, y + 17, this.floorName(i)); }
     if (vis(this.roof - 330, this.roof + 70)) { const y = this.roof; if (ok(A.hr_tank)) c.drawImage(A.hr_tank, 150, y - 300, 250, 302); ledge(c, X0 - 14, X1 + 14, y, true, warm); tube(c, 1086, y + 4, 1086, y - 190, 12); tube(c, 1050, y, 1086, y - 150, 7, 1); for (let x = X0; x < 1040; x += 74) { tube(c, x, y, x, y - 40, 5, 1); if (rnd(x) > 0.25) tube(c, x, y - 38, x + 74, y - 38 + (rnd(x) - 0.5) * 12, 5, 1); } }
   }
@@ -197,6 +248,9 @@ export class Highrise extends Climb {
     ctx.translate(0, -vy);
     const rows = Math.ceil((-this.roof + 700) / 720) + 1; for (let i = 0; i < rows; i++) { const y0 = 90 - (i + 1) * 720; if (y0 + 720 > vy - 20 && y0 < vy + H + 20) { const c = this.tile(i, cs > 1.2 ? 1.5 : 1); if (c) ctx.drawImage(c, 0, y0, W, 720.5); } }
     if (vis(this.roof - 200, this.roof + 700)) { const [ax, ay] = [1086, this.roof - 186], [bx, by] = this.zip(1); ctx.strokeStyle = "#241d1a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.strokeStyle = "#a99b8c"; ctx.lineWidth = 1.6; ctx.stroke(); if (this.roofOpen && !this.done) { const b = Math.sin(t * 6) * 8; ctx.fillStyle = "#ffd166"; ctx.strokeStyle = "#241d1a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(1130, this.roof - 100 + b); ctx.lineTo(1100, this.roof - 140 + b); ctx.lineTo(1160, this.roof - 140 + b); ctx.closePath(); ctx.stroke(); ctx.fill(); } }
+    for (const k of this.planks) { const q = k.fall, y = k.y + (q > 0 ? q * q * 900 : 0), sh = k.hit > 0 ? Math.sin(t * 60) * 2.5 : 0; if (q > 1.2 || !vis(y, y)) continue; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k.back * 2); ctx.translate(k.x + 22 + sh, y); ctx.rotate(q * 2 * (k.x % 4 ? 1 : -1)); ctx.fillStyle = "#6f4a28"; ctx.fillRect(-22, 0, 44, 14); ctx.fillStyle = "#c99a62"; ctx.fillRect(-22, 0, 44, 5); ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 1.5; ctx.strokeRect(-22, 0, 44, 14); ctx.restore(); }
+    this.drawHooks(ctx, vis);
+    if (this.market && vis(this.market[1] - 200, this.market[1])) this.drawKeeper(ctx, t);
     for (const e of this.foes) if (e.job === "window" && e.out > 0.02 && vis(e.y - 170, e.y + 40)) this.drawWindow(ctx, e, assets);
     for (const g of this.loot) if (vis(g.y - 80, g.y)) this.drawLoot(ctx, g, t);
     for (const q of this.items) if (BIG[q.k]) this.drawShadow(ctx, q);
@@ -213,6 +267,11 @@ export class Highrise extends Climb {
     this.drawShots(ctx); drawFX(ctx, fx); ctx.restore();
     if (this.done) { const k = clamp((this.outro - 1.7) / 0.45, 0, 1); if (k > 0) { ctx.fillStyle = `rgba(0,0,0,${k})`; ctx.fillRect(0, 0, W, H); } }
   }
+  drawHooks(c, vis) { for (const h of this.hooks) { const me = this.up().find((r) => Math.abs(r.p.footY - (h.y + h.L + 100)) < 260); this.riders[0].p; if (!vis(h.y, h.y + h.L + 60)) continue; rope(c, h.x, h.y, h.tx, h.ty - 20); const mine = this.held(h), live = me && !mine && this.coming(h, me); if (live || mine) { const g = c.createRadialGradient(h.tx, h.ty, 4, h.tx, h.ty, 62); g.addColorStop(0, "rgba(255,225,90,.75)"); g.addColorStop(1, "rgba(255,200,40,0)"); c.fillStyle = g; c.fillRect(h.tx - 62, h.ty - 62, 124, 124); } c.save(); c.translate(h.tx, h.ty); c.rotate(-h.a); c.fillStyle = "#6b4526"; c.fillRect(-26, -6, 52, 12); c.fillStyle = live || mine ? "#ffd166" : "#a9753f"; c.fillRect(-26, -6, 52, 5); c.strokeStyle = "#c9a56a"; c.lineWidth = 5; c.beginPath(); c.moveTo(-20, -4); c.lineTo(0, -26); c.lineTo(20, -4); c.stroke(); c.restore(); } }
+  drawKeeper(c, t) {
+    const [x, y] = this.market; if (!A.hr_keeper) { A.hr_keeper = new Image(); A.hr_keeper.src = "assets/npc_mouse.png?v=542"; } const im = A.hr_keeper; if (ok(im)) { const h = 92, w = h * im.naturalWidth / im.naturalHeight; c.drawImage(im, x - w / 2, y - 60 - h + 34 + Math.sin(t * 2) * 2, w, h); } counter(c, x, y);
+    const r = this.up()[0]; if (this.prompt && r) { const b = Math.sin(t * 5) * 4; plate(c, x, y - 190 + b, "E / Y: TRADE WITH PIP"); }
+  }
   drawWindow(c, e, assets) {
     const w = this.win, ly = -e.row * ROW, hw = w.w / 2; c.save(); c.beginPath(); c.rect(e.x - hw - (e.atk > 0 ? 26 : 0), ly - w.top - 6, w.w + (e.atk > 0 ? 52 : 0), w.top - w.sill + 6); c.clip();
     c.translate(e.x, e.y + (1 - e.out) * 100); c.scale(e.dir, 1); assets.drawSpriteFrame(c, FOES[e.kind].sheet, e.atk > 0 ? "atk1" : e.hold ? "run1" : "run0", 0, 0, { facing: 1, scale: 0.5, tintAlpha: e.flash > 0 ? 0.8 : 0 }); c.restore();
@@ -227,6 +286,11 @@ export class Highrise extends Climb {
   }
 }
 
+function rope(c, x0, y0, x1, y1) { c.lineCap = "round"; c.strokeStyle = "#4a3420"; c.lineWidth = 9; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.strokeStyle = "#c9a56a"; c.lineWidth = 6; c.setLineDash([9, 4]); c.stroke(); c.setLineDash([]); }
+function banner(c, x, y) { c.fillStyle = "#1a1012"; c.fillRect(x - 44, y - 6, 88, 9); const g = c.createLinearGradient(x - 36, 0, x + 36, 0); g.addColorStop(0, "#6d1016"); g.addColorStop(0.5, "#b3202a"); g.addColorStop(1, "#5a0d12"); c.fillStyle = g; c.beginPath(); c.moveTo(x - 36, y); c.lineTo(x + 36, y); c.lineTo(x + 36, y + 128); c.lineTo(x + 18, y + 112); c.lineTo(x, y + 134); c.lineTo(x - 16, y + 114); c.lineTo(x - 36, y + 130); c.closePath(); c.fill(); c.strokeStyle = "#ffb347"; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y + 52, 21, 0, 7); c.stroke(); c.fillStyle = "#ffb347"; c.beginPath(); c.moveTo(x - 13, y + 40); c.lineTo(x - 15, y + 60); c.lineTo(x, y + 68); c.lineTo(x + 15, y + 60); c.lineTo(x + 13, y + 40); c.lineTo(x + 5, y + 48); c.lineTo(x - 5, y + 48); c.closePath(); c.fill(); c.fillStyle = "#5a0d12"; c.fillRect(x - 9, y + 53, 6, 4); c.fillRect(x + 3, y + 53, 6, 4); }
+function sandbags(c, x, y) { for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) { const bx = x - 50 + i * 30 + r * 15, by = y - 13 - r * 14, g = c.createLinearGradient(0, by - 8, 0, by + 9); g.addColorStop(0, "#b9a27a"); g.addColorStop(1, "#5d4c36"); c.fillStyle = g; c.strokeStyle = "#2a2016"; c.lineWidth = 1.5; c.beginPath(); c.ellipse(bx, by + 5, 17, 9, 0, 0, 7); c.fill(); c.stroke(); } }
+function stall(c, x, y) { for (const q of [-150, 150]) tube(c, x + q, y, x + q, y - 168, 9); for (let i = 0; i < 10; i++) { c.fillStyle = i % 2 ? "#e9dcc0" : "#2f8f7a"; c.beginPath(); c.moveTo(x - 160 + i * 32, y - 176); c.lineTo(x - 128 + i * 32, y - 176); c.lineTo(x - 122 + i * 31, y - 132); c.quadraticCurveTo(x - 140 + i * 31, y - 120, x - 155 + i * 31, y - 132); c.fill(); } c.fillStyle = "rgba(20,12,8,.5)"; c.fillRect(x - 145, y - 122, 290, 122); plate(c, x, y - 190, "THE SKY MARKET"); for (let i = 0; i < 7; i++) { c.fillStyle = ["#ffd166", "#ff8a5c", "#7eefff"][i % 3]; c.beginPath(); c.arc(x - 138 + i * 46, y - 112 + Math.sin(i * 2) * 5, 5, 0, 7); c.fill(); } }
+function counter(c, x, y) { const g = c.createLinearGradient(0, y - 62, 0, y); g.addColorStop(0, "#b98a55"); g.addColorStop(0.16, "#8a5c33"); g.addColorStop(1, "#3f2715"); c.fillStyle = g; c.fillRect(x - 128, y - 60, 256, 60); c.strokeStyle = "#20130a"; c.lineWidth = 3; c.strokeRect(x - 128, y - 60, 256, 60); for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(x - 128 + i * 43, y - 48); c.lineTo(x - 128 + i * 43, y); c.stroke(); } }
 function star(c, x, y, r) { c.fillStyle = "#ffe066"; c.beginPath(); for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5 - Math.PI / 2, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); }
 function ledge(c, a, b, y, thick, warm) {
   const h = thick ? 30 : 17, [hi, mid, lo] = warm ? ["#cdb99a", "#8f7a62", "#3b2f27"] : ["#c3cfd6", "#74838d", "#2b343b"]; c.fillStyle = "rgba(0,0,0,.42)"; c.fillRect(a + 4, y + h, b - a - 8, thick ? 22 : 13);

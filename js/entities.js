@@ -1598,7 +1598,10 @@ export class Enemy {
     this.isBug = isIndoorBug;
     this.bugScale = isIndoorBug ? (spawn.bugScale || 1.0) : 1.0;
     // Half-size villains: shrink the body around its feet so it still stands on the ground.
+    // Time-Warp Park: the storm made some of them HUGE. You can jump on them and over them (stompGiants in js/game.js).
+    this.giant = spawn.giant && !isIndoorBug && !["turret", "drone", "tomcat", "welderWasp", "drillDrone", "tinPigeon", "buzzard"].includes(this.type) ? spawn.giant : 0;
     this.sz = isIndoorBug ? 1 : (this.type === "turret" ? 1 : this.type === "drone" ? GADGET_SIZE : thugSize(this));
+    if (this.giant) { this.sz *= this.giant; this.hp = this.maxHp = Math.round(this.maxHp * 2.5); this.speed *= 0.86; this.scoreValue = Math.round(this.scoreValue * 2.4); }
     if (this.sz !== 1) {
       const footX = this.x + this.w * 0.5, footY = this.y + this.h;
       this.w = Math.round(this.w * this.sz);

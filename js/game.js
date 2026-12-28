@@ -543,7 +543,7 @@ function syncTouchContextButtons() {
   if (!touchUiEnabled || !ui.touchControls) return;
   if (state.mode === "playing") {
     if (ui.touchBtnTrade) ui.touchBtnTrade.classList.add("hidden");
-    if (ui.touchBtnInteract && state.sky && state.sky.home0) { const q = state.sky.prompt; ui.touchBtnInteract.classList.remove("hidden", "safe-mode"); ui.touchBtnInteract.classList.toggle("idle-dim", !q); ui.touchBtnInteract.textContent = q ? "USE" : "..."; }
+    if (ui.touchBtnInteract && state.sky && state.sky.press && (state.sky.home0 || state.sky.prompt)) { const q = state.sky.prompt; ui.touchBtnInteract.classList.remove("hidden", "safe-mode"); ui.touchBtnInteract.classList.toggle("idle-dim", !q); ui.touchBtnInteract.textContent = q ? "USE" : "..."; }
     else if (ui.touchBtnInteract && state.sky) ui.touchBtnInteract.classList.add("hidden");
     else if (ui.touchBtnInteract) {
       ui.touchBtnInteract.classList.remove("hidden");
@@ -1359,7 +1359,7 @@ function pollGamepad(dt = 1 / 60) {
       }
       if (curY && !gamepadState.prevY) {
         sound.unlock();
-        if (state.sky && state.sky.home0) state.sky.press();
+        if (state.sky && state.sky.press && (state.sky.home0 || state.sky.prompt)) state.sky.press();
         else if (state.nearSafe) {
           rumbleGamepad(0.14, 0.2, 65);
           openSafeLockpick(state.nearSafe);
@@ -2322,7 +2322,8 @@ const towerHooks = {
   ...climbHooks,
   zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `SKYSCRAPER // ${name}`; },
   topped: () => { sound.playVictory(); },
-  climbed: () => leaveTower()
+  climbed: () => leaveTower(),
+  trade: () => openPipboy(true, "THE SKY MARKET", "trade", { id: "pip", name: "PIP" })
 };
 function startTower(floor = 0, again = false) {
   const st = state, idx = st.levelIndex, x = TOWERS[idx].x; st.flight = { num: idx + 1, dist: floor, tower: true };
@@ -2330,7 +2331,8 @@ function startTower(floor = 0, again = false) {
   st.projectiles = []; st.shockwaves = []; st.bombs = []; st.firePools = []; st.hitstop = 0;
   if (!st.player2 && st.coopEnabled) spawnPlayer2(false);
   for (const p of [st.player, st.player2]) if (p) { p.onLadder = false; p.activeLadder = null; p.crouching = false; p.coopReviveTimer = 0; if (again || p.hp <= 0) p.hp = p.maxHp; p.invulnTimer = 1.6; }
-  if (!towerRun) towerRun = new Highrise({ state, fx, assets, hooks: towerHooks, drawPlayer, onFloor: (i) => { state.flight.dist = i; } });
+  if (!towerRun) towerRun = new Highrise({ state, fx, assets, hooks: towerHooks, drawPlayer, onFloor: (i) => { state.flight.dist = i; if (state.econ) state.econ.tower = `${state.levelIndex}:${i}`; triggerCampaignAutoSave("CHECKPOINT"); } });
+  if (!floor && st.econ && String(st.econ.tower || "").startsWith(`${idx}:`)) { floor = Math.min(TOWERS[idx].plan.length - 1, Number(st.econ.tower.split(":")[1]) || 0); st.flight.dist = floor; } // you had already climbed this far
   towerRun.reset(floor, idx); st.sky = towerRun; sound.setBossMode(false); sound.setInteriorMode(false); syncHpHud(); syncP2Hud(); syncPowerupHud();
   setMode("playing"); showBanner(floor ? "BACK ON THE WALL" : "THE ROAD IS GONE", floor ? towerRun.floorName(floor) : "CLIMB! WATCH FOR FALLING FURNITURE!", 2.8);
 }
@@ -2341,6 +2343,7 @@ function checkRoad(dt) { // walk into the wreck across the road and up you go
   if (pushT > 0.12 && !state.miniBossLocked && !state.arenaLocked) { pushT = 0; sound.playDoorEnter(); startHallFadeTransition(() => startTower(0)); }
 }
 function leaveTower() {
+  if (state.econ) state.econ.tower = "";
   const st = state, p = st.player, x = TOWERS[st.levelIndex].x + 300; st.flight = null; st.sky = null; st.hallTransition = { phase: "in", t: 0, dur: 0.35 }; st.hallFade = 1;
   p.onLadder = false; p.activeLadder = null; p.crouching = false; p.facing = 1; p.vx = p.vy = 0; p.x = x - p.w / 2; p.y = GROUND_Y - p.h; p.invulnTimer = 1.6; bringPlayer2Along(); if (st.player2) st.player2.x = p.x + 60;
   st.checkpointX = Math.max(st.checkpointX || 0, x); st.checkpointY = GROUND_Y; st.cameraX = Math.max(0, x - 420); if (ui.zoneName) { const z = (st.level.zones || []).filter((q) => q.startX <= x).pop(); if (z) ui.zoneName.textContent = z.name; }
@@ -2469,6 +2472,7 @@ function updateSky(dt) {
 }
 
 function buildFreshRun(fromCheckpoint = false, opts = {}) {
+  if (!fromCheckpoint && state.econ) state.econ.tower = "";
   const preserveRunStats = Boolean(opts && opts.preserveRunStats);
   const prevCheckpointX = fromCheckpoint ? state.checkpointX : 120;
   const prevCheckpointY = fromCheckpoint ? state.checkpointY : GROUND_Y;
@@ -2558,6 +2562,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
     kind: "flamethrower"
   });
   (WHERE[state.levelIndex] || []).forEach((k, i, L) => state.level.pickups.push({ x: Math.round(2300 + (i / L.length) * (streetSpan - 1500) + 160 * i), y: GROUND_Y, kind: k })); // the homemade guns
+  if (state.levelIndex === 5) state.level.enemySpawns.forEach((q, i) => { if (i % 5) q.giant = i % 3 ? 1.7 : 1.95; }); // Time-Warp Park
   state.enemies = state.level.enemySpawns.map((s) => new Enemy(s));
   // 100% Unique Chapter Mid-Boss & End-Boss Rosters across all 7 Campaign Levels!
   state.miniBoss =
@@ -5265,7 +5270,7 @@ window.addEventListener("keydown", (e) => {
 
   if (state.mode !== "playing") return;
 
-  if (!e.repeat && state.sky && state.sky.home0 && ["KeyE", "KeyY", "Enter", "KeyF", "KeyX"].includes(e.code)) { state.sky.press(); return; }
+  if (!e.repeat && state.sky && state.sky.press && ((state.sky.home0 && ["KeyF", "KeyX"].includes(e.code)) || ((state.sky.home0 || state.sky.prompt) && ["KeyE", "KeyY", "Enter"].includes(e.code)))) { state.sky.press(); return; }
   if (!e.repeat && (e.code === "KeyY" || e.code === "KeyE") && state.nearSafe) {
     openSafeLockpick(state.nearSafe);
     return;
@@ -5894,7 +5899,7 @@ bindTouchAction(ui.touchBtnTrade, () => {
 });
 
 bindTouchAction(ui.touchBtnInteract, () => {
-  if (state.mode === "playing" && state.sky && state.sky.home0) state.sky.press();
+  if (state.mode === "playing" && state.sky && state.sky.press) state.sky.press();
   else if (state.mode === "playing" && state.nearSafe) {
     openSafeLockpick(state.nearSafe);
   } else if (state.mode === "playing" && state.nearDoor) {
@@ -6399,6 +6404,19 @@ const depthApi = {
     sound.playPickup(false); if (state.econ) state.econ.vials += 3; syncCapsHud(); addScore(100, x, y, "+3 💧 VIALS");
   }
 };
+// Land on somebody huge and you bounce off his head
+function stompGiants(dt) {
+  for (const p of [state.player, state.player2]) {
+    if (!p || p.hp <= 0 || p.deep || p.onLadder || p.coopReviveTimer > 0) continue;
+    for (const en of state.enemies) {
+      if (!en.giant || en.dead || en.flankWaiting || p.vy <= 30 || p.onGround) continue;
+      const foot = p.footY; if (Math.abs(p.footX - en.cx) > en.w * 0.5 + 16 || foot < en.y - 8 || foot - p.vy * dt * 2 > en.y + 34) continue;
+      p.y = en.y - p.h - 2; p.vy = -660; p.invulnTimer = Math.max(p.invulnTimer, 0.22); en.applyStatus("stun", 0.7); en.squash = 0.25; sound.playLand(); sound.playPunchHit ? sound.playPunchHit() : 0; fx.shake(7, 0.16); fx.burstDust(p.footX, en.y, 10, "#d8cfc2"); fx.addPopup(p.footX, en.y - 26, "STOMP!", "#ffe066", 20); rumbleGamepad(0.4, 0.4, 110);
+      if (en.damage(2, p.facing, fx)) { state.kills++; bumpCombo(); addScore(en.scoreValue, en.cx, en.y - 16, "GIANT DOWN!"); spawnEnemyLootDrop(en); } break;
+    }
+  }
+  for (const en of state.enemies) if (en.giant && !en.dead && en.onGround && Math.abs(en.vx) > 25 && Math.abs(en.cx - state.player.footX) < 760) { en.stepT = (en.stepT || 0) + dt; if (en.stepT > 0.46) { en.stepT = 0; const near = 1 - Math.abs(en.cx - state.player.footX) / 760; fx.shake(2 + near * 3, 0.1); fx.burstDust(en.cx, en.y + en.h, 5, "#cfc2b0"); if (near > 0.3) sound.playLand(); } }
+}
 function updatePlaying(dt) {
   if (state.slowmo > 0) { state.slowmo -= dt; dt *= 0.38; }
   state.runTime += dt;
@@ -6795,6 +6813,7 @@ function updatePlaying(dt) {
           patrolMin: hArena.left + 12,
           patrolMax: hArena.right - 12,
           hordeMember: true,
+          giant: state.levelIndex === 5 && idx % 3 === 2 ? 1.75 : 0,
           hordeHp: idx % 5 === 4 ? 3 : 2
         });
         hench.facing = fromLeft ? 1 : -1;
@@ -9019,7 +9038,7 @@ function frameLoop(ts) {
           }
         }
       } else {
-        if (state.sky) updateSky(dt); else { updatePlaying(dt); checkRoad(dt); }
+        if (state.sky) updateSky(dt); else { updatePlaying(dt); stompGiants(dt); checkRoad(dt); }
       }
     } else if (state.mode === "lockpick") {
       safeGame.update(dt);
