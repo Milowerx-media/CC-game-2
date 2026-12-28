@@ -1235,6 +1235,7 @@ class SoundEngine {
   }
   // Rain on the street, louder and softer with the storm (0 = off).
   setRain(power) {
+    if (power > 0) this._loadThunder();
     if (!this.ctx || !this.noisePink) return;
     const want = this.muted ? 0 : power, t = this.ctx.currentTime;
     if (!this._rain) {
@@ -1246,9 +1247,15 @@ class SoundEngine {
     this._rain.g.gain.setTargetAtTime(want * 0.13, t, 0.25);
     if (want <= 0) { const r = this._rain; this._rain = null; r.src.stop(t + 1.6); }
   }
-  // A crack, then a long low roll.
+  // Real thunder, six recordings Mike picked (assets/sfx/thunder_1..5 are claps, 6 is one long roll), never the same one twice in a row.
+  _loadThunder() { if (this.claps || !this.ctx) return; this.claps = {}; for (let n = 1; n <= 6; n++) fetch(`assets/sfx/thunder_${n}.mp3?v=544`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.claps[n] = b; }).catch(() => {}); }
   playThunder(power = 1) {
     if (this.muted || !this.ctx) return;
+    this._loadThunder(); const have = Object.keys(this.claps).filter((n) => n !== this.lastClap && (n !== "6" || !(this.ctx.currentTime < (this.rollTill || 0))));
+    if (have.length) {
+      const n = have[Math.floor(Math.random() * have.length)], src = this.ctx.createBufferSource(), g = this.ctx.createGain(), pan = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null; this.lastClap = n; if (n === "6") this.rollTill = this.ctx.currentTime + 20;
+      src.buffer = this.claps[n]; src.playbackRate.value = 0.9 + Math.random() * 0.2; g.gain.value = (n === "6" ? 0.75 : 0.5) * (0.45 + 0.55 * power); src.connect(g); if (pan) { pan.pan.value = Math.random() * 1.2 - 0.6; g.connect(pan).connect(this.sfxBus); } else g.connect(this.sfxBus); src.start(); return;
+    }
     const t = this.ctx.currentTime, v = 0.35 + 0.65 * power;
     this._playNoise(this.noiseWhite, t, 0.12, "highpass", 900, 300, 0.6, 0.13 * v, 0.001, true);
     this._playNoise(this.noisePink, t + 0.05, 1.5, "lowpass", 420, 90, 0.8, 0.5 * v, 0.001, true);

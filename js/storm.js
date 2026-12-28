@@ -91,3 +91,21 @@ export function drawStormRain(ctx, cameraX, W, time) {
   }
   ctx.stroke(); ctx.restore();
 }
+
+// The toxic rain makes everybody glow. All the characters are drawn on their own sheet of glass first; then it gets a green tint and a soft halo, and goes on the picture.
+// Everything breathes a little, and flares when lightning strikes.
+let glass = null, haze = null;
+export function beginGlow(ctx) {
+  if (!storm.on || storm.quiet || storm.power <= 0.03) return ctx;
+  const c = ctx.canvas; if (!glass) { glass = document.createElement("canvas"); haze = document.createElement("canvas"); }
+  if (glass.width !== c.width || glass.height !== c.height) { glass.width = c.width; glass.height = c.height; haze.width = Math.ceil(c.width / 7); haze.height = Math.ceil(c.height / 7); }
+  const g = glass.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, glass.width, glass.height); g.setTransform(ctx.getTransform()); return g;
+}
+export function endGlow(ctx, time) {
+  const p = storm.power, flash = storm.bolt ? Math.max(0, 1 - storm.bolt.t / storm.bolt.life) : 0, beat = 0.85 + 0.15 * Math.sin(time * 3.1), g = glass.getContext("2d"), h = haze.getContext("2d");
+  h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = "source-over"; h.clearRect(0, 0, haze.width, haze.height); h.drawImage(glass, 0, 0, haze.width, haze.height); h.globalCompositeOperation = "source-in"; h.fillStyle = "#4dff5a"; h.fillRect(0, 0, haze.width, haze.height);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-atop"; const f = g.createLinearGradient(0, 0, 0, glass.height); f.addColorStop(0, `rgba(170,255,90,${(0.2 + flash * 0.25) * p * beat})`); f.addColorStop(1, `rgba(40,255,110,${(0.24 + flash * 0.25) * p * beat})`); g.fillStyle = f; g.fillRect(0, 0, glass.width, glass.height);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; const s = glass.width / 1280; ctx.globalCompositeOperation = "lighter";
+  for (const [d, a] of [[7, 0.5], [18, 0.3]]) { ctx.globalAlpha = a * p * (beat + flash * 0.6); ctx.drawImage(haze, -d * s, -d * s, glass.width + d * 2 * s, glass.height + d * 2 * s); }
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.drawImage(glass, 0, 0); ctx.restore();
+}

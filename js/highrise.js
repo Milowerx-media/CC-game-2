@@ -87,7 +87,7 @@ export class Highrise extends Climb {
     if (this.nearAt !== this.t) { this.nearAt = this.t; const u = this.up(), y = u.length ? u[0].p.footY : 0; this.nearAll = this.all.filter((f) => Math.abs(f[2] - y) < 1300); }
     const out = this.nearAll.slice(); for (const k of this.planks) if (k.fall <= 0) out.push([k.x, k.x + 44, k.y, "plank", k]); return out;
   }
-  spawn(r, i = 0) { this.setFeet(r, (this.floor % 2 ? 1060 : 190) + i * 50, -this.floor * 3 * ROW); r.p.vx = r.p.vy = 0; r.p.facing = this.floor % 2 ? -1 : 1; r.lad = r.hook = null; r.wob = r.tum = 0; r.p.onLadder = r.p.crouching = false; }
+  spawn(r, i = 0) { this.setFeet(r, (this.floor % 2 ? 1060 : 190) + i * 50, -this.floor * 3 * ROW); r.p.vx = r.p.vy = 0; r.p.facing = this.floor % 2 ? -1 : 1; r.lad = r.hook = r.grap = null; r.lines = 2; r.wob = r.tum = 0; r.p.onLadder = r.p.crouching = false; }
   aimCam() { const u = this.up(); if (!u.length) return this.cam || 0; const y = Math.min(...u.map((r) => r.p.footY)) * 0.65 + Math.max(...u.map((r) => r.p.footY)) * 0.35; return clamp(y - 470, this.roof - 500, 90 - H); }
 
   // ---------------------------------------------------------------- one frame
@@ -113,9 +113,31 @@ export class Highrise extends Climb {
     this.riders.forEach((r, i) => {
       let inp = inputs[i] || {}; r.wob = Math.max(0, (r.wob || 0) - dt); r.tum = Math.max(0, (r.tum || 0) - dt);
       if (r.wob > 0 || r.tum > 0) inp = {};
+      const pull = Boolean(inp.dive) && !r.pulled; r.pulled = Boolean(inp.dive); if (pull && !r.grap) this.grapple(r); if (r.grap) { this.reel(r, dt); this.gun(r, inp); return; }
       this.move(r, first || !inp.super ? inp : { ...inp, super: false }, dt);
     });
     this.moveCrew(dt); this.moveItems(dt); this.moveBarrels(dt); if (this.barrels.length) this.barrels = this.barrels.filter((b) => b.y < this.cam + H + 160); this.moveShots(dt); this.pick();
+  }
+  // The grappling hook: two shots between checkpoints. It bites the highest ledge in reach, up to three rows up, and pulls you onto it. Works while you fall too.
+  grapple(r) {
+    const p = r.p, { fx } = this.env, x = p.footX, y = p.footY; if (r.hook || this.done) return;
+    if (!(r.lines > 0)) { sound.playUiSelect(); fx.addPopup(x, y - 130, "NO HOOKS LEFT!", "#ff9f7a", 16); return; }
+    let best = null, score = 1e9; for (const f of this.all) { const up = y - f[2]; if (f[3] === "top" || up < 120 || up > 3 * ROW + 40) continue; const tx = clamp(x, f[0] + 26, f[1] - 26), side = Math.abs(tx - x); if (side > 300) continue; const s = side * 2.2 - up; if (s < score) { score = s; best = [tx, f[2]]; } }
+    if (!best) { fx.addPopup(x, y - 130, "NOTHING TO GRAB!", "#ffd166", 15); return; }
+    r.lines--; r.lad = null; p.onLadder = false; r.grap = { x: best[0], y: best[1], t: 0, sx: x, sy: y }; p.facing = Math.sign(best[0] - x) || p.facing; r.yell = 0; r.air = false; sound.playDash(); this.buzz(r, 0.3, 0.4, 120);
+  }
+  reel(r, dt) {
+    const p = r.p, g = r.grap, { fx } = this.env; g.t += dt; p.onGround = false; p.crouching = false; if (g.t < 0.13) { p.vy = Math.min(p.vy, 60); this.setFeet(r, p.footX, p.footY + p.vy * dt); g.sx = p.footX; g.sy = p.footY; return; } // the hook is on its way up
+    if (!g.hit) { g.hit = true; sound.playLand(); fx.burstSparks(g.x, g.y, 9, "#ffd166"); }
+    const d = Math.hypot(g.x - g.sx, g.y - 26 - g.sy), k = Math.min(1, (g.t - 0.13) / Math.max(0.16, d / 1650)), e = k * k * (3 - 2 * k); p.invulnTimer = Math.max(p.invulnTimer, 0.12); p.vx = 0; p.vy = -300; this.setFeet(r, lerp(g.sx, g.x, e), lerp(g.sy, g.y - 26, e));
+    if (k >= 1) { r.grap = null; p.vy = 0; this.setFeet(r, g.x, g.y - 3); p.scaleX = 1.07; p.scaleY = 0.93; }
+  }
+  drawLines(c) {
+    for (const r of this.riders) {
+      const p = r.p, g = r.grap; if (r.down > 0) continue;
+      if (g) { const k = Math.min(1, g.t / 0.13), hx = p.footX + p.facing * 14, hy = p.footY - 96, x = lerp(hx, g.x, k), y = lerp(hy, g.y, k); rope(c, hx, hy, x, y); claw(c, x, y, Math.atan2(y - hy, x - hx)); }
+      for (let i = 0; i < 2; i++) { c.save(); c.globalAlpha = i < r.lines ? 1 : 0.25; claw(c, p.footX - 11 + i * 22, p.footY - 142, -Math.PI / 2, 0.62); c.restore(); }
+    }
   }
   // A long way down: he yells, and he lands hard.
   plunge(r) {
@@ -124,7 +146,7 @@ export class Highrise extends Climb {
   }
   reach(i) {
     const { fx, hooks, onFloor } = this.env; this.floor = this.dist = i; hooks.progress(i / this.floors); hooks.zone(this.floorName(i)); sound.playCheckpoint(); hooks.banner("CHECKPOINT", this.floorName(i), 1.8); void fx;
-    for (const r of this.riders) if (r.p.hp > 0) r.p.hp = Math.min(r.p.maxHp, r.p.hp + 1); hooks.hp(); if (onFloor) onFloor(i);
+    for (const r of this.riders) { r.lines = 2; if (r.p.hp > 0) r.p.hp = Math.min(r.p.maxHp, r.p.hp + 1); } hooks.hp(); if (onFloor) onFloor(i);
     if (i === this.floors) { this.items = this.items.filter((q) => PRIZES[q.k]); this.foes = this.foes.filter((e) => e.top); const B = this.foes.find((e) => e.big); if (B) hooks.banner("THE FOREMAN", "THIS IS HIS ROOF!", 2.4); }
   }
 
@@ -297,6 +319,7 @@ export class Highrise extends Climb {
   }
 }
 
+function claw(c, x, y, a, s = 1) { c.save(); c.translate(x, y); c.rotate(a + Math.PI / 2); c.scale(s, s); c.lineCap = "round"; for (const [w, col] of [[8, "#20160f"], [4.5, "#d8dde2"]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(0, 16); c.lineTo(0, -8); for (const q of [-1, 1]) { c.moveTo(0, -8); c.quadraticCurveTo(q * 15, -10, q * 14, 7); } c.moveTo(0, -8); c.lineTo(0, -14); c.stroke(); } c.restore(); }
 function rope(c, x0, y0, x1, y1) { c.lineCap = "round"; c.strokeStyle = "#4a3420"; c.lineWidth = 9; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.strokeStyle = "#c9a56a"; c.lineWidth = 6; c.setLineDash([9, 4]); c.stroke(); c.setLineDash([]); }
 function banner(c, x, y) { c.fillStyle = "#1a1012"; c.fillRect(x - 44, y - 6, 88, 9); const g = c.createLinearGradient(x - 36, 0, x + 36, 0); g.addColorStop(0, "#6d1016"); g.addColorStop(0.5, "#b3202a"); g.addColorStop(1, "#5a0d12"); c.fillStyle = g; c.beginPath(); c.moveTo(x - 36, y); c.lineTo(x + 36, y); c.lineTo(x + 36, y + 128); c.lineTo(x + 18, y + 112); c.lineTo(x, y + 134); c.lineTo(x - 16, y + 114); c.lineTo(x - 36, y + 130); c.closePath(); c.fill(); c.strokeStyle = "#ffb347"; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y + 52, 21, 0, 7); c.stroke(); c.fillStyle = "#ffb347"; c.beginPath(); c.moveTo(x - 13, y + 40); c.lineTo(x - 15, y + 60); c.lineTo(x, y + 68); c.lineTo(x + 15, y + 60); c.lineTo(x + 13, y + 40); c.lineTo(x + 5, y + 48); c.lineTo(x - 5, y + 48); c.closePath(); c.fill(); c.fillStyle = "#5a0d12"; c.fillRect(x - 9, y + 53, 6, 4); c.fillRect(x + 3, y + 53, 6, 4); }
 function sandbags(c, x, y) { for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) { const bx = x - 50 + i * 30 + r * 15, by = y - 13 - r * 14, g = c.createLinearGradient(0, by - 8, 0, by + 9); g.addColorStop(0, "#b9a27a"); g.addColorStop(1, "#5d4c36"); c.fillStyle = g; c.strokeStyle = "#2a2016"; c.lineWidth = 1.5; c.beginPath(); c.ellipse(bx, by + 5, 17, 9, 0, 0, 7); c.fill(); c.stroke(); } }

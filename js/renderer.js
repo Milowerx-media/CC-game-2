@@ -3,7 +3,7 @@ import { hiCell } from "./hires.js?v=544";
 import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=544";
 import { drawBarrel, barrelOf } from "./barrels.js?v=544";
 import { drawTomcat } from "./tomcat.js?v=544";
-import { drawStormSky, drawStormRain } from "./storm.js?v=544";
+import { beginGlow, drawStormSky, drawStormRain, endGlow } from "./storm.js?v=544";
 import { drawKo } from "./bossanim.js?v=544";
 import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=544";
 import { bossAnim } from "./bossanim.js?v=544";
@@ -816,6 +816,7 @@ export function renderGame(ctx, state) {
     reView();
   }
 
+  const page = ctx; if (!isHallway) ctx = beginGlow(ctx); // in a toxic storm everybody glows (js/storm.js)
   // 8b. Friendly Outdoor Incidental Townsfolk strolling along safe building sidewalks!
   if (level.townsfolk && level.townsfolk.length > 0) {
     for (const folk of level.townsfolk) {
@@ -1020,6 +1021,7 @@ export function renderGame(ctx, state) {
   }
 
 
+  if (ctx !== page) { ctx = page; endGlow(ctx, time); reView(); }
   if (!isHallway) drawFrontPieces(ctx, assets, cameraX, W, theme, isOppositeSide ? level.worldWidth || 3600 : 0);
   if (!isHallway) drawStormRain(ctx, cameraX, W, time);
   if (showSpeechBubbles && activeQuip && activeQuip.text) {

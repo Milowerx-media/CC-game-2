@@ -8,8 +8,9 @@ import { hiPic } from "./hires.js?v=544";
 import { KINDS, drawBurst } from "./magic.js?v=544";
 import { rideMagic, SkyRun, FLIGHTS, FOES, FOE_SCALE, ART, BIKE, BODY, PLANE, project, courseKit, drawFire, clamp, lerp, ok } from "./skyrun.js?v=544";
 import { flapRider, talkOpen } from "./beaks.js?v=544";
+import { drawCheer, drawConfetti } from "./redeyes.js?v=544";
 
-const W = 1280, H = 720, SEA = 30, TILE = 1280;
+const W = 1280, H = 720, SEA = 30, TILE = 1280, BS = 0.55; // BS = how big the boats are (1 = the old ones)
 const GRAVITY = 1750, HOP = 690, HOLD = 560; // HOLD = lighter gravity while you keep jump held on the way up
 
 // Sizes on screen. rim = the top edge of the hull (fractions of the picture), so drivers sit inside it. line = how deep the hull sits.
@@ -24,18 +25,22 @@ Object.assign(FOES, {
   ramboat: boat("henchWolf", { hp: 5, score: 400, speed: 330, ram: true }),
   tailboat: boat("henchFerret", { hp: 5, score: 450, chase: 1 }),
   // Things in the water. They sit still while you go past them.
-  mine: { float: "sea_mine", tall: 74, half: 46, hp: 1, score: 75, blast: 230 },
-  planks: { float: "sea_planks", tall: 62, half: 66, hp: 5, score: 60, wood: true },
-  crate: { float: "sea_crate", tall: 66, half: 48, hp: 2, score: 60, loot: true },
-  barrel: { float: "sea_barrel", tall: 70, half: 44, hp: 2, score: 60, blast: 150, slime: true },
+  mine: { float: "sea_mine", tall: 56, half: 36, hp: 1, score: 75, blast: 230 },
+  planks: { float: "sea_planks", tall: 46, half: 50, hp: 5, score: 60, wood: true },
+  crate: { float: "sea_crate", tall: 48, half: 38, hp: 2, score: 60, loot: true },
+  barrel: { float: "sea_barrel", tall: 52, half: 34, hp: 2, score: 60, blast: 150, slime: true },
+  // Ramps: drive up, fly off the end. kick = how hard they throw you.
+  rampwood: { float: "ramp_wood", ramp: 1, tall: 1, half: 0, hp: 999, score: 0, w: 290, h: 128, sink: 38, kick: 930 },
+  rampsteel: { float: "ramp_steel", ramp: 1, tall: 1, half: 0, hp: 999, score: 0, w: 400, h: 184, sink: 24, kick: 1120 },
   gatorboat: { art: "v_gator", boat: 1, name: "SLUDGE GATOR", beaten: "SUNK!", hp: 62, score: 2000, hold: 930, fire: 1.9, half: 130, size: 1.34, spread: true, barrels: 2.6 }
 });
 
-const PICS = ["boat_hero", "boat_enemy", "harbor", "shipwreck", "sea_mine", "sea_planks", "sea_crate", "sea_barrel"];
+const PICS = ["boat_hero", "boat_enemy", "harbor", "shipwreck", "sea_mine", "sea_planks", "sea_crate", "sea_barrel", "ring_tube", "ring_life", "ring_duck", "boat_jet", "ramp_wood", "ramp_steel", "swim"];
 function loadPics() { for (const n of PICS) if (!ART[n]) { ART[n] = hiPic(`assets/story/${n}.webp?v=544`); } }
 
 // The shape of the water. u = distance along the harbor. It repeats every TILE so the waves can be painted once and slid along.
 const TAU = Math.PI * 2;
+const SWIM = ["henchPigeon", "henchTomcat", "henchWolf", "henchFerret", "henchGrease"]; // the order they are painted in
 const swell = (u) => 9 * Math.sin(u / TILE * TAU * 2) + 4.5 * Math.sin(u / TILE * TAU * 5 + 1.3);
 
 const glows = new Map();
@@ -74,16 +79,17 @@ function boatCourse(num) {
   const foe = (kind, d, alt = 0) => foes.push({ kind, d, z: PLANE, alt });
   const arc = (d) => { for (let i = 0; i < 5; i++) gifts.push({ kind: "vial", d: d + (i - 2) * 92, z: PLANE, alt: 118 + 92 * Math.sin((i + 0.5) / 5 * Math.PI) }); }; // a rainbow of vials right where you should be jumping
   const flat = (d, n = 4) => { for (let i = 0; i < n; i++) gifts.push({ kind: "vial", d: d + i * 95, z: PLANE, alt: 84 }); };
+  const sky = (d, top, n = 9) => { for (let i = 0; i < n; i++) gifts.push({ kind: "vial", d: d + 170 + i * 105, z: PLANE, alt: 90 + top * Math.sin((i + 0.7) / n * Math.PI) }); }; // the big rainbow after a ramp
   // The first stretch teaches one thing at a time: jump, shoot, then a boat to do both to.
-  foe("planks", 1500); arc(1500); foe("crate", 2300); foe("planks", 3000); arc(3000); foe("mine", 3700); foe("gunboat", 4100);
+  foe("planks", 1500); arc(1500); foe("crate", 2300); foe("planks", 3000); arc(3000); foe("rampwood", 3650); sky(3650, 250); foe("mine", 4050); foe("gunboat", 4300);
   let n = 0;
   for (let d = 5000; d < end; d += f.gap, n++) {
-    if (d > f.length * 0.68) { foe("crate", d); flat(d + 300); continue; } // Gator has the rest of the harbor to himself
+    if (d > f.length * 0.68) { if (n % 2) { foe("rampwood", d); sky(d, 250); } else { foe("crate", d); flat(d + 300); } continue; } // Gator has the rest of the harbor to himself
     const m = n % 6;
-    if (m === 0) { foe("mine", d); foe("mine", d + 560); arc(d + 560); foe("ramboat", d + 300); }
+    if (m === 0) { foe("rampsteel", d); sky(d, 430, 11); foe("mine", d + 380); foe("mine", d + 560); foe("mine", d + 740); foe("ramboat", d + 1000); }
     else if (m === 1) { foe("gunboat", d); foe("planks", d + 420); arc(d + 420); }
     else if (m === 2) { foe("tailboat", d); foe("crate", d + 300); foe("pigeon", d + 500, 190); }
-    else if (m === 3) { foe("planks", d); arc(d); foe("pigeon", d + 250, 210); foe("grease", d + 420, 150); foe("mine", d + 700); }
+    else if (m === 3) { foe("rampwood", d); sky(d, 250); foe("pigeon", d + 250, 210); foe("grease", d + 420, 150); foe("mine", d + 700); }
     else if (m === 4) { foe("catboat", d); foe("ramboat", d + 520); flat(d + 200); }
     else { foe("crate", d); foe("crate", d + 210); foe("tailboat", d + 350); foe(pick(["pigeon", "grease"]), d + 600, 170 + r() * 60); }
   }
@@ -99,7 +105,7 @@ export class BoatRun extends SkyRun {
   makeCourse(flight) { return FLIGHTS[flight] && FLIGHTS[flight].boat ? boatCourse(flight) : super.makeCourse(2); }
 
   reset(dist, flight) {
-    this.drops = []; this.sea = 0; this.wreck = null; // sea = how far the water has slid. It keeps moving even when the finish line waits.
+    this.drops = []; this.saved = []; this.sea = 0; this.wreck = null; // sea = how far the water has slid. It keeps moving even when the finish line waits.
     super.reset(dist, flight || 3);
     this.hintT = 0; this.teachT = this.section === 0 ? 12 : 0; // the controls go up right away, before the first thing to jump
   }
@@ -123,6 +129,7 @@ export class BoatRun extends SkyRun {
     if (this.wreck === null && !boss && this.dist > this.plan.length * 0.8 && !this.course.foes.slice(this.iF).some((o) => FOES[o.kind].art)) this.wreck = 1400;
     this.teachT = Math.max(0, this.teachT - dt);
     if (this.env.state.hitstop > 0) return;
+    for (const q of this.saved) this.moveSaved(q, dt, Math.max(0, this.dist - was)); this.saved = this.saved.filter((q) => q.x > -160 && q.x < 1460 && q.alt < 900);
     for (const d of this.drops) { d.t -= dt; d.x += d.vx * dt; d.va -= 900 * dt; d.alt += d.va * dt; }
     this.drops = this.drops.filter((d) => d.t > 0 && d.alt > this.water(d.x) - 30);
   }
@@ -141,13 +148,21 @@ export class BoatRun extends SkyRun {
     const start = this.riders.length > 1 ? (this.riders.indexOf(r) ? 250 : 530) : 340;
     if (leaving) { r.vx = lerp(r.vx, 1150, Math.min(1, dt * 2.2)); r.x += r.vx * dt; }
     else if (this.t < 1.3) r.x = lerp(-300, start, 1 - (1 - this.t / 1.3) ** 3);
-    else r.x = clamp(r.x + r.vx * dt, 190, 860);
+    else r.x = clamp(r.x + r.vx * dt, 130, 900);
 
     // Jump: a tap is a hop, holding goes higher. Down drops you back in with a splash.
     const want = !leaving && Boolean(inp.climb || inp.up || (inp.stickAlt || 0) > 0.55);
     r.buffer = want && !r.held ? 0.14 : Math.max(0, (r.buffer || 0) - dt); r.held = want;
-    const sea = this.water(r.x);
-    if (!r.air) {
+    const sea = this.water(r.x), ramp = this.foes.find((e) => FOES[e.kind].ramp && Math.abs(r.x - e.x) < FOES[e.kind].w / 2);
+    if (ramp) { // up the planks we go
+      const d = FOES[ramp.kind], k = (r.x - ramp.x) / d.w + 0.5, deck = this.water(ramp.x) + k * d.h;
+      if (r.alt <= deck + 6 && (r.vy <= 0 || r.ramp)) { if (!r.ramp) { sound.playLand(); this.splash(r.x - 40, 14); } r.ramp = d; r.air = false; r.alt = deck; r.vy = 0; r.lean = lerp(r.lean || 0, -Math.atan2(d.h, d.w), Math.min(1, dt * 14)); r.spin = 0; }
+    }
+    if (r.ramp && !(ramp && FOES[ramp.kind] === r.ramp)) { // off the end
+      r.vy = r.ramp.kick * (r.surge > 0 ? 1.14 : 1); r.air = true; r.big = 1; r.spin = 0; r.flips = 0; r.ramp = null; sound.playDash(); this.env.fx.shake(5, 0.15);
+      const at = project(r.x, r.alt + 90, r.z); this.env.fx.addPopup(at.x, at.y, "HOLD LEFT OR RIGHT TO FLIP!", "#7eefff", 15);
+    }
+    if (!r.air && !r.ramp) {
       r.alt = sea; r.vy = 0;
       if (r.buffer > 0) { r.air = true; r.vy = HOP; r.buffer = 0; sound.playJump(); this.splash(r.x - 60, 14); }
     }
@@ -155,25 +170,64 @@ export class BoatRun extends SkyRun {
       const drop = inp.down || (inp.stickAlt || 0) < -0.55;
       r.vy -= (r.vy > 0 && want ? GRAVITY - HOLD : GRAVITY) * dt * (drop ? 2.2 : 1);
       r.alt += r.vy * dt;
-      if (r.alt <= sea && r.vy < 0) { r.alt = sea; r.air = false; r.vy = 0; r.slap = 0.22; sound.playLand(); this.splash(r.x, 22, 1.1); }
+      if (r.big) { if (ax) r.spin += ax * 7.4 * dt; else r.spin += (Math.round(r.spin / TAU) * TAU - r.spin) * Math.min(1, dt * 5); }
+      if (r.alt <= sea && r.vy < 0) { r.alt = sea; r.air = false; r.vy = 0; r.slap = 0.22; sound.playLand(); this.splash(r.x, r.big ? 46 : 22, r.big ? 1.5 : 1.1); if (r.big) this.landTrick(r); }
     }
     r.slap = Math.max(0, (r.slap || 0) - dt);
-    r.lean = lerp(r.lean || 0, r.air ? clamp(-r.vy * 0.0004, -0.24, 0.2) : this.tilt(r.x) - clamp(r.vx, -400, 900) * 0.00011, Math.min(1, dt * 12));
-    if (inp.dive && !r.dived && r.surgeCd <= 0 && !leaving) { r.surge = 0.34; r.surgeCd = 1.15; p.invulnTimer = Math.max(p.invulnTimer, 0.4); sound.playDash(); this.splash(r.x - 130, 16); }
+    if (!r.ramp) r.lean = lerp(r.lean || 0, r.air ? clamp(-r.vy * 0.0004, -0.24, 0.2) : this.tilt(r.x) - clamp(r.vx, -400, 900) * 0.00011, Math.min(1, dt * 12));
+    if (inp.dive && !r.dived && r.surgeCd <= 0 && !leaving) { r.surge = 0.34; r.surgeCd = 1.15; p.invulnTimer = Math.max(p.invulnTimer, 0.4); sound.playDash(); this.splash(r.x - 80, 16); }
     r.dived = Boolean(inp.dive);
-    if (!r.air && Math.random() < dt * 34) this.splash(r.x - 140, 1, 0.6);
+    if (!r.air && !r.ramp && Math.random() < dt * 34) this.splash(r.x - 78, 1, 0.6);
     if (inp.shoot && !leaving) this.shoot(r);
     if (inp.super && !leaving) this.superMove(r);
   }
 
-  gunAt(r) { const b = HERO_BOAT, h = b.w * b.k; return { x: r.x + (b.gun[0] - 0.5) * b.w, alt: r.alt + (b.line - b.gun[1]) * h }; }
+  landTrick(r) {
+    const n = Math.round(Math.abs(r.spin) / TAU), off = Math.abs(r.spin) - n * TAU, { fx, hooks } = this.env, at = project(r.x, r.alt + 110, r.z), back = r.spin < 0; r.big = 0; r.spin = 0; fx.shake(8, 0.2);
+    if (Math.abs(off) > 1.2) { fx.addPopup(at.x, at.y, "BELLY FLOP!", "#ff9f7a", 20); r.vx = -260; return; }
+    if (!n) { hooks.points(150, at.x, at.y); return; }
+    fx.addPopup(at.x, at.y - 24, `${["", "", "DOUBLE ", "TRIPLE "][Math.min(3, n)]}${back ? "BACKFLIP" : "FRONT FLIP"}!`, "#ffe066", 22 + n * 4); hooks.points(500 * n * n, at.x, at.y + 6); r.p.addSuper(14 * n); sound.playPowerup();
+  }
+
+  // Everybody you knock off a boat wakes up and is fine: some bob off in a ring, some swim for shore, some have a jetpack.
+  save(sheet, x, alt) {
+    const fly = /pigeon|tomcat/i.test(sheet), q = Math.random(), mode = fly && q < 0.6 ? "jet" : SWIM.includes(sheet) && ok(ART.swim) && q < 0.62 ? "swim" : q > 0.9 && !fly ? "jet" : "ring";
+    if (this.saved.length > 9) this.saved.shift(); this.saved.push({ sheet, x, alt: Math.max(alt, this.water(x)) + 30, va: 420, t: 0, wet: 0, mode, ring: ["ring_tube", "ring_life", "ring_duck"][Math.floor(Math.random() * 3)], seed: Math.random() * 9 });
+  }
+  moveSaved(q, dt, roll) {
+    q.t += dt; q.x -= roll * (q.wet ? 0.55 : 0.3);
+    if (q.mode === "jet" && q.t > 0.45) { q.va = Math.min(420, (q.va || 0) + 700 * dt); q.alt += q.va * dt; q.x += (260 + q.t * 90) * dt; return; } // up, up and away
+    if (!q.wet) { q.va -= 1300 * dt; q.alt += q.va * dt; if (q.alt <= this.water(q.x) && q.va < 0) { q.wet = 0.001; this.splash(q.x, 16, 1.1); } return; }
+    q.wet += dt; q.alt = this.water(q.x); if (q.mode === "swim") { q.x += 90 * dt; if (Math.random() < dt * 9) this.splash(q.x + 26, 2, 0.5); }
+  }
+  drawSaved(ctx, time) {
+    for (const q of this.saved) {
+      const at = project(q.x, q.alt, PLANE), s = at.s * 0.62; ctx.save(); ctx.translate(at.x, at.y);
+      if (q.mode === "jet") {
+        ctx.rotate(q.t > 0.45 ? 0.2 : 0); ctx.scale(s, s); const jp = ART.boat_jet;
+        if (q.t > 0.45) for (const f of [-64, -36]) { ctx.save(); ctx.translate(f, -74); ctx.rotate(Math.PI / 2); drawFire(ctx, "boost", time + f, 90); ctx.restore(); }
+        if (ok(jp)) ctx.drawImage(jp, -86, -176, 80, 93); drawCheer(ctx, q.sheet, 1, 0.8);
+      } else if (q.mode === "swim" && q.wet) {
+        const i = SWIM.indexOf(q.sheet), im = ART.swim, cw = im.naturalWidth / 5, ch = im.naturalHeight / 2, k = 118 / cw, beat = Math.floor(q.t * 3.4) % 2; ctx.rotate(Math.sin(time * 4 + q.seed) * 0.05 + this.tilt(q.x)); ctx.drawImage(im, i * cw, beat * ch, cw, ch, -cw * k / 2, -ch * k * 0.86 + Math.sin(time * 6.8) * 2, cw * k, ch * k);
+      } else if (!q.wet) { ctx.scale(s, s); ctx.rotate(Math.sin(q.t * 9) * 0.25); drawCheer(ctx, q.sheet, 1, 0.8); }
+      else { // sitting in a ring: the back of it, then him, then the front of it
+        const im = ART[q.ring], w = 118, h = ok(im) ? w * im.naturalHeight / im.naturalWidth : 60, cut = q.ring === "ring_duck" ? 0.56 : 0.5; ctx.rotate(Math.sin(time * 2.2 + q.seed) * 0.08 + this.tilt(q.x)); const y0 = -h * 0.62;
+        if (ok(im)) ctx.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * cut, -w / 2, y0, w, h * cut);
+        ctx.save(); ctx.beginPath(); ctx.rect(-90, -260, 180, 260 + y0 + h * (cut + 0.12)); ctx.clip(); ctx.translate(0, 34 + Math.sin(time * 5 + q.seed) * 2); ctx.scale(s, s); drawCheer(ctx, q.sheet, Math.sin(time * 1.6 + q.seed) > 0.2 ? 1 : 0, 0.8); ctx.restore();
+        if (ok(im)) ctx.drawImage(im, 0, im.naturalHeight * cut, im.naturalWidth, im.naturalHeight * (1 - cut), -w / 2, y0 + h * cut, w, h * (1 - cut));
+      }
+      ctx.restore(); if (q.t < 2) drawConfetti(ctx, at.x, at.y - 60, q.t - 0.2, q.seed, 1e9, 14);
+    }
+  }
+
+  gunAt(r) { const b = HERO_BOAT, w = b.w * BS, h = w * b.k; return { x: r.x + (b.gun[0] - 0.5) * w, alt: r.alt + (b.line - b.gun[1]) * h }; }
 
   // The gun swings to the best target ahead, so thumbs only have to drive.
   aim(r) {
     const g = this.gunAt(r); let best = null, score = 1e9;
     for (const e of this.foes) {
       const def = FOES[e.kind], dx = e.x - g.x, da = this.middle(e) - g.alt;
-      if (e.hp <= 0 || dx < 60 || e.x > 1255 || Math.abs(da) > dx * 1.2) continue;
+      if (e.hp <= 0 || def.ramp || dx < 60 || e.x > 1255 || Math.abs(da) > dx * 1.2) continue;
       if (def.float && dx > (def.loot ? 330 : 520)) continue; // floating things only once they are close
       const s = dx + Math.abs(da) * 0.7 + (def.float ? 120 : 0) + (def.art ? 160 : 0);
       if (s < score) { score = s; best = Math.atan2(da, dx); }
@@ -181,7 +235,7 @@ export class BoatRun extends SkyRun {
     return best === null ? 0 : best;
   }
 
-  middle(e) { const d = FOES[e.kind]; return e.alt + (d.float ? 26 : d.art ? 84 : 48); }
+  middle(e) { const d = FOES[e.kind]; return e.alt + (d.float ? 20 : d.art ? 52 : 28); }
 
   shoot(r) {
     const p = r.p;
@@ -189,7 +243,7 @@ export class BoatRun extends SkyRun {
     const rapid = p.rapidTimer > 0, magic = rideMagic(p), g = this.gunAt(r), a = this.aim(r);
     r.cd = (p.profile.shootCooldown || 0.2) * (rapid ? 0.62 : 0.9); r.ang = a;
     const dmg = (p.profile.bulletDamage || 1) + (p.bonusDamage || 0) + (p.hasGoldenCannon ? 2 : 0);
-    for (const s of rapid ? [-0.08, 0, 0.08] : [0]) this.shots.push({ x: g.x + 34, alt: g.alt + Math.sin(a) * 30, z: r.z, vx: Math.cos(a + s) * 1180, va: Math.sin(a + s) * 1180, good: true, dmg, r, life: 1.3, color: KINDS[magic].color, magic, born: 1.3, seed: Math.random() });
+    for (const s of rapid ? [-0.08, 0, 0.08] : [0]) this.shots.push({ x: g.x + 20, alt: g.alt + Math.sin(a) * 30, z: r.z, vx: Math.cos(a + s) * 1180, va: Math.sin(a + s) * 1180, good: true, dmg, r, life: 1.3, color: KINDS[magic].color, magic, born: 1.3, seed: Math.random() });
     r.muzzle = 0.07;
     r.kind = magic; sound.playMagic(magic);
   }
@@ -225,12 +279,12 @@ export class BoatRun extends SkyRun {
       if (!def.art) for (const o of this.foes) if (o !== e && o.hp > 0 && FOES[o.kind].hold && def.hold && Math.abs(o.x - e.x) < 260) e.hx += (e.x >= o.x ? 1 : -1) * dt * 240;
       e.hx = clamp(e.hx, -420, 420);
       e.alt = this.water(e.x);
-      if (Math.random() < dt * 20) this.splash(e.x + (def.chase ? -130 : 130), 1, 0.6);
+      if (Math.random() < dt * 20) this.splash(e.x + (def.chase ? -74 : 74), 1, 0.6);
       if (def.fire && e.x < 1200 && e.x > 420) {
         e.fire -= dt;
         if (e.fire <= 0 && r) {
           e.fire = def.fire + Math.random() * 0.7; e.atk = 0.3; sound.playLaser();
-          for (const v of def.spread ? [0, 90, 185] : [0]) this.fireAt({ x: e.x - 130 * def.size, alt: e.alt + 14, z: e.z }, 430, v);
+          for (const v of def.spread ? [0, 90, 185] : [0]) this.fireAt({ x: e.x - 74 * def.size, alt: e.alt + 6, z: e.z }, 430, v);
         }
       }
       if (def.barrels && e.x < 1150 && e.stay > 0) { // Gator rolls his toxic barrels off the bow
@@ -242,8 +296,8 @@ export class BoatRun extends SkyRun {
   }
 
   bump(e, def, r) {
-    if (e.hp <= 0 || this.done) return;
-    const dx = Math.abs(e.x - r.x), wide = (def.float ? def.half * 0.62 : def.half * 0.9) + 74, tall = def.float ? def.tall * 0.62 : 62 * def.size;
+    if (e.hp <= 0 || this.done || def.ramp) return;
+    const dx = Math.abs(e.x - r.x), wide = def.float ? def.half * 0.62 + 44 : (def.half * 0.9 + 74) * BS, tall = def.float ? def.tall * 0.62 : 38 * def.size;
     if (dx > wide || r.alt > e.alt + tall) return;
     if (def.loot) { e.hp = 0; this.crack(e, r); return; }
     // Coming down on top of something is an attack, and it bounces you back up.
@@ -265,11 +319,11 @@ export class BoatRun extends SkyRun {
   }
 
   hitFoe(e, dmg, r) {
-    if (e.hp <= 0) return;
-    const def = FOES[e.kind];
+    const def = FOES[e.kind]; if (e.hp <= 0 || def.ramp) return;
     if ((def.loot || def.wood) && e.hp - dmg <= 0) { e.hp = 0; this.crack(e, r); return; }
     super.hitFoe(e, dmg, r);
     if (e.hp > 0) return;
+    if (def.sheet) { this.chutes.pop(); this.save(def.sheet, e.x, e.alt); } // no parachutes over the water
     this.splash(e.x, def.art ? 60 : 20, 1.3);
     if (def.blast) for (const o of this.foes) if (o !== e && o.hp > 0 && Math.abs(o.x - e.x) < def.blast) this.hitFoe(o, 5, r); // mines take the neighbors with them
   }
@@ -299,6 +353,7 @@ export class BoatRun extends SkyRun {
   }
 
   drawForeground(ctx) {
+    this.drawSaved(ctx, this.env.state.time);
     // Water in front of the hulls, sliding with the boats. It is lined up with swell(), so they really float in it.
     const s = project(0, 0, PLANE).s, y = project(0, SEA, PLANE).y - 24;
     const scroll = this.sea + 640 - 640 / s;
@@ -329,9 +384,9 @@ export class BoatRun extends SkyRun {
   drawRider(ctx, r, i, time) {
     const p = r.p, at = project(r.x, r.alt - (r.slap > 0 ? Math.sin(r.slap / 0.22 * Math.PI) * 9 : 0), r.z), b = HERO_BOAT, w = b.w, h = w * b.k;
     if (p.invulnTimer > 0 && r.surge <= 0 && Math.floor(time * 18) % 2 === 0) ctx.globalAlpha = 0.45;
-    ctx.save(); ctx.translate(at.x, at.y); ctx.scale(at.s, at.s);
-    if (!r.air) this.foam(ctx, 0, w, 1, r.surge > 0 ? 1.7 : 1);
-    ctx.rotate(r.lean || 0);
+    ctx.save(); ctx.translate(at.x, at.y); ctx.scale(at.s * BS, at.s * BS);
+    if (!r.air && !r.ramp) this.foam(ctx, 0, w, 1, r.surge > 0 ? 1.7 : 1);
+    if (r.big) { ctx.translate(0, -50); ctx.rotate((r.lean || 0) + (r.spin || 0)); ctx.translate(0, 50); } else ctx.rotate(r.lean || 0);
     if (r.surge > 0) { ctx.save(); ctx.translate(-w * 0.46, -h * 0.1); ctx.scale(-1, 1); drawFire(ctx, "boost", time, 190); ctx.restore(); }
     const id = BIKE.col[p.characterId] === undefined ? "cockatoo" : p.characterId, col = BIKE.col[id], art = ART[`ride_${id}`];
     this.hull(ctx, b, w, (x0, y0, hh) => {
@@ -348,7 +403,7 @@ export class BoatRun extends SkyRun {
     if (r.flash > 0) { ctx.fillStyle = `rgba(255,70,50,${r.flash * 1.6})`; ctx.beginPath(); ctx.ellipse(0, -52, 160, 88, 0, 0, 7); ctx.fill(); }
     ctx.restore(); ctx.globalAlpha = 1;
     if (this.riders.length > 1) {
-      const y = at.y - 176 * at.s;
+      const y = at.y - 116 * at.s;
       ctx.fillStyle = "rgba(8,12,18,0.85)"; ctx.fillRect(at.x - 15, y, 30, 17);
       ctx.fillStyle = i ? "#ffd166" : "#5ceeff"; ctx.font = "900 11px monospace"; ctx.textAlign = "center"; ctx.fillText(i ? "P2" : "P1", at.x, y + 13);
     }
@@ -359,6 +414,7 @@ export class BoatRun extends SkyRun {
     if (!def.boat && !def.float) { super.drawFoe(ctx, e, time); return; }
     const at = project(e.x, e.alt, e.z);
     ctx.save(); ctx.translate(at.x + (e.flash > 0 ? Math.sin(time * 90) * 3 : 0), at.y); ctx.scale(at.s, at.s);
+    if (def.ramp) { const im = ART[def.float]; if (ok(im)) { const k = def.w / (im.naturalWidth * 0.93); ctx.drawImage(im, -im.naturalWidth * k / 2, def.sink - im.naturalHeight * k, im.naturalWidth * k, im.naturalHeight * k); } ctx.restore(); return; }
     if (def.float) {
       const img = ART[def.float];
       if (ok(img)) {
@@ -369,7 +425,7 @@ export class BoatRun extends SkyRun {
       }
       ctx.restore(); return;
     }
-    const dir = def.chase ? 1 : -1, w = BAD_BOAT.w * def.size;
+    const dir = def.chase ? 1 : -1, w = BAD_BOAT.w * def.size; ctx.scale(BS, BS);
     this.foam(ctx, 0, w, dir);
     ctx.scale(-dir, 1); // the picture faces left
     ctx.rotate(-dir * this.tilt(e.x) + (def.ram || (def.chase && e.stay < 1.7) ? 0.07 : 0));
@@ -379,7 +435,7 @@ export class BoatRun extends SkyRun {
       else this.env.assets.drawSpriteFrame(ctx, def.sheet, e.atk > 0 ? "atk1" : "run0", 0, 34, { facing: -1, scale: FOE_SCALE, tintAlpha: e.flash > 0 ? 0.8 : 0 });
     });
     ctx.restore(); ctx.save(); ctx.translate(at.x, at.y); ctx.scale(at.s, at.s);
-    if (def.art || e.hp < e.maxHp) { const y = def.art ? -206 : -118; ctx.fillStyle = "rgba(8,10,16,0.8)"; ctx.fillRect(-46, y, 92, 8); ctx.fillStyle = "#ff5a3c"; ctx.fillRect(-45, y + 1, 90 * Math.max(0, e.hp / e.maxHp), 6); }
+    if (def.art || e.hp < e.maxHp) { const y = def.art ? -126 : -72; ctx.fillStyle = "rgba(8,10,16,0.8)"; ctx.fillRect(-46, y, 92, 8); ctx.fillStyle = "#ff5a3c"; ctx.fillRect(-45, y + 1, 90 * Math.max(0, e.hp / e.maxHp), 6); }
     ctx.restore();
   }
 
