@@ -6788,7 +6788,7 @@ function updatePlaying(dt) {
     if (state.whisper <= 0) {
       const line = WHISPERS[state.levelIndex];
       sound.playStatic(2.6, state.levelIndex / 7);
-      voices.speakLine(`whisper_${state.levelIndex + 1}`, line, "caliban"); state.radioT = 0;
+      voices.speakLine(`cal_whisper_${state.levelIndex + 1}`, line, "caliban"); state.radioT = 0;
       fx.addPopup(Math.max(state.cameraX + 200, p.footX), p.y - 46, `📻 ${line}`, "#7eefff", 22);
     }
   }

@@ -32,12 +32,12 @@
 - Caliban, on the radio | `s2_6_2` | Sleep, my pets. Lift. Weld. Build. Your emperor is almost ready.
 - Caliban, on the radio | `s2_8_1` | Did you enjoy my little show? Oh, I knew you were listening. I WANTED you to hear the end coming.
 - Caliban, on the radio | `s2_c_3` | When it wakes, I will burn this city down to the ground. And then I will build it back up. In MY image.
-- Caliban, on the radio | `whisper_2` | Where is my water, Gator?
-- Caliban, on the radio | `whisper_3` | Faster with those legs!
-- Caliban, on the radio | `whisper_4` | Hotter, Ratchet. Hotter!
-- Caliban, on the radio | `whisper_5` | Is the head ready yet?
-- Caliban, on the radio | `whisper_6` | Soon, my pets. Soon.
-- Caliban, on the radio | `whisper_7` | Fire up the furnace. It is time.
+- Caliban, on the radio | `cal_whisper_2` | Where is my water, Gator?
+- Caliban, on the radio | `cal_whisper_3` | Faster with those legs!
+- Caliban, on the radio | `cal_whisper_4` | Hotter, Ratchet. Hotter!
+- Caliban, on the radio | `cal_whisper_5` | Is the head ready yet?
+- Caliban, on the radio | `cal_whisper_6` | Soon, my pets. Soon.
+- Caliban, on the radio | `cal_whisper_7` | Fire up the furnace. It is time.
 - General Blackpaw | `s2_1_1` | But he's got a second channel. A private one. That's where the real orders go out, and that's where he hides whatever turns their eyes red.
 - General Blackpaw | `s2_4_3` | The TUNING COIL is in there with him. Get it, and we can follow that signal to wherever he's hiding it.
 - General Blackpaw | `s2_7_4` | Then we knock it down.
