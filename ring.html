@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
 <div id="panel"></div></div>
 <div id="pad"><div><button class="m" data-k="left">Back</button><button class="m" data-k="right">Go in</button><button class="b" data-k="block" style="grid-column:1/3">Block</button></div><div><button data-k="jab">Jab</button><button data-k="hook">Hook</button><button class="d" data-k="dodge" style="grid-column:1/3">Dodge</button></div></div>
 <script type="module">
-import { Ring, ROUNDS, loadAll } from "./js/ring.js";
+import { Ring, ROUNDS, loadAll } from "./js/ring.js?v=2";
 const $ = (i) => document.getElementById(i), cv = $("c"), ctx = cv.getContext("2d");
 // ---------- sound ----------
 let ac, noise, crowd; const buf = {}, music = new Audio("assets/music/theme_boss.mp3"); music.loop = true; music.volume = 0.2; let voice = null;

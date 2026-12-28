@@ -1,6 +1,6 @@
 // RATINI'S RING: a boxing match. Test level, opened by ring.html. Nothing in the main game uses this file yet.
 // Tune the fight in ROUNDS, HERO and MOVES. Everything is measured in game units: the ring is 1280 wide, feet stand at FLOOR.
-export const FLOOR = 575, LEFT = 170, RIGHT = 1050;
+export const FLOOR = 575, LEFT = 170, RIGHT = 1085;
 export const HERO = { hp: 100, jab: 5, hook: 11, jabWind: 9, hookWind: 20, rest: 27, reach: 262, walk: 270 };
 export const ROUNDS = [
   { name: "ROUND 1", sub: "Watch his glove", hp: 105, guard: 0.3, wait: [0.9, 1.6], tell: 1.15, count: 0.8, heroCount: 0.95, mash: 9, moves: ["jab", "jab", "hay"] },
@@ -83,7 +83,8 @@ export class Ring {
     else if (this.mode === "flee") { R.x += 430 * dt; R.step += dt * 11; if (R.t > 2.6) { this.mode = "won"; this.h.won(); } }
     const mid = (H.x + (this.mode === "flee" || this.mode === "won" ? H.x + 200 : R.x)) / 2; this.cam += (mid - this.cam) * Math.min(1, dt * 4);
   }
-  apart() { const H = this.hero, R = this.rat, gap = R.x - H.x; if (gap < 200) { const p = (200 - gap) / 2; H.x -= p; R.x += p; } H.x = clamp(H.x, LEFT, RIGHT - 200); R.x = clamp(R.x, H.x + 200, RIGHT); if (R.x - H.x < 200) H.x = R.x - 200; }
+  apart() { const H = this.hero, R = this.rat, gap = R.x - H.x; if (gap < 200) R.x += 200 - gap; // walking into Ratini shoves him back. He can only move the Captain by landing a punch
+    H.x = clamp(H.x, LEFT, RIGHT - 200); R.x = clamp(R.x, H.x + 200, RIGHT); if (R.x - H.x < 200) H.x = R.x - 200; }
 
   heroMove(dt, inp) {
     const H = this.hero, free = H.st === "idle" || H.st === "block";
@@ -92,7 +93,7 @@ export class Ring {
     if (free) {
       if (this.held.dodge > 0) { this.held.dodge = 0; H.st = "dodge"; H.t = 0; this.h.sfx("whoosh"); }
       else if (this.held.hook > 0 && this.mode === "fight") this.swing("hook"); else if (this.held.jab > 0 && this.mode === "fight") this.swing("jab");
-      else { H.st = inp.block ? "block" : "idle"; H.x += ((inp.right ? 1 : 0) - (inp.left ? 1 : 0)) * HERO.walk * (H.st === "block" ? 0.35 : 1) * dt; }
+      else { H.st = inp.block ? "block" : "idle"; H.pushing = Boolean(inp.right); H.x += ((inp.right ? 1 : 0) - (inp.left ? 1 : 0)) * HERO.walk * (H.st === "block" ? 0.35 : 1) * dt; }
     } else if (H.st === "jab" || H.st === "hook") {
       const hit = H.st === "jab" ? 0.08 : 0.2, end = (H.st === "jab" ? 0.24 : 0.46) * (H.tired ? 1.5 : 1);
       if (!H.landed && H.t >= hit) { H.landed = true; this.heroHits(H.st); }
@@ -113,6 +114,8 @@ export class Ring {
     }
     R.blocked = false;
     let d = (kind === "jab" ? HERO.jab : HERO.hook) * (H.tired ? 0.45 : 1) * (open ? 1.5 : warn ? 1.35 : 1); R.hp -= d;
+    const back = kind === "jab" ? 20 : 58; R.x += back; H.x += back * 0.8; // every punch that lands takes ground
+    if (R.x >= RIGHT - 30 && !R.roped) { R.roped = true; this.word("ON THE ROPES!", R.x - 60, 150, "#ffd34d"); this.shake = 10; } if (R.x < RIGHT - 120) R.roped = false;
     R.flash = 1; R.bend = kind === "jab" ? 26 : 62; H.combo++; this.stop = kind === "jab" ? 0.035 : 0.08; this.shake = kind === "jab" ? 5 : 12;
     this.h.sfx(kind === "jab" ? "jab" : "hook"); this.burst(R.x - 70, y, kind === "jab" ? 6 : 14, open ? "#ffd34d" : "#fff");
     if (R.st !== "dizzy") R.mad = (R.mad || 0) + 1; // three hits in a row and he has had enough: he swings back and you can't stop him
@@ -128,7 +131,7 @@ export class Ring {
     const R = this.rat, H = this.hero, P = this.rule, gap = R.x - H.x; R.bend *= Math.exp(-dt * 9); R.guardT = (R.guardT || 0) - dt; R.shook = (R.shook || 0) - dt;
     const M = MOVES[R.move]; if (R.st === "idle" || R.st === "hurt") R.wait -= dt;
     if (R.st === "idle") {
-      const want = 238 + Math.sin(this.time * 1.3) * 34; R.x += clamp(want - gap, -1, 1) * Math.min(1, Math.abs(want - gap) / 30) * (P.red ? 250 : 175) * dt;
+      const want = 238 + Math.sin(this.time * 1.3) * 34; if (!H.pushing || gap > want) R.x += clamp(want - gap, -1, 1) * Math.min(1, Math.abs(want - gap) / 30) * (P.red ? 250 : 175) * dt;
       if (R.wait <= 0 && gap < 420) this.begin(R.left > 0 ? "jab" : pick(P.moves));
     } else if (R.st === "hurt") { if (R.t > R.stun) { R.st = "idle"; R.t = 0; R.left = 0; if (R.mad >= 3) { R.mad = 0; R.armor = true; this.begin(pick(P.moves)); } } }
     else if (R.st === "tell") {
@@ -155,10 +158,10 @@ export class Ring {
     const slip = H.st === "dodge" && H.t < 0.4;
     if (slip || gap > M.far || (trip && Math.abs(H.x - this.trap) > 95)) { R.missed = true; this.word(slip ? "DODGED!" : "MISS!", H.x, 200, "#8df0c0"); H.wind = Math.min(100, H.wind + 18); return; }
     if (H.st === "block" && !trip) {
-      const d = M.dmg * (M.dodge ? 0.6 : 0.12); H.hp -= d; H.wind = Math.max(0, H.wind - 10); H.x -= M.dodge ? 60 : 20; this.h.sfx("block"); this.burst(H.x + 90, FLOOR - 230, 6, "#cfe6ff");
+      const d = M.dmg * (M.dodge ? 0.6 : 0.12); H.hp -= d; H.wind = Math.max(0, H.wind - 10); H.x -= M.dodge ? 45 : 10; this.h.sfx("block"); this.burst(H.x + 90, FLOOR - 230, 6, "#cfe6ff");
       if (M.dodge) { this.word("GUARD BROKEN!", H.x, 200, "#ff8a6a", 0.8); H.st = "hurt"; H.t = 0; this.shake = 10; } else { this.word("BLOCK", H.x, 210, "#9fd0ff", 0.8); R.missed = true; }
     } else {
-      H.hp -= M.dmg; H.st = "hurt"; H.t = 0; H.big = M.dmg > 14; H.flash = 1; H.combo = 0; H.x -= M.dmg > 14 ? 70 : 28; this.stop = M.dmg > 14 ? 0.1 : 0.05; this.shake = M.dmg > 14 ? 18 : 8;
+      H.hp -= M.dmg; H.st = "hurt"; H.t = 0; H.big = M.dmg > 14; H.flash = 1; H.combo = 0; H.x -= M.dmg > 14 ? 60 : 22; this.stop = M.dmg > 14 ? 0.1 : 0.05; this.shake = M.dmg > 14 ? 18 : 8;
       this.h.sfx(M.dmg > 14 ? "hook" : "jab"); this.burst(H.x + 60, FLOOR - 240, 12, "#fff"); if (Math.random() < 0.3) this.bark(HURT);
     }
     if (H.hp <= 0) { H.hp = 0; H.downs++; H.st = "down"; H.t = 0; this.mode = "heroDown"; this.count = 0; this.countT = 0; this.mash = 0; R.st = "taunt"; R.t = 0; this.h.sfx("thud"); this.h.cheer(1); this.h.getUp(true); }
