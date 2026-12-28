@@ -7,7 +7,7 @@
 
 import { drawRatini, loadRatini } from "./ratini.js?v=549";
 import { sound } from "./audio.js?v=549";
-import { hiPic } from "./hires.js?v=549";
+import { hiPic, hiCell } from "./hires.js?v=549";
 import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=549";
 import { cheer, countFreed, drawChute } from "./redeyes.js?v=549";
 import { HERO_SIZE } from "./entities.js?v=549";
@@ -945,7 +945,7 @@ export class SkyRun {
     const turning = Math.abs(r.turn) < 0.78 && ok(ART[`turn_${id}`]);
     if (turning) { // swinging around: three quarter view, straight at you, three quarter view the other way
       const f = r.turn > 0.26 ? 0 : r.turn < -0.26 ? 2 : 1, k = TURN.k[id], cw = TURN.cw * k, ch = TURN.ch * k;
-      ctx.drawImage(ART[`turn_${id}`], f * TURN.cw, 0, TURN.cw, TURN.ch, -cw * 0.5, -ch + 10, cw, ch);
+      ctx.drawImage(ART[`turn_${id}`], ...hiCell(ART[`turn_${id}`], f * TURN.cw, 0, TURN.cw, TURN.ch), -cw * 0.5, -ch + 10, cw, ch);
     } else {
       // jet fire goes behind the machine
       ctx.save();
@@ -957,11 +957,11 @@ export class SkyRun {
       const wind = face > 0 && ART[`ride_${id}`];
       if (ok(wind)) {
         const sx = (Math.floor(time * 12 + i * 2) % 6) * BIKE.cw;
-        ctx.drawImage(wind, sx, 0, BIKE.cw, BIKE.ch, -BIKE.w * 0.5, -BIKE.h, BIKE.w, BIKE.h);
+        ctx.drawImage(wind, ...hiCell(wind, sx, 0, BIKE.cw, BIKE.ch), -BIKE.w * 0.5, -BIKE.h, BIKE.w, BIKE.h);
         if (this.env.talking && this.env.talking(p.characterId)) {
           ctx.save(); ctx.translate(-BIKE.w * 0.5, -BIKE.h); ctx.scale(BIKE.w / BIKE.cw, BIKE.h / BIKE.ch); flapRider(ctx, wind, col, sx, talkOpen(time)); ctx.restore();
         }
-      } else if (ok(ART.bikes)) ctx.drawImage(ART.bikes, col * BIKE.cw, face > 0 ? 0 : BIKE.ch, BIKE.cw, BIKE.ch, -BIKE.w * 0.5, -BIKE.h, BIKE.w, BIKE.h);
+      } else if (ok(ART.bikes)) ctx.drawImage(ART.bikes, ...hiCell(ART.bikes, col * BIKE.cw, face > 0 ? 0 : BIKE.ch, BIKE.cw, BIKE.ch), -BIKE.w * 0.5, -BIKE.h, BIKE.w, BIKE.h);
     }
     if (r.muzzle > 0) {
       ctx.save(); ctx.translate(BIKE.w * (spot.nose - 0.5) - face * 5, -BIKE.h * (1 - BIKE.noseY)); ctx.scale(face, 1);
@@ -1051,7 +1051,7 @@ export class SkyRun {
     const sq = 1 + Math.sin((a.pop / 0.14) * Math.PI) * 0.05, bounce = pose === 5 ? Math.abs(Math.sin(time * 13)) * 5 : 0;
     ctx.save(); ctx.translate(at.x + (e.flash > 0 ? Math.sin(time * 90) * 3 : 0), at.y); ctx.scale(at.s, at.s); ctx.rotate(a.tilt);
     ctx.save(); ctx.translate(0, 8 * k + 4); ctx.rotate(Math.PI / 2); drawFire(ctx, "cruise", time, 92 * Math.max(0.75, k)); ctx.restore();
-    const put = () => ctx.drawImage(img, pose % 4 * S.w, (pose >> 2) * S.h, S.w, S.h, -S.ax * k, -S.ay * k - bounce, S.w * k, S.h * k);
+    const put = () => ctx.drawImage(img, ...hiCell(img, pose % 4 * S.w, (pose >> 2) * S.h, S.w, S.h), -S.ax * k, -S.ay * k - bounce, S.w * k, S.h * k);
     ctx.save(); ctx.scale(1 / sq, sq); ctx.imageSmoothingQuality = "high"; put();
     if (e.flash > 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.45; put(); } ctx.restore();
     const h = def.tall; ctx.fillStyle = "rgba(8,10,16,0.8)"; ctx.fillRect(-46, -h - 16, 92, 8); ctx.fillStyle = "#ff5a3c"; ctx.fillRect(-45, -h - 15, 90 * Math.max(0, e.hp / e.maxHp), 6);
@@ -1085,7 +1085,7 @@ export class SkyRun {
     ctx.scale(-1, 1); // the art faces right; he faces you
     ctx.save(); ctx.translate(-107, 76); ctx.scale(-1, 1); drawFire(ctx, b.ram ? "boost" : "cruise", time, b.ram ? 190 : 120); ctx.restore();
     ctx.scale(1 / sq, sq); ctx.imageSmoothingQuality = "high";
-    const put = () => ctx.drawImage(img, pose % 4 * w, (pose >> 2) * h, w, h, -(56 + 178) * k, -(30 + 162) * k, w * k, h * k);
+    const put = () => ctx.drawImage(img, ...hiCell(img, pose % 4 * w, (pose >> 2) * h, w, h), -(56 + 178) * k, -(30 + 162) * k, w * k, h * k);
     put();
     if (b.flash > 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.4; put(); }
     ctx.restore();

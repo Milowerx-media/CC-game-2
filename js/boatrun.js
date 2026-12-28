@@ -395,7 +395,7 @@ export class BoatRun extends SkyRun {
       const k = 0.5, cut = 214, sx = (Math.floor(time * 12 + i * 2) % 6) * BIKE.cw, wide = id === "betto" ? 440 : 412;
       ctx.translate(x0 + w * 0.4 - 285 * k, y0 + hh * 0.475 - cut * k); ctx.scale(k, k);
       ctx.beginPath(); ctx.moveTo(-9, -99); ctx.lineTo(wide + 40, -99); ctx.lineTo(wide + 40, 186); ctx.lineTo(wide, 192); ctx.lineTo(wide, cut); ctx.lineTo(-9, cut); ctx.clip();
-      ctx.drawImage(art, sx, 0, BIKE.cw, BIKE.ch, 0, 0, BIKE.cw, BIKE.ch);
+      { const q = art.q || 1; ctx.drawImage(art, sx * q, 0, BIKE.cw * q, BIKE.ch * q, 0, 0, BIKE.cw, BIKE.ch); }
       if (this.env.talking && this.env.talking(p.characterId)) flapRider(ctx, art, col, sx, talkOpen(time));
     });
     if (r.muzzle > 0) { ctx.save(); ctx.translate((b.gun[0] - 0.5) * w - 14, (b.gun[1] - b.line + 0.02) * h); ctx.scale(-1, 1); ctx.rotate((r.ang || 0) + Math.PI); drawBurst(ctx, r.kind || "wind", 14, 0, 88, 1 - r.muzzle / 0.07); ctx.restore(); }

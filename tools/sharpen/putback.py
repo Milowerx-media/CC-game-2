@@ -51,6 +51,8 @@ def cut(p,o,img):
     # broad colours from the original
     un=np.where(a0[...,None]>.02,(ref-BG*(1-a0[...,None]))/np.maximum(a0,.02)[...,None],0); mo=((a0>.9)&(a>.9)).astype(np.float32)
     if mo.sum()>200: s=max(10,.05*max(W,H)); d=blurm(np.clip(un,0,255),mo,s)-blurm(col,mo,s); col=col+np.clip(d,-45,45)
+    o_mg=np.clip(np.minimum(un[...,0],un[...,2])-un[...,1],0,255)/np.maximum(np.maximum(un[...,0],un[...,2]),40)
+    leak=cv2.dilate(((shade>.62)&(solid>0)&(o_mg<.35)).astype(np.uint8),np.ones((5,5),np.uint8)); leak=cv2.GaussianBlur(leak.astype(np.float32),(0,0),1.2)[...,None]; col=col*(1-leak)+np.clip(un,0,255)*leak  # it painted background where there is picture
     w1=np.clip(wide,0,1)[...,None]; col=col*(1-w1)+np.clip(un,0,255)*w1
     return np.clip(col[pad:-pad,pad:-pad],0,255),np.clip(a[pad:-pad,pad:-pad],0,1),c
 def do(job):
