@@ -16,6 +16,8 @@ export const KINDS = {
   comet: { cell: 7, nose: 0.68, len: 196, burst: 330, speed: 1, color: "#a78bff" }, // Bazooka
   mist: { burst: 74, speed: 1, color: "#7fdcff" } // Mist Blaster
 };
+// The homemade guns (js/arsenal.js) borrow a burst from here
+for (const [k, cell, burst, color] of [["zap", 4, 70, "#8fe6ff"], ["record", 1, 70, "#ff7ab0"], ["bubble", 0, 80, "#b8f4ff"], ["gum", 5, 60, "#ffcf5c"], ["frost", 0, 84, "#cdf3ff"], ["horn", 5, 110, "#ffb45c"]]) KINDS[k] = { cell, nose: 0.7, len: 90, burst, speed: 1, color };
 const HERO = { cockatoo: "wind", petra: "ribbon", socrates: "orb", betto: "curl" };
 export function magicOf(p) {
   if (p.bazookaAmmo > 0) return "comet";

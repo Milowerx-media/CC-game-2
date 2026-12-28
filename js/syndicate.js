@@ -70,7 +70,7 @@ class SyndicateBoss {
 
 // LEVEL 5. Small, quick, and everything he owns explodes.
 export class DrPinfeatherBoss extends SyndicateBoss {
-  constructor(arena, maxHp = 165) { super("pinfeather", arena, maxHp, 96, 116); this.spark = "#ffd23f"; this.colors = ["#ffd23f", "#ff7b1a", "#d8392b", "#3f7f7d"]; }
+  constructor(arena, maxHp = 165) { super("pinfeather", arena, maxHp, 64, 84); this.spark = "#ffd23f"; this.colors = ["#ffd23f", "#ff7b1a", "#d8392b", "#3f7f7d"]; }
 
   toss(player, projectiles, fx, spread, time = 0.95) {
     const x = this.cx + this.facing * 26, y = this.y + 26, tx = clamp(player.footX + spread, this.arenaLeft + 60, this.arenaRight - 60), g = 1040;
@@ -210,7 +210,7 @@ export function drawSyndicateBoss(ctx, b, time) {
   // Acting poses from the owner's cutscene set, for the moments that need a bit more acting. They fall back to the plain picture while loading.
   const pose = POSES[`${b.bossKind}_${st}`], act = pose && bossPic(pose), img = act || bossPic(name);
   if (img) {
-    const h = act ? act.naturalHeight * (hob ? 0.78 : 0.4) : hob ? 282 : name === "boss_pinfeather_attack" ? 136 : 131, w = h * img.naturalWidth / img.naturalHeight, step = side ? time * (st === "charge" || st === "scurry" ? 17 : 9) : 0;
+    const h = act ? act.naturalHeight * (hob ? 0.78 : 0.245) : hob ? 282 : name === "boss_pinfeather_attack" ? 83 : 80, w = h * img.naturalWidth / img.naturalHeight, step = side ? time * (st === "charge" || st === "scurry" ? 17 : 9) : 0;
     const face = Math.sign(b.vx) && side && st === "idle" ? Math.sign(b.vx) : b.facing;
     ctx.save();
     ctx.translate(footX + (st === "windup" || (st === "detonate" && !hob) ? Math.sin(time * 60) * 3 : 0), footY + 6 - Math.abs(Math.sin(step)) * (side ? 12 : 0));

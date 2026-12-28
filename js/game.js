@@ -8,6 +8,7 @@ import { Grounded } from "./grounded.js?v=542";
 import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=542";
 import { walkDepth } from "./depth.js?v=542";
 import { Sylvan } from "./sylvan.js?v=542";
+import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=542";
 import { SquadRun } from "./squadrun.js?v=542";
 import { Briefing, BRIEFINGS } from "./briefing.js?v=542";
 import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=542";
@@ -2241,6 +2242,7 @@ const skyHooks = {
     if (ui.bossBarFill) ui.bossBarFill.style.width = "100%";
     ui.bossHud.classList.remove("hidden");
     showBanner("LEVEL 11 FINAL BOSS", "EMPEROR CALIBAN: CLIMB OR DIVE PAST HIS FLAMES!", 3);
+    voices.bossKind = state.sky ? "caliban" : state.boss.bossKind || "caliban";
     voices.sayCombatQuip(state.selectedHero, "boss", true);
   },
   say: (id, text, who) => voices.speakLine(id, text, who),
@@ -2555,6 +2557,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
     y: GROUND_Y,
     kind: "flamethrower"
   });
+  (WHERE[state.levelIndex] || []).forEach((k, i, L) => state.level.pickups.push({ x: Math.round(2300 + (i / L.length) * (streetSpan - 1500) + 160 * i), y: GROUND_Y, kind: k })); // the homemade guns
   state.enemies = state.level.enemySpawns.map((s) => new Enemy(s));
   // 100% Unique Chapter Mid-Boss & End-Boss Rosters across all 7 Campaign Levels!
   state.miniBoss =
@@ -2833,6 +2836,10 @@ function syncPowerupHud() {
     chips.push(
       `<div class="pu-chip pu-shield"${lowStyle}>🦺 ${p.wornArmor.shortName} ${p.wornArmor.durability}/${p.wornArmor.maxDurability} <div class="pu-bar"><div class="pu-bar-fill" style="width:${pct}%"></div></div></div>`
     );
+  }
+  if (p.special) {
+    const G = GUNS[p.special.kind];
+    chips.push(`<div class="pu-chip pu-mega" style="border-color:${G.color};color:#fff">${G.name} <div class="pu-bar"><div class="pu-bar-fill" style="width:${Math.round(p.special.ammo / p.special.full * 100)}%;background:${G.color}"></div></div></div>`);
   }
   if (p.bazookaAmmo > 0) {
     chips.push(
@@ -3164,11 +3171,11 @@ const reveal = new Reveal(ui.titleOverlay.parentElement); // "look what you got"
 // A new gun gets the whole screen the first time you find that kind in a level, and every time you buy one. After that it just snaps on, glowing.
 function gunReveal(kind, bought = false) {
   const seen = state.level ? state.level.gunsSeen || (state.level.gunsSeen = {}) : {}, B = BARRELS[kind];
-  if (kind !== "bazooka" && !B) return;
+  if (kind !== "bazooka" && !B && !isGun(kind)) return;
   if (seen[kind] && !bought) return;
   seen[kind] = true;
   resetTouchInputs(); input.shoot = input.mouseShoot = input.touchShoot = false;
-  reveal.open({ title: "NEW GUN!", prizes: [kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
+  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=542`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
 }
 if (document.fonts && document.fonts.load) document.fonts.load("400 40px CutHeadline").catch(() => {});
 
@@ -6827,6 +6834,7 @@ function updatePlaying(dt) {
     ui.bossHud.classList.remove("hidden");
     showBanner(lvlMeta.miniBossBannerSub, lvlMeta.miniBossBannerMain, 2.9);
     voices.ratiniHere = state.miniBoss instanceof RatiniMiniBoss;
+    voices.bossKind = (state.miniBoss && state.miniBoss.bossKind) || "";
     voices.sayCombatQuip(state.selectedHero, "miniboss", true);
     rumbleGamepad(0.55, 0.6, 320);
   }
@@ -6839,6 +6847,7 @@ function updatePlaying(dt) {
     if (ui.bossTitle) ui.bossTitle.textContent = lvlMeta.bossName;
     ui.bossHud.classList.remove("hidden");
     showBanner(lvlMeta.bossBannerSub, lvlMeta.bossBannerMain, 3.1);
+    voices.bossKind = state.sky ? "caliban" : state.boss.bossKind || "caliban";
     voices.sayCombatQuip(state.selectedHero, "boss", true);
     rumbleGamepad(0.65, 0.75, 450);
   }
@@ -7497,6 +7506,8 @@ function updatePlaying(dt) {
         showBanner("MIST BLASTER!", "HOLD FIRE TO ROLL OUT A CLOUD OF BLUE MIST!", 2.6);
         voices.sayCombatQuip(state.selectedHero, "powerup");
         rumbleGamepad(0.42, 0.55, 160);
+      } else if (isGun(pk.kind)) {
+        takeGun(p, pk.kind); sound.playPowerup(); fx.addShockwave(pk.x, pk.y, 95, GUNS[pk.kind].color); gunReveal(pk.kind); voices.sayCombatQuip(state.selectedHero, "powerup"); rumbleGamepad(0.4, 0.5, 150);
       } else if (pk.kind === "medkit") {
         p.hp = Math.min(p.maxHp, p.hp + 2);
         syncHpHud();
@@ -8038,7 +8049,7 @@ function updatePlaying(dt) {
   const triggerFullSquadRelief = (waveNum) => {
     state.squadReliefWave = waveNum;
     const teammates = ["cockatoo", "petra", "socrates", "betto"].filter((id) => id !== state.selectedHero);
-    const reliefDrops = ["medkit", "bazooka", "flamethrower"];
+    const reliefDrops = ["medkit", "bazooka", (WHERE[state.levelIndex] || ["flamethrower"])[0]];
     const reliefLines = {
       cockatoo: "Hang tough! Squad relief coming in hot!",
       petra: "Freedom Fighters together — catch this gear!",
@@ -8048,7 +8059,7 @@ function updatePlaying(dt) {
     const dropLabels = {
       medkit: "+2 HEALTH PACK DROPPED!",
       bazooka: "🚀 BAZOOKA + PLASMA & GLUE BOMBS!",
-      flamethrower: "MIST BLASTER SUPPLY DROP!"
+      flamethrower: "MIST BLASTER SUPPLY DROP!", ...Object.fromEntries(Object.entries(GUNS).map(([k, g]) => [k, `${g.name}!`]))
     };
     teammates.forEach((heroId, idx) => {
       const targetOffset = 155 + idx * 145;
@@ -8071,7 +8082,7 @@ function updatePlaying(dt) {
       });
     });
     sound.playPowerup();
-    showBanner("🦅 FULL SQUAD RELIEF!", "ALL 3 TEAMMATES ARE RUSHING IN WITH MEDKITS, BAZOOKA & MIST BLASTER!", 3.2);
+    showBanner("🦅 FULL SQUAD RELIEF!", "ALL 3 TEAMMATES ARE RUSHING IN WITH MEDKITS, BAZOOKA & A NEW GUN!", 3.2);
     voices.speakLine(`squad_relief_${teammates[0] || "socrates"}`, "Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!", teammates[0] || "socrates");
   };
 
@@ -8218,7 +8229,8 @@ function updatePlaying(dt) {
     const say = (id, line) => { voices.speakLine(id, line, "pinfeather"); b.sayT = 9 + Math.random() * 3; };
     if (!voices.isSpeakerTalking("pinfeather") && !(voices.speechActiveTimer > 0) && !b.isInIntro) {
       if (b.state === "detonate" && b.step && b.sayT < 5.5) say("climb_1", PINFEATHER_LINES[1]);
-      else if (b.sayT <= 0) { b.sayN = ((b.sayN ?? -1) + 1) % 3; say(...[["climb_4", PINFEATHER_LINES[4]], ["climb_2", PINFEATHER_LINES[2]], ["climb_boom", "Ka-boom! Oh, I love my job!"]][b.sayN]); }
+      else if (b.sayT <= 0) { b.sayN = ((b.sayN ?? -1) + 1) % 3; say(...[["climb_4", PINFEATHER_LINES[4]], ["climb_2", PINFEATHER_LINES[2]], ["climb_boom", "Ka-boom! Oh, I love my job!"]][b.sayN]); b.backT = 3.2; }
+      if (b.backT > 0 && (b.backT -= dt) <= 0) voices.sayCombatQuip(state.selectedHero, "boss", true); // and somebody always answers him
     }
   }
 
@@ -8384,7 +8396,8 @@ function updatePlaying(dt) {
       continue;
     }
 
-    if (pr.magic) steerMagic(pr, dt, magicTargets());
+    if (pr.special) moveGun(pr, dt, magicTargets(), state.projectiles, fx);
+    else if (pr.magic) steerMagic(pr, dt, magicTargets());
     if (pr.gravity) pr.vy += pr.gravity * dt;
     pr.x += pr.vx * dt;
     pr.y += pr.vy * dt;
@@ -8544,6 +8557,7 @@ function updatePlaying(dt) {
             if (pr.magic && (pr.pierceLeft > 0)) landMagic(pr);
             en.blockedShot = false;
             const killed = en.damage(dmg, Math.sign(pr.vx) || p.facing, fx, pr.isRocketFist ? "punch" : pr.piercing ? undefined : "bullet");
+            if (!killed && (pr.special || pr.stun)) gunHit(pr, en, fx);
             if (en.blockedShot) { hit = true; break; }
             if (killed) {
               state.kills++;
@@ -8705,6 +8719,8 @@ function updatePlaying(dt) {
           } else if (pk.kind === "bazooka") {
             p2.bazookaAmmo = (p2.bazookaAmmo || 0) + 10;
             fx.addPopup(p2.footX, p2.y - 24, "P2 BAZOOKA (×10)!", "#ffd166", 15);
+          } else if (isGun(pk.kind)) {
+            takeGun(p2, pk.kind); fx.addPopup(p2.footX, p2.y - 24, `P2 ${GUNS[pk.kind].name}!`, "#ffd166", 15);
           } else if (pk.kind === "flamethrower") {
             p2.flamethrowerTimer = Math.max(p2.flamethrowerTimer || 0, 14);
             fx.addPopup(p2.footX, p2.y - 24, "P2 MIST BLASTER!", "#9fe8ff", 15);

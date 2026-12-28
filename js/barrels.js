@@ -1,3 +1,4 @@
+import { drawHeld } from "./arsenal.js?v=542";
 // What you picked up, bolted onto the front of the gun: six glowing barrels (painted with Gemini). v3.0.20
 const CW = 400, CH = 230, FROM = 104;
 export const BARRELS = {
@@ -11,12 +12,14 @@ export const BARRELS = {
 let img = null;
 export const barrelArt = () => { if (!img) { img = new Image(); img.src = "assets/gun_barrels.webp?v=542"; } return img.complete && img.naturalWidth > 0 ? img : null; };
 export function barrelOf(p) {
+  if (p && p.special) return "special";
   if (!p || p.bazookaAmmo > 0) return null;
   return p.flamethrowerTimer > 0 ? "flame" : p.megaTimer > 0 ? "mega" : p.rapidTimer > 0 ? "rapid" : p.hasGoldenCannon ? "gold" : p.bonusDamage >= 2 ? "rifle2" : p.bonusDamage >= 1 ? "rifle1" : null;
 }
 
 // x, y = the end of the painted gun. dir = facing. len = how long the new barrel is. Returns how far the muzzle moved.
 export function drawBarrel(ctx, p, x, y, dir, rot, len, time) {
+  if (p.special) return drawHeld(ctx, p, x, y, dir, rot, len, time);
   const kind = barrelOf(p), a = p.barrelFx || (p.barrelFx = { kind: null, at: -9 });
   if (kind !== a.kind) { a.kind = kind; a.at = time; }
   const pic = barrelArt(); if (!kind || !pic) return 0;

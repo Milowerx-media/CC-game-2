@@ -18,7 +18,7 @@ export const SHEETS = {
   bruiser: {"w": 368, "h": 359, "ax": 159.5, "foot": 355, "scale": 0.9046, "stand": 8, "walk": [0, 1, 2, 7, 5, 6], "step": 28.7, "muzzle": [140, -190]},
   ratchet: {"w": 353, "h": 367, "ax": 170.7, "foot": 363, "scale": 0.9446, "stand": 8, "walk": [0, 1, 2, 3, 4, 5], "step": 29.6, "muzzle": [157, -176]},
   grizz: {"w": 327, "h": 382, "ax": 161.5, "foot": 378, "scale": 0.9949, "stand": 8, "walk": [0, 1, 2, 7, 5, 6], "step": 34.4, "muzzle": [140, -200]},
-  pinfeather: {"w": 337, "h": 372, "ax": 166.6, "foot": 368, "scale": 0.393, "stand": 11, "walk": [0, 1, 2, 3, 4, 5], "step": 13, "muzzle": [0, -140]},
+  pinfeather: {"w": 337, "h": 372, "ax": 166.6, "foot": 368, "scale": 0.24, "stand": 11, "walk": [0, 1, 2, 3, 4, 5], "step": 8, "muzzle": [0, -86]},
   toad: {"w": 361, "h": 417, "ax": 179.3, "foot": 413, "scale": 0.8326, "stand": 15, "walk": [0, 1, 2, 3, 4, 5], "step": 28.7, "muzzle": [120, -200], "use": {"acidSpit": [8, 8, 11, 8]}},
   tortoise: {"w": 321, "h": 368, "ax": 140.1, "foot": 364, "scale": 0.9234, "stand": 11, "walk": [0, 1, 7, 6], "step": 42, "muzzle": [60, -300]},
   lynx: {"w": 367, "h": 390, "ax": 200.9, "foot": 386, "scale": 0.8705, "stand": 15, "walk": [0, 1, 7, 2], "step": 40, "muzzle": [120, -210], "left": {"13": 3, "14": 4}},

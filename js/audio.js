@@ -827,6 +827,18 @@ class SoundEngine {
     else if (kind === "comet") { ok = this._magic("burst", 0.8, 0.82, 0.03); this._magic("poof", 0.8, 0.6); }
     if (!ok) this._tones("triangle", [[880, 0, 0.06, 0.08], [1320, 0.03, 0.08, 0.06]], 0.6);
   }
+  // The homemade guns, made out of simple tones and noise
+  playGadget(kind) {
+    if (this.muted || !this.ctx) return; const t = this.ctx.currentTime; if (kind === "boing") { if (t - (this.lastBoing || 0) < 0.05) return; this.lastBoing = t; }
+    const slide = (type, a, b, d, v, at = 0) => { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = type; o.frequency.setValueAtTime(this._vary(a, 0.05), t + at); o.frequency.exponentialRampToValueAtTime(b, t + at + d); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(v, t + at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + at + d); o.connect(g).connect(this.sfxBus); o.start(t + at); o.stop(t + at + d + 0.02); };
+    if (kind === "zap") { this._playNoise(this.noiseWhite, t, 0.16, "bandpass", 3800, 900, 1.2, 0.4, 0.001); slide("sawtooth", 1900, 90, 0.17, 0.12); slide("square", 90, 140, 0.13, 0.07); }
+    else if (kind === "record") { slide("triangle", 420, 1150, 0.16, 0.16); slide("sine", 1150, 500, 0.2, 0.08, 0.12); this._playNoise(this.noiseWhite, t, 0.12, "bandpass", 2400, 4200, 2, 0.14, 0.004); }
+    else if (kind === "bubble") { slide("sine", 240, 780, 0.13, 0.24); slide("sine", 420, 1200, 0.09, 0.1, 0.07); }
+    else if (kind === "gum") { slide("sine", 620, 180, 0.09, 0.26); this._playNoise(this.noisePink, t, 0.05, "lowpass", 1500, 500, 0.8, 0.25, 0.001); }
+    else if (kind === "boing") slide("sine", 300 + Math.random() * 160, 760, 0.07, 0.07);
+    else if (kind === "frost") { this._playNoise(this.noiseWhite, t, 0.26, "highpass", 5200, 2600, 0.8, 0.22, 0.004); this._tones("sine", [[2093, 0, 0.12, 0.05], [2637, 0.04, 0.12, 0.05], [3136, 0.08, 0.2, 0.04]], 0.7); }
+    else if (kind === "horn") { slide("sawtooth", 150, 116, 0.42, 0.2); slide("sawtooth", 226, 174, 0.42, 0.13); slide("square", 75, 58, 0.45, 0.13); this._playNoise(this.noisePink, t, 0.3, "lowpass", 900, 200, 0.7, 0.4, 0.004); }
+  }
   playMagicHit() { const n = this.ctx ? this.ctx.currentTime : 0; if (n - (this.lastSoft || 0) < 0.05) return; this.lastSoft = n; this._magic("poof", 0.3, 1.9, 0.12, 0.2); }
   playVortex() { // swirls up, spins, and lets go
     if (this.muted || !this.ctx) return; this._magic("arrive", 0.6, 1.25, 0.02); this._magic("mist", 0.3, 0.55, 0, 1.2);

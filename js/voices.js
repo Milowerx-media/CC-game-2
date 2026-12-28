@@ -351,6 +351,14 @@ function nextTake(id) {
   return alt ? `${id}_alt` : id;
 }
 
+// What the heroes shout at one certain boss (js/game.js sets voices.bossKind). Everybody else gets the lines from the bank above that fit anybody.
+const BOSS_QUIPS = { pinfeather: {
+  socrates: [
+    { id: "socrates_pin_01", text: "Doctor Pinfeather! A doctor of WHAT, exactly? Bad ideas?" }, { id: "socrates_pin_02", text: "I've seen birthday candles scarier than you, Pinfeather!" },
+    { id: "socrates_pin_03", text: "Your fuse is short, your legs are short, and your day is about to get a lot shorter!" }, { id: "socrates_pin_04", text: "I was defusing bombs before you were an egg!" },
+    { id: "socrates_pin_05", text: "Put the dynamite down and fight like a soldier, you overstuffed feather duster!" }, { id: "socrates_pin_06", text: "That's not science! That's littering!" }, { id: "socrates_pin_07", text: "Hold still, Pinfeather! It's MY turn to blow YOU up!" }
+  ] } };
+const ABOUT_CALIBAN = /caliban|\bcat\b|chair|throne|warlord|honcho/i; // only for his ears
 export const RECORDED_CLIPS = new Set([
   // Grounded (Fish Audio), December 27. The General's 8 lines are Mike's own recordings.
   "grounded_down", "grounded_missing_betto", "grounded_missing_socrates", "grounded_missing_petra", "grounded_slow", "grounded_crack", "grounded_camp", "grounded_bombers", "grounded_flatten", "grounded_thanks_betto", "grounded_helium_betto", "grounded_thanks_socrates", "grounded_helium_socrates", "grounded_thanks_petra", "grounded_helium_petra",
@@ -554,7 +562,8 @@ class VoiceManager {
 
   sayCombatQuip(heroId, eventType, force = false) {
     const bank = COMBAT_QUIPS[heroId] || COMBAT_QUIPS.cockatoo;
-    const all = bank[eventType];
+    let all = bank[eventType];
+    if (eventType === "boss" || eventType === "miniboss") { const kind = this.bossKind || ""; if (kind !== "caliban") all = (all || []).filter((l) => !ABOUT_CALIBAN.test(l.text)); all = [...(((BOSS_QUIPS[kind] || {})[heroId] || []).filter((l) => RECORDED_CLIPS.has(l.id))), ...(BOSS_QUIPS[kind] && BOSS_QUIPS[kind][heroId] && BOSS_QUIPS[kind][heroId].some((l) => RECORDED_CLIPS.has(l.id)) ? [] : all)]; }
     if (!all || all.length === 0) return;
     if (!force && this.cooldown > 0) return;
     // Nobody gets cut off, least of all by himself. Small remarks are skipped, big moments wait until the line is finished.

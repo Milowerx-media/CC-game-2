@@ -1,3 +1,4 @@
+import { GUNS, drawArcs, drawBubbled, drawGunShot, gunPic, isGun } from "./arsenal.js?v=542";
 import { hiCell } from "./hires.js?v=542";
 import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=542";
 import { drawBarrel, barrelOf } from "./barrels.js?v=542";
@@ -829,7 +830,7 @@ export function renderGame(ctx, state) {
   for (const en of enemies) {
     if (en.dead) continue;
     if (en.x + en.w < cameraX - 120 || en.x > cameraX + W + 120) continue;
-    drawEnemy(ctx, assets, en, time);
+    drawEnemy(ctx, assets, en, time); drawBubbled(ctx, en, time);
   }
 
   reView();
@@ -2461,6 +2462,7 @@ function drawPickup(ctx, pk, time, assets) {
   };
 
   if (pk.kind === "bazooka" && drawPaintedItem("bazooka", "#ff8a3c", 86, "BAZOOKA + BOMBS", 0.27)) return;
+  if (isGun(pk.kind)) { gunPic(pk.kind); if (itemImgs && !itemImgs[pk.kind] && gunPic(pk.kind)) itemImgs[pk.kind] = gunPic(pk.kind); if (drawPaintedItem(pk.kind, GUNS[pk.kind].color, 84, GUNS[pk.kind].name, 0.32)) return; }
   if (pk.kind === "flamethrower" && drawPaintedItem("flamethrower", "#5cc8ff", 78, "MIST BLASTER", 0.27)) return;
   if (pk.kind === "repulsor" && drawPaintedItem("repulsor_core", "#5ceeff", 44, "REPULSOR x3", 0.47)) return;
   if (pk.kind === "bazooka") {
@@ -7064,6 +7066,8 @@ function drawHeroBlaster(ctx, assets, player, time, activeWalkFrame = -1) {
 }
 
 function drawProjectile(ctx, assets, pr, time = 0) {
+  if (pr.unseen || pr.zap) return;
+  if (pr.special) { drawGunShot(ctx, pr, time); return; }
   if (pr.isSteelFeather) { drawSteelFeather(ctx, pr); return; }
   ctx.save();
   if (pr.magic && drawMagic(ctx, pr.magic, pr.x, pr.y, Math.atan2(pr.vy, pr.vx), { size: pr.magic === "mist" ? pr.r : pr.size || 1, age: pr.age || 0, time, seed: pr.seed || 0, left: pr.maxLife ? Math.max(0, pr.life / pr.maxLife) : 1 })) { ctx.restore(); return; }
@@ -7492,6 +7496,7 @@ function drawProjectile(ctx, assets, pr, time = 0) {
 }
 
 export function drawWorldFX(ctx, fx) {
+  drawArcs(ctx, fx);
   for (const f of fx.flashes) { // yellow and white, gone in a blink
     ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.angle); ctx.scale(f.size, f.size); ctx.globalCompositeOperation = "lighter";
     const g = ctx.createRadialGradient(8, 0, 1, 8, 0, 34); g.addColorStop(0, "rgba(255,250,220,1)"); g.addColorStop(0.35, "rgba(255,200,90,0.75)"); g.addColorStop(1, "rgba(255,120,20,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(8, 0, 34, 0, 7); ctx.fill();

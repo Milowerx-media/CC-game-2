@@ -1854,7 +1854,7 @@ export const ELLAY_DISTRICTS = [
     nx: 0.50, ny: 0.48,
     color: "#ff9f2e",
     icon: "city",
-    shops: "Rusty Tap • Metro Supply • County Clinic • Scrap Garage",
+    shops: "The Rusty Tap • Metro Supply",
     threat: "Ratini's Titan Mech"
   },
   {
@@ -1865,7 +1865,7 @@ export const ELLAY_DISTRICTS = [
     nx: 0.34, ny: 0.65,
     color: "#45e6a8",
     icon: "subway",
-    shops: "Underground Grand Bazaar • Subway Armory",
+    shops: "Harry's Records",
     threat: "Tunnel Crusher & SLUDGE GATOR"
   },
   {
@@ -1876,7 +1876,7 @@ export const ELLAY_DISTRICTS = [
     nx: 0.16, ny: 0.72,
     color: "#5ceeff",
     icon: "docks",
-    shops: "Dockside Rusty Tap • Harbor Scrap & Repair",
+    shops: "Andy's Tech Vault",
     threat: "Crane Wrecker & GENERAL FANG"
   },
   {
@@ -1887,7 +1887,7 @@ export const ELLAY_DISTRICTS = [
     nx: 0.81, ny: 0.64,
     color: "#ffb84d",
     icon: "factory",
-    shops: "Foundry Brick Safehouse • Foundry Clinic",
+    shops: "Scrap & Repair • Brick Safehouse",
     threat: "Iron Mantis Walker & LORD RATCHET"
   },
   {
@@ -1898,7 +1898,7 @@ export const ELLAY_DISTRICTS = [
     nx: 0.76, ny: 0.16,
     color: "#ff5c7a",
     icon: "sky",
-    shops: "Airship Armory • Stowaway Crew Bazaar",
+    shops: "Airship Armory",
     threat: "OVERLORD GRIZZ & EMPEROR CALIBAN"
   },
   {
@@ -1909,7 +1909,7 @@ export const ELLAY_DISTRICTS = [
     nx: 0.25, ny: 0.30,
     color: "#7eff4d",
     icon: "park",
-    shops: "Park Scrap Garage • Mall Supply & Clinic",
+    shops: "Quarantine Clinic",
     threat: "BARREL-CHUCKER TOAD & MORTAR-BACK TORTOISE"
   },
   {
@@ -1920,7 +1920,7 @@ export const ELLAY_DISTRICTS = [
     nx: 0.56, ny: 0.24,
     color: "#ffd166",
     icon: "citadel",
-    shops: "Citadel Repair • Frontline Armory & Bazaar",
+    shops: "Resistance Bazaar",
     threat: "RIOT-SHIELD LYNX & EMPEROR CALIBAN (FINALE)"
   }
 ];

@@ -1,3 +1,4 @@
+import { fireGun } from "./arsenal.js?v=542";
 import { RUN_CYCLE } from "./sprites.js?v=542";
 import { devCheatDeath } from "./devmode.js?v=542";
 import { sound } from "./audio.js?v=542";
@@ -246,6 +247,7 @@ export class Player {
     this.idleTime = 0;
     this.bazookaAmmo = 0;
     this.flamethrowerTimer = 0;
+    this.special = null; // a homemade gun: js/arsenal.js
     this.passThroughTimer = 0;
   }
 
@@ -342,6 +344,8 @@ export class Player {
     const magic = magicOf(this), K = KINDS[magic], slugs = this.realGun && magic !== "comet" && magic !== "mist";
     const reach = magic === "comet" || isPetra && this.crouching ? 0 : 30 * this.sz; // the flash goes at the end of whatever is bolted on
     if (!slugs) fx.addMagic(magic, barrelX + Math.cos(worldAngle) * reach, barrelY + Math.sin(worldAngle) * reach, magic === "comet" ? 150 : magic === "mist" ? 54 : 62, 0.16);
+
+    if (this.special) { fireGun(this, projectiles, fx, barrelX + Math.cos(worldAngle) * 14 * this.sz, barrelY + Math.sin(worldAngle) * 14 * this.sz, worldAngle, dmg); return true; }
 
     // BAZOOKA: a great comet of light, and everybody near where it lands wakes up
     if (this.bazookaAmmo > 0) {
@@ -1950,6 +1954,7 @@ export class Enemy {
 
     // Frozen in Cryo ice, EMP-stunned, OR Stuck in Sticky Glue struggling to break free!
     if (this.freezeTimer > 0 || this.stunTimer > 0 || this.glueTimer > 0) {
+      if (this.bubbled > 0) { this.bubbled -= dt; if (this.vy > -80) this.vy = -80 + Math.sin(this.bubbled * 6) * 20; } // floating in a bubble (js/arsenal.js)
       if (this.freezeTimer > 0) this.freezeTimer = Math.max(0, this.freezeTimer - dt);
       if (this.stunTimer > 0) this.stunTimer = Math.max(0, this.stunTimer - dt);
       if (this.glueTimer > 0) {

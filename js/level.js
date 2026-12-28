@@ -36,7 +36,7 @@ export const CAMPAIGN_LEVELS = [
     theme: "city",
     accent: "#ff9f2e",
     problem: "Caliban's Syndicate detonated a solar-fission bomb in downtown Sector 07 and put Ratini and his giant Scrap-Mech in charge of the boulevard!",
-    objective: "Fight east through the ruins, resupply inside The Rusty Tap, Metro Supply, Clinic & Chems, and Scrap & Repair, and scrap Ratini's Titan Mech at the end of the road!",
+    objective: "Fight east through the ruins, resupply at The Rusty Tap and Metro Supply, climb the Hollow Tower, and scrap Ratini's Titan Mech at the end of the road!",
     threatTag: "THREAT: RATINI'S GIANT SCRAP-MECH",
     miniBossName: "⚠ RATINI: COLOSSAL TITAN SCRAP-MECH",
     miniBossBannerSub: "LEVEL 1 FINAL BOSS",
@@ -78,7 +78,7 @@ export const CAMPAIGN_LEVELS = [
     theme: "subway",
     accent: "#45e6a8",
     problem: "Sludge Gator flooded the Under-City Metro with glowing radioactive runoff and is pumping toxic ooze straight toward the underground civilian shelters!",
-    objective: "Fight through the flooded tunnels, gear up at the Underground Grand Bazaar and Subway Armory, zap CABLE-WHIP TARANTULA, and topple SLUDGE GATOR!",
+    objective: "Fight through the flooded tunnels, drop in on Harry and Milo at the record shop, zap CABLE-WHIP TARANTULA, and topple SLUDGE GATOR!",
     threatTag: "THREAT: CABLE-WHIP TARANTULA & SLUDGE GATOR",
     miniBossName: "⚠ CABLE-WHIP TARANTULA — HIGH-VOLTAGE SUBWAY BRUTE",
     miniBossBannerSub: "LEVEL 2 MID-BOSS // LIVE POWER CABLES",
@@ -108,7 +108,7 @@ export const CAMPAIGN_LEVELS = [
     theme: "docks",
     accent: "#5ceeff",
     problem: "Under cover of a midnight hurricane at Scrap Harbor, cybernetic warlord GENERAL FANG is directing naval airstrikes and arming Caliban's Syndicate fleet!",
-    objective: "Storm the rain-soaked piers, regroup at the Dockside Rusty Tap and Harbor Armory, ground SPARKS-WELDER WASP, and defeat GENERAL FANG!",
+    objective: "Storm the rain-soaked piers, gear up at Andy's Tech Vault, ground SPARKS-WELDER WASP, and defeat GENERAL FANG!",
     threatTag: "THREAT: SPARKS-WELDER WASP & GENERAL FANG",
     miniBossName: "⚠ SPARKS-WELDER WASP — AERIAL SHIPYARD TORCH BOSS",
     miniBossBannerSub: "LEVEL 4 MID-BOSS // AERIAL PLASMA BLOWTORCH",
@@ -138,7 +138,7 @@ export const CAMPAIGN_LEVELS = [
     theme: "factory",
     accent: "#ffb84d",
     problem: "Mad clockwork engineer LORD RATCHET seized Sergeant Socrates's Feather-Corps Foundry and built a towering Steam & Tesla Exo-Suit over the molten assembly lines!",
-    objective: "Cross the gearworks, restock at the Foundry Safehouse and Clinic & Chems, outmaneuver TIRE-ROLLER BRUISER, and dismantle LORD RATCHET'S Clockwork Exo-Suit!",
+    objective: "Cross the gearworks, restock at Scrap & Repair and the Brick Safehouse, outmaneuver TIRE-ROLLER BRUISER, and dismantle LORD RATCHET'S Clockwork Exo-Suit!",
     threatTag: "THREAT: TIRE-ROLLER BRUISER & LORD RATCHET",
     miniBossName: "⚠ TIRE-ROLLER BRUISER — FOUNDRY STEAMROLLER JUGGERNAUT",
     miniBossBannerSub: "LEVEL 5 MID-BOSS // SPIKED MONSTER-TREAD CHARGE",
@@ -168,7 +168,7 @@ export const CAMPAIGN_LEVELS = [
     theme: "skyfortress",
     accent: "#ff5c7a",
     problem: "Emperor Caliban launched his Sky-Fortress above the storm clouds with cyber-bear juggernaut OVERLORD GRIZZ guarding the flight deck ahead of Caliban's Command Bridge!",
-    objective: "Storm the flight deck, gear up at the Airship Armory & Bazaar, survive OVERLORD GRIZZ's twin-piston bull charges, and shut down DR. PINFEATHER before he blows up the bridge!",
+    objective: "Storm the flight deck, gear up at the Airship Armory, survive OVERLORD GRIZZ's twin-piston bull charges, and shut down DR. PINFEATHER before he blows up the bridge!",
     threatTag: "FINAL BOSSES: OVERLORD GRIZZ & DR. PINFEATHER",
     miniBossName: "⚠ OVERLORD GRIZZ — CYBER-BEAR JUGGERNAUT",
     miniBossBannerSub: "LEVEL 7 MID-BOSS // DIESEL BULL-CHARGE",
@@ -210,7 +210,7 @@ export const CAMPAIGN_LEVELS = [
     theme: "park",
     accent: "#7eff4d",
     problem: "After bailing out of his burning Sky-Fortress, Caliban triggered an experimental Chronos Rift inside Ellay's Overgrown Park — unleashing BARREL-CHUCKER TOAD and artillery warlord MORTAR-BACK TORTOISE!",
-    objective: "Fight through the mutant park, Jurassic rift, and ruined shopping mall, smash BARREL-CHUCKER TOAD, and silence MORTAR-BACK TORTOISE's heavy artillery!",
+    objective: "Fight through the mutant park, Jurassic rift, and ruined shopping mall, get patched up at the clinic, smash BARREL-CHUCKER TOAD, and silence MORTAR-BACK TORTOISE's heavy artillery!",
     threatTag: "THREAT: BARREL-CHUCKER TOAD & MORTAR-BACK TORTOISE",
     miniBossName: "⚠ BARREL-CHUCKER TOAD — TOXIC DRUM JUGGERNAUT",
     miniBossBannerSub: "LEVEL 8 MID-BOSS // RADIOACTIVE BARREL BARRAGE",
@@ -246,7 +246,7 @@ export const CAMPAIGN_LEVELS = [
     theme: "citadel",
     accent: "#ffd166",
     problem: "Cornered at Ellay's fortified City Hall & Courthouse, Emperor Caliban deployed his elite RIOT-SHIELD LYNX guard and locked down the steps!",
-    objective: "Breach the suburban barricades, fight through the ruined Courthouse, flank RIOT-SHIELD LYNX, and take down HOBART on the City Hall steps!",
+    objective: "Breach the suburban barricades, trade at the Resistance Bazaar, flank RIOT-SHIELD LYNX, and take down HOBART on the City Hall steps!",
     threatTag: "SIEGE: RIOT-SHIELD LYNX & HOBART",
     miniBossName: "⚠ RIOT-SHIELD LYNX — SYNDICATE ELITE GUARD",
     miniBossBannerSub: "LEVEL 10 MID-BOSS // ARMORED CAR-DOOR SHIELD",
@@ -702,6 +702,10 @@ const THEME_INFESTED_TEMPLATES = {
     { x: 5140, w: 160, doorTopY: 310, doorBotY: 545, name: "HIGH COURT CHAMBERS",    sign: "COURTHOUSE",    accent: "#ffae36", floors: 3, wallTop: "#33231d", wallBot: "#1f1410", trim: "#ffae36", floorCol: "#382924" }
   ]
 };
+
+// Every shop is in one place only, one or two to a street. (The Roxy, hideouts and bug buildings are not shops.) Change a list to move a shop; its door has to exist on that street.
+export const SHOPS_HERE = { 0: ["tavern", "supply"], 1: ["records"], 2: ["techvault"], 3: ["repair", "bunker"], 4: ["armory"], 5: ["clinic"], 6: ["bazaar"] };
+function onlyShops(doors, idx) { const seen = new Set(); return doors.filter((d) => { if (d.isDungeon) return true; const id = d.interiorId || d.id; if (!(SHOPS_HERE[idx] || []).includes(id) || seen.has(id)) return false; seen.add(id); return true; }); }
 
 function buildThemeInfestedDoors(theme, worldWidth, existingDoors = [], mbArena = null, bossArena = null, hordeArena = null) {
   const list = THEME_INFESTED_TEMPLATES[theme];
@@ -1301,7 +1305,7 @@ function buildLevel1Data() {
     hordeArena: hordeArena1,
     miniBossArena: mbArena1,
     bossArena: { triggerX: 999999, left: 999999, right: 999999 },
-    platforms: [...platforms, ...furniture], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
+    platforms: [...platforms, ...furniture], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: onlyShops(allDoors, 0), ladders: roofLadders, townsfolk: [], safes, destructibles
   };
 }
 
@@ -1587,7 +1591,7 @@ function buildChapterLevelData(levelIdx) {
     hordeArena,
     miniBossArena: mbArena,
     bossArena,
-    platforms: [platforms[0], ...awnings, ...furniture, ...buildRamps(meta.theme, worldWidth)], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: allDoors, ladders: roofLadders, townsfolk: [], safes, destructibles
+    platforms: [platforms[0], ...awnings, ...furniture, ...buildRamps(meta.theme, worldWidth)], crates, explosiveBarrels, pickups, hazards, checkpoints, enemySpawns, props: [], doors: onlyShops(allDoors, levelIdx), ladders: roofLadders, townsfolk: [], safes, destructibles
   };
 }
 
