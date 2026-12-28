@@ -265,7 +265,7 @@ export class Showdown {
   hurt(m, k, dmg, wall, from, src) {
     if (m.dead || this.over || this.cine) return; const { hooks } = this.env, me = m === this.hero, behind = from !== undefined && (from - m.x) * m.face < 0; m.flash = 0.16; m.calm = 0; void k;
     if (me) { dmg *= HIT * (behind ? 1.3 : 1) * (m.hot > 0 ? 1.25 : 1); if (behind && this.back <= 0) { this.back = 3.2; this.word(m.x - m.face * 500, -1150, "BEHIND YOU!", "#ff6a4a"); this.shout("behind"); } hooks.rumble(0.6, 0.6, 140); }
-    else { if (behind) { dmg *= 1.9; if ((this.backT ?? 0) <= this.t) { this.backT = this.t + 2.6; this.word(m.x, m.y - 1250, "BACK SHOT! DOUBLE DAMAGE!", "#ffe066"); this.shout("back"); } } dmg *= TOUGH * (m.hot > 0 ? 1.9 : 1); if (src) this.tally[src] = (this.tally[src] || 0) + dmg; }
+    else { if (behind && src) { dmg *= 1.9; if ((this.backT ?? 0) <= this.t) { this.backT = this.t + 2.6; this.word(m.x, m.y - 1250, "BACK SHOT! DOUBLE DAMAGE!", "#ffe066"); this.shout("back"); } } dmg *= TOUGH * (m.hot > 0 ? 1.9 : 1); if (src) this.tally[src] = (this.tally[src] || 0) + dmg; }
     if (m.shield > 0 && !(m.hot > 0)) { // the shield takes it first
       m.shield -= dmg * (m.block && !behind ? 0.3 : 1); m.shHit = 0.3; if (!me) { if (Math.random() < 0.1) this.shout("hide"); }
       if (m.shield <= 0) { m.shield = 0; m.shT = me ? 7 : 11; this.shake = 26; sound.playShieldBreak(); this.say(me ? "YOUR SHIELD IS DOWN!" : "HIS SHIELD IS DOWN! HIT HIM!", me ? "#ff8a7a" : "#ffe066", me ? 40 : 54); this.waves.push({ x: m.x, t: 0, r: 800 }); } return;
