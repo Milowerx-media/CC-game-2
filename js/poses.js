@@ -3,10 +3,10 @@
 // A pose that TALKS needs its mouth measured, in pixels of that picture: line = along the closed mouth from corner to corner, chin = the bottom
 // of the lower beak. Poses without a line still work, the mouth just stays the way it was drawn.
 // face = which way the character looks in the drawing: 1 right, -1 left. drawPose() flips him if you ask for the other way.
-import { PLANTED } from "./planted.js?v=548";
-import { withFace, hasFace, mouthOf, blinking } from "./faces.js?v=548";
-import { SHIFT } from "./facedata.js?v=548";
-import { hiPic } from "./hires.js?v=548";
+import { PLANTED } from "./planted.js?v=549";
+import { withFace, hasFace, mouthOf, blinking } from "./faces.js?v=549";
+import { SHIFT } from "./facedata.js?v=549";
+import { hiPic } from "./hires.js?v=549";
 const POSE = {
   blackpaw: { // redrawn December 2026 to match the war room: 640 tall, so about half the scale of the others
     "01": { f: "hands_behind_back", face: 1, line: [[106, 105.8], [116.5, 113.4], [132.3, 114.8], [149.2, 113.4], [159.5, 105.2]], chin: [132, 125.8] },
@@ -52,7 +52,7 @@ function faced(id, who, n, img, w, h, open, k, at) {
 export function loadPose(who, n) {
   const key = who + n, p = POSE[who] && POSE[who][n];
   if (!p) return null;
-  if (!pics.has(key)) { const i = hiPic(`assets/poses/${who}/${n}_${p.f}.webp?v=548`); pics.set(key, i); }
+  if (!pics.has(key)) { const i = hiPic(`assets/poses/${who}/${n}_${p.f}.webp?v=549`); pics.set(key, i); }
   const i = pics.get(key);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -61,7 +61,7 @@ export function loadPose(who, n) {
 // Falls back to the ordinary drawing for the poses that don't have one (jumping, startled).
 export function loadPlanted(who, n) {
   if (!PLANTED[who] || !PLANTED[who][n]) return loadPose(who, n);
-  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = hiPic(`assets/poses/planted/${who}_${n}.webp?v=548`); pics.set(key, i); }
+  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = hiPic(`assets/poses/planted/${who}_${n}.webp?v=549`); pics.set(key, i); }
   const i = pics.get(key); return i.complete && i.naturalWidth ? i : null;
 }
 // The Captain blinks: x, y, half width, half height of both eyes in each drawing.
@@ -120,7 +120,7 @@ const CLOSE_UP = {"socrates_10": [257, 190], "socrates_06": [253, 190], "socrate
 const TALK = {"socrates_10": [88.0, 0.0, 137.0, 137.0, 3], "socrates_06": [86.75, 0.0, 128.5, 128.5, 3], "socrates_14": [62.5, 5.75, 111.75, 111.75, 3], "socrates_18": [44.0, 0.0, 129.75, 129.75, 2], "betto_09": [31.5, 4.5, 122.75, 122.75, 3], "betto_15": [82.0, 12.75, 118.0, 118.0, 3], "betto_20": [46.25, 13.75, 118.5, 118.5, 3], "betto_11": [50.25, 16.75, 128.0, 128.25, 3], "petra_01": [39.0, 48.75, 122.0, 122.0, 3], "petra_06": [38.25, 46.0, 120.5, 120.5, 3], "petra_18": [27.5, 49.0, 119.75, 119.75, 3], "petra_12": [78.0, 55.5, 118.25, 118.5, 3], "cockatoo_02": [98.5, 65.0, 83.25, 83.5, 2], "cockatoo_03": [52.75, 55.25, 93.0, 93.0, 3], "cockatoo_11": [62.0, 44.25, 110.0, 110.0, 2], "cockatoo_15": [99.5, 47.75, 98.75, 98.75, 3], "cockatoo_16": [96.5, 59.75, 92.0, 92.0, 2], "cockatoo_20": [46.25, 53.75, 95.0, 95.0, 2], "blackpaw_01": [69.2, 39.6, 125.2, 125.2, 3], "blackpaw_02": [51.64, 21.62, 140.92, 140.92, 3]}, FACE = 400;
 export function loadClose(who, n) {
   const id = `${who}_${n}`; if (!CLOSE_UP[id]) return null;
-  const key = `close ${id}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/story/close_${id}.webp?v=548`; pics.set(key, i); if (TALK[id]) { const t = new Image(); t.src = `assets/story/talk_${id}.webp?v=548`; pics.set(`talk ${id}`, t); } }
+  const key = `close ${id}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/story/close_${id}.webp?v=549`; pics.set(key, i); if (TALK[id]) { const t = new Image(); t.src = `assets/story/talk_${id}.webp?v=549`; pics.set(`talk ${id}`, t); } }
   const i = pics.get(key); return i.complete && i.naturalWidth ? i : null;
 }
 export const hasClose = (who, n) => Boolean(CLOSE_UP[`${who}_${n}`]);

@@ -2,15 +2,13 @@
 const L = (who, pose, id, ...texts) => texts.map((text, i) => ({ who, pose, text, id: `s4_${id}_${i + 1}` }));
 export const LINES = {
   cat: L("betto", "11", "cat", "Uh, guys? Who ordered the giant cat?"),
-  hide: [ // nothing works yet: his joints are hidden in the armor. These come one after the other.
+  hide: [ // while his shield is still up
     ...L("petra", "12", "hide_p", "I'm hitting him and nothing's happening!"), ...L("socrates", "14", "hide_s", "My rockets bounce right off! What's he made of, bad manners?"),
-    ...L("betto", "09", "hide_t", "I shot him! He went CLANG! Is that good?"), ...L("cockatoo", "11", "hide_c", "He's got to have a weak spot. Find me his joints!"), ...L("petra", "06", "hide_q", "I can't see them. It's all smoke and armor out here!")
+    ...L("betto", "09", "hide_t", "I shot him! He went CLANG! Is that good?")
   ],
-  beacon: L("blackpaw", "01", "beacon", "Hold on, squad. I'm lighting him up."),
-  seen: L("cockatoo", "02", "seen", "There! The orange! Hit everything that glows!"),
   hitP: L("petra", "18", "hit_p", "That's working! Keep him still!", "Right in the shoulder pad. Those are SO last century.", "He felt that one!"),
   hitS: L("socrates", "10", "hit_s", "Direct hit! Write that one down!", "That's coming loose! I know loose when I hear it!", "Now we're cooking!"),
-  hitT: L("betto", "15", "hit_t", "What do you call a robot with bad knees? Anything you want, he can't catch you!", "I'm helping! Am I helping?", "What do you call a giant cat? Um. SIR?", "Why did the robot cross the road? Because we threw him!", "I shot the orange thing! It was the good orange thing, right?"),
+  hitT: L("betto", "15", "hit_t", "What do you call a robot with bad knees? Anything you want, he can't catch you!", "I'm helping! Am I helping?", "What do you call a giant cat? Um. SIR?", "Why did the robot cross the road? Because we threw him!"),
   dryP: L("petra", "12", "dry_p2", "Click? I don't do click. Reload me!"),
   dryS: L("socrates", "14", "dry_s", "I'm out! Where's my ammo, kid?", "Fist's empty! Betto! Rockets! Now!"),
   fetch: L("betto", "09", "fetch", "I'm on it! What was it again?", "Back in a second! Nobody win without me!", "Going shopping! Anybody want a snack?"),
@@ -27,3 +25,4 @@ export const LINES = {
   wreck: L("socrates", "06", "wreck", "I'll fix that building later."),
   limb: L("cockatoo", "20", "limb", "One less thing to hit us with!", "It's coming off! Don't let up!")
 };
+export const HUE = { gun: "#ff5fb8", fist: "#62ff5a", ray: "#45e0ff", chest: "#ffc933", shield: "#7f9bff", hand: "#ffffff", storm: "#fff2c0" }; // every weapon has its own color, everywhere

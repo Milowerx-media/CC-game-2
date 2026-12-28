@@ -1,15 +1,16 @@
 // The crew of the Feathernator (js/mech.js): the opening, who shoots what, ammunition, Betto and his flying bathtub, Blackpaw's beacon, arms that fly off, and what everybody shouts.
 // These are methods of the Showdown, kept in their own file. this.K holds the painted pieces and numbers of mech.js.
-import { sound } from "./audio.js?v=548";
-import { ok } from "./skyrun.js?v=548";
-import { LINES } from "./mechlines.js?v=548";
-import { drawClose, drawFace, loadClose } from "./poses.js?v=548";
-import { talkOpen } from "./beaks.js?v=548";
+import { sound } from "./audio.js?v=549";
+import { ok } from "./skyrun.js?v=549";
+import { HUE, LINES } from "./mechlines.js?v=549";
+import { drawClose, drawFace, loadClose } from "./poses.js?v=549";
+import { talkOpen } from "./beaks.js?v=549";
 
 const W = 1280, H = 720, RAD = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (t) => (t = clamp(t, 0, 1), t * t * (3 - 2 * t)), rnd = (a, b) => a + Math.random() * (b - a);
 export const FULL = { gun: 48, fist: 6 }; // how much fits in Petra's cannon and Socrates's fist
-const GAP = { gun: 0.12, fist: 0.5 }, AWAY = 9, RAY = 6; // seconds between shots, how long the arms fly on their own, how long the eyes need to charge
+const WHO = { gun: "PETRA", fist: "SOCRATES", ray: "EYES", chest: "CHEST", hand: "HIT", storm: "STORM" }, HEAT = { gun: 1.25, fist: 5.5 }; // what each shot adds to the heat
+const GAP = { gun: 0.14, fist: 0.65 }, AWAY = 9, RAY = 6; // seconds between shots, how long the arms fly on their own, how long the eyes need to charge
 const NAME = { petra: ["PETRA", "#ff8fc8"], socrates: ["SOCRATES", "#ff8a5c"], betto: ["BETTO", "#7cc8ff"], cockatoo: ["CAPTAIN", "#8ff0a4"], blackpaw: ["BLACKPAW", "#ffc845"] };
 const INTRO = { out: 2.4, name: 2.5, p1: 3.2, p2: 3.7, p3: 4.2, fire: 4.9, glow: 5.7, fly: 7.3, drop: 10.4, end: 13.2 };
 
@@ -21,7 +22,7 @@ export const crew = {
   speak(l) { this.talk = { ...l, t: 0, life: 1.5 + l.text.length * 0.045 }; this.quietT = this.talk.life + rnd(1.6, 3.4); loadClose(l.who, l.pose); this.env.hooks.line(l.id, l.text, l.who); },
   moveTalk(dt) { this.quietT = Math.max(0, this.quietT - dt); const q = this.talk; if (q) { q.t += dt; if (q.t > q.life) this.talk = null; } },
   drawTalk(c, time) {
-    const q = this.talk; if (!q) return; const k = Math.min(1, q.t / 0.16, (q.life - q.t) / 0.16), [n, col] = NAME[q.who], touch = this.env.input && this.env.input() === "touch", x = 22 - (1 - k) * 470, y = this.cine || !touch ? 556 : 176; c.save(); c.globalAlpha = clamp(k * 1.4, 0, 1);
+    const q = this.talk; if (!q) return; const k = Math.min(1, q.t / 0.16, (q.life - q.t) / 0.16), [n, col] = NAME[q.who], touch = this.env.input && this.env.input() === "touch", x = 22 - (1 - k) * 470, y = this.cine || !touch ? 490 : 210; c.save(); c.globalAlpha = clamp(k * 1.4, 0, 1);
     c.fillStyle = "rgba(8,10,16,.86)"; c.beginPath(); c.roundRect(x, y, 372, 94, 10); c.fill(); c.strokeStyle = col; c.lineWidth = 3; c.stroke(); c.save(); c.beginPath(); c.roundRect(x + 6, y + 6, 100, 82, 7); c.clip(); c.fillStyle = "#22303a"; c.fillRect(x, y, 110, 94); drawClose(c, q.who, q.pose, x + 56, y + 96, 104, 1, q.t < q.life - 0.7 ? talkOpen(time) : 0); c.restore();
     c.textAlign = "left"; c.font = "900 14px Inter, sans-serif"; c.fillStyle = col; c.fillText(n, x + 118, y + 24); c.font = "700 14.5px Inter, sans-serif"; c.fillStyle = "#fff"; let row = "", yy = y + 43; for (const w of q.text.split(" ")) { const t = row ? `${row} ${w}` : w; if (c.measureText(t).width > 240) { c.fillText(row, x + 118, yy); row = w; yy += 17; } else row = t; } c.fillText(row, x + 118, yy); c.restore();
   },
@@ -45,7 +46,7 @@ export const crew = {
     const T = this.cine.t, h = this.hero, b = this.boss2; if (T < INTRO.out) { const k = ease(T / INTRO.out); return [lerp(h.x + 250, h.x + 40, k), lerp(-760, -640, k), lerp(2, 0.5, k), 99]; } if (T < INTRO.fly) return [h.x + 40, -640, 0.5, 3]; if (!this.cine.down) { const k = ease((T - INTRO.fly) / 1.6); return [lerp(h.x, 420, k), lerp(-640, b.held ? -1640 : -1300, k), lerp(0.5, 0.2, k), 3]; } return [120, -640, 0.4, 3];
   },
   drawCine(ctx) { // Petra's gun room shrinks into the cannon arm
-    const c = this.cine; if (!c || c.t > 1.1) return; if (!this.room) { this.room = new Image(); this.room.src = "assets/story/mech_gunroom.webp?v=548"; } if (!ok(this.room)) return; const k = ease(c.t / 1.1), p = this.toScreen(...this.hero.at(this.hero.J.arms ? this.hero.J.arms.near.E : [0, -700])), w = lerp(1500, 120, k), h = w * 9 / 16; ctx.save(); ctx.globalAlpha = 1 - ease((k - 0.45) / 0.55); ctx.drawImage(this.room, lerp(W / 2, p[0], k) - w / 2, lerp(H / 2, p[1], k) - h / 2, w, h); ctx.restore();
+    const c = this.cine; if (!c || c.t > 1.1) return; if (!this.room) { this.room = new Image(); this.room.src = "assets/story/mech_gunroom.webp?v=549"; } if (!ok(this.room)) return; const k = ease(c.t / 1.1), p = this.toScreen(...this.hero.at(this.hero.J.arms ? this.hero.J.arms.near.E : [0, -700])), w = lerp(1500, 120, k), h = w * 9 / 16; ctx.save(); ctx.globalAlpha = 1 - ease((k - 0.45) / 0.55); ctx.drawImage(this.room, lerp(W / 2, p[0], k) - w / 2, lerp(H / 2, p[1], k) - h / 2, w, h); ctx.restore();
   },
   drawHeli(c, x, y, a, dir, time, k = 0.72, flash = 0) {
     const { P, pic } = this.K, im = pic("heli"), p = P.heli; if (!im) return; c.save(); c.translate(x, y); c.scale(dir * k, k); c.rotate(a); c.translate(-p.a[0], -p.a[1]); if (flash > 0) c.globalAlpha = 0.5; c.drawImage(im, 0, 0, p.w, p.h);
@@ -58,23 +59,24 @@ export const crew = {
 
   // ---------------------------------------------------------------- triggers. Left: Socrates. Right: Petra. The Captain has a bomb on his head.
   crewWork(dt, inputs) {
-    const h = this.hero, one = inputs[0] || {}, by = (r) => (this.crew[r] !== undefined ? inputs[this.crew[r]] || {} : null); for (const k in this.cd) this.cd[k] -= dt; h.aim = h.aimFar = null; this.tapL = Math.max(0, this.tapL - dt); this.tapH = Math.max(0, this.tapH - dt); this.moveArms(dt);
+    const h = this.hero, one = inputs[0] || {}, by = (r) => (this.crew[r] !== undefined ? inputs[this.crew[r]] || {} : null); for (const k in this.cd) this.cd[k] -= dt; h.aim = h.aimFar = null; this.tapL = Math.max(0, this.tapL - dt); this.tapH = Math.max(0, this.tapH - dt); this.moveArms(dt); this.chestStep(dt);
     const any = (q) => q.shoot || q.lt || q.rt, pg = by("gun"), pf = by("fist"), g = pg || one, f = pf || one, want = { gun: pg ? any(pg) : one.rt || (one.shoot && !one.rb), fist: pf ? any(pf) : one.lt || this.tapL > 0 || this.held.l, head: one.rb || this.tapH > 0 || this.held.h };
+    if (h.block || h.hot > 0 || this.chest > 0) want.gun = want.fist = want.head = false;
     if (pf && pf.punch && !h.move && !h.lost.sf) this.start(h, "jab"); if (pg && pg.punch && !h.move && !h.lost.sn) this.start(h, "cross"); this.shooting = want.gun || want.fist;
     for (const [r, k, inp, spd, kind, dmg] of [["gun", "near", g, 5200, "shell", 2.1], ["fist", "far", f, 3500, "rocket", 10]]) {
-      if (!want[r]) { this.dry[r] = false; continue; } const pod = this.pods[k], from = pod ? [pod.x, pod.y] : h.at(h.J[k]), t = this.aimAt(inp, from, Boolean(pod)); if (!pod && h.stun > 0) continue;
+      if (!want[r]) { this.dry[r] = false; continue; } const pod = this.pods[k], from = pod ? [pod.x, pod.y] : h.at(h.J[k]), t = this.aimAt(inp, from, Boolean(pod));
       let A = pod ? Math.atan2(t[1] - from[1], t[0] - from[0]) : clamp(Math.atan2(t[1] - from[1], (t[0] - from[0]) * h.face), -1.35, 0.95); if (pod) { pod.face = Math.cos(A) >= 0 ? 1 : -1; pod.aim = A; } else if (k === "near") h.aim = { near: A / RAD }; else h.aimFar = A / RAD;
-      if (this.cd[r] > 0) continue; if (this.ammo[r] <= 0) { if (!this.dry[r]) { this.dry[r] = true; sound.playUiSelect(); this.word(from[0], from[1] - 160, "EMPTY!", "#ff9f7a"); this.shout(r === "gun" ? "dryP" : "dryS"); this.ships[r === "gun" ? 1 : 0].want = true; } continue; }
-      const M = h.move; if (!pod && M && (M.arm === k || M.arm === "both")) continue; this.cd[r] = GAP[r]; this.ammo[r]--; if (r === "fist") this.tapL = 0;
+      if (this.cd[r] > 0) continue; 
+      const M = h.move; if (!pod && M && (M.arm === k || M.arm === "both")) continue; this.cd[r] = GAP[r]; if (!pod) this.warm(h, HEAT[r]); if (r === "fist") this.tapL = 0;
       if (pod) { const e = [pod.x + Math.cos(A) * 240, pod.y + Math.sin(A) * 240]; this.shots.push({ x: e[0], y: e[1], vx: Math.cos(A) * spd, vy: Math.sin(A) * spd, dmg, kind, good: true, t: 0 }); this.booms.push({ x: e[0], y: e[1], s: 0.4, t: 0.2, a: 0 }); kind === "rocket" ? sound.playExplosion(false) : sound.playMechGun(); }
       else { if (k === "near") h.arm.near[1] = A / RAD; else { h.arm.far = [30, A / RAD]; } this.fire(h, k, dmg, spd, kind); }
     }
     // The Captain: a pulse ray out of both eyes for as long as it is charged
-    this.eye = Math.max(0, this.eye - dt * 3); if (want.head && !this.rayOn && this.ray > 0.3 && h.stun <= 0) { this.rayOn = true; sound.playMechBeam(0.8); this.shout("bomb"); } if (!want.head || this.ray <= 0 || h.stun > 0) this.rayOn = false;
+    this.eye = Math.max(0, this.eye - dt * 3); if (want.head && !this.rayOn && this.ray > 0.3 && !(h.hot > 0)) { this.rayOn = true; sound.playMechBeam(0.8); this.shout("bomb"); } if (!want.head || this.ray <= 0) this.rayOn = false;
     if (this.rayOn) {
-      this.ray = Math.max(0, this.ray - dt / 1.7); this.eye = 1; const S = this.eyeAt(), t = this.aimAt(one.stick || one.aim ? one : null, S, false), a = Math.atan2(t[1] - S[1], t[0] - S[0]), D = 3200, b = this.boss2; let end = D; const near = (x, y) => { const along = (x - S[0]) * Math.cos(a) + (y - S[1]) * Math.sin(a), off = Math.abs((y - S[1]) * Math.cos(a) - (x - S[0]) * Math.sin(a)); return along > 0 ? [along, off] : [9e9, 9e9]; };
+      this.ray = Math.max(0, this.ray - dt / 1.7); this.warm(h, dt * 14); this.eye = 1; const S = this.eyeAt(), t = this.aimAt(one.stick || one.aim ? one : null, S, false), a = Math.atan2(t[1] - S[1], t[0] - S[0]), D = 3200, b = this.boss2; let end = D; const near = (x, y) => { const along = (x - S[0]) * Math.cos(a) + (y - S[1]) * Math.sin(a), off = Math.abs((y - S[1]) * Math.cos(a) - (x - S[0]) * Math.sin(a)); return along > 0 ? [along, off] : [9e9, 9e9]; };
       let part = null; if (!b.dead) { for (const k of ["sf", "sn", "kf", "kn", "core"]) if (!b.lost[k]) { const q = near(...b.joint(k)); if (q[1] < 210 && q[0] < end) { end = q[0]; part = k; } } } this.rayTo = [S[0] + Math.cos(a) * end, S[1] + Math.sin(a) * end]; this.rayTick = (this.rayTick || 0) - dt;
-      if (this.rayTick <= 0) { this.rayTick = 0.1; if (part) { this.hurt(b, part, 2.8, false, h.x); this.boom(...this.rayTo, 0.4); b.kx += h.face * 70; } for (const e of this.air) if (e.hp > 0) { const q = near(e.x, e.y); if (q[1] < e.r + 40 && q[0] < end + 200) this.hitAir(e, 3); } for (let n = 0; n < 2; n++) { const d = rnd(300, end); this.city.shot(S[0] + Math.cos(a) * d, S[1] + Math.sin(a) * d, 70, h.face, {}); } this.shake = Math.max(this.shake, 9); }
+      if (this.rayTick <= 0) { this.rayTick = 0.1; if (part) { this.hurt(b, part, 2.8, false, h.x, "ray"); this.boom(...this.rayTo, 0.5, HUE.ray); b.kx += h.face * 70; } for (const e of this.air) if (e.hp > 0) { const q = near(e.x, e.y); if (q[1] < e.r + 40 && q[0] < end + 200) this.hitAir(e, 3); } for (let n = 0; n < 2; n++) { const d = rnd(300, end); this.city.shot(S[0] + Math.cos(a) * d, S[1] + Math.sin(a) * d, 70, h.face, {}); } this.shake = Math.max(this.shake, 9); }
     } else this.ray = Math.min(1, this.ray + dt / RAY);
   },
   eyeAt() { const h = this.hero, J = h.J, p = this.K.P.h_head, a = J.lean + h.headA, x = p.eye[0] + 26 - p.a[0], y = p.eye[1] - p.a[1]; return h.at([J.neck[0] + x * Math.cos(a) - y * Math.sin(a), J.neck[1] + x * Math.sin(a) + y * Math.cos(a)]); },
@@ -84,13 +86,13 @@ export const crew = {
   },
   aimAt(inp, from, free) { // right stick or mouse if somebody uses it. Otherwise the closest trouble in front of the gun.
     const h = this.hero, b = this.boss2; if (inp && inp.stick) return [from[0] + inp.stick.x * 3000, from[1] + inp.stick.y * 3000]; if (inp && inp.aim) return this.toWorld(inp.aim.x, inp.aim.y); const front = (x) => free || (x - h.x) * h.face > 0; let best = null, d0 = 2300;
-    for (const a of this.air) if (a.hp > 0 && front(a.x)) { const d = Math.hypot(a.x - from[0], a.y - from[1]) * (a.k === "blimp" ? 1.3 : 1); if (d < d0) { d0 = d; best = [a.x, a.y]; } } const bd = Math.abs(b.x - from[0]); if (front(b.x) && !b.dead && (!best || bd < d0 + 500)) { const { JOINTS } = this.K; let k = "core", s = 9; if (this.lamp > 1.4) for (const q of ["sf", "sn", "kf", "kn"]) if (!b.lost[q] && b.j[q] / JOINTS[q][1] < s) { s = b.j[q] / JOINTS[q][1]; k = q; } best = b.joint(k); }
+    for (const a of this.air) if (a.hp > 0 && front(a.x)) { const d = Math.hypot(a.x - from[0], a.y - from[1]) * (a.k === "blimp" ? 1.3 : 1); if (d < d0) { d0 = d; best = [a.x, a.y]; } } const bd = Math.abs(b.x - from[0]); if (front(b.x) && !b.dead && (!best || bd < d0 + 500)) { best = b.joint("core"); }
     return best || [from[0] + h.face * 2000, from[1] - 60];
   },
   dropBomb() { if (this.cine) { this.cine.skip = true; return true; } if (this.over) return false; this.tapL = 0.4; return true; }, // the bomb button is Socrates's trigger
   hooksOn() { // keyboard, mouse and fingers: hold G or the right mouse button for Socrates, E for the bomb on the head
     if (this.wired) return; this.wired = true; const live = () => this.env.state.sky === this && this.env.state.mode === "playing", set = (k, v) => { this.held[k] = v && live(); };
-    addEventListener("keydown", (e) => { if (e.code === "KeyG") set("l", true); if (e.code === "KeyE" && live()) set("h", true); }); addEventListener("keyup", (e) => { if (e.code === "KeyG") this.held.l = false; if (e.code === "KeyE") this.held.h = false; }); addEventListener("mousedown", (e) => { if (e.button === 2) set("l", true); if (e.button === 1) set("h", true); }); addEventListener("mouseup", (e) => { if (e.button === 2) this.held.l = false; if (e.button === 1) this.held.h = false; });
+    addEventListener("keydown", (e) => { if (e.code === "KeyG") set("l", true); if (e.code === "KeyQ") set("q", true); if (e.code === "KeyE" && live()) set("h", true); }); addEventListener("keyup", (e) => { if (e.code === "KeyG") this.held.l = false; if (e.code === "KeyQ") this.held.q = false; if (e.code === "KeyE") this.held.h = false; }); addEventListener("mousedown", (e) => { if (e.button === 2) set("l", true); if (e.button === 1) set("h", true); }); addEventListener("mouseup", (e) => { if (e.button === 2) this.held.l = false; if (e.button === 1) this.held.h = false; });
     addEventListener("pointerdown", (e) => { if (!live() || e.pointerType === "mouse" || !e.target || e.target.tagName !== "CANVAS") return; const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; if (Math.abs(x - W / 2 - 34) < 90 && y > 560) this.tapH = 0.4; });
   },
 
@@ -98,11 +100,51 @@ export const crew = {
   // They circle the whole fight: z = -1 is far away behind the buildings, +1 is right in front of the camera.
   tubStart() { const S = (who, job, n) => ({ who, r: job, x: -1900 - n * 900, y: -1500 - n * 300, z: n ? -0.8 : 0.6, vx: 900, vy: 0, a: 0, face: 1, cd: 0, job: "fight", t: n * 3.1, load: [], want: false, warp: 0, show: 1 }); this.ships = [S("betto", "fist", 0), S("blackpaw", "gun", 1)]; this.ammo = { ...FULL }; this.dry = {}; this.ray = 1; this.eye = 0; this.rayOn = false; },
   spot(r) { const h = this.hero, k = r === "gun" ? "near" : "far", pod = this.pods[k]; if (pod) return [pod.x, pod.y - 230]; const a = h.J.arms[k], p = h.at([(a.E[0] + a.H[0]) / 2, (a.E[1] + a.H[1]) / 2]); return [p[0] + (r === "gun" ? -h.face * 60 : h.face * 40), p[1] - 235]; },
-  filled(r) { this.ammo[r] = FULL[r]; this.dry[r] = false; const p = this.spot(r); this.word(p[0], p[1] - 100, "RELOADED!", "#8ff0a4"); sound.playPowerup(); sound.playMechHit(0.3); if (this.env.fx.burstSparks) this.env.fx.burstSparks(...this.toScreen(p[0], p[1] + 160), 12, "#ffd166"); this.shout(r === "gun" ? "loadP" : "loadS"); },
+  filled(r) { // a fresh power pack: he is back on his feet
+    const h = this.hero; if (!(h.hot > 0)) return; h.hot = 0; h.heat = 15; const p = this.spot(r); this.word(p[0], p[1] - 100, "POWER BACK ON!", "#8ff0a4"); sound.playPowerup(); sound.playMechHit(0.3); if (this.env.fx.burstSparks) this.env.fx.burstSparks(...this.toScreen(p[0], p[1] + 160), 12, "#ffd166"); this.shout(r === "gun" ? "loadP" : "loadS", true);
+  },
+
+  // ---------------------------------------------------------------- power: everything he does makes heat. Too much and he shuts down for a few seconds, and so does the Megacat
+  warm(m, n) { if (m.hot > 0 || this.cine || this.over) return; m.heat += n; if (n > 0.5) m.heatT = m === this.hero ? 0.55 : 1.1; if (m.heat >= 100) this.overload(m); },
+  overload(m) {
+    const me = m === this.hero; m.heat = 100; m.hot = m.hotMax = me ? 5 : 4.6; m.move = null; m.beam = 0; m.block = 0; m.slamming = false; m.power = 0; this.rayOn = false; this.chest = 0; this.shake = 20; sound.playExplosion(false); sound.playWarning();
+    this.say(me ? "OVERLOADED! HANG ON!" : "CALIBAN OVERLOADED! LET HIM HAVE IT!", me ? "#ff8a4a" : "#ffe066", me ? 46 : 50); if (me) { for (const q of this.ships) q.want = true; this.talk = null; this.shout(Math.random() < 0.5 ? "dryP" : "dryS", true); }
+  },
+  power(m, dt) { // heat, shield and foot rockets, the same for both
+    const me = m === this.hero; m.heatT -= dt; m.calm += dt; m.shHit = Math.max(0, m.shHit - dt); m.jets = Math.max(0, m.jets - dt); if (m.ground) m.fuel = Math.min(1, m.fuel + dt / 1.4);
+    if (m.hot > 0) { m.hot -= dt; m.heat = 100 * Math.max(0, m.hot / m.hotMax); if (Math.random() < 0.3) this.bricks.dust(m.x + rnd(-200, 200), m.y - rnd(700, 1100), 90, 1); if (m.hot <= 0) { m.hot = 0; m.heat = 0; if (!me) { m.cd = 1.1; this.say("HE'S BACK UP!", "#ff9f7a", 40, 190); } } } else if (m.heatT <= 0) m.heat = Math.max(0, m.heat - dt * (me ? 30 : 4));
+    if (m.shield <= 0) { m.shT -= dt; if (m.shT <= 0) { m.shield = m.shMax * (me ? 0.7 : 0.5); sound.playPowerup(); this.word(m.x, m.y - 1300, "SHIELD BACK UP!", me ? HUE.shield : "#ff7a3c"); } } else if (me && m.calm > 2.5 && !m.block) m.shield = Math.min(m.shMax, m.shield + dt * 9); if (m.block && !(m.hot > 0)) m.shield = Math.max(0.5, m.shield - dt * 1.5);
+    const k = me ? m.hp / m.max : m.core / this.K.CORE, wear = k > 0.78 ? 0 : k > 0.52 ? 1 : k > 0.27 ? 2 : 3; if (wear > (m.wear || 0) && me) { this.boom(m.x + rnd(-150, 150), -800, 1.2); this.word(m.x, -1250, ["", "ARMOR CRACKED!", "WE'RE COMING APART!", "ONE MORE LIKE THAT AND WE'RE DONE!"][wear], "#ff8a7a"); } m.wear = wear; if (k < 0.5 && Math.random() < (0.5 - k) * 0.5) this.bricks.dust(m.x + rnd(-160, 160), m.y - rnd(500, 1100), 80, 1);
+    if (!me) { this.tallyT -= dt; if (this.tallyT <= 0) { this.tallyT = 0.55; let i = 0; for (const q in this.tally) { const n = Math.round(this.tally[q] * 10); if (n > 0) this.word(m.x + (i % 2 ? 330 : -330), m.y - 950 - i * 130, `${WHO[q]} ${n}`, HUE[q]); i++; } this.tally = {}; } }
+  },
+  chestBlast() {
+    const h = this.hero; if (this.chest > 0) return; if (this.chestCd > 0) { this.say(`CHEST BLAST IN ${Math.ceil(this.chestCd)}`, HUE.chest, 32, 190); return; } this.chest = 1.25; this.chestCd = 7; this.warm(h, 26); if (h.hot > 0) return; this.say("CHEST BLAST!", HUE.chest, 60); sound.playSuperMove("cockatoo"); this.shout("bomb");
+  },
+  chestStep(dt) {
+    const h = this.hero, b = this.boss2; this.chestCd = Math.max(0, this.chestCd - dt); if (!(this.chest > 0)) return; const was = this.chest; this.chest -= dt; if (this.chest > 0.85) return; if (was > 0.85) sound.playMechBeam(0.9); this.shake = Math.max(this.shake, 10); this.chestTick = (this.chestTick || 0) - dt; if (this.chestTick > 0) return; this.chestTick = 0.1;
+    const S = h.joint("core"), d = (b.x - h.x) * h.face, hit = d > 0 && d < 2600 && Math.abs(b.y - h.y) < 700 && !b.dead; this.chestTo = hit ? d - 120 : 2600; for (const a of this.air) if (a.hp > 0 && Math.abs(a.y - S[1]) < 260 && (a.x - h.x) * h.face > 0) this.hitAir(a, 9); this.city.shot(S[0] + h.face * rnd(400, this.chestTo), S[1] + rnd(-60, 60), 90, h.face, {});
+    if (!hit) return; if (b.beam > 0 && (h.x - b.x) * b.face > 0) { b.beam = 0; b.power = 0; b.heat = 100; this.boom((h.x + b.x) / 2, S[1], 3, HUE.chest); this.hitstop = 0.15; this.overload(b); this.say("YOU BLEW OUT HIS FURNACE!", "#ffe066", 56); } this.hurt(b, "core", 4.2, false, h.x, "chest"); b.kx += h.face * 150; this.boom(b.x - h.face * 120, S[1] + rnd(-90, 90), 0.7, HUE.chest);
+  },
+  drawChest(c, time) {
+    if (!(this.chest > 0)) return; const h = this.hero, S = h.joint("core"), f = h.face; c.save(); c.globalCompositeOperation = "lighter"; if (this.chest > 0.85) { const r = 90 + (1.25 - this.chest) * 700, g = c.createRadialGradient(...S, 8, ...S, r); g.addColorStop(0, "rgba(255,250,215,1)"); g.addColorStop(1, "rgba(255,190,40,0)"); c.fillStyle = g; c.fillRect(S[0] - r, S[1] - r, r * 2, r * 2); }
+    else { const k = Math.min(1, (0.85 - this.chest) * 9, this.chest * 7), D = this.chestTo || 2600; for (const [w, col] of [[210, "rgba(255,180,30,.4)"], [120, "rgba(255,210,60,.7)"], [52, "rgba(255,252,225,.98)"]]) { const q = w * k * (0.9 + Math.sin(time * 55) * 0.1); c.fillStyle = col; c.beginPath(); c.moveTo(S[0], S[1] - q * 0.35); c.lineTo(S[0] + f * D, S[1] - q * 0.55); c.lineTo(S[0] + f * D, S[1] + q * 0.55); c.lineTo(S[0], S[1] + q * 0.35); c.fill(); } } c.restore();
+  },
+  drawShield(c, m, time) {
+    const me = m === this.hero; if (m.shield <= 0 || m.hot > 0 || m.gone) return; const a = m.block ? 0.95 : m.shHit > 0 ? m.shHit * 2.4 : 0; if (a <= 0.02) return; const y = m.y - 640, R = 560, V = 740, k = 0.4 + 0.6 * m.shield / m.shMax, col = me ? "110,150,255" : "255,110,50"; c.save(); c.translate(m.x, y); c.scale(R, V); const g = c.createRadialGradient(0, 0, 0.45, 0, 0, 1); g.addColorStop(0, `rgba(${col},${0.06 * a})`); g.addColorStop(0.8, `rgba(${col},${0.28 * a * k})`); g.addColorStop(1, `rgba(${col},${0.75 * a * k})`); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore();
+    c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = `rgba(${me ? "200,215,255" : "255,205,160"},${a * 0.9})`; c.lineWidth = 9 + Math.sin(time * 22) * 3; c.beginPath(); c.ellipse(m.x, y, R, V, 0, 0, 7); c.stroke(); c.restore();
+  },
+  drawWear(c, m, time) { // fire coming out of the cracks, and red hot when he has overloaded
+    const J = m.J; if (!J || !J.core) return; const k = m.wear || 0; c.save(); c.globalCompositeOperation = "lighter"; const fire = (p, s) => { const [x, y] = m.at(p); for (const [w, h, col] of [[60, 190, "rgba(255,70,10,.5)"], [38, 130, "rgba(255,160,40,.65)"], [18, 70, "rgba(255,240,190,.8)"]]) { const q = h * s * (0.8 + Math.random() * 0.4), z = w * s; c.fillStyle = col; c.beginPath(); c.moveTo(x - z / 2, y); c.quadraticCurveTo(x - z * 0.5, y - q * 0.5, x + Math.sin(time * 14 + x) * 14, y - q); c.quadraticCurveTo(x + z * 0.5, y - q * 0.5, x + z / 2, y); c.fill(); } };
+    if (k > 1) fire([J.neck[0] - 70, J.neck[1] + 110], 1); if (k > 2) { fire([J.waist[0] + 60, J.waist[1] - 20], 1.2); fire([J.near[0], J.near[1] + 10], 0.9); }
+    if (m.hot > 0 || m.heat > 72) { const S = m.at([J.core[0], J.core[1] - 60]), a = m.hot > 0 ? 0.4 + 0.25 * Math.sin(time * 9) : (m.heat - 72) / 28 * 0.35, g = c.createRadialGradient(...S, 20, ...S, 480); g.addColorStop(0, `rgba(255,120,40,${a})`); g.addColorStop(1, "rgba(255,40,0,0)"); c.fillStyle = g; c.fillRect(S[0] - 480, S[1] - 480, 960, 960); if (m.hot > 0) { c.strokeStyle = "#cfeaff"; c.lineWidth = 6; for (let i = 0; i < 3; i++) { let x = S[0] + rnd(-260, 260), y = S[1] + rnd(-300, 400); c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 4; j++) c.lineTo((x += rnd(-70, 70)), (y += rnd(-70, 70))); c.stroke(); } } } c.restore();
+  },
+  drawHeat(c, time) {
+    for (const [m, x, al] of [[this.hero, 42, "left"], [this.boss2, 1238, "right"]]) { const r = al === "right", w = 210, k = clamp(m.heat / 100, 0, 1), hot = m.hot > 0, on = Math.floor(time * 7) % 2, x0 = r ? x - w : x; c.fillStyle = "rgba(10,8,12,.8)"; c.beginPath(); c.roundRect(x0 - 3, 165, w + 6, 16, 5); c.fill(); c.fillStyle = hot ? (on ? "#fff" : "#ff4a2a") : k > 0.72 ? (on ? "#ff4a2a" : "#ffb03a") : "#ffb03a"; c.fillRect(r ? x0 + w * (1 - k) : x0, 168, w * k, 10); c.font = "900 11px Inter, sans-serif"; c.textAlign = al; c.fillStyle = hot ? "#ffe066" : "#ffd9b0"; c.fillText(hot ? (m === this.hero ? "OVERLOADED! RESTARTING" : "OVERLOADED! HIT HIM NOW!") : k > 0.72 ? "HEAT! EASE OFF" : "HEAT", r ? x0 - 10 : x0 + w + 10, 177); }
+  },
   zap(x, y) { this.waves.push({ x, t: 0, r: 1, zap: y }); sound.playDash(); if (this.env.fx.burstSparks) this.env.fx.burstSparks(...this.toScreen(x, y), 16, "#7eefff"); },
   moveTub(dt, inputs) { for (const q of this.ships) this.moveShip(q, dt, inputs); },
   moveShip(q, dt, inputs) {
-    const h = this.hero, b = this.boss2, betto = q.who === "betto", seat = betto ? this.crew.plane : undefined, inp = seat !== undefined ? inputs[seat] || {} : null, half = W / 2 / this.cam.z, off = half + 420, low = this.ammo[q.r] / FULL[q.r]; q.cd -= dt; q.t += dt; let tx, ty, tz = q.z, sp = 1900;
+    const h = this.hero, b = this.boss2, betto = q.who === "betto", seat = betto ? this.crew.plane : undefined, inp = seat !== undefined ? inputs[seat] || {} : null, half = W / 2 / this.cam.z, off = half + 420, low = h.hot > 0 ? 0 : 1; q.cd -= dt; q.t += dt; let tx, ty, tz = q.z, sp = 1900;
     if (this.over || this.cine) { q.x = lerp(q.x, h.x - (betto ? 900 : 1500), dt); q.y = lerp(q.y, (betto ? -1650 : -1950) + Math.sin(q.t * 2) * 60, dt * 2); q.z = lerp(q.z, betto ? 0.3 : -0.2, dt); q.a = 0; q.face = 1; q.job = "fight"; q.show = 1; return; }
     if (q.job === "fight" && !inp) { // around and around the Megacat
       const w = q.t * (betto ? 0.75 : 0.6) + (betto ? 0 : 2.6), mid = (h.x + b.x * 2) / 3; tx = mid + Math.cos(w) * 1500; tz = Math.sin(w); ty = -1250 - 420 * (0.5 - tz * 0.4) + Math.sin(q.t * 1.3) * 160;
@@ -119,7 +161,7 @@ export const crew = {
     const foe = this.air.find((a) => a.hp > 0); if (q.job === "load") q.face = h.face; else if (q.job !== "fight" ? Math.abs(q.vx) > 200 : true) q.face = q.job === "fight" ? Math.sign((foe ? foe.x : b.x) - q.x) || 1 : Math.sign(q.vx); q.a = lerp(q.a, clamp(q.vx * q.face * 0.00012, -0.25, 0.3) + clamp(q.vy * 0.0002, -0.2, 0.2), Math.min(1, dt * 6));
     if (this.intro <= 0 && q.show && q.cd <= 0 && (inp ? inp.shoot || inp.rt || inp.lt || inp.punch : q.job === "fight")) {
       let t = null, d0 = 2100; for (const a of this.air) if (a.hp > 0 && (a.x - q.x) * q.face > 0) { const d = Math.hypot(a.x - q.x, a.y - q.y); if (d < d0) { d0 = d; t = [a.x, a.y]; } } if (!t && (b.x - q.x) * q.face > 0) t = b.joint(!b.lost.sf ? "sf" : !b.lost.sn ? "sn" : "core");
-      if (t) { q.cd = inp ? 0.12 : betto ? 0.34 : 0.42; const a = Math.atan2(t[1] - q.y, t[0] - q.x), P = this.shipAt(q); this.shots.push({ x: P[0] + q.face * 150 * P[2], y: P[1] + 14, vx: Math.cos(a) * 4200, vy: Math.sin(a) * 4200, dmg: inp ? 1.1 : 0.7, kind: "tracer", good: true, t: 0 }); }
+      if (t) { q.cd = inp ? 0.12 : betto ? 0.8 : 0.95; const a = Math.atan2(t[1] - q.y, t[0] - q.x), P = this.shipAt(q); this.shots.push({ x: P[0] + q.face * 150 * P[2], y: P[1] + 14, vx: Math.cos(a) * 4200, vy: Math.sin(a) * 4200, dmg: inp ? 1.1 : 0.7, kind: "tracer", good: true, t: 0 }); }
     }
   },
   shipAt(q) { return [this.cam.x + (q.x - this.cam.x) * (1 + q.z * 0.3), q.y + q.z * 170, 0.62 * (1 + q.z * 0.5)]; }, // nearer = bigger, lower and faster across the picture
@@ -136,7 +178,7 @@ export const crew = {
   drawPilot(c, n, time) {
     const W3 = { h_head: ["cockatoo", "20", 128, 180, 47, 1], h_gun: ["petra", "18", 112, 64, 47, 1], h_fist: ["socrates", "10", 104, 76, 47, 1], v_head: ["caliban", "01", 204, 106, 42, -1] }[n]; if (!W3) return; const [who, pose, x, y, r, f] = W3, talk = this.talk && this.talk.who === who ? talkOpen(time) : 0, col = who === "caliban" ? "255,80,40" : "110,235,255";
     c.save(); c.translate(x, y); c.fillStyle = "#17110f"; c.beginPath(); c.arc(0, 0, r + 9, 0, 7); c.fill(); c.strokeStyle = who === "caliban" ? "#b0402a" : "#c9973f"; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, r + 5, 0, 7); c.stroke(); c.save(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.clip(); const g = c.createLinearGradient(0, -r, 0, r); g.addColorStop(0, `rgba(${col},.55)`); g.addColorStop(1, "#1c2a33"); c.fillStyle = "#22303a"; c.fillRect(-r, -r, r * 2, r * 2); c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2);
-    if (who === "caliban") { if (!this.catPic) { this.catPic = new Image(); this.catPic.src = "assets/story/close_caliban_01.webp?v=548"; } const i = this.catPic; if (ok(i)) { const w = i.naturalWidth, s = w * 0.56; c.save(); c.scale(-1, 1); c.drawImage(i, w * 0.6 - s / 2, i.naturalHeight * 0.5 - s / 2, s, s, -r, -r, r * 2, r * 2); c.restore(); } } else drawFace(c, who, pose, 0, 4, r * 2.15, f, talk);
+    if (who === "caliban") { if (!this.catPic) { this.catPic = new Image(); this.catPic.src = "assets/story/close_caliban_01.webp?v=549"; } const i = this.catPic; if (ok(i)) { const w = i.naturalWidth, s = w * 0.56; c.save(); c.scale(-1, 1); c.drawImage(i, w * 0.6 - s / 2, i.naturalHeight * 0.5 - s / 2, s, s, -r, -r, r * 2, r * 2); c.restore(); } } else drawFace(c, who, pose, 0, 4, r * 2.15, f, talk);
     c.fillStyle = "rgba(255,255,255,.2)"; c.beginPath(); c.ellipse(-r * 0.35, -r * 0.5, r * 0.5, r * 0.2, -0.6, 0, 7); c.fill(); c.restore(); c.restore();
   },
 
@@ -148,35 +190,19 @@ export const crew = {
   moveArms(dt) {
     const h = this.hero, b = this.boss2; this.podCd = Math.max(0, this.podCd - dt); h.power = Math.max(0, (h.power || 0) - dt * 1.5);
     for (const k of ["far", "near"]) { const q = this.pods[k]; if (!q) continue; q.t += dt; let tx, ty; if (q.t < AWAY) { const s = Math.sign(b.x - h.x) || 1; tx = b.x + s * (900 + Math.sin(q.t * 1.7 + q.seed) * 230); ty = (k === "far" ? -620 : -1150) + Math.sin(q.t * 2.3 + q.seed) * 200; } else { const p = h.at(h.J[k]); tx = p[0]; ty = p[1]; if (Math.hypot(tx - q.x, ty - q.y) < 190) { h.lost[k === "far" ? "sf" : "sn"] = false; delete h.lost[k === "far" ? "sf" : "sn"]; this.pods[k] = null; this.podCd = 9; h.power = 0; this.shake = Math.max(this.shake, 14); this.boom(q.x, q.y, 0.6); sound.playMechHit(0.8); this.word(q.x, q.y - 150, "ARM BACK ON!", "#8ff0a4"); this.shout(k === "far" ? "backS" : "backP"); continue; } }
-      const v = q.t < AWAY ? 1500 : 3000; q.vx = lerp(q.vx, clamp((tx - q.x) * 3.4, -v, v), Math.min(1, dt * 4)); q.vy = lerp(q.vy, clamp((ty - q.y) * 3.4, -v, v), Math.min(1, dt * 4)); q.x += q.vx * dt; q.y = Math.min(-260, q.y + q.vy * dt); const r = k === "far" ? "fist" : "gun"; if (q.t > 0.8 && q.t < AWAY && this.cd[r] <= 0 && this.ammo[r] > 0) this.autoPod(q, r); { const f = Math.sign(b.x - q.x) || 1; q.face = f; const to = Math.atan2(-800 - q.y, b.x - q.x); q.aim = to; } }
+      const v = q.t < AWAY ? 1500 : 3000; q.vx = lerp(q.vx, clamp((tx - q.x) * 3.4, -v, v), Math.min(1, dt * 4)); q.vy = lerp(q.vy, clamp((ty - q.y) * 3.4, -v, v), Math.min(1, dt * 4)); q.x += q.vx * dt; q.y = Math.min(-260, q.y + q.vy * dt); const r = k === "far" ? "fist" : "gun"; if (q.t > 0.8 && q.t < AWAY && this.cd[r] <= 0) this.autoPod(q, r); { const f = Math.sign(b.x - q.x) || 1; q.face = f; const to = Math.atan2(-800 - q.y, b.x - q.x); q.aim = to; } }
   },
   autoPod(q, r) { // they pick their own targets out there
-    const b = this.boss2, k = this.lamp > 1.4 ? ["sf", "sn", "kf", "kn"].find((n) => !b.lost[n]) || "core" : "core", t = b.joint(k), A = Math.atan2(t[1] - q.y, t[0] - q.x), v = r === "gun" ? 5200 : 3500; this.cd[r] = r === "gun" ? 0.16 : 0.95; if (Math.random() < 0.5) this.ammo[r]--; const e = [q.x + Math.cos(A) * 240, q.y + Math.sin(A) * 240]; q.aim = A; q.face = Math.cos(A) >= 0 ? 1 : -1; this.shots.push({ x: e[0], y: e[1], vx: Math.cos(A) * v, vy: Math.sin(A) * v, dmg: r === "gun" ? 1.8 : 9, kind: r === "gun" ? "shell" : "rocket", good: true, t: 0 }); this.booms.push({ x: e[0], y: e[1], s: 0.4, t: 0.2, a: 0 }); r === "gun" ? sound.playMechGun() : sound.playExplosion(false);
+    const b = this.boss2, t = b.joint("core"), A = Math.atan2(t[1] - q.y, t[0] - q.x), v = r === "gun" ? 5200 : 3500; this.cd[r] = r === "gun" ? 0.16 : 0.95; const e = [q.x + Math.cos(A) * 240, q.y + Math.sin(A) * 240]; q.aim = A; q.face = Math.cos(A) >= 0 ? 1 : -1; this.shots.push({ x: e[0], y: e[1], vx: Math.cos(A) * v, vy: Math.sin(A) * v, dmg: r === "gun" ? 1.8 : 9, kind: r === "gun" ? "shell" : "rocket", good: true, t: 0 }); this.booms.push({ x: e[0], y: e[1], s: 0.4, t: 0.2, a: 0 }); r === "gun" ? sound.playMechGun() : sound.playExplosion(false);
   },
   drawPods(c, time) {
     const { P } = this.K, h = this.hero; for (const k of ["far", "near"]) { const q = this.pods[k]; if (!q) continue; const n = h.s[k], p = P[n], A = q.face > 0 ? q.aim : Math.PI - q.aim; c.save(); c.translate(q.x, q.y); c.scale(q.face, 1); c.rotate(clamp(Math.atan2(Math.sin(A), Math.cos(A)), -1.2, 1.2)); c.save(); c.translate(-150, 0); c.rotate(Math.PI / 2); h.jet(c, 0, 30, time, 1.7); c.restore(); const u = P.h_arm; c.save(); c.rotate(-Math.PI / 2); h.piece(c, "h_arm", [0, -40], 0, "b"); c.restore(); h.piece(c, n, [-40, -10], -Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0])); void u; c.restore(); }
   },
 
-  // ---------------------------------------------------------------- his joints are hidden, until the General lights them up
-  moveLamp(dt) {
-    const b = this.boss2; if (this.lamp > 0) { const was = this.lamp; this.lamp += dt; if (was < 1 && this.lamp >= 1) { this.lit = 1; this.shake = 24; this.env.onStop({ core: b.core, lost: { ...b.lost }, lamp: true }); sound.playSuperMove("socrates"); this.say("THE JOINTS ARE GLOWING!", "#ffb03a", 56); this.waves.push({ x: b.x, t: 0, r: 900 }); } if (was < 2.4 && this.lamp >= 2.4) this.shout("seen", true); return; }
-    this.hideT += dt; const step = Math.floor(this.hideT / 3.7); if (step > this.hideN && this.hideT < 20 && this.hideN < LINES.hide.length && !this.talk) { this.speak(LINES.hide[this.hideN]); this.hideN = this.hideN + 1; }
-    if (this.hideT > 20 && (!this.talk || this.hideT > 23)) { this.talk = null; this.shout("beacon", true); this.lamp = 0.001; sound.playExplosion(false); }
-  },
-  drawLamp(c, time) { // the beacon in the sky: a big orange paw
-    if (this.lamp <= 0) return; const t = this.lamp, x = 640, y = 168; c.save(); if (t < 1) { const k = t; c.fillStyle = "#ffd9a0"; for (let i = 0; i < 16; i++) { const q = Math.max(0, k - i * 0.02); c.globalAlpha = 1 - i / 16; c.beginPath(); c.arc(lerp(180, x, q), lerp(640, y, 1 - (1 - q) ** 2), 9 - i * 0.45, 0, 7); c.fill(); } c.restore(); return; }
-    const k = Math.min(1, (t - 1) / 0.35), s = 1.5 - 0.5 * ease(k), hot = Math.max(0.42, 1 - (t - 1) * 0.12) * (0.92 + Math.sin(time * 7) * 0.08); c.globalCompositeOperation = "lighter"; const g = c.createRadialGradient(x, y, 10, x, y, 520); g.addColorStop(0, `rgba(255,150,40,${0.62 * hot})`); g.addColorStop(0.35, `rgba(255,110,20,${0.24 * hot})`); g.addColorStop(1, "rgba(255,90,10,0)"); c.fillStyle = g; c.fillRect(0, -200, W, 920); c.translate(x, y); c.scale(s, s); c.globalAlpha = 0.85 * hot; c.fillStyle = "#ffc36a"; c.shadowColor = "#ff8a1e"; c.shadowBlur = 24; c.beginPath(); c.ellipse(0, 26, 44, 34, 0, 0, 7); c.fill(); for (const [a, b, r] of [[-52, -16, 0.4], [-19, -44, 0.12], [19, -44, -0.12], [52, -16, -0.4]]) { c.beginPath(); c.ellipse(a, b, 15, 22, -r, 0, 7); c.fill(); } c.restore();
-  },
-  drawJoints(c, time) { // glowing orange from inside, hotter and shakier the closer it is to coming off
-    const b = this.boss2, { JOINTS } = this.K, on = ease((this.lamp - 1) / 0.5); if (on <= 0) return; c.save(); c.globalCompositeOperation = "lighter";
-    for (const k in JOINTS) if (!b.lost[k]) { const p = b.joint(k), hp = b.j[k] / JOINTS[k][1], beat = 0.72 + 0.28 * Math.sin(time * (5 + (1 - hp) * 14) + k.charCodeAt(1)), r = (128 + (1 - hp) * 60) * on; const g = c.createRadialGradient(p[0], p[1], 4, p[0], p[1], r); g.addColorStop(0, `rgba(255,236,170,${0.95 * beat})`); g.addColorStop(0.25, `rgba(255,${Math.round(150 * hp + 50)},20,${0.85 * beat})`); g.addColorStop(1, "rgba(255,70,0,0)"); c.fillStyle = g; c.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); if (hp < 0.6 && Math.random() < 0.5) { c.fillStyle = "#ffe9a8"; for (let i = 0; i < 4; i++) c.fillRect(p[0] + rnd(-70, 70), p[1] + rnd(-70, 70), 9, 9); } } c.restore();
-  },
-
   // ---------------------------------------------------------------- what is loaded, along the bottom
   drawAmmo(c, time) {
-    const kind = this.env.input ? this.env.input() : "keyboard", K = { xbox: ["LT", "RB", "RT"], playstation: ["L2", "R1", "R2"], touch: ["BOMB", "TAP", "FIRE"] }[kind] || ["G", "E", "F"], cx = W / 2 + 34, y = 622; c.textAlign = "center";
-    [["fist", "SOCRATES", "#ff8a5c", -170, "BETTO'S COMING!"], ["ray", "EYE RAY", "#7eefff", 0, ""], ["gun", "PETRA", "#ff8fc8", 170, "BLACKPAW'S COMING!"]].forEach(([r, n, col, dx, help], i) => {
-      const x = cx + dx, k = r === "ray" ? this.ray : this.ammo[r] / FULL[r], low = k <= 0, w = 154; c.fillStyle = "rgba(8,10,16,.8)"; c.beginPath(); c.roundRect(x - w / 2, y - 24, w, 44, 8); c.fill(); c.strokeStyle = low && r !== "ray" ? (Math.floor(time * 6) % 2 ? "#ff5a3c" : "rgba(255,90,60,.4)") : col; c.lineWidth = r === "ray" && k >= 1 ? 3.5 : 2; c.stroke(); c.font = "900 12px Inter, sans-serif"; c.fillStyle = col; c.fillText(`${K[i]}  ${n}`, x, y - 8);
-      if (low && r !== "ray") { c.fillStyle = "#ffb39a"; c.font = "900 11px Inter, sans-serif"; c.fillText(help, x, y + 10); } else if (r === "fist") for (let j = 0; j < FULL.fist; j++) { c.fillStyle = j < this.ammo.fist ? col : "rgba(255,255,255,.18)"; c.fillRect(x - 58 + j * 20, y + 1, 15, 9); } else { c.fillStyle = "rgba(255,255,255,.18)"; c.fillRect(x - 62, y + 1, 124, 9); c.fillStyle = r === "ray" && k >= 1 && Math.floor(time * 4) % 2 ? "#fff" : col; c.fillRect(x - 62, y + 1, 124 * k, 9); } });
+    const kind = this.env.input ? this.env.input() : "keyboard", touch = kind === "touch", K = { xbox: ["LT", "X+Y", "RB", "LB", "RT"], playstation: ["L2", "□+△", "R1", "L1", "R2"], touch: ["BOMB", "", "TAP", "DOWN", "FIRE"] }[kind] || ["G", "X+R", "E", "Q", "F"], cx = W / 2 + 34, y = 622, step = touch ? 106 : 142, w = touch ? 100 : 134, h = this.hero, off = h.hot > 0; c.textAlign = "center";
+    [["fist", "SOCRATES", 1], ["chest", "CHEST", 1 - this.chestCd / 7], ["ray", "EYES", this.ray], ["shield", "SHIELD", h.shield / h.shMax], ["gun", "PETRA", 1]].forEach(([r, n, k], i) => {
+      const x = cx + (i - 2) * step, col = HUE[r], live = !off && (r === "shield" ? h.block : r === "chest" ? this.chest > 0 : r === "ray" ? this.rayOn : this.cd[r] > 0); c.globalAlpha = off ? 0.45 : 1; c.fillStyle = "rgba(8,10,16,.82)"; c.beginPath(); c.roundRect(x - w / 2, y - 24, w, 42, 8); c.fill(); c.strokeStyle = col; c.lineWidth = live ? 5 : 2; c.stroke(); if (live) { c.globalAlpha = 0.28; c.fillStyle = col; c.fill(); c.globalAlpha = 1; } c.font = `900 ${touch ? 10 : 12}px Inter, sans-serif`; c.fillStyle = col; c.fillText(`${K[i]} ${n}`.trim(), x, y - 7); c.fillStyle = "rgba(255,255,255,.18)"; c.fillRect(x - w / 2 + 10, y + 2, w - 20, 8); c.fillStyle = k >= 1 ? col : "rgba(255,255,255,.65)"; c.fillRect(x - w / 2 + 10, y + 2, (w - 20) * clamp(k, 0, 1), 8); }); c.globalAlpha = 1; void time;
   }
 };

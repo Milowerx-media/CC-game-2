@@ -3,6 +3,13 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.37: The Showdown, rebuilt as a slugfest (js/mech.js, js/mechcrew.js)
+- No more joints to aim for and no beacon. Any hit counts: shield first, then the robot itself. Limbs fall off Caliban at 75, 52, 32 and 15 percent (`BREAKS`). `wornPic` paints cracks and holes over the art as either robot wears out.
+- No ammunition. Everything makes heat (`warm`, `HEAT`). At 100 a robot overloads (`overload`) and stands still, shield off, for up to 5 seconds. Betto or Blackpaw bring ours back sooner (`filled`).
+- Shield: LB, Q or down. Chest blast: X+Y (X+R), works from behind the shield, and blows out Caliban's furnace if they meet. Kick: B or Shift. Jets: hold jump.
+- One color per weapon: `HUE` in js/mechlines.js.
+- Tuning: `HIT` (how hard he hits us), `TOUGH` (how much of our damage counts), gravity `G`, `walk`, and 0.74 in `body` (swing speed).
+
 ## v3.0.36 The Feathernator, second round
 
 - Eye ray (RB / E) instead of the head cannon, recharges by itself. Combos in `drive()` in `js/mech.js`: jump + punch = FEATHER HAMMER, super + shove = ARMS AWAY (both arms fly behind him; hits in the back do 1.9 times the damage, for both robots 1.4 on you).
@@ -38,12 +45,9 @@
 - Captain | `s4_back_1` | He turned around! Hit him in the back!
 - Captain | `s4_bomb_1` | Hats off, Caliban!
 - Captain | `s4_bomb_2` | This one's from all of Ellay!
-- Captain | `s4_hide_c_1` | He's got to have a weak spot. Find me his joints!
 - Captain | `s4_limb_1` | One less thing to hit us with!
 - Captain | `s4_limb_2` | It's coming off! Don't let up!
-- Captain | `s4_seen_1` | There! The orange! Hit everything that glows!
 - General Blackpaw | `s2_e_4` | You wanted to rebuild it, Your Majesty. So sweep.
-- General Blackpaw | `s4_beacon_1` | Hold on, squad. I'm lighting him up.
 - General Blackpaw | `s4_paw_1` | Command is in the air. Did you think I'd watch this on a screen?
 - General Blackpaw | `s4_paw_p_1` | Ammunition for Agent Petra. Make it count.
 - General Blackpaw | `s4_paw_p_2` | Reloaded, Agent. Give him my regards.
