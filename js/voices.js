@@ -360,7 +360,7 @@ const pinBag = () => { // the soldier starts, the grandpa sneaks in between
   const takes = PIN_JOKES.map((_, i) => { const [a, b] = mix(["", "b"]), [c, d] = mix(["c", "d"]); return i % 2 ? [a, c, b, d] : [a, b, c, d]; }), out = []; let last = -1;
   for (let n = 0; n < 4; n++) { const o = mix([0, 1, 2, 3, 4, 5, 6]); if (o[0] === last) o.push(o.shift()); last = o[6]; for (const j of o) out.push(`socrates_pin_0${j + 1}${takes[j][n]}`); } return out.reverse();
 };
-const WAITING = /^(s2_|cal_whisper)/; // the new story lines: a caption and no robot voice until somebody records them
+const WAITING = /^(s\d_|cal_whisper)/; // the new story lines: a caption and no robot voice until somebody records them
 const ABOUT_CALIBAN = /caliban|\bcat\b|chair|throne|warlord|honcho/i; // only for his ears
 export const RECORDED_CLIPS = new Set([
   "socrates_pin_01", "socrates_pin_01b", "socrates_pin_01c", "socrates_pin_01d", "socrates_pin_02", "socrates_pin_02b", "socrates_pin_02c", "socrates_pin_02d", "socrates_pin_03", "socrates_pin_03b", "socrates_pin_03c", "socrates_pin_03d", "socrates_pin_04", "socrates_pin_04b", "socrates_pin_04c", "socrates_pin_04d", "socrates_pin_05", "socrates_pin_05b", "socrates_pin_05c", "socrates_pin_05d", "socrates_pin_06", "socrates_pin_06b", "socrates_pin_06c", "socrates_pin_06d", "socrates_pin_07", "socrates_pin_07b", "socrates_pin_07c", "socrates_pin_07d",
@@ -622,7 +622,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=545`);
+      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=546`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;

@@ -3,8 +3,8 @@
 //
 // TOWERS says which streets have one, where, how tall (rows, a multiple of 3) and how busy. Every third row is a checkpoint.
 // BIG things cost a heart and knock you down to the floor below. SMALL things only make you wobble. PRIZES (gold ring) are for catching.
-import { sound } from "./audio.js?v=545";
-import { A, Climb, FOES, ladder, ok, tube } from "./climb.js?v=545";
+import { sound } from "./audio.js?v=546";
+import { A, Climb, FOES, ladder, ok, tube } from "./climb.js?v=546";
 
 const W = 1280, H = 720, ROW = 196, X0 = 90, X1 = 1190; // the building goes from X0 to X1
 const PACE = 1.22; // the whole climb runs this much faster than the street
@@ -29,7 +29,7 @@ FOES.hr0 = { sheet: "henchGrease", hp: 2, score: 250 }; FOES.hr1 = { sheet: "hen
 FOES.hrg = { sheet: "henchFerret", hp: 3, score: 300, gun: 2.1 }; FOES.hrf = { sheet: "henchPigeon", hp: 2, score: 300, gun: 2.6, fly: true }; FOES.boss = { sheet: "henchBrute", hp: 46, score: 4000 };
 const SPLIT = [500, 780]; // the hole down the middle of a split stretch
 
-export function loadTowerArt() { if (A.hr_wreck) return; for (const n of ["wall1", "wall2", "couch", "tv", "tire", "chandelier", "chair", "toaster", "bike", "trike", "pad", "bottle", "plates", "book", "mags", "balcony", "wreck"]) { const i = (A[`hr_${n}`] = new Image()); i.src = `assets/tower/${n}.webp?v=545`; } }
+export function loadTowerArt() { if (A.hr_wreck) return; for (const n of ["wall1", "wall2", "couch", "tv", "tire", "chandelier", "chair", "toaster", "bike", "trike", "pad", "bottle", "plates", "book", "mags", "balcony", "wreck"]) { const i = (A[`hr_${n}`] = new Image()); i.src = `assets/tower/${n}.webp?v=546`; } }
 
 export class Highrise extends Climb {
   constructor(env) { super(env); loadTowerArt(); this.calm = true; this.airJump = true; this.ladderSpeed = 390; this.x0 = 118; this.x1 = 1162; }
@@ -276,7 +276,7 @@ export class Highrise extends Climb {
   render(ctx, time, drawFX) {
     const cs = ctx.canvas.width / W, { fx, assets } = this.env, t = this.t; ctx.setTransform(cs, 0, 0, cs, 0, 0); ctx.save();
     if (fx.shakeTime > 0) { const m = fx.shakeIntensity * (fx.shakeTime / 0.3); ctx.translate((Math.random() - 0.5) * m * 2, (Math.random() - 0.5) * m * 2); }
-    if (!A.hr_tank) { A.hr_tank = new Image(); A.hr_tank.onload = () => { this.tiles = {}; }; A.hr_tank.src = "assets/sky/watertank.webp?v=545"; }
+    if (!A.hr_tank) { A.hr_tank = new Image(); A.hr_tank.onload = () => { this.tiles = {}; }; A.hr_tank.src = "assets/sky/watertank.webp?v=546"; }
     const vy = Math.round(this.cam * cs) / cs, vis = (a, b) => b > vy - 60 && a < vy + H + 60, p = (f) => (vy + 1200) * f; ctx.fillStyle = "#6b3a34"; ctx.fillRect(-20, -20, W + 40, H + 40);
     if (ok(A.sky)) ctx.drawImage(A.sky, 0, 0, 1024, 576, -20, -60, W + 40, 900); if (ok(A.far)) ctx.drawImage(A.far, 300, 0, 1024, 576, -20, 30 - p(0.06), W + 40, 720); if (ok(A.mid)) ctx.drawImage(A.mid, 300, 0, 1024, 576, -20, 130 - p(0.13), W + 40, 760); if (ok(A.roofs)) ctx.drawImage(A.roofs, 100, 0, 1024, 576, -20, 330 - p(0.3), W + 40, 760);
     ctx.translate(0, -vy);
@@ -303,7 +303,7 @@ export class Highrise extends Climb {
   }
   drawHooks(c, vis) { for (const h of this.hooks) { const me = this.up().find((r) => Math.abs(r.p.footY - (h.y + h.L + 100)) < 260); this.riders[0].p; if (!vis(h.y, h.y + h.L + 60)) continue; rope(c, h.x, h.y, h.tx, h.ty - 20); const mine = this.held(h), live = me && !mine && this.coming(h, me); if (live || mine) { const g = c.createRadialGradient(h.tx, h.ty, 4, h.tx, h.ty, 62); g.addColorStop(0, "rgba(255,225,90,.75)"); g.addColorStop(1, "rgba(255,200,40,0)"); c.fillStyle = g; c.fillRect(h.tx - 62, h.ty - 62, 124, 124); } c.save(); c.translate(h.tx, h.ty); c.rotate(-h.a); c.fillStyle = "#6b4526"; c.fillRect(-26, -6, 52, 12); c.fillStyle = live || mine ? "#ffd166" : "#a9753f"; c.fillRect(-26, -6, 52, 5); c.strokeStyle = "#c9a56a"; c.lineWidth = 5; c.beginPath(); c.moveTo(-20, -4); c.lineTo(0, -26); c.lineTo(20, -4); c.stroke(); c.restore(); } }
   drawKeeper(c, t) {
-    const [x, y] = this.market; if (!A.hr_keeper) { A.hr_keeper = new Image(); A.hr_keeper.src = "assets/npc_mouse.png?v=545"; } const im = A.hr_keeper; if (ok(im)) { const h = 92, w = h * im.naturalWidth / im.naturalHeight; c.drawImage(im, x - w / 2, y - 60 - h + 34 + Math.sin(t * 2) * 2, w, h); } counter(c, x, y);
+    const [x, y] = this.market; if (!A.hr_keeper) { A.hr_keeper = new Image(); A.hr_keeper.src = "assets/npc_mouse.png?v=546"; } const im = A.hr_keeper; if (ok(im)) { const h = 92, w = h * im.naturalWidth / im.naturalHeight; c.drawImage(im, x - w / 2, y - 60 - h + 34 + Math.sin(t * 2) * 2, w, h); } counter(c, x, y);
     const r = this.up()[0]; if (this.prompt && r) { const b = Math.sin(t * 5) * 4; plate(c, x, y - 190 + b, "E / Y: TRADE WITH PIP"); }
   }
   drawWindow(c, e, assets) {
