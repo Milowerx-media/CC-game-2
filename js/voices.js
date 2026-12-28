@@ -363,6 +363,32 @@ const pinBag = () => { // the soldier starts, the grandpa sneaks in between
 const WAITING = /^(s\d_|cal_whisper)/; // the new story lines: a caption and no robot voice until somebody records them
 const ABOUT_CALIBAN = /caliban|\bcat\b|chair|throne|warlord|honcho/i; // only for his ears
 export const RECORDED_CLIPS = new Set([
+  // The mech story and the Feathernator (Fish Audio), December 27. Two takes of most lines.
+  "s2_3_4", "s3_4_3", "s3_4_3_alt", "s3_5_3", "s3_5_3_alt", "s3_5_5", "s3_5_5_alt", "s3_6_2", "s3_6_2_alt", "s3_7_4",
+  "s3_7_4_alt", "s3_7_5", "s3_7_5_alt", "s3_c_3", "s3_c_3_alt", "s4_0_2", "s4_0_2_alt", "s4_0_4", "s4_0_4_alt", "s4_back_s_1",
+  "s4_back_s_1_alt", "s4_dry_s_1", "s4_dry_s_1_alt", "s4_dry_s_2", "s4_dry_s_2_alt", "s4_hide_s_1", "s4_hide_s_1_alt", "s4_hit_s_1", "s4_hit_s_1_alt", "s4_hit_s_2",
+  "s4_hit_s_2_alt", "s4_hit_s_3", "s4_hit_s_3_alt", "s4_off_s_1", "s4_off_s_1_alt", "s4_wreck_1", "s4_wreck_1_alt",
+  "cal_whisper_2", "cal_whisper_2_alt", "cal_whisper_3", "cal_whisper_3_alt", "cal_whisper_4", "cal_whisper_4_alt", "cal_whisper_5", "cal_whisper_5_alt", "cal_whisper_6", "cal_whisper_6_alt",
+  "cal_whisper_7", "cal_whisper_7_alt", "mech_cal_1", "mech_cal_1_alt", "mech_cal_2", "mech_cal_2_alt", "mech_cal_3", "mech_cal_3_alt", "mech_cal_4", "mech_cal_4_alt",
+  "mech_cal_5", "mech_cal_5_alt", "mech_cal_6", "mech_cal_6_alt", "s2_2_1", "s2_2_1_alt", "s2_2_2", "s2_2_2_alt", "s2_2_3", "s2_2_3_alt",
+  "s2_3_1", "s2_3_1_alt", "s2_3_2", "s2_3_2_alt", "s2_3_3", "s2_3_3_alt", "s2_4_1", "s2_4_1_alt", "s2_4_2", "s2_4_2_alt",
+  "s2_6_1", "s2_6_1_alt", "s2_6_2", "s2_6_2_alt", "s2_6_3", "s2_6_3_alt", "s2_7_1", "s2_7_1_alt", "s2_7_2", "s2_7_2_alt",
+  "s2_7_3", "s2_7_3_alt", "s2_8_1", "s2_8_1_alt", "s2_9_1", "s2_9_1_alt", "s2_9_4", "s2_9_4_alt", "s2_9_5", "s2_9_5_alt",
+  "s2_9_6", "s2_9_6_alt", "s2_c_1", "s2_c_1_alt", "s2_c_2", "s2_c_2_alt", "s2_c_3", "s2_c_3_alt", "s2_c_5", "s2_c_5_alt",
+  "s2_e_1", "s2_e_1_alt", "s2_e_2", "s2_e_2_alt", "s2_e_3", "s2_e_3_alt", "s2_r_1", "s2_r_1_alt", "s2_r_2", "s2_r_2_alt",
+  "s3_1_1", "s3_1_1_alt", "s3_1_2", "s3_1_2_alt", "s3_1_3", "s3_1_3_alt", "s3_1_4", "s3_1_4_alt", "s3_1_5", "s3_1_5_alt",
+  "s3_1_6", "s3_1_6_alt", "s3_1_7", "s3_1_7_alt", "s3_1_8", "s3_1_8_alt", "s3_2_1", "s3_2_1_alt", "s3_2_2", "s3_2_2_alt",
+  "s3_2_3", "s3_2_3_alt", "s3_3_1", "s3_3_1_alt", "s3_3_2", "s3_3_2_alt", "s3_3_3", "s3_3_3_alt", "s3_3_4", "s3_3_4_alt",
+  "s3_3_5", "s3_3_5_alt", "s3_4_1", "s3_4_1_alt", "s3_4_2", "s3_4_2_alt", "s3_5_1", "s3_5_1_alt", "s3_5_2", "s3_5_2_alt",
+  "s3_5_4", "s3_5_4_alt", "s3_6_1", "s3_6_1_alt", "s3_6_3", "s3_6_3_alt", "s3_7_2", "s3_7_2_alt", "s3_7_3", "s3_7_3_alt",
+  "s3_8_1", "s3_8_1_alt", "s3_9_1", "s3_9_1_alt", "s3_9_2", "s3_9_2_alt", "s3_c_1", "s3_c_1_alt", "s3_c_2", "s3_c_2_alt",
+  "s3_c_4", "s3_c_4_alt", "s4_0_1", "s4_0_1_alt", "s4_0_5", "s4_0_5_alt", "s4_back_p_1", "s4_back_p_1_alt", "s4_behind_1", "s4_behind_1_alt",
+  "s4_behind_2", "s4_behind_2_alt", "s4_cat_1", "s4_cat_1_alt", "s4_dry_p_1", "s4_dry_p_1_alt", "s4_dry_p2_1", "s4_dry_p2_1_alt", "s4_fetch_1", "s4_fetch_1_alt",
+  "s4_fetch_2", "s4_fetch_2_alt", "s4_fetch_3", "s4_fetch_3_alt", "s4_heavy_1", "s4_heavy_1_alt", "s4_heavy_2", "s4_heavy_2_alt", "s4_hide_p_1", "s4_hide_p_1_alt",
+  "s4_hide_q_1", "s4_hide_q_1_alt", "s4_hide_t_1", "s4_hide_t_1_alt", "s4_hit_p_1", "s4_hit_p_1_alt", "s4_hit_p_2", "s4_hit_p_2_alt", "s4_hit_p_3", "s4_hit_p_3_alt",
+  "s4_hit_t_1", "s4_hit_t_1_alt", "s4_hit_t_2", "s4_hit_t_2_alt", "s4_hit_t_3", "s4_hit_t_3_alt", "s4_hit_t_4", "s4_hit_t_4_alt", "s4_hit_t_5", "s4_hit_t_5_alt",
+  "s4_load_c_1", "s4_load_c_1_alt", "s4_load_c_2", "s4_load_c_2_alt", "s4_load_p_1", "s4_load_p_1_alt", "s4_load_p_2", "s4_load_p_2_alt", "s4_load_s_1", "s4_load_s_1_alt",
+  "s4_load_s_2", "s4_load_s_2_alt", "s4_off_p_1", "s4_off_p_1_alt",
   "socrates_pin_01", "socrates_pin_01b", "socrates_pin_01c", "socrates_pin_01d", "socrates_pin_02", "socrates_pin_02b", "socrates_pin_02c", "socrates_pin_02d", "socrates_pin_03", "socrates_pin_03b", "socrates_pin_03c", "socrates_pin_03d", "socrates_pin_04", "socrates_pin_04b", "socrates_pin_04c", "socrates_pin_04d", "socrates_pin_05", "socrates_pin_05b", "socrates_pin_05c", "socrates_pin_05d", "socrates_pin_06", "socrates_pin_06b", "socrates_pin_06c", "socrates_pin_06d", "socrates_pin_07", "socrates_pin_07b", "socrates_pin_07c", "socrates_pin_07d",
   // Grounded (Fish Audio), December 27. The General's 8 lines are Mike's own recordings.
   "grounded_down", "grounded_missing_betto", "grounded_missing_socrates", "grounded_missing_petra", "grounded_slow", "grounded_crack", "grounded_camp", "grounded_bombers", "grounded_flatten", "grounded_thanks_betto", "grounded_helium_betto", "grounded_thanks_socrates", "grounded_helium_socrates", "grounded_thanks_petra", "grounded_helium_petra",
@@ -622,7 +648,7 @@ class VoiceManager {
     // 1. Always prefer real recorded MP3/WAV voice clips if present!
     if (lineId && RECORDED_CLIPS.has(lineId)) {
       this.stopSpeech();
-      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=547`);
+      const audio = new Audio(`assets/voices/${nextTake(lineId)}.mp3?v=548`);
       audio.volume = Math.max(0, Math.min(1, 0.96 * this.voiceVol * this.masterVol));
       this.currentAudio = audio; this._audioBlocked = false;
       this.speakingSpeaker = speaker;

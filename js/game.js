@@ -1,35 +1,35 @@
-import { drawRadio } from "./radio.js?v=547";
-import { KO, SHEETS } from "./bosssheets.js?v=547";
-import { KO_TIME, koPose } from "./bossanim.js?v=547";
-import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=547";
-import { loadBossAnim } from "./bossanim.js?v=547";
-import { Climb } from "./climb.js?v=547";
-import { Grounded } from "./grounded.js?v=547";
-import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=547";
-import { walkDepth } from "./depth.js?v=547";
-import { Sylvan } from "./sylvan.js?v=547";
-import { Showdown } from "./mech.js?v=547";
-import { closerBeast, updateBeasts } from "./beasts.js?v=547";
-import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=547";
-import { SquadRun } from "./squadrun.js?v=547";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=547";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=547";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=547";
-import { FREED, updateFreed } from "./redeyes.js?v=547";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=547";
-import { AssetStore } from "./sprites.js?v=547";
-import { sound } from "./audio.js?v=547";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=547";
-import { RECORDED_CLIPS, voices } from "./voices.js?v=547";
-import { Reveal } from "./reveal.js?v=547";
-import { Credits } from "./credits.js?v=547";
-import { BARRELS } from "./barrels.js?v=547";
-import { LockpickMinigame } from "./lockpick.js?v=547";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=547";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=547";
-import { BoatRun } from "./boatrun.js?v=547";
-import { LevelCuts } from "./levelcuts.js?v=547";
-import { DEV, DevTools } from "./devmode.js?v=547";
+import { drawRadio } from "./radio.js?v=548";
+import { KO, SHEETS } from "./bosssheets.js?v=548";
+import { KO_TIME, koPose } from "./bossanim.js?v=548";
+import { storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=548";
+import { loadBossAnim } from "./bossanim.js?v=548";
+import { Climb } from "./climb.js?v=548";
+import { Grounded } from "./grounded.js?v=548";
+import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=548";
+import { walkDepth } from "./depth.js?v=548";
+import { Sylvan } from "./sylvan.js?v=548";
+import { Showdown } from "./mech.js?v=548";
+import { closerBeast, updateBeasts } from "./beasts.js?v=548";
+import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=548";
+import { SquadRun } from "./squadrun.js?v=548";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=548";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=548";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=548";
+import { FREED, updateFreed } from "./redeyes.js?v=548";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=548";
+import { AssetStore } from "./sprites.js?v=548";
+import { sound } from "./audio.js?v=548";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=548";
+import { RECORDED_CLIPS, voices } from "./voices.js?v=548";
+import { Reveal } from "./reveal.js?v=548";
+import { Credits } from "./credits.js?v=548";
+import { BARRELS } from "./barrels.js?v=548";
+import { LockpickMinigame } from "./lockpick.js?v=548";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=548";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=548";
+import { BoatRun } from "./boatrun.js?v=548";
+import { LevelCuts } from "./levelcuts.js?v=548";
+import { DEV, DevTools } from "./devmode.js?v=548";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -44,7 +44,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=547";
+} from "./level.js?v=548";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -62,14 +62,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=547";
-import { talkOpen } from "./beaks.js?v=547";
-import { KINDS, steerMagic } from "./magic.js?v=547";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=547";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=547";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=547";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=547";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=547";
+} from "./entities.js?v=548";
+import { talkOpen } from "./beaks.js?v=548";
+import { KINDS, steerMagic } from "./magic.js?v=548";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=548";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=548";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=548";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=548";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=548";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -97,11 +97,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=547";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=547";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=547";
+} from "./economy.js?v=548";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=548";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=548";
 
-export const GAME_VERSION = "v3.0.35";
+export const GAME_VERSION = "v3.0.36";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -1985,7 +1985,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=547`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=548`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -3214,7 +3214,7 @@ function gunReveal(kind, bought = false) {
   if (seen[kind] && !bought) return;
   seen[kind] = true;
   resetTouchInputs(); input.shoot = input.mouseShoot = input.touchShoot = false;
-  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=547`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
+  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=548`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
 }
 if (document.fonts && document.fonts.load) document.fonts.load("400 40px CutHeadline").catch(() => {});
 

@@ -3,10 +3,10 @@
 // A pose that TALKS needs its mouth measured, in pixels of that picture: line = along the closed mouth from corner to corner, chin = the bottom
 // of the lower beak. Poses without a line still work, the mouth just stays the way it was drawn.
 // face = which way the character looks in the drawing: 1 right, -1 left. drawPose() flips him if you ask for the other way.
-import { PLANTED } from "./planted.js?v=547";
-import { withFace, hasFace, mouthOf, blinking } from "./faces.js?v=547";
-import { SHIFT } from "./facedata.js?v=547";
-import { hiPic } from "./hires.js?v=547";
+import { PLANTED } from "./planted.js?v=548";
+import { withFace, hasFace, mouthOf, blinking } from "./faces.js?v=548";
+import { SHIFT } from "./facedata.js?v=548";
+import { hiPic } from "./hires.js?v=548";
 const POSE = {
   blackpaw: { // redrawn December 2026 to match the war room: 640 tall, so about half the scale of the others
     "01": { f: "hands_behind_back", face: 1, line: [[106, 105.8], [116.5, 113.4], [132.3, 114.8], [149.2, 113.4], [159.5, 105.2]], chin: [132, 125.8] },
@@ -52,7 +52,7 @@ function faced(id, who, n, img, w, h, open, k, at) {
 export function loadPose(who, n) {
   const key = who + n, p = POSE[who] && POSE[who][n];
   if (!p) return null;
-  if (!pics.has(key)) { const i = hiPic(`assets/poses/${who}/${n}_${p.f}.webp?v=547`); pics.set(key, i); }
+  if (!pics.has(key)) { const i = hiPic(`assets/poses/${who}/${n}_${p.f}.webp?v=548`); pics.set(key, i); }
   const i = pics.get(key);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -61,7 +61,7 @@ export function loadPose(who, n) {
 // Falls back to the ordinary drawing for the poses that don't have one (jumping, startled).
 export function loadPlanted(who, n) {
   if (!PLANTED[who] || !PLANTED[who][n]) return loadPose(who, n);
-  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = hiPic(`assets/poses/planted/${who}_${n}.webp?v=547`); pics.set(key, i); }
+  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = hiPic(`assets/poses/planted/${who}_${n}.webp?v=548`); pics.set(key, i); }
   const i = pics.get(key); return i.complete && i.naturalWidth ? i : null;
 }
 // The Captain blinks: x, y, half width, half height of both eyes in each drawing.
@@ -116,9 +116,11 @@ function swing(ctx, img, p, open) {
 
 // Close-ups: head and shoulders, enlarged four times so they stay sharp (assets/story/close_*.webp). Numbers are the size of each crop in the pose's own pixels.
 const CLOSE_UP = {"socrates_10": [257, 190], "socrates_06": [253, 190], "socrates_14": [214, 190], "socrates_18": [265, 190], "betto_09": [196, 190], "betto_15": [226, 190], "betto_20": [180, 190], "betto_11": [261, 190], "petra_01": [171, 190], "petra_06": [174, 190], "petra_18": [166, 190], "petra_12": [205, 190], "cockatoo_02": [293, 190], "cockatoo_03": [189, 190], "cockatoo_11": [265, 190], "cockatoo_12": [272, 190], "cockatoo_15": [291, 190], "cockatoo_16": [239, 190], "cockatoo_20": [215, 190], "blackpaw_01": [262, 300], "blackpaw_02": [243, 300]};
+// The sharp faces (assets/story/talk_*.webp): half open mouth, open mouth and, for most, a blink. [x, y, width, height in the crop, how many pictures]
+const TALK = {"socrates_10": [88.0, 0.0, 137.0, 137.0, 3], "socrates_06": [86.75, 0.0, 128.5, 128.5, 3], "socrates_14": [62.5, 5.75, 111.75, 111.75, 3], "socrates_18": [44.0, 0.0, 129.75, 129.75, 2], "betto_09": [31.5, 4.5, 122.75, 122.75, 3], "betto_15": [82.0, 12.75, 118.0, 118.0, 3], "betto_20": [46.25, 13.75, 118.5, 118.5, 3], "betto_11": [50.25, 16.75, 128.0, 128.25, 3], "petra_01": [39.0, 48.75, 122.0, 122.0, 3], "petra_06": [38.25, 46.0, 120.5, 120.5, 3], "petra_18": [27.5, 49.0, 119.75, 119.75, 3], "petra_12": [78.0, 55.5, 118.25, 118.5, 3], "cockatoo_02": [98.5, 65.0, 83.25, 83.5, 2], "cockatoo_03": [52.75, 55.25, 93.0, 93.0, 3], "cockatoo_11": [62.0, 44.25, 110.0, 110.0, 2], "cockatoo_15": [99.5, 47.75, 98.75, 98.75, 3], "cockatoo_16": [96.5, 59.75, 92.0, 92.0, 2], "cockatoo_20": [46.25, 53.75, 95.0, 95.0, 2], "blackpaw_01": [69.2, 39.6, 125.2, 125.2, 3], "blackpaw_02": [51.64, 21.62, 140.92, 140.92, 3]}, FACE = 400;
 export function loadClose(who, n) {
   const id = `${who}_${n}`; if (!CLOSE_UP[id]) return null;
-  const key = `close ${id}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/story/close_${id}.webp?v=547`; pics.set(key, i); }
+  const key = `close ${id}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/story/close_${id}.webp?v=548`; pics.set(key, i); if (TALK[id]) { const t = new Image(); t.src = `assets/story/talk_${id}.webp?v=548`; pics.set(`talk ${id}`, t); } }
   const i = pics.get(key); return i.complete && i.naturalWidth ? i : null;
 }
 export const hasClose = (who, n) => Boolean(CLOSE_UP[`${who}_${n}`]);
@@ -127,7 +129,18 @@ export function drawClose(ctx, who, n, x, bottom, tall, face, open) {
   const img = loadClose(who, n); if (!img) return false;
   const [w, h] = CLOSE_UP[`${who}_${n}`], p = POSE[who][n], k = tall / h;
   ctx.save(); ctx.translate(x, bottom); ctx.scale(k * (p.face === face ? 1 : -1), k); ctx.translate(-w / 2, -h); ctx.imageSmoothingQuality = "high";
+  const T = TALK[`${who}_${n}`]; if (T) {
+    const st = pics.get(`talk ${who}_${n}`), at = open < 0.1 ? (T[4] > 2 && blinking(who) ? 2 : -1) : open < 0.52 ? 0 : 1; const [x0, y0, tw, th] = T;
+    if (at >= 0 && st && st.complete && st.naturalWidth) { ctx.save(); ctx.beginPath(); ctx.rect(-9, -9, w + 18, h + 18); ctx.rect(x0 + 2, y0 + 2, tw - 4, th - 4); ctx.clip("evenodd"); ctx.drawImage(img, 0, 0, w, h); ctx.restore(); ctx.drawImage(st, at * FACE, 0, FACE, FACE, x0, y0, tw, th); } else ctx.drawImage(img, 0, 0, w, h);
+    ctx.restore(); return true;
+  }
   const new_ = hasFace(who + n); ctx.drawImage(new_ ? faced(`close ${who}${n}`, who, n, img, w, h, open, img.naturalWidth / w) : img, 0, 0, w, h); if (!new_ || who + n === "cockatoo02") blink(ctx, who, LIDS.pose[n]); if (!new_) mouth(ctx, img, { ...p, big: [w, h] }, open); ctx.restore(); return true;
+}
+
+// Just the face, filling a square of this size around x, y (for little cockpit windows)
+export function drawFace(ctx, who, n, x, y, size, face, open) {
+  const T = TALK[`${who}_${n}`]; if (!T || !loadClose(who, n)) return false; const [w, h] = CLOSE_UP[`${who}_${n}`], k = size / T[2], dir = POSE[who][n].face === face ? 1 : -1;
+  return drawClose(ctx, who, n, x - (T[0] + T[2] / 2 - w / 2) * k * dir, y + (h - T[1] - T[3] / 2) * k, h * k, face, open);
 }
 
 function mouth(ctx, img, p, open) {

@@ -5,12 +5,12 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { faceOver } from "./faces.js?v=547";
-import { sound } from "./audio.js?v=547";
-import { talkOpen } from "./beaks.js?v=547";
-import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=547";
-import { StoryScene } from "./tower.js?v=547";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=547";
+import { faceOver } from "./faces.js?v=548";
+import { sound } from "./audio.js?v=548";
+import { talkOpen } from "./beaks.js?v=548";
+import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=548";
+import { StoryScene } from "./tower.js?v=548";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=548";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -49,7 +49,7 @@ export const BRIEFINGS = {
     ID(B("RATINI is running the boulevard for him from inside a giant scrap mech. Push east, take back the street, and turn that mech into a parking problem.", "ratini"), "brief_1_2"),
     ID(S("And he's got my RECEIVER in there. Bring it home in one piece. ONE. I'll be counting.", "06"), "s3_1_8"),
     ID(B("Shops are open, and any Syndicate safe you crack is yours. But remember who we are. We fight with honor, and nobody gets left behind."), "brief_1_3"),
-    ID(C("They say giants built this city. Nobody's ever seen one. But somebody has to have built all this stuff!", "12"), "brief_1_4"),
+    ID(C("They say giants built this city. Nobody's ever seen one. But somebody has to have built all this stuff!", "15"), "brief_1_4"),
     ID(T("Remember, team: if you stand behind a wall, the bad guys can't see you. And neither can you!", "09"), "brief_1_5"),
     ID(ALL("LET'S GO KICK SOME ASS!"), "brief_1_6")
   ],
@@ -218,7 +218,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=547`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=548`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }

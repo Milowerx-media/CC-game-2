@@ -2,9 +2,9 @@
 // Caliban broke the transmitter at Radio Free Wasteland into seven parts and gave one to each boss. Every part you win back clears up a voice in the static.
 // This file holds the parts, what the voice says, and the painted scenes: the tower at night, the falling Sky-Fortress, the big paintings and the closing card.
 // The dialogue is in js/briefing.js with everything else the squad says.
-import { drawRadio, loadRadio } from "./radio.js?v=547";
-import { sound } from "./audio.js?v=547";
-import { drawPlanted, drawPose, loadPlanted, loadPose, loadClose, hasClose, drawClose } from "./poses.js?v=547";
+import { drawRadio, loadRadio } from "./radio.js?v=548";
+import { sound } from "./audio.js?v=548";
+import { drawPlanted, drawPose, loadPlanted, loadPose, loadClose, hasClose, drawClose } from "./poses.js?v=548";
 
 // Level 1 to 7. art = a picture in assets/items for now. When the owner paints the real parts, change the art here and nothing else.
 export const PARTS = [
@@ -28,7 +28,7 @@ export const CHOPPER = { side: "assets/story/chopper_side.webp", rotor: "assets/
 
 const pics = new Map();
 export function art(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=547`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=548`; pics.set(src, i); }
   const i = pics.get(src); return i.complete && i.naturalWidth ? i : null;
 }
 const itemPic = (n) => art(`assets/items/${n}.png`);
@@ -82,7 +82,7 @@ const CLOSE = {
 const MOOD = { "02": "brave", "16": "worried", "12": "shrug", "15": "radio" };
 
 const lerpN = (a, b, t) => a + (b - a) * t;
-const ROOMS = [{ src: "assets/story/mech_cockpit.webp", who: "cockatoo", pose: "02", x: 640, y: 0, tall: 740, down: 800 }, { src: "assets/story/mech_fistroom.webp", who: "socrates", pose: "10", x: 640, y: 1100, tall: 590, down: 740 }, { src: "assets/story/mech_gunroom.webp", who: "petra", pose: "18", x: 2240, y: 1100, tall: 590, down: 740 }];
+const ROOMS = [{ src: "assets/story/mech_cockpit.webp", who: "cockatoo", pose: "02", x: 640, y: 0, tall: 740, down: 800 }, { src: "assets/story/mech_fistroom.webp", who: "socrates", pose: "10", x: -1500, y: 3300, tall: 590, down: 740 }, { src: "assets/story/mech_gunroom.webp", who: "petra", pose: "18", x: 4600, y: 3300, tall: 590, down: 740 }];
 export class StoryScene {
   constructor() { this.cam = null; }
   preload(beats) {
@@ -208,16 +208,17 @@ export class StoryScene {
 
   // Inside the Feathernator. Three rooms on one big sheet with the hull in between, and a camera that travels from seat to seat.
   seat(ctx, b, t, time, open) {
-    const to = ROOMS[b.room], from = ROOMS[Math.max(0, b.room - 1)], k = b.room ? ease(t / 1.25) : 1, z = b.room ? lerpN(1.12, 1.16, ease(t / 6)) - Math.sin(k * Math.PI) * 0.22 : lerpN(1.75, 1.14, ease(t / 2.6)), x = lerpN(from.x, to.x, k), y = lerpN(from.y, to.y, k) + (b.room ? 0 : (1 - ease(t / 2.6)) * 70), hum = 1.6;
+    const to = ROOMS[b.room], from = ROOMS[Math.max(0, b.room - 1)], k = b.room ? ease(ease(t / 0.75)) : 1, whip = b.room ? Math.sin(Math.min(1, t / 0.75) * Math.PI) : 0, z = b.room ? lerpN(1.12, 1.16, ease(t / 6)) - whip * 0.3 : lerpN(1.75, 1.14, ease(t / 2.6)), x = lerpN(from.x, to.x, k), y = lerpN(from.y, to.y, k) + (b.room ? 0 : (1 - ease(t / 2.6)) * 70), hum = 1.6;
     ctx.fillStyle = "#0c0a0c"; ctx.fillRect(0, 0, 1280, 720); ctx.save(); ctx.translate(640 + Math.sin(time * 47) * hum, 360 + Math.cos(time * 53) * hum); ctx.scale(z, z); ctx.translate(-x, -y);
-    const g = ctx.createLinearGradient(0, 360, 0, 1500); g.addColorStop(0, "#2c2a2e"); g.addColorStop(0.5, "#4a3f38"); g.addColorStop(1, "#211d20"); ctx.fillStyle = g; ctx.fillRect(-1400, -500, 4600, 2300); // the hull: beams, pipes and rivets
-    for (let i = -8; i < 24; i++) { ctx.fillStyle = i % 2 ? "#3a3236" : "#594a3e"; ctx.fillRect(i * 130, 380, 46, 1200); ctx.fillStyle = "#17120f"; ctx.fillRect(i * 130 + 46, 380, 9, 1200); ctx.fillStyle = "#8a7a66"; for (let j = 0; j < 17; j++) { ctx.beginPath(); ctx.arc(i * 130 + 22, 410 + j * 68, 6, 0, 7); ctx.fill(); } }
-    for (const [py, c1] of [[420, "#7a4a2a"], [470, "#4e565c"], [660, "#7a4a2a"], [860, "#7a4a2a"], [930, "#4e565c"], [1090, "#7a4a2a"], [1280, "#4e565c"], [1390, "#7a4a2a"]]) { ctx.fillStyle = c1; ctx.fillRect(-1400, py, 4600, 26); ctx.fillStyle = "rgba(255,240,210,.25)"; ctx.fillRect(-1400, py + 4, 4600, 5); }
+    // the inside of the robot rushing by: beams, pipes, rivets, lamps
+    const X0 = Math.floor((x - 900) / 130) - 1, X1 = Math.ceil((x + 900) / 130) + 1, Y0 = Math.floor((y - 560) / 68) - 1, Y1 = Math.ceil((y + 560) / 68) + 1; ctx.fillStyle = "#352d2c"; ctx.fillRect(x - 1000, y - 700, 2000, 1400);
+    for (let i = X0; i < X1; i++) { ctx.fillStyle = i % 2 ? "#3a3236" : "#594a3e"; ctx.fillRect(i * 130, y - 700, 46, 1400); ctx.fillStyle = "#17120f"; ctx.fillRect(i * 130 + 46, y - 700, 9, 1400); ctx.fillStyle = "#8a7a66"; for (let j = Y0; j < Y1; j++) { ctx.beginPath(); ctx.arc(i * 130 + 22, j * 68, 6, 0, 7); ctx.fill(); if ((i * 7 + j * 3) % 23 === 0) { ctx.fillStyle = "rgba(255,190,90,.9)"; ctx.beginPath(); ctx.arc(i * 130 + 90, j * 68, 15, 0, 7); ctx.fill(); ctx.fillStyle = "#8a7a66"; } } }
+    for (let j = Math.floor((y - 560) / 190); j < (y + 560) / 190; j++) { ctx.fillStyle = j % 2 ? "#7a4a2a" : "#4e565c"; ctx.fillRect(x - 1000, j * 190, 2000, 28); ctx.fillStyle = "rgba(255,240,210,.25)"; ctx.fillRect(x - 1000, j * 190 + 4, 2000, 5); }
     ROOMS.forEach((r, i) => {
       if (Math.abs(r.x - x) > 1400 || Math.abs(r.y - y) > 900) return; const im = art(r.src), who = i === b.room ? b : null; ctx.save(); ctx.translate(r.x - 640, r.y - 360); ctx.beginPath(); ctx.rect(0, 0, 1280, 720); ctx.clip(); if (im) ctx.drawImage(im, 0, 0, 1280, 720);
       if (who || i === b.room - 1) drawClose(ctx, r.who, who ? b.pose : r.pose, 640, r.down, r.tall, 1, who ? open : 0); const v = ctx.createRadialGradient(640, 330, 300, 640, 360, 800); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.6)"); ctx.fillStyle = v; ctx.fillRect(0, 0, 1280, 720); ctx.strokeStyle = "#1a1412"; ctx.lineWidth = 26; ctx.strokeRect(0, 0, 1280, 720); ctx.restore();
     });
-    ctx.restore();
+    ctx.restore(); if (whip > 0.05) { const dx = to.x - from.x, dy = to.y - from.y, a = Math.atan2(dy, dx); ctx.save(); ctx.translate(640, 360); ctx.rotate(a); for (let i = 0; i < 46; i++) { const yy = ((i * 97) % 1500) - 750, L = 300 + ((i * 61) % 700); ctx.fillStyle = `rgba(${i % 3 ? "20,14,12" : "255,205,140"},${whip * 0.34})`; ctx.fillRect(((i * 211 + time * 5200) % 2200) - 1300, yy, L, 5 + (i % 5) * 5); } ctx.restore(); }
   }
 
   // One of the big paintings. from and to = [where to look across, where to look down, how close], from 0 to 1 and 1 = the whole picture.

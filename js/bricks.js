@@ -1,9 +1,10 @@
 // Buildings that break brick by brick, for the giant robot fight (js/mech.js).
 // Every building is a painting cut into small squares. Knock a square off and it flies away as a real little block, with a front, a side and a top, and you see the rooms behind it.
 // Hit the same spot harder and the rooms go too. When too little is left to hold up a floor, everything above it tips over, falls, and breaks apart on whoever is underneath.
-import { sound } from "./audio.js?v=547";
+import { sound } from "./audio.js?v=548";
 
 const CELL = 20, SIZE = 1.5, G = 4300, MAX = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? 170 : 430; // CELL = pixels of painting per brick, SIZE = how big the paintings stand in the street
+const PHONE = MAX < 200; // fewer slices and rows on a phone
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 const LOOK = { b_tower: ["#8d7a62", "#5a4a3c"], b_hotel: ["#a08e70", "#6a5a46"], b_brick: ["#7d3a28", "#4f2419"], b_bank: ["#69737a", "#3a4248"], b_theater: ["#a8885c", "#5e4630"], b_green: ["#5c7d6c", "#33493f"] };
 const NAMES = ["b_brick", "b_tower", "b_hotel", "b_theater", "b_bank", "b_green"], STEP = 880, KEEP = 5600; // the street goes on forever: one lot every STEP, built when you get close, remembered when you leave
@@ -46,6 +47,8 @@ class Building {
     i.drawImage(front, 0, 0); i.globalCompositeOperation = "source-in"; const k = Math.max(w / inside.naturalWidth, h / inside.naturalHeight, 0.62); i.drawImage(inside, 0, 0, w / k, h / k, 0, 0, w, h); i.globalCompositeOperation = "source-atop"; i.fillStyle = "rgba(14,8,12,.34)"; i.fillRect(0, 0, w, h); this.inside = document.createElement("canvas"); this.inside.width = w; this.inside.height = h; this.inside.getContext("2d").drawImage(this.I, 0, 0);
     d.drawImage(front, 0, 0); d.globalCompositeOperation = "source-in"; d.fillStyle = "#2b211f"; d.fillRect(0, 0, w, h);
     const px = f.getImageData(0, 0, w, h).data; this.S = new Uint8Array(this.cols * this.rows); this.full = new Array(this.rows).fill(0); for (let r = 0; r < this.rows; r++) for (let c = 0; c < this.cols; c++) { let n = 0; for (const [a, b] of [[5, 5], [15, 5], [10, 10], [5, 15], [15, 15]]) { const X = c * CELL + a, Y = r * CELL + b; if (X < w && Y < h && px[(Y * w + X) * 4 + 3] > 120) n++; } if (n > 2) { this.S[r * this.cols + c] = 2; this.full[r]++; } }
+    // the side wall you see when a building is left or right of you: a strip of the front, darkened, with the same floors
+    this.side = mk(); this.side.width = 96; const sd = this.side.getContext("2d"); sd.imageSmoothingQuality = "high"; sd.drawImage(front, w * 0.3, 0, w * 0.4, h, 0, 0, 96, h); sd.globalCompositeOperation = "source-atop"; const sh = sd.createLinearGradient(0, 0, 96, 0); sh.addColorStop(0, "rgba(18,10,16,.5)"); sh.addColorStop(1, "rgba(18,10,16,.8)"); sd.fillStyle = sh; sd.fillRect(0, 0, 96, h); this.sideOf = [new Uint8Array(this.rows), new Uint8Array(this.rows)]; this.wall = [mk(), mk()]; this.wall.forEach((q) => { q.width = 96; }); this.rear = mk(); this.stale = true;
     this.x = this.cx - (w * SIZE) / 2; this.top = -h * SIZE; this.ready = true;
     if (this.was) { const O = this.was; for (let r = 0; r < this.rows; r++) for (let c = 0; c < this.cols; c++) { const k = r * this.cols + c; if (O[k] < this.S[k]) { this.hole(f, c, r); if (!O[k]) { this.hole(i, c, r); this.hole(d, c, r); } this.S[k] = O[k]; } } this.was = null; }
   }
@@ -59,7 +62,7 @@ class Building {
       if (v === 2) { this.S[k] = 1; this.hole(f, col, row); n++; if (Math.random() < 0.8) this.city.bricks.add(this.front, Math.min(sx, this.w - CELL), Math.min(sy, this.h - CELL), CELL * SIZE * rnd(0.8, 1.1), X, Y, push * rnd(0.3, 1.2) * sp + dx * 6, -rnd(0.2, 1) * sp + dy * 5, this.look); }
       if (q < deep || v === 1) { if (this.S[k] === 1) { this.S[k] = 0; this.hole(f, col, row); this.hole(i, col, row); this.hole(d, col, row); n++; if (Math.random() < 0.5) this.city.bricks.add(this.inside, Math.min(sx, this.w - CELL), Math.min(sy, this.h - CELL), CELL * SIZE * rnd(0.6, 1), X, Y, push * rnd(0.2, 0.9) * sp, -rnd(0, 0.8) * sp, this.look); } }
     }
-    if (n) { this.wob = Math.min(1, this.wob + n * 0.02); this.city.bricks.dust(wx, wy, r * 0.7, Math.min(9, 2 + (n >> 2))); this.check(push); } return n;
+    if (n) { this.stale = true; this.wob = Math.min(1, this.wob + n * 0.02); this.city.bricks.dust(wx, wy, r * 0.7, Math.min(9, 2 + (n >> 2))); this.check(push); } return n;
   }
   check(push) { // is there enough left to hold up what is above?
     if (this.fall) return; for (let r = this.rows - 1; r > 2; r--) { if (!this.full[r]) continue; let left = 0, n = 0; for (let c = 0; c < this.cols; c++) if (this.S[r * this.cols + c]) { n++; left += c; } if (n / this.full[r] < 0.4) { const mid = n ? left / n / this.cols : 0.5; this.topple(n ? (mid > 0.54 ? -1 : mid < 0.46 ? 1 : push || 1) : push || 1, r); return; } }
@@ -67,7 +70,7 @@ class Building {
   topple(dir, row = this.rows - 1) { // everything from row up comes loose in one piece
     if (this.fall || !this.ready) return; const cut = Math.min(this.h, (row + 1) * CELL), c = document.createElement("canvas"); c.width = this.w; c.height = cut; const g = c.getContext("2d"); g.drawImage(this.D, 0, 0); g.drawImage(this.I, 0, 0); g.drawImage(this.F, 0, 0); const cells = []; for (let r = 0; r <= row; r++) for (let q = 0; q < this.cols; q++) { const k = r * this.cols + q; if (this.S[k]) { cells.push([q, r, this.S[k]]); this.S[k] = 0; } }
     if (cells.length < 6) return; for (const cv of [this.F, this.I, this.D]) cv.getContext("2d").clearRect(0, 0, this.w, cut); let a = this.w, b = 0; for (const [q] of cells) { a = Math.min(a, q * CELL); b = Math.max(b, (q + 1) * CELL); }
-    this.fall = { c, cells, dir, a: 0, va: 0.06, px: dir > 0 ? b : a, cut, y0: this.top + cut * SIZE, t: 0 }; sound.playCrumble(1.6); this.city.bricks.dust(this.x + this.fall.px * SIZE, this.fall.y0, 260, 14);
+    this.stale = true; this.fall = { c, cells, dir, a: 0, va: 0.06, px: dir > 0 ? b : a, cut, y0: this.top + cut * SIZE, t: 0 }; sound.playCrumble(1.6); this.city.bricks.dust(this.x + this.fall.px * SIZE, this.fall.y0, 260, 14);
   }
   update(dt) {
     this.wob = Math.max(0, this.wob - dt * 1.6); const f = this.fall; if (!f) return; f.t += dt; f.va += (0.35 + Math.sin(f.a) * 3.1) * dt; f.a += f.va * dt; if (Math.random() < dt * 24) this.city.bricks.dust(this.x + f.px * SIZE + rnd(-160, 160), f.y0, 120, 2);
@@ -77,8 +80,18 @@ class Building {
     const f = this.fall; this.fall = null; const ca = Math.cos(f.a * f.dir), sa = Math.sin(f.a * f.dir), step = Math.max(1, Math.floor(f.cells.length / 260)); for (let i = 0; i < f.cells.length; i += step) { const [q, r, v] = f.cells[i], lx = ((q + 0.5) * CELL - f.px) * SIZE, ly = ((r + 0.5) * CELL - f.cut) * SIZE, X = this.x + f.px * SIZE + lx * ca - ly * sa, Y = f.y0 + lx * sa + ly * ca, d = Math.hypot(lx, ly), s = f.va * d; this.city.bricks.add(v === 2 ? this.front : this.inside, Math.min(q * CELL, this.w - CELL), Math.min(r * CELL, this.h - CELL), CELL * SIZE * rnd(1, 1.5), X, Math.min(-20, Y), f.dir * s * 0.5 * rnd(0.4, 1) + rnd(-300, 300), Math.min(0, s * 0.2) - rnd(100, 900), this.look); }
     for (let i = 0; i < 5; i++) this.city.bricks.dust(this.x + f.px * SIZE + f.dir * i * f.cut * SIZE * 0.2, 0, 220, 8); sound.playCrumble(2.2); this.city.onFall(tx, ty, f.dir, clamp(f.cells.length / 500, 0.35, 1.2));
   }
-  draw(c) {
-    if (!this.ready) return; const w = this.w * SIZE, h = this.h * SIZE, sx = this.wob > 0 ? Math.sin(performance.now() * 0.06) * this.wob * 7 : 0; c.save(); c.translate(this.x + sx, this.top); for (const k of [3, 2, 1]) c.drawImage(this.D, k * 13, -k * 6, w, h); c.drawImage(this.I, 0, 0, w, h); c.globalAlpha = 0.5; c.drawImage(this.D, 0, 0, 1, 1, 0, 0, 1, 1); c.globalAlpha = 1; c.drawImage(this.F, 0, 0, w, h); c.restore();
+  walls() { // which floors still have a left or right end to hang a wall on, and how far in it starts
+    this.stale = false; { const g = this.rear.getContext("2d"); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, this.w, this.h); g.drawImage(this.front, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(38,24,28,.74)"; g.fillRect(0, 0, this.w, this.h); g.globalCompositeOperation = "destination-in"; g.drawImage(this.D, 0, 0); } for (const e of [0, 1]) { const g = this.wall[e].getContext("2d"); g.clearRect(0, 0, 96, this.h); g.drawImage(this.side, 0, 0); this.edge = this.edge || [[], []]; for (let r = 0; r < this.rows; r++) { let at = -1; for (let k = 0; k < this.cols; k++) { const c = e ? this.cols - 1 - k : k; if (this.S[r * this.cols + c]) { at = k; break; } } if (at < 0 || at > 4) g.clearRect(0, r * CELL, 96, CELL); } }
+    let a = this.cols, b = 0; for (let r = Math.floor(this.rows * 0.4); r < this.rows; r++) for (let c = 0; c < this.cols; c++) if (this.S[r * this.cols + c]) { a = Math.min(a, c); b = Math.max(b, c + 1); } this.lo = a * CELL; this.hi = Math.min(this.w, b * CELL);
+  }
+  draw(c, cam) {
+    if (!this.ready) return; if (this.stale) this.walls(); const w = this.w * SIZE, h = this.h * SIZE, sx = this.wob > 0 ? Math.sin(performance.now() * 0.06) * this.wob * 7 : 0, vx = cam ? cam.x : this.cx, B = 0.8; // B = how much smaller the back of the building looks. It shrinks towards the middle of the picture, so it slides against the front when you walk
+    const bx = (X) => vx + (X - vx) * B, x0 = this.x + this.lo * SIZE, x1 = this.x + this.hi * SIZE, eye = -520, by = (Y) => eye + (Y - eye) * B; c.save(); c.translate(sx, 0);
+    if (this.hi > this.lo) {
+      c.drawImage(this.rear, bx(this.x), by(this.top), w * B, h * B); // the back wall
+      for (const [e, X] of [[0, x0], [1, x1]]) { const Z = bx(X); if (e ? Z <= X + 4 : Z >= X - 4) continue; const n = PHONE ? 3 : 8, q = 96 / n, dx = (Z - X) / n; for (let i = n - 1; i >= 0; i--) { const t = (i + 0.5) / n, k = 1 - (1 - B) * t, y0 = eye + (this.top - eye) * k; c.drawImage(this.wall[e], i * q, 0, q, this.h, dx > 0 ? X + dx * i : X + dx * (i + 1), y0, Math.abs(dx) + 1.5, h * k); } }
+    }
+    c.translate(this.x, this.top); const px = (vx - this.cx) * 0.045; c.drawImage(this.D, clamp(px * 0.6, -26, 26), -4, w, h); c.drawImage(this.I, clamp(px, -44, 44) * 0.5, 0, w, h); c.drawImage(this.F, 0, 0, w, h); c.restore();
     const f = this.fall; if (f) { c.save(); c.translate(this.x + f.px * SIZE, f.y0); c.rotate(f.a * f.dir); c.translate(-f.px * SIZE + (f.t < 0.6 ? rnd(-6, 6) : 0), -f.cut * SIZE); c.drawImage(f.c, 0, 0, w, f.cut * SIZE); c.restore(); }
   }
 }
@@ -105,5 +118,11 @@ export class City {
       const hid = who.some((m) => Math.abs(m - x) < w / 2 + 160); this.see[j] = clamp((this.see[j] ?? 1) + (hid ? -dt * 1.6 : dt * 2), 0.38, 1); c.globalAlpha = this.see[j]; c.drawImage(sh, x - w / 2, 620 - h, w, h); c.globalAlpha = 1;
     }
   }
-  draw(c, L, R) { for (const b of this.list) if (b.ready && b.right > L - 900 && b.left < R + 900) b.draw(c); }
+  draw(c, L, R, cam) { for (const b of this.list.filter((q) => q.ready && q.right > L - 900 && q.left < R + 900).sort((p, q) => Math.abs(q.cx - cam.x) - Math.abs(p.cx - cam.x))) b.draw(c, cam); }
+  // Two more rows of ruins behind the street. The farther away, the slower and hazier.
+  drawFar(c, cam) {
+    for (const [T, size, haze, gap, y, seed] of (PHONE ? [0] : [0, 1]).map((i) => [[0.32, 0.62, "rgba(150,92,84,.66)", 640, -150, 3], [0.58, 0.95, "rgba(88,52,58,.58)", 980, -60, 1]][PHONE ? 1 : i])) {
+      const half = 640 / cam.z + 500, base = cam.x * T; for (let j = Math.floor((base - half) / gap); j <= Math.ceil((base + half) / gap); j++) { const name = NAMES[(((j * 5 + seed) % 6) + 6) % 6], img = this.pic(name); if (!img) continue; const key = name + size, hz = (this.hazy = this.hazy || {})[key] || (this.hazy[key] = (() => { const q = document.createElement("canvas"); q.width = Math.round(img.naturalWidth * 0.5); q.height = Math.round(img.naturalHeight * 0.5); const g = q.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, q.width, q.height); g.globalCompositeOperation = "source-atop"; g.fillStyle = haze; g.fillRect(0, 0, q.width, q.height); return q; })()); const w = img.naturalWidth * SIZE * size, h = img.naturalHeight * SIZE * size; c.drawImage(hz, cam.x + j * gap - base + Math.sin(j * 7.7) * 120 - w / 2, y - h, w, h); }
+    }
+  }
 }
