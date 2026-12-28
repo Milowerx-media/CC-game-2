@@ -1843,6 +1843,8 @@ export function getMerchantProfile(merchantId = "grizzly") {
 // Flat union of all character items for lookups & legacy compatibility
 export const MERCHANT_CATALOG = Object.values(MERCHANT_PROFILES).flatMap((p) => p.stock);
 
+// Home, on the same map (js/sylvan.js). It is not a level, so it is not in the list below.
+export const SYLVAN_PIN = { levelIndex: 99, name: "SHADOWED SYLVAN", subtitle: "HOME OF THE FEATHERED FREEDOM FIGHTERS", nx: 0.13, ny: 0.2, color: "#5ff0c8" };
 export const ELLAY_DISTRICTS = [
   {
     levelIndex: 0,

@@ -2,7 +2,7 @@
 // 1. Live animated full-color vector art showcase for all 40 scavenge items + merchant gear!
 // 2. Full-color interactive City of ELLAY Map with Socrates's Pocket Warp-Beacon Teleport!
 // 3. Hardware bezel analog H2O / Signal gauge!
-import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS } from "./economy.js?v=542";
+import { CATEGORY_COLORS, ELLAY_DISTRICTS, RARITY_COLORS, SYLVAN_PIN } from "./economy.js?v=542";
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -1290,6 +1290,13 @@ export function drawEllayCityMap(canvas, mapState, time = 0) {
   ctx.fillText(warpTxt, W - ww - 2, 27);
   ctx.restore();
 
+  { // 4b. Shadowed Sylvan: the tree everybody calls home
+    const P = SYLVAN_PIN, x = P.nx * W, y = P.ny * H, on = selectedLevelIndex >= ELLAY_DISTRICTS.length, b = Math.sin(time * 2.2) * 1.5; ctx.save(); ctx.translate(x, y);
+    const g = ctx.createRadialGradient(0, -14, 4, 0, -14, on ? 62 : 46); g.addColorStop(0, on ? "rgba(95,240,200,.75)" : "rgba(95,240,200,.4)"); g.addColorStop(1, "rgba(95,240,200,0)"); ctx.fillStyle = g; ctx.fillRect(-64, -78, 128, 128);
+    ctx.strokeStyle = "#1c120e"; ctx.lineCap = "round"; const limb = (ax, ay, bx, by, w) => { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ax + bx) / 2 + (bx - ax) * 0.1, (ay + by) / 2 + 5, bx, by); ctx.stroke(); }; ctx.fillStyle = "#1c120e"; ctx.beginPath(); ctx.moveTo(-15, 20); ctx.quadraticCurveTo(-5, 8, -7, -14); ctx.lineTo(8, -14); ctx.quadraticCurveTo(5, 8, 16, 20); ctx.fill();
+    for (const [bx, by, w] of [[-30, -26, 5], [-20, -44, 5], [-2, -52, 6], [19, -46, 5], [31, -27, 5], [-38, -36, 2.4], [38, -38, 2.4], [-10, -58, 2.4], [10, -60, 2.4]]) limb(0, -12, bx, by, w); for (const [hx, hy] of [[-22, -34], [16, -38], [-3, -28]]) { ctx.fillStyle = "#6b4526"; ctx.fillRect(hx - 6, hy - 5, 13, 9); ctx.fillStyle = "#ffcf66"; ctx.fillRect(hx - 2, hy - 2, 4, 4); } ctx.fillStyle = "#5ff0c8"; for (const [lx, ly] of [[-33, -33], [26, -41], [4, -57], [-14, -50], [34, -30]]) { ctx.beginPath(); ctx.arc(lx, ly + b, 2.6, 0, 7); ctx.fill(); }
+    ctx.font = "900 11px 'JetBrains Mono', monospace"; ctx.textAlign = "center"; const w = ctx.measureText("SHADOWED SYLVAN").width + 14; ctx.fillStyle = "rgba(9,18,28,.9)"; ctx.strokeStyle = on ? "#fff" : P.color; ctx.lineWidth = on ? 2.6 : 1.6; roundRect(ctx, -w / 2, 25, w, 19, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = on ? "#fff" : P.color; ctx.fillText("SHADOWED SYLVAN", 0, 38); ctx.restore();
+  }
   // 5. Elevated Skyrim / Fallout 3D Fast-Travel District Beacon Pins (L1 – L5)!
   for (const dist of ELLAY_DISTRICTS) {
     const x = dist.nx * W;
@@ -1541,6 +1548,7 @@ export function hitTestEllayMap(canvas, clientX, clientY) {
   const offY = (rect.height - drawH) * 0.5;
   const px = (clientX - rect.left - offX) / scale;
   const py = (clientY - rect.top - offY) / scale;
+  if (Math.hypot(px - SYLVAN_PIN.nx * canvas.width, py - SYLVAN_PIN.ny * canvas.height + 10) < 52) return ELLAY_DISTRICTS.length;
   for (const dist of ELLAY_DISTRICTS) {
     const dx = px - dist.nx * canvas.width;
     const dy = py - dist.ny * canvas.height;

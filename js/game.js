@@ -7,6 +7,7 @@ import { Climb } from "./climb.js?v=542";
 import { Grounded } from "./grounded.js?v=542";
 import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=542";
 import { walkDepth } from "./depth.js?v=542";
+import { Sylvan } from "./sylvan.js?v=542";
 import { SquadRun } from "./squadrun.js?v=542";
 import { Briefing, BRIEFINGS } from "./briefing.js?v=542";
 import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=542";
@@ -71,6 +72,7 @@ import {
   BOMB_ORDER,
   CATEGORY_COLORS,
   ELLAY_DISTRICTS,
+  SYLVAN_PIN,
   MERCHANT_CATALOG,
   MERCHANT_PROFILES,
   RARITY_COLORS,
@@ -540,7 +542,8 @@ function syncTouchContextButtons() {
   if (!touchUiEnabled || !ui.touchControls) return;
   if (state.mode === "playing") {
     if (ui.touchBtnTrade) ui.touchBtnTrade.classList.add("hidden");
-    if (ui.touchBtnInteract && state.sky) ui.touchBtnInteract.classList.add("hidden");
+    if (ui.touchBtnInteract && state.sky && state.sky.home0) { const q = state.sky.prompt; ui.touchBtnInteract.classList.remove("hidden", "safe-mode"); ui.touchBtnInteract.classList.toggle("idle-dim", !q); ui.touchBtnInteract.textContent = q ? "USE" : "..."; }
+    else if (ui.touchBtnInteract && state.sky) ui.touchBtnInteract.classList.add("hidden");
     else if (ui.touchBtnInteract) {
       ui.touchBtnInteract.classList.remove("hidden");
       ui.touchBtnInteract.classList.toggle("safe-mode", Boolean(state.nearSafe));
@@ -1355,7 +1358,8 @@ function pollGamepad(dt = 1 / 60) {
       }
       if (curY && !gamepadState.prevY) {
         sound.unlock();
-        if (state.nearSafe) {
+        if (state.sky && state.sky.home0) state.sky.press();
+        else if (state.nearSafe) {
           rumbleGamepad(0.14, 0.2, 65);
           openSafeLockpick(state.nearSafe);
         } else if (state.nearDoor) {
@@ -2339,6 +2343,31 @@ function leaveTower() {
   p.onLadder = false; p.activeLadder = null; p.crouching = false; p.facing = 1; p.vx = p.vy = 0; p.x = x - p.w / 2; p.y = GROUND_Y - p.h; p.invulnTimer = 1.6; bringPlayer2Along(); if (st.player2) st.player2.x = p.x + 60;
   st.checkpointX = Math.max(st.checkpointX || 0, x); st.checkpointY = GROUND_Y; st.cameraX = Math.max(0, x - 420); if (ui.zoneName) { const z = (st.level.zones || []).filter((q) => q.startX <= x).pop(); if (z) ui.zoneName.textContent = z.name; }
   syncMusicState(); showBanner("OVER THE TOP!", "BACK ON THE STREET", 2.4); triggerCampaignAutoSave("CHECKPOINT");
+}
+
+// Shadowed Sylvan (js/sylvan.js): home. The street stays loaded and waits right where you left it.
+let homeRun = null, homeBack = null, homeGame = 0;
+const homeHooks = {
+  zone: (n) => { if (ui.zoneName) ui.zoneName.textContent = `SHADOWED SYLVAN // ${n}`; }, hp: () => { syncHpHud(); syncP2Hud(); syncPowerupHud(); }, banner: (a, b, t) => showBanner(a, b, t), buzz: () => rumbleGamepad(0.3, 0.3, 120),
+  juke: () => { sound.unlock(); voices.stopSpeech(); setMode("jukebox"); jukebox.show(); },
+  shelf: () => { const got = ALBUMS.filter((a) => hasFoundCd(a.id)).length; showBanner(`${(state.econ && state.econ.completedLevels || []).length} DISTRICTS FREED`, `${got} MILE ZERO CD${got === 1 ? "" : "S"} FOUND`, 4); },
+  play: (won) => { // the console plays the thinking puzzles, just for fun
+    resetTouchInputs(); safeGame = homeGame++ % 2 ? codePuzzle : fusePuzzle; const back = () => { if (state.mode === "lockpick") setMode("playing"); }; setMode("lockpick");
+    safeGame.open({ kind: safeGame === fusePuzzle ? "fuse" : "code", id: "console" }, { bobbyPins: 9, onBreakPin: () => 9, onRumble: (a, b, ms) => rumbleGamepad(a, b, ms), onClose: back, onUnlocked: () => { back(); sound.playVictory(); won(); } });
+  },
+  leave: () => {
+    const b = homeBack, st = state; st.sky = null; st.flight = null; homeBack = null; sound.setInteriorMode(false);
+    [st.player, st.player2].forEach((p, i) => { if (!p || !b) return; p.x = b.x - i * 56; p.y = b.y; p.vx = p.vy = 0; p.onLadder = false; p.activeLadder = null; p.zoff = 0; p.deep = null; p.invulnTimer = 2; });
+    if (b) { st.cameraX = b.cam; if (ui.zoneName) ui.zoneName.textContent = b.zone; if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = b.badge; if (ui.progressFill) ui.progressFill.style.width = b.fill; }
+    st.hallFade = 1; st.hallTransition = { phase: "in", t: 0, dur: 0.35 }; setMode("playing"); syncMusicState(); showBanner("BACK TO WORK", "THE CITY NEEDS YOU", 2);
+  }
+};
+function goHome() {
+  const st = state, p = st.player; closeDialogue(); setMode("playing"); homeBack = { x: p.x, y: p.y, cam: st.cameraX, zone: ui.zoneName ? ui.zoneName.textContent : "", badge: ui.hudLevelBadge ? ui.hudLevelBadge.textContent : "", fill: ui.progressFill ? ui.progressFill.style.width : "" };
+  if (!homeRun) homeRun = new Sylvan({ state, fx, assets, hooks: homeHooks, drawPlayer, make: (id) => new Player(0, GROUND_Y, id), playing: () => Boolean(jukebox.playing) });
+  st.projectiles = []; st.bombs = []; st.firePools = []; st.shockwaves = []; st.hitstop = 0; stopStorm(); for (const q of [p, st.player2]) if (q) { q.hp = q.maxHp; q.coopReviveTimer = 0; }
+  st.flight = { num: 0, dist: 0, sylvan: true }; homeRun.reset(); st.sky = homeRun; ui.controlsStrip.classList.add("hidden"); sound.setBossMode(false); sound.setInteriorMode(true); syncHpHud(); syncP2Hud(); if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = "HOME"; if (ui.progressFill) ui.progressFill.style.width = "0%";
+  sound.playPowerup(); showBanner("SHADOWED SYLVAN", "HOME OF THE FEATHERED FREEDOM FIGHTERS", 3.4);
 }
 
 // Grounded (js/grounded.js): shot down on the way to City Hall. stop = the checkpoint to start from.
@@ -3366,6 +3395,7 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
     return;
   }
   // Knocked out on the way to a level? Get back on the bike.
+  if (state.flight && state.flight.sylvan) { state.flight = null; state.sky = null; }
   if (state.flight && state.flight.tower) { if (fromCheckpoint) { startTower(state.flight.dist, true); helpingHand(); return; } state.flight = null; }
   if (fromCheckpoint && state.flight && state.flight.climb) { startClimb(state.flight.dist); helpingHand(); return; }
   if (fromCheckpoint && state.flight && state.flight.grounded) { startGrounded(state.flight.dist); helpingHand(); return; }
@@ -3505,7 +3535,7 @@ function syncPhoneActionFocus() {
 function movePhoneSelectionY(dir) {
   const econ = state.econ || createEconomyState();
   if (pipState.tab === "map") {
-    pipState.selectedDistrictIdx = (pipState.selectedDistrictIdx + dir + ELLAY_DISTRICTS.length) % ELLAY_DISTRICTS.length;
+    pipState.selectedDistrictIdx = (pipState.selectedDistrictIdx + dir + ELLAY_DISTRICTS.length + 1) % (ELLAY_DISTRICTS.length + 1);
     sound.playUiSelect();
     renderEllayMapPanel();
     return;
@@ -3780,6 +3810,8 @@ function closePipboy() {
 }
 
 function teleportToDistrict(targetLevelIdx) {
+  if (targetLevelIdx >= ELLAY_DISTRICTS.length) { if (!sylvanWhyNot()) goHome(); return; }
+  if (state.sky && state.sky.home0) { state.sky = null; state.flight = null; }
   if (!state.econ || !state.econ.teleporterUnlocked) return;
   const clamped = Math.max(0, Math.min(CAMPAIGN_LEVELS.length - 1, targetLevelIdx));
   const dist = ELLAY_DISTRICTS[clamped] || ELLAY_DISTRICTS[0];
@@ -3942,8 +3974,20 @@ function applyEconomyEffect(effect, label) {
   pipState.toast = `✔ ${label}`;
 }
 
+const sylvanWhyNot = () => state.sky && state.sky.home0 ? "YOU ARE HOME" : state.sky ? "FINISH THE RIDE FIRST" : state.interior || state.streetSnapshot || pipState.returnMode === "interior" ? "STEP OUTSIDE FIRST" : state.arenaLocked || state.miniBossLocked || (state.horde && state.horde.active) ? "NOT IN THE MIDDLE OF A FIGHT" : ""; // empty = come on in
 function renderEllayMapPanel() {
   const econ = state.econ || createEconomyState();
+  if (ui.mapDistThreat && ui.mapDistThreat.parentElement) ui.mapDistThreat.parentElement.style.display = pipState.selectedDistrictIdx >= ELLAY_DISTRICTS.length ? "none" : "";
+  if (pipState.selectedDistrictIdx >= ELLAY_DISTRICTS.length) {
+    const no = sylvanWhyNot();
+    if (ui.mapDistName) ui.mapDistName.textContent = SYLVAN_PIN.name; if (ui.mapDistSub) ui.mapDistSub.textContent = SYLVAN_PIN.subtitle;
+    if (ui.mapDistStatus) { ui.mapDistStatus.textContent = "\u2665 HOME"; ui.mapDistStatus.style.borderColor = "#5ff0c8"; ui.mapDistStatus.style.color = "#a8ffe6"; }
+    if (ui.mapDistShops) ui.mapDistShops.innerHTML = ["The Great Hall", "The Den", "Everybody's room", "The Wasteland"].map((q) => `<span class="map-shop-pill"><span>${q}</span></span>`).join("");
+    if (ui.mapDistThreat) ui.mapDistThreat.textContent = "";
+    if (ui.mapWarpDesc) ui.mapWarpDesc.textContent = "A burned-out giant of a tree with the team's fort on top. No villains. Pick up junk in the wasteland and build things for your home. You come back right where you left.";
+    if (ui.btnMapTeleport) { ui.btnMapTeleport.textContent = no || "GO HOME"; ui.btnMapTeleport.disabled = Boolean(no); }
+    return;
+  }
   const dist = ELLAY_DISTRICTS[pipState.selectedDistrictIdx] || ELLAY_DISTRICTS[0];
   const isCurrent = dist.levelIndex === state.levelIndex;
   const isCleared = (econ.completedLevels || []).includes(dist.levelIndex);
@@ -4878,7 +4922,7 @@ function advanceDialogue(now = false) {
   }
 }
 
-const jukebox = new Jukebox(ui.lockpickOverlay.parentElement, () => { jukebox.hide(); if (state.mode === "jukebox") setMode("interior"); });
+const jukebox = new Jukebox(ui.lockpickOverlay.parentElement, () => { jukebox.hide(); if (state.mode === "jukebox") setMode(state.sky ? "playing" : "interior"); });
 function openJukebox() {
   if (state.mode !== "interior" || !state.interior) return;
   sound.unlock();
@@ -5214,6 +5258,7 @@ window.addEventListener("keydown", (e) => {
 
   if (state.mode !== "playing") return;
 
+  if (!e.repeat && state.sky && state.sky.home0 && ["KeyE", "KeyY", "Enter", "KeyF", "KeyX"].includes(e.code)) { state.sky.press(); return; }
   if (!e.repeat && (e.code === "KeyY" || e.code === "KeyE") && state.nearSafe) {
     openSafeLockpick(state.nearSafe);
     return;
@@ -5842,7 +5887,8 @@ bindTouchAction(ui.touchBtnTrade, () => {
 });
 
 bindTouchAction(ui.touchBtnInteract, () => {
-  if (state.mode === "playing" && state.nearSafe) {
+  if (state.mode === "playing" && state.sky && state.sky.home0) state.sky.press();
+  else if (state.mode === "playing" && state.nearSafe) {
     openSafeLockpick(state.nearSafe);
   } else if (state.mode === "playing" && state.nearDoor) {
     enterBuilding(state.nearDoor);
@@ -8909,7 +8955,7 @@ window.addEventListener("popstate", () => {
   else if (m === "interior") { if (state.interior && state.interior.activeNpc) closeDialogue(); else exitBuilding(); }
   else if (m === "pipboy") closePipboy();
   else if (m === "settings") closeSettings();
-  else if (m === "jukebox") { jukebox.hide(); setMode("interior"); }
+  else if (m === "jukebox") { jukebox.hide(); setMode(state.sky ? "playing" : "interior"); }
   else if (m === "lockpick") safeGame.handleKeyDown("Escape");
   else if (m === "story") finishStoryCutscene();
   else if (m === "paused") { buildFreshRun(false); setMode("title"); }
