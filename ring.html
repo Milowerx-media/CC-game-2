@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ratini's Ring</title>
+<meta name="claude:search" content="Ratini's Ring, a playable test level for the Captain Cockatoo game. A side-view boxing game: Captain Cockatoo fights the rat Ratini over three rounds in a ruined theater to win a radio part, with jab, hook, block and dodge. Works with keyboard, Xbox controller or touch buttons.">
+<style>
+@font-face{font-family:Anton;src:url(assets/fonts/anton.woff2) format("woff2")}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#140b09;color:#fff4dc;font:16px/1.4 system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;user-select:none;-webkit-user-select:none;touch-action:none}
+#stage{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#hud{position:absolute;inset:0 0 auto;display:flex;gap:12px;padding:12px clamp(12px,3vw,40px);align-items:flex-start}
+.who{flex:1;min-width:0}.who.r{text-align:right}
+.who b,#rd,button,h1,h2,#count,#card{font-family:Anton,Impact,sans-serif;font-weight:400}
+.who b{font-size:clamp(15px,2.4vw,24px);text-shadow:0 2px 0 #000}
+.bar{height:clamp(14px,2vw,22px);background:#2b1512;border:2px solid #fff4dc;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;transform-origin:left}.r .bar i{transform-origin:right}
+#hh{background:#3fae5a}#rh{background:#d8352c}
+.bar.w{height:9px;width:62%;margin-top:5px;border-width:1px}#hw{background:#6fc3ff}
+#rd{font-size:clamp(14px,2vw,20px);text-align:center;padding-top:clamp(18px,3vw,30px);white-space:nowrap}
+#say{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(720px,94%);background:rgba(20,10,8,.9);border:2px solid #e0b04a;border-radius:8px;padding:8px 14px;font-size:clamp(15px,1.8vw,19px)}
+#say b{color:#ffd34d;margin-right:6px}#say small{display:block;opacity:.75;font-size:13px}
+#card,#count{position:absolute;left:0;right:0;top:26%;text-align:center;text-shadow:0 5px 0 #2a0d0a;pointer-events:none}
+#card{font-size:clamp(46px,9vw,110px);line-height:1}#card span{display:block;font-size:.36em;color:#ffd34d}
+#count{top:18%;font-size:clamp(60px,12vw,140px);line-height:1}#count.s{font-size:clamp(30px,6vw,72px)}
+#up{position:absolute;left:50%;top:46%;transform:translateX(-50%);width:min(420px,80%);text-align:center;font:26px Anton,Impact,sans-serif;text-shadow:0 2px 0 #000}#mb{background:#ffd34d;transform:scaleX(0)}
+#panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;background:rgba(18,7,5,.72);overflow:auto}
+h1{font-size:clamp(44px,8vw,96px);line-height:1;margin:0;color:#ffd34d;text-shadow:0 5px 0 #7a1712}
+h2{font-size:clamp(28px,5vw,54px);line-height:1.05;margin:0}
+#panel p{margin:0;max-width:34em}#panel ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto auto auto;gap:3px 18px;text-align:left;font-size:15px}#panel li{display:contents}#panel li b{color:#ffd34d}
+button{font-size:22px;border:0;border-radius:8px;background:#d8352c;color:#fff;min-height:50px;padding:8px 26px;box-shadow:0 5px 0 #7a1712;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
+#pad{display:none;justify-content:space-between;gap:10px;padding:10px 10px 16px;background:#1d100d}
+.touch #pad{display:flex}#pad div{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:0 1 230px}#pad button{padding:0 6px;font-size:18px;min-height:58px}#pad .m{background:#5a4a3c;box-shadow:0 5px 0 #2c231b}#pad .b{background:#2467a8;box-shadow:0 5px 0 #123a63}#pad .d{background:#3f8f52;box-shadow:0 5px 0 #1d4b29}#pad .on{transform:translateY(4px);filter:brightness(1.3)}
+@media(orientation:landscape){.touch #pad{position:absolute;inset:auto 0 0;background:none;pointer-events:none}.touch #pad button{pointer-events:auto;opacity:.82}.touch #say{width:calc(100% - 510px);min-width:250px;font-size:14px;line-height:1.25;padding:6px 10px}}
+#stage:has(#panel:not([hidden]))+#pad{visibility:hidden}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="stage"><canvas id="c"></canvas>
+<div id="hud"><div class="who"><b>Captain Cockatoo</b><div class="bar"><i id="hh"></i></div><div class="bar w" title="Energy"><i id="hw"></i></div></div><div id="rd">ROUND 1</div><div class="who r"><b>Ratini</b><div class="bar"><i id="rh"></i></div></div></div>
+<div id="card" hidden></div><div id="count" hidden></div><div id="up" hidden>GET UP! Tap a punch fast<div class="bar"><i id="mb"></i></div></div><div id="say" hidden></div>
+<div id="panel"></div></div>
+<div id="pad"><div><button class="m" data-k="left">Back</button><button class="m" data-k="right">Go in</button><button class="b" data-k="block" style="grid-column:1/3">Block</button></div><div><button data-k="jab">Jab</button><button data-k="hook">Hook</button><button class="d" data-k="dodge" style="grid-column:1/3">Dodge</button></div></div>
+<script type="module">
+import { Ring, ROUNDS, loadAll } from "./js/ring.js";
+const $ = (i) => document.getElementById(i), cv = $("c"), ctx = cv.getContext("2d");
+// ---------- sound ----------
+let ac, noise, crowd; const buf = {}, music = new Audio("assets/music/theme_boss.mp3"); music.loop = true; music.volume = 0.2; let voice = null;
+function wake() {
+  if (ac) { ac.resume(); return; } ac = new (window.AudioContext || window.webkitAudioContext)(); music.play().catch(() => {});
+  for (const n of ["punch_1", "punch_2"]) fetch(`assets/sfx/${n}.mp3`).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((b) => buf[n] = b).catch(() => {});
+  noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = noise; s.loop = true; f.type = "bandpass"; f.frequency.value = 700; f.Q.value = 0.5; crowd = ac.createGain(); crowd.gain.value = 0.02; s.connect(f).connect(crowd).connect(ac.destination); s.start();
+}
+const tone = (f0, f1, len, type, vol, at = 0) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); };
+const puff = (freq, len, vol) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; s.buffer = noise; f.type = "bandpass"; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + len); s.connect(f).connect(g).connect(ac.destination); s.start(t, Math.random()); s.stop(t + len); };
+const play = (n, r, v) => { if (!buf[n]) return puff(300, 0.12, 0.5); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.playbackRate.value = r * (0.94 + Math.random() * 0.12); g.gain.value = v; s.connect(g).connect(ac.destination); s.start(); };
+const SFX = { jab: () => play("punch_1", 1.15, 0.7), hook: () => play("punch_2", 0.9, 1), block: () => puff(900, 0.09, 0.45), whoosh: () => puff(1600, 0.14, 0.13), thud: () => { play("punch_2", 0.6, 1); tone(110, 38, 0.4, "sine", 0.7); }, tick: () => tone(700, 500, 0.07, "square", 0.05), warn: () => { tone(520, 500, 0.12, "square", 0.08); tone(780, 760, 0.16, "square", 0.08, 0.13); }, boing: () => { tone(160, 620, 0.16, "triangle", 0.4); tone(620, 200, 0.3, "triangle", 0.25, 0.16); }, bell: () => { for (const a of [0, 0.32, 0.64]) for (const f of [880, 1320, 2217]) tone(f, f * 0.995, 1.1, "sine", 0.16, a); } };
+// ---------- what the fight asks the page to do ----------
+let cardT = 0, sayT = 0;
+const show = (e, on) => { $(e).hidden = !on; };
+const hooks = {
+  sfx: (n) => { if (ac) SFX[n](); },
+  cheer: (k) => { if (!crowd) return; const g = crowd.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(0.16 * k, t); g.exponentialRampToValueAtTime(0.02, t + 3); },
+  say: (who, text, id, wait) => { if (!who) { show("say", false); return; } const b = document.createElement("b"); b.textContent = who; $("say").replaceChildren(b, text); if (wait) { const s = document.createElement("small"); s.textContent = "Press any punch to go on"; $("say").append(s); } show("say", true); sayT = wait ? 1e9 : 3.2; if (voice) voice.pause(); if (id) { voice = new Audio(`assets/voices/${id}.mp3`); voice.volume = 0.95; voice.play().catch(() => {}); } },
+  card: (a, b, t) => { $("card").innerHTML = `${a}<span>${b}</span>`; show("card", true); cardT = t; $("rd").textContent = a; },
+  count: (n, s) => { show("count", n > 0); $("count").textContent = s || n; $("count").className = s ? "s" : ""; if (n > 0 && ac) SFX.tick(); },
+  getUp: (on) => show("up", on), mash: (k) => { $("mb").style.transform = `scaleX(${Math.min(1, k)})`; },
+  between: (n) => panel(`<h2>Round ${n} is yours</h2><p>${n === 1 ? "Ratini is whispering to the referee. That can't be good." : "Something is wrong with Ratini. His eyes are turning red."}</p>`, `Start round ${n + 1}`),
+  lost: () => panel("<h2>Ratini wins this one</h2><p>\"Told ya you can't beat me! Come back when you grow some feathers!\"</p>", "Rematch"),
+  won: () => panel("<h1>You got the part!</h1><p>The radio tube is yours. One step closer to Caliban's private frequency.</p>", "Fight again", 0)
+};
+const ring = window.ring = new Ring(hooks); let go = null;
+function panel(html, label, round) { $("panel").innerHTML = html; const b = document.createElement("button"); b.textContent = label; $("panel").append(b); show("panel", true); show("say", false); go = () => { go = null; wake(); show("panel", false); if (round != null) ring.round = round; ring.start(); }; b.onclick = () => go && go(); b.focus({ preventScroll: true }); }
+panel(`<h1>Ratini's Ring</h1><p>He has the radio part. He says you can't beat him.</p><ul><li><b>Jab</b><span>J</span><span>X on Xbox</span></li><li><b>Hook</b><span>K</span><span>Y or B</span></li><li><b>Dodge</b><span>Space</span><span>A</span></li><li><b>Block</b><span>Down or S</span><span>LB or RB</span></li><li><b>Move</b><span>Left, Right</span><span>Stick</span></li></ul><p>Blue sign: block it. Red sign: dodge it, then hit him while he's dizzy.</p>`, "Ring the bell");
+// ---------- controls ----------
+const KEYS = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowDown: "block", KeyS: "block", KeyJ: "jab", KeyZ: "jab", KeyK: "hook", KeyX: "hook", Space: "dodge", ShiftLeft: "dodge", ShiftRight: "dodge" };
+const down = {}, hit = {}, pad0 = {}; let paused = false;
+const press = (k) => { if (!down[k]) hit[k] = 1; down[k] = 1; };
+addEventListener("keydown", (e) => { if (go) { if (e.code === "Enter" && !e.repeat) { e.preventDefault(); go(); } return; } if (e.code === "KeyP" && !e.repeat) paused = !paused; const k = KEYS[e.code]; if (k) { e.preventDefault(); press(k); } });
+addEventListener("keyup", (e) => { const k = KEYS[e.code]; if (k) down[k] = 0; });
+addEventListener("blur", () => { for (const k in down) down[k] = 0; });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { music.pause(); if (ac) ac.suspend(); } else if (ac) { ac.resume(); music.play().catch(() => {}); } });
+if (matchMedia("(pointer:coarse)").matches) document.body.classList.add("touch");
+addEventListener("touchstart", () => document.body.classList.add("touch"), { passive: true, once: true });
+for (const b of $("pad").querySelectorAll("button")) { const k = b.dataset.k, off = () => { down[k] = 0; b.classList.remove("on"); }; b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add("on"); press(k); }); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); }
+$("stage").addEventListener("pointerdown", (e) => { if (ring.mode === "talk" && !e.target.closest("button")) hit.jab = 1; });
+function pads() {
+  const g = [...(navigator.getGamepads?.() || [])].find((p) => p && p.connected); if (!g) return; const B = (i) => g.buttons[i]?.pressed, x = g.axes[0] || 0;
+  const now = { jab: B(2), hook: B(3) || B(1), dodge: B(0), block: B(4) || B(5) || B(13) || (g.axes[1] || 0) > 0.6, left: x < -0.35 || B(14), right: x > 0.35 || B(15), start: B(9) };
+  for (const k in now) { if (now[k] && !pad0[k]) { if (go) { if (k === "dodge" || k === "start") go(); } else if (k === "start") paused = !paused; else press(k); } else if (!now[k] && pad0[k]) down[k] = 0; pad0[k] = now[k]; }
+}
+// ---------- the loop ----------
+let last = performance.now();
+function frame(t) {
+  const dt = Math.min(0.033, (t - last) / 1000); last = t; pads();
+  const W = cv.clientWidth, Hh = cv.clientHeight, q = Math.min(devicePixelRatio || 1, 2); if (cv.width !== Math.round(W * q) || cv.height !== Math.round(Hh * q)) { cv.width = Math.round(W * q); cv.height = Math.round(Hh * q); }
+  const vw = Math.max(720, Math.min(1500, 720 * W / Hh)), s = cv.width / vw; loadAll();
+  if (!paused) { ring.update(dt, { left: down.left, right: down.right, block: down.block, jab: hit.jab, hook: hit.hook, dodge: hit.dodge, hold: down.jab || down.hook || down.dodge }); if (cardT > 0 && (cardT -= dt) <= 0) show("card", false); if ((sayT -= dt) <= 0) show("say", false); }
+  for (const k in hit) hit[k] = 0;
+  ctx.setTransform(s, 0, 0, s, 0, 0); ring.draw(ctx, vw, cv.height / s);
+  $("hh").style.transform = `scaleX(${Math.max(0, ring.hero.hp / 100)})`; $("hw").style.transform = `scaleX(${ring.hero.wind / 100})`; $("rh").style.transform = `scaleX(${Math.max(0, ring.rat.hp / ring.rat.max)})`;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>
