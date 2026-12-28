@@ -84,7 +84,7 @@ export function drawPlanted(ctx, who, n, x, y, scale, face1 = 1, open = 0) {
   const p = PLANTED[who] && PLANTED[who][n]; if (!p) return drawPose(ctx, who, n, x, y, scale, face1, open);
   const img = loadPlanted(who, n); if (!img) return false; const new_ = hasFace(who + n) && SHIFT[who + n];
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.translate(-230, -390); ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(new_ ? faced(`planted ${who}${n}`, who, n, img, 460, 400, open, 2.4, new_) : img, 0, 0, 460, 400); if (!new_) { mouth(ctx, img, { ...p, big: [460, 400] }, open); blink(ctx, who, LIDS.planted[n]); } ctx.restore(); return true;
+  ctx.drawImage(new_ ? faced(`planted ${who}${n}`, who, n, img, 460, 400, open, img.q || 2.4, new_) : img, 0, 0, 460, 400); if (!new_) { mouth(ctx, img, { ...p, big: [460, 400] }, open); blink(ctx, who, LIDS.planted[n]); } ctx.restore(); return true;
 }
 
 // open = how far the mouth is open, 0 to 1. Returns false while the picture is still loading.
@@ -93,7 +93,7 @@ export function drawPose(ctx, who, n, x, y, scale, face = 1, open = 0, lean = 0)
   if (!img) return false;
   const p = POSE[who][n], w = img.naturalWidth / (img.q || 1), h = img.naturalHeight / (img.q || 1), new_ = hasFace(who + n);
   ctx.save(); ctx.translate(x, y); ctx.rotate(lean); ctx.scale(scale * (p.face === face ? 1 : -1), scale); ctx.translate(-w / 2, -h);
-  ctx.imageSmoothingQuality = "high"; ctx.drawImage(new_ ? faced(`pose ${who}${n}`, who, n, img, w, h, open, 2.4) : img, 0, 0, w, h);
+  ctx.imageSmoothingQuality = "high"; ctx.drawImage(new_ ? faced(`pose ${who}${n}`, who, n, img, w, h, open, img.q || 2.4) : img, 0, 0, w, h);
   if (!new_) { mouth(ctx, img, { ...p, big: [w, h] }, open); blink(ctx, who, LIDS.pose[n]); }
   ctx.restore();
   return true;
@@ -117,7 +117,7 @@ function swing(ctx, img, p, open) {
 // Close-ups: head and shoulders, enlarged four times so they stay sharp (assets/story/close_*.webp). Numbers are the size of each crop in the pose's own pixels.
 const CLOSE_UP = {"socrates_10": [257, 190], "socrates_06": [253, 190], "socrates_14": [214, 190], "socrates_18": [265, 190], "betto_09": [196, 190], "betto_15": [226, 190], "betto_20": [180, 190], "betto_11": [261, 190], "petra_01": [171, 190], "petra_06": [174, 190], "petra_18": [166, 190], "petra_12": [205, 190], "cockatoo_02": [293, 190], "cockatoo_03": [189, 190], "cockatoo_11": [265, 190], "cockatoo_12": [272, 190], "cockatoo_15": [291, 190], "cockatoo_16": [239, 190], "cockatoo_20": [215, 190], "blackpaw_01": [262, 300], "blackpaw_02": [243, 300]};
 // The sharp faces (assets/story/talk_*.webp): half open mouth, open mouth and, for most, a blink. [x, y, width, height in the crop, how many pictures]
-const TALK = {"socrates_10": [88.0, 0.0, 137.0, 137.0, 3], "socrates_06": [86.75, 0.0, 128.5, 128.5, 3], "socrates_14": [62.5, 5.75, 111.75, 111.75, 3], "socrates_18": [44.0, 0.0, 129.75, 129.75, 2], "betto_09": [31.5, 4.5, 122.75, 122.75, 3], "betto_15": [82.0, 12.75, 118.0, 118.0, 3], "betto_20": [46.25, 13.75, 118.5, 118.5, 3], "betto_11": [50.25, 16.75, 128.0, 128.25, 3], "petra_01": [39.0, 48.75, 122.0, 122.0, 3], "petra_06": [38.25, 46.0, 120.5, 120.5, 3], "petra_18": [27.5, 49.0, 119.75, 119.75, 3], "petra_12": [78.0, 55.5, 118.25, 118.5, 3], "cockatoo_02": [98.5, 65.0, 83.25, 83.5, 2], "cockatoo_03": [52.75, 55.25, 93.0, 93.0, 3], "cockatoo_11": [62.0, 44.25, 110.0, 110.0, 2], "cockatoo_15": [99.5, 47.75, 98.75, 98.75, 3], "cockatoo_16": [96.5, 59.75, 92.0, 92.0, 2], "cockatoo_20": [46.25, 53.75, 95.0, 95.0, 2], "blackpaw_01": [69.2, 39.6, 125.2, 125.2, 3], "blackpaw_02": [51.64, 21.62, 140.92, 140.92, 3]}, FACE = 400;
+const TALK = {"socrates_06": [86.65, 0, 128.56, 128.56, 3], "socrates_10": [88.1, 0, 136.95, 136.95, 3], "socrates_14": [62.4, 5.74, 111.78, 111.78, 3], "socrates_18": [44.07, 0, 129.66, 129.66, 3], "betto_09": [31.61, 4.6, 122.7, 122.7, 3], "betto_15": [82.02, 12.64, 118.02, 118.02, 2], "betto_20": [46.18, 13.81, 118.6, 118.6, 3], "betto_11": [50.13, 16.84, 128.16, 128.16, 2], "petra_01": [38.96, 48.74, 122.12, 122.12, 3], "petra_06": [38.26, 46.02, 120.56, 120.56, 3], "petra_18": [27.43, 49.09, 119.78, 119.78, 3], "petra_12": [77.95, 55.51, 118.42, 118.42, 3], "cockatoo_02": [98.4, 65.07, 83.47, 83.47, 2], "cockatoo_03": [52.64, 55.2, 93.13, 93.13, 3], "cockatoo_11": [62.01, 44.26, 110.01, 110.01, 2], "cockatoo_15": [99.61, 47.75, 98.82, 98.82, 2], "cockatoo_16": [96.46, 59.81, 92.03, 92.03, 2], "cockatoo_20": [46.18, 53.67, 95.09, 95.09, 2], "blackpaw_01": [69.4, 39.79, 125.05, 125.05, 3], "blackpaw_02": [51.56, 21.74, 140.89, 140.89, 3]}, FACE = 640;
 export function loadClose(who, n) {
   const id = `${who}_${n}`; if (!CLOSE_UP[id]) return null;
   const key = `close ${id}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/story/close_${id}.webp?v=549`; pics.set(key, i); if (TALK[id]) { const t = new Image(); t.src = `assets/story/talk_${id}.webp?v=549`; pics.set(`talk ${id}`, t); } }
@@ -135,6 +135,15 @@ export function drawClose(ctx, who, n, x, bottom, tall, face, open) {
     ctx.restore(); return true;
   }
   const new_ = hasFace(who + n); ctx.drawImage(new_ ? faced(`close ${who}${n}`, who, n, img, w, h, open, img.naturalWidth / w) : img, 0, 0, w, h); if (!new_ || who + n === "cockatoo02") blink(ctx, who, LIDS.pose[n]); if (!new_) mouth(ctx, img, { ...p, big: [w, h] }, open); ctx.restore(); return true;
+}
+
+// Where the eyes are in each close-up (the middle between them). When somebody changes pose while talking, his eyes stay on the same spot of the screen.
+const EYES = {"socrates_10": [143.7, 49.8], "socrates_06": [140.8, 55.3], "socrates_14": [116.3, 49.1], "socrates_18": [117.1, 41.6], "betto_09": [93.3, 51.8], "betto_15": [141.0, 56.3], "betto_20": [105.5, 60.2], "betto_11": [111.9, 62.7], "petra_01": [95.9, 101.3], "petra_06": [95.3, 98.6], "petra_18": [85.5, 99.9], "petra_12": [132.1, 104.0], "cockatoo_02": [147.2, 83.0], "cockatoo_03": [104.3, 84.3], "cockatoo_11": [117.0, 86.9], "cockatoo_15": [149.3, 84.0], "cockatoo_16": [149.5, 87.1], "cockatoo_20": [88.5, 83.6], "blackpaw_01": [131.9, 72.8], "blackpaw_02": [124.1, 72.1]};
+const EYE_LINE = {}; for (const id in EYES) { const who = id.split("_")[0]; EYE_LINE[who] = Math.max(EYE_LINE[who] || 0, EYES[id][1]); } // the lowest pair decides, so nobody's cut edge comes into the picture
+export function drawTalker(ctx, who, n, x, bottom, tall, face, open) {
+  const id = `${who}_${n}`, e = EYES[id]; if (!e) return drawClose(ctx, who, n, x, bottom, tall, face, open);
+  const [w, h] = CLOSE_UP[id], k = tall / h, dir = POSE[who][n].face === face ? 1 : -1;
+  return drawClose(ctx, who, n, x - (e[0] - w / 2) * k * dir, bottom + (EYE_LINE[who] - e[1]) * k, tall, face, open);
 }
 
 // Just the face, filling a square of this size around x, y (for little cockpit windows)

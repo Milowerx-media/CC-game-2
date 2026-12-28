@@ -4,7 +4,7 @@
 // The dialogue is in js/briefing.js with everything else the squad says.
 import { drawRadio, loadRadio } from "./radio.js?v=549";
 import { sound } from "./audio.js?v=549";
-import { drawPlanted, drawPose, loadPlanted, loadPose, loadClose, hasClose, drawClose } from "./poses.js?v=549";
+import { drawPlanted, drawPose, loadPlanted, loadPose, loadClose, hasClose, drawClose, drawTalker } from "./poses.js?v=549";
 
 // Level 1 to 7. art = a picture in assets/items for now. When the owner paints the real parts, change the art here and nothing else.
 export const PARTS = [
@@ -129,7 +129,7 @@ export class StoryScene {
       const a = open * 0.2, turn = ([x, y]) => [hx + (x - hx) * Math.cos(a) - (y - hy) * Math.sin(a), hy + (x - hx) * Math.sin(a) + (y - hy) * Math.cos(a)], low = lip.map(turn), tip = lip[lip.length - 1];
       ctx.save(); line(lip); line([...low].reverse(), true); ctx.closePath(); ctx.fillStyle = "#4a1410"; ctx.fill(); ctx.clip();
       const m = low[Math.floor(low.length * 0.6)]; ctx.fillStyle = "#c9605f"; ctx.beginPath(); ctx.ellipse(m[0], m[1] + 1, 26, 3 + open * 6, 0.45, 0, 7); ctx.fill(); ctx.restore();
-      ctx.save(); ctx.translate(hx, hy); ctx.rotate(a); ctx.translate(-hx, -hy); line(lip); line(jaw, true); ctx.closePath(); ctx.clip(); ctx.drawImage(img, hx - 6, hy - 20, tip[0] - hx + 20, 110, hx - 6, hy - 20, tip[0] - hx + 20, 110); ctx.restore();
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(a); ctx.translate(-hx, -hy); line(lip); line(jaw, true); ctx.closePath(); ctx.clip(); { const q = img.naturalWidth / 1344; ctx.drawImage(img, (hx - 6) * q, (hy - 20) * q, (tip[0] - hx + 20) * q, 110 * q, hx - 6, hy - 20, tip[0] - hx + 20, 110); } ctx.restore();
     }
     if (time % 4.1 < 0.13) eyes.forEach(([x, y], i) => { const g = ctx.createLinearGradient(0, y - 13, 0, y + 13); g.addColorStop(0, "#80879a"); g.addColorStop(1, "#c3c9d6"); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, i ? 11 : 15.5, 13, 0, 0, 7); ctx.fill(); ctx.strokeStyle = "#5b6270"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(x, y + 2, i ? 11 : 15, 9, 0, 0.3, 2.85); ctx.stroke(); });
     ctx.restore(); return true;
@@ -142,7 +142,7 @@ export class StoryScene {
     g.drawImage(n.c, (left ? 60 : 640) * k, 120 * k, 960 * k, 540 * k, 0, 0, 128, 72); ctx.imageSmoothingQuality = "high";
     for (let i = 0; i < 4; i++) { ctx.globalAlpha = 1 / (i + 1); ctx.drawImage(c, (i % 2) * 14 - 24, (i >> 1) * 14 - 24, 1328, 768); } ctx.globalAlpha = 1;
     const x = b.who === "blackpaw" ? 640 : left ? 520 : 760, v = ctx.createRadialGradient(x, 280, 60, x, 320, 820); v.addColorStop(0, "rgba(120,170,255,0.12)"); v.addColorStop(1, "rgba(4,6,16,0.7)"); ctx.fillStyle = v; ctx.fillRect(0, 0, 1280, 720);
-    return drawClose(ctx, b.who, num, x, 724, 690, T[3], open);
+    return drawTalker(ctx, b.who, num, x, 724, 690, T[3], open);
   }
 
   tower(ctx, b, t, time, open) {

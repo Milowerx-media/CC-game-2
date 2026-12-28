@@ -14,15 +14,16 @@ import { flapRider, talkOpen } from "./beaks.js?v=549";
 const W = 1280, H = 720, GY = 628, DEPTH = 206, TAU = Math.PI * 2;
 const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
 const SPEED = 335, FAST = 540, GRAV = 1050;
-const CAMP = 23000, GATE = 23720, END = 39400, FUSE = 58; // FUSE = seconds until the bombers flatten the valley
+const GRACE = 0.06; // how far over the edge of a bridge you can hang before you drop (the road is 1 wide)
+const CAMP = 23000, GATE = 23720, END = 39400, FUSE = 66; // FUSE = seconds until the bombers flatten the valley
 
 // The road: [x, height]. It rolls smoothly from one point to the next.
 const HILLS = [[-900, 260], [-300, 60], [200, 0], [900, 0], [1350, 70], [1750, 25], [2350, 175], [2850, 60], [3500, 265], [4050, 110], [4550, 190], [5150, 20], [7100, 20], [7600, 110], [8200, 110], [8800, 10], [11400, 10],
   [12050, 250], [12450, 250], [12850, 90], [13500, 370], [13950, 370], [14350, 170], [15000, 440], [15700, 440], [16500, 60], [17200, 30], [21200, 30], [21900, 120], [22400, 80], [24400, 80], [25000, 0], [25700, 150], [26400, 20], [28600, 20],
   [29200, 230], [29900, 40], [30700, 210], [31500, 30], [34200, 30], [34900, 200], [35600, 60], [37600, 60], [38600, 330], [39300, 400], [40800, 420]];
 // Cracks in the ground: [from x, to x, [safe strip from z, to z], "wood" if the strip is a plank bridge]. No strip = you have to jump it.
-const CRACKS = [[5600, 6250, [0.62, 1.05]], [7750, 8150, [-1, 0.36]], [9300, 10150, [0.66, 0.92], "wood"], [16900, 17500, [-1, 0.32]], [18150, 18800, [0.68, 1.05]], [19400, 20400, [0.36, 0.62], "wood"], [27200, 27520, [0.8, 1.05]], [32300, 32620, [-1, 0.2]], [36600, 36930, null]];
-const RAMPS = [[26900, 27200, 105, -1, 0.72], [32000, 32300, 105, 0.28, 1], [36250, 36600, 125, -1, 2]]; // from x, to x, how high, z from, z to
+const CRACKS = [[5600, 6250, [0.62, 1.05]], [7750, 8150, [-9, 0.36]], [9300, 10150, [0.4, 0.8], "wood"], [10780, 11070, null], [16900, 17500, [-9, 0.32]], [18150, 18800, [0.68, 1.05]], [19400, 20400, [0.29, 0.69], "wood"], [20940, 21230, null], [27200, 27520, null], [32300, 32620, null], [33780, 34090, null], [36600, 36930, null]];
+const RAMPS = [[10480, 10780, 105, -9, 2], [20640, 20940, 105, -9, 2], [26900, 27200, 105, -9, 2], [32000, 32300, 105, -9, 2], [33480, 33780, 105, -9, 2], [36250, 36600, 125, -9, 2]]; // from x, to x, how high, z from, z to
 // Wreckage. climb = you can ride up and over it (slowly). solid = go around. trap = blows up.
 const KIT = {
   car: { w: 250, up: 58, half: 118 }, slab: { w: 230, up: 66, half: 104 }, tires: { w: 128, up: 44, half: 62 }, rocks: { w: 190, up: 46, half: 86 }, barrels: { w: 130, hp: 2, half: 56, blast: true, solid: true },
@@ -30,20 +31,25 @@ const KIT = {
   tower: { w: 190, half: 60, solid: true }, tent: { w: 300, half: 130, solid: true }
 };
 const STUFF = [["car", 1250, 0.75], ["tree", 2050, 1.02], ["tires", 2600, 0.3], ["rocks", 3050, 0.62], ["boulder", 4400, 0.2], ["car", 4800, 0.52], ["boulder", 5420, 0.12], ["bus", 6700, 0.92], ["slab", 6900, 0.35],
-  ["barrier", 7250, 0.72], ["mine", 7420, 0.3], ["tree", 8500, 1.0], ["boulder", 8650, 0.55], ["rocks", 9000, 0.25], ["barrels", 10500, 0.45], ["mine", 10700, 0.8], ["mine", 10820, 0.2], ["tower", 10950, 1.0],
-  ["slab", 11150, 0.7], ["car", 11900, 0.25], ["rocks", 12250, 0.7], ["slab", 12350, 0.3], ["tires", 13000, 0.5], ["car", 13250, 0.8], ["bus", 13720, 0.12], ["rocks", 14250, 0.45], ["slab", 14620, 0.72], ["car", 14700, 0.28], ["boulder", 15200, 0.85],
-  ["barrier", 15450, 0.35], ["mine", 15600, 0.72], ["rocks", 15950, 0.5], ["tree", 16500, 1.03], ["mine", 17800, 0.5], ["barrier", 17850, 0.12], ["boulder", 19050, 0.85], ["mine", 19150, 0.5], ["rocks", 20700, 0.4], ["bus", 21100, 0.95], ["barrier", 21350, 0.4],
+  ["barrier", 7250, 0.72], ["mine", 7420, 0.3], ["tree", 8500, 1.0], ["boulder", 8650, 0.55], ["rocks", 9000, 0.25], ["tower", 11330, 1.0],
+  ["barrels", 11620, 0.8], ["car", 11900, 0.25], ["rocks", 12250, 0.7], ["slab", 12350, 0.3], ["tires", 13000, 0.5], ["car", 13250, 0.8], ["bus", 13720, 0.12], ["rocks", 14250, 0.45], ["slab", 14620, 0.72], ["car", 14700, 0.28], ["boulder", 15200, 0.85],
+  ["barrier", 15450, 0.35], ["mine", 15600, 0.72], ["rocks", 15950, 0.5], ["tree", 16500, 1.03], ["mine", 17800, 0.5], ["barrier", 17850, 0.12], ["boulder", 19050, 0.85], ["mine", 19150, 0.5], ["barrier", 21700, 0.25],
   ["tower", 22000, 1.0], ["tent", 22450, 1.04], ["barrels", 22560, 0.15], ["tent", 23450, 1.04], ["barrels", 23300, 0.85],
   ["mine", 24900, 0.3], ["rocks", 25300, 0.7], ["car", 25900, 0.2], ["boulder", 26300, 0.8], ["mine", 28200, 0.6], ["tires", 28500, 0.3], ["slab", 29000, 0.75], ["bus", 29700, 0.1], ["barrier", 30200, 0.65], ["mine", 30900, 0.4], ["car", 31200, 0.75],
-  ["boulder", 31700, 0.12], ["mine", 33200, 0.7], ["barrier", 33500, 0.25], ["rocks", 34000, 0.55], ["barrels", 34600, 0.8], ["car", 35300, 0.35], ["tree", 35700, 1.02], ["rocks", 37500, 0.3], ["boulder", 37900, 0.8]];
+  ["boulder", 31700, 0.12], ["mine", 33200, 0.7], ["rocks", 34430, 0.5], ["barrels", 34600, 0.8], ["car", 35300, 0.35], ["tree", 35700, 1.02], ["rocks", 37500, 0.3], ["boulder", 37900, 0.8]];
 // Lots of loose rock: take these slowly or the bike shakes itself over. [from x, to x, z from, z to]
-const RUBBLE = [[2950, 3350, 0, 1], [6500, 7000, 0, 0.6], [12080, 12460, 0, 1], [13540, 13960, 0.22, 1], [15020, 15360, 0, 0.7], [20600, 21000, 0, 0.75], [31050, 31350, 0.45, 1]];
+const RUBBLE = [[1500, 1850, 0.35, 1], [2300, 2560, 0, 0.55], [2950, 3350, 0, 1], [3950, 4300, 0.3, 1], [4980, 5250, 0, 0.6], [6350, 7050, 0, 0.72], [7180, 7420, 0.45, 1], [8260, 8620, 0, 1], [8780, 9060, 0, 0.6], [11780, 12460, 0, 1], [12620, 12960, 0, 0.6], [13540, 13960, 0.22, 1], [14150, 14480, 0, 0.62], [15020, 15500, 0, 0.72], [15800, 16180, 0.3, 1], [17560, 18080, 0, 1], [18860, 19330, 0.2, 1], [21560, 21900, 0, 0.7],
+  [24500, 24900, 0, 0.6], [25250, 25650, 0.42, 1], [26080, 26420, 0, 0.62], [28050, 28450, 0.35, 1], [28800, 29250, 0, 0.6], [29950, 30350, 0.4, 1], [30750, 31350, 0.3, 1], [32950, 33180, 0, 0.6], [34500, 34850, 0.35, 1], [35150, 35500, 0, 0.62], [37250, 37700, 0.4, 1], [37950, 38350, 0, 0.62], [38650, 39000, 0.3, 1]];
 const PEBBLES = RUBBLE.flatMap(([a, b, p, q], j) => Array.from({ length: Math.round((b - a) * (q - p) / 13) }, (_, i) => { const n = i * 7.3 + j * 91; return [a + 20 + rnd(n) * (b - a - 40), Math.max(0.01, p) + rnd(n + 1) * (Math.min(1, q) - Math.max(0.01, p)), 0.12 + rnd(n + 2) ** 2 * 0.24, rnd(n + 3)]; }));
-const CREW = [["pigeon", 6950, 0.8], ["grease", 8900, 0.8], ["pigeon", 10950, 1.0, "tower"], ["wolf", 12300, 0.5], ["pigeon", 13800, 0.6], ["tomcat", 15550, 0.55], ["grease", 17700, 0.8], ["pigeon", 19100, 0.2],
+const CREW = [["pigeon", 6950, 0.8], ["grease", 8900, 0.8], ["pigeon", 11330, 1.0, "tower"], ["wolf", 12300, 0.5], ["pigeon", 13800, 0.6], ["tomcat", 15550, 0.55], ["grease", 17700, 0.8], ["pigeon", 19100, 0.2],
   ["pigeon", 22000, 1.0, "tower", 1], ["wolf", 22500, 0.55, "", 1], ["grease", 22700, 0.3, "", 1], ["tomcat", 23150, 0.75, "", 1], ["pigeon", 23260, 0.35, "", 1]];
-const SIGNS = [[700, 0.99, ["VALLEY FLOOR", "NO WAY OUT"]], [2880, 0.99, ["LOOSE ROCK", "TAKE IT SLOW"]], [5250, 0.99, ["CROSS AT", "THE BACK"]], [7480, 1.0, ["CROSS AT", "THE FRONT"]], [9080, 1.0, ["OLD BRIDGE", "EASY NOW"]], [11600, 0.99, ["SCRAP RIDGE"]], [16700, 1.0, ["MIND THE", "CRACKS"]], [21600, 0.99, ["KEEP OUT!"]], [26650, 1.0, ["FLOOR IT!"]], [31800, 1.03, ["FLOOR IT!"]], [35950, 1.0, ["FULL SPEED", "OR ELSE"]]];
-const LOOT = [["vial", 1900, 0.4, 3], ["vial", 3500, 0.5, 3], ["medkit", 4150, 0.8], ["vial", 5750, 0.8, 4], ["vial", 7850, 0.15, 3], ["rapid", 8700, 0.2], ["vial", 9450, 0.79, 6], ["medkit", 11300, 0.3], ["vial", 13600, 0.1, 3], ["cd", 13740, 0.86], ["shield", 14100, 0.5], ["medkit", 16300, 0.5], ["vial", 17000, 0.12, 3], ["vial", 18300, 0.85, 3], ["vial", 19600, 0.49, 6], ["rapid", 21000, 0.2], ["medkit", 21750, 0.6],
-  ["medkit", 25100, 0.5], ["vial", 27240, 0.4, 3], ["vial", 29200, 0.5, 3], ["medkit", 28700, 0.5], ["medkit", 31600, 0.6], ["medkit", 33700, 0.5], ["medkit", 35550, 0.6], ["vial", 32340, 0.65, 3], ["vial", 34900, 0.5, 4], ["shield", 34300, 0.3], ["vial", 36680, 0.5, 4]];
+// More of them on the open stretches (never where you land after a jump)
+CREW.push(["pigeon", 2400, 0.75], ["wolf", 3700, 0.35], ["grease", 4650, 0.8], ["wolf", 6450, 0.8], ["tomcat", 8350, 0.7], ["wolf", 10320, 0.25], ["grease", 11720, 0.5], ["tomcat", 12750, 0.65], ["wolf", 13350, 0.35], ["grease", 14450, 0.75], ["pigeon", 14900, 0.35], ["wolf", 16050, 0.3],
+  ["wolf", 19150, 0.7], ["grease", 20500, 0.25], ["pigeon", 21650, 0.6],
+  ["pigeon", 25200, 0.3], ["wolf", 26050, 0.6], ["grease", 26600, 0.3], ["tomcat", 28350, 0.35], ["wolf", 29350, 0.6], ["pigeon", 30050, 0.3], ["grease", 31400, 0.4], ["wolf", 33000, 0.3], ["tomcat", 34850, 0.35], ["pigeon", 35450, 0.7], ["wolf", 35950, 0.25], ["tomcat", 37750, 0.5], ["wolf", 38300, 0.3]);
+const SIGNS = [[700, 0.99, ["VALLEY FLOOR", "NO WAY OUT"]], [2880, 0.99, ["LOOSE ROCK", "TAKE IT SLOW"]], [5250, 0.99, ["CROSS AT", "THE BACK"]], [7480, 1.0, ["CROSS AT", "THE FRONT"]], [9080, 1.0, ["OLD BRIDGE", "EASY NOW"]], [10300, 1.0, ["FLOOR IT!"]], [20480, 1.0, ["FLOOR IT!"]], [33250, 1.0, ["FLOOR IT!"]], [11600, 0.99, ["SCRAP RIDGE"]], [16700, 1.0, ["MIND THE", "CRACKS"]], [21600, 0.99, ["KEEP OUT!"]], [26650, 1.0, ["FLOOR IT!"]], [31800, 1.03, ["FLOOR IT!"]], [35950, 1.0, ["FULL SPEED", "OR ELSE"]]];
+const LOOT = [["vial", 1900, 0.4, 3], ["vial", 3500, 0.5, 3], ["medkit", 4150, 0.8], ["vial", 5750, 0.8, 4], ["vial", 7850, 0.15, 3], ["rapid", 8700, 0.2], ["vial", 9450, 0.6, 6], ["vial", 10800, 0.5, 4], ["medkit", 11300, 0.3], ["vial", 13600, 0.1, 3], ["cd", 13740, 0.86], ["shield", 14100, 0.5], ["medkit", 16300, 0.5], ["vial", 17000, 0.12, 3], ["vial", 18300, 0.85, 3], ["vial", 19600, 0.49, 6], ["rapid", 20520, 0.8], ["vial", 20960, 0.5, 4], ["medkit", 21750, 0.6],
+  ["medkit", 25100, 0.5], ["vial", 27240, 0.4, 3], ["vial", 29200, 0.5, 3], ["medkit", 28700, 0.5], ["medkit", 31600, 0.6], ["medkit", 33320, 0.5], ["vial", 33800, 0.5, 4], ["medkit", 35550, 0.6], ["vial", 32340, 0.65, 3], ["vial", 34900, 0.5, 4], ["shield", 34300, 0.3], ["vial", 36680, 0.5, 4]];
 const STOPS = [[260, "CRASH SITE"], [4950, "THE FIRST CRACK"], [11350, "SCRAP RIDGE"], [16250, "THE CRACKS"], [21500, "THE CAMP"], [CAMP + 500, "BOMBING RUN"], [31500, "THE LONG WAY OUT"]];
 const RACE = 5; // from this stop on, the bombers are coming
 const FOES = { pigeon: { sheet: "henchPigeon", hp: 3, score: 250, fire: 2.3 }, grease: { sheet: "henchGrease", hp: 3, score: 250, fire: 2.6 }, wolf: { sheet: "henchWolf", hp: 4, score: 300, fire: 2.1 }, tomcat: { sheet: "henchTomcat", hp: 5, score: 350, fire: 1.9 }, buggy: { hp: 7, score: 700, fire: 2, drive: true } };
@@ -121,13 +127,14 @@ class Tile {
   // Paints columns until `until` (a time) or the tile is finished. Each column walks from the front to the back, so near ground covers far ground.
   work(until) {
     const px = dirtPixels(); if (!px || this.done) return this.done;
-    const { w, h, k, img, top } = this, d = img.data, step = 1 / (DEPTH * k), n = Math.ceil(2.27 / step);
+    const { w, h, k, img, top } = this, d = img.data, step = 1 / (DEPTH * k);
     while (this.col < w) {
       const c = this.col++, x = this.x0 + c / k, base = road(x), tl = tilt(x), a = Math.sin(x * 0.013), a2 = Math.cos(x * 0.013), b = Math.sin(x * 0.031), b2 = Math.cos(x * 0.031);
       const slope = (road(x + 9) - road(x - 9)) / 18, near = CRACKS.some((q) => x > q[0] - 60 && x < q[1] + 60), ramp = RAMPS.find((r) => x > r[0] - 2 && x <= r[1] + 6), wood = CRACKS.find((q) => q[3] && x > q[0] - 26 && x < q[1] + 26), loose = RUBBLE.filter((r) => x > r[0] && x < r[1]);
       let floor = h, pr = 70, pg = 34, pb = 22, open = false; const u = ((Math.round(x * 0.62) % 512) + 512) % 512;
+      const z0 = clamp((GY - base - top - h / k) / DEPTH - 0.25, -5, -0.95), n = Math.ceil((1.32 - z0) / step); // start far enough down to fill the picture on the high hills too
       for (let j = 0; j < n && floor > 0; j++) {
-        const z = -0.95 + j * step;
+        const z = z0 + j * step;
         const planks = wood && z > wood[2][0] && z < wood[2][1];
         if (near && !planks && crackAt(x, z)) { open = true; continue; }
         const s5 = Math.sin(z * 5), c5 = Math.cos(z * 5), s11 = Math.sin(z * 11), c11 = Math.cos(z * 11);
@@ -174,7 +181,7 @@ export class Grounded {
     this.foes = CREW.filter((c) => c[1] > x0 - 200).map(([kind, x, z, on, camp]) => this.foe(kind, x, z, on, camp));
     this.loot = []; for (const [kind, x, z, n = 1] of LOOT) if (x > x0 - 100) for (let i = 0; i < n; i++) this.loot.push({ kind, x: x + i * 80, z });
     this.free = this.stop >= RACE; this.pal = null; this.lock = 6; this.openT = 0; this.gate = this.free ? 1 : 0;
-    this.clock = this.free ? (this.stop === RACE ? FUSE : 32) : 0; this.nextBomb = 2; this.waves = 0;
+    this.clock = this.free ? (this.stop === RACE ? FUSE : 37) : 0; this.nextBomb = 2; this.waves = 0;
     this.riders = []; this.syncRiders();
     const mine = this.riders.map((r) => r.p.characterId); this.captive = CATCH.find((n) => !mine.includes(n)) || "betto";
     this.fade = 0; this.crash = this.stop === 0 ? 2.6 : 0; this.hintT = this.stop === 0 ? 11 : 0;
@@ -298,7 +305,10 @@ export class Grounded {
     nx = Math.max(60, nx); if (this.up().length > 1) nx = clamp(nx, this.cam + 60, this.cam + W - 60);
     r.x = nx; r.z = nz;
     // up and down
-    const g = this.rideH(r.x, r.z), was = r.h, hole = crackAt(r.x, r.z);
+    // Bridges and narrow crossings forgive you: the tread hangs on a bit past the edge, and if you let go of the stick it pulls you back on.
+    const strip = CRACKS.find((c) => c[2] && r.x > c[0] - 30 && r.x < c[1] + 30), [lo, hi] = strip ? strip[2] : [0, 0], held2 = strip && r.z > lo - GRACE && r.z < hi + GRACE;
+    if (held2 && !r.air && !steer) r.z += clamp(clamp(r.z, lo + 0.06, hi - 0.06) - r.z, -0.3 * dt, 0.3 * dt);
+    const g = this.rideH(r.x, r.z), was = r.h, hole = !held2 && crackAt(r.x, r.z);
     r.vh -= GRAV * dt; r.h += r.vh * dt;
     if (hole) { if (!r.air && r.boosted && r.wasRamp) { r.vh += 70; sound.playJump(); } r.air = true; if (r.h < groundH(r.x, r.z) - 14) { r.falling = 0.001; r.fall0 = r.h; sound.playPlayerHurt ? sound.playPlayerHurt() : sound.playDash(); if (r === this.riders[0]) hooks.quip("hurt"); return; } }
     else if (r.h <= g || (!r.air && r.h - g < 9 + Math.abs(r.vx) * 0.012 && Math.abs(r.vx) < 430)) {
@@ -306,7 +316,7 @@ export class Grounded {
       if (land) {
         r.air = false; const want = -Math.atan(slope || (this.rideH(r.x + 40, r.z) - this.rideH(r.x - 40, r.z)) / 80);
         if (r.crash) { r.crash = false; r.tumble = 0.7; r.vx = 150; sound.playExplosion(true); fx.shake(20, 0.5); hooks.rumble(0.9, 0.9, 380); this.dust(r.x, r.z, r.h, 26, 1.8); fx.burstDebris(r.x, this.sy(r.z, r.h) - 20, 18); }
-        else if (Math.abs(r.ang - want) > 1.05 && r.airT > 0.35) this.wipeout(r, "WIPEOUT!");
+        else if (Math.abs(r.ang - want) > 1.12 && r.airT > 0.35) this.wipeout(r, "WIPEOUT!");
         else if (hitV > 260) { sound.playLand(); fx.shake(Math.min(9, hitV / 90), 0.18); this.dust(r.x, r.z, r.h, 9, 1.1); hooks.rumble(0.35, 0.35, 110); if (r.airT > 0.6) { hooks.points(Math.round(r.airT * 300), r.x, this.sy(r.z, r.h) - 130); p.addSuper(8); if (r.airT > 0.75) fx.addPopup(r.x, this.sy(r.z, r.h) - 160, "BIG AIR!", "#ffe066", 24); } }
       }
       r.airT = 0; r.vh = v > 0 ? v * 0.92 : v;
@@ -314,11 +324,16 @@ export class Grounded {
     r.wasRamp = ramp; if (r.air) r.airT = (r.airT || 0) + dt;
     // Which way the nose points. In the air you can lean it with left and right.
     if (!r.air) { const a = -Math.atan((this.rideH(r.x + 58, r.z) - this.rideH(r.x - 58, r.z)) / 116); r.ang += (a - r.ang) * Math.min(1, dt * 13); }
-    else if (!r.crash) r.ang = clamp(r.ang + ((inp.right ? 1 : 0) - (inp.left ? 1 : 0)) * 1.3 * dt + (r.vh < 0 ? 0.35 : 0) * dt, -1.2, 1.2); else r.ang = Math.sin(this.t * 7) * 0.3;
+    else if (!r.crash) r.ang = clamp(r.ang + ((inp.right ? 0.5 : 0) - (inp.left ? 1.3 : 0)) * dt + (r.vh < 0 ? 0.35 : 0) * dt, -1.2, 1.2); else r.ang = Math.sin(this.t * 7) * 0.3;
     // Loose rock and wrecks shake you. Slow is safe.
-    const rough = !r.air && (inRubble(r.x, r.z) || this.near.some((o) => KIT[o.kind].up && Math.abs(o.x - r.x) < KIT[o.kind].half && Math.abs(o.z - r.z) < 0.13)), over = Math.abs(r.vx) - 215;
-    r.wob = clamp(r.wob + (rough && over > 0 ? 0.35 + over / 190 : -1.3) * dt, 0, 1.1); r.rough = rough;
+    const rocks = inRubble(r.x, r.z) && r.h - g < 70, rough = rocks || !r.air && ( this.near.some((o) => KIT[o.kind].up && Math.abs(o.x - r.x) < KIT[o.kind].half && Math.abs(o.z - r.z) < 0.13)), over = Math.abs(r.vx) - 215;
+    r.wob = clamp(r.wob + (rough && over > 0 ? 0.2 + over / 260 : -1.3) * dt, 0, 1.1); r.rough = rough;
     if (r.wob > 0.3 && rough && Math.random() < dt * 9) fx.burstSparks(r.x - 40, this.sy(r.z, r.h) - 8, 3, "#ffd166");
+    // Every rock you hit at speed kicks the bike up and sideways. Slow down and it only rattles.
+    r.kick = Math.max(0, (r.kick || 0) - dt); if (rocks && !r.air && r.kick <= 0 && Math.abs(r.vx) > 150) {
+      const f = clamp((Math.abs(r.vx) - 90) / 330, 0.2, 1.3); r.kick = 0.16 + Math.random() * 0.2; r.vh = 70 + f * (60 + Math.random() * 110); r.h += 3; r.air = true; r.vz += (Math.random() - 0.5) * 0.34 * f; r.ang += (Math.random() - 0.6) * 0.3 * f; r.vx *= 1 - 0.05 * f;
+      this.dust(r.x - 30, r.z, r.h, 4, 0.9); if (f > 0.55) { fx.shake(3 + f * 4, 0.12); sound.playLand(); hooks.rumble(0.25 * f, 0.3 * f, 70); }
+    }
     if (r.wob >= 1) this.wipeout(r, "TOO FAST!");
     // remember the last solid spot
     r.safeT -= dt; if (!r.air && !rough && r.safeT <= 0 && !crackAt(r.x + 130, r.z) && !crackAt(r.x - 110, r.z) && !crackAt(r.x, clamp(r.z + 0.1, 0, 1)) && !crackAt(r.x, clamp(r.z - 0.1, 0, 1)) && !RAMPS.some((q) => r.x > q[0] - 480 && r.x < q[1])) { r.safe = [r.x, r.z]; r.safeT = 0.25; }

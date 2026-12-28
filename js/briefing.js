@@ -8,7 +8,7 @@
 import { faceOver } from "./faces.js?v=549";
 import { sound } from "./audio.js?v=549";
 import { talkOpen } from "./beaks.js?v=549";
-import { drawPlanted, loadPlanted, loadClose, hasClose, drawClose } from "./poses.js?v=549";
+import { drawPlanted, loadPlanted, loadClose, hasClose, drawTalker } from "./poses.js?v=549";
 import { StoryScene } from "./tower.js?v=549";
 import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=549";
 
@@ -346,7 +346,7 @@ export class Briefing {
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; for (let i = 0; i < 4; i++) { ctx.globalAlpha = 1 / (i + 1); ctx.drawImage(c, (i % 2) * 14 - 24, (i >> 1) * 14 - 24, W + 48, H + 48); } ctx.globalAlpha = 1;
     }
     const g = ctx.createRadialGradient(left ? 520 : 760, 280, 60, left ? 520 : 760, 320, 820); g.addColorStop(0, "rgba(255,190,110,0.16)"); g.addColorStop(1, "rgba(6,8,14,0.72)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    return drawClose(ctx, h.id, b.pose, left ? 520 : 760, 724, 690, h.f, open);
+    return drawTalker(ctx, h.id, b.pose, left ? 520 : 760, 724, 690, h.f, open);
   }
 
   finish(ctx, b, cheer) {

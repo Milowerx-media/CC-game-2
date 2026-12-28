@@ -3,6 +3,19 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## NEXT VERSION (goes on top of v3.0.38, Harbor Fight): one face per hero, first sharpened art, a rougher Grounded
+
+**Faces (js/poses.js).** Owner's rule: the eyes must stay registered. Mouth and blink pictures used to be whole repainted heads, so eyes, goggle and brows changed with every mouth. Now `assets/story/talk_*.webp` is always the close-up itself with ONLY the beak (or eyelids) swapped, made by `tools/sharpen/onehead.py`. Never use a whole generated head for a mouth.
+- `drawTalker()` keeps the eyes on the same spot of the screen when a pose changes (`EYES`). Measure a new close-up and add it there.
+- Socrates: every drawing has the same goggle with the same eye behind it (from pose 06). No circuits, no strap between the eyes, no cape button.
+- The full figures (`assets/hi/poses`, 3 times the size, listed in `HI_3`) carry the close-up's head, and `assets/faces/<hero><n>.webp` the same mouths.
+
+**Sharpened art.** `tools/sharpen/putback.py` (line up, match colours, cut out) then `apply.py`. In so far: hero poses, the Captain's four close-up paintings, credits, victory, cheers, helicopter, two flyers.
+- LOOK at every picture next to the original before using it. The sharpener invents things. Rejected: Vespera (got a library), medals (gibberish lettering), thugs, v_fang, v_grizz, v_ratchet, v_lynx, Petra 09, Captain 09, Betto 02, 07, 19 and cheer.
+- Waiting: hover bikes and bosses. Their frames were sharpened one by one, so check that details don't flicker from frame to frame. js/skyrun.js draws the bikes with fixed cell sizes and doesn't know about double size sheets yet.
+
+**Grounded (js/grounded.js).** Bridges wider and in the middle of the road; `GRACE` = how far past the edge you can hang; let go of up/down and the bike pulls back onto the planks. Six gaps you can only clear with the boost (`CRACKS` with null + a full width `RAMPS`). 41 villains instead of 13 (`CREW.push`). 31 patches of loose rock instead of 7 that kick the bike around at speed (`r.kick`). Holding right in a jump no longer tips you into a wipeout. The bomber clock is 66 seconds. The ground no longer smears into stripes on the high hills.
+
 ## v3.0.37: The Showdown, rebuilt as a slugfest (js/mech.js, js/mechcrew.js)
 - No more joints to aim for and no beacon. Any hit counts: shield first, then the robot itself. Limbs fall off Caliban at 75, 52, 32 and 15 percent (`BREAKS`). `wornPic` paints cracks and holes over the art as either robot wears out.
 - No ammunition. Everything makes heat (`warm`, `HEAT`). At 100 a robot overloads (`overload`) and stands still, shield off, for up to 5 seconds. Betto or Blackpaw bring ours back sooner (`filled`).
