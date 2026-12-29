@@ -1,9 +1,9 @@
 // v3.0.20: shopkeepers with a whole set of poses (drawn by Gemini) instead of one picture that flips over.
 // Each sheet is 4 across, 2 down. The three-quarter drawings face LEFT and are mirrored to face right.
 // Turning around goes through the front view. While somebody talks he keeps ONE pose per sentence and only his mouth moves.
-import { talkingPicture, addMouth } from "./mouths.js?v=556";
-import { withFace, mouthOf, blinking } from "./faces.js?v=556";
-import { talkOpen } from "./beaks.js?v=556";
+import { talkingPicture, addMouth } from "./mouths.js?v=557";
+import { withFace, mouthOf, blinking } from "./faces.js?v=557";
+import { talkOpen } from "./beaks.js?v=557";
 
 const SETS = {
   // Harry and Andy (v3.0.22): sheets at twice the size (q: 2), painted mouths and blinks for every pose. Their walk is the 4 x 4 sheet npc_<name>_walk.png.
@@ -31,7 +31,7 @@ const cells = {};
 for (const id in SETS) SETS[id].mouths.forEach((m, i) => m && addMouth(`${id}#${i}`, m));
 
 function cell(id, i) {
-  const S = SETS[id], got = cells[id] || (cells[id] = { img: Object.assign(new Image(), { src: `assets/${S.src}.webp?v=556` }), pics: [] });
+  const S = SETS[id], got = cells[id] || (cells[id] = { img: Object.assign(new Image(), { src: `assets/${S.src}.webp?v=557` }), pics: [] });
   if (!got.img.complete || !got.img.naturalWidth) return null;
   if (!got.pics[i]) { const q = S.q || 1, W = S.w * q, H = S.h * q, c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(got.img, i % 4 * W, (i >> 2) * H, W, H, 0, 0, W, H); got.pics[i] = c; }
   return got.pics[i];

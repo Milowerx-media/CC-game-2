@@ -1,7 +1,13 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.44, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.45, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.45: Dr. Pinfeather teleports around The Climb
+- `js/climbpin.js` (`Pin`, owned by `Climb` as `this.pin`): he pops in with a teleport backpack, says a line, tosses a bomb (two from floor 7 up) and pops out. About 2 seconds after you reach a floor, then every 6 to 10 seconds. Timing in the constants at the top. Not while the squad is landing; at the end he watches the tower fall and says the "Ka-boom" line.
+- Bombs: 1.5 second fuse with a red ring. They hurt you and his own people. Shoot one and it goes off early.
+- His mouth: `picture()` squeezes the open mouth in his own drawings (`PICS` holds where it is). The backpack and straps are drawn in code.
+- Lines: `PINFEATHER_LINES` in js/game.js. 1 to 4 are recorded. 5 to 16 wait for a recording (`VOICE_SCRIPT_PINFEATHER.txt`) and stay unused until their id is in `RECORDED_CLIPS`. Heroes don't talk over him (`climbHooks.quip`).
 
 ## v3.0.44: The Climb is twice as tall, and you have to earn the ride home
 - `js/climb.js`: 12 floors (was 6). Floors 6 to 11 are new: hooks, rolling girders, two hooks and a lift, lifts, hooks, the last lift. Everything is counted from `SLABS` (`TOP`, `ROOF`), so a new floor is just more lines in the lists. `INSIDE` = floors with walls, the rest is open steel.

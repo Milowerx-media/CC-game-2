@@ -1,0 +1,33 @@
+DR. PINFEATHER IN THE CLIMB: LINES TO RECORD
+
+How he sounds: a giggling dynamite nut. High, fast, thrilled with himself.
+
+He pops in with his teleport backpack, says one of these, tosses a bomb and disappears.
+The game already uses the five lines that are recorded (climb_1 to climb_4 and climb_boom). These are new.
+
+Easiest way: record them all in one go, in this order, with about two seconds of quiet between lines. Say the number if you skip one.
+
+1. Now you see me! Now you go BOOM!
+   climb_5
+2. I built this backpack myself! It only blew up twice!
+   climb_6
+3. Special delivery! Sign here, here, and RUN!
+   climb_7
+4. Stairs? Who needs stairs?
+   climb_8
+5. Still climbing? I'm running out of floors to blow up!
+   climb_9
+6. You can't catch me! I can't even catch me!
+   climb_10
+7. Is it getting warm in here? That's the fuse!
+   climb_11
+8. Tick tock! Tick tock! Guess what's in my pocket!
+   climb_12
+9. Don't look down! Ha! You looked down!
+   climb_13
+10. I've got a bomb for every floor! And a spare!
+   climb_14
+11. My doctor says I should blow up less. I'M my doctor!
+   climb_15
+12. Shoo! Shoo! This is a demolition zone!
+   climb_16

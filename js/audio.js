@@ -795,13 +795,13 @@ class SoundEngine {
   _loadPunches() {
     if (this.punches || !this.ctx) return;
     this.punches = [];
-    [1, 2].forEach((n) => fetch(`assets/sfx/punch_${n}.mp3?v=556`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => this.punches.push(b)).catch(() => {}));
+    [1, 2].forEach((n) => fetch(`assets/sfx/punch_${n}.mp3?v=557`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => this.punches.push(b)).catch(() => {}));
   }
   // The magic: short pieces cut from the owner's sound files (assets/sfx/magic_*.mp3)
   _loadMagic() {
     if (this.magic || !this.ctx) return;
     this.magic = {};
-    ["shot", "poof", "burst", "arrive", "super", "free1", "free2", "free3", "mist"].forEach((n) => fetch(`assets/sfx/magic_${n}.mp3?v=556`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.magic[n] = b; }).catch(() => {}));
+    ["shot", "poof", "burst", "arrive", "super", "free1", "free2", "free3", "mist"].forEach((n) => fetch(`assets/sfx/magic_${n}.mp3?v=557`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.magic[n] = b; }).catch(() => {}));
   }
   _magic(n, vol = 0.5, rate = 1, vary = 0.05, dur = 0) {
     if (this.muted || !this.ctx) return false;
@@ -1248,7 +1248,7 @@ class SoundEngine {
     if (want <= 0) { const r = this._rain; this._rain = null; r.src.stop(t + 1.6); }
   }
   // Real thunder, six recordings Mike picked (assets/sfx/thunder_1..5 are claps, 6 is one long roll), never the same one twice in a row.
-  _loadThunder() { if (this.claps || !this.ctx) return; this.claps = {}; for (let n = 1; n <= 6; n++) fetch(`assets/sfx/thunder_${n}.mp3?v=556`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.claps[n] = b; }).catch(() => {}); }
+  _loadThunder() { if (this.claps || !this.ctx) return; this.claps = {}; for (let n = 1; n <= 6; n++) fetch(`assets/sfx/thunder_${n}.mp3?v=557`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.claps[n] = b; }).catch(() => {}); }
   playThunder(power = 1) {
     if (this.muted || !this.ctx) return;
     this._loadThunder(); const have = Object.keys(this.claps).filter((n) => n !== this.lastClap && (n !== "6" || !(this.ctx.currentTime < (this.rollTill || 0))));
@@ -1283,6 +1283,7 @@ class SoundEngine {
     this._tones("triangle", [[523, 0, 0.1, 0.11], [523, 0.12, 0.08, 0.11], [659, 0.22, 0.1, 0.11], [784, 0.34, 0.55, 0.12], [1047, 0.34, 0.55, 0.1], [1319, 0.36, 0.5, 0.06]]);
     this._tones("square", [[2400, 0.02, 0.03, 0.03], [1900, 0.09, 0.03, 0.03], [2700, 0.17, 0.03, 0.025]], 0.3);
   }
+  playTeleport(out) { this._tones("sawtooth", out ? [[1500, 0, 0.09, 0.05], [900, 0.07, 0.1, 0.05], [420, 0.15, 0.2, 0.06]] : [[320, 0, 0.1, 0.05], [760, 0.08, 0.1, 0.05], [1650, 0.16, 0.24, 0.05]]); }
   playInstall() { this.playShieldBlock(); this._tones("triangle", [[392, 0.18, 0.2, 0.12], [523, 0.32, 0.2, 0.12], [784, 0.46, 0.5, 0.13]]); }
   playPowerUp() { this._tones("sawtooth", [[60, 0, 2.6, 0.12]], 3.2); this._tones("triangle", [[262, 1.4, 1.6, 0.1], [392, 1.7, 1.6, 0.1], [523, 2.0, 1.8, 0.1]]); }
   // Helicopter blades: thump thump thump, coming closer.
@@ -1416,7 +1417,7 @@ class SoundEngine {
     this.stopLevelFanfare(0);
     const vol = Math.min(1, 0.95 * this.masterVol * Math.max(this.musicMuted ? 0 : this.musicVol, 0));
     if (vol <= 0.01) { this.playShortFanfare(); return; }
-    const a = new Audio("assets/music/level_complete.mp3?v=556"); a.volume = vol; this.fanfare = a; // the street music goes quiet while this is set
+    const a = new Audio("assets/music/level_complete.mp3?v=557"); a.volume = vol; this.fanfare = a; // the street music goes quiet while this is set
     const fail = () => { if (this.fanfare === a) { this.fanfare = null; this.playShortFanfare(); } };
     a.onerror = fail; a.onended = () => { if (this.fanfare === a) this.fanfare = null; };
     const p = a.play(); if (p && p.catch) p.catch(fail);

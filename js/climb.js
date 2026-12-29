@@ -6,10 +6,11 @@
 // Everything about floors is worked out from SLABS: the last one is the roof. To add a floor, add to the lists.
 //
 // THE HOOK RULE (from the owner): you can only grab a hook while it is swinging TOWARD you. See canGrab().
-import { sound } from "./audio.js?v=556";
-import { KINDS, drawMagic } from "./magic.js?v=556";
-import { rideMagic } from "./skyrun.js?v=556";
-import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=556";
+import { sound } from "./audio.js?v=557";
+import { Pin } from "./climbpin.js?v=557";
+import { KINDS, drawMagic } from "./magic.js?v=557";
+import { rideMagic } from "./skyrun.js?v=557";
+import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=557";
 
 const W = 1280, H = 720, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -52,8 +53,8 @@ export const A = {}; const ART = { r0: "hall_industrial.jpg", r1: "hall_floor2.j
   ride_cockatoo: "sky/ride_cockatoo.webp", ride_petra: "sky/ride_petra.webp", ride_socrates: "sky/ride_socrates.webp", ride_betto: "sky/ride_betto.webp", ride_empty: "sky/ride_empty.webp" };
 export function loadClimbArt() {
   if (A.r0) return;
-  for (const k in ART) { A[k] = new Image(); A[k].src = `assets/${ART[k]}?v=556`; }
-  for (const k in HANG) { A["hang_" + k] = new Image(); A["hang_" + k].src = `assets/poses/${HANG[k].f}.webp?v=556`; }
+  for (const k in ART) { A[k] = new Image(); A[k].src = `assets/${ART[k]}?v=557`; }
+  for (const k in HANG) { A["hang_" + k] = new Image(); A["hang_" + k].src = `assets/poses/${HANG[k].f}.webp?v=557`; }
 }
 export const ok = (i) => i && i.complete && i.naturalWidth > 0;
 
@@ -88,7 +89,7 @@ export class Climb {
     this.hooks = HOOKS.map(([x, y, L, g = 0], i) => ({ x, y, L, i, g, last: !HOOKS[i + 1] || (HOOKS[i + 1][3] || 0) !== g, amp: 0.62, ph: i % 2 ? Math.PI : 0, near: new Map(), cool: 0 }));
     this.hooks.forEach((h) => this.place(h));
     this.planks = PLANKS.map(([x, y]) => ({ x, y, hit: 0, fall: 0, back: 0 }));
-    this.girders = GIRDERS.map((d) => ({ d, x: d.x, y: d.lo, vx: 0, vy: 0, alone: 0, wave: 0 })); this.flat = null; this.roof = null;
+    this.girders = GIRDERS.map((d) => ({ d, x: d.x, y: d.lo, vx: 0, vy: 0, alone: 0, wave: 0 })); this.flat = null; this.roof = null; this.pin = new Pin(this);
     this.foes = CREW.filter((c) => c[2] <= SLABS[this.floor][0]).map((c) => this.foe(...c));
     this.loot = LOOT.filter((l) => l[2] <= SLABS[this.floor][0]).map(([kind, x, y]) => ({ kind, x, y }));
     this.riders = []; this.syncRiders(true);
@@ -286,7 +287,7 @@ export class Climb {
     if (this.done) { this.fly(dt); return; }
     for (let left = dt; left > 0; left -= 1 / 120) this.step(Math.min(left, 1 / 120), inputs, left === dt); // small steps, so fast swings and catches never skip past each other
     const aim = this.aimCam(); this.cam += (aim - this.cam) * Math.min(1, dt * (Math.abs(aim - this.cam) > 330 ? 9 : 4.6));
-    this.dust(dt);
+    this.dust(dt); this.pin.update(dt);
     // floors are checkpoints
     for (const r of this.up()) for (let i = this.floor + 1; i < SLABS.length; i++) if (r.p.onGround && r.p.footY <= SLABS[i][0] + 2) this.reach(i);
     // partner left behind? bring him up
@@ -334,7 +335,7 @@ export class Climb {
   reach(i) {
     const { fx, hooks, onFloor } = this.env; this.floor = this.dist = i; hooks.progress(i / TOP); hooks.zone(FLOORS[i]); sound.playCheckpoint(); hooks.banner("CHECKPOINT", FLOORS[i], 1.8);
     for (const r of this.riders) if (r.p.hp > 0) r.p.hp = Math.min(r.p.maxHp, r.p.hp + 1); hooks.hp();
-    if (onFloor) onFloor(i);
+    if (onFloor) onFloor(i); this.pin.floor();
     if (i < TOP) { // Dr. Pinfeather is blowing up the floors below. All noise and dust, it can't hurt you.
       this.blast = 0.9; const y = SLABS[i - 1][0]; for (let k = 0; k < 26; k++) this.puffs.push({ x: rnd(k + i) * W, y: y + rnd(k * 3) * 60, vx: (rnd(k * 7) - 0.5) * 120, vy: -160 - rnd(k * 5) * 330, r: 40 + rnd(k) * 70, t: 0, life: 2.4 + rnd(k * 9) * 1.6 });
     }
@@ -430,7 +431,8 @@ export class Climb {
     this.floor = TOP; this.roof = { wave: 99, wait: 0, pick: 99 }; this.env.hooks.progress(1); this.env.hooks.topped();
   }
   fly(dt) {
-    const was = this.outro; this.outro += dt;
+    const was = this.outro; this.outro += dt; this.pin.update(dt);
+    if (was < 0.35 && this.outro >= 0.35) { this.pin.finale(170, ROOF - 250, 3.1); this.env.hooks.kaboom(); }
     // The whole tower goes down behind them: charges run up the building, then it drops into its own dust.
     for (const [at, y] of [[0.55, ROOF + 600], [0.95, ROOF + 350], [1.3, ROOF + 40]]) if (was < at && this.outro >= at) { sound.playExplosion(true); this.env.fx.shake(18, 0.6); this.env.hooks.rumble(0.8, 0.9, 260); for (let k = 0; k < 6; k++) { this.env.fx.addShockwave(80 + k * 220, y + rnd(k + at) * 120, 150, "#ff9f2e"); this.env.fx.burstDebris(80 + k * 220, y + rnd(k) * 90, 14, ["#8a8278", "#a9502a", "#ffae36", "#3a322b"]); } }
     if (this.outro > 1.1 && this.outro < 3) for (let k = 0; k < 2; k++) this.puffs.push({ x: Math.random() * W, y: ROOF + 180 + Math.random() * 120, vx: (Math.random() - 0.5) * 220, vy: -220 - Math.random() * 260, r: 70 + Math.random() * 110, t: 0, life: 1.8 + Math.random() });
@@ -496,6 +498,7 @@ if (ok(A.cloud)) { ctx.globalAlpha = 0.7 * clamp((-vy - 3000) / 900, 0, 1); for 
     for (const e of this.foes) if (vis(e.y - 130, e.y)) this.drawFoe(ctx, e, assets);
     for (const q of this.flying) { if (q.x0 != null) drawConfetti(ctx, q.x0, q.y0 - 70, q.t, q.x0 % 50, 1e9, 18); ctx.save(); ctx.translate(q.x, q.y - 55); ctx.rotate(q.a); ctx.translate(0, 55); assets.drawSpriteFrame(ctx, FOES[q.kind].sheet, "run2", 0, 0, { facing: q.dir, scale: 0.5, bare: true }); ctx.restore(); }
     if (!this.done) this.riders.forEach((r) => { if (r.down <= 0) this.drawHero(ctx, r, time); });
+    this.pin.draw(ctx, t);
     this.drawShots(ctx);
     for (const q of this.puffs) { const k = q.t / q.life; ctx.fillStyle = `rgba(150,132,112,${0.34 * Math.min(1, q.t * 4) * (1 - k)})`; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.6 + k * 1.3), 0, 7); ctx.fill(); }
     drawFX(ctx, fx);
@@ -529,7 +532,7 @@ if (ok(A.cloud)) { ctx.globalAlpha = 0.7 * clamp((-vy - 3000) / 900, 0, 1); for 
     c.strokeStyle = "#d99b22"; c.lineWidth = 9; c.beginPath(); c.moveTo(-20, cy); c.lineTo(W + 20, cy); c.moveTo(-20, cy + 56); c.lineTo(W + 20, cy + 56); c.stroke(); c.lineWidth = 5; c.beginPath(); for (let i = -20; i < W; i += 56) { c.moveTo(i, cy + 56); c.lineTo(i + 28, cy); c.lineTo(i + 56, cy + 56); } c.stroke();
   }
   drawLoot(c, g, t) { const { assets } = this.env, it = assets.items || {}, img = g.kind === "cd" ? it.cd_the_distance || this.cdPic() : it[{ vial: "water_vial", medkit: "medkit_pack", rapid: "battery_pack" }[g.kind]], s = g.kind === "cd" ? 58 : g.kind === "vial" ? 32 : 42, y = g.y - 34 + Math.sin(t * 3 + g.x) * 4; c.strokeStyle = g.kind === "vial" ? "rgba(92,238,255,.6)" : "#ffd166"; c.lineWidth = g.kind === "vial" ? 1.8 : 3; c.beginPath(); c.arc(g.x, y, s * 0.68, 0, 7); c.stroke(); if (ok(img)) c.drawImage(img, g.x - s / 2, y - s / 2, s, s); }
-  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=556"; } return A.cd; }
+  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=557"; } return A.cd; }
   drawBikes(c, t) {
     const q = this.roof.pick, mine = this.riders.map((r) => r.p.characterId), o = this.done ? this.outro : 0, k = Math.max(0, o - 0.8), go = k * k * 620, lift = clamp(o / 0.9, 0, 1), ease = (v) => 1 - (1 - v) ** 3;
     const put = (n, x, y, i, burn, tilt) => { const img = A["ride_" + n]; if (!ok(img)) return; const fr = n === "empty" ? 0 : Math.floor(t * 11 + i) % 6; c.save(); c.translate(x, y); c.rotate(tilt);
