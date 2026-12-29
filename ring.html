@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
 <div id="ver"></div><div id="panel"></div></div>
 <div id="pad"><div id="stick"><i></i></div><div class="g"><button data-k="jab">Jab</button><button data-k="hook">Hook</button><button class="d" data-k="dodge">Dodge</button><button data-k="body">Body</button><button data-k="upper">Upper</button><button class="b" data-k="block">Block</button></div></div>
 <script type="module">
-import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.5";
+import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.6";
 const $ = (i) => document.getElementById(i), cv = $("c"), ctx = cv.getContext("2d");
 // ---------- sound ----------
 let ac, noise, crowd; const buf = {}, music = new Audio("assets/music/theme_boss.mp3"); music.loop = true; music.volume = 0.2; let voice = null;
@@ -98,12 +98,13 @@ function pads() {
   for (const k in now) { if (now[k] && !pad0[k]) { if (go) { if (k === "dodge" || k === "start") go(); } else if (k === "start") paused = !paused; else press(k); } else if (!now[k] && pad0[k]) down[k] = 0; pad0[k] = now[k]; }
 }
 // ---------- the loop ----------
-let last = performance.now();
+let last = performance.now(), slow = 0.016, crisp = 1, tuned = last + 2500;
 function frame(t) {
-  const dt = Math.min(0.033, (t - last) / 1000); last = t; pads();
-  const W = cv.clientWidth, Hh = cv.clientHeight, q = Math.min(devicePixelRatio || 1, 2); if (cv.width !== Math.round(W * q) || cv.height !== Math.round(Hh * q)) { cv.width = Math.round(W * q); cv.height = Math.round(Hh * q); }
-  const vw = Math.max(720, Math.min(1500, 720 * W / Hh)), s = cv.width / vw; loadAll();
-  if (!paused) { ring.update(dt, { left: down.left, right: down.right, up: down.up, down: down.down, block: down.block, jab: hit.jab, hook: hit.hook, body: hit.body, upper: hit.upper, dodge: hit.dodge, hold: down.jab || down.hook || down.dodge || down.body || down.upper }); if (cardT > 0 && (cardT -= dt) <= 0) show("card", false); if ((sayT -= dt) <= 0) show("say", false); }
+  const real = Math.min(0.12, (t - last) / 1000); last = t; pads();
+  slow += (real - slow) * 0.05; if (slow > 0.021 && t - tuned > 1200 && crisp > 0.75) { crisp -= 0.15; tuned = t; } // can't keep up: draw a little less sharp instead of slowing the fight down
+  const W = cv.clientWidth, Hh = cv.clientHeight, q = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.3e6 / (W * Hh))) * crisp; if (cv.width !== Math.round(W * q) || cv.height !== Math.round(Hh * q)) { cv.width = Math.round(W * q); cv.height = Math.round(Hh * q); }
+  const vw = Math.max(720, Math.min(1500, 720 * W / Hh)), s = cv.width / vw; if (!ring.ready) loadAll();
+  if (!paused) { const steps = Math.max(1, Math.ceil(real / 0.018)), dt = real / steps; for (let i = 0; i < steps; i++) { ring.update(dt, { left: down.left, right: down.right, up: down.up, down: down.down, block: down.block, jab: hit.jab, hook: hit.hook, body: hit.body, upper: hit.upper, dodge: hit.dodge, hold: down.jab || down.hook || down.dodge || down.body || down.upper }); for (const k in hit) hit[k] = 0; } const dtc = real; if (cardT > 0 && (cardT -= dtc) <= 0) show("card", false); if ((sayT -= dtc) <= 0) show("say", false); }
   for (const k in hit) hit[k] = 0;
   ctx.setTransform(s, 0, 0, s, 0, 0); ring.draw(ctx, vw, cv.height / s);
   $("hh").style.transform = `scaleX(${Math.max(0, ring.hero.hp / 100)})`; $("hw").style.transform = `scaleX(${ring.hero.wind / 100})`; $("rh").style.transform = `scaleX(${Math.max(0, ring.rat.hp / ring.rat.max)})`;
