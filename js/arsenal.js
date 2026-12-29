@@ -3,7 +3,7 @@
 //   bubble  floats slowly and lifts one villain off his feet   gum     rubber balls that bounce around until they land on somebody
 //   frost   three icy shards that freeze                       horn    a wall of sound: short, wide, throws everybody back
 // WHERE says which street has which. js/entities.js fires them, js/magic.js moves and draws the shots, js/barrels.js puts the gun in the hero's hand.
-import { sound } from "./audio.js?v=554";
+import { sound } from "./audio.js?v=556";
 
 export const GUNS = {
   zap: { name: "TESLA ZAPPER", desc: "Lightning that jumps from one to the next.", ammo: 60, wait: 0.24, glow: "120,220,255", color: "#8fe6ff" },
@@ -14,7 +14,7 @@ export const GUNS = {
   horn: { name: "BOOM HORN", desc: "One note clears the street.", ammo: 26, wait: 0.55, glow: "255,170,70", color: "#ffb45c" }
 };
 export const WHERE = { 0: ["gum", "zap"], 1: ["bubble", "frost"], 2: ["record", "horn"], 3: ["zap", "gum"], 4: ["frost", "record"], 5: ["horn", "bubble"], 6: ["zap", "record", "horn"] };
-const pics = {}; export const gunPic = (k) => { if (!pics[k]) { pics[k] = new Image(); pics[k].src = `assets/guns/${k}.webp?v=554`; } const i = pics[k]; return i.complete && i.naturalWidth > 0 ? i : null; };
+const pics = {}; export const gunPic = (k) => { if (!pics[k]) { pics[k] = new Image(); pics[k].src = `assets/guns/${k}.webp?v=556`; } const i = pics[k]; return i.complete && i.naturalWidth > 0 ? i : null; };
 export const isGun = (k) => Boolean(GUNS[k]);
 export function takeGun(p, k) { p.special = { kind: k, ammo: GUNS[k].ammo, full: GUNS[k].ammo }; gunPic(k); }
 
