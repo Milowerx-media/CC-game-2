@@ -17,6 +17,19 @@
 - STILL NEEDED: 3/4 views (front and back) of both for the turns, Ratini gloating and running in gloves, recordings of the new lines (captions show until then).
 - Not tested on a real phone or a real controller by Claude.
 
+## Waiting for Wednesday, Dec 30, 2026 (art is saved in `art-source/`, the game does not load it)
+
+**1. Clockwork goggle on Socrates, through the WHOLE game (Mike said yes, Dec 28).** This replaces the older "same eye behind the goggle, no circuits" rule. Behind the glass is a brass gear and dial, exactly as in `art-source/undersea/socrates_infirmary/REFERENCE_mikes_socrates.webp`. Never an eye there, and the same lens in every picture. No cape button. `tools/undersea/lens.py` shows how it was done for the infirmary: his lens is cut from the reference and laid in the goggle at the same spot. Do the same for `close_socrates_*`, `talk_socrates_*`, `assets/faces/socrates*`, the poses, act sheet, walk sheets, bikes, portraits, credits, victory and cheer. Only his other eye blinks. Goggle positions in the close-ups are in `tools/sharpen/onehead.py`.
+
+**2. The undersea level** (plan under "Planned next"). Art so far, all on a plain background that still has to be cut out:
+- `orca/`: complete. Use ONE head for the four swim drawings (the teeth differ a little). Bubbles come out of the blowhole.
+- `creatures/`: 12, one drawing each. Bend the body and tail in code to make them swim. Remove the names under them and the painted glow on the two with a lamp. Manta: wings up, mid, level, down. Reef Gulper and Angler Brute also have a closed mouth, for a chomp.
+- `captain/`: complete. Punch comes straight out of the swim drawing (near hand keeps the gun). Take the tank and body for the punch from `swim_3`, its own are speckled.
+- `petra/`: two swim drawings are good. Still to come from Mike: opposite kick, punch, hit, out of air (this one has the Captain's gun and gloves), out face up (his gloves), out face down with eyes closed.
+- Betto: all still to come. Backgrounds still to come: open water, inside the battleship, drowned city.
+- `socrates_infirmary/`: he is hurt and talks from bed. Three mouths, asleep, thumbs up, pointing. Take only the beak and eyelid from the others, onto one base picture. Oil drip and heart monitor can move in code.
+- Keep `art-source/` out of the paid build. It is only for making things.
+
 ## v3.0.42: you climb the skyscraper from the street, no cut; pause shows the level
 - The tower stands on the street now (`drawTowerFoot` in js/highrise.js, the same picture the climb uses). Touch the wreck, or press up at the ladder, and `checkRoad` swaps to the climb without a fade: same spot, same picture, then the camera goes up with you. `streetPicture()` in js/game.js photographs the empty street (`bare` in renderGame), so you look down on the real one. It is thrown away afterwards (memory).
 - `enter()` starts from the street camera (phone zoom too). `wide()` pulls the camera back as you climb (`this.z`, 1 to 0.8, less on phones) so the city shows on both sides. `clouds()` = clouds above row 6. `FOOT` = the first ladder, two rows long.
