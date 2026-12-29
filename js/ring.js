@@ -1,8 +1,9 @@
 // RATINI'S RING: a boxing match. Test level, opened by ring.html. Nothing in the main game uses this file yet.
 // Tune the fight in ROUNDS, HERO, PUNCH, COMBOS and MOVES. Everything is measured in game units: the ring is 1280 wide, feet stand at FLOOR.
 import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.9";
+import { REFS, REFRES } from "./ringref.js?v=1.19";
 import { MOUTHS } from "./ringmouths.js?v=1.17";
-export const VERSION = "1.18";
+export const VERSION = "1.19";
 export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 115;
 // Depth: z = -DEEP at the back ropes, +DEEP at the front. DZ = how much closer together things are front to back than side to side.
 const TURN = 0.42; // how far round they have to be before you see fronts and backs
@@ -77,7 +78,7 @@ function pic(n) { // every picture is unpacked once into a canvas, so nothing ha
   const c = document.createElement("canvas"); c.width = c.naturalWidth = i.naturalWidth; c.height = c.naturalHeight = i.naturalHeight; c.getContext("2d").drawImage(i, 0, 0); return done[n] = c;
 }
 const layer = (w, h, f) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; f(x); return c; };
-const BACK = "hall_roxy_theater.webp", VIEWS = "ring/captain_views.webp", RATS = "ring/ratini_box.webp", RATC = "ring/ratini_corner.webp", THUG = "ring/corner_thug.webp", PET = "ring/corner_petra.webp", SIT = "ring/corner_captain.webp", YAY = "poses/cockatoo/05_fist_raised_cheer.webp", REF = "hi/npc_turtle.webp", LIPS = "ring/mouths.webp?v=1.17";
+const BACK = "hall_roxy_theater.webp", VIEWS = "ring/captain_views.webp", RATS = "ring/ratini_box.webp", RATC = "ring/ratini_corner.webp", THUG = "ring/corner_thug.webp", PET = "ring/corner_petra.webp", SIT = "ring/corner_captain.webp", YAY = "poses/cockatoo/05_fist_raised_cheer.webp", REF = "ring/referee.webp", LIPS = "ring/mouths.webp?v=1.17";
 const CROWD = ["npc_bull", "npc_fox", "npc_dog", "npc_tiger", "npc_flamingo", "npc_raccoon", "npc_cow", "npc_badger", "npc_lion", "npc_sheep", "npc_crow", "npc_robot"].map((n) => n + ".png");
 // Petra's poses with a painted talking mouth. ACTS = which one she uses when, in seconds into each line. "corner" = the painting with the towel, close-ups only
 const PETS = { "01": "hi/poses/petra/01_hands_on_hips_smirk.webp", "03": "poses/petra/03_decisive_point_call.webp", "06": "hi/poses/petra/06_tap_temple_clever.webp", "09": "poses/petra/09_unimpressed_eye_roll.webp", 12: "hi/poses/petra/12_surprised_gasp_back.webp", 18: "hi/poses/petra/18_beckon_daring_smirk.webp" };
@@ -85,7 +86,12 @@ const ACTS = {
   ring_petra_01: [[0, "corner"], [3.9, "18"], [5.5, "corner"]], ring_petra_02: [[0, "06"], [2.1, "18"], [3.6, "01"]], ring_petra_03: [[0, "12"], [2, "09"], [4.4, "01"], [6.2, "03"]], ring_petra_04: [[0, "18"]], ring_petra_05: [[0, "03"]], ring_petra_06: [[0, "03"], [1, "06"]],
   ring_petra_07: [[0, "03"], [1.6, "06"], [3, "01"]], ring_petra_08: [[0, "18"], [2.4, "03"]], ring_petra_09: [[0, "09"], [3, "06"], [4.6, "03"]], ring_petra_10: [[0, "12"]], ring_petra_11: [[0, "12"]], ring_petra_12: [[0, "09"]]
 };
-const actOf = (id, t) => { const A = ACTS[id] || [[0, "01"]]; let a = A[0]; for (const q of A) if (t >= q[0]) a = q; return a; };
+// The referee's poses, in seconds into each line
+const REFACTS = {
+  ring_ref_01: [[0, "stand"], [3.4, "shrug"], [5.2, "talk"]], ring_ref_02: [[0, "call"], [1.3, "talk"], [3, "stand"], [4.4, "shrug"]], ring_ref_03: [[0, "call"], [1.5, "talk"], [3.4, "stand"]], ring_ref_04: [[0, "shrug"], [3.6, "talk"]], ring_ref_05: [[0, "stand"], [2, "shrug"]], ring_ref_06: [[0, "talk"], [2.6, "stand"]],
+  ring_ref_07: [[0, "point"], [3, "talk"]], ring_ref_08: [[0, "talk"], [2, "shrug"]], ring_ref_09: [[0, "talk"], [2.5, "shrug"]], ring_ref_10: [[0, "talk"], [2.6, "stand"]], ring_ref_11: [[0, "stand"], [2, "call"], [4, "talk"]], ring_ref_12: [[0, "stand"]]
+};
+const actOf = (id, t) => { const A = ACTS[id] || REFACTS[id] || [[0, "01"]]; let a = A[0]; for (const q of A) if (t >= q[0]) a = q; return a; };
 export const loadAll = () => { const l = [BACK, VIEWS, RATS, RATC, THUG, YAY, REF, LIPS, PET, ...Object.values(PETS), SIT, "ratini_foot.webp", "ring/thug.webp", ...CROWD]; return l.filter(pic).length / l.length; };
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = (l) => l[Math.random() * l.length | 0];
 const ease = (t) => 1 - (1 - clamp(t, 0, 1)) ** 3;
@@ -170,7 +176,7 @@ function pose(ctx, img, m, bend, sq, glow, walk) {
 export class Ring {
   constructor(hooks) { this.h = hooks; this.round = 0; this.time = 0; this.bits = []; this.words = []; this.shake = 0; this.stop = 0; this.cam = 640; this.reset(); this.mode = "title"; }
   lips(who) { return this.h.mouth ? this.h.mouth(who) : 0; } // -1 somebody else is talking, 0 shut, 1 half open, 2 open
-  reset() { this.later = null; this.napDue = false; this.after = null; this.pet = null; this.shouted = new Set();
+  reset() { this.queue = []; this.napDue = false; this.refSay = null; this.yawn = 0; this.rf = { x: 1010, side: 1, v: 0 }; this.after = null; this.pet = null; this.shouted = new Set();
     const r = this.rule = ROUNDS[this.round];
     this.dir = 1; this.key = null; this.sideV = 1; this.slide = 0; this.hero = { x: 450, z: 0, mx: 0, mz: 0, step: 0, hp: HERO.hp, wind: 100, st: "idle", t: 0, downs: 0, flash: 0, bend: 0, combo: 0, chain: "", chainT: 0 };
     this.rat = { x: 830, z: 0, hp: r.hp * (this.ease ?? 1), max: r.hp * (this.ease ?? 1), st: "idle", t: 0, wait: 1.6, downs: 0, flash: 0, bend: 0, side: 0, left: 0, step: 0, load: r.load || null };
@@ -178,44 +184,54 @@ export class Ring {
   }
   start() { this.reset(); if (this.round === 0) this.talk(SAY.intro, () => this.bell()); else this.bell(); }
   corner() { this.h.round && this.h.round(this.round); this.reset(); this.mode = "corner"; this.shots = CORNER[this.round].slice(); this.shot = null; this.nextShot(); }
+  busy() { return Boolean(this.h.talking && this.h.talking()); } // somebody is in the middle of a line (the last third of a second doesn't count, so the next one may come in right on top of it)
+  // Everybody waits for his turn. A line that had to wait too long is dropped, never cut
+  speak(who, text, id, at = 0, hold = 8) {
+    if (this.busy() || this.time < at || this.queue.length) { if (this.queue.length < 3) this.queue.push({ who, text, id, at, until: Math.max(this.time, at) + hold }); return; }
+    this.sayNow(who, text, id);
+  }
+  sayNow(who, text, id) {
+    this.quiet = Math.max(this.quiet || 0, this.time + 6); if (who === "REF") this.refSay = { id, at: this.time };
+    if (who === "PETRA") this.pet = { k: this.pet ? this.pet.k : 0, side: -1, /* always on the left */ id, at: this.time };
+    this.h.say(who, text, id);
+  }
+  turns() { this.queue = this.queue.filter((q) => this.time < q.until); const q = this.queue[0]; if (q && this.time >= q.at && !this.busy()) { this.queue.shift(); this.sayNow(q.who, q.text, q.id); } }
   nextShot() { this.h.say(null); this.shot = this.shots.shift(); if (!this.shot) { this.bell(); return; } this.st = 0; this.said = -1; this.clank = false; this.h.sfx("tick"); }
   cornerRun(dt, inp) {
     const S = this.shot, was = this.st; this.st += dt; const n = S.say.filter((l) => (l[2] || 0) <= this.st).length - 1; if (n > this.said) { this.said = n; this.h.say(S.say[n][0], S.say[n][1], S.say[n][3], true); }
     if (S.prop && !this.clank && this.st >= 2.55) { this.clank = true; this.h.sfx("clank"); this.shake = 9; }
     if (S.prop === "brick" && was < MAD && this.st >= MAD) { this.h.sfx("warn"); this.shake = 14; }
-    if ((this.st > 0.35 && (inp.jab || inp.hook || inp.dodge)) || (this.st > S.t && !(this.h.talking && this.h.talking() && this.st < S.t + 8))) this.nextShot();
+    const skip = this.st > 0.35 && (inp.jab || inp.hook || inp.dodge); if (skip && this.h.skip) this.h.skip();
+    if (skip || (this.st > S.t && !(this.h.talking && this.h.talking() && this.st < S.t + 8))) this.nextShot();
   }
-  bell() { this.mode = "fight"; this.bellAt = this.swungAt = this.time; this.h.card(this.rule.name, this.rule.sub, 1.5); this.h.sfx("bell"); const l = REFEREE.bell[this.round]; this.quiet = this.time + 5; this.h.say("REF", l[1], l[0]); }
+  bell() { this.mode = "fight"; this.bellAt = this.swungAt = this.time; this.h.card(this.rule.name, this.rule.sub, 1.5); this.h.sfx("bell"); const l = REFEREE.bell[this.round]; this.quiet = this.time + 5; this.speak("REF", l[1], l[0]); }
   talk(lines, then) { this.mode = "talk"; this.lines = lines.slice(); this.then = then; this.next(); }
-  next() { const l = this.lines.shift(); if (!l) { this.h.say(null); const f = this.then; this.then = null; f && f(); return; } this.line = l[0]; this.h.say(l[0], l[1], l[2], true); }
+  next() { this.lineT = 0; const l = this.lines.shift(); if (!l) { this.h.say(null); const f = this.then; this.then = null; f && f(); return; } this.line = l[0]; if (l[0] === "REF") this.refSay = { id: l[2], at: this.time }; this.h.say(l[0], l[1], l[2], true); }
   word(s, x, y, c = "#fff", k = 1) { this.words.push({ s, x, y, c, k, t: 0 }); }
   burst(x, y, n, c) { for (let i = 0; i < n; i++) this.bits.push({ x, y, vx: rnd(-420, 420), vy: rnd(-520, 80), t: 0, life: rnd(0.3, 0.7), c, r: rnd(3, 8) }); }
-  // Somebody takes a punch: a big one or two in a row and he stops talking. What he has to say about it comes afterwards
+  // Whoever takes a punch keeps quiet while it lasts (a line he had already started is finished). What he has to say about it comes afterwards
   struck(o, who, big, list) {
-    const again = this.time - (o.hitAt ?? -9) < 1.2; o.hitAt = this.time; if ((big || again) && this.h.hush) this.h.hush(who); if (list) this.after = { o, list, until: this.time + 7 };
+    o.hitAt = this.time; if (list) this.after = { o, list, until: this.time + 7 };
   }
   afterwards() {
     const a = this.after; if (!a) return; if (this.time > a.until) { this.after = null; return; }
     if (this.time - a.o.hitAt < 1.1 || a.o.st === "hurt" || a.o.st === "down" || this.time < (this.quiet || 0) - 3 || (this.h.talking && this.h.talking())) return; this.after = null; this.quiet = 0; this.bark(a.list);
   }
   bark(list) { // one line at a time, never the same one twice before the others had their turn
-    if (this.time < (this.quiet || 0) || (list !== FLOORED && this.h.talking && this.h.talking())) return; this.quiet = this.time + 7; // only a knockdown may cut somebody off
+    if (this.time < (this.quiet || 0) || (list !== FLOORED && this.busy())) return; this.quiet = this.time + 7;
     this.used = this.used || new Set(); let left = list.filter((l) => !this.used.has(l[1])); if (!left.length) { for (const l of list) this.used.delete(l[1]); left = list; }
     const o = HIS.has(list) ? this.hero : this.rat; if (this.mode === "fight" && (this.time - (o.hitAt ?? -9) < 1.1 || o.st === "hurt")) { this.quiet = 0; return; } // not while he is being punched
-    const l = pick(left); this.used.add(l[1]); this.h.say(HIS.has(list) ? "CAPTAIN" : "RATINI", l[1], l[0]);
+    const l = pick(left); this.used.add(l[1]); this.speak(HIS.has(list) ? "CAPTAIN" : "RATINI", l[1], l[0]);
   }
   ref(what, chance = 1, now = false) {
     const l = REFEREE[what]; if (this.shouted.has(l[0]) || Math.random() > chance || (!now && (this.time < (this.quiet || 0) - 4 || (this.h.talking && this.h.talking())))) return false;
-    this.shouted.add(l[0]); this.quiet = this.time + 6; this.h.say("REF", l[1], l[0]); return true;
-  }
-  answer() { // somebody waiting to say something gets his turn as soon as the other one is done
-    const l = this.later; if (!l || this.time < l.at || (this.h.talking && this.h.talking())) return; this.later = null; if (this.time < l.until) { this.quiet = this.time + 6; this.h.say(...l.say); }
+    this.shouted.add(l[0]); this.speak("REF", l[1], l[0]); return true;
   }
   petra(what, chance = 1, now = false) { // now = she may cut in on somebody
     if (Math.random() > chance || this.time < (this.petraT || 0) || (!now && (this.time < (this.quiet || 0) - 4 || (this.h.talking && this.h.talking())))) return false;
     const l = PETRA[what].find((q) => !this.shouted.has(q[0])); if (!l) return false;
-    this.shouted.add(l[0]); this.petraT = this.time + 16; this.quiet = this.time + 7; this.pet = { k: this.pet ? this.pet.k : 0, side: -1, /* always on the left */ id: l[0], at: this.time }; this.h.say("PETRA", l[1], l[0]);
-    const a = REFEREE[l[0] === "ring_petra_05" ? "cheat" : l[0] === "ring_petra_07" ? "foul" : what === "nap" ? "nap" : ""]; if (a) this.later = { at: this.time + 2.5, until: this.time + 10, say: ["REF", a[1], a[0]] }; return true;
+    this.shouted.add(l[0]); this.petraT = this.time + 16; this.quiet = this.time + 7; this.speak("PETRA", l[1], l[0]);
+    const a = REFEREE[l[0] === "ring_petra_05" ? "cheat" : l[0] === "ring_petra_07" ? "foul" : what === "nap" ? "nap" : ""]; if (a) this.speak("REF", a[1], a[0], this.time + 0.5, 12); return true;
   }
   chatter() { // a bit of trash talk whenever it has been quiet
     if (this.time - this.swungAt > 7 && (this.petra("idle") || (this.time - this.swungAt > 16 && (this.ref("idle") || this.ref("hello"))))) return; if (this.time - this.bellAt > 60 && this.petra("slow")) return;
@@ -229,16 +245,16 @@ export class Ring {
     for (const w of this.words) w.t += dt; this.words = this.words.filter((w) => w.t < 0.9);
     if (this.drop) { const d = this.drop; d.vy += 1500 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.a += dt * 9; if (d.y > 900) this.drop = null; }
     if (this.stop > 0) { this.stop -= dt; return; }
-    if (this.mode === "fight" || this.mode === "ratDown") { this.answer(); this.afterwards(); }
+    if (["fight", "ratDown", "heroDown", "flee"].includes(this.mode)) { this.turns(); if (this.mode === "fight") this.afterwards(); } this.refWalk(dt);
     this.petraWalks(dt);
     const H = this.hero, R = this.rat;
     for (const o of [H, R]) { o.flash = Math.max(0, o.flash - dt * 5); o.t += dt; }
-    if (this.mode === "talk") { if (inp.jab || inp.hook || inp.dodge || inp.body || inp.upper) this.next(); }
+    if (this.mode === "talk") { this.lineT = (this.lineT || 0) + dt; if (inp.jab || inp.hook || inp.dodge || inp.body || inp.upper) { if (this.h.skip) this.h.skip(); this.next(); } else if (this.lineT > 0.5 && this.h.finished && this.h.finished()) this.next(); }
     else if (this.mode === "corner") this.cornerRun(dt, inp);
     else if (this.mode === "fight") { this.heroMove(dt, inp); this.ratMove(dt); if (this.mode === "fight") this.apart(dt); this.steps(dt); if (this.mode === "fight") this.chatter(); }
     else if (this.mode === "heroDown") this.heroDown(dt, inp);
     else if (this.mode === "ratDown") { this.heroMove(dt, inp); H.x = this.dir > 0 ? Math.min(H.x, R.x - 240) : Math.max(H.x, R.x + 240); H.x = clamp(H.x, LEFT, RIGHT); H.z = clamp(H.z, -DEEP, DEEP); this.steps(dt); this.ratDown(dt); }
-    else if (this.mode === "flee") { R.x += 430 * dt * this.dir; R.step += dt * 11; if (R.t > 2.6) { this.mode = "won"; this.h.won(); } }
+    else if (this.mode === "flee") { R.x += 430 * dt * this.dir; R.step += dt * 11; if (R.t > 2.6 && !this.busy()) { this.mode = "won"; this.h.won(); } }
     this.sideV += (this.dir - this.sideV) * Math.min(1, dt * 11);
     const mid = (H.x + (this.mode === "flee" || this.mode === "won" ? H.x + 200 * this.dir : R.x)) / 2; this.cam += (mid - this.cam) * Math.min(1, dt * 4);
   }
@@ -324,7 +340,7 @@ export class Ring {
       if (done[0].includes("B") && R.hp > 0) this.petra("guts", 0.6);
       H.chain = ""; this.word(done[1], (H.x + R.x) / 2, 130, "#ffd34d", 1.5); this.h.cheer(0.8); if (R.st !== "dizzy") this.hurtRat(0.7); R.mad = 0; R.armor = false;
       if (R.load) { this.drop = { kind: R.load, x: R.x - 60 * D, y: FLOOR - 250, vx: 260 * D, vy: -620, a: 0 }; this.word(R.load === "shoe" ? "THE HORSESHOE'S OUT!" : "THE BRICK'S OUT!", R.x, 215, "#8df0c0", 0.85); this.h.sfx("clank"); R.load = null; }
-      else if (H.chain === "" && done[0] === "JJH" && R.hp > 0 && this.time > (this.quiet || 0) && !(this.h.talking && this.h.talking())) { this.quiet = this.time + 7; this.h.say("CAPTAIN", "Three-piece combo, extra crispy!", "cockatoo_combo_02"); }
+      else if (H.chain === "" && done[0] === "JJH" && R.hp > 0 && this.time > (this.quiet || 0) && !(this.h.talking && this.h.talking())) { this.quiet = this.time + 7; this.speak("CAPTAIN", "Three-piece combo, extra crispy!", "cockatoo_combo_02"); }
     }
     else if (warn && R.move !== "hay" && !R.armor && !P.red) { this.word("COUNTER!", R.x - 30, y - 110, "#ffd34d"); this.hurtRat(0.45); R.wait = Math.max(R.wait, 0.4); }
     else if (R.st === "idle" || R.st === "hurt") this.hurtRat(U.stun + (go ? 0.14 : 0));
@@ -359,7 +375,7 @@ export class Ring {
   rest(w) { const R = this.rat; R.st = "idle"; R.t = 0; R.left = 0; R.mad = 0; R.armor = false; R.wait = w ?? rnd(...this.rule.wait); }
   begin(m) {
     const R = this.rat; if (m === "combo") { R.left = 3; R.first = true; m = "jab"; } R.move = m; R.st = "tell"; R.t = 0; R.missed = false;
-    if (m === "trip") { this.trap = this.hero.x; this.trapZ = this.hero.z; if (this.time > (this.quiet || 0) && !(this.h.talking && this.h.talking())) { this.quiet = this.time + 7; this.h.say("RATINI", "Boys! Boys? Why am I the only one working here?", "ring_ratini_6"); } }
+    if (m === "trip") { this.trap = this.hero.x; this.trapZ = this.hero.z; if (this.time > (this.quiet || 0) && !(this.h.talking && this.h.talking())) { this.quiet = this.time + 7; this.speak("RATINI", "Boys! Boys? Why am I the only one working here?", "ring_ratini_6"); } }
     else if (m === "spring" && !this.rule.red) this.bark([["ring_rat_08", "Oh look, a perfectly normal, regulation glove!"]]); else if (!this.rule.red && Math.random() < 0.18) this.bark(BARKS);
     this.h.sfx(M_RED(m) ? "warn" : "tick");
   }
@@ -381,7 +397,7 @@ export class Ring {
     if (H.downs > 2) { if (H.t > 1.6) this.lose(); return; }
     if (inp.jab || inp.hook || inp.dodge || inp.body || inp.upper) this.mash++; else if (inp.hold) this.mash += dt * 3; // holding works too, for anyone who can't tap fast
     this.h.mash(this.mash / P.mash);
-    if (H.t > 0.9 && (this.countT += dt) > P.heroCount) { this.countT = 0; this.count++; this.h.count(this.count); }
+    if (H.t > 0.9 && !this.busy() && (this.countT += dt) > P.heroCount) { this.countT = 0; this.count++; this.h.count(this.count); }
     if (this.mash >= P.mash && H.t > 1) { this.h.getUp(false); this.h.count(0); H.st = "idle"; H.t = 0; H.hp = H.downs === 1 ? 60 : 45; H.wind = 100; this.mode = "fight"; this.swungAt = this.time; this.rest(1); this.h.cheer(1); this.ref("up", 0.5); }
     else if (this.count >= 10) this.lose();
   }
@@ -391,21 +407,24 @@ export class Ring {
   }
   ratDown(dt) {
     const R = this.rat, P = this.rule, up = R.downs === 1; if (R.t < 0.6) R.x += ((this.dir > 0 ? Math.min(R.x + 60, 900) : Math.max(R.x - 60, 380)) - R.x) * Math.min(1, dt * 7); // he always lands where you can see him
-    const crooked = this.round === 1 && up, busy = crooked && ((this.h.counting && this.h.counting()) || (this.h.talking && this.h.talking())); // Ratini paid for this count: it waits until everybody has finished talking
-    if (this.napDue && !busy) { this.napDue = false; this.quiet = 0; if (!this.petra("nap", 0.5)) this.bark(NAPPING); return; }
-    if (R.t > 1 && (this.countT += dt) > (crooked ? P.count : 0.8) && !busy) { this.countT = 0; this.count++; this.napDue = crooked && this.count === 5; this.h.count(this.count, crooked ? ["", "ONE", "ONE AND A HALF", "ONE AND THREE QUARTERS", "TWO", "...WHERE WAS I?", "TWO", "THREE", "OKAY, FINE", "NINE", "TEN"][this.count] : ""); }
-    if (up && this.count >= 7) { this.h.count(0); R.hp = R.max * 0.45; this.mode = "fight"; this.swungAt = this.time; this.rest(1.1); if (this.round === 1) { this.quiet = this.time + 7; this.later = { at: this.time + 0.3, until: this.time + 8, say: ["RATINI", "Best money I ever spent on a referee!", "ring_rat_09"] }; } }
+    const crooked = this.round === 1 && up; if (this.busy()) return; // the count waits until everybody has finished talking
+    if (R.t > 1) this.countT += dt; if (this.h.counting && this.h.counting()) return;
+    if (this.napDue) { this.napDue = false; this.quiet = 0; if (!this.petra("nap", 0.5)) this.bark(NAPPING); return; }
+    if (this.countT > (crooked ? P.count : 0.8) && !(up && this.count >= 7) && this.count < 10) { this.countT = 0; this.count++; this.napDue = crooked && this.count === 5; this.h.count(this.count, crooked ? ["", "ONE", "ONE AND A HALF", "ONE AND THREE QUARTERS", "TWO", "...WHERE WAS I?", "TWO", "THREE", "OKAY, FINE", "NINE", "TEN"][this.count] : ""); return; }
+    if (this.countT < 0.12) return;
+    if (up && this.count >= 7) { this.h.count(0); R.hp = R.max * 0.45; this.mode = "fight"; this.swungAt = this.time; this.rest(1.1); if (this.round === 1) { this.quiet = this.time + 7; this.speak("RATINI", "Best money I ever spent on a referee!", "ring_rat_09", this.time + 0.3); } }
     else if (this.count >= 10) {
       this.h.count(0); this.h.sfx("bell"); this.h.cheer(2);
       if (this.round < 2) { this.round++; this.corner(); }
-      else this.talk(SAY.win, () => { R.st = "flee"; R.t = 0; this.mode = "flee"; this.hero.st = "win"; this.hero.t = 0; this.h.say("CAPTAIN", "Mission complete, and not a single crest feather out of place!", "cockatoo_victory_04"); });
+      else this.talk(SAY.win, () => { R.st = "flee"; R.t = 0; this.mode = "flee"; this.hero.st = "win"; this.hero.t = 0; this.speak("CAPTAIN", "Mission complete, and not a single crest feather out of place!", "cockatoo_victory_04"); });
     }
   }
 
   // ---------- drawing ----------
   draw(ctx, vw, vh) {
     if (this.mode === "corner" && this.shot) { this.drawCorner(ctx, vw, vh); return; }
-    const top = vh - 720, sx = this.shake ? rnd(-this.shake, this.shake) * 0.5 : 0, sy = this.shake ? rnd(-this.shake, this.shake) * 0.4 : 0;
+    const Z = vw >= vh ? 0.76 : 0.88; ctx.save(); ctx.scale(Z, Z); vw /= Z; vh /= Z; // the whole ring, seen from further back
+    const top = vh - 720 - (vw >= vh ? 64 : 4), sx = this.shake ? rnd(-this.shake, this.shake) * 0.5 : 0, sy = this.shake ? rnd(-this.shake, this.shake) * 0.4 : 0;
     const half = vw / 2, cam = vw >= 1280 ? 640 : clamp(this.cam, half, 1280 - half);
     ctx.save(); ctx.translate(half - cam + sx, top + sy); ctx.imageSmoothingQuality = "low";
     this.hall(ctx, cam, vw, vh, top); 
@@ -419,7 +438,7 @@ export class Ring {
     for (const b of this.bits) { ctx.globalAlpha = 1 - b.t / b.life; ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
     ctx.textAlign = "center"; ctx.lineJoin = "round";
     for (const w of this.words) { const k = w.k * (w.t < 0.1 ? 0.5 + w.t * 6 : 1.1); ctx.save(); ctx.translate(clamp(w.x, cam - half + 130, cam + half - 130), w.y - w.t * 40); ctx.scale(k, k); ctx.rotate(-0.06); ctx.globalAlpha = clamp((0.9 - w.t) * 4, 0, 1); ctx.font = "46px Anton, Impact, sans-serif"; ctx.lineWidth = 10; ctx.strokeStyle = "#1a0d0a"; ctx.strokeText(w.s, 0, 0); ctx.fillStyle = w.c; ctx.fillText(w.s, 0, 0); ctx.restore(); }
-    ctx.restore();
+    ctx.restore(); ctx.restore();
   }
   // Close-ups between the rounds. Wide screen: both in one shot. Upright phone: two comic panels, one above the other.
   drawCorner(ctx, vw, vh) {
@@ -464,22 +483,21 @@ export class Ring {
   bake(vw, vh, scale) {
     const key = [vw, vh, scale, this.rule.red, (this.ready ||= loadAll() === 1)].join(); if (this.baked === key) return; this.baked = key;
     const b = pic(BACK), w = Math.max(vw * 1.12, 1430, (vh - 130) * 1.78), h = w * 9 / 16, q = Math.min(scale, 2); this.hw = w; this.hh = h;
-    this.farLayer = layer(w * q, h * q, (x) => { if (b) x.drawImage(b, 0, 0, w * q, h * q); x.fillStyle = "rgba(18,8,6,.42)"; x.fillRect(0, 0, w * q, h * q); });
     this.mat = layer(1900 * q, 1000 * q, (ctx) => { ctx.scale(q, q); ctx.translate(310, 270); this.paintMat(ctx); this.ropes(ctx, true); });
     this.fans = CROWD.map((n) => { const p = pic(n); return p && layer(280 * q * p.naturalWidth / p.naturalHeight, 280 * q, (x) => { x.drawImage(p, 0, 0, x.canvas.width, x.canvas.height); }); });
   }
   hall(ctx, cam, vw, vh, top) {
-    this.bake(vw, vh, ctx.getTransform().a); const w = this.hw, h = this.hh; ctx.fillStyle = "#120c0a"; ctx.fillRect(cam - vw / 2 - 40, -top - 40, vw + 80, vh + 80);
-    ctx.drawImage(this.farLayer, cam - w / 2 + (640 - cam) * 0.3, 560 - h, w, h);
+    this.bake(vw, vh, ctx.getTransform().a); const w = this.hw, h = this.hh; ctx.fillStyle = "#070404"; ctx.fillRect(cam - vw / 2 - 40, -top - 40, vw + 80, vh + 80);
     const hype = this.mode === "ratDown" || this.mode === "won" || this.mode === "flee" ? 1 : this.mode === "heroDown" ? 0.7 : 0.25;
-    for (let row = 0; row < 2; row++) for (let i = 0; i < 15; i++) {
-      const p = this.fans[(i * 5 + row * 7) % CROWD.length]; if (!p) continue; const ph = 235 + row * 45, pw = ph * p.width / p.height, s = i * 2.3 + row, x = -160 + i * 112 + row * 52 - pw / 2 + (640 - cam) * (0.2 - row * 0.1); if (x > cam + vw / 2 || x + pw < cam - vw / 2) continue;
+    for (let row = -1; row < 2; row++) { ctx.globalAlpha = [0.13, 0.42, 0.95][row + 1]; for (let i = 0; i < 23; i++) { // three rows of crowd, the last ones already lost in the dark
+      const p = this.fans[(i * 5 + (row + 1) * 7) % CROWD.length]; if (!p) continue; const ph = 235 + row * 45, pw = ph * p.width / p.height, s = i * 2.3 + row, x = -610 + i * 112 + row * 52 - pw / 2 + (640 - cam) * (0.2 - row * 0.1); if (x > cam + vw / 2 || x + pw < cam - vw / 2) continue;
       const hop = Math.abs(Math.sin(this.time * (3.4 + (i % 4) * 0.5) + s)) * 26 * hype; ctx.drawImage(p, 0, 0, p.width, p.height * 0.72, x, 318 + row * 52 - hop, pw, ph * 0.72);
-    }
+    } } ctx.globalAlpha = 1;
+    for (const d of [-1, 1]) { const a = 640 + d * 480, b = 640 + d * 860, g = ctx.createLinearGradient(a, 0, b, 0); g.addColorStop(0, "rgba(7,4,4,0)"); g.addColorStop(1, "rgba(7,4,4,.96)"); ctx.fillStyle = g; ctx.fillRect(d < 0 ? -1200 : a, 200, 1200 - 0 + (d < 0 ? a : 0), 480); }
     ctx.drawImage(this.mat, -310, -270, 1900, 1000); if (this.pet) { this.drawPetra(ctx, cam, vw); this.ropes(ctx, true); }
   }
   paintMat(ctx) {
-    let g = ctx.createLinearGradient(0, 260, 0, 520); g.addColorStop(0, "rgba(20,9,8,.15)"); g.addColorStop(1, "rgba(20,9,8,.6)"); ctx.fillStyle = g; ctx.fillRect(-900, 260, 3100, 260);
+    let g = ctx.createLinearGradient(0, 260, 0, 520); g.addColorStop(0, "rgba(7,4,4,0)"); g.addColorStop(1, "rgba(7,4,4,.55)"); ctx.fillStyle = g; ctx.fillRect(-900, 260, 3100, 260);
     // the mat
     ctx.beginPath(); ctx.moveTo(110, 478); ctx.lineTo(1170, 478); ctx.lineTo(1360, 676); ctx.lineTo(-80, 676); ctx.closePath();
     g = ctx.createLinearGradient(0, 478, 0, 676); g.addColorStop(0, this.rule.red ? "#7f5b50" : "#8d8570"); g.addColorStop(1, this.rule.red ? "#c08a76" : "#d8ccae"); ctx.fillStyle = g; ctx.fill();
@@ -488,15 +506,15 @@ export class Ring {
     ctx.restore();
     // light from above
     g = ctx.createRadialGradient(640, 560, 40, 640, 560, 720); g.addColorStop(0, this.rule.red ? "rgba(255,90,60,.26)" : "rgba(255,236,190,.30)"); g.addColorStop(1, "rgba(255,220,160,0)"); ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.fillRect(-900, -300, 3100, 974);
-    for (const x of [330, 950]) { g = ctx.createLinearGradient(0, -200, 0, 560); g.addColorStop(0, this.rule.red ? "rgba(255,70,50,.20)" : "rgba(255,240,200,.20)"); g.addColorStop(1, "rgba(255,240,200,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 30, -400); ctx.lineTo(x + 30, -400); ctx.lineTo(x + 330, 600); ctx.lineTo(x - 330, 600); ctx.fill(); } ctx.restore();
+    for (const x of [330, 950]) { g = ctx.createLinearGradient(0, -200, 0, 560); g.addColorStop(0, "rgba(255,240,200,0)"); g.addColorStop(0.35, this.rule.red ? "rgba(255,70,50,.17)" : "rgba(255,240,200,.17)"); g.addColorStop(1, "rgba(255,240,200,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 30, -400); ctx.lineTo(x + 30, -400); ctx.lineTo(x + 330, 600); ctx.lineTo(x - 330, 600); ctx.fill(); } ctx.restore();
   }
   ropes(ctx, back) {
     const y0 = back ? 478 : 640, xa = back ? 110 : -50, xb = 1280 - xa, tall = back ? 175 : 0, col = ["#c9352c", "#e9dcc2", "#2f5e8f"];
     if (back) { for (let i = 0; i < 3; i++) { const y = y0 - 48 - i * 52, w = Math.sin(this.time * 9 + i) * Math.min(6, this.shake); for (const [lw, c] of [[11, "#1c0f0c"], [7, col[i]]]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(xa, y); ctx.quadraticCurveTo(640, y + 14 + w, xb, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xa - 330, y + 190 - i * 12); ctx.moveTo(xb, y); ctx.lineTo(xb + 330, y + 190 - i * 12); ctx.stroke(); } }
       for (const x of [xa, xb]) { const g = ctx.createLinearGradient(x - 14, 0, x + 14, 0); g.addColorStop(0, "#3a3532"); g.addColorStop(0.4, "#b0a89c"); g.addColorStop(1, "#2a2624"); ctx.fillStyle = g; ctx.fillRect(x - 12, y0 - tall - 12, 24, tall + 14); ctx.fillStyle = x < 640 ? "#2f7a46" : "#a3232a"; ctx.beginPath(); ctx.roundRect(x - 20, y0 - tall - 6, 40, 150, 8); ctx.fill(); ctx.strokeStyle = "#1c0f0c"; ctx.lineWidth = 3; ctx.stroke(); } return; }
     // the apron in front
-    const g = ctx.createLinearGradient(0, 676, 0, 740); g.addColorStop(0, "#5c1c1a"); g.addColorStop(1, "#210a0a"); ctx.fillStyle = g; ctx.fillRect(-900, 676, 3100, 90); ctx.fillStyle = "#e0b04a"; ctx.fillRect(-900, 672, 3100, 7);
-    ctx.save(); ctx.fillStyle = "rgba(240,205,130,.85)"; ctx.font = "28px Anton, Impact, sans-serif"; ctx.textAlign = "center"; ctx.fillText("RATINI'S RING", 640, 710); ctx.restore();
+    const g = ctx.createLinearGradient(0, 676, 0, 740); g.addColorStop(0, "#5c1c1a"); g.addColorStop(1, "#070404"); ctx.fillStyle = g; ctx.fillRect(-900, 676, 3100, 64); ctx.fillStyle = "#e0b04a"; ctx.fillRect(-900, 672, 3100, 7);
+    ctx.save(); ctx.fillStyle = "rgba(240,205,130,.85)"; ctx.font = "28px Anton, Impact, sans-serif"; ctx.textAlign = "center"; if (this.mode !== "heroDown") ctx.fillText("RATINI'S RING", 640, 710); ctx.restore();
   }
   // Petra walks up to the ropes behind the ring when she has something to say, and leaves again. The mat and the ropes hide her legs
   drawPetra(ctx, cam, vw) {
@@ -509,10 +527,20 @@ export class Ring {
     const p = this.pet; if (!p) return; const talk = this.lips("PETRA") >= 0; if (talk) p.last = this.time; p.out = !talk && this.time - (p.last ?? p.at) > 0.5;
     p.k = clamp(p.k + dt * (p.out ? -1.5 : 2.4), 0, 1); if (p.out && p.k <= 0) this.pet = null;
   }
+  // The referee is always in the ring. He shuffles to whichever side has room, and hurries over when somebody is on the floor
+  refWalk(dt) {
+    const f = this.rf, H = this.hero, R = this.rat; if (!f) return; const counts = this.mode === "ratDown" ? R : this.mode === "heroDown" ? H : null, lo = Math.min(H.x, R.x), hi = Math.max(H.x, R.x);
+    if (f.side > 0 ? hi > 900 && lo > 420 : lo < 380 && hi < 860) f.side *= -1;
+    const to = counts ? clamp(counts.x + (counts === R ? -185 : 200) * this.dir, 150, 1130) : clamp(f.side > 0 ? hi + 235 : lo - 235, 175, 1105), d = to - f.x, far = Math.abs(d) > (f.v ? 6 : 42);
+    f.v = far ? (counts ? 430 : 170) : 0; f.x += Math.sign(d) * Math.min(Math.abs(d), f.v * dt); f.ph = f.v ? (f.ph || 0) + f.v * dt / 46 : 0;
+    const look = counts ? counts.x : (H.x + R.x) / 2; if (Math.abs(look - f.x) > 30) f.face = look < f.x ? 1 : -1; // he is painted looking left
+    if (this.refSay && this.refSay.id === "ring_ref_10" && this.lips("REF") < 0) { this.yawn = this.time + 1.8; this.refSay = null; }
+  }
   drawRef(ctx) {
-    const p = pic(REF); const lv = this.lips("REF"), counts = ["ratDown", "heroDown"].includes(this.mode), on = p && (counts || (lv >= 0 && this.mode !== "corner")); if (!on) { this.refIn = Math.max(0, (this.refIn || 0) - 0.04); if (!p || !this.refIn || this.mode === "corner") { this.refAt = null; return; } }
-    else this.refIn = Math.min(1, (this.refIn || 0) + 0.04); if (counts) this.refAt = null; const o = this.mode === "ratDown" ? this.rat : this.hero, h = 255, w = h * p.naturalWidth / p.naturalHeight, x = counts ? o.x + (this.mode === "ratDown" ? -150 : 210) * this.dir : (this.refAt ??= clamp(this.cam + 330, 230, 1050)), dip = Math.max(0, 1 - this.countT * 5) * 16 * (this.count ? 1 : 0);
-    ctx.save(); ctx.globalAlpha = this.refIn; this.shadow(ctx, x, 500, 60); ctx.drawImage(talkPic(p, null, "ref", lv)[0], x - w / 2, 500 - h + dip, w, h - dip); ctx.restore();
+    const a = pic(REF), f = this.rf; if (!a || !f) return; const lv = this.lips("REF"), counts = ["ratDown", "heroDown"].includes(this.mode), S = this.refSay, talks = S && this.h.mouth && this.h.mouth("REF", true) >= 0; let n = "stand", dip = 0;
+    if (talks) n = actOf(S.id, this.time - S.at)[1]; else if (counts && this.count > 0) { const crooked = this.round === 1 && this.mode === "ratDown" && this.rat.downs === 1; n = crooked && this.count === 5 ? "shrug" : this.countT < 0.38 && !(crooked && this.countT > 0) ? "point" : "raise"; dip = Math.max(0, 1 - this.countT * 5) * 7; } else if (this.time < this.yawn) n = "yawn";
+    if (!REFS[n]) n = "stand"; const m = REFS[n], w = m.w / REFRES, h = m.h / REFRES, i = Math.min(m.n - 1, Math.max(0, lv)), bob = f.v ? Math.abs(Math.sin(f.ph * Math.PI)) * 7 : 0, face = (f.face || 1) * (n === "yawn" ? -1 : 1);
+    this.shadow(ctx, f.x, 503, 62); ctx.save(); ctx.translate(f.x, 503 - bob + dip * 0.4); ctx.scale(face, 1); ctx.rotate(f.v ? Math.sin(f.ph * Math.PI) * 0.035 : Math.sin(this.time * 1.7) * 0.008); ctx.drawImage(a, i * (m.w + 2), m.y, m.w, m.h, m.ox, m.oy + dip, w, h - dip); ctx.restore();
   }
   shadow(ctx, x, y, r) { ctx.save(); ctx.fillStyle = "rgba(20,8,5,.38)"; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.17, 0, 0, 7); ctx.fill(); ctx.restore(); }
   drawHero(ctx) {
