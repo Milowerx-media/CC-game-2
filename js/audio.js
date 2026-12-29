@@ -795,13 +795,13 @@ class SoundEngine {
   _loadPunches() {
     if (this.punches || !this.ctx) return;
     this.punches = [];
-    [1, 2].forEach((n) => fetch(`assets/sfx/punch_${n}.mp3?v=566`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => this.punches.push(b)).catch(() => {}));
+    [1, 2].forEach((n) => fetch(`assets/sfx/punch_${n}.mp3?v=567`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => this.punches.push(b)).catch(() => {}));
   }
   // The magic: short pieces cut from the owner's sound files (assets/sfx/magic_*.mp3)
   _loadMagic() {
     if (this.magic || !this.ctx) return;
     this.magic = {};
-    ["shot", "poof", "burst", "arrive", "super", "free1", "free2", "free3", "mist"].forEach((n) => fetch(`assets/sfx/magic_${n}.mp3?v=566`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.magic[n] = b; }).catch(() => {}));
+    ["shot", "poof", "burst", "arrive", "super", "free1", "free2", "free3", "mist"].forEach((n) => fetch(`assets/sfx/magic_${n}.mp3?v=567`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.magic[n] = b; }).catch(() => {}));
   }
   _magic(n, vol = 0.5, rate = 1, vary = 0.05, dur = 0) {
     if (this.muted || !this.ctx) return false;
@@ -1248,7 +1248,7 @@ class SoundEngine {
     if (want <= 0) { const r = this._rain; this._rain = null; r.src.stop(t + 1.6); }
   }
   // Real thunder, six recordings Mike picked (assets/sfx/thunder_1..5 are claps, 6 is one long roll), never the same one twice in a row.
-  _loadThunder() { if (this.claps || !this.ctx) return; this.claps = {}; for (let n = 1; n <= 6; n++) fetch(`assets/sfx/thunder_${n}.mp3?v=566`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.claps[n] = b; }).catch(() => {}); }
+  _loadThunder() { if (this.claps || !this.ctx) return; this.claps = {}; for (let n = 1; n <= 6; n++) fetch(`assets/sfx/thunder_${n}.mp3?v=567`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then((b) => { this.claps[n] = b; }).catch(() => {}); }
   playThunder(power = 1) {
     if (this.muted || !this.ctx) return;
     this._loadThunder(); const have = Object.keys(this.claps).filter((n) => n !== this.lastClap && (n !== "6" || !(this.ctx.currentTime < (this.rollTill || 0))));
@@ -1417,7 +1417,7 @@ class SoundEngine {
     this.stopLevelFanfare(0);
     const vol = Math.min(1, 0.95 * this.masterVol * Math.max(this.musicMuted ? 0 : this.musicVol, 0));
     if (vol <= 0.01) { this.playShortFanfare(); return; }
-    const a = new Audio("assets/music/level_complete.mp3?v=566"); a.volume = vol; this.fanfare = a; // the street music goes quiet while this is set
+    const a = new Audio("assets/music/level_complete.mp3?v=567"); a.volume = vol; this.fanfare = a; // the street music goes quiet while this is set
     const fail = () => { if (this.fanfare === a) { this.fanfare = null; this.playShortFanfare(); } };
     a.onerror = fail; a.onended = () => { if (this.fanfare === a) this.fanfare = null; };
     const p = a.play(); if (p && p.catch) p.catch(fail);

@@ -1,6 +1,6 @@
 // v3.0.20: the old radio and the shape of Caliban at his microphone. They show up whenever his private channel comes through,
 // so you can see that the voice comes out of the radio. The better the tower works, the clearer the shape gets.
-import { art } from "./tower.js?v=566";
+import { art } from "./tower.js?v=567";
 const RADIO = "assets/briefing/radio.webp", MAN = "assets/briefing/caliban_silhouette.webp";
 export const loadRadio = () => { art(RADIO); art(MAN); };
 const pad = document.createElement("canvas"); pad.width = 520; pad.height = 400;

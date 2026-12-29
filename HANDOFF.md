@@ -1,7 +1,11 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.54, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.55, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.55: harder and harder
+- `furyBy` and `tougherBy` in js/feel.js: one number per street (Levels 1, 2, 4, 5, 7, 8, 10, 11). `setHeat()` picks them in `buildFreshRun`. This replaces the two fixed numbers from v3.0.54.
+- Skyscrapers: `ease` per tower in `TOWERS` (js/highrise.js), 0.74, 0.8, 0.85, 0.9. Rides (boat, Climb, ring, Grounded, Showdown) keep their own difficulty.
 
 ## v3.0.54: more bite
 - Two numbers at the top of `TUNE` in js/feel.js: `fury: 1.35` (villains swing and shoot more often, warnings keep their length) and `tougher: 1` (villains with 3 health or more get 1 extra from Level 2 on; Level 1 stays friendly).
