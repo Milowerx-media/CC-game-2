@@ -1,6 +1,6 @@
 RATINI'S RING (LEVEL 8 1/2): LINES TO RECORD
 
-DONE since this list was made: all 21 Ratini lines and all 19 Captain lines (10 from this list, 9 that Mike added). Still to do: the two coaches.
+DONE since this list was made: all 21 Ratini lines and all 19 Captain lines (10 from this list, 9 that Mike added), and Petra (12). Still to do: Socrates (ring_soc_01), the referee, and Ratini's 8 old lines in his new voice.
 
 Easiest way: one character at a time as one long recording, in this order, with about two seconds of quiet between lines. Say the number if you skip one. The file can then be cut into the separate lines.
 
@@ -102,12 +102,75 @@ CAPTAIN COCKATOO: NINE MORE, ADDED BY MIKE
 19. Ratini, you smell like a microwave sock filled with Blackpaw's poo.
    ring_cap_19
 
-THE COACHES (2)
+THE COACHES (Petra is done)
 
-PETRA: Mix it up! Jab, jab, HOOK. And when he guards his face, go to the BODY. Keep circling him!
-   ring_petra_01
+PETRA
+   Listen, you need to focus, he's got you on the ropes. Mix it up! Jab, jab, HOOK.   (ring_petra_01, corner)
+   And when he guards his face, go for the BODY. Keep circling him, or you're gonna circle the drain!   (ring_petra_02, corner)
+   Ooh, that hurt. I'd say Ratini hits like a girl, but I AM a girl, and I'll break your skull.   (ring_petra_03, after a big punch)
+   Captain, you want me to jump in there?   (ring_petra_04, he is low, or knocked down)
+   Ref! You see this? He's CHEATING!   (ring_petra_05, spring glove, horseshoe or brick)
+   Hey, ref! What, do you have your head up your shell?   (ring_petra_06, the slow count)
+   That was a foul! And I oughta know. My uncle is a FOWL!   (ring_petra_07, the leg grab)
+   Don't you look at me like that! I will take you out back and rain FIRE on you!   (ring_petra_08, red eyes)
+   Captain, this is supposed to be a fight. That means you gotta, like, you know... HIT him!   (ring_petra_09, the Captain is not punching)
+   Ew! That rearranged his guts a bit!   (ring_petra_10, after a body combo)
+   Ow! I can't watch!   (ring_petra_11, the Captain is knocked down)
+   Captain, hurry up! I'm getting hungry!   (ring_petra_12, a round over a minute long)
 SOCRATES: Body, body, UPPERCUT! Step around the big swings. A good combo might even shake loose whatever he's hiding in there.
    ring_soc_01
+
+
+THE REFEREE (a slow, sleepy turtle, and Ratini has paid him)
+
+1. Okay, uh, round one! Keep it clean. Or, like, don't. I already got paid.
+   ring_ref_01   (round 1 starts)
+2. Round two! I'd hurry up, but... turtle.
+   ring_ref_02   (round 2 starts)
+3. Round three! Winner gets the tube. Loser gets the mop.
+   ring_ref_03   (round 3 starts)
+4. What cheating? I didn't see any cheating. I was blinking. Slowly.
+   ring_ref_04   (answers Petra: "He's cheating!")
+5. Foul? Nah. That's just, like, aggressive hugging.
+   ring_ref_05   (answers Petra: "That was a foul!")
+6. Lady, it's really nice in there. I've got a little couch.
+   ring_ref_06   (answers Petra: "Do you have your head up your shell?")
+7. He's down! Stay down, dude, I've got lunch in five.
+   ring_ref_07   (the Captain is knocked down)
+8. He's up? Aw, man. I already put the numbers away.
+   ring_ref_08   (the Captain gets up)
+9. Did that glove just go CLANG? Nope. Totally normal glove sound.
+   ring_ref_09   (Ratini hits with the horseshoe or the brick)
+10. Somebody hit somebody! I'm falling asleep over here. More than usual.
+   ring_ref_10   (nobody is fighting)
+11. And the winner is... the bird? Ratini, dude, I'm keeping the money.
+   ring_ref_11   (the Captain wins)
+12. One!   ring_ref_n1
+13. Two!   ring_ref_n2
+14. Three!   ring_ref_n3
+15. Four!   ring_ref_n4
+16. Five!   ring_ref_n5
+17. Six!   ring_ref_n6
+18. Seven!   ring_ref_n7
+19. Eight!   ring_ref_n8
+20. Nine!   ring_ref_n9
+21. Ten!   ring_ref_n10
+22. One and a half...   ring_ref_s2   (the crooked count, very slow)
+23. One and three quarters...   ring_ref_s3
+24. Where was I?   ring_ref_s5
+25. Okay, fine.   ring_ref_s8
+
+
+RATINI: THE 8 OLD LINES, AGAIN IN HIS NEW VOICE
+
+1. Hold still! I'm trying to be magnificent here!   (ring_ratini_2)
+2. Hey, they're gonna name a sewer after me. A BIG one!   (ring_ratini_3)
+3. I've scraped tougher birds than you off my shoes!   (ring_ratini_4)
+4. Hey! Hey! Watch the lapels! That's imported!   (ring_ratini_5)
+5. Boys! Boys? Why am I the only one working here?   (ring_ratini_6)
+6. Hey! My voice is NOT squeaky! It's COMMANDING!   (ring_ratini_8)
+7. You missed! Okay, you didn't miss. But it didn't hurt! Okay, it hurt!   (ring_ratini_9)
+8. When I'm done, they'll be stuffing pillows with you, ya dang Cockatoo!   (ring_ratini_10)
 
 
 ALREADY RECORDED, THE RING USES THESE NOW (nothing to do)

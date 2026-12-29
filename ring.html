@@ -19,6 +19,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .bar.w{height:9px;width:62%;margin-top:5px;border-width:1px}#hw{background:#6fc3ff}
 #rd{font-size:clamp(14px,2vw,20px);text-align:center;padding-top:clamp(18px,3vw,30px);white-space:nowrap}
 #say{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(720px,94%);background:rgba(20,10,8,.9);border:2px solid #e0b04a;border-radius:8px;padding:8px 14px;font-size:clamp(15px,1.8vw,19px)}
+#say{display:flex;align-items:center;gap:12px;min-height:76px;box-sizing:border-box}#say[hidden]{display:none}#say #face{position:static;display:block;inset:auto;width:76px;height:76px;flex:none;border-radius:8px;border:2px solid #e0b04a;background:#5c2a22;margin:-2px 0 -2px -6px}#words{flex:1}
 #say b{color:#ffd34d;margin-right:6px}#say small{display:block;opacity:.75;font-size:13px}
 #card,#count{position:absolute;left:0;right:0;top:26%;text-align:center;text-shadow:0 5px 0 #2a0d0a;pointer-events:none}
 #card{font-size:clamp(46px,9vw,110px);line-height:1}#card span{display:block;font-size:.36em;color:#ffd34d}
@@ -32,7 +33,7 @@ button{font-size:22px;border:0;border-radius:8px;background:#d8352c;color:#fff;m
 button:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
 #pad{display:none;justify-content:space-between;gap:10px;padding:10px 10px 16px;background:#1d100d}
 .touch #pad{display:flex}#pad{align-items:center}#pad .g{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;flex:0 1 250px}#stick{flex:none;width:122px;height:122px;border-radius:50%;background:#3a2a22;border:3px solid #7a6450;position:relative;touch-action:none}#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#e0b04a}#pad button{padding:0 6px;font-size:18px;min-height:58px}#pad .m{background:#5a4a3c;box-shadow:0 5px 0 #2c231b}#pad .b{background:#2467a8;box-shadow:0 5px 0 #123a63}#pad .d{background:#3f8f52;box-shadow:0 5px 0 #1d4b29}#pad .on{transform:translateY(4px);filter:brightness(1.3)}
-@media(orientation:landscape){.touch #pad{position:absolute;inset:auto 0 0;background:none;pointer-events:none}.touch #pad button,.touch #stick{pointer-events:auto;opacity:.82}.touch #say{width:calc(100% - 440px);min-width:250px;font-size:14px;line-height:1.25;padding:6px 10px}}
+@media(orientation:landscape){.touch #pad{position:absolute;inset:auto 0 0;background:none;pointer-events:none}.touch #pad button,.touch #stick{pointer-events:auto;opacity:.82}.touch #say #face{width:54px;height:54px}.touch #say{min-height:54px;gap:8px;left:47.5%;width:calc(100% - 484px);min-width:250px;font-size:14px;line-height:1.25;padding:6px 10px}}
 #stage:has(#panel:not([hidden]))+#pad{visibility:hidden}
 #ver{position:absolute;left:0;right:0;text-align:center;pointer-events:none;top:3px;font-size:13px;opacity:.75;z-index:2}
 #hud{padding-top:22px}#ch{font:clamp(14px,1.8vw,19px) Anton,Impact,sans-serif;color:#ffd34d;text-shadow:0 2px 0 #000;height:1.4em;white-space:nowrap}
@@ -45,18 +46,19 @@ body:has(#panel:not([hidden])) #pausebtn{display:none}
 </style></head><body>
 <div id="stage"><canvas id="c"></canvas>
 <div id="hud"><div class="who"><b>Captain Cockatoo</b><div class="bar"><i id="hh"></i></div><div class="bar w" title="Energy"><i id="hw"></i></div><div id="ch"></div></div><div id="rd">ROUND 1</div><div class="who r"><b>Ratini</b><div class="bar"><i id="rh"></i></div></div></div>
-<div id="card" hidden></div><div id="count" hidden></div><div id="up" hidden>GET UP! Tap a punch fast<div class="bar"><i id="mb"></i></div></div><div id="say" hidden></div>
+<div id="card" hidden></div><div id="count" hidden></div><div id="up" hidden>GET UP! Tap a punch fast<div class="bar"><i id="mb"></i></div></div><div id="say" hidden><canvas id="face" width="220" height="220"></canvas><div id="words"></div></div>
 <div id="ver"></div><button id="pausebtn" type="button" aria-label="Pause" hidden>II</button><div id="pause" hidden><h2>Paused</h2><button id="resume" type="button">Resume</button><button id="quit" type="button">Quit to title</button></div><div id="panel"></div></div>
 <div id="pad"><div id="stick"><i></i></div><div class="g"><button data-k="jab">Jab</button><button data-k="hook">Hook</button><button class="d" data-k="dodge">Dodge</button><button data-k="body">Body</button><button data-k="upper">Upper</button><button class="b" data-k="block">Block</button></div></div>
 <script type="module">
-import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.14";
+import { LIPS } from "./js/ringlips.js?v=1.16";
+import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.16";
 const $ = (i) => document.getElementById(i), cv = $("c"), ctx = cv.getContext("2d");
 // ---------- sound ----------
 let ac, noise, crowd; const buf = {}, music = new Audio("assets/music/theme_boss.mp3"); music.loop = true; music.volume = 0.2; let voice = null;
 // Inside the main game (js/ringbout.js opens this page with ?game=1): its volume sliders count here too, and the result goes back to it
 const Q = new URLSearchParams(location.search), GAME = Q.has("game"), num = (k, d) => { const v = parseFloat(Q.get(k)); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d; }, V = { sfx: num("sfx", 1), voice: num("voice", 1), music: num("music", 1) }; music.volume = 0.2 * V.music; music.muted = V.music <= 0;
 const tell = (ring, more) => { if (GAME && parent !== window) parent.postMessage({ ring, ...more }, location.origin === "null" ? "*" : location.origin); };
-const noFile = new Set(); let out;
+let out;
 function wake() {
   if (ac) { ac.resume(); return; } ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = V.sfx; out.connect(ac.destination); music.play().catch(() => {});
   for (const n of ["punch_1", "punch_2"]) fetch(`assets/sfx/${n}.mp3`).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((b) => buf[n] = b).catch(() => {});
@@ -68,17 +70,34 @@ const puff = (freq, len, vol) => { const s = ac.createBufferSource(), f = ac.cre
 const play = (n, r, v) => { if (!buf[n]) return puff(300, 0.12, 0.5); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.playbackRate.value = r * (0.94 + Math.random() * 0.12); g.gain.value = v; s.connect(g).connect(out); s.start(); };
 const SFX = { jab: () => play("punch_1", 1.15, 0.7), hook: () => play("punch_2", 0.9, 1), block: () => puff(900, 0.09, 0.45), whoosh: () => puff(1600, 0.14, 0.13), thud: () => { play("punch_2", 0.6, 1); tone(110, 38, 0.4, "sine", 0.7); }, tick: () => tone(700, 500, 0.07, "square", 0.05), warn: () => { tone(520, 500, 0.12, "square", 0.08); tone(780, 760, 0.16, "square", 0.08, 0.13); }, clank: () => { for (const f of [2093, 3140, 4710]) tone(f, f * 0.98, 0.45, "triangle", 0.13); puff(3200, 0.05, 0.4); }, boing: () => { tone(160, 620, 0.16, "triangle", 0.4); tone(620, 200, 0.3, "triangle", 0.25, 0.16); }, bell: () => { for (const a of [0, 0.32, 0.64]) for (const f of [880, 1320, 2217]) tone(f, f * 0.995, 1.1, "sine", 0.16, a); } };
 // ---------- what the fight asks the page to do ----------
-let cardT = 0, sayT = 0;
+let cardT = 0, sayT = 0, talker = null, drawn = -2;
+const NAMES = { REF: "REFEREE" }, TINT = { CAPTAIN: "#8fe08a", RATINI: "#ff8a7a", PETRA: "#ffa6d6", SOCRATES: "#ffb35c", REF: "#c6e36a" }, ROW = { CAPTAIN: 0, PETRA: 1, SOCRATES: 2, RATINI: 3, REF: 4 };
+const faces = new Image(); faces.src = "assets/ring/talkers.webp?v=1.16";
+function lipsNow() { // the recording says how wide; a line without a recording just chatters for as long as it takes to read
+  const k = talker; if (!k) return 0; if (k.a) return k.a.paused || k.a.ended ? 0 : +(k.lips[Math.floor((k.a.currentTime + 0.03) * 20)] || 0);
+  const t = performance.now() / 1000 - k.t; return paused || t > k.len ? 0 : [1, 2, 1, 0, 2, 1, 0][Math.floor(t * 9) % 7];
+}
+function face(l) { if (l === drawn || !talker || !faces.naturalWidth) return; drawn = l; const g = $("face").getContext("2d"); g.clearRect(0, 0, 220, 220); g.drawImage(faces, l * 220, ROW[talker.who] * 220, 220, 220, 0, 0, 220, 220); }
 const show = (e, on) => { $(e).hidden = !on; };
 const hooks = {
   sfx: (n) => { if (ac) SFX[n](); },
   cheer: (k) => { if (!crowd) return; const g = crowd.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(0.16 * k, t); g.exponentialRampToValueAtTime(0.02, t + 3); },
-  say: (who, text, id, wait) => { if (!who) { show("say", false); return; } const b = document.createElement("b"); b.textContent = who; $("say").replaceChildren(b, text); if (wait) { const s = document.createElement("small"); s.textContent = ring.mode === "corner" ? "Press any punch to skip" : "Press any punch to go on"; $("say").append(s); } show("say", true); sayT = wait ? 1e9 : 3.2; if (voice) voice.pause(); if (id && V.voice > 0 && !noFile.has(id)) { const a = voice = new Audio(`assets/voices/${id}.mp3`); a.volume = 0.95 * V.voice; a.onerror = () => noFile.add(id); a.onplaying = () => { music.volume = 0.09 * V.music; if (!wait && Number.isFinite(a.duration)) sayT = Math.max(sayT, a.duration + 0.4); }; a.onended = a.onpause = () => { if (voice === a) music.volume = 0.2 * V.music; }; a.play().catch(() => {}); } },
+  say: (who, text, id, wait) => {
+    if (voice) voice.pause(); if (!who) { show("say", false); talker = null; return; }
+    const b = document.createElement("b"); b.textContent = NAMES[who] || who; b.style.color = TINT[who] || "#ffd34d"; $("words").replaceChildren(b, text); if (wait) { const s = document.createElement("small"); s.textContent = ring.mode === "corner" ? "Press any punch to skip" : "Press any punch to go on"; $("words").append(s); }
+    show("say", true); const len = Math.max(2.4, text.length / 15), rec = LIPS[id]; sayT = wait ? 1e9 : Math.max(3.2, len + 0.6); talker = { who, t: performance.now() / 1000, len, lips: V.voice > 0 && rec, a: null }; drawn = -2; face(0);
+    if (talker.lips) { const a = voice = talker.a = new Audio(`assets/voices/${id}.mp3`); a.volume = 0.95 * V.voice; a.onplaying = () => { music.volume = 0.09 * V.music; if (!wait && Number.isFinite(a.duration)) sayT = Math.max(sayT, a.duration + 0.4); }; a.onended = a.onpause = () => { if (voice === a) music.volume = 0.2 * V.music; }; a.play().catch(() => {}); }
+  },
+  mouth: (who) => talker && talker.who === who && !$("say").hidden ? lipsNow() : -1,
   card: (a, b, t) => { $("card").innerHTML = `${a}<span>${b}</span>`; show("card", true); cardT = t; $("rd").textContent = a; },
-  count: (n, s) => { show("count", n > 0); $("count").textContent = s || n; $("count").className = s ? "s" : ""; if (n > 0 && ac) SFX.tick(); },
+  count: (n, s) => {
+    show("count", n > 0); $("count").textContent = s || n; $("count").className = s ? "s" : ""; if (!(n > 0)) return; if (ac) SFX.tick();
+    const id = s ? ["", "ring_ref_n1", "ring_ref_s2", "ring_ref_s3", "ring_ref_n2", "ring_ref_s5", "ring_ref_n2", "ring_ref_n3", "ring_ref_s8", "ring_ref_n9", "ring_ref_n10"][n] : "ring_ref_n" + n;
+    if (LIPS[id] && V.voice > 0) { const a = new Audio(`assets/voices/${id}.mp3`); a.volume = (hooks.talking() ? 0.5 : 0.95) * V.voice; a.play().catch(() => {}); }
+  },
   getUp: (on) => show("up", on), mash: (k) => { $("mb").style.transform = `scaleX(${Math.min(1, k)})`; },
   talking: () => !!voice && !voice.paused && !voice.ended && voice.currentTime > 0, // a corner scene waits until the line is finished
-  lost: () => { if (voice) voice.pause(); if (V.voice > 0 && !noFile.has("ring_rat_21")) { voice = new Audio("assets/voices/ring_rat_21.mp3"); voice.volume = 0.95 * V.voice; voice.onerror = () => noFile.add("ring_rat_21"); voice.play().catch(() => {}); } panel("<h2>Ratini wins this one</h2><p>\"Told ya you can't beat me! Come back when you grow some feathers!\"</p>", "Rematch"); },
+  lost: () => { if (voice) voice.pause(); if (V.voice > 0 && LIPS["ring_rat_21"]) { voice = new Audio("assets/voices/ring_rat_21.mp3"); voice.volume = 0.95 * V.voice; voice.play().catch(() => {}); } panel("<h2>Ratini wins this one</h2><p>\"Told ya you can't beat me! Come back when you grow some feathers!\"</p>", "Rematch"); },
   round: (n) => tell("round", { round: n }),
   won: () => GAME ? panel("<h1>The Power Tube is ours!</h1><p>Six parts! One more, and whoever's out there finally gets an answer.</p>", "Take it home", null, () => tell("won")) : panel("<h1>You got the part!</h1><p>The radio tube is yours. One step closer to Caliban's private frequency.</p>", "Fight again", 0)
 };
@@ -116,7 +135,7 @@ function frame(t) {
   slow += (real - slow) * 0.05; if (slow > 0.021 && t - tuned > 1200 && crisp > 0.75) { crisp -= 0.15; tuned = t; } // can't keep up: draw a little less sharp instead of slowing the fight down
   const W = cv.clientWidth, Hh = cv.clientHeight, q = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.3e6 / (W * Hh))) * crisp; if (cv.width !== Math.round(W * q) || cv.height !== Math.round(Hh * q)) { cv.width = Math.round(W * q); cv.height = Math.round(Hh * q); }
   const vw = Math.max(720, Math.min(1500, 720 * W / Hh)), s = cv.width / vw; if (!ring.ready) loadAll();
-  if (!paused) { const steps = Math.max(1, Math.ceil(real / 0.018)), dt = real / steps; for (let i = 0; i < steps; i++) { ring.update(dt, { left: down.left, right: down.right, up: down.up, down: down.down, block: down.block, jab: hit.jab, hook: hit.hook, body: hit.body, upper: hit.upper, dodge: hit.dodge, hold: down.jab || down.hook || down.dodge || down.body || down.upper }); for (const k in hit) hit[k] = 0; } const dtc = real; if (cardT > 0 && (cardT -= dtc) <= 0) show("card", false); if ((sayT -= dtc) <= 0) show("say", false); }
+  if (!paused) { const steps = Math.max(1, Math.ceil(real / 0.018)), dt = real / steps; for (let i = 0; i < steps; i++) { ring.update(dt, { left: down.left, right: down.right, up: down.up, down: down.down, block: down.block, jab: hit.jab, hook: hit.hook, body: hit.body, upper: hit.upper, dodge: hit.dodge, hold: down.jab || down.hook || down.dodge || down.body || down.upper }); for (const k in hit) hit[k] = 0; } const dtc = real; if (cardT > 0 && (cardT -= dtc) <= 0) show("card", false); if ((sayT -= dtc) <= 0) show("say", false); if (talker) face(lipsNow()); }
   for (const k in hit) hit[k] = 0;
   ctx.setTransform(s, 0, 0, s, 0, 0); ring.draw(ctx, vw, cv.height / s);
   $("hh").style.transform = `scaleX(${Math.max(0, ring.hero.hp / 100)})`; $("hw").style.transform = `scaleX(${ring.hero.wind / 100})`; $("rh").style.transform = `scaleX(${Math.max(0, ring.rat.hp / ring.rat.max)})`;
