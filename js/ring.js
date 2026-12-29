@@ -1,7 +1,7 @@
 // RATINI'S RING: a boxing match. Test level, opened by ring.html. Nothing in the main game uses this file yet.
 // Tune the fight in ROUNDS, HERO, PUNCH, COMBOS and MOVES. Everything is measured in game units: the ring is 1280 wide, feet stand at FLOOR.
-import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.4";
-export const VERSION = "1.4";
+import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.5";
+export const VERSION = "1.5";
 export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 115;
 // Depth: z = -DEEP at the back ropes, +DEEP at the front. DZ = how much closer together things are front to back than side to side.
 const GAPZ = 118, DZ = 200 / GAPZ, floorY = (z) => FLOOR + 2 + z * 0.74, sizeAt = (z) => 1 + z * 0.0012;
@@ -33,7 +33,7 @@ const SAY = {
 };
 // Between the rounds: first the Captain's corner, then Ratini's.
 const CORNER = {
-  1: [{ who: "cap", t: 6, say: [["PETRA", "Mix it up! Jab, jab, HOOK. And when he guards his face, go to the BODY. Keep circling him!"]] }, { who: "rat", prop: "shoe", t: 7.5, say: [["RATINI", "Psst! Gimme the lucky charm."], ["RATINI", "What? It's for LUCK! Ref, you didn't see nothin'!", 3.6]] }],
+  1: [{ who: "cap", t: 6, say: [["PETRA", "Mix it up! Jab, jab, HOOK. And when he guards his face, go to the BODY. Keep circling him!"]] }, { who: "rat", prop: "shoe", t: 7.5, say: [["RATINI", "Psst! Gimme the lucky charm."], ["RATINI", "What? It's for LUCK! You didn't see nothin'!", 3.6]] }],
   2: [{ who: "cap", t: 6, say: [["SOCRATES", "Body, body, UPPERCUT! Step around the big swings. A good combo might even shake loose whatever he's hiding in there."]] }, { who: "rat", prop: "brick", t: 9, say: [["RATINI", "The horseshoe's for amateurs. Hand me the BRICK."], ["RATINI", "Ooh, that's the stuff. That's... wait. My head...", 3.6], ["RATINI", "CALIBAN SAYS... BREAK THE BIRD.", 6]] }]
 };
 const BARKS = [["ratini_2", "Hold still! I'm trying to be magnificent here!"], ["ratini_4", "I've scraped tougher birds than you off my shoes!"], ["ratini_3", "Hey, they're gonna name a sewer after me. A BIG one!"], ["ratini_10", "When I'm done, they'll be stuffing pillows with you, ya dang Cockatoo!"]];
@@ -47,9 +47,9 @@ const RAT = {
   6: { d: -1, f: [82, 145], b: [312, 242], e: [[160, 110], [187, 108]], n: [195, 205] }, 7: { d: 1, f: [246, 186], b: [178, 190], e: [[190, 75], [225, 67]], n: [212, 245] }
 };
 const pics = {}, pic = (n) => { if (!pics[n]) { pics[n] = new Image(); pics[n].src = "assets/" + n; } const i = pics[n]; return i.complete && i.naturalWidth ? i : null; };
-const BACK = "hall_roxy_theater.webp", CAP = "ring/captain_box.webp", VIEWS = "ring/captain_views.webp", RATS = "ring/ratini_box.webp", OW = "hi/poses/cockatoo/11_startled_jump_back.webp", PET = "hi/poses/petra/18_beckon_daring_smirk.webp", SOC = "hi/poses/socrates/06_eyebrow_raise_skeptic.webp", SIT = "hi/poses/cockatoo/17_rub_fists_ready.webp", YAY = "poses/cockatoo/05_fist_raised_cheer.webp", REF = "npc_turtle.png";
+const BACK = "hall_roxy_theater.webp", VIEWS = "ring/captain_views.webp", RATS = "ring/ratini_box.webp", RATC = "ring/ratini_corner.webp", PET = "hi/poses/petra/18_beckon_daring_smirk.webp", SOC = "hi/poses/socrates/06_eyebrow_raise_skeptic.webp", SIT = "hi/poses/cockatoo/17_rub_fists_ready.webp", YAY = "poses/cockatoo/05_fist_raised_cheer.webp", REF = "npc_turtle.png";
 const CROWD = ["npc_bull", "npc_fox", "npc_dog", "npc_tiger", "npc_flamingo", "npc_raccoon", "npc_cow", "npc_badger", "npc_lion", "npc_sheep", "npc_crow", "npc_robot"].map((n) => n + ".png");
-export const loadAll = () => { const l = [BACK, CAP, VIEWS, RATS, OW, YAY, REF, PET, SOC, SIT, "ratini_foot.webp", "ring/thug.webp", ...CROWD]; return l.filter(pic).length / l.length; };
+export const loadAll = () => { const l = [BACK, VIEWS, RATS, RATC, YAY, REF, PET, SOC, SIT, "ratini_foot.webp", "ring/thug.webp", ...CROWD]; return l.filter(pic).length / l.length; };
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = (l) => l[Math.random() * l.length | 0];
 const ease = (t) => 1 - (1 - clamp(t, 0, 1)) ** 3;
 
@@ -308,28 +308,29 @@ export class Ring {
   drawCorner(ctx, vw, vh) {
     const S = this.shot, t = this.st, T = this.time, k = clamp(Math.min(vw / 1000, vh / 720), 0.6, 1.3), mine = S.who === "cap", mad = S.prop === "brick" && t > 5.2, b = pic(BACK), cx = vw / 2;
     ctx.save(); if (this.shake) ctx.translate(rnd(-1, 1) * this.shake * 0.5, rnd(-1, 1) * this.shake * 0.4); ctx.imageSmoothingQuality = "high"; ctx.fillStyle = "#120c0a"; ctx.fillRect(-40, -40, vw + 80, vh + 80);
+    // the camera is right in there with them: heads to belts, creeping closer
+    const tall = vh > vw, near = tall ? 0.8 : 1, fy = tall ? vh * 0.72 : vh - 96, zoom = Math.min(vw / ((mine ? 520 * near : tall ? 500 : 610) * k), vh / (405 * k)) * (1 + 0.07 * clamp(t / S.t, 0, 1)), mx = cx + (mine ? 30 * near : tall ? 30 : 62) * k, my = fy - (tall ? 235 : mine ? 285 : 305) * k;
+    ctx.translate(vw / 2, vh * (tall ? 0.45 : 0.5)); ctx.scale(zoom, zoom); ctx.translate(-mx, -my);
     if (b) { const w = Math.max(vw, vh * 1.78) * 1.7, h = w * 9 / 16; ctx.drawImage(b, mine ? -w * 0.05 : vw - w * 0.95, vh * 0.75 - h * 0.8, w, h); }
-    ctx.fillStyle = mine ? "rgba(8,26,16,.62)" : mad ? "rgba(90,4,2,.66)" : "rgba(34,8,6,.62)"; ctx.fillRect(-40, -40, vw + 80, vh + 80);
-    const fy = vh > vw ? vh * 0.72 : vh - 96, px = mine ? cx - 330 * k : cx + 350 * k; // the corner post and its ropes
+    ctx.fillStyle = mine ? "rgba(8,26,16,.5)" : mad ? "rgba(90,4,2,.66)" : "rgba(34,8,6,.62)"; ctx.fillRect(-40, -40, vw + 80, vh + 80);
+    const px = mine ? cx - 330 * k : cx + 350 * k; // the corner post and its ropes
     ["#c9352c", "#e9dcc2", "#2f5e8f"].forEach((c, i) => { const y = fy - (170 + i * 120) * k; for (const [lw, q] of [[24, "#1c0f0c"], [16, c]]) { ctx.strokeStyle = q; ctx.lineWidth = lw * k; ctx.beginPath(); ctx.moveTo(-60, y + (mine ? 60 : 0) * k); ctx.lineTo(px, y); ctx.lineTo(vw + 60, y + (mine ? 0 : 60) * k); ctx.stroke(); } });
     ctx.fillStyle = "#4b4541"; ctx.fillRect(px - 24 * k, fy - 520 * k, 48 * k, 560 * k); ctx.fillStyle = mine ? "#2f7a46" : "#a3232a"; ctx.strokeStyle = "#1c0f0c"; ctx.lineWidth = 6 * k; ctx.beginPath(); ctx.roundRect(px - 48 * k, fy - 480 * k, 96 * k, 370 * k, 18 * k); ctx.fill(); ctx.stroke();
     ctx.fillStyle = mad ? "#a8604f" : "#cfc3a4"; ctx.fillRect(-40, fy - 8, vw + 80, vh); ctx.fillStyle = "rgba(60,25,15,.25)"; ctx.fillRect(-40, fy - 8, vw + 80, 10);
     const man = (img, x, h, flip, bend = 0) => { if (!img) return; const w = h * img.naturalWidth / img.naturalHeight; this.shadow(ctx, x, fy + 34 * k, w * 0.42); ctx.save(); ctx.translate(x, fy + 36 * k); ctx.scale(flip, 1); bent(ctx, img, 0, 0, img.naturalWidth, img.naturalHeight, w, h, bend, 0); ctx.restore(); };
-    if (mine) { const soc = S.say[0][0] === "SOCRATES"; man(pic(SIT), cx - 130 * k, 500 * k, 1, Math.sin(T * 5) * 9); man(pic(soc ? SOC : PET), cx + 190 * k, (soc ? 430 : 480) * k, -1, Math.sin(T * 3.4) * 12); }
+    if (mine) { const soc = S.say[0][0] === "SOCRATES"; man(pic(SIT), cx - 130 * near * k, 500 * k, 1, Math.sin(T * 5) * 9); man(pic(soc ? SOC : PET), cx + 190 * near * k, (soc ? 430 : 480) * k, -1, Math.sin(T * 3.4) * 12); }
     else {
-      const ref = pic(REF), thug = pic("ring/thug.webp"), rat = pic("ratini_foot.webp"), give = ease((t - 0.9) / 0.7), fall = clamp((t - 1.9) / 0.8, 0, 1), inn = fall >= 1;
-      man(ref, cx - 390 * k, 400 * k, -1, Math.sin(T * 2) * 8); // the referee looks the other way and whistles
-      ctx.save(); ctx.fillStyle = "#fff4dc"; ctx.textAlign = "center"; for (let i = 0; i < 2; i++) { const q = (T * 0.6 + i * 0.5) % 1; ctx.globalAlpha = 1 - q; ctx.font = `${34 * k}px serif`; ctx.fillText(i ? "\u266a" : "\u266b", cx - (440 + q * 40 - i * 20) * k, fy - (350 + q * 80) * k); } ctx.restore();
-      man(thug, cx + 265 * k, 470 * k, -1, -14 * give * (inn ? 0.3 : 1));
+      const thug = pic("ring/thug.webp"), rat = pic(RATC), give = ease((t - 0.9) / 0.7), fall = clamp((t - 1.9) / 0.8, 0, 1), inn = fall >= 1;
+      man(thug, cx + (tall ? 170 : 225) * k, 470 * k, -1, -14 * give * (inn ? 0.3 : 1));
       const sneaky = t > 3.4 && !mad, p = mad || (t < 0.9) ? 6 : 7, A = RAT[p], z = 1.42 * k, look = p === 7 ? (sneaky && Math.sin(t * 3.2) > 0 ? -1 : 1) : -1, flip = A.d === look ? 1 : -1, rx = cx - 90 * k, ry = fy + 34 * k, bend = mad ? Math.sin(T * 38) * 7 : Math.sin(T * 4) * 7;
-      if (rat) { this.shadow(ctx, rx, ry, 150 * k); ctx.save(); ctx.translate(rx, ry); ctx.scale(flip, 1); bent(ctx, rat, p % 4 * 360, (p >> 2) * 380, 360, 376, 360 * z, 376 * z, bend * flip, 0); ctx.restore();
+      if (rat) { this.shadow(ctx, rx, ry, 150 * k); ctx.save(); ctx.translate(rx, ry); ctx.scale(flip, 1); bent(ctx, rat, p === 6 ? 900 : 0, 0, 900, 940, 360 * z, 376 * z, bend * flip, 0); ctx.restore();
         if (mad) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (const e of A.e) { const x = rx + (e[0] - 180) * z * flip + bend * 0.5, y = ry - (376 - e[1]) * z, r = 30 * k * Math.min(1, (t - 5.2) * 2) + 0.1, g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(255,130,90,1)"); g.addColorStop(0.35, "rgba(255,20,10,.9)"); g.addColorStop(1, "rgba(255,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); } ctx.restore(); } }
-      const hit = clamp(1 - (t - 2.7) * 3, 0, 1), gx = rx + 40 * k, gy = ry - 165 * k + (inn ? 16 + Math.sin((t - 2.7) * 16) * 26 * hit : 0) * k, gr = 92 * k; // the glove, held open, and what goes in it
-      const from = [cx + (330 - 185 * give) * k, fy - (120 + 130 * give) * k], to = [gx, gy - gr * (fall > 0.75 ? 0.4 : 1.3)], arc = Math.sin(fall * Math.PI) * 130 * k, qx = from[0] + (to[0] - from[0]) * fall, qy = from[1] + (to[1] - from[1]) * fall - arc;
+      const hit = clamp(1 - (t - 2.7) * 3, 0, 1), gx = rx + 40 * k, gy = ry - 216 * k + (inn ? 16 + Math.sin((t - 2.7) * 16) * 26 * hit : 0) * k, gr = 84 * k; // the glove, held open, and what goes in it
+      const from = [cx + (330 - 185 * give) * k, fy - (190 + 130 * give) * k], to = [gx, gy - gr * (fall > 0.75 ? 0.4 : 1.3)], arc = Math.sin(fall * Math.PI) * 50 * k, qx = from[0] + (to[0] - from[0]) * fall, qy = from[1] + (to[1] - from[1]) * fall - arc;
       ctx.save(); ctx.translate(gx, gy); openGlove(ctx, gr, false); ctx.restore();
-      if (!inn) { ctx.save(); ctx.translate(qx, qy); ctx.rotate(fall * 6.3); if (give > 0.6) { ctx.shadowColor = "#ffe9a0"; ctx.shadowBlur = 26; } prop(ctx, S.prop, 54 * k); ctx.restore(); }
+      if (!inn && give > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, give * 2); ctx.translate(qx, qy); ctx.rotate(fall * 6.3); if (give > 0.6) { ctx.shadowColor = "#ffe9a0"; ctx.shadowBlur = 26; } prop(ctx, S.prop, 54 * k); ctx.restore(); }
       ctx.save(); ctx.translate(gx, gy); if (inn && S.prop === "brick") ctx.scale(1.12, 1); openGlove(ctx, gr, true, inn ? S.prop : null); ctx.restore();
-      if (inn && t < 3.6) { ctx.save(); ctx.translate(gx + 150 * k, gy - 190 * k); ctx.rotate(-0.1); ctx.globalAlpha = clamp((3.6 - t) * 3, 0, 1); ctx.font = `${74 * k}px Anton, Impact, sans-serif`; ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 14 * k; ctx.strokeStyle = "#1a0d0a"; ctx.strokeText(S.prop === "shoe" ? "CLINK!" : "CLUNK!", 0, 0); ctx.fillStyle = "#ffd34d"; ctx.fillText(S.prop === "shoe" ? "CLINK!" : "CLUNK!", 0, 0); ctx.restore(); }
+      if (inn && t < 3.6) { ctx.save(); ctx.translate(gx + 95 * k, gy - 225 * k); ctx.rotate(-0.1); ctx.globalAlpha = clamp((3.6 - t) * 3, 0, 1); ctx.font = `${58 * k}px Anton, Impact, sans-serif`; ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 14 * k; ctx.strokeStyle = "#1a0d0a"; ctx.strokeText(S.prop === "shoe" ? "CLINK!" : "CLUNK!", 0, 0); ctx.fillStyle = "#ffd34d"; ctx.fillText(S.prop === "shoe" ? "CLINK!" : "CLUNK!", 0, 0); ctx.restore(); }
     }
     const wipe = 1 - ease(t / 0.35); if (wipe > 0) { ctx.fillStyle = "#120c0a"; ctx.fillRect(mine ? vw * (1 - wipe) : 0, -40, vw * wipe, vh + 80); } ctx.restore();
   }
@@ -368,29 +369,27 @@ export class Ring {
   }
   shadow(ctx, x, y, r) { ctx.save(); ctx.fillStyle = "rgba(20,8,5,.38)"; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.17, 0, 0, 7); ctx.fill(); ctx.restore(); }
   drawHero(ctx) {
-    const H = this.hero, a = pic(CAP), ow = pic(OW), yay = pic(YAY); if (!a) return; const s = H.st, t = H.t, T = this.time, far = Math.abs(this.rat.x - H.x);
-    let f = 0, dx = 0, dy = 0, bend = Math.sin(T * 4.2) * 5, sq = 1 + Math.sin(T * 8.4) * 0.008, big = null, rot = 0, tilt = 0;
-    if (s === "jab") { const k = t < 0.05 ? 0 : 1; f = k; dx = k ? clamp(far - 232, -8, 44) : -6; bend = k ? 16 : -16; }
-    else if (s === "hook") { if (t < 0.18) { bend = -46 * ease(t / 0.14); sq = 1 - 0.05 * ease(t / 0.14); dx = -18; } else { f = 1; const k = 1 - clamp((t - 0.3) / 0.16, 0, 1); dx = clamp(far - 222, 0, 62) * k; bend = 40 * k; } }
-    else if (s === "body") { if (t < 0.08) { sq = 0.8; bend = -20; } else { f = 1; const k = 1 - clamp((t - 0.2) / 0.12, 0, 1); sq = 1 - 0.3 * k; dx = clamp(far - 215, 0, 50) * k; bend = 22 * k; tilt = 0.06 * k; } }
-    else if (s === "upper") { if (t < 0.2) { const k = ease(t / 0.18); sq = 1 - 0.34 * k; bend = -24 * k; } else { f = 1; const k = Math.sin(clamp((t - 0.2) / 0.42, 0, 1) * Math.PI); tilt = -0.72 * Math.min(1, k * 1.5); dy = -78 * k; dx = clamp(far - 130, 0, 95) * Math.min(1, k * 1.5); bend = 14 * k; } }
-    else if (s === "dodge") { const k = Math.sin(clamp(t / 0.46, 0, 1) * Math.PI); bend = -135 * k; sq = 1 - 0.3 * k; }
-    else if (s === "block") { bend = -22; sq = 0.94; }
-    else if (s === "hurt") { const k = 1 - clamp(t / 0.34, 0, 1); if (H.big && ow) big = ow; bend = -70 * k; dx = -20 * k; }
-    else if (s === "down") { big = ow; rot = -ease(t / 0.4) * 1.45; dy = -Math.sin(clamp(t / 0.4, 0, 1) * Math.PI) * 60; if (t > 0.5) dy = Math.sin(this.mash * 2) * -5; }
-    else if (s === "win") { big = yay; dy = -Math.abs(Math.sin(t * 5)) * 24; bend = 0; }
+    const H = this.hero, a = pic(VIEWS), yay = pic(YAY); if (!a) return; const s = H.st, t = H.t, T = this.time, far = Math.abs(this.rat.x - H.x);
+    let n = "guard", f = 0, dx = 0, dy = 0, bend = Math.sin(T * 4.2) * 5, sq = 1 + Math.sin(T * 8.4) * 0.008, rot = 0, tilt = 0; const win = s === "win" && yay; // n = which drawing, f = 1 while the punch is out
+    if (s === "jab") { f = t < 0.05 ? 0 : 1; if (f) n = "jab"; dx = f ? clamp(far - 232, -8, 44) : -6; bend = f ? 8 : -14; }
+    else if (s === "hook") { if (t < 0.15) { const k = ease(t / 0.13); bend = -44 * k; sq = 1 - 0.05 * k; dx = -18 * k; } else { f = 1; n = "hook"; const k = 1 - clamp((t - 0.32) / 0.14, 0, 1); dx = clamp(far - 222, 0, 62) * k; bend = 22 * k; } }
+    else if (s === "body") { if (t < 0.08) { n = "duck"; } else { f = 1; n = "body"; const k = 1 - clamp((t - 0.2) / 0.12, 0, 1); sq = 1 - 0.1 * k; dx = clamp(far - 222, 0, 50) * k; bend = 8 * k; } }
+    else if (s === "upper") { if (t < 0.2) { n = "duck"; sq = 1 - 0.1 * ease(t / 0.18); } else { f = 1; n = "upper"; const k = Math.sin(clamp((t - 0.2) / 0.42, 0, 1) * Math.PI); tilt = -0.1 * k; dy = -82 * k; dx = clamp(far - 135, 0, 110) * Math.min(1, k * 1.5); bend = 10 * k; } }
+    else if (s === "dodge") { const k = Math.sin(clamp(t / 0.46, 0, 1) * Math.PI); n = t < 0.05 || t > 0.42 ? "guard" : "duck"; bend = -95 * k; sq = 1 - 0.26 * k; }
+    else if (s === "block") { n = "block"; bend = -8; }
+    else if (s === "hurt") { const k = 1 - clamp(t / 0.34, 0, 1); n = "hit"; bend = (H.big ? -52 : -24) * k; dx = -20 * k; }
+    else if (s === "down") { n = "hit"; bend = 0; rot = -ease(t / 0.4) * 1.45; dy = -Math.sin(clamp(t / 0.4, 0, 1) * Math.PI) * 60; if (t > 0.5) dy = Math.sin(this.mash * 2) * -5; }
+    else if (win) { dy = -Math.abs(Math.sin(t * 5)) * 24; bend = 0; }
     // seen from the front or from behind when they are not side on
-    const uz = this.depth(), vp = this.mode === "fight" && Math.abs(uz) > 0.62 && s !== "down" && s !== "win" ? pic(VIEWS) : null, hit = PUNCH[s] && f === 1; let pz = 0;
+    const uz = this.depth(), vp = this.mode === "fight" && Math.abs(uz) > 0.62 && s !== "down" && s !== "win" ? a : null, hit = PUNCH[s] && f === 1; let pz = 0;
     if (vp) { if (PUNCH[s]) { dx = 0; pz = hit ? uz * 26 : -uz * 8; } if (s === "idle" && (H.mx || H.mz)) dy -= Math.abs(Math.sin(H.step)) * 9; }
     this.shadow(ctx, H.x + dx * 0.5 - (rot ? 110 : 0), FLOOR + 2, rot ? 170 : 92);
     ctx.save(); ctx.translate(H.x + dx, FLOOR + dy);
-    if (big) { const h = 345, w = h * big.naturalWidth / big.naturalHeight; if (rot) { ctx.translate(-10, -72 * Math.min(1, -rot)); ctx.rotate(rot); } if (big === yay) ctx.scale(-1, 1); bent(ctx, big, 0, 0, big.naturalWidth, big.naturalHeight, w, h, rot ? 0 : bend, H.flash * 0.6); }
+    if (win) { const h = 345, w = h * yay.naturalWidth / yay.naturalHeight; ctx.scale(-1, 1); bent(ctx, yay, 0, 0, yay.naturalWidth, yay.naturalHeight, w, h, 0, 0); }
     else if (vp) { const v = CAPVIEW[(uz > 0 ? "F" : "B") + (hit ? "punch" : s === "block" ? "block" : s === "hurt" ? "hit" : "guard")]; ctx.translate(0, pz); ctx.rotate(s === "upper" ? 0 : tilt); if (uz > 0) ctx.scale(-1, 1); pose(ctx, vp, v, bend * 0.4 * (uz > 0 ? -1 : 1), sq, H.flash * 0.6); } // turned so the punching arm goes toward Ratini
-    else { const h = 350 * sq, w = 350 * 600 / 760 / Math.sqrt(sq); ctx.rotate(tilt); ctx.translate(34, 0); bent(ctx, a, f * 600, 0, 600, 760, w, h, bend, H.flash * 0.6); }
-    if (s === "block" && !vp) { ctx.strokeStyle = "rgba(190,230,255,.85)"; ctx.lineWidth = 5; ctx.shadowColor = "#8fd0ff"; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(-10, -215, 118, -0.75, 0.65); ctx.stroke(); }
+    else { if (rot) { ctx.translate(-10, -72 * Math.min(1, -rot)); ctx.rotate(rot); } else ctx.rotate(tilt); pose(ctx, a, CAPVIEW[n], bend, sq, H.flash * 0.6); }
     ctx.restore();
     if (s === "down" && t > 0.5) this.stars(ctx, H.x - 270, FLOOR - 95);
-    if ((s === "jab" || s === "hook") && t > 0.06 && t < (s === "jab" ? 0.15 : 0.32) && f && !vp) { ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 4; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(H.x + dx + 20, FLOOR - 262 + i * 16); ctx.lineTo(H.x + dx + 118, FLOOR - 262 + i * 16); ctx.stroke(); } ctx.restore(); }
   }
   stars(ctx, x, y) { ctx.save(); ctx.fillStyle = "#ffd34d"; ctx.strokeStyle = "#5a3a08"; ctx.lineWidth = 2; for (let i = 0; i < 4; i++) { const a = this.time * 4 + i * 1.57, px = x + Math.cos(a) * 58, py = y + Math.sin(a) * 15; ctx.beginPath(); for (let j = 0; j < 10; j++) { const r = j % 2 ? 5 : 12, b = j * 0.628 - 1.57; ctx.lineTo(px + Math.cos(b) * r, py + Math.sin(b) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }
   drawRat(ctx) {

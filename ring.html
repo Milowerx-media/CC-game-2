@@ -38,7 +38,7 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
 #hud{padding-top:22px}#ch{font:clamp(14px,1.8vw,19px) Anton,Impact,sans-serif;color:#ffd34d;text-shadow:0 2px 0 #000;height:1.4em;white-space:nowrap}
 #panel{justify-content:safe center}.how{display:flex;flex-wrap:wrap;gap:12px 44px;justify-content:center}#panel ul.two{grid-template-columns:auto auto;align-content:start}
 @media(max-height:480px){h1{font-size:34px}#panel{gap:6px;padding:8px}#panel ul{font-size:13px;gap:0 12px}#panel p{font-size:13px;max-width:none}#panel button{min-height:44px;font-size:18px}}
-.corner #hud{visibility:hidden}.corner+#pad{visibility:hidden}
+.corner #hud{visibility:hidden}body .corner+#pad{display:none}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="stage"><canvas id="c"></canvas>
@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
 <div id="ver"></div><div id="panel"></div></div>
 <div id="pad"><div id="stick"><i></i></div><div class="g"><button data-k="jab">Jab</button><button data-k="hook">Hook</button><button class="d" data-k="dodge">Dodge</button><button data-k="body">Body</button><button data-k="upper">Upper</button><button class="b" data-k="block">Block</button></div></div>
 <script type="module">
-import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.4";
+import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.5";
 const $ = (i) => document.getElementById(i), cv = $("c"), ctx = cv.getContext("2d");
 // ---------- sound ----------
 let ac, noise, crowd; const buf = {}, music = new Audio("assets/music/theme_boss.mp3"); music.loop = true; music.volume = 0.2; let voice = null;
