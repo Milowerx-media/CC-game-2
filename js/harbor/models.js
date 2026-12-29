@@ -1,9 +1,9 @@
 // THE BOATS, WRECKS AND CHARACTERS. Hulls are real 3D shapes wearing the painted boat art from the 2D game.
 import * as THREE from "./three.module.min.js";
-import { hiSrc } from "../hires.js?v=571";
-import { WEB_ART } from "../webart.js?v=571";
+import { hiSrc } from "../hires.js?v=572";
+import { WEB_ART } from "../webart.js?v=572";
 export const TEX = {}, FACES = {};
-const V = "?v=571", FILES = { harbor: "story/harbor.webp", heroHull: "harbor/hull_hero.jpg", badHull: "harbor/hull_enemy.jpg", cowl: "harbor/cowl.jpg", rust: "harbor/rust.jpg", boom: "sky/boom.webp", gator: "boss_gator_anim.webp",
+const V = "?v=572", FILES = { harbor: "story/harbor.webp", heroHull: "harbor/hull_hero.jpg", badHull: "harbor/hull_enemy.jpg", cowl: "harbor/cowl.jpg", rust: "harbor/rust.jpg", boom: "sky/boom.webp", gator: "boss_gator_anim.webp",
   mine: "story/sea_mine.webp", planks: "story/sea_planks.webp", crate: "story/sea_crate.webp", vial: "harbor/water_vial.webp", medkit: "harbor/medkit_pack.webp", rapid: "harbor/battery_pack.webp", shield: "harbor/shield_cell.webp" };
 // Betto has no drawing from behind yet. Put one in as assets/betto_back_sheet.png (like Petra's) and add back: "betto_back_sheet" here.
 const HEROES = { cockatoo: { back: "hero_back_sheet", front: "hero_front_sheet", q3: "hero_3q_sheet", side: "hero_side_sheet" }, petra: { back: "petra_back_sheet", front: "petra_front_sheet", q3: "petra_3q_sheet", side: "petra_side_sheet" },

@@ -1,7 +1,11 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.59, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.60, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.60: smaller, tougher Ratini; Map and Credits in the pause menu
+- Ratini on foot is a little shorter than the Captain (`k = 0.29` in `drawRatiniFoot`, was 0.5). On his Level 1 visit he takes 10 points (shot 1, punch 2, `TOUGH` in js/rival.js) before he runs. The first hit makes him complain, then he carries on.
+- Pause menu: MAP opens the city map, CREDITS plays the credits and comes back to the pause menu (B or Esc closes them at once).
 
 ## v3.0.59: go home from inside a building
 - Shadowed Sylvan on the map no longer says "step outside first". From a shop or a hallway building `teleportToDistrict` puts you back on the street first (`exitBuilding`, `putBackOnStreet`), then takes you home, and you come back to that street door. Still not during a ride or a locked fight.

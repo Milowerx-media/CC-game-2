@@ -1,39 +1,39 @@
-import { Rival } from "./rival.js?v=571";
-import { startTeaching, teach, teachAgain, teaching } from "./teach.js?v=571";
-import { drawRadio } from "./radio.js?v=571";
-import { KO, SHEETS } from "./bosssheets.js?v=571";
-import { KO_TIME, koPose } from "./bossanim.js?v=571";
-import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=571";
-import { loadBossAnim } from "./bossanim.js?v=571";
-import { Climb } from "./climb.js?v=571";
-import { Grounded } from "./grounded.js?v=571";
-import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=571";
-import { walkDepth } from "./depth.js?v=571";
-import { Sylvan } from "./sylvan.js?v=571";
-import { Showdown } from "./mech.js?v=571";
-import { closerBeast, updateBeasts } from "./beasts.js?v=571";
-import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=571";
-import { SquadRun } from "./squadrun.js?v=571";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=571";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=571";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=571";
-import { FREED, updateFreed } from "./redeyes.js?v=571";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=571";
-import { AssetStore } from "./sprites.js?v=571";
-import { sound } from "./audio.js?v=571";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, setHeat, takeFreeze } from "./feel.js?v=571";
-import { RECORDED_CLIPS, voices } from "./voices.js?v=571";
-import { Reveal } from "./reveal.js?v=571";
-import { Credits } from "./credits.js?v=571";
-import { BARRELS } from "./barrels.js?v=571";
-import { LockpickMinigame } from "./lockpick.js?v=571";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=571";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=571";
-import { BoatRun } from "./boatrun.js?v=571";
-import { RingBout } from "./ringbout.js?v=571";
-import { HarborRide, preloadHarbor } from "./harborride.js?v=571";
-import { LevelCuts } from "./levelcuts.js?v=571";
-import { DEV, DevTools } from "./devmode.js?v=571";
+import { Rival } from "./rival.js?v=572";
+import { startTeaching, teach, teachAgain, teaching } from "./teach.js?v=572";
+import { drawRadio } from "./radio.js?v=572";
+import { KO, SHEETS } from "./bosssheets.js?v=572";
+import { KO_TIME, koPose } from "./bossanim.js?v=572";
+import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=572";
+import { loadBossAnim } from "./bossanim.js?v=572";
+import { Climb } from "./climb.js?v=572";
+import { Grounded } from "./grounded.js?v=572";
+import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=572";
+import { walkDepth } from "./depth.js?v=572";
+import { Sylvan } from "./sylvan.js?v=572";
+import { Showdown } from "./mech.js?v=572";
+import { closerBeast, updateBeasts } from "./beasts.js?v=572";
+import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=572";
+import { SquadRun } from "./squadrun.js?v=572";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=572";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=572";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=572";
+import { FREED, updateFreed } from "./redeyes.js?v=572";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=572";
+import { AssetStore } from "./sprites.js?v=572";
+import { sound } from "./audio.js?v=572";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, setHeat, takeFreeze } from "./feel.js?v=572";
+import { RECORDED_CLIPS, voices } from "./voices.js?v=572";
+import { Reveal } from "./reveal.js?v=572";
+import { Credits } from "./credits.js?v=572";
+import { BARRELS } from "./barrels.js?v=572";
+import { LockpickMinigame } from "./lockpick.js?v=572";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=572";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=572";
+import { BoatRun } from "./boatrun.js?v=572";
+import { RingBout } from "./ringbout.js?v=572";
+import { HarborRide, preloadHarbor } from "./harborride.js?v=572";
+import { LevelCuts } from "./levelcuts.js?v=572";
+import { DEV, DevTools } from "./devmode.js?v=572";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -48,7 +48,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=571";
+} from "./level.js?v=572";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -66,14 +66,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=571";
-import { talkOpen } from "./beaks.js?v=571";
-import { KINDS, steerMagic } from "./magic.js?v=571";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=571";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=571";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=571";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=571";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=571";
+} from "./entities.js?v=572";
+import { talkOpen } from "./beaks.js?v=572";
+import { KINDS, steerMagic } from "./magic.js?v=572";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=572";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=572";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=572";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=572";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=572";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -101,11 +101,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=571";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=571";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=571";
+} from "./economy.js?v=572";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=572";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=572";
 
-export const GAME_VERSION = "v3.0.59";
+export const GAME_VERSION = "v3.0.60";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -218,6 +218,8 @@ const ui = {
   thumbSocrates: document.getElementById("thumb-socrates"),
   thumbBetto: document.getElementById("thumb-betto"),
   btnCoopToggle: document.getElementById("btn-coop-toggle"),
+  btnMapPause: document.getElementById("btn-map-pause"),
+  btnCreditsPause: document.getElementById("btn-credits-pause"),
   btnPlayersPause: document.getElementById("btn-players-pause"),
   p2Hud: document.getElementById("p2-hud"),
   p2Callsign: document.getElementById("p2-callsign"),
@@ -1144,7 +1146,7 @@ function pollGamepad(dt = 1 / 60) {
 
   if (onTop()) {
     if (onTop().move) { const d = input.gpRight || btn(15) ? 1 : input.gpLeft || btn(14) ? -1 : 0; if (d && d !== gamepadState.planDir) onTop().move(d); gamepadState.planDir = d; }
-    if (onTop().move && curB && !gamepadState.prevB) onTop().close(null);
+    if ((onTop().move || onTop().canSkip) && curB && !gamepadState.prevB) onTop().close(null);
     else if ((curA && !gamepadState.prevA) || (curB && !gamepadState.prevB) || (curStart && !gamepadState.prevStart)) onTop().press();
   } else if (state.mode === "title") {
     const heroOrder = ["cockatoo", "petra", "socrates", "betto"];
@@ -2014,7 +2016,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=571`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=572`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -3280,10 +3282,12 @@ function closeSettings() {
 function getPauseButtons() {
   return [
     ui.btnResume,
+    ui.btnMapPause,
     ui.btnSettingsPause,
     ui.btnVoicePause,
     ui.btnSwitchPause,
     ui.btnPlayersPause,
+    ui.btnCreditsPause,
     ui.btnRestartPause,
     ui.btnTitlePause,
     ui.btnQuitPause && !ui.btnQuitPause.classList.contains("hidden") ? ui.btnQuitPause : null
@@ -3312,7 +3316,7 @@ function gunReveal(kind, bought = false) {
   if (seen[kind] && !bought) return;
   seen[kind] = true;
   resetTouchInputs(); input.shoot = input.mouseShoot = input.touchShoot = false;
-  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=571`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
+  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=572`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
 }
 if (document.fonts && document.fonts.load) document.fonts.load("400 40px CutHeadline").catch(() => {});
 
@@ -6282,6 +6286,10 @@ if (ui.selectPetra) ui.selectPetra.addEventListener("click", () => selectHero("p
 if (ui.selectSocrates) ui.selectSocrates.addEventListener("click", () => selectHero("socrates"));
 if (ui.selectBetto) ui.selectBetto.addEventListener("click", () => selectHero("betto"));
 ui.btnResume.addEventListener("click", () => setMode(pauseReturnMode || "playing"));
+if (ui.btnMapPause) ui.btnMapPause.addEventListener("click", () => { // closing the map goes back to the game
+  const inside = pauseReturnMode === "interior"; setMode(inside ? "interior" : "playing"); openPipboy(inside, "FEATHER-PHONE // CITY OF ELLAY MAP", "map");
+});
+if (ui.btnCreditsPause) ui.btnCreditsPause.addEventListener("click", () => { sound.unlock(); credits.open(() => { setMode("paused"); syncPauseFocus(); }, true); });
 if (ui.btnSwitchPause) ui.btnSwitchPause.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
 ui.btnRestartPause.addEventListener("click", () => startGame(false));
 { const box = document.getElementById("controls-overlay"), on = (id, f) => document.getElementById(id).addEventListener("click", f), show = () => { box.classList.remove("hidden"); document.getElementById("btn-controls-back").focus(); };
@@ -9159,6 +9167,7 @@ window.addEventListener("popstate", () => {
   if (!backArmed) return;
   backArmed = false;
   const m = state.mode;
+  if (credits.active) { credits.key("Escape"); armBackButton(); return; }
   if (m === "title") return; // the next Back leaves the page
   if (m === "ring") bout.pause();
   if (m === "playing") openPipboy(false, "FEATHER-PHONE // CITY OF ELLAY MAP", "map"); // Back again closes it

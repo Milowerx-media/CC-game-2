@@ -5,7 +5,7 @@ const HUB = [[124, -141], [103, -123], [131, -143], [101, -123], [121, -138], [1
 const EMPTY = { ax: 300, k: 0.49 }; // the robot once he has jumped out: no pilot, no blade
 const FW = 360, FH = 380; // him on foot, facing right: 0-3 run, 4 leap, 5 lands, 6 shakes his fist, 7 smug
 const art = {};
-const pic = (n) => { if (!art[n]) { art[n] = new Image(); art[n].src = `assets/${n}.webp?v=571`; } const i = art[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
+const pic = (n) => { if (!art[n]) { art[n] = new Image(); art[n].src = `assets/${n}.webp?v=572`; } const i = art[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
 export const loadRatini = () => ["ratini_poses", "ratini_blade", "ratini_empty", "ratini_foot"].map(pic);
 export const RATINI_TALL = TALL;
 
@@ -28,7 +28,7 @@ export function drawRatini(ctx, { facing = -1, pose = 4, spin = 0, k = 1.4, flas
 }
 
 // Just him, a little taller than the Captain. Feet at x, y.
-export function drawRatiniFoot(ctx, x, y, { pose = 0, facing = 1, k = 0.5, tilt = 0 } = {}) {
+export function drawRatiniFoot(ctx, x, y, { pose = 0, facing = 1, k = 0.29, tilt = 0 } = {}) {
   const a = loadRatini()[3]; if (!a) return;
   ctx.save(); ctx.translate(x, y); ctx.scale(facing * k, k); ctx.rotate(tilt); ctx.imageSmoothingQuality = "high";
   ctx.drawImage(a, pose % 4 * FW, (pose >> 2) * FH, FW, FH, -FW / 2, -(FH - 4), FW, FH); ctx.restore();
