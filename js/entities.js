@@ -1,10 +1,10 @@
-import { fireGun } from "./arsenal.js?v=573";
-import { RUN_CYCLE } from "./sprites.js?v=573";
-import { devCheatDeath } from "./devmode.js?v=573";
-import { sound } from "./audio.js?v=573";
-import { magicOf, KINDS } from "./magic.js?v=573";
-import { wakeUp } from "./redeyes.js?v=573";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=573";
+import { fireGun } from "./arsenal.js?v=574";
+import { RUN_CYCLE } from "./sprites.js?v=574";
+import { devCheatDeath } from "./devmode.js?v=574";
+import { sound } from "./audio.js?v=574";
+import { magicOf, KINDS } from "./magic.js?v=574";
+import { wakeUp } from "./redeyes.js?v=574";
+import { TUNE, HITS, askFreeze, wear } from "./feel.js?v=574";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -12,7 +12,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=573";
+} from "./level.js?v=574";
 
 const GRAVITY = 2150;
 
@@ -1757,7 +1757,7 @@ export class Enemy {
     }
     // Frozen enemies take +50% bonus shatter damage!
     const finalAmt = this.freezeTimer > 0 ? Math.ceil(amount * 1.5) : amount;
-    this.hp -= finalAmt;
+    this.hp -= finalAmt >= 50 ? finalAmt : wear(this, finalAmt);
     this.hitFlash = 0.16;
     if (this.type !== "turret" && this.freezeTimer <= 0) {
       this.vx = knockDir * 320;
@@ -2715,7 +2715,7 @@ export class IronVultureBoss {
 
   damage(amount, fx) {
     if (!this.active || this.dead || this.isInIntro) return false;
-    this.hp = Math.max(0, this.hp - amount);
+    this.hp = Math.max(0, this.hp - amount / TUNE.hardBoss);
     this.hitFlash = 0.14;
     sound.playHit(true);
     fx.burstSparks(this.cx, this.cy - 12, 16, "#ffd166");
@@ -3040,7 +3040,7 @@ export class RatiniMiniBoss {
     if (!this.active || this.dead || this.isInIntro) return false;
     // Heavy Scrap-Titan armor plating mitigates burst damage during active Saw Rush!
     const effDmg = this.state === "sawRush" ? Math.max(1, Math.round(amount * 0.6)) : amount;
-    this.hp = Math.max(0, this.hp - effDmg);
+    this.hp = Math.max(0, this.hp - effDmg / TUNE.hardBoss);
     this.hitFlash = 0.14;
     sound.playHit(true);
     fx.burstSparks(this.cx, this.cy - 40, 20, "#ffd166");
@@ -3336,7 +3336,7 @@ export class SludgeGatorBoss {
 
   damage(amount, fx) {
     if (!this.active || this.dead || this.isInIntro || this.submerged) return false;
-    this.hp = Math.max(0, this.hp - amount);
+    this.hp = Math.max(0, this.hp - amount / TUNE.hardBoss);
     this.hitFlash = 0.14;
     sound.playHit(true);
     fx.burstSparks(this.cx, this.cy - 20, 14, "#7eff4d");
@@ -3569,7 +3569,7 @@ export class GeneralFangBoss {
 
   damage(amount, fx) {
     if (!this.active || this.dead || this.isInIntro) return false;
-    this.hp = Math.max(0, this.hp - amount);
+    this.hp = Math.max(0, this.hp - amount / TUNE.hardBoss);
     this.hitFlash = 0.14;
     sound.playHit(true);
     fx.burstSparks(this.cx, this.cy - 18, 14, "#ff9f2e");
@@ -3802,7 +3802,7 @@ export class LordRatchetBoss {
 
   damage(amount, fx) {
     if (!this.active || this.dead || this.isInIntro) return false;
-    this.hp = Math.max(0, this.hp - amount);
+    this.hp = Math.max(0, this.hp - amount / TUNE.hardBoss);
     this.hitFlash = 0.14;
     sound.playHit(true);
     fx.burstSparks(this.cx, this.cy - 20, 16, "#5ceeff");
@@ -4019,7 +4019,7 @@ export class OverlordGrizzMiniBoss {
     if (!this.active || this.dead || this.isInIntro) return false;
     // Stunned after smashing into the bulkhead = 1.5x counter-damage!
     const effDmg = this.state === "stunned" ? Math.ceil(amount * 1.5) : amount;
-    this.hp = Math.max(0, this.hp - effDmg);
+    this.hp = Math.max(0, this.hp - effDmg / TUNE.hardBoss);
     this.hitFlash = 0.14;
     sound.playHit(true);
     fx.burstSparks(this.cx, this.cy - 24, 18, "#ff5c4d");
@@ -4237,7 +4237,7 @@ export class CableTarantulaMiniBoss {
 
   damage(amount, fx) {
     if (!this.active || this.dead || this.isInIntro) return false;
-    this.hp = Math.max(0, this.hp - amount);
+    this.hp = Math.max(0, this.hp - amount / TUNE.hardBoss);
     this.hitFlash = 0.14;
     sound.playHit(true);
     fx.burstSparks(this.cx, this.cy - 18, 16, "#5ceeff");
@@ -4417,7 +4417,7 @@ export class SparksWaspMiniBoss {
 
   damage(amount, fx) {
     if (!this.active || this.dead || this.isInIntro) return false;
-    this.hp = Math.max(0, this.hp - amount);
+    this.hp = Math.max(0, this.hp - amount / TUNE.hardBoss);
     this.hitFlash = 0.14;
     sound.playHit(true);
     fx.burstSparks(this.cx, this.cy - 10, 16, "#ffae36");
@@ -4608,7 +4608,7 @@ export class TireBruiserMiniBoss {
   damage(amount, fx) {
     if (!this.active || this.dead || this.isInIntro) return false;
     const effDmg = this.state === "stunned" ? Math.ceil(amount * 1.5) : amount;
-    this.hp = Math.max(0, this.hp - effDmg);
+    this.hp = Math.max(0, this.hp - effDmg / TUNE.hardBoss);
     this.hitFlash = 0.14;
     sound.playHit(true);
     fx.burstSparks(this.cx, this.cy - 18, 16, "#ffb84d");
@@ -4788,7 +4788,7 @@ export class BarrelToadMiniBoss {
 
   damage(amount, fx) {
     if (!this.active || this.dead || this.isInIntro) return false;
-    this.hp = Math.max(0, this.hp - amount);
+    this.hp = Math.max(0, this.hp - amount / TUNE.hardBoss);
     this.hitFlash = 0.14;
     sound.playHit(true);
     fx.burstSparks(this.cx, this.cy - 18, 16, "#7eff4d");
@@ -4965,7 +4965,7 @@ export class MortarTortoiseBoss {
   damage(amount, fx) {
     if (!this.active || this.dead || this.isInIntro) return false;
     const effDmg = this.state === "stunned" ? Math.ceil(amount * 1.5) : amount;
-    this.hp = Math.max(0, this.hp - effDmg);
+    this.hp = Math.max(0, this.hp - effDmg / TUNE.hardBoss);
     this.hitFlash = 0.14;
     sound.playHit(true);
     fx.burstSparks(this.cx, this.cy - 22, 18, "#ffd166");
@@ -5151,7 +5151,7 @@ export class RiotLynxMiniBoss {
     if (!this.active || this.dead || this.isInIntro) return false;
     // Steel car-door riot shield deflects 50% of incoming shots during shieldAdvance!
     const effDmg = this.shieldUp ? Math.max(1, Math.floor(amount * 0.5)) : amount;
-    this.hp = Math.max(0, this.hp - effDmg);
+    this.hp = Math.max(0, this.hp - effDmg / TUNE.hardBoss);
     this.hitFlash = 0.12;
     sound.playHit(true);
     fx.burstSparks(this.cx + this.facing * 44, this.cy - 12, this.shieldUp ? 12 : 16, this.shieldUp ? "#5ceeff" : "#ff5c7a");

@@ -1,13 +1,19 @@
 // How the game FEELS. Every number worth tweaking is in TUNE. Times are in seconds.
 // Used by js/entities.js (villains), js/game.js (combo, loot, bosses, score) and js/renderer.js (warnings).
 
-import { sound } from "./audio.js?v=573";
+import { sound } from "./audio.js?v=574";
 
 export const TUNE = {
   // HOW HARD IT IS, street by street: Levels 1, 2, 4, 5, 7, 8, 10, 11. The warnings always stay the same length, so it gets harder but stays fair.
   furyBy: [1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35], // how often villains swing and shoot (1 = lazy)
   tougherBy: [0, 0, 1, 1, 1, 1, 1, 1],              // extra health for the sturdier villains
   fury: 1, tougher: 0,                              // the ones in use right now, set by setHeat()
+
+  // MORE PLAYERS, TOUGHER VILLAINS: for 1, 2, 3 and 4 players. Set every frame by setCrew(), so it follows people joining and leaving.
+  hardBy: [1, 1.25, 1.6, 2],                        // how many times more hits a villain takes
+  hardBossBy: [1, 1.4, 1.9, 2.4],                   // the same for bosses
+  crewFuryBy: [1, 1.08, 1.16, 1.25],                // how much more often villains attack on the street
+  hard: 1, hardBoss: 1, heat: 1, crewFury: 1,       // the ones in use right now
 
   // Warnings before an attack
   henchWarn: 0.25,        // villains flash this long before they shoot or swing
@@ -60,7 +66,9 @@ export const TUNE = {
   rankVials: { S: 30, A: 20, B: 10, C: 5 }
 };
 
-export function setHeat(street) { const k = Math.max(0, Math.min(TUNE.furyBy.length - 1, street || 0)); TUNE.fury = TUNE.furyBy[k]; TUNE.tougher = TUNE.tougherBy[k]; }
+export function setHeat(street) { const k = Math.max(0, Math.min(TUNE.furyBy.length - 1, street || 0)); TUNE.heat = TUNE.furyBy[k]; TUNE.fury = TUNE.heat * TUNE.crewFury; TUNE.tougher = TUNE.tougherBy[k]; }
+export function setCrew(n) { const k = Math.max(0, Math.min(3, n - 1)); TUNE.hard = TUNE.hardBy[k]; TUNE.hardBoss = TUNE.hardBossBy[k]; TUNE.crewFury = TUNE.crewFuryBy[k]; TUNE.fury = TUNE.heat * TUNE.crewFury; }
+export const wear = (e, dmg) => (e.maxHp <= 1 ? dmg : dmg / TUNE.hard); // what a hit really takes off a villain (the little one-hit things stay one-hit)
 export const heatOf = (combo) => TUNE.heatAt.filter((n) => combo >= n).length;
 
 // How many times the heroes have been hit (counted by Player.takeDamage)

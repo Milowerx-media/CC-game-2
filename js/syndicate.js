@@ -1,13 +1,14 @@
 // Two bosses drawn by the owner: DR. PINFEATHER (Level 5) and HOBART (Level 7). Behaviour and drawing are both in this file.
 // Every attack gives a warning first, and every fight has an opening: Pinfeather gets winded, Hobart gets dazed when he hits a wall.
-import { sound } from "./audio.js?v=573";
-import { bossAnim, loadBossAnim } from "./bossanim.js?v=573";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=573";
+import { TUNE } from "./feel.js?v=574";
+import { sound } from "./audio.js?v=574";
+import { bossAnim, loadBossAnim } from "./bossanim.js?v=574";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=574";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pics = {};
 export function bossPic(name) {
-  if (!pics[name]) { pics[name] = new Image(); pics[name].src = `assets/${name}.webp?v=573`; }
+  if (!pics[name]) { pics[name] = new Image(); pics[name].src = `assets/${name}.webp?v=574`; }
   return pics[name].complete && pics[name].naturalWidth ? pics[name] : null;
 }
 
@@ -35,7 +36,7 @@ class SyndicateBoss {
 
   damage(amount, fx) {
     if (!this.active || this.dead || this.isInIntro) return false;
-    this.hp = Math.max(0, this.hp - amount * (this.state === "dazed" ? 1.5 : 1)); // hits count extra while he's reeling
+    this.hp = Math.max(0, this.hp - amount * (this.state === "dazed" ? 1.5 : 1) / TUNE.hardBoss); // hits count extra while he's reeling
     this.hitFlash = 0.14;
     sound.playHit(true); fx.burstSparks(this.cx, this.cy - 18, 14, this.spark); fx.shake(6, 0.12);
     if (this.hp > 0) return false;

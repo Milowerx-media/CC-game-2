@@ -1,7 +1,11 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.61, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.62, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.62: more players, tougher villains; a way out of the rooms at home
+- js/feel.js: `hardBy` (villains: 1, 1.25, 1.6, 2 times the hits), `hardBossBy` (bosses: 1, 1.4, 1.9, 2.4), `crewFuryBy` (attack a little more often on the street) for 1 to 4 players. `setCrew()` runs every frame, so it follows people joining and leaving. Damage is divided, health is not changed. Street, skyscrapers, Climb, rides, harbor, Grounded. Not in the giant robot fight.
+- Shadowed Sylvan: a sign top left in every room says how to leave. B (circle, Shift) steps back out, or tap the sign.
 
 ## v3.0.61: up to four players
 - Players 2, 3 and 4 are `MATES` in js/game.js: one slot each with his controls, controller and health card. They live in `state.player2 / player3 / player4`; `party()` is everybody. Seats and colors: js/join.js (`SEATS`, `TAG_COLORS`).

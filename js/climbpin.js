@@ -1,7 +1,7 @@
 // DR. PINFEATHER in The Climb. He pops in with his teleport backpack, says his piece, tosses a bomb and pops out again.
 // Used by js/climb.js: new Pin(climb), then update() and draw() every frame. The lines and voices are in js/game.js (climbHooks.pin).
-import { sound } from "./audio.js?v=573";
-import { talkOpen } from "./beaks.js?v=573";
+import { sound } from "./audio.js?v=574";
+import { talkOpen } from "./beaks.js?v=574";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
 const IN = 0.5, TOSS = 0.55, OUT = 0.45;            // seconds: popping in, throwing, popping out
@@ -19,7 +19,7 @@ const PICS = {
 };
 const DRAWN = { point: 1, wave: 0.35 }, FULL = 32;  // how far open the mouth is in the drawing, and how far a wide open one drops
 const pics = {}, mouths = {};
-const load = () => { for (const n in PICS) if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/climb/pinfeather/pack_${n}.webp?v=573`; } };
+const load = () => { for (const n in PICS) if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/climb/pinfeather/pack_${n}.webp?v=574`; } };
 function picture(n, open) { // open: 1 = wide open, 0 = shut. The chin is moved up toward the beak or down from it.
   const img = pics[n]; if (!img || !img.complete || !img.naturalWidth) return null;
   if (!PICS[n].mouth) return img;

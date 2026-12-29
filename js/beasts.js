@@ -4,9 +4,10 @@
 // Then it goes like a bull, runs down heroes and Syndicate alike, skids round and comes back. After a few charges it leaves,
 // unless somebody knocks it out. You can jump over them, and land on their backs.
 // Art: assets/beasts/<kind>.webp, six drawings 3 x 2, facing right, feet on the bottom line: run, run, run / attack, hurt, knocked out.
-import { Enemy } from "./entities.js?v=573";
-import { GROUND_Y } from "./level.js?v=573";
-import { sound } from "./audio.js?v=573";
+import { TUNE } from "./feel.js?v=574";
+import { Enemy } from "./entities.js?v=574";
+import { GROUND_Y } from "./level.js?v=574";
+import { sound } from "./audio.js?v=574";
 
 const D = 1.7; // the art is drawn this much bigger than the game shows it
 //             name, cell w, cell h, height, length, speed, toughness
@@ -41,7 +42,7 @@ const LEVELS = [ // which street has which
   ["rhino", "dayfronger", "wartdeer", "pitlizard"], ["skilotten", "glizzen", "bedrosian", "androxa"], ["forwarder", "deathflower", "hutasius", "desorcius"], ["grognid", "axflax", "vendlesneeve", "beuborn"],
   ["batonian", "goat", "petulian", "sneed"], ["kliniac", "alagalasaur", "fozklep", "wartdeer"], ["xathrax", "rhino", "grognid", "bedrosian"], []
 ];
-const pics = {}; const pic = (k) => { if (!pics[k]) { pics[k] = new Image(); pics[k].src = `assets/beasts/${k}.webp?v=573`; } const i = pics[k]; return i.complete && i.naturalWidth ? i : null; };
+const pics = {}; const pic = (k) => { if (!pics[k]) { pics[k] = new Image(); pics[k].src = `assets/beasts/${k}.webp?v=574`; } const i = pics[k]; return i.complete && i.naturalWidth ? i : null; };
 const rnd = (a, b) => a + Math.random() * (b - a), hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 export const WILD = { downs: [], level: null, spots: [], soon: null, seen: [] };
@@ -70,7 +71,7 @@ export class Beast extends Enemy {
 
   damage(amount, dir, fx, src) {
     if (this.dead || this.state === "enter") return false;
-    this.hp -= this.freezeTimer > 0 ? Math.ceil(amount * 1.5) : amount; this.hitFlash = 0.14; this.flinch += amount; if (src === "syndicate") this.spite = 3;
+    this.hp -= (this.freezeTimer > 0 ? Math.ceil(amount * 1.5) : amount) / (amount >= 50 ? 1 : TUNE.hard); this.hitFlash = 0.14; this.flinch += amount; if (src === "syndicate") this.spite = 3;
     if (fx) fx.burstSparks(this.cx, this.cy, 8, "#ffd98a");
     if (this.hp <= 0) {
       this.dead = true; WILD.downs.push({ kind: this.kind, x: this.cx, y: this.y + this.h, f: this.facing, t: 0, vy: this.lift > 20 ? 0 : -260, vx: (dir || this.facing) * 170, size: this.size }); if (WILD.downs.length > 5) WILD.downs.shift();

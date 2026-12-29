@@ -5,13 +5,14 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { drawRatini, loadRatini } from "./ratini.js?v=573";
-import { sound } from "./audio.js?v=573";
-import { hiPic, hiCell } from "./hires.js?v=573";
-import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=573";
-import { cheer, countFreed, drawChute } from "./redeyes.js?v=573";
-import { HERO_SIZE } from "./entities.js?v=573";
-import { flapRider, talkOpen } from "./beaks.js?v=573";
+import { TUNE, wear } from "./feel.js?v=574";
+import { drawRatini, loadRatini } from "./ratini.js?v=574";
+import { sound } from "./audio.js?v=574";
+import { hiPic, hiCell } from "./hires.js?v=574";
+import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=574";
+import { cheer, countFreed, drawChute } from "./redeyes.js?v=574";
+import { HERO_SIZE } from "./entities.js?v=574";
+import { flapRider, talkOpen } from "./beaks.js?v=574";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -51,9 +52,9 @@ function loadArt() {
     "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto", "turn_cockatoo", "turn_petra", "turn_socrates", "turn_betto",
     "v_ratini", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "p_hobart", "p_pinfeather", "p_caliban"];
   for (const n of names) {
-    ART[n] = hiPic(`assets/sky/${n}.webp?v=573`);
+    ART[n] = hiPic(`assets/sky/${n}.webp?v=574`);
   }
-  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=573";
+  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=574";
 }
 export const ok = (img) => img && img.complete && img.naturalWidth > 0;
 
@@ -500,7 +501,7 @@ export class SkyRun {
   hitFoe(e, dmg, r) {
     if (e.hp <= 0) return;
     const { fx, hooks } = this.env, at = project(e.x, e.alt, e.z);
-    e.hp -= dmg; e.flash = 0.12;
+    e.hp -= wear(e, dmg); e.flash = 0.12;
     if (e.hp > 0) { sound.playMagicHit(); fx.addMagic(r && r.kind || "wind", at.x, at.y - 46, 76 * at.s); fx.burstSparks(at.x, at.y - 30, 5, "#ffffff"); return; }
     fx.addMagic(r && r.kind || "wind", at.x, at.y - 48, 150 * at.s); if (!FOES[e.kind].sheet) sound.playExplosion(false);
     if (FOES[e.kind].sheet) { countFreed(); sound.playWake(); cheer(); this.chutes.push({ sheet: FOES[e.kind].sheet, x: e.x, alt: e.alt + 30, t: 0 }); if (this.chutes.length > 7) this.chutes.shift(); }
@@ -517,7 +518,7 @@ export class SkyRun {
   hitBoss(dmg, r) {
     const b = this.boss, { fx, hooks } = this.env;
     if (!b || b.hp <= 0 || b.intro > 0) return;
-    b.hp = Math.max(0, b.hp - dmg); b.flash = 0.08;
+    b.hp = Math.max(0, b.hp - dmg / TUNE.hardBoss); b.flash = 0.08;
     if (r) r.p.addSuper(2.5);
     hooks.bossBar(b.hp / b.maxHp);
     if (b.hp < b.maxHp * 0.5) b.taunt = true;
@@ -721,7 +722,7 @@ export class SkyRun {
   }
 
   startBoss() {
-    const hp = this.riders.length > 1 ? 150 : 100;
+    const hp = 100; // more players: see TUNE.hardBossBy
     this.boss = { x: 1700, alt: 150, z: PLANE, hp, maxHp: hp, t: 0, intro: 2.8, wait: 1.2, n: 0, flash: 0, beam: null, ram: null };
     this.env.hooks.bossIntro("⚠ EMPEROR CALIBAN: LAST FLIGHT OF THE HOVER-THRONE");
   }

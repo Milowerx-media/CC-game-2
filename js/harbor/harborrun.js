@@ -1,14 +1,15 @@
 // HARBOR FIGHT (Level 3): a 3D boat battle. Tune it in RULES, FOES and ROUNDS.
 // The 3D picture is drawn on its own canvas and copied onto the game's canvas. Hearts, score, vials, bombs, supers, weapons and saving are the game's own.
 //   sea.js = waves, sky, wakes.   models.js = boats, wrecks, ramps, characters.   ../harborride.js = loading, and the fallback without 3D.
+import { TUNE, wear } from "../feel.js?v=574";
 import * as THREE from "./three.module.min.js";
-import { sea, height, U, makeSea, Wake } from "./sea.js?v=573";
-import { TEX, FACES, loadArt, loadHero, freeArt, speedboat, wreck, ramp, Card } from "./models.js?v=573";
-import { sound } from "../audio.js?v=573";
-import { KINDS } from "../magic.js?v=573";
-import { rideMagic, SkyRun, FLIGHTS, BOMB } from "../skyrun.js?v=573";
-import { cheer, countFreed, drawCheer } from "../redeyes.js?v=573";
-import { hiPic } from "../hires.js?v=573";
+import { sea, height, U, makeSea, Wake } from "./sea.js?v=574";
+import { TEX, FACES, loadArt, loadHero, freeArt, speedboat, wreck, ramp, Card } from "./models.js?v=574";
+import { sound } from "../audio.js?v=574";
+import { KINDS } from "../magic.js?v=574";
+import { rideMagic, SkyRun, FLIGHTS, BOMB } from "../skyrun.js?v=574";
+import { cheer, countFreed, drawCheer } from "../redeyes.js?v=574";
+import { hiPic } from "../hires.js?v=574";
 
 const W = 1280, H = 720;
 const RULES = { cruise: .72, speed: 23, boost: 38, turn: 1.25, hop: 7.8, reach: 165, arena: 330, bombHurt: 9, safe: 1.15 };
@@ -119,7 +120,7 @@ export class HarborRun {
     this.wrecks = [[150, 62, .5, 78, 7, -.6, .1], [-130, 120, 2.2, 62, 19, -.4, -.14], [40, -170, 1.3, 88, 31, -1.1, .07], [-190, -90, -.4, 56, 43, -.2, .2]].map(([x, z, h, L, seed, sink, tilt]) => { const g = wreck(L, seed); g.position.set(x, sink, z); g.rotation.set(-.045, h, tilt, "YXZ"); S.add(g); return { x, z, h, L: L * .47, W: L * .085, g }; });
     this.ramps = [[58, -22, Math.PI / 2], [-20, 86, .4], [-84, -58, 3.6], [118, 150, -1.2], [190, -60, 2.4]].map(([x, z, h]) => { const g = ramp(); g.rotation.order = "YXZ"; S.add(g); return { x, z, h, L: 6.2, W: 2.9, g }; });
     this.crews = {}; this.saveTex = {}; this.boomGeo = new THREE.PlaneGeometry(1, 1); this.ringGeo = new THREE.RingGeometry(.93, 1, 40, 1).rotateX(-Math.PI / 2); this.floats = []; this.loot = []; this.bombs = []; this.blobs = []; this.saved = []; this.booms = []; this.later = [];
-    this.rings = ["ring_tube", "ring_life", "ring_duck"].map((n) => hiPic(`assets/story/${n}.webp?v=573`)); this.ready = true;
+    this.rings = ["ring_tube", "ring_life", "ring_duck"].map((n) => hiPic(`assets/story/${n}.webp?v=574`)); this.ready = true;
   }
 
   // Leaving the harbor gives all the graphics memory back.
@@ -211,7 +212,7 @@ export class HarborRun {
     if (!r.p.takeDamage(1, -1, fx)) return; this.safe = RULES.safe; r.flash = .25; this.shake = Math.max(this.shake, .6); hooks.rumble(.5, .5, 160); hooks.hp(); if (r === this.riders[0]) hooks.quip("hurt");
   }
   hurtFoe(e, dmg, r, magic) {
-    if (e.hp <= 0) return; const { fx, hooks } = this.env, s = this.screen(e.x, e.y + 1.5 * e.big, e.z), big = e.kind === "boss", kind = magic || (r && rideMagic(r.p)) || "wind"; e.hp -= dmg; e.flash = .1; if (r) r.p.addSuper(big ? .7 : 1.5);
+    if (e.hp <= 0) return; const { fx, hooks } = this.env, s = this.screen(e.x, e.y + 1.5 * e.big, e.z), big = e.kind === "boss", kind = magic || (r && rideMagic(r.p)) || "wind"; e.hp -= big ? dmg / TUNE.hardBoss : wear(e, dmg); e.flash = .1; if (r) r.p.addSuper(big ? .7 : 1.5);
     const near = cl(40 / Math.hypot(e.x - this.cam.position.x, e.z - this.cam.position.z), .35, 1.6); if (e.hp > 0) { sound.playMagicHit(); if (s.ok) fx.addMagic(kind, s.x, s.y, 76 * near); return; }
     e.hp = 0; if (s.ok) fx.addMagic(kind, s.x, s.y, 190 * near); this.blast(e.x, e.y, e.z, big ? 2.6 : e.f.air ? .8 : 1.35); if (r) r.p.addSuper(12); hooks.kill(e.f.score, cl(s.ok ? s.x : W / 2, 80, W - 80), cl(s.ok ? s.y - 50 : 200, 90, H - 80));
     if (e.f.sheet) { countFreed(); sound.playWake(); cheer(); this.saved.push({ sheet: e.f.sheet, ring: e.f.air ? -1 : Math.floor(rnd(3)), x: e.x, z: e.z, y: e.y + 1, vy: 11, t: 0, card: null, mesh: new THREE.Group() }); }

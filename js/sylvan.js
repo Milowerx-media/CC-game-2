@@ -3,8 +3,8 @@
 // It plugs into the game like the other rides (state.sky), and the street you left stays loaded underneath.
 //
 // PLACES = where you can be. THINGS = what you can build and what it costs. LINES = what the team says. Built things and junk are kept for good (KEY).
-import { sound } from "./audio.js?v=573";
-import { drawDust } from "./depth.js?v=573";
+import { sound } from "./audio.js?v=574";
+import { drawDust } from "./depth.js?v=574";
 
 const W = 1280, H = 720, GROUND = 636, KEY = "cc_sylvan_v1", TEAM = ["cockatoo", "petra", "socrates", "betto"];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, pick = (a) => a[Math.floor(Math.random() * a.length)], ok = (i) => i && i.complete && i.naturalWidth > 0;
@@ -44,7 +44,7 @@ const LINES = {
 };
 const KNOCK = { cockatoo: "Come in, come in! The door is always open.", petra: "Ever heard of knocking?", socrates: "Mind the soldering iron. And the other soldering iron.", betto: "You're in the dojo! Shoes off! Do you wear shoes?" };
 const A = {};
-export function loadSylvanArt() { if (A.hall) return; for (const n of ["waste1", "waste2", "tree", "hall", "den", ...TEAM.map((t) => `room_${t}`)]) { A[n] = new Image(); A[n].src = `assets/sylvan/${n}.webp?v=573`; } for (const n of [...Object.keys(JUNK), "heap", ...THINGS.map((t) => t.id)]) { if (n === "juke") continue; A[n] = new Image(); A[n].src = `assets/sylvan/${n}.webp?v=573`; } A.juke = new Image(); A.juke.src = "assets/jukebox/hideout.webp?v=573"; }
+export function loadSylvanArt() { if (A.hall) return; for (const n of ["waste1", "waste2", "tree", "hall", "den", ...TEAM.map((t) => `room_${t}`)]) { A[n] = new Image(); A[n].src = `assets/sylvan/${n}.webp?v=574`; } for (const n of [...Object.keys(JUNK), "heap", ...THINGS.map((t) => t.id)]) { if (n === "juke") continue; A[n] = new Image(); A[n].src = `assets/sylvan/${n}.webp?v=574`; } A.juke = new Image(); A.juke.src = "assets/jukebox/hideout.webp?v=574"; }
 
 function load() { let d = {}; try { d = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { /* a private window */ } return { m: { wood: 0, metal: 0, wire: 0, cloth: 0, ...(d.m || {}) }, b: d.b || {}, wins: d.wins || 0, trips: d.trips || 0, lampOff: d.lampOff || {} }; }
 
@@ -78,13 +78,16 @@ export class Sylvan {
     if (this.say) { this.say.t -= dt; if (this.say.t <= 0) this.say = null; }
     const use = Boolean(inputs[0] && inputs[0].super); this.holdDown = Boolean(inputs[0] && inputs[0].down);
     if (this.ride > 0) { const was = this.ride; this.ride += dt; if (was < 2.1 && this.ride >= 2.1) this.go("hall", HATCH[0], HATCH[1]); if (this.ride > 2.6) this.ride = 0; this.riders.forEach((r) => this.pose(r.p, r, false, dt)); return; }
-    if (this.menu) { this.menuKeys(inputs[0] || {}, use, dt); this.riders.forEach((r) => this.pose(r.p, r, false, dt)); this.moveCrew(dt); return; }
+    if (this.menu) { this.bWas = true; this.menuKeys(inputs[0] || {}, use, dt); this.riders.forEach((r) => this.pose(r.p, r, false, dt)); this.moveCrew(dt); return; }
     this.riders.forEach((r, i) => this.walk(r, inputs[i] || {}, dt)); this.moveCrew(dt); this.pickUp(dt);
     const r = this.riders[0]; this.near = this.next ? null : this.find(r); const upIn = inputs[0] && inputs[0].up && this.near && this.near.up && r.y < this.floor(r.x).y0 + 5; this.upT = upIn ? (this.upT || 0) + dt : 0;
     if (this.near && (use || this.upT > 0.3)) { this.upT = -1; this.near.act(); }
+    const b = Boolean(inputs[0] && inputs[0].dive); if (b && !this.bWas && !this.next && this.place !== "waste") this.stepOut(); this.bWas = b; // B: one step back out
     if (!this.next && r.x <= 34 && inputs[0] && inputs[0].left) { if (this.place === "waste") this.go("out"); else if (this.place !== "hall") this.leaveRoom(); }
     this.cam += (clamp(r.x - 560, 0, PLACES[this.place].w - W) - this.cam) * Math.min(1, dt * 6);
   }
+  stepOut() { if (this.place === "waste" || this.next || this.menu || this.ride > 0) return; if (this.place === "hall") this.go("waste", LIFT[0], 600); else this.leaveRoom(); }
+  tap(x, y) { const s = this.sign; if (s && x > s[0] && x < s[0] + s[2] && y > s[1] - 6 && y < s[1] + s[3] + 6) { this.stepOut(); return true; } return false; } // a finger or the mouse on the way-out sign
   leaveRoom() { const d = DOORS.find((q) => q[0] === this.place); this.go("hall", d[1], d[2] + 20); }
   walk(r, inp, dt) {
     const dx = (inp.right ? 1 : 0) - (inp.left ? 1 : 0), dy = (inp.down ? 1 : 0) - (inp.up ? 1 : 0), s = this.size(r.x, r.y), v = 250 * Math.pow(s, 0.75) * (dx && dy ? 0.8 : 1), P = PLACES[this.place];
@@ -187,7 +190,10 @@ export class Sylvan {
     drawFX(ctx, this.env.fx);
     if (this.near && !this.menu && !this.say && !this.next && this.ride <= 0) { const r = this.riders[0], s = this.size(r.x, r.y); tag(ctx, clamp(this.near.x, cam + 150, cam + W - 150), clamp(r.y - 138 * s, 90, 560), `${{ touch: "TAP USE", keyboard: "E", xbox: "Y", playstation: "△" }[input] || "E"}   ${this.near.label}`, this.near.extra && input !== "touch" ? this.near.extra : ""); }
     if (this.say && this.say.c.at === this.place) { const c = this.say.c; bubble(ctx, clamp(c.x, cam + 220, cam + W - 220), Math.max(150, c.y - 134 * this.size(c.x, c.y)), NAMES[c.id], this.say.text, COLORS[c.id]); }
-    ctx.restore(); if (this.menu) this.panel(ctx, input); else this.purse(ctx);
+    this.sign = null; ctx.restore(); if (!this.menu && !this.next && this.ride <= 0 && this.place !== "waste") { // the way out, always on the screen
+      const word = `${{ touch: "", xbox: "B   ", playstation: "\u25CB   " }[input] ?? "SHIFT   "}${this.place === "hall" ? "DOWN TO THE WASTELAND" : "\u25C0 BACK TO THE HALL"}`; ctx.font = "900 17px Inter, sans-serif"; const w = ctx.measureText(word).width + 34;
+      this.sign = [22, 150, w, 40]; ctx.fillStyle = "rgba(10,14,22,0.86)"; ctx.strokeStyle = "#5ff0c8"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(22, 150, w, 40, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#d8fff4"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(word, 39, 171); ctx.textBaseline = "alphabetic"; }
+    if (this.menu) this.panel(ctx, input); else this.purse(ctx);
     if (this.fade > 0) { ctx.fillStyle = `rgba(8,5,6,${Math.min(1, this.fade)})`; ctx.fillRect(0, 0, W, H); } ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
   melted(n, cs) { // this painting with a soft left edge, made once
