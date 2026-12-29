@@ -1,7 +1,10 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.52, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.53, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.53: only real attacks hurt
+- Touching a villain or boss pushes you back (`bumpHero`), it no longer costs health. `ramming()` in js/game.js decides what still counts: charging beasts, biting swarms, the fast charge or dive of `RAMMERS`, and bosses that run you over. Both players.
 
 ## v3.0.52: fair deaths
 - The knocked-out screen says what got you and what to do about it (`GOT_BY`, `sayWhatGotYou` in js/game.js; every hit on player 1 sets `p.hurtBy`). Rides other than the towers keep the old text.

@@ -1,39 +1,39 @@
-import { Rival } from "./rival.js?v=564";
-import { startTeaching, teach, teachAgain, teaching } from "./teach.js?v=564";
-import { drawRadio } from "./radio.js?v=564";
-import { KO, SHEETS } from "./bosssheets.js?v=564";
-import { KO_TIME, koPose } from "./bossanim.js?v=564";
-import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=564";
-import { loadBossAnim } from "./bossanim.js?v=564";
-import { Climb } from "./climb.js?v=564";
-import { Grounded } from "./grounded.js?v=564";
-import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=564";
-import { walkDepth } from "./depth.js?v=564";
-import { Sylvan } from "./sylvan.js?v=564";
-import { Showdown } from "./mech.js?v=564";
-import { closerBeast, updateBeasts } from "./beasts.js?v=564";
-import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=564";
-import { SquadRun } from "./squadrun.js?v=564";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=564";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=564";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=564";
-import { FREED, updateFreed } from "./redeyes.js?v=564";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=564";
-import { AssetStore } from "./sprites.js?v=564";
-import { sound } from "./audio.js?v=564";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=564";
-import { RECORDED_CLIPS, voices } from "./voices.js?v=564";
-import { Reveal } from "./reveal.js?v=564";
-import { Credits } from "./credits.js?v=564";
-import { BARRELS } from "./barrels.js?v=564";
-import { LockpickMinigame } from "./lockpick.js?v=564";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=564";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=564";
-import { BoatRun } from "./boatrun.js?v=564";
-import { RingBout } from "./ringbout.js?v=564";
-import { HarborRide, preloadHarbor } from "./harborride.js?v=564";
-import { LevelCuts } from "./levelcuts.js?v=564";
-import { DEV, DevTools } from "./devmode.js?v=564";
+import { Rival } from "./rival.js?v=565";
+import { startTeaching, teach, teachAgain, teaching } from "./teach.js?v=565";
+import { drawRadio } from "./radio.js?v=565";
+import { KO, SHEETS } from "./bosssheets.js?v=565";
+import { KO_TIME, koPose } from "./bossanim.js?v=565";
+import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=565";
+import { loadBossAnim } from "./bossanim.js?v=565";
+import { Climb } from "./climb.js?v=565";
+import { Grounded } from "./grounded.js?v=565";
+import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=565";
+import { walkDepth } from "./depth.js?v=565";
+import { Sylvan } from "./sylvan.js?v=565";
+import { Showdown } from "./mech.js?v=565";
+import { closerBeast, updateBeasts } from "./beasts.js?v=565";
+import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=565";
+import { SquadRun } from "./squadrun.js?v=565";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=565";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=565";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=565";
+import { FREED, updateFreed } from "./redeyes.js?v=565";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=565";
+import { AssetStore } from "./sprites.js?v=565";
+import { sound } from "./audio.js?v=565";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=565";
+import { RECORDED_CLIPS, voices } from "./voices.js?v=565";
+import { Reveal } from "./reveal.js?v=565";
+import { Credits } from "./credits.js?v=565";
+import { BARRELS } from "./barrels.js?v=565";
+import { LockpickMinigame } from "./lockpick.js?v=565";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=565";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=565";
+import { BoatRun } from "./boatrun.js?v=565";
+import { RingBout } from "./ringbout.js?v=565";
+import { HarborRide, preloadHarbor } from "./harborride.js?v=565";
+import { LevelCuts } from "./levelcuts.js?v=565";
+import { DEV, DevTools } from "./devmode.js?v=565";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -48,7 +48,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=564";
+} from "./level.js?v=565";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -66,14 +66,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=564";
-import { talkOpen } from "./beaks.js?v=564";
-import { KINDS, steerMagic } from "./magic.js?v=564";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=564";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=564";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=564";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=564";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=564";
+} from "./entities.js?v=565";
+import { talkOpen } from "./beaks.js?v=565";
+import { KINDS, steerMagic } from "./magic.js?v=565";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=565";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=565";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=565";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=565";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=565";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -101,11 +101,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=564";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=564";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=564";
+} from "./economy.js?v=565";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=565";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=565";
 
-export const GAME_VERSION = "v3.0.52";
+export const GAME_VERSION = "v3.0.53";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -629,8 +629,15 @@ function detectPlayStationController(id = "") {
   return /playstation|dualshock|dualsense|sony|054c|ps4|ps5|sixaxis/i.test(s);
 }
 
+// Only real attacks hurt (Mike's rule). Touching somebody pushes you back, unless he is ramming you, diving at you or biting.
+const RAMMERS = new Set(["drillDrone", "wasp", "armadillo", "buzzard", "pollenBeetle"]); // no swing: a fast body is how they fight
+const ramming = (e) => { if (e.beast || (e.contactDamage || 1) < 1) return true; const v = Math.hypot(e.vx || 0, e.type && !RAMMERS.has(e.type) ? 0 : e.vy || 0); return !(e.hitFlash > 0) && v > (RAMMERS.has(e.type) ? 215 : e.type ? 420 : 260); };
+function bumpHero(h, dir) {
+  if (h.deep || h.invulnTimer > 0 || h.dashTimer > 0 || state.time < (h.bumpAt || 0)) return;
+  h.bumpAt = state.time + 0.45; if (!h.onLadder) h.vx = dir * 330; h.passThroughTimer = Math.max(h.passThroughTimer || 0, 0.3); fx.burstDust(h.footX, h.footY, 4, "#d8cfc2"); sound.playLand();
+}
 // The knocked-out screen says what got you, and what to do about it next time
-const GOT_BY = { shot: ["A SHOT GOT YOU", "Jump over it, duck under it, or dash right through it."], punch: ["YOU GOT PUNCHED", "They wind up first. Step back or hit them before they swing."], touch: ["YOU BUMPED INTO ONE OF THEM", "Bodies hurt. Punch or shoot before they reach you."], bomb: ["A BOMB GOT YOU", "Run from the spot where it lands."], vent: ["A FIRE VENT BURNED YOU", "It goes out every few seconds. Wait for it."], wave: ["A SHOCKWAVE GOT YOU", "It runs along the ground. Jump over it."], boss: ["THE BIG ONE RAN YOU OVER", "Keep your distance, or dash through him."], tower: ["THE CLIMB GOT YOU", "Watch for the shadow on the ledge. That's where it lands."] };
+const GOT_BY = { shot: ["A SHOT GOT YOU", "Jump over it, duck under it, or dash right through it."], punch: ["YOU GOT PUNCHED", "They wind up first. Step back or hit them before they swing."], touch: ["YOU GOT RAMMED", "They charge, dive and bite. Jump over them or hit them first."], bomb: ["A BOMB GOT YOU", "Run from the spot where it lands."], vent: ["A FIRE VENT BURNED YOU", "It goes out every few seconds. Wait for it."], wave: ["A SHOCKWAVE GOT YOU", "It runs along the ground. Jump over it."], boss: ["THE BIG ONE RAN YOU OVER", "Keep your distance, or dash through him."], tower: ["THE CLIMB GOT YOU", "Watch for the shadow on the ledge. That's where it lands."] };
 function sayWhatGotYou() {
   const [head, tip] = GOT_BY[state.sky ? (state.flight && state.flight.tower ? "tower" : "") : state.player && state.player.hurtBy] || ["DOWN IN THE RUBBLE", ""];
   document.getElementById("go-cause").textContent = head; document.getElementById("go-tip").textContent = tip;
@@ -1993,7 +2000,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=564`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=565`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -3290,7 +3297,7 @@ function gunReveal(kind, bought = false) {
   if (seen[kind] && !bought) return;
   seen[kind] = true;
   resetTouchInputs(); input.shoot = input.mouseShoot = input.touchShoot = false;
-  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=564`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
+  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=565`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
 }
 if (document.fonts && document.fonts.load) document.fonts.load("400 40px CutHeadline").catch(() => {});
 
@@ -7817,7 +7824,7 @@ function updatePlaying(dt) {
     const onBack = en.giant && !p.onGround && p.vy > 0 && p.footY < en.y + 44; // coming down on a big back: stompGiants takes it from here
     if (!onBack && en.freezeTimer <= 0 && en.stunTimer <= 0 && !(en.beast && en.state !== "run") && aabbOverlap(p.hitbox, en)) {
       const dir = p.footX < en.cx ? -1 : 1;
-      if (p.takeDamage(enDmg, dir, fx)) { p.hurtBy = "touch";
+      if (!ramming(en)) bumpHero(p, dir); else if (p.takeDamage(enDmg, dir, fx)) { p.hurtBy = "touch";
         state.combo = 0;
         voices.sayCombatQuip(state.selectedHero, "hurt");
         syncHpHud();
@@ -8077,7 +8084,7 @@ function updatePlaying(dt) {
       const coreBox = { x: mb.x + mb.w * 0.28, y: mb.y + 42, w: mb.w * 0.44, h: mb.h - 76 };
       if ((p.passThroughTimer || 0) <= 0 && aabbOverlap(p.hitbox, coreBox)) {
         const dir = p.footX < mb.cx ? -1 : 1;
-        if (p.takeDamage(1, dir, fx)) { p.hurtBy = "boss";
+        if (!ramming(mb)) bumpHero(p, dir); else if (p.takeDamage(1, dir, fx)) { p.hurtBy = "boss";
           state.combo = 0;
           syncHpHud();
           syncScoreHud();
@@ -8432,7 +8439,7 @@ function updatePlaying(dt) {
       const bossCore = { x: state.boss.x + state.boss.w * 0.25, y: state.boss.y + 34, w: state.boss.w * 0.5, h: state.boss.h - 60 };
       if ((p.passThroughTimer || 0) <= 0 && aabbOverlap(p.hitbox, bossCore)) {
         const dir = p.footX < state.boss.cx ? -1 : 1;
-        if (p.takeDamage(1, dir, fx)) { p.hurtBy = "boss";
+        if (!ramming(state.boss)) bumpHero(p, dir); else if (p.takeDamage(1, dir, fx)) { p.hurtBy = "boss";
           state.combo = 0;
           syncHpHud();
           syncScoreHud();
@@ -8953,8 +8960,7 @@ function updatePlaying(dt) {
         for (const en of state.enemies) {
           if (en.dead || en.flankWaiting || en.freezeTimer > 0 || en.stunTimer > 0) continue;
           if (aabbOverlap(p2.hitbox, en)) {
-            p2.takeDamage(en.contactDamage || 1, p2.footX < en.cx ? -1 : 1, fx);
-            break;
+            const away = p2.footX < en.cx ? -1 : 1; if (ramming(en)) { p2.takeDamage(en.contactDamage || 1, away, fx); break; } bumpHero(p2, away);
           }
           const swing = en.punchHitbox;
           if (swing && aabbOverlap(p2.hitbox, swing)) {
@@ -8966,7 +8972,7 @@ function updatePlaying(dt) {
           if (!big || !big.active || big.dead || big.isInIntro || big.submerged) continue;
           const core = { x: big.x + big.w * 0.28, y: big.y + 40, w: big.w * 0.44, h: big.h - 70 };
           const slipping = p2.dashTimer > 0 || p2.crouching || !p2.onGround;
-          if (!slipping && aabbOverlap(p2.hitbox, core)) p2.takeDamage(1, p2.footX < big.cx ? -1 : 1, fx);
+          if (!slipping && aabbOverlap(p2.hitbox, core)) { const away = p2.footX < big.cx ? -1 : 1; if (ramming(big)) p2.takeDamage(1, away, fx); else bumpHero(p2, away); }
         }
         for (const sw of state.shockwaves) {
           if (aabbOverlap(p2.hitbox, sw)) { p2.takeDamage(1, Math.sign(sw.vx) || 1, fx); break; }
