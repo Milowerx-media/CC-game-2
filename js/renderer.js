@@ -1,29 +1,29 @@
-import { GUNS, drawArcs, drawBubbled, drawGunShot, gunPic, isGun } from "./arsenal.js?v=552";
-import { hiCell } from "./hires.js?v=552";
-import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=552";
-import { drawBarrel, barrelOf } from "./barrels.js?v=552";
-import { drawTomcat } from "./tomcat.js?v=552";
-import { beginGlow, drawStormSky, drawStormRain, endGlow } from "./storm.js?v=552";
-import { drawKo } from "./bossanim.js?v=552";
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=552";
-import { bossAnim } from "./bossanim.js?v=552";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=552";
-import { drawFreed } from "./redeyes.js?v=552";
-import { ART_SCALE, gunTip, heroPose } from "./heroart.js?v=552";
-import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=552";
-import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=552";
-import { drawBeast, drawBeastDowns } from "./beasts.js?v=552";
-import { drawDust, drawInside, placed } from "./depth.js?v=552";
-import { drawDeadEnd } from "./highrise.js?v=552";
-import { talkOpen } from "./beaks.js?v=552";
-import { HERO_SIZE, thugScale } from "./entities.js?v=552";
+import { GUNS, drawArcs, drawBubbled, drawGunShot, gunPic, isGun } from "./arsenal.js?v=553";
+import { hiCell } from "./hires.js?v=553";
+import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=553";
+import { drawBarrel, barrelOf } from "./barrels.js?v=553";
+import { drawTomcat } from "./tomcat.js?v=553";
+import { drawStormSky, drawStormRain } from "./storm.js?v=553";
+import { drawKo } from "./bossanim.js?v=553";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=553";
+import { bossAnim } from "./bossanim.js?v=553";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=553";
+import { drawFreed } from "./redeyes.js?v=553";
+import { ART_SCALE, gunTip, heroPose } from "./heroart.js?v=553";
+import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=553";
+import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=553";
+import { drawBeast, drawBeastDowns } from "./beasts.js?v=553";
+import { drawDust, drawInside, placed } from "./depth.js?v=553";
+import { drawDeadEnd } from "./highrise.js?v=553";
+import { talkOpen } from "./beaks.js?v=553";
+import { HERO_SIZE, thugScale } from "./entities.js?v=553";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=552";
+} from "./level.js?v=553";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -816,7 +816,6 @@ export function renderGame(ctx, state) {
     reView();
   }
 
-  const page = ctx; if (!isHallway) ctx = beginGlow(ctx); // in a toxic storm everybody glows (js/storm.js)
   // 8b. Friendly Outdoor Incidental Townsfolk strolling along safe building sidewalks!
   if (level.townsfolk && level.townsfolk.length > 0) {
     for (const folk of level.townsfolk) {
@@ -1021,7 +1020,6 @@ export function renderGame(ctx, state) {
   }
 
 
-  if (ctx !== page) { ctx = page; endGlow(ctx, time); reView(); }
   if (!isHallway) drawFrontPieces(ctx, assets, cameraX, W, theme, isOppositeSide ? level.worldWidth || 3600 : 0);
   if (!isHallway) drawStormRain(ctx, cameraX, W, time);
   if (showSpeechBubbles && activeQuip && activeQuip.text) {
@@ -2059,7 +2057,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=552`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=553`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2325,7 +2323,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
 // Pictures only this file needs. null until they have loaded.
 const extraArt = new Map();
 function extra(src) {
-  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=552`; extraArt.set(src, im); }
+  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=553`; extraArt.set(src, im); }
   const im = extraArt.get(src); return im.complete && im.naturalWidth ? im : null;
 }
 if (typeof Image !== "undefined") { extra("assets/crates.webp"); extra("assets/hydrant_water.webp"); }

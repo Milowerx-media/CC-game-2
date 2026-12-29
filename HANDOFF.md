@@ -1,6 +1,6 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.41, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
 ## Ratini's Ring v1.9: test level, NOT in the game yet (ring.html, js/ring.js, assets/ring/)
@@ -16,6 +16,9 @@
 - `RAT` = where his fists and eyes are in each drawing of `ratini_foot.webp`. The gloves are drawn by code. `bent()` bends a picture while the feet stay put. Fighters are drawn as if the Captain is on the left and mirrored when he isn't (`dir`).
 - STILL NEEDED: 3/4 views (front and back) of both for the turns, Ratini gloating and running in gloves, recordings of the new lines (captions show until then).
 - Not tested on a real phone or a real controller by Claude.
+
+## v3.0.41: no more glow in the storms
+- Mike's call: characters keep their normal colors in a toxic storm. The green tint and halo (`beginGlow`, `endGlow` in js/storm.js) are gone for good. Don't bring them back. Sky, rain, puddles, lightning and thunder are the same.
 
 ## v3.0.40: The Showdown, shields that hug the robots
 - `drawShield` in js/mechcrew.js: no more oval. Every frame it takes the robot's own outline, swells it and lights the edge. Faint while the shield is up, bright when it is held, a white flash where it is hit, stutters when it is nearly gone. Three small canvases (`makeSkin`), smaller on phones.
@@ -258,6 +261,8 @@ Caliban broke the transmitter at Radio Free Wasteland (the tower painted in the 
 | The part a boss drops | `partItem` in `handleBossDefeated`, `js/game.js` |
 
 ### Planned next, in this order (owner's ideas)
+
+**NEXT BIG LEVEL: UNDERSEA (Mike, Dec 28, 2026). Not started, art is being made.** Becomes Level 4, straight after Harbor Fight, and leads to the Docks. Something rams the boat, it sinks, and the heroes dive with air tanks that bubbles refill: past mutant creatures, through a sunken battleship (the Aerial Wire is in it) and a drowned city, to a mutant orca. Socrates is NOT in this level and can't be picked: he is in the infirmary and talks on the radio. Heroes underwater: Captain (art done), Petra (part done), Betto (to do).
 
 1. Maybe a stretch where the helicopter flies the squad toward Level 6.
 2. **Boat chase: DONE** (`js/boatrun.js`). It replaces the bike flight to Level 3. `boat: true` on a flight in `js/skyrun.js` switches it on. `boatCourse()` is the course, the `FOES` block at the top is every boat and floating thing, `swell()` is the shape of the water. Art: `assets/story/` (`harbor`, `shipwreck`, `sea_*`, `boat_*`).
