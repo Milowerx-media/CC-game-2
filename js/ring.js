@@ -1,7 +1,7 @@
 // RATINI'S RING: a boxing match. Test level, opened by ring.html. Nothing in the main game uses this file yet.
 // Tune the fight in ROUNDS, HERO, PUNCH, COMBOS and MOVES. Everything is measured in game units: the ring is 1280 wide, feet stand at FLOOR.
 import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.9";
-export const VERSION = "1.11";
+export const VERSION = "1.12";
 export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 115;
 // Depth: z = -DEEP at the back ropes, +DEEP at the front. DZ = how much closer together things are front to back than side to side.
 const TURN = 0.42; // how far round they have to be before you see fronts and backs
@@ -29,17 +29,25 @@ const MOVES = {
   trip: { tell: 1.05, hit: 0.1, end: 0.5, over: 0.5, far: 9999, dmg: 18, lunge: 0, dodge: true }
 };
 const SAY = {
-  intro: [["RATINI", "You want this radio part? It's my championship belt now. Beat me for it. Which you can't!"], ["CAPTAIN", "Step right up, heavyweight. Let's see what you got!", "cockatoo_miniboss_03"]],
-  win: [["RATINI", "I let you win! Everybody saw it! I let him win!"]]
+  intro: [["RATINI", "You want this radio part? It's my championship belt now. Beat me for it. Which you can't!", "ring_rat_01"], ["CAPTAIN", "Step right up, heavyweight. Let's see what you got!", "cockatoo_miniboss_03"]],
+  win: [["RATINI", "I let you win! Everybody saw it! I let him win!", "ring_rat_02"]]
 };
 // Between the rounds: first the Captain's corner, then Ratini's.
 const CORNER = {
-  1: [{ who: "cap", t: 6, say: [["PETRA", "Mix it up! Jab, jab, HOOK. And when he guards his face, go to the BODY. Keep circling him!"]] }, { who: "rat", prop: "shoe", t: 7.5, say: [["RATINI", "Psst! Gimme the lucky charm."], ["RATINI", "What? It's for LUCK! You didn't see nothin'!", 3.6]] }],
-  2: [{ who: "cap", t: 6, say: [["SOCRATES", "Body, body, UPPERCUT! Step around the big swings. A good combo might even shake loose whatever he's hiding in there."]] }, { who: "rat", prop: "brick", t: 9, say: [["RATINI", "The horseshoe's for amateurs. Hand me the BRICK."], ["RATINI", "Ooh, that's the stuff. That's... wait. My head...", 3.6], ["RATINI", "CALIBAN SAYS... BREAK THE BIRD.", 6]] }]
+  1: [{ who: "cap", t: 6, say: [["PETRA", "Mix it up! Jab, jab, HOOK. And when he guards his face, go to the BODY. Keep circling him!", 0, "ring_petra_01"]] }, { who: "rat", prop: "shoe", t: 7.5, say: [["RATINI", "Psst! Gimme the lucky charm.", 0, "ring_rat_03"], ["RATINI", "What? It's for LUCK! You didn't see nothin'!", 3.6, "ring_rat_04"]] }],
+  2: [{ who: "cap", t: 6, say: [["SOCRATES", "Body, body, UPPERCUT! Step around the big swings. A good combo might even shake loose whatever he's hiding in there.", 0, "ring_soc_01"]] }, { who: "rat", prop: "brick", t: 9, say: [["RATINI", "The horseshoe's for amateurs. Hand me the BRICK.", 0, "ring_rat_05"], ["RATINI", "Ooh, that's the stuff. That's... wait. My head...", 3.6, "ring_rat_06"], ["RATINI", "CALIBAN SAYS... BREAK THE BIRD.", 6, "ring_rat_07"]] }]
 };
-const BARKS = [["ratini_2", "Hold still! I'm trying to be magnificent here!"], ["ratini_4", "I've scraped tougher birds than you off my shoes!"], ["ratini_3", "Hey, they're gonna name a sewer after me. A BIG one!"], ["ratini_10", "When I'm done, they'll be stuffing pillows with you, ya dang Cockatoo!"]];
-const OUCH = [["ratini_5", "Hey! Hey! Watch the lapels! That's imported!"], ["ratini_9", "You missed! Okay, you didn't miss. But it didn't hurt! Okay, it hurt!"], ["ratini_8", "Hey! My voice is NOT squeaky! It's COMMANDING!"]];
+// Every line has a file name: assets/voices/<name>.mp3. No file yet = just the caption. Drop the file in and it talks. The full list to record is VOICE_SCRIPT_RING.txt
+const BARKS = [["ratini_2", "Hold still! I'm trying to be magnificent here!"], ["ratini_4", "I've scraped tougher birds than you off my shoes!"], ["ratini_3", "Hey, they're gonna name a sewer after me. A BIG one!"], ["ratini_10", "When I'm done, they'll be stuffing pillows with you, ya dang Cockatoo!"],
+  ["ring_rat_11", "I was trained by the best! Okay, I trained myself. In a mirror!"], ["ring_rat_12", "Float like a butterfly, smell like a rat!"], ["ring_rat_13", "You call that a punch? My grandmother hits harder! That's why she's in jail!"], ["ring_rat_14", "You want this tube? It's vintage! Like me!"], ["ring_rat_15", "I've been thrown out of nicer sewers than this!"]];
+const OUCH = [["ratini_5", "Hey! Hey! Watch the lapels! That's imported!"], ["ratini_9", "You missed! Okay, you didn't miss. But it didn't hurt! Okay, it hurt!"], ["ratini_8", "Hey! My voice is NOT squeaky! It's COMMANDING!"],
+  ["ring_rat_16", "Ref! He's hitting me! Is he allowed to do that?"], ["ring_rat_17", "Not the whiskers! I just had 'em waxed!"], ["ring_rat_18", "I could do this all day! I mean, I can't. But I could!"]];
+const REDEYE = [["ring_rat_19", "Caliban sees you, bird. Through BOTH my eyes."], ["ring_rat_20", "Must. Pluck. Cockatoo."]];
 const HURT = [["cockatoo_hurt_02", "Ow! Cheap shot, pal!"], ["cockatoo_hurt_01", "Hey! Watch the crest. It takes two hours to style this!"], ["cockatoo_hurt_05", "Oof! Alright, no more Mr. Nice Bird!"]];
+const CAPTAIN = [["ring_cap_01", "Put your dukes up, Ratini. Higher. Oh wait, that's as high as they go."], ["ring_cap_02", "I've had tougher sparring partners in a birdbath!"], ["ring_cap_03", "You hit like a pigeon. No offense to pigeons."], ["ring_cap_04", "That tube belongs to all of Ellay. Hand it over!"]];
+const LOADED = [["ring_cap_05", "Nice glove! Does it come in LEGAL?"]], SLIPPED = [["ring_cap_06", "Missed me! It's all in the tail feathers!"]], FLOORED = [["ring_cap_07", "Ding ding! Who ordered the knuckle sandwich?"], ["ring_cap_08", "One small step for a bird, one giant lump for a rat!"]];
+const NAPPING = [["ring_cap_09", "Hey, ref! Are you counting or napping?"]], SNAPOUT = [["ring_cap_10", "Snap out of it, Ratini! Fight HIM, not me!"]];
+const HIS = new Set([HURT, CAPTAIN, LOADED, SLIPPED, FLOORED, NAPPING, SNAPOUT]);
 // Ratini's art (assets/ratini_foot.webp): which way each drawing looks, where his fists and eyes are inside the 360 x 380 cell. Front fist first.
 const RAT = {
   0: { d: 1, f: [320, 190], b: [97, 207], e: [[250, 118], [283, 113]] }, 1: { d: 1, f: [312, 180], b: [92, 188], e: [[247, 107], [280, 103]] },
@@ -122,14 +130,14 @@ export class Ring {
   reset() {
     const r = this.rule = ROUNDS[this.round];
     this.dir = 1; this.key = null; this.sideV = 1; this.slide = 0; this.hero = { x: 450, z: 0, mx: 0, mz: 0, step: 0, hp: HERO.hp, wind: 100, st: "idle", t: 0, downs: 0, flash: 0, bend: 0, combo: 0, chain: "", chainT: 0 };
-    this.rat = { x: 830, z: 0, hp: r.hp, max: r.hp, st: "idle", t: 0, wait: 1.6, downs: 0, flash: 0, bend: 0, side: 0, left: 0, step: 0, load: r.load || null };
+    this.rat = { x: 830, z: 0, hp: r.hp * (this.ease ?? 1), max: r.hp * (this.ease ?? 1), st: "idle", t: 0, wait: 1.6, downs: 0, flash: 0, bend: 0, side: 0, left: 0, step: 0, load: r.load || null };
     this.count = 0; this.countT = 0; this.mash = 0; this.held = { jab: 0, hook: 0, body: 0, upper: 0, dodge: 0 };
   }
   start() { this.reset(); if (this.round === 0) this.talk(SAY.intro, () => this.bell()); else this.bell(); }
-  corner() { this.reset(); this.mode = "corner"; this.shots = CORNER[this.round].slice(); this.shot = null; this.nextShot(); }
+  corner() { this.h.round && this.h.round(this.round); this.reset(); this.mode = "corner"; this.shots = CORNER[this.round].slice(); this.shot = null; this.nextShot(); }
   nextShot() { this.h.say(null); this.shot = this.shots.shift(); if (!this.shot) { this.bell(); return; } this.st = 0; this.said = -1; this.clank = false; this.h.sfx("tick"); }
   cornerRun(dt, inp) {
-    const S = this.shot, was = this.st; this.st += dt; const n = S.say.filter((l) => (l[2] || 0) <= this.st).length - 1; if (n > this.said) { this.said = n; this.h.say(S.say[n][0], S.say[n][1], null, true); }
+    const S = this.shot, was = this.st; this.st += dt; const n = S.say.filter((l) => (l[2] || 0) <= this.st).length - 1; if (n > this.said) { this.said = n; this.h.say(S.say[n][0], S.say[n][1], S.say[n][3], true); }
     if (S.prop && !this.clank && this.st >= 2.55) { this.clank = true; this.h.sfx("clank"); this.shake = 9; }
     if (S.prop === "brick" && was < 5.2 && this.st >= 5.2) { this.h.sfx("warn"); this.shake = 14; }
     if ((this.st > 0.35 && (inp.jab || inp.hook || inp.dodge)) || this.st > S.t) this.nextShot();
@@ -139,7 +147,14 @@ export class Ring {
   next() { const l = this.lines.shift(); if (!l) { this.h.say(null); const f = this.then; this.then = null; f && f(); return; } this.line = l[0]; this.h.say(l[0], l[1], l[2], true); }
   word(s, x, y, c = "#fff", k = 1) { this.words.push({ s, x, y, c, k, t: 0 }); }
   burst(x, y, n, c) { for (let i = 0; i < n; i++) this.bits.push({ x, y, vx: rnd(-420, 420), vy: rnd(-520, 80), t: 0, life: rnd(0.3, 0.7), c, r: rnd(3, 8) }); }
-  bark(list) { if (this.time < (this.quiet || 0)) return; this.quiet = this.time + 7; const l = pick(list); this.h.say(list === HURT ? "CAPTAIN" : "RATINI", l[1], l[0]); }
+  bark(list) { // one line at a time, never the same one twice before the others had their turn
+    if (this.time < (this.quiet || 0)) return; this.quiet = this.time + 6; this.used = this.used || new Set(); let left = list.filter((l) => !this.used.has(l[1])); if (!left.length) { for (const l of list) this.used.delete(l[1]); left = list; }
+    const l = pick(left); this.used.add(l[1]); this.h.say(HIS.has(list) ? "CAPTAIN" : "RATINI", l[1], l[0]);
+  }
+  chatter() { // a bit of trash talk whenever it has been quiet
+    if (this.time < (this.quiet || 0) + 2.5) return; this.turnTo = !this.turnTo;
+    this.bark(this.turnTo ? (this.rule.red ? REDEYE : BARKS) : this.rule.red && Math.random() < 0.6 ? SNAPOUT : this.rat.load && Math.random() < 0.4 ? LOADED : CAPTAIN);
+  }
 
   update(dt, inp) {
     this.time += dt; this.shake = Math.max(0, this.shake - dt * 40);
@@ -151,7 +166,7 @@ export class Ring {
     for (const o of [H, R]) { o.flash = Math.max(0, o.flash - dt * 5); o.t += dt; }
     if (this.mode === "talk") { if (inp.jab || inp.hook || inp.dodge || inp.body || inp.upper) this.next(); }
     else if (this.mode === "corner") this.cornerRun(dt, inp);
-    else if (this.mode === "fight") { this.heroMove(dt, inp); this.ratMove(dt); if (this.mode === "fight") this.apart(dt); this.steps(dt); }
+    else if (this.mode === "fight") { this.heroMove(dt, inp); this.ratMove(dt); if (this.mode === "fight") this.apart(dt); this.steps(dt); if (this.mode === "fight") this.chatter(); }
     else if (this.mode === "heroDown") this.heroDown(dt, inp);
     else if (this.mode === "ratDown") { this.heroMove(dt, inp); H.x = this.dir > 0 ? Math.min(H.x, R.x - 240) : Math.max(H.x, R.x + 240); H.x = clamp(H.x, LEFT, RIGHT); H.z = clamp(H.z, -DEEP, DEEP); this.steps(dt); this.ratDown(dt); }
     else if (this.mode === "flee") { R.x += 430 * dt * this.dir; R.step += dt * 11; if (R.t > 2.6) { this.mode = "won"; this.h.won(); } }
@@ -275,18 +290,18 @@ export class Ring {
   begin(m) {
     const R = this.rat; if (m === "combo") { R.left = 3; R.first = true; m = "jab"; } R.move = m; R.st = "tell"; R.t = 0; R.missed = false;
     if (m === "trip") { this.trap = this.hero.x; this.trapZ = this.hero.z; if (this.time > (this.quiet || 0)) { this.quiet = this.time + 7; this.h.say("RATINI", "Boys! Boys? Why am I the only one working here?", "ratini_6"); } }
-    else if (m === "spring" && !this.rule.red) this.bark([["", "Oh look, a perfectly normal, regulation glove!"]]); else if (!this.rule.red && Math.random() < 0.18) this.bark(BARKS);
+    else if (m === "spring" && !this.rule.red) this.bark([["ring_rat_08", "Oh look, a perfectly normal, regulation glove!"]]); else if (!this.rule.red && Math.random() < 0.18) this.bark(BARKS);
     this.h.sfx(M_RED(m) ? "warn" : "tick");
   }
   ratHits(M) {
     const H = this.hero, R = this.rat, gap = this.gap(), trip = R.move === "trip", D = this.dir, step = trip ? Math.abs(H.x - this.trap) > 95 || Math.abs(H.z - this.trapZ) > 66 : Math.hypot(H.x - R.aimX, (H.z - R.aim) * DZ) > 98;
     const heavy = R.load && R.move !== "trip" && R.move !== "spring", slip = H.st === "dodge" && H.t < 0.34;
-    if (slip || gap > M.far || step) { R.missed = true; this.word(slip ? "DODGED!" : step ? "SIDESTEP!" : "MISS!", H.x, 200, "#8df0c0"); H.wind = Math.min(100, H.wind + 18); if (slip || step) { H.chain = "D"; H.chainT = 1.5; } return; }
+    if (slip || gap > M.far || step) { R.missed = true; this.word(slip ? "DODGED!" : step ? "SIDESTEP!" : "MISS!", H.x, 200, "#8df0c0"); H.wind = Math.min(100, H.wind + 18); if (slip || step) { H.chain = "D"; H.chainT = 1.5; if (Math.random() < 0.35) this.bark(SLIPPED); } return; }
     if (H.st === "block" && !trip) {
       const d = M.dmg * (M.dodge ? 0.6 : heavy ? 0.28 : 0.12); H.hp -= d; H.wind = Math.max(0, H.wind - 10); H.x -= D * (M.dodge ? 45 : 0); if (!M.dodge && H.pushing) R.x += 40 * D; this.h.sfx("block"); this.burst(H.x + 90 * D, FLOOR - 230, 6, "#cfe6ff");
       if (M.dodge) { this.word("GUARD BROKEN!", H.x, 200, "#ff8a6a", 0.8); H.st = "hurt"; H.t = 0; this.shake = 10; } else { this.word("BLOCK", H.x, 210, "#9fd0ff", 0.8); R.missed = true; }
     } else {
-      H.hp -= M.dmg * (heavy ? 1.25 : 1); H.chain = ""; if (heavy) { this.h.sfx("clank"); this.word("CLANG!", H.x + 40, 170, "#dfe6ec", 1.1); } H.st = "hurt"; H.t = 0; H.big = M.dmg > 14; H.flash = 1; H.combo = 0; this.along(H, M.dmg > 14 ? -60 : -22); this.stop = M.dmg > 14 ? 0.06 : 0.03; this.shake = M.dmg > 14 ? 18 : 8;
+      H.hp -= M.dmg * (heavy ? 1.25 : 1) * (this.ease ?? 1); H.chain = ""; if (heavy) { this.h.sfx("clank"); this.word("CLANG!", H.x + 40, 170, "#dfe6ec", 1.1); } H.st = "hurt"; H.t = 0; H.big = M.dmg > 14; H.flash = 1; H.combo = 0; this.along(H, M.dmg > 14 ? -60 : -22); this.stop = M.dmg > 14 ? 0.06 : 0.03; this.shake = M.dmg > 14 ? 18 : 8;
       this.h.sfx(M.dmg > 14 ? "hook" : "jab"); this.burst(H.x + 60 * D, FLOOR - 240, 12, "#fff"); if (Math.random() < 0.3) this.bark(HURT);
     }
     if (H.hp <= 0) { H.hp = 0; H.downs++; H.st = "down"; H.t = 0; this.mode = "heroDown"; this.count = 0; this.countT = 0; this.mash = 0; R.st = "taunt"; R.t = 0; this.h.sfx("thud"); this.h.cheer(1); this.h.getUp(true); }
@@ -300,14 +315,14 @@ export class Ring {
     if (this.mash >= P.mash && H.t > 1) { this.h.getUp(false); this.h.count(0); H.st = "idle"; H.t = 0; H.hp = H.downs === 1 ? 60 : 45; H.wind = 100; this.mode = "fight"; this.rest(1); this.h.cheer(1); }
     else if (this.count >= 10) this.lose();
   }
-  lose() { this.h.getUp(false); this.h.count(0); this.mode = "lost"; this.h.sfx("bell"); this.h.lost(); }
+  lose() { this.ease = Math.max(0.6, (this.ease ?? 1) - 0.12); this.h.getUp(false); this.h.count(0); this.mode = "lost"; this.h.sfx("bell"); this.h.lost(); }
   floorRat() {
-    const R = this.rat; R.hp = 0; R.st = "down"; R.t = 0; R.downs++; this.mode = "ratDown"; this.show = 0; this.count = 0; this.countT = 0; this.stop = 0.22; this.shake = 24; this.h.sfx("thud"); this.h.cheer(1.5); this.word("DOWN!", R.x, 190, "#ffd34d", 1.6);
+    const R = this.rat; R.hp = 0; R.st = "down"; R.t = 0; R.downs++; this.mode = "ratDown"; this.show = 0; this.count = 0; this.countT = 0; this.stop = 0.22; this.shake = 24; this.h.sfx("thud"); this.h.cheer(1.5); this.word("DOWN!", R.x, 190, "#ffd34d", 1.6); this.quiet = 0; this.bark(FLOORED);
   }
   ratDown(dt) {
     const R = this.rat, P = this.rule, up = R.downs === 1; if (R.t < 0.6) R.x += ((this.dir > 0 ? Math.min(R.x + 60, 900) : Math.max(R.x - 60, 380)) - R.x) * Math.min(1, dt * 7); // he always lands where you can see him
-    if (R.t > 1 && (this.countT += dt) > P.count) { this.countT = 0; this.count++; this.h.count(this.count, this.round === 1 ? ["", "ONE", "ONE AND A HALF", "ONE AND THREE QUARTERS", "TWO", "...WHERE WAS I?", "TWO", "THREE", "OKAY, FINE", "NINE", "TEN"][this.count] : ""); }
-    if (up && this.count >= 7) { this.h.count(0); R.hp = R.max * 0.45; this.mode = "fight"; this.rest(1.1); if (this.round === 1) this.h.say("RATINI", "Best money I ever spent on a referee!"); }
+    if (R.t > 1 && (this.countT += dt) > P.count) { this.countT = 0; this.count++; if (this.round === 1 && this.count === 5) { this.quiet = 0; this.bark(NAPPING); } this.h.count(this.count, this.round === 1 ? ["", "ONE", "ONE AND A HALF", "ONE AND THREE QUARTERS", "TWO", "...WHERE WAS I?", "TWO", "THREE", "OKAY, FINE", "NINE", "TEN"][this.count] : ""); }
+    if (up && this.count >= 7) { this.h.count(0); R.hp = R.max * 0.45; this.mode = "fight"; this.rest(1.1); if (this.round === 1) this.h.say("RATINI", "Best money I ever spent on a referee!", "ring_rat_09"); }
     else if (this.count >= 10) {
       this.h.count(0); this.h.sfx("bell"); this.h.cheer(2);
       if (this.round < 2) { this.round++; this.corner(); }

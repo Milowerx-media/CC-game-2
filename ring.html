@@ -39,27 +39,33 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
 #panel{justify-content:safe center}.how{display:flex;flex-wrap:wrap;gap:12px 44px;justify-content:center}#panel ul.two{grid-template-columns:auto auto;align-content:start}
 @media(max-height:480px){h1{font-size:34px}#panel{gap:6px;padding:8px}#panel ul{font-size:13px;gap:0 12px}#panel p{font-size:13px;max-width:none}#panel button{min-height:44px;font-size:18px}}
 .corner #hud{visibility:hidden}body .corner+#pad{display:none}
+#pause{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(18,7,5,.8)}#quit{background:#5a4a3c;box-shadow:0 5px 0 #2c231b}#pausebtn{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:96px;min-height:44px;width:48px;padding:0;font-size:16px;background:#5a4a3c;box-shadow:0 3px 0 #2c231b;opacity:.85}.corner #pausebtn{display:none}
+body:has(#panel:not([hidden])) #pausebtn{display:none}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="stage"><canvas id="c"></canvas>
 <div id="hud"><div class="who"><b>Captain Cockatoo</b><div class="bar"><i id="hh"></i></div><div class="bar w" title="Energy"><i id="hw"></i></div><div id="ch"></div></div><div id="rd">ROUND 1</div><div class="who r"><b>Ratini</b><div class="bar"><i id="rh"></i></div></div></div>
 <div id="card" hidden></div><div id="count" hidden></div><div id="up" hidden>GET UP! Tap a punch fast<div class="bar"><i id="mb"></i></div></div><div id="say" hidden></div>
-<div id="ver"></div><div id="panel"></div></div>
+<div id="ver"></div><button id="pausebtn" type="button" aria-label="Pause" hidden>II</button><div id="pause" hidden><h2>Paused</h2><button id="resume" type="button">Resume</button><button id="quit" type="button">Quit to title</button></div><div id="panel"></div></div>
 <div id="pad"><div id="stick"><i></i></div><div class="g"><button data-k="jab">Jab</button><button data-k="hook">Hook</button><button class="d" data-k="dodge">Dodge</button><button data-k="body">Body</button><button data-k="upper">Upper</button><button class="b" data-k="block">Block</button></div></div>
 <script type="module">
-import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.11";
+import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.12";
 const $ = (i) => document.getElementById(i), cv = $("c"), ctx = cv.getContext("2d");
 // ---------- sound ----------
 let ac, noise, crowd; const buf = {}, music = new Audio("assets/music/theme_boss.mp3"); music.loop = true; music.volume = 0.2; let voice = null;
+// Inside the main game (js/ringbout.js opens this page with ?game=1): its volume sliders count here too, and the result goes back to it
+const Q = new URLSearchParams(location.search), GAME = Q.has("game"), num = (k, d) => { const v = parseFloat(Q.get(k)); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d; }, V = { sfx: num("sfx", 1), voice: num("voice", 1), music: num("music", 1) }; music.volume = 0.2 * V.music; music.muted = V.music <= 0;
+const tell = (ring, more) => { if (GAME && parent !== window) parent.postMessage({ ring, ...more }, location.origin === "null" ? "*" : location.origin); };
+const noFile = new Set(); let out;
 function wake() {
-  if (ac) { ac.resume(); return; } ac = new (window.AudioContext || window.webkitAudioContext)(); music.play().catch(() => {});
+  if (ac) { ac.resume(); return; } ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = V.sfx; out.connect(ac.destination); music.play().catch(() => {});
   for (const n of ["punch_1", "punch_2"]) fetch(`assets/sfx/${n}.mp3`).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((b) => buf[n] = b).catch(() => {});
   noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = noise; s.loop = true; f.type = "bandpass"; f.frequency.value = 700; f.Q.value = 0.5; crowd = ac.createGain(); crowd.gain.value = 0.02; s.connect(f).connect(crowd).connect(ac.destination); s.start();
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = noise; s.loop = true; f.type = "bandpass"; f.frequency.value = 700; f.Q.value = 0.5; crowd = ac.createGain(); crowd.gain.value = 0.02; s.connect(f).connect(crowd).connect(out); s.start();
 }
-const tone = (f0, f1, len, type, vol, at = 0) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); };
-const puff = (freq, len, vol) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; s.buffer = noise; f.type = "bandpass"; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + len); s.connect(f).connect(g).connect(ac.destination); s.start(t, Math.random()); s.stop(t + len); };
-const play = (n, r, v) => { if (!buf[n]) return puff(300, 0.12, 0.5); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.playbackRate.value = r * (0.94 + Math.random() * 0.12); g.gain.value = v; s.connect(g).connect(ac.destination); s.start(); };
+const tone = (f0, f1, len, type, vol, at = 0) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len); };
+const puff = (freq, len, vol) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; s.buffer = noise; f.type = "bandpass"; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + len); s.connect(f).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + len); };
+const play = (n, r, v) => { if (!buf[n]) return puff(300, 0.12, 0.5); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.playbackRate.value = r * (0.94 + Math.random() * 0.12); g.gain.value = v; s.connect(g).connect(out); s.start(); };
 const SFX = { jab: () => play("punch_1", 1.15, 0.7), hook: () => play("punch_2", 0.9, 1), block: () => puff(900, 0.09, 0.45), whoosh: () => puff(1600, 0.14, 0.13), thud: () => { play("punch_2", 0.6, 1); tone(110, 38, 0.4, "sine", 0.7); }, tick: () => tone(700, 500, 0.07, "square", 0.05), warn: () => { tone(520, 500, 0.12, "square", 0.08); tone(780, 760, 0.16, "square", 0.08, 0.13); }, clank: () => { for (const f of [2093, 3140, 4710]) tone(f, f * 0.98, 0.45, "triangle", 0.13); puff(3200, 0.05, 0.4); }, boing: () => { tone(160, 620, 0.16, "triangle", 0.4); tone(620, 200, 0.3, "triangle", 0.25, 0.16); }, bell: () => { for (const a of [0, 0.32, 0.64]) for (const f of [880, 1320, 2217]) tone(f, f * 0.995, 1.1, "sine", 0.16, a); } };
 // ---------- what the fight asks the page to do ----------
 let cardT = 0, sayT = 0;
@@ -67,25 +73,29 @@ const show = (e, on) => { $(e).hidden = !on; };
 const hooks = {
   sfx: (n) => { if (ac) SFX[n](); },
   cheer: (k) => { if (!crowd) return; const g = crowd.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(0.16 * k, t); g.exponentialRampToValueAtTime(0.02, t + 3); },
-  say: (who, text, id, wait) => { if (!who) { show("say", false); return; } const b = document.createElement("b"); b.textContent = who; $("say").replaceChildren(b, text); if (wait) { const s = document.createElement("small"); s.textContent = ring.mode === "corner" ? "Press any punch to skip" : "Press any punch to go on"; $("say").append(s); } show("say", true); sayT = wait ? 1e9 : 3.2; if (voice) voice.pause(); if (id) { voice = new Audio(`assets/voices/${id}.mp3`); voice.volume = 0.95; voice.play().catch(() => {}); } },
+  say: (who, text, id, wait) => { if (!who) { show("say", false); return; } const b = document.createElement("b"); b.textContent = who; $("say").replaceChildren(b, text); if (wait) { const s = document.createElement("small"); s.textContent = ring.mode === "corner" ? "Press any punch to skip" : "Press any punch to go on"; $("say").append(s); } show("say", true); sayT = wait ? 1e9 : 3.2; if (voice) voice.pause(); if (id && V.voice > 0 && !noFile.has(id)) { const a = voice = new Audio(`assets/voices/${id}.mp3`); a.volume = 0.95 * V.voice; a.onerror = () => noFile.add(id); a.onplaying = () => { music.volume = 0.09 * V.music; if (!wait && Number.isFinite(a.duration)) sayT = Math.max(sayT, a.duration + 0.4); }; a.onended = a.onpause = () => { if (voice === a) music.volume = 0.2 * V.music; }; a.play().catch(() => {}); } },
   card: (a, b, t) => { $("card").innerHTML = `${a}<span>${b}</span>`; show("card", true); cardT = t; $("rd").textContent = a; },
   count: (n, s) => { show("count", n > 0); $("count").textContent = s || n; $("count").className = s ? "s" : ""; if (n > 0 && ac) SFX.tick(); },
   getUp: (on) => show("up", on), mash: (k) => { $("mb").style.transform = `scaleX(${Math.min(1, k)})`; },
-  lost: () => panel("<h2>Ratini wins this one</h2><p>\"Told ya you can't beat me! Come back when you grow some feathers!\"</p>", "Rematch"),
-  won: () => panel("<h1>You got the part!</h1><p>The radio tube is yours. One step closer to Caliban's private frequency.</p>", "Fight again", 0)
+  lost: () => { if (voice) voice.pause(); if (V.voice > 0 && !noFile.has("ring_rat_21")) { voice = new Audio("assets/voices/ring_rat_21.mp3"); voice.volume = 0.95 * V.voice; voice.onerror = () => noFile.add("ring_rat_21"); voice.play().catch(() => {}); } panel("<h2>Ratini wins this one</h2><p>\"Told ya you can't beat me! Come back when you grow some feathers!\"</p>", "Rematch"); },
+  round: (n) => tell("round", { round: n }),
+  won: () => GAME ? panel("<h1>The Power Tube is ours!</h1><p>Six parts! One more, and whoever's out there finally gets an answer.</p>", "Take it home", null, () => tell("won")) : panel("<h1>You got the part!</h1><p>The radio tube is yours. One step closer to Caliban's private frequency.</p>", "Fight again", 0)
 };
 const ring = window.ring = new Ring(hooks); let go = null;
-function panel(html, label, round) { $("panel").innerHTML = html; const b = document.createElement("button"); b.textContent = label; $("panel").append(b); show("panel", true); show("say", false); go = () => { go = null; wake(); show("panel", false); if (round != null) ring.round = round; ring.start(); }; b.onclick = () => go && go(); b.focus({ preventScroll: true }); }
-panel(`<h1>Ratini's Ring</h1><p>He has the radio part. He says you can't beat him.</p><div class="how"><ul><li><b>Jab</b><span>J</span><span>X on Xbox</span></li><li><b>Hook</b><span>K</span><span>Y or B</span></li><li><b>Body blow</b><span>U</span><span>LB + X</span></li><li><b>Uppercut</b><span>I</span><span>LB + Y</span></li><li><b>Dodge</b><span>Space</span><span>A</span></li><li><b>Block</b><span>L</span><span>LB or RB</span></li><li><b>Move, circle</b><span>Arrows or WASD</span><span>Stick</span></li></ul><ul class="two"><li><b>One-Two-Three</b><span>Jab, jab, hook</span></li><li><b>Rib Tickler</b><span>Jab, body, hook</span></li><li><b>The Elevator</b><span>Body, body, uppercut</span></li><li><b>Crestbuster</b><span>Jab, jab, jab, uppercut</span></li><li><b>Bird's Revenge</b><span>Dodge him, then uppercut</span></li></ul></div><p>Blue sign: block. Red sign: dodge, or step up or down around it.</p>`, "Ring the bell");
+function panel(html, label, round, then) { $("panel").innerHTML = html; const b = document.createElement("button"); b.textContent = label; $("panel").append(b); show("panel", true); show("say", false); go = () => { go = null; if (then) { then(); return; } wake(); show("panel", false); if (round != null) ring.round = round; if (round > 0) ring.corner(); else ring.start(); }; b.onclick = () => go && go(); b.focus({ preventScroll: true }); }
+panel(`<h1>Ratini's Ring</h1><p>He grabbed the Power Tube. He says you can't beat him.</p><div class="how"><ul><li><b>Jab</b><span>J</span><span>X on Xbox</span></li><li><b>Hook</b><span>K</span><span>Y or B</span></li><li><b>Body blow</b><span>U</span><span>LB + X</span></li><li><b>Uppercut</b><span>I</span><span>LB + Y</span></li><li><b>Dodge</b><span>Space</span><span>A</span></li><li><b>Block</b><span>L</span><span>LB or RB</span></li><li><b>Move, circle</b><span>Arrows or WASD</span><span>Stick</span></li></ul><ul class="two"><li><b>One-Two-Three</b><span>Jab, jab, hook</span></li><li><b>Rib Tickler</b><span>Jab, body, hook</span></li><li><b>The Elevator</b><span>Body, body, uppercut</span></li><li><b>Crestbuster</b><span>Jab, jab, jab, uppercut</span></li><li><b>Bird's Revenge</b><span>Dodge him, then uppercut</span></li></ul></div><p>Blue sign: block. Red sign: dodge, or step up or down around it.</p>`, "Ring the bell", Math.max(0, Math.min(2, parseInt(Q.get("round")) || 0)));
 $("ver").textContent = "Ratini's Ring v" + VERSION;
 // ---------- controls ----------
 const KEYS = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", KeyL: "block", KeyU: "body", KeyI: "upper", KeyJ: "jab", KeyZ: "jab", KeyK: "hook", KeyX: "hook", Space: "dodge", ShiftLeft: "dodge", ShiftRight: "dodge" };
-const down = {}, hit = {}, pad0 = {}; let paused = false;
+const down = {}, hit = {}, pad0 = {}; let paused = false, padSeen = false;
+function setPaused(on) { if (go && on) return; paused = on; show("pause", on); for (const k in down) down[k] = 0; if (on) { music.pause(); if (voice) voice.pause(); $("resume").focus(); } else if (ac) music.play().catch(() => {}); }
+$("resume").onclick = () => setPaused(false); $("quit").onclick = () => tell("quit"); show("quit", GAME); show("pausebtn", GAME || matchMedia("(pointer:coarse)").matches); $("pausebtn").onclick = () => setPaused(true);
+addEventListener("message", (e) => { if (e.source === parent && e.data === "pause") setPaused(!paused); });
 const press = (k) => { if (!down[k]) hit[k] = 1; down[k] = 1; };
-addEventListener("keydown", (e) => { if (go) { if (e.code === "Enter" && !e.repeat) { e.preventDefault(); go(); } return; } if (e.code === "KeyP" && !e.repeat) paused = !paused; const k = KEYS[e.code]; if (k) { e.preventDefault(); press(k); } });
+addEventListener("keydown", (e) => { if (go) { if (e.code === "Enter" && !e.repeat) { e.preventDefault(); go(); } return; } if ((e.code === "KeyP" || e.code === "Escape") && !e.repeat) { e.preventDefault(); setPaused(!paused); return; } if (paused) { if (e.code === "Enter" && !e.repeat && document.activeElement?.tagName !== "BUTTON") setPaused(false); return; } const k = KEYS[e.code]; if (k) { e.preventDefault(); press(k); } });
 addEventListener("keyup", (e) => { const k = KEYS[e.code]; if (k) down[k] = 0; });
 addEventListener("blur", () => { for (const k in down) down[k] = 0; });
-document.addEventListener("visibilitychange", () => { if (document.hidden) { music.pause(); if (ac) ac.suspend(); } else if (ac) { ac.resume(); music.play().catch(() => {}); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (GAME) setPaused(true); music.pause(); if (ac) ac.suspend(); } else if (ac) { ac.resume(); if (!paused) music.play().catch(() => {}); } });
 if (matchMedia("(pointer:coarse)").matches) document.body.classList.add("touch");
 addEventListener("touchstart", () => document.body.classList.add("touch"), { passive: true, once: true });
 for (const b of $("pad").querySelectorAll("button")) { const k = b.dataset.k, off = () => { down[k] = 0; b.classList.remove("on"); }; b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add("on"); press(k); }); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); }
@@ -95,7 +105,8 @@ $("stage").addEventListener("pointerdown", (e) => { if (["talk", "corner"].inclu
 function pads() {
   const g = [...(navigator.getGamepads?.() || [])].find((p) => p && p.connected); if (!g) return; const B = (i) => g.buttons[i]?.pressed, x = g.axes[0] || 0, y = g.axes[1] || 0;
   const now = { jab: B(2), hook: B(3) || B(1), dodge: B(0), block: B(4) || B(5), up: y < -0.35 || B(12), down: y > 0.35 || B(13), left: x < -0.35 || B(14), right: x > 0.35 || B(15), start: B(9) };
-  for (const k in now) { if (now[k] && !pad0[k]) { if (go) { if (k === "dodge" || k === "start") go(); } else if (k === "start") paused = !paused; else press(k); } else if (!now[k] && pad0[k]) down[k] = 0; pad0[k] = now[k]; }
+  if (!padSeen) { padSeen = true; Object.assign(pad0, now); return; } // whatever was still held down on the last screen doesn't count
+  for (const k in now) { if (now[k] && !pad0[k]) { if (go) { if (k === "dodge" || k === "start") go(); } else if (k === "start") setPaused(!paused); else if (paused) { if (k === "dodge") setPaused(false); else if (k === "hook" && GAME) tell("quit"); } else press(k); } else if (!now[k] && pad0[k]) down[k] = 0; pad0[k] = now[k]; }
 }
 // ---------- the loop ----------
 let last = performance.now(), slow = 0.016, crisp = 1, tuned = last + 2500;

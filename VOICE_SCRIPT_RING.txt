@@ -1,0 +1,108 @@
+RATINI'S RING (LEVEL 8 1/2): LINES TO RECORD
+
+Easiest way: one character at a time as one long recording, in this order, with about two seconds of quiet between lines. Say the number if you skip one. The file can then be cut into the separate lines.
+
+Or save each line by itself with the small name under it, like ring_rat_01.mp3, and put it in assets/voices.
+
+
+RATINI: STORY LINES (11)
+
+1. You want this radio part? It's my championship belt now. Beat me for it. Which you can't!
+   ring_rat_01   (before round 1)
+2. I let you win! Everybody saw it! I let him win!
+   ring_rat_02   (after he loses)
+3. Psst! Gimme the lucky charm.
+   ring_rat_03   (corner, before round 2, whispered)
+4. What? It's for LUCK! You didn't see nothin'!
+   ring_rat_04   (corner, caught with the horseshoe)
+5. The horseshoe's for amateurs. Hand me the BRICK.
+   ring_rat_05   (corner, before round 3)
+6. Ooh, that's the stuff. That's... wait. My head...
+   ring_rat_06   (his eyes start to turn red)
+7. CALIBAN SAYS... BREAK THE BIRD.
+   ring_rat_07   (red eyes, mind controlled)
+8. Oh look, a perfectly normal, regulation glove!
+   ring_rat_08   (the spring glove comes out)
+9. Best money I ever spent on a referee!
+   ring_rat_09   (gets up after a very slow count)
+10. Yoink! Ooh, nice tube! You want it back, birdbrain? Come to MY ring and get it!
+   ring_rat_10   (end of Level 8, he grabs the Power Tube)
+21. Told ya you can't beat me! Come back when you grow some feathers!
+   ring_rat_21   (he wins the match)
+
+
+RATINI: TEN NEW QUIPS
+
+11. I was trained by the best! Okay, I trained myself. In a mirror!
+   ring_rat_11
+12. Float like a butterfly, smell like a rat!
+   ring_rat_12
+13. You call that a punch? My grandmother hits harder! That's why she's in jail!
+   ring_rat_13
+14. You want this tube? It's vintage! Like me!
+   ring_rat_14
+15. I've been thrown out of nicer sewers than this!
+   ring_rat_15
+16. Ref! He's hitting me! Is he allowed to do that?
+   ring_rat_16   (just got hit)
+17. Not the whiskers! I just had 'em waxed!
+   ring_rat_17   (just got hit)
+18. I could do this all day! I mean, I can't. But I could!
+   ring_rat_18   (just got hit, out of breath)
+19. Caliban sees you, bird. Through BOTH my eyes.
+   ring_rat_19   (red eyes)
+20. Must. Pluck. Cockatoo.
+   ring_rat_20   (red eyes)
+
+
+CAPTAIN COCKATOO: TEN NEW QUIPS
+
+1. Put your dukes up, Ratini. Higher. Oh wait, that's as high as they go.
+   ring_cap_01
+2. I've had tougher sparring partners in a birdbath!
+   ring_cap_02
+3. You hit like a pigeon. No offense to pigeons.
+   ring_cap_03
+4. That tube belongs to all of Ellay. Hand it over!
+   ring_cap_04
+5. Nice glove! Does it come in LEGAL?
+   ring_cap_05   (Ratini's glove is loaded)
+6. Missed me! It's all in the tail feathers!
+   ring_cap_06   (just dodged)
+7. Ding ding! Who ordered the knuckle sandwich?
+   ring_cap_07   (just knocked him down)
+8. One small step for a bird, one giant lump for a rat!
+   ring_cap_08   (just knocked him down)
+9. Hey, ref! Are you counting or napping?
+   ring_cap_09   (the very slow count)
+10. Snap out of it, Ratini! Fight HIM, not me!
+   ring_cap_10   (Ratini has red eyes)
+
+
+THE COACHES (2)
+
+PETRA: Mix it up! Jab, jab, HOOK. And when he guards his face, go to the BODY. Keep circling him!
+   ring_petra_01
+SOCRATES: Body, body, UPPERCUT! Step around the big swings. A good combo might even shake loose whatever he's hiding in there.
+   ring_soc_01
+
+
+ALREADY RECORDED, THE RING USES THESE NOW (nothing to do)
+
+RATINI
+   Hold still! I'm trying to be magnificent here!   (ratini_2)
+   Hey, they're gonna name a sewer after me. A BIG one!   (ratini_3)
+   I've scraped tougher birds than you off my shoes!   (ratini_4)
+   Hey! Hey! Watch the lapels! That's imported!   (ratini_5)
+   Boys! Boys? Why am I the only one working here?   (ratini_6)
+   Hey! My voice is NOT squeaky! It's COMMANDING!   (ratini_8)
+   You missed! Okay, you didn't miss. But it didn't hurt! Okay, it hurt!   (ratini_9)
+   When I'm done, they'll be stuffing pillows with you, ya dang Cockatoo!   (ratini_10)
+
+CAPTAIN COCKATOO
+   Step right up, heavyweight. Let's see what you got!   (cockatoo_miniboss_03)
+   Ow! Cheap shot, pal!   (cockatoo_hurt_02)
+   Hey! Watch the crest. It takes two hours to style this!   (cockatoo_hurt_01)
+   Oof! Alright, no more Mr. Nice Bird!   (cockatoo_hurt_05)
+   Three-piece combo, extra crispy!   (cockatoo_combo_02)
+   Mission complete, and not a single crest feather out of place!   (cockatoo_victory_04)

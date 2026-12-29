@@ -1,10 +1,13 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.42, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.43, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
-## Ratini's Ring v1.11: test level, NOT in the game yet (ring.html, js/ring.js, assets/ring/)
-- A boxing match, Captain against Ratini, for a radio part. Open `ring.html` on its own; nothing in the game links to it or loads it. It has its own version number (`VERSION` in js/ring.js; also raise `?v=` in ring.html).
+## Ratini's Ring v1.12: LEVEL 8½, in the game since v3.0.43 (ring.html, js/ring.js, js/ringbout.js, assets/ring/)
+- Where it sits: Level 8's finish card (Ratini snatches the Power Tube), then `startRing()` in game.js, then briefing 7 and GROUNDED (Level 9). It is a ride: `RIDES.ring`, `NEXT_RIDE[6]`, save stage `"ring"` (the round is kept in `climbFloor`), title pill `data-ride="ring"`. The other level numbers did not move.
+- How it runs: `js/ringbout.js` opens `ring.html?game=1` in a frame on top of the game. The game's own loop, sound and controllers stop (`state.mode === "ring"`). The frame posts `round`, `won` or `quit` back. `ring.html` still works alone too. Every lost bout makes the next one a bit easier (`ease`).
+- Voices: every line has a file name in js/ring.js. No file in `assets/voices/` = caption only. Lines still to record: `VOICE_SCRIPT_RING.txt`.
+- A boxing match, Captain against Ratini, for the Power Tube. It has its own version number (`VERSION` in js/ring.js; also raise `?v=` in ring.html).
 - v1.11: `corner_thug` repainted, open empty hand so the horseshoe and the brick can both sit on it. The old `thug.webp` is still used for the leg grab.
 - v1.9: corner close-ups painted by Gemini: `corner_captain`, `corner_petra`, `ratini_corner` (two pictures side by side: smug, furious; the horseshoe drops into the cuff at 253, 305). `drawCorner` = one shot on a wide screen, two comic panels on an upright phone. The Captain has a knockout pose. Smug Ratini is full size since v1.10. The others came from screenshots at about half of Gemini's full size: swap in the originals for the shop version.
 - v1.7: walking without walk drawings. `pose()` cuts the legs off the standing poses (`LEGS_RAT`, `LEGS_CAP` = hip height, where left and right leg split, crotch height; a patch of trousers stays behind the legs so no hole opens) and steps them. `steps()` measures how far each fighter really moved, so the feet don't skate. `STRIDE` = step length.
