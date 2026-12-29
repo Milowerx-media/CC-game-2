@@ -52,8 +52,8 @@ body:has(#panel:not([hidden])) #pausebtn{display:none}
 <div id="ver"></div><button id="pausebtn" type="button" aria-label="Pause" hidden>II</button><div id="pause" hidden><h2>Paused</h2><button id="resume" type="button">Resume</button><button id="quit" type="button">Quit to title</button></div><div id="panel"></div></div>
 <div id="pad"><div id="stick"><i></i></div><div class="g"><button data-k="jab">Jab</button><button data-k="hook">Hook</button><button class="d" data-k="dodge">Dodge</button><button data-k="body">Body</button><button data-k="upper">Upper</button><button class="b" data-k="block">Block</button></div></div>
 <script type="module">
-import { LIPS } from "./js/ringlips.js?v=1.19";
-import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.20";
+import { LIPS } from "./js/ringlips.js?v=1.21";
+import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.21";
 const $ = (i) => document.getElementById(i), cv = $("c"), ctx = cv.getContext("2d");
 // ---------- sound ----------
 let ac, noise, crowd; const buf = {}, music = new Audio("assets/music/theme_boss.mp3"); music.loop = true; music.volume = 0.2; let voice = null;
