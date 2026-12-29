@@ -1,7 +1,11 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.57, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.58, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.58: Dr. Pinfeather's real backpack, and Back opens the map
+- The owner's drawings of him with the teleport pack are in (`assets/climb/pinfeather/pack_*.webp`): front when he pops in, point and wave while he talks, back when he leaves. The lightning and flames were taken out of the drawings and are drawn live in `js/climbpin.js` (`bolt`, `jets`). `PICS` holds the measurements.
+- Back / View on a controller, and Android's Back, open the city map (same button closes it). It opened the pack / the pause card before. That is the way home to Shadowed Sylvan. Not during a ride: the map opens but the button says to finish the ride first.
 
 ## v3.0.57: full screen really is full screen
 - The browser's own full screen (green button on a Mac, F11) can keep its toolbar. The first click in the game now switches to the page's full screen, which hides it (`browserFillsScreen`, `toggleFullscreenMode` in js/game.js). Phones ask for the navigation bar to hide too.

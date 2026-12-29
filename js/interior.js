@@ -1,11 +1,11 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { drawDust } from "./depth.js?v=569";
-import { hiCell } from "./hires.js?v=569";
-import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=569";
-import { HERO_SIZE } from "./entities.js?v=569";
-import { sound } from "./audio.js?v=569";
-import { talkingPicture, paintedFace } from "./mouths.js?v=569";
+import { drawDust } from "./depth.js?v=570";
+import { hiCell } from "./hires.js?v=570";
+import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=570";
+import { HERO_SIZE } from "./entities.js?v=570";
+import { sound } from "./audio.js?v=570";
+import { talkingPicture, paintedFace } from "./mouths.js?v=570";
 
 // Whose voice is playing? game.js tells us, and that shopkeeper's mouth moves.
 let npcTalks = () => false;
@@ -607,7 +607,7 @@ export const INTERIORS = {
           return {
             lines: [
               "Dr. Hoot handles emergency trauma at the counter while I distill clean Water Vials and Stimpak Gel!",
-              "Press Xbox BACK/VIEW (or Tab) anytime to check your Feather-Phone Pack and Relics Collection!"
+              "Press Xbox BACK/VIEW (or M) anytime for the city map. LB and RB flip to your Pack and Relics Collection!"
             ],
             reward: null
           };

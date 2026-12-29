@@ -1,6 +1,6 @@
 // Ratini's first visit (Level 1): he drops in front of you, insults you, calls his boys, nobody comes, he runs. Hit him early and he runs sooner and drops money.
 // Uses his own drawings (js/ratini.js) and lines that are already recorded (ratini_4, 5, 6, 7).
-import { drawRatiniFoot } from "./ratini.js?v=569";
+import { drawRatiniFoot } from "./ratini.js?v=570";
 const GY = 636, FROM = 1450, MUST = 2000, UNTIL = 3300; // from FROM on he comes when it is quiet around you, from MUST on he comes anyway
 const SAY = {
   brag: ["ratini_4", "I've scraped tougher birds than you off my shoes!"], candle: ["ratini_7", "Is that a blaster or a birthday candle?"],

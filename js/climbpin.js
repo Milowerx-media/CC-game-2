@@ -1,25 +1,32 @@
 // DR. PINFEATHER in The Climb. He pops in with his teleport backpack, says his piece, tosses a bomb and pops out again.
 // Used by js/climb.js: new Pin(climb), then update() and draw() every frame. The lines and voices are in js/game.js (climbHooks.pin).
-import { sound } from "./audio.js?v=569";
-import { talkOpen } from "./beaks.js?v=569";
+import { sound } from "./audio.js?v=570";
+import { talkOpen } from "./beaks.js?v=570";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
 const IN = 0.5, TOSS = 0.55, OUT = 0.45;            // seconds: popping in, throwing, popping out
 const FIRST = 2, AGAIN = [6, 10];                 // how soon after you reach a floor he shows up, and how long until he is back
-const FUSE = 1.5, BLAST = 92, SIZE = 0.31;
-const TALK = ["07", "05", "12", "03", "09"];                      // the drawings he talks with
-// His drawings (assets/poses/pinfeather) and where the mouth is in each: middle, half width, just under the beak tip, chin. They are drawn with the
-// mouth wide open, so to talk the chin is squeezed up toward the beak and let down again.
-const PICS = { "03": ["belly_laugh_wide", 175, 42, 70, 107], "05": ["wild_idea_point_up", 122, 38, 97, 121], "07": ["wave_arms_frantic", 170, 32, 97, 122], "09": ["jump_cheer_fists", 131, 38, 73, 101], "12": ["tap_temple_madly", 162, 36, 104, 128], "16": ["double_point_snarl"] };
-const KNOT = { "03": [186, 124], "05": [118, 143], "07": [158, 137], "09": [132, 121], "12": [152, 143], "16": [131, 141] }; // his scarf knot: the backpack straps hang from there
+const FUSE = 1.5, BLAST = 92, SIZE = 0.35;
+const TALK = ["point", "wave"];                     // the drawings he talks with
+// The owner's drawings of him with the backpack on (assets/climb/pinfeather/pack_*.webp). Per drawing, in its own pixels: o = between the feet,
+// balls = the two brass balls the lightning jumps between, jets = the two nozzles, mouth = middle, half width, just under the beak tip, chin.
+// The lightning and the flames are drawn live, so they move.
+const PICS = {
+  wave: {size: [426, 401], o: [212.5, 399.4], balls: [[94.5, 17.0], [330.5, 17.0]], jets: [[112.5, 327.4], [300.5, 327.4]], mouth: [234, 30, 177, 195]},
+  point: {size: [425, 404], o: [212.0, 400.5], balls: [[94.0, 17.7], [329.6, 17.7]], jets: [[120.4, 327.3], [303.2, 327.3]], mouth: [214, 34, 164, 196]},
+  front: {size: [352, 406], o: [175.3, 404.2], balls: [[77.8, 14.7], [271.8, 14.7]], jets: [[99.0, 295.6], [257.0, 295.6]]},
+  back: {size: [354, 405], o: [176.2, 404.2], balls: [[79.7, 14.7], [272.6, 14.7]], jets: [[109.4, 295.6], [244.5, 295.6]]}
+};
+const DRAWN = { point: 1, wave: 0.35 }, FULL = 32;  // how far open the mouth is in the drawing, and how far a wide open one drops
 const pics = {}, mouths = {};
-const load = () => { for (const n in PICS) if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/poses/pinfeather/${n}_${PICS[n][0]}.webp?v=569`; } };
-function picture(n, open) { // open: 1 = as drawn, 0 = shut
+const load = () => { for (const n in PICS) if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/climb/pinfeather/pack_${n}.webp?v=570`; } };
+function picture(n, open) { // open: 1 = wide open, 0 = shut. The chin is moved up toward the beak or down from it.
   const img = pics[n]; if (!img || !img.complete || !img.naturalWidth) return null;
-  const [, mx, half, y0, y1] = PICS[n], step = Math.round(clamp(1 - open, 0, 1) * 4); if (!mx || !step) return img;
+  if (!PICS[n].mouth) return img;
+  const [mx, half, y0, y1] = PICS[n].mouth, step = Math.round(clamp(open, 0, 1) * 4) / 4, move = (step - DRAWN[n]) * FULL * 0.8; if (Math.abs(move) < 1) return img;
   const key = n + step; if (mouths[key]) return mouths[key];
-  const c = document.createElement("canvas"), w = c.width = img.naturalWidth, h = c.height = img.naturalHeight, g = c.getContext("2d"), y2 = y1 + 10; g.drawImage(img, 0, 0);
-  for (let x = Math.max(0, mx - half); x < Math.min(w, mx + half); x++) { const k = Math.cos((x + 0.5 - mx) / half * Math.PI / 2) ** 0.7 * step / 4 * 0.8, m = y1 - (y1 - y0) * k; g.clearRect(x, y0, 1, y2 - y0); g.drawImage(img, x, y0, 1, y1 - y0, x, y0, 1, m - y0); g.drawImage(img, x, y1, 1, y2 - y1, x, m, 1, y2 - m); }
+  const c = document.createElement("canvas"), w = c.width = img.naturalWidth, h = c.height = img.naturalHeight, g = c.getContext("2d"), y2 = y1 + (move > 0 ? 25 : 14); g.drawImage(img, 0, 0);
+  for (let x = Math.max(0, mx - half); x < Math.min(w, mx + half); x++) { const m = clamp(y1 + move * Math.cos((x + 0.5 - mx) / half * Math.PI / 2) ** 0.7, y0 + 3, y2 - 3); g.clearRect(x, y0, 1, y2 - y0); g.drawImage(img, x, y0, 1, y1 - y0, x, y0, 1, m - y0); g.drawImage(img, x, y1, 1, y2 - y1, x, m, 1, y2 - m); }
   return (mouths[key] = c);
 }
 
@@ -39,17 +46,17 @@ export class Pin {
       this.wait -= dt;
       if (this.wait <= 0) {
         const side = me.p.footX < 640 ? 1 : -1, x = clamp(me.p.footX + side * (250 + Math.random() * 90), 130, 1150);
-        this.v = { x, y: me.p.footY - 120, t: 0, dur: 0, n: this.count++, face: -side, fresh: this.fresh, f: c.floor, two: c.floor > 5 }; this.fresh = false; sound.playTeleport(false); this.burst(x, me.p.footY - 170);
+        this.v = { x, y: me.p.footY - 104, t: 0, dur: 0, n: this.count++, face: -side, fresh: this.fresh, f: c.floor, two: c.floor > 5 }; this.fresh = false; sound.playTeleport(false); this.burst(x, me.p.footY - 170);
       }
       return this.fly(dt);
     }
     const was = v.t; v.t += dt;
     if (!v.last) {
       if (was < IN * 0.7 && v.t >= IN * 0.7) v.dur = hooks.pin(v.f, v.fresh); // he starts talking; dur = how long the line is
-      if (me) { v.y += clamp((me.p.footY - 120 - v.y) * 3.2, -420, 420) * dt; if (Math.abs(me.p.footX - v.x) > 40) v.face = Math.sign(me.p.footX - v.x); } // keeps up with you, also on a ladder
+      if (me) { v.y += clamp((me.p.footY - 104 - v.y) * 3.2, -420, 420) * dt; if (Math.abs(me.p.footX - v.x) > 40) v.face = Math.sign(me.p.footX - v.x); } // keeps up with you, also on a ladder
       const toss = IN + v.dur + TOSS * 0.45;
       if (was < toss && v.t >= toss && !quiet) {
-        for (const lead of v.two ? [0, v.face * 150] : [0]) { const T = 0.75, tx = clamp((me ? me.p.footX : v.x) + lead, 80, 1200); this.bombs.push({ x: v.x + v.face * 34, y: v.y - 62, vx: (tx - v.x - v.face * 34) / T, vy: -330, a: 0, fuse: -1 }); } sound.playPunchSwing();
+        for (const lead of v.two ? [0, v.face * 150] : [0]) { const T = 0.75, tx = clamp((me ? me.p.footX : v.x) + lead, 80, 1200); this.bombs.push({ x: v.x + v.face * 54, y: v.y - 78, vx: (tx - v.x - v.face * 54) / T, vy: -330, a: 0, fuse: -1 }); } sound.playPunchSwing();
       }
     }
     const end = v.last ? v.dur : IN + v.dur + TOSS;
@@ -90,33 +97,34 @@ export class Pin {
         for (let i = 0; i < 4; i++) { const q = (t * 2.2 + i / 4) % 1; ctx.strokeStyle = `rgba(190,245,255,${1 - q})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(v.x, y + 10 - q * 150, 30 + w * 0.5, 9, 0, 0, TAU); ctx.stroke(); }
       }
       if (show > 0) {
-        const tossing = !v.last && v.t > IN + v.dur, n = v.t < IN ? "09" : v.t > end ? "03" : tossing ? "16" : v.last ? "03" : TALK[(v.n + Math.floor((v.t - IN) / 1.15)) % TALK.length];
-        ctx.save(); ctx.globalAlpha = show; ctx.translate(v.x, y); ctx.scale(2 - k, 0.4 + 0.6 * k); this.pack(ctx, t, v.face);
-        const img = picture(n, v.t < IN || v.t > end ? 1 : talk ? talkOpen(t) : 0);
-        if (img) { ctx.save(); ctx.rotate(Math.sin(t * 2.3) * 0.04); ctx.scale(v.face * SIZE, SIZE); ctx.drawImage(img, -img.width / 2, -img.height); this.straps(ctx, n, img); ctx.restore(); }
-        if (tossing && v.t < IN + v.dur + TOSS * 0.45) this.bomb(ctx, { x: v.face * 34, y: -46, a: 0, fuse: -1 }, t);
+        const tossing = !v.last && v.t > IN + v.dur, n = v.t < IN ? "front" : v.t > end ? "back" : tossing ? "wave" : TALK[(v.n + Math.floor((v.t - IN) / 1.3)) % TALK.length];
+        ctx.save(); ctx.globalAlpha = show; ctx.translate(v.x, y); ctx.scale(2 - k, 0.4 + 0.6 * k);
+        const img = picture(n, tossing ? 0.7 : talk ? talkOpen(t) : v.last ? 0.6 : 0);
+        if (img) { const o = PICS[n].o; ctx.save(); ctx.rotate(Math.sin(t * 2.3) * 0.04); ctx.scale(v.face * SIZE, SIZE); ctx.translate(-o[0], -o[1]); this.jets(ctx, PICS[n].jets, t); ctx.drawImage(img, 0, 0); this.bolt(ctx, PICS[n].balls, t); ctx.restore(); }
+        if (tossing && v.t < IN + v.dur + TOSS * 0.45) this.bomb(ctx, { x: v.face * 54, y: -62, a: 0, fuse: -1 }, t);
         ctx.restore();
       }
     }
     for (const s of this.sparks) { const q = 1 - s.t / s.life; ctx.fillStyle = s.vx > 0 ? "#7df3ff" : "#b48cff"; ctx.globalAlpha = q; ctx.fillRect(s.x - 3 * q, s.y - 3 * q, 6 * q, 6 * q); } ctx.globalAlpha = 1;
   }
-  straps(c, n, img) {
-    const [kx, ky] = KNOT[n]; c.lineCap = "round";
-    for (const s of [-1, 1]) { if (n === "16" && s < 0) continue; const x = kx - img.width / 2, y = ky - img.height; // his arm is in front of that one
-      for (const [col, w] of [["#22140a", 15], ["#7a4a22", 10]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x + s * 44, y + 6); c.quadraticCurveTo(x + s * 42, y + 32, x + s * 47, y + 58); c.stroke(); }
-      c.fillStyle = "#e0a94a"; c.fillRect(x + s * 42 - 8, y + 26, 16, 13); c.fillStyle = "#4a2d10"; c.fillRect(x + s * 42 - 4, y + 29, 8, 7); }
+  // Two flames under the pack, in the drawing's own pixels
+  jets(c, at, t) {
+    at.forEach(([x, y], i) => {
+      const l = 96 + Math.sin(t * 41 + i * 2) * 16 + Math.sin(t * 67 + i) * 9;
+      for (const [w, len, a, b] of [[27, 1, "rgba(120,150,255,.55)", "rgba(110,90,255,0)"], [19, 0.82, "rgba(80,215,255,.95)", "rgba(90,140,255,0)"], [10, 0.55, "#ffffff", "rgba(150,240,255,0)"]]) {
+        const g = c.createLinearGradient(0, y - 8, 0, y + l * len); g.addColorStop(0, a); g.addColorStop(0.35, a); g.addColorStop(1, b); c.fillStyle = g;
+        c.beginPath(); c.moveTo(x - w * 0.8, y - 8); c.bezierCurveTo(x - w * 1.25, y + l * len * 0.4, x - w * 0.3, y + l * len * 0.7, x, y + l * len); c.bezierCurveTo(x + w * 0.3, y + l * len * 0.7, x + w * 1.25, y + l * len * 0.4, x + w * 0.8, y - 8); c.fill();
+      }
+    });
   }
-  // The backpack: a brass box with two glowing tubes, two prongs with a spark jumping between them, and two little jets.
-  pack(c, t, face) {
-    c.save(); c.scale(face, 1);
-    for (const x of [-27, 27]) { const l = 20 + Math.sin(t * 41 + x) * 7; const g = c.createLinearGradient(0, -24, 0, -24 + l); g.addColorStop(0, "#eaffff"); g.addColorStop(0.4, "#59e6ff"); g.addColorStop(1, "rgba(130,80,255,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(x - 7, -24); c.lineTo(x + 7, -24); c.lineTo(x, -24 + l); c.fill(); c.fillStyle = "#4a4038"; c.fillRect(x - 8, -31, 16, 8); }
-    let g = c.createLinearGradient(-36, 0, 36, 0); g.addColorStop(0, "#6d4a1c"); g.addColorStop(0.25, "#e0a94a"); g.addColorStop(0.6, "#a87326"); g.addColorStop(1, "#4f3312"); c.fillStyle = g; c.strokeStyle = "#2a1c0c"; c.lineWidth = 2.5; c.beginPath(); c.roundRect(-37, -80, 74, 52, 9); c.fill(); c.stroke();
-    for (const x of [-42, 42]) {
-      c.fillStyle = "#3a322b"; c.fillRect(x - 8, -86, 16, 6); c.fillRect(x - 8, -36, 16, 6);
-      g = c.createLinearGradient(x - 7, 0, x + 7, 0); g.addColorStop(0, "#1f7f9c"); g.addColorStop(0.4, "#d8ffff"); g.addColorStop(1, "#5a3fd0"); c.fillStyle = g; c.fillRect(x - 6, -80, 12, 44); c.fillStyle = `rgba(255,255,255,${0.2 + Math.sin(t * 13 + x) * 0.2})`; c.fillRect(x - 6, -80, 12, 44);
-      c.strokeStyle = "#8c8176"; c.lineWidth = 4; c.beginPath(); c.moveTo(x, -86); c.lineTo(x * 0.86, -116); c.stroke(); c.fillStyle = "#e0a94a"; c.beginPath(); c.arc(x * 0.86, -118, 5.5, 0, TAU); c.fill();
-    }
-    c.strokeStyle = Math.sin(t * 50) > 0 ? "#d8ffff" : "#a98bff"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-36, -118); for (let i = 1; i < 8; i++) c.lineTo(-36 + i * 9, -122 - Math.sin(i / 8 * Math.PI) * 10 + Math.sin(t * 60 + i * 9) * 6); c.lineTo(36, -118); c.stroke();
+  // The lightning between the two brass balls: a new crackle twenty times a second
+  bolt(c, [[x0, y0], [x1, y1]], t) {
+    const f = Math.floor(t * 20), r = (n) => { const q = Math.sin(n * 127.1 + f * 311.7) * 43758.5; return q - Math.floor(q); };
+    const line = (s, high) => { const p = []; for (let i = 0; i <= 11; i++) { const k = i / 11, e = Math.sin(k * Math.PI); p.push([x0 + (x1 - x0) * k + (r(s + i * 2) - 0.5) * 12 * e, y0 + (y1 - y0) * k - e * high + (r(s + i * 3 + 7) - 0.5) * 34 * e]); } return p; };
+    const draw = (p, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); };
+    c.save(); c.lineJoin = c.lineCap = "round";
+    for (const [s, high, glow, w] of [[1, 40, "rgba(180,120,255,.35)", 3], [40, 28, "rgba(110,210,255,.4)", 4.5]]) { const p = line(s, high); draw(p, glow, w * 3.6); draw(p, glow, w * 2); draw(p, "#f2fdff", w);
+      const a = p[3 + Math.floor(r(s + 90) * 6)]; draw([a, [a[0] + (r(s + 91) - 0.5) * 40, a[1] - 7 - r(s + 92) * 9], [a[0] + (r(s + 93) - 0.5) * 70, a[1] - 18 - r(s + 94) * 14]], "rgba(200,240,255,.85)", 1.8); }
     c.restore();
   }
   bomb(c, b, t) {
