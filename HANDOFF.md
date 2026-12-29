@@ -3,6 +3,13 @@
 > **This is the current game: v3.0.42, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## v3.0.44: The Climb is twice as tall, and you have to earn the ride home
+- `js/climb.js`: 12 floors (was 6). Floors 6 to 11 are new: hooks, rolling girders, two hooks and a lift, lifts, hooks, the last lift. Everything is counted from `SLABS` (`TOP`, `ROOF`), so a new floor is just more lines in the lists. `INSIDE` = floors with walls, the rest is open steel.
+- `GIRDERS`: `ride` goes up when you step on it, `lift` goes up and down by itself, `roll` rolls on a rail. You are carried along on all three.
+- Many more bad guys, more on every floor (`CREW`).
+- The roof (`roofFight`): nobody is there. Three waves (`WAVES`), then the squad flies in and lands, he presses the remote, his own empty bike (`assets/sky/ride_empty.webp`) comes by itself, he steps up to it and they all take off while the tower falls. Timing in `PICKUP`, parking spots in `PARK`. In co-op both bikes come.
+- Owner's standing order: push to GitHub after every set of revisions.
+
 ## Ratini's Ring v1.11: test level, NOT in the game yet (ring.html, js/ring.js, assets/ring/)
 - A boxing match, Captain against Ratini, for a radio part. Open `ring.html` on its own; nothing in the game links to it or loads it. It has its own version number (`VERSION` in js/ring.js; also raise `?v=` in ring.html).
 - v1.11: `corner_thug` repainted, open empty hand so the horseshoe and the brick can both sit on it. The old `thug.webp` is still used for the leg grab.
@@ -411,7 +418,7 @@ Bots played full campaigns on keyboard, controller and touch, alone and in co-op
 
 ### v2.1.00, Claude, Dec 25 2026
 
-- **The Climb**, a vertical level after Level 4. Six floors: ladders and rolling barrels, planks that fall, a windy beam (hold down to brace), swinging hooks, a crane ride with welder wasps, and the roof with a Mile Zero CD and the hover bikes. Every floor is a checkpoint. Works for all four heroes and two players. It is on the level select as LVL 4½.
+- **The Climb**, a vertical level after Level 4. Six floors (twelve since v3.0.44): ladders and rolling barrels, planks that fall, a windy beam (hold down to brace), swinging hooks, a crane ride with welder wasps, and the roof with a Mile Zero CD and the hover bikes. Every floor is a checkpoint. Works for all four heroes and two players. It is on the level select as LVL 4½.
 - **Hooks:** a hook glows yellow when it is coming your way and looks dull when it is not. Letting go keeps your swing speed. Neighbouring hooks swing opposite each other so the next one comes to meet you. Hook to hook without landing builds a combo, and swinging into a villain kicks him away.
 - Dr. Pinfeather blows up the floors below (noise and dust only) and the tower falls when you reach the bikes.
 - Order now: Level 4, Blackpaw, The Climb, Blackpaw, flight, Level 5.

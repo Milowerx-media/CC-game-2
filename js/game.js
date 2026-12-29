@@ -2304,6 +2304,7 @@ function prepareRide() {
 let climbRun = null;
 const KO_KINDS = KO;
 const PINFEATHER_LINES = { 1: "Mind the gap! Hee hee hee!", 2: "Going up? I'm going BOOM!", 3: "I took out the stairs! And the lobby! And the plumbing!", 4: "Hold still! I'm trying to blow you up!" };
+const PINFEATHER_AT = { 1: 1, 2: 2, 3: 3, 4: 4, 6: 1, 8: 4, 10: 2 }; // which line he shouts on which floor of The Climb
 const climbHooks = {
   ...skyHooks,
   zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `THE CLIMB // ${name}`; },
@@ -2321,7 +2322,7 @@ function startClimb(floor = 0) {
   state.flight = { num: 5, dist: floor, climb: true };
   state.levelIndex = 4;
   prepareRide();
-  if (!climbRun) climbRun = new Climb({ state, fx, assets, hooks: climbHooks, drawPlayer, onFloor: (i) => { state.flight.dist = i; if (i) triggerCampaignAutoSave("CHECKPOINT"); if (PINFEATHER_LINES[i]) voices.speakLine(`climb_${i}`, PINFEATHER_LINES[i], "ratini"); } });
+  if (!climbRun) climbRun = new Climb({ state, fx, assets, hooks: climbHooks, drawPlayer, onFloor: (i) => { state.flight.dist = i; if (i) triggerCampaignAutoSave("CHECKPOINT"); const n = PINFEATHER_AT[i]; if (n) voices.speakLine(`climb_${n}`, PINFEATHER_LINES[n], "ratini"); } });
   climbRun.reset(floor);
   state.sky = climbRun;
   sound.setBossMode(false); sound.setInteriorMode(false);
@@ -2329,7 +2330,7 @@ function startClimb(floor = 0) {
   syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
   if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 6 / ${LEVELS_SHOWN}`;
   setMode("playing");
-  showBanner("THE CLIMB", "GET TO THE BIKES ON THE ROOF!", 2.6);
+  showBanner("THE CLIMB", "GET TO THE ROOF!", 2.6);
 }
 
 // Skyscraper climbs (js/highrise.js): the road is blocked, so over the top. The street stays loaded and waits.
@@ -2461,7 +2462,7 @@ function groundedCard() { state.levelIndex = 6; setMode("levelcard"); cuts.card(
 // Rides that count as levels. key = data-ride on the title screen and "stage" in a save. idx = the level each one leads to.
 const RIDES = {
   boat: { shown: 3, title: "HARBOR FIGHT", problem: "There's a storm over the harbor and the only way to the docks is by water. General Fang's speedboats know you're coming!" },
-  climb: { shown: 6, title: "THE CLIMB", problem: "The way up to the Sky-Fortress is in pieces. The hover bikes are on the roof of a bombed-out tower, and somebody took out the stairs!" },
+  climb: { shown: 6, title: "THE CLIMB", problem: "The way up to the Sky-Fortress is in pieces. The squad can only land on the roof of a bombed-out tower, and somebody took out the stairs!" },
   grounded: { shown: 9, title: "GROUNDED", problem: "Shot down over the badlands! No helium, one of the team is captured, and the only way out is across the valley floor." },
   mech: { shown: 12, title: "THE SHOWDOWN", problem: "Caliban is walking on the city in a robot forty stories tall. Good thing Socrates never throws anything away!" }
 };
@@ -3099,7 +3100,7 @@ function continueSavedCampaign() {
   if (saved.stage === "mech") { startShowdown(); return; }
   if (saved.stage === "grounded" && !saved.climbFloor) { startFlight(7); return; }
   if (saved.stage === "grounded") { startGrounded(Math.max(0, Math.min(6, saved.climbFloor || 0))); return; }
-  if (saved.stage === "climb") { startClimb(Math.max(0, Math.min(5, saved.climbFloor || 0))); return; }
+  if (saved.stage === "climb") { startClimb(Math.max(0, Math.min(11, saved.climbFloor || 0))); return; }
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
   whenStreetReady(meta.theme, () => {
     setMode("playing");
@@ -3332,7 +3333,7 @@ function showLevelComplete(note = "") {
       if (next) {
         selectLevel(state.levelIndex + 1);
         // Blackpaw explains the next job, then everybody flies there. (Level 8 is a hover bike level already, so it starts right away.)
-        if (next.num === 5) openBriefing("climb", () => startClimb()); // first you have to get up to the bikes
+        if (next.num === 5) openBriefing("climb", () => startClimb()); // first you have to get up to the roof
         else if (next.num === 6) openBriefing("rescue", () => openBriefing(6, () => startFlight(6))); // the Sky-Fortress is falling, and something comes to get them
         else if (next.num === 7) openBriefing(7, () => groundedCard()); // all four fly out, the Captain gets shot down
         else openBriefing(next.num, () => { if (FLIGHTS[next.num]) startFlight(next.num); else startGame(false, true); });
