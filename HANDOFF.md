@@ -1,7 +1,13 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.60, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.61, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.61: up to four players
+- Players 2, 3 and 4 are `MATES` in js/game.js: one slot each with his controls, controller and health card. They live in `state.player2 / player3 / player4`; `party()` is everybody. Seats and colors: js/join.js (`SEATS`, `TAG_COLORS`).
+- The join screen shows as many cards as there are controllers (keyboard + mouse counts as Player 1), up to four. During play a new controller joins by pressing A. Four heroes, so four different players; with four in, LB does nothing.
+- Works on the street, in the skyscrapers, on every ride, The Climb (four bikes on the roof), the harbor boat, home, and the giant robot (driver, cannon, fist, bathtub). Shops are still entered by Player 1. Ratini's Ring is still one player.
+- Enemies are not tougher with more players yet. With four players Grounded still puts Betto in the cage although somebody is playing him.
 
 ## v3.0.60: smaller, tougher Ratini; Map and Credits in the pause menu
 - Ratini on foot is a little shorter than the Captain (`k = 0.29` in `drawRatiniFoot`, was 0.5). On his Level 1 visit he takes 10 points (shot 1, punch 2, `TOUGH` in js/rival.js) before he runs. The first hit makes him complain, then he carries on.

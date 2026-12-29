@@ -1,6 +1,6 @@
 // Ratini's first visit (Level 1): he drops in front of you, insults you, calls his boys, nobody comes, he runs. Shooting him makes him flinch and complain; it takes TOUGH points to chase him off early, and then he drops money.
 // Uses his own drawings (js/ratini.js) and lines that are already recorded (ratini_4, 5, 6, 7).
-import { drawRatiniFoot } from "./ratini.js?v=572";
+import { drawRatiniFoot } from "./ratini.js?v=573";
 const GY = 636, FROM = 1450, MUST = 2000, UNTIL = 3300; // from FROM on he comes when it is quiet around you, from MUST on he comes anyway
 const TOUGH = 10, SHOT = 1, PUNCH = 2; // a shot now and then does not scare him
 const SAY = {
@@ -43,7 +43,7 @@ export class Rival {
   run() { this.face = 1; this.go("flee"); }
   hit(p, s) { // how many points he takes this frame
     let n = 0; const q = s.projectiles.find((b) => b.friendly && b.life > 0 && Math.abs(b.x - this.x) < 34 && b.y > GY - 112 && b.y < GY); if (q) { q.life = 0; n += SHOT; }
-    const fist = [p, s.player2].some((h) => h && h.punchTimer > 0 && Math.abs(h.footX - this.x) < 100 && Math.abs(h.footY - GY) < 90); if (fist && !this.punched) n += PUNCH; this.punched = fist; return n;
+    const fist = [p, s.player2, s.player3, s.player4].some((h) => h && h.punchTimer > 0 && Math.abs(h.footX - this.x) < 100 && Math.abs(h.footY - GY) < 90); if (fist && !this.punched) n += PUNCH; this.punched = fist; return n;
   }
   draw(ctx) { if (this.at === "wait" || this.at === "gone") return; ctx.save(); ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(this.x, GY + 2, 30, 7, 0, 0, 7); ctx.fill(); ctx.restore(); const shy = this.flinch > 0 ? Math.sin(this.t * 90) * 3 : 0; drawRatiniFoot(ctx, this.x + shy, this.y, { tilt: this.flinch > 0 ? -0.12 : 0, pose: this.pose, facing: this.face }); }
 }

@@ -2,13 +2,13 @@
 // The 3D picture is drawn on its own canvas and copied onto the game's canvas. Hearts, score, vials, bombs, supers, weapons and saving are the game's own.
 //   sea.js = waves, sky, wakes.   models.js = boats, wrecks, ramps, characters.   ../harborride.js = loading, and the fallback without 3D.
 import * as THREE from "./three.module.min.js";
-import { sea, height, U, makeSea, Wake } from "./sea.js?v=572";
-import { TEX, FACES, loadArt, loadHero, freeArt, speedboat, wreck, ramp, Card } from "./models.js?v=572";
-import { sound } from "../audio.js?v=572";
-import { KINDS } from "../magic.js?v=572";
-import { rideMagic, SkyRun, FLIGHTS, BOMB } from "../skyrun.js?v=572";
-import { cheer, countFreed, drawCheer } from "../redeyes.js?v=572";
-import { hiPic } from "../hires.js?v=572";
+import { sea, height, U, makeSea, Wake } from "./sea.js?v=573";
+import { TEX, FACES, loadArt, loadHero, freeArt, speedboat, wreck, ramp, Card } from "./models.js?v=573";
+import { sound } from "../audio.js?v=573";
+import { KINDS } from "../magic.js?v=573";
+import { rideMagic, SkyRun, FLIGHTS, BOMB } from "../skyrun.js?v=573";
+import { cheer, countFreed, drawCheer } from "../redeyes.js?v=573";
+import { hiPic } from "../hires.js?v=573";
 
 const W = 1280, H = 720;
 const RULES = { cruise: .72, speed: 23, boost: 38, turn: 1.25, hop: 7.8, reach: 165, arena: 330, bombHurt: 9, safe: 1.15 };
@@ -119,7 +119,7 @@ export class HarborRun {
     this.wrecks = [[150, 62, .5, 78, 7, -.6, .1], [-130, 120, 2.2, 62, 19, -.4, -.14], [40, -170, 1.3, 88, 31, -1.1, .07], [-190, -90, -.4, 56, 43, -.2, .2]].map(([x, z, h, L, seed, sink, tilt]) => { const g = wreck(L, seed); g.position.set(x, sink, z); g.rotation.set(-.045, h, tilt, "YXZ"); S.add(g); return { x, z, h, L: L * .47, W: L * .085, g }; });
     this.ramps = [[58, -22, Math.PI / 2], [-20, 86, .4], [-84, -58, 3.6], [118, 150, -1.2], [190, -60, 2.4]].map(([x, z, h]) => { const g = ramp(); g.rotation.order = "YXZ"; S.add(g); return { x, z, h, L: 6.2, W: 2.9, g }; });
     this.crews = {}; this.saveTex = {}; this.boomGeo = new THREE.PlaneGeometry(1, 1); this.ringGeo = new THREE.RingGeometry(.93, 1, 40, 1).rotateX(-Math.PI / 2); this.floats = []; this.loot = []; this.bombs = []; this.blobs = []; this.saved = []; this.booms = []; this.later = [];
-    this.rings = ["ring_tube", "ring_life", "ring_duck"].map((n) => hiPic(`assets/story/${n}.webp?v=572`)); this.ready = true;
+    this.rings = ["ring_tube", "ring_life", "ring_duck"].map((n) => hiPic(`assets/story/${n}.webp?v=573`)); this.ready = true;
   }
 
   // Leaving the harbor gives all the graphics memory back.
@@ -164,7 +164,7 @@ export class HarborRun {
 
   syncRiders() {
     const { state } = this.env;
-    [state.player, state.player2].forEach((p, i) => {
+    [state.player, state.player2, state.player3, state.player4].forEach((p, i) => {
       if (!p) { while (this.riders.length > i) { const r = this.riders.pop(); this.scene.remove(r.card.mesh); } return; }
       let r = this.riders[i]; if (r && r.id !== p.characterId) { this.scene.remove(r.card.mesh); r = null; }
       if (!r) { const card = new Card(3, .02); this.scene.add(card.mesh); r = this.riders[i] = { card, id: p.characterId, down: 0, cd: 0, bombs: BOMB.max, bombT: 0, muzzle: 0, aim: null, flash: 0 }; if (!FACES[r.id]) loadHero(r.id).catch(() => { }); }
@@ -249,12 +249,12 @@ export class HarborRun {
   gunner(r, i, inp, dt) {
     const p = r.p, P = this.P, two = this.riders.length > 1, mount = two ? i === 1 : true, s = Math.sin(P.h), c = Math.cos(P.h);
     for (const k of ["invulnTimer", "hurtTimer", "rapidTimer", "megaTimer", "superFlashTimer", "nibbleCooldown"]) p[k] = Math.max(0, (p[k] || 0) - dt); p.idleTime += dt; r.cd = Math.max(0, r.cd - dt); r.flash = Math.max(0, r.flash - dt); if (r.bombs < BOMB.max && (r.bombT -= dt) <= 0) { r.bombs++; r.bombT = BOMB.refill; }
-    if (r.down > 0 || this.sink > 0) return; let st = inp.stick; if (!st && i === 1 && this.up()[0] !== r) { const x = (inp.right ? 1 : 0) - (inp.left ? 1 : 0), y = (inp.down ? 1 : 0) - (inp.up ? 1 : 0); if (x || y) st = { x, y }; }
-    const dir = st ? this.camH - Math.atan2(st.x, -st.y) : P.h, wide = st ? 1.1 : i === 1 ? 3.2 : 1.9, other = this.riders[1 - i]; let best = null, bs = 1e9;
-    for (const e of this.foes) { if (e.hp <= 0) continue; const d = Math.hypot(e.x - P.x, e.z - P.z), a = Math.abs(wrap(Math.atan2(e.x - P.x, e.z - P.z) - dir)); if (d > RULES.reach || a > wide) continue; const v = d * (1 + a * (i === 1 && !st ? .3 : 1.1)) * (e === r.aim ? .72 : 1) * (i === 1 && other && other.aim === e ? 1.6 : 1); if (v < bs) { bs = v; best = e; } }
+    if (r.down > 0 || this.sink > 0) return; let st = inp.stick; if (!st && i && this.up()[0] !== r) { const x = (inp.right ? 1 : 0) - (inp.left ? 1 : 0), y = (inp.down ? 1 : 0) - (inp.up ? 1 : 0); if (x || y) st = { x, y }; }
+    const dir = st ? this.camH - Math.atan2(st.x, -st.y) : P.h, wide = st ? 1.1 : i ? 3.2 : 1.9, others = this.riders.filter((o) => o !== r); let best = null, bs = 1e9;
+    for (const e of this.foes) { if (e.hp <= 0) continue; const d = Math.hypot(e.x - P.x, e.z - P.z), a = Math.abs(wrap(Math.atan2(e.x - P.x, e.z - P.z) - dir)); if (d > RULES.reach || a > wide) continue; const v = d * (1 + a * (i && !st ? .3 : 1.1)) * (e === r.aim ? .72 : 1) * (i && others.some((o) => o.aim === e) ? 1.6 : 1); if (v < bs) { bs = v; best = e; } }
     if (!best) for (const m of this.floats) { if (m.dead) continue; const d = Math.hypot(m.x - P.x, m.z - P.z), a = Math.abs(wrap(Math.atan2(m.x - P.x, m.z - P.z) - dir)); if (d < 60 && a < .5 && d < bs) { bs = d; best = m; } } // nobody around: whatever floats dead ahead
     r.aim = best; let tx = P.x + Math.sin(dir) * 80, ty = P.y + 1.5, tz = P.z + Math.cos(dir) * 80; if (best) { const k = Math.hypot(best.x - P.x, best.z - P.z) / 150; tx = best.x + (best.vx || 0) * k; tz = best.z + (best.vz || 0) * k; ty = best.y + (best.f && !best.f.air ? 1.3 * best.big : .2); }
-    const m = mount ? P.gunAt(tx, ty, tz) : new V3(-.45, 2.1, .5).applyMatrix4(P.body.matrixWorld);
+    const m = mount ? P.gunAt(tx, ty, tz) : new V3([-.45, 0, .75, -.75][i], 2.1, [.5, 0, -.6, -1.3][i]).applyMatrix4(P.body.matrixWorld);
     if (inp.shoot && r.cd <= 0) { const rapid = p.rapidTimer > 0, magic = rideMagic(p), dmg = (p.profile.bulletDamage || 1) + (p.bonusDamage || 0) + (p.hasGoldenCannon ? 2 : 0) + (p.megaTimer > 0 ? 1 : 0); r.cd = (p.profile.shootCooldown || .2) * (rapid ? .62 : .8); const d = q0.set(tx - m.x, ty - m.y, tz - m.z).normalize().clone(); for (const a of rapid ? [-.05, 0, .05] : [0]) this.fire(m, d.x * Math.cos(a) + d.z * Math.sin(a) + rnd(-.006, .006), d.y + rnd(-.004, .004), d.z * Math.cos(a) - d.x * Math.sin(a) + rnd(-.006, .006), 150, 0, { dmg, r, magic }); if (mount) P.body.userData.gun.position.z = -.09; sound.playMagic(magic); }
     if (mount) P.body.userData.gun.position.z *= 1 - ease(18, dt); if (inp.super) this.superMove(r);
   }
@@ -353,7 +353,7 @@ export class HarborRun {
     const P = this.P, cam = this.cam.position, two = this.riders.length > 1;
     this.riders.forEach((r, i) => {
       const F = FACES[r.id], C = r.card; C.mesh.visible = Boolean(F) && r.down <= 0 && !(this.safe > 0 && Math.floor(this.t * 18) % 3 === 0 && this.sink <= 0 && !this.boosting); if (!C.mesh.visible) return;
-      const dk = i === 1; q0.set(two ? (dk ? .3 : -.35) : 0, dk ? .98 : .32, dk ? 1.05 : -.15).applyMatrix4(P.body.matrixWorld); const v = wrap(Math.atan2(cam.x - q0.x, cam.z - q0.z) - P.h), a = Math.abs(v), side = r.id === "betto"; C.h = side ? 3.35 : 3;
+      q0.set(two ? [-.35, .3, .5, -.5][i] : 0, [.32, .98, .4, .4][i], [-.15, 1.05, -.95, -1.55][i]).applyMatrix4(P.body.matrixWorld); const v = wrap(Math.atan2(cam.x - q0.x, cam.z - q0.z) - P.h), a = Math.abs(v), side = r.id === "betto"; C.h = side ? 3.35 : 3;
       if (F.back && a > 2.35) C.frame(F.back, 1, 1, 0, false); else if (F.front && a < .45) C.frame(F.front, 1, 1, 0, false); else if (F.q3 && a < 1.15) C.frame(F.q3, 1, 1, 0, v > 0); else { const e = r.aim, left = e && e.f ? this.screen(e.x, e.y, e.z).x < this.screen(P.x, P.y, P.z).x : P.turn < -.2 || (a < 2.35 && v > 0); C.frame(F.side || F.back, 1, 1, 0, left); }
       C.place(q0, cam, (P.roll + (P.stunt ? P.stunt.a : 0)) * -Math.cos(v) * -1 * (P.stunt ? 1 : .6)); C.mesh.material.color.setHex(r.flash > 0 ? 0xff9a80 : 0xf4f4ee);
     });
@@ -385,8 +385,8 @@ export class HarborRun {
     if (this.radioT > 0) { if (!this.env.captions || this.env.captions()) SkyRun.prototype.drawRadio.call(this, ctx); } else if (this.teachT > 0 && !this.done) this.hint(ctx, kind); ctx.restore();
   }
   marks(ctx) {
-    this.riders.forEach((r, i) => { const e = r.aim, two = this.riders.length > 1; if (two && r.down <= 0) { const s = this.screen(r.card.mesh.position.x, r.card.mesh.position.y + 3.3, r.card.mesh.position.z); ctx.fillStyle = "rgba(8,12,18,0.85)"; ctx.fillRect(s.x - 15, s.y - 9, 30, 17); ctx.fillStyle = i ? "#ffd166" : "#5ceeff"; ctx.font = "900 11px monospace"; ctx.textAlign = "center"; ctx.fillText(`P${i + 1}`, s.x, s.y + 4); }
-      if (!e || !e.f || e.hp <= 0) return; const s = this.screen(e.x, e.y + (e.f.air ? 0 : 1.3 * e.big), e.z); if (!s.ok) return; ctx.strokeStyle = i ? "rgba(255,209,102,0.7)" : "rgba(92,238,255,0.7)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, 30 + i * 5, 0, 7); ctx.stroke(); if (e.kind !== "boss") { ctx.fillStyle = "rgba(8,10,16,0.8)"; ctx.fillRect(s.x - 27, s.y + 38, 54, 7); ctx.fillStyle = "#ff5a3c"; ctx.fillRect(s.x - 26, s.y + 39, 52 * e.hp / e.maxHp, 5); } });
+    this.riders.forEach((r, i) => { const e = r.aim, two = this.riders.length > 1; if (two && r.down <= 0) { const s = this.screen(r.card.mesh.position.x, r.card.mesh.position.y + 3.3, r.card.mesh.position.z); ctx.fillStyle = "rgba(8,12,18,0.85)"; ctx.fillRect(s.x - 15, s.y - 9, 30, 17); ctx.fillStyle = ["#5ceeff", "#ffd166", "#7df09a", "#ff9bdc"][i]; ctx.font = "900 11px monospace"; ctx.textAlign = "center"; ctx.fillText(`P${i + 1}`, s.x, s.y + 4); }
+      if (!e || !e.f || e.hp <= 0) return; const s = this.screen(e.x, e.y + (e.f.air ? 0 : 1.3 * e.big), e.z); if (!s.ok) return; ctx.strokeStyle = ["rgba(92,238,255,0.7)", "rgba(255,209,102,0.7)", "rgba(125,240,154,0.7)", "rgba(255,155,220,0.7)"][i]; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, 30 + i * 5, 0, 7); ctx.stroke(); if (e.kind !== "boss") { ctx.fillStyle = "rgba(8,10,16,0.8)"; ctx.fillRect(s.x - 27, s.y + 38, 54, 7); ctx.fillStyle = "#ff5a3c"; ctx.fillRect(s.x - 26, s.y + 39, 52 * e.hp / e.maxHp, 5); } });
     const b = this.boss; if (b) { ctx.textAlign = "center"; ctx.font = "900 17px Inter, sans-serif"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(8,14,18,0.8)"; ctx.strokeText("SLUDGE GATOR", W / 2, 118); ctx.fillStyle = "#c6ff8a"; ctx.fillText("SLUDGE GATOR", W / 2, 118); ctx.fillStyle = "rgba(8,10,16,0.8)"; ctx.fillRect(W / 2 - 182, 126, 364, 14); ctx.fillStyle = "#8fd032"; ctx.fillRect(W / 2 - 180, 128, 360 * Math.max(0, b.hp / b.maxHp), 10); }
   }
   gauges(ctx) { const x = this.riders.length > 1 ? 196 : 308, y = 694; ctx.fillStyle = "rgba(8,12,18,0.72)"; ctx.beginPath(); ctx.roundRect(x - 92, y - 17, 232, 34, 17); ctx.fill(); ctx.font = "900 14px Inter, sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#ffd166"; ctx.fillText("BOOST", x - 76, y + 5); ctx.fillStyle = "rgba(255,255,255,0.14)"; ctx.fillRect(x - 16, y - 6, 140, 12); ctx.fillStyle = this.boost > .22 || this.boosting ? "#ff9f2e" : "#a8482c"; ctx.fillRect(x - 16, y - 6, 140 * this.boost, 12); }

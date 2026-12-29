@@ -3,12 +3,12 @@
 // You steer left and right, JUMP over what floats, DASH to ram, and the bow gun aims itself at whoever is ahead.
 // Heights: SEA is the waterline. swell() is the shape of the water, so boats ride the same waves you see.
 
-import { sound } from "./audio.js?v=572";
-import { hiPic } from "./hires.js?v=572";
-import { KINDS, drawBurst } from "./magic.js?v=572";
-import { rideMagic, SkyRun, FLIGHTS, FOES, FOE_SCALE, ART, BIKE, BODY, PLANE, project, courseKit, drawFire, clamp, lerp, ok } from "./skyrun.js?v=572";
-import { flapRider, talkOpen } from "./beaks.js?v=572";
-import { drawCheer, drawConfetti } from "./redeyes.js?v=572";
+import { sound } from "./audio.js?v=573";
+import { hiPic } from "./hires.js?v=573";
+import { KINDS, drawBurst } from "./magic.js?v=573";
+import { rideMagic, SkyRun, FLIGHTS, FOES, FOE_SCALE, ART, BIKE, BODY, PLANE, project, courseKit, drawFire, clamp, lerp, ok } from "./skyrun.js?v=573";
+import { flapRider, talkOpen } from "./beaks.js?v=573";
+import { drawCheer, drawConfetti } from "./redeyes.js?v=573";
 
 const W = 1280, H = 720, SEA = 30, TILE = 1280, BS = 0.55; // BS = how big the boats are (1 = the old ones)
 const GRAVITY = 1750, HOP = 690, HOLD = 560; // HOLD = lighter gravity while you keep jump held on the way up
@@ -36,7 +36,7 @@ Object.assign(FOES, {
 });
 
 const PICS = ["boat_hero", "boat_enemy", "harbor", "shipwreck", "sea_mine", "sea_planks", "sea_crate", "sea_barrel", "ring_tube", "ring_life", "ring_duck", "boat_jet", "ramp_wood", "ramp_steel", "swim"];
-function loadPics() { for (const n of PICS) if (!ART[n]) { ART[n] = hiPic(`assets/story/${n}.webp?v=572`); } }
+function loadPics() { for (const n of PICS) if (!ART[n]) { ART[n] = hiPic(`assets/story/${n}.webp?v=573`); } }
 
 // The shape of the water. u = distance along the harbor. It repeats every TILE so the waves can be painted once and slid along.
 const TAU = Math.PI * 2;
@@ -145,7 +145,7 @@ export class BoatRun extends SkyRun {
     r.face = r.turn = 1; // boats don't spin around: jump over whatever comes up behind you
     const quick = (p.profile.maxSpeed || 425) / 425, ax = (inp.right ? 1 : 0) - (inp.left ? 1 : 0), leaving = this.done;
     r.vx = lerp(r.vx, r.surge > 0 ? 900 : ax * 520 * quick, Math.min(1, dt * (r.surge > 0 ? 18 : 9)));
-    const start = this.riders.length > 1 ? (this.riders.indexOf(r) ? 250 : 530) : 340;
+    const start = [[340], [530, 250], [640, 420, 200], [720, 540, 360, 180]][Math.min(4, this.riders.length) - 1][this.riders.indexOf(r)];
     if (leaving) { r.vx = lerp(r.vx, 1150, Math.min(1, dt * 2.2)); r.x += r.vx * dt; }
     else if (this.t < 1.3) r.x = lerp(-300, start, 1 - (1 - this.t / 1.3) ** 3);
     else r.x = clamp(r.x + r.vx * dt, 130, 900);
@@ -405,7 +405,7 @@ export class BoatRun extends SkyRun {
     if (this.riders.length > 1) {
       const y = at.y - 116 * at.s;
       ctx.fillStyle = "rgba(8,12,18,0.85)"; ctx.fillRect(at.x - 15, y, 30, 17);
-      ctx.fillStyle = i ? "#ffd166" : "#5ceeff"; ctx.font = "900 11px monospace"; ctx.textAlign = "center"; ctx.fillText(i ? "P2" : "P1", at.x, y + 13);
+      ctx.fillStyle = ["#5ceeff", "#ffd166", "#7df09a", "#ff9bdc"][i]; ctx.font = "900 11px monospace"; ctx.textAlign = "center"; ctx.fillText(`P${i + 1}`, at.x, y + 13);
     }
   }
 

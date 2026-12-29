@@ -5,13 +5,13 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { drawRatini, loadRatini } from "./ratini.js?v=572";
-import { sound } from "./audio.js?v=572";
-import { hiPic, hiCell } from "./hires.js?v=572";
-import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=572";
-import { cheer, countFreed, drawChute } from "./redeyes.js?v=572";
-import { HERO_SIZE } from "./entities.js?v=572";
-import { flapRider, talkOpen } from "./beaks.js?v=572";
+import { drawRatini, loadRatini } from "./ratini.js?v=573";
+import { sound } from "./audio.js?v=573";
+import { hiPic, hiCell } from "./hires.js?v=573";
+import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=573";
+import { cheer, countFreed, drawChute } from "./redeyes.js?v=573";
+import { HERO_SIZE } from "./entities.js?v=573";
+import { flapRider, talkOpen } from "./beaks.js?v=573";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -51,9 +51,9 @@ function loadArt() {
     "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto", "turn_cockatoo", "turn_petra", "turn_socrates", "turn_betto",
     "v_ratini", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "p_hobart", "p_pinfeather", "p_caliban"];
   for (const n of names) {
-    ART[n] = hiPic(`assets/sky/${n}.webp?v=572`);
+    ART[n] = hiPic(`assets/sky/${n}.webp?v=573`);
   }
-  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=572";
+  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=573";
 }
 export const ok = (img) => img && img.complete && img.naturalWidth > 0;
 
@@ -374,7 +374,7 @@ export class SkyRun {
 
   syncRiders() {
     const { state } = this.env;
-    [state.player, state.player2].forEach((p, i) => {
+    [state.player, state.player2, state.player3, state.player4].forEach((p, i) => {
       if (!p) { this.riders.length = Math.min(this.riders.length, i); return; }
       const r = this.riders[i];
       if (!r) this.riders[i] = { p, x: 340 - i * 60, alt: 170 + i * 60, z: PLANE, face: 1, turn: 1, back: 0, vx: 0, va: 0, down: 0, cd: 0, flash: 0 };
@@ -975,7 +975,7 @@ export class SkyRun {
     if (this.riders.length > 1 && !r.way) {
       const y = at.y - (BIKE.h + 24) * at.s;
       ctx.fillStyle = "rgba(8,12,18,0.85)"; ctx.fillRect(at.x - 15, y, 30, 17);
-      ctx.fillStyle = i ? "#ffd166" : "#5ceeff"; ctx.font = "900 11px monospace"; ctx.textAlign = "center"; ctx.fillText(i ? "P2" : "P1", at.x, y + 13);
+      ctx.fillStyle = ["#5ceeff", "#ffd166", "#7df09a", "#ff9bdc"][i]; ctx.font = "900 11px monospace"; ctx.textAlign = "center"; ctx.fillText(`P${i + 1}`, at.x, y + 13);
     }
   }
 
@@ -1128,7 +1128,7 @@ export class SkyRun {
   drawRack(ctx, kind) {
     const key = { xbox: "LT", playstation: "L2", touch: "BOMB" }[kind] || "G", two = this.riders.length > 1;
     this.riders.forEach((r, i) => {
-      const x0 = W / 2 + (two ? (i ? 105 : -105) : 0), y = 694, n = r.bombs === undefined ? BOMB.max : r.bombs;
+      const x0 = (this.riders.length > 2 ? [440, 630, 820, 1010][i] + (this.riders.length === 3 ? 95 : 0) : W / 2 + (two ? (i ? 105 : -105) : 0)), y = 694, n = r.bombs === undefined ? BOMB.max : r.bombs;
       ctx.fillStyle = "rgba(8,12,18,0.72)"; ctx.beginPath(); ctx.roundRect(x0 - 92, y - 17, 184, 34, 17); ctx.fill();
       ctx.font = "900 14px Inter, sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#ffd166"; ctx.fillText(two ? `P${i + 1} BOMBS` : `${key} BOMBS`, x0 - 78, y + 5);
       for (let j = 0; j < BOMB.max; j++) {

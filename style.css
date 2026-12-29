@@ -4785,3 +4785,15 @@ body:has(#touch-controls:not(.hidden)) .no-touch { display: none; }
 
 /* v3.0.52: what got you, and what to do about it */
 .go-tip { font: 700 17px/1.35 Inter, system-ui, sans-serif; color: #ffe2a8; margin: -4px 0 14px; } .go-tip:empty { display: none; }
+
+/* v3.0.61: up to four players */
+.p2-hud.mate-3 { left: 184px; border-color: rgba(125, 240, 154, 0.65); } .p2-hud.mate-4 { left: 352px; border-color: rgba(255, 155, 220, 0.65); }
+.mate-3 .p2-tag { background: linear-gradient(135deg, #7df09a, #2fae62); } .mate-4 .p2-tag { background: linear-gradient(135deg, #ff9bdc, #d8559f); }
+.mate-3 .p2-callsign { color: #c9ffd8; } .mate-4 .p2-callsign { color: #ffd9f1; }
+.join-seat[data-seat="p2"].in { border-color: #ffd166; } .join-seat[data-seat="p3"].in { border-color: #7df09a; } .join-seat[data-seat="p4"].in { border-color: #ff9bdc; }
+.join-card:has(.join-seats.many) { max-width: 1180px; } .many { gap: 10px; } .many .join-seat { padding: 10px 6px; } .many .join-pic { height: 170px; } .many .join-hero { font-size: 14px; gap: 5px; } .many .join-hero button { width: 30px; } .many .join-dev { font-size: 13px; }
+@media (max-width: 1000px), (max-height: 480px) { .p2-hud.mate-3 { left: 150px; } .p2-hud.mate-4 { left: 284px; } }
+@media (max-height: 560px) { .many .join-pic { height: 84px; } }
+.p2-hud .p2-life, .p2-hud .p2-super-track { width: 126px; } .p2-hud.mate-3 { left: 176px; } .p2-hud.mate-4 { left: 336px; }
+.p2-hud.tight { width: 149px; box-sizing: border-box; } .tight .p2-callsign { white-space: nowrap; letter-spacing: 0; } .tight .p2-pad-tag { display: none; } .tight.lost .p2-pad-tag { display: inline; margin: 0; white-space: nowrap; } .tight.lost .p2-callsign { display: none; }
+@media (max-width: 1000px), (max-height: 480px) { .p2-hud .p2-life, .p2-hud .p2-super-track { width: 100px; } .p2-hud.tight { width: 123px; } .p2-hud.mate-3 { left: 146px; } .p2-hud.mate-4 { left: 276px; } .tight .p2-callsign { font-size: 8px; } }

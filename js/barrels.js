@@ -1,4 +1,4 @@
-import { drawHeld } from "./arsenal.js?v=572";
+import { drawHeld } from "./arsenal.js?v=573";
 // What you picked up, bolted onto the front of the gun: six glowing barrels (painted with Gemini). v3.0.20
 const CW = 400, CH = 230, FROM = 104;
 export const BARRELS = {
@@ -10,7 +10,7 @@ export const BARRELS = {
   rifle2: { cell: 5, glow: "255,80,60", name: "HEAVY RIFLED BARREL", desc: "Even stronger shots, for good." }
 };
 let img = null;
-export const barrelArt = () => { if (!img) { img = new Image(); img.src = "assets/gun_barrels.webp?v=572"; } return img.complete && img.naturalWidth > 0 ? img : null; };
+export const barrelArt = () => { if (!img) { img = new Image(); img.src = "assets/gun_barrels.webp?v=573"; } return img.complete && img.naturalWidth > 0 ? img : null; };
 export function barrelOf(p) {
   if (p && p.special) return "special";
   if (!p || p.bazookaAmmo > 0) return null;

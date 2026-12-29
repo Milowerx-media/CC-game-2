@@ -6,12 +6,12 @@
 // Buildings (js/bricks.js) break brick by brick and can be knocked over onto somebody.
 //
 // Everything is measured in pixels of the paintings: the street is y = 0, up is negative, a robot is about 1200 tall. The camera zooms out to fit both.
-import { HUE } from "./mechlines.js?v=572";
-import { sound } from "./audio.js?v=572";
-import { Bricks, City } from "./bricks.js?v=572";
-import { ART, BIKE, ok } from "./skyrun.js?v=572";
-import { hiPic } from "./hires.js?v=572";
-import { crew } from "./mechcrew.js?v=572";
+import { HUE } from "./mechlines.js?v=573";
+import { sound } from "./audio.js?v=573";
+import { Bricks, City } from "./bricks.js?v=573";
+import { ART, BIKE, ok } from "./skyrun.js?v=573";
+import { hiPic } from "./hires.js?v=573";
+import { crew } from "./mechcrew.js?v=573";
 
 const W = 1280, H = 720, G = 3000, RAD = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (t) => (t = clamp(t, 0, 1), t * t * (3 - 2 * t)), rnd = (a, b) => a + Math.random() * (b - a);
@@ -52,7 +52,7 @@ const P = {
   b_brick: {w: 447, h: 731},
   b_bank: {w: 440, h: 706}
 };
-const pics = {}; const pic = (n) => { if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/mech/${n}.webp?v=572`; } return ok(pics[n]) ? pics[n] : null; };
+const pics = {}; const pic = (n) => { if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/mech/${n}.webp?v=573`; } return ok(pics[n]) ? pics[n] : null; };
 
 // The same picture after a beating: 1 dented, 2 cracked, 3 about to fall apart. Painted once and kept
 const worn = {}; const wornPic = (n, k) => {
@@ -157,7 +157,7 @@ class Mech {
 const SRC = { shell: "gun", rocket: "fist", feather: "storm" };
 
 export class Showdown {
-  constructor(env) { this.env = env; this.K = { P, pic, JOINTS, CORE }; this.held = {}; this.hooksOn(); for (const n in P) pic(n); pic("city"); pic("inside"); if (!ART.ride_betto) ART.ride_betto = hiPic("assets/sky/ride_betto.webp?v=572"); this.riders = []; }
+  constructor(env) { this.env = env; this.K = { P, pic, JOINTS, CORE }; this.held = {}; this.hooksOn(); for (const n in P) pic(n); pic("city"); pic("inside"); if (!ART.ride_betto) ART.ride_betto = hiPic("assets/sky/ride_betto.webp?v=573"); this.riders = []; }
 
   // snap = what was already broken off when the last try ended
   reset(snap = null) {
@@ -173,21 +173,21 @@ export class Showdown {
   // Who sits where. Player 1 always drives. The others get their own hero's seat if it is free.
   seat() {
     const { state } = this.env, free = ["gun", "fist", "plane"], want = { petra: "gun", socrates: "fist", betto: "plane" }; this.crew = {}; const take = (i, hero) => { const r = want[hero] && free.includes(want[hero]) ? want[hero] : free[0]; if (!r) return; free.splice(free.indexOf(r), 1); this.crew[r] = i; };
-    if (state.player2) take(1, state.player2.characterId); this.free = free; this.riders = [{ p: state.player, down: 0 }]; if (state.player2) this.riders.push({ p: state.player2, down: 0 });
+    const mates = [state.player2, state.player3, state.player4].filter(Boolean); mates.forEach((q, n) => take(n + 1, q.characterId)); this.free = free; this.riders = [state.player, ...mates].map((p) => ({ p, down: 0 }));
   }
   joinPads(inputs) { // controllers 3 and 4 (and up): press anything and you are in
-    const extra = this.env.extraPads ? this.env.extraPads() : []; extra.forEach((q, n) => { const i = 2 + n; inputs[i] = q; if (q.any && !Object.values(this.crew).includes(i) && this.free.length) { const r = this.free.shift(); this.crew[r] = i; this.say(`PLAYER ${i + 1} IS IN! ${ROLE_NAME[r]}`, "#7eefff", 30); sound.playPowerup(); } });
+    const extra = this.env.extraPads ? this.env.extraPads() : []; extra.forEach((q, n) => { const i = Math.max(2, this.riders.length) + n; inputs[i] = q; if (q.any && !Object.values(this.crew).includes(i) && this.free.length) { const r = this.free.shift(); this.crew[r] = i; this.say(`PLAYER ${i + 1} IS IN! ${ROLE_NAME[r]}`, "#7eefff", 30); sound.playPowerup(); } });
   }
   get dist() { return this.boss2 ? Math.round((1 - this.boss2.core / CORE) * 100) : 0; }
 
   // ---------------------------------------------------------------- one frame
   update(dt, inputs) {
-    const { state, fx, hooks } = this.env; this.t += dt; fx.update(dt); if (state.player2 && !Object.values(this.crew).includes(1)) this.seat(); this.joinPads(inputs);
+    const { state, fx, hooks } = this.env; this.t += dt; fx.update(dt); if ([state.player2, state.player3, state.player4].some((q, n) => q && !Object.values(this.crew).includes(n + 1))) this.seat(); this.joinPads(inputs);
     if (this.hitstop > 0) { this.hitstop -= dt; this.shake = Math.max(0, this.shake - dt * 30); return; } if (this.slow > 0) { this.slow -= dt; dt *= 0.3; }
     const h = this.hero, b = this.boss2, was = this.intro; if (!this.cine) this.intro = Math.max(0, this.intro - dt); this.shake = Math.max(0, this.shake - dt * (this.shake > 30 ? 60 : 26)); this.lit = Math.max(0, this.lit - dt); this.moveTalk(dt); this.city.eye = this.cam.x; this.city.fill(this.cam.x);
     if (was > 1.7 && this.intro <= 1.7) this.say("ROUND ONE", "#ffd166", 74); if (was > 0.6 && this.intro <= 0.6) { this.say("FIGHT!", "#ff5a3c", 110); if (this.fresh) this.shout("paw", true); sound.playCutSlam ? sound.playCutSlam(true) : 0; }
-    const P1 = inputs[0] || {}, p = state.player; for (const q of [state.player, state.player2]) if (q) { q.hp = Math.max(1, q.hp); q.vx = 0; }
-    const punched = p.punchTimer > 0; if (punched) { p.punchTimer = 0; p.punchCooldown = 0.05; } p.punchCooldown = Math.max(0, (p.punchCooldown || 0) - dt); P1.punch = punched; if (state.player2) { const q = state.player2; if (inputs[1]) inputs[1].punch = q.punchTimer > 0; q.punchTimer = 0; q.punchCooldown = 0; }
+    const P1 = inputs[0] || {}, p = state.player; for (const q of [state.player, state.player2, state.player3, state.player4]) if (q) { q.hp = Math.max(1, q.hp); q.vx = 0; }
+    const punched = p.punchTimer > 0; if (punched) { p.punchTimer = 0; p.punchCooldown = 0.05; } p.punchCooldown = Math.max(0, (p.punchCooldown || 0) - dt); P1.punch = punched; [state.player2, state.player3, state.player4].forEach((q, n) => { if (!q) return; if (inputs[n + 1]) inputs[n + 1].punch = q.punchTimer > 0; q.punchTimer = 0; q.punchCooldown = 0; });
     if (this.cine) { if (P1.punch || P1.climb && this.cine.t > 1 || P1.lt || P1.rt || P1.shoot) this.cine.skip = this.cine.t > 1; this.cineStep(dt); }
     else if (this.over) { this.pods.far = this.pods.near = null; if (!this.lose) { delete h.lost.sf; delete h.lost.sn; } h.aim = h.aimFar = null; this.finish(dt); } else if (this.intro <= 0.6) { this.power(h, dt); this.power(b, dt); this.drive(h, P1, dt); this.crewWork(dt, inputs); this.think(b, h, dt); }
     this.body(h, b, dt); if (!b.held) this.body(b, h, dt); for (const m of [h, b]) m.turn = m.turn + clamp(m.face - m.turn, -dt * 3.4, dt * 3.4); this.city.update(dt); this.bricks.update(dt); this.moveShots(dt); this.moveTub(dt, inputs); this.moveAir(dt); this.moveParts(dt); this.zoom(dt);
@@ -407,7 +407,7 @@ export class Showdown {
     else if (s.kind === "feather") { c.fillStyle = "#f6f3e6"; c.beginPath(); c.ellipse(0, 0, 80, 15, 0, 0, 7); c.fill(); c.strokeStyle = "#ffcf5a"; c.lineWidth = 5; c.beginPath(); c.moveTo(-90, 0); c.lineTo(76, 0); c.stroke(); }
     else { const [col, len, w] = { shell: ["255,85,180", 150, 21], tracer: ["255,255,255", 60, 6], laser: ["255,80,50", 130, 15] }[s.kind]; c.globalCompositeOperation = "lighter"; c.lineCap = "round"; for (const [k, al] of [[2.4, 0.35], [1, 0.95]]) { c.strokeStyle = `rgba(${col},${al})`; c.lineWidth = w * k; c.beginPath(); c.moveTo(-len, 0); c.lineTo(0, 0); c.stroke(); } } c.restore();
   }
-  drawBoom(c, w) { if (!pics.boomA) { pics.boomA = new Image(); pics.boomA.src = "assets/sky/boom.webp?v=572"; } const k = w.t / 0.7, r = 190 * w.s * (0.5 + ease(k) * 0.8); c.save(); c.translate(w.x, w.y); c.rotate(w.a); c.globalAlpha = 1 - k; c.globalCompositeOperation = "lighter"; const g = c.createRadialGradient(0, 0, 4, 0, 0, r); g.addColorStop(0, "rgba(255,250,220,1)"); g.addColorStop(0.35, w.hue ? w.hue + "e6" : "rgba(255,170,60,.9)"); g.addColorStop(1, w.hue ? w.hue + "00" : "rgba(255,60,20,0)"); c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2); c.restore(); }
+  drawBoom(c, w) { if (!pics.boomA) { pics.boomA = new Image(); pics.boomA.src = "assets/sky/boom.webp?v=573"; } const k = w.t / 0.7, r = 190 * w.s * (0.5 + ease(k) * 0.8); c.save(); c.translate(w.x, w.y); c.rotate(w.a); c.globalAlpha = 1 - k; c.globalCompositeOperation = "lighter"; const g = c.createRadialGradient(0, 0, 4, 0, 0, r); g.addColorStop(0, "rgba(255,250,220,1)"); g.addColorStop(0.35, w.hue ? w.hue + "e6" : "rgba(255,170,60,.9)"); g.addColorStop(1, w.hue ? w.hue + "00" : "rgba(255,60,20,0)"); c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2); c.restore(); }
 
   hud(c, time) {
     const h = this.hero, b = this.boss2, bar = (x, w, k, col, right) => { c.fillStyle = "rgba(10,8,12,.82)"; c.beginPath(); c.roundRect(x - 5, 87, w + 10, 30, 6); c.fill(); c.strokeStyle = "#ffd166"; c.lineWidth = 2.5; c.stroke(); const g = c.createLinearGradient(0, 92, 0, 112); g.addColorStop(0, col[0]); g.addColorStop(1, col[1]); c.fillStyle = g; const q = w * clamp(k, 0, 1); c.fillRect(right ? x + w - q : x, 92, q, 20); };

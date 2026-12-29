@@ -1,39 +1,39 @@
-import { Rival } from "./rival.js?v=572";
-import { startTeaching, teach, teachAgain, teaching } from "./teach.js?v=572";
-import { drawRadio } from "./radio.js?v=572";
-import { KO, SHEETS } from "./bosssheets.js?v=572";
-import { KO_TIME, koPose } from "./bossanim.js?v=572";
-import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=572";
-import { loadBossAnim } from "./bossanim.js?v=572";
-import { Climb } from "./climb.js?v=572";
-import { Grounded } from "./grounded.js?v=572";
-import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=572";
-import { walkDepth } from "./depth.js?v=572";
-import { Sylvan } from "./sylvan.js?v=572";
-import { Showdown } from "./mech.js?v=572";
-import { closerBeast, updateBeasts } from "./beasts.js?v=572";
-import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=572";
-import { SquadRun } from "./squadrun.js?v=572";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=572";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=572";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=572";
-import { FREED, updateFreed } from "./redeyes.js?v=572";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=572";
-import { AssetStore } from "./sprites.js?v=572";
-import { sound } from "./audio.js?v=572";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, setHeat, takeFreeze } from "./feel.js?v=572";
-import { RECORDED_CLIPS, voices } from "./voices.js?v=572";
-import { Reveal } from "./reveal.js?v=572";
-import { Credits } from "./credits.js?v=572";
-import { BARRELS } from "./barrels.js?v=572";
-import { LockpickMinigame } from "./lockpick.js?v=572";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=572";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=572";
-import { BoatRun } from "./boatrun.js?v=572";
-import { RingBout } from "./ringbout.js?v=572";
-import { HarborRide, preloadHarbor } from "./harborride.js?v=572";
-import { LevelCuts } from "./levelcuts.js?v=572";
-import { DEV, DevTools } from "./devmode.js?v=572";
+import { Rival } from "./rival.js?v=573";
+import { startTeaching, teach, teachAgain, teaching } from "./teach.js?v=573";
+import { drawRadio } from "./radio.js?v=573";
+import { KO, SHEETS } from "./bosssheets.js?v=573";
+import { KO_TIME, koPose } from "./bossanim.js?v=573";
+import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=573";
+import { loadBossAnim } from "./bossanim.js?v=573";
+import { Climb } from "./climb.js?v=573";
+import { Grounded } from "./grounded.js?v=573";
+import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=573";
+import { walkDepth } from "./depth.js?v=573";
+import { Sylvan } from "./sylvan.js?v=573";
+import { Showdown } from "./mech.js?v=573";
+import { closerBeast, updateBeasts } from "./beasts.js?v=573";
+import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=573";
+import { SquadRun } from "./squadrun.js?v=573";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=573";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=573";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=573";
+import { FREED, updateFreed } from "./redeyes.js?v=573";
+import { JoinScreen, seats, seated, padOf, SEATS, TAG_COLORS } from "./join.js?v=573";
+import { AssetStore } from "./sprites.js?v=573";
+import { sound } from "./audio.js?v=573";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, setHeat, takeFreeze } from "./feel.js?v=573";
+import { RECORDED_CLIPS, voices } from "./voices.js?v=573";
+import { Reveal } from "./reveal.js?v=573";
+import { Credits } from "./credits.js?v=573";
+import { BARRELS } from "./barrels.js?v=573";
+import { LockpickMinigame } from "./lockpick.js?v=573";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=573";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=573";
+import { BoatRun } from "./boatrun.js?v=573";
+import { RingBout } from "./ringbout.js?v=573";
+import { HarborRide, preloadHarbor } from "./harborride.js?v=573";
+import { LevelCuts } from "./levelcuts.js?v=573";
+import { DEV, DevTools } from "./devmode.js?v=573";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -48,7 +48,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=572";
+} from "./level.js?v=573";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -66,14 +66,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=572";
-import { talkOpen } from "./beaks.js?v=572";
-import { KINDS, steerMagic } from "./magic.js?v=572";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=572";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=572";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=572";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=572";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=572";
+} from "./entities.js?v=573";
+import { talkOpen } from "./beaks.js?v=573";
+import { KINDS, steerMagic } from "./magic.js?v=573";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=573";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=573";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=573";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=573";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=573";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -101,11 +101,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=572";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=572";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=572";
+} from "./economy.js?v=573";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=573";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=573";
 
-export const GAME_VERSION = "v3.0.60";
+export const GAME_VERSION = "v3.0.61";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -941,7 +941,7 @@ window.addEventListener("gamepadconnected", (e) => {
 
 window.addEventListener("gamepaddisconnected", (e) => {
   const lost = e.gamepad ? e.gamepad.index : -1;
-  const inUse = (lost === gamepadState.activeIndex && lastDevice === "pad") || (state.player2 && lost === p2Gamepad.index);
+  const inUse = (lost === gamepadState.activeIndex && lastDevice === "pad") || MATES.some((m) => state[m.key] && lost === m.pad.index);
   if (inUse && state.mode === "playing") clearGamepadInputs(true);
   const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(isRealGameController) : [];
   if (pads.length === 0) {
@@ -957,15 +957,16 @@ let joinScreen = null, joinSpent = false;
 function openJoin(then) {
   if (!joinScreen) joinScreen = new JoinScreen({ real: isRealGameController, beep: () => { sound.unlock(); sound.playUiSelect(); }, ok: () => sound.playPowerup() });
   if (joinScreen.open) return;
-  const p2 = state.player2 ? state.player2.characterId : state.p2Hero;
-  joinScreen.show([state.selectedHero, p2 && p2 !== state.selectedHero ? p2 : pickDistinctP2Hero(state.selectedHero)], (ok, heroes) => {
+  const list = [state.selectedHero]; for (const m of MATES) { const h = state[m.key] ? state[m.key].characterId : state[m.hero]; list.push(h && !list.includes(h) ? h : ["petra", "socrates", "betto", "cockatoo"].find((q) => !list.includes(q) && !MATES.some((o) => o.n > m.n && state[o.hero] === q)) || ["petra", "socrates", "betto", "cockatoo"].find((q) => !list.includes(q))); }
+  joinScreen.show(list, (ok, heroes) => {
     state.coopEnabled = ok; joinSpent = true; clearGamepadInputs(false);
     if (ok) {
       const p1 = padOf(seats.p1, isRealGameController), b = padOf(seats.p2, isRealGameController), first = p1 || b;
       if (first) { gamepadState.activeIndex = gamepadState.usedIndex = first.index; gamepadState._nonStdRest = null; gamepadState.name = ""; updateGamepadUI(true, first.id || "Controller"); }
       lastDevice = "keyboard"; if (p1) noteDevice("pad"); else { syncControlsStrip(); syncButtonHints(); }
-      state.p2Hero = heroes[1]; if (heroes[0] !== state.selectedHero) selectHero(heroes[0]);
-      if (state.player2 && state.player2.characterId !== heroes[1]) state.player2.tagSwapTo(heroes[1], fx);
+      MATES.forEach((m, i) => { state[m.hero] = heroes[i + 1]; if (!seats[m.seat]) state[m.key] = null; });
+      if (heroes[0] !== state.selectedHero) selectHero(heroes[0]);
+      for (const m of MATES) if (state[m.key] && state[m.key].characterId !== state[m.hero]) state[m.key].tagSwapTo(state[m.hero], fx);
     }
     syncCoopToggleUI(); syncP2Hud();
     if (then) then(ok);
@@ -1041,7 +1042,7 @@ function pollGamepad(dt = 1 / 60) {
       return;
     }
     gamepadState.prevStart = startDown;
-    pollPlayer2Gamepad(dt, lone);
+    pollMates(dt, lone);
     return;
   }
 
@@ -1455,171 +1456,152 @@ function pollGamepad(dt = 1 / 60) {
   gamepadState.prevDDown = curDDown;
 
   // Poll Player 2 Controller (Xbox or PlayStation simultaneously — supports drop-in anytime!)
-  pollPlayer2Gamepad(dt);
+  pollMates(dt);
 }
 
 // === 2-PLAYER LOCAL CO-OP ENGINE (XBOX + PLAYSTATION SIMULTANEOUS CONTROLLERS!) ===
-const p2Input = {
+// Players 2, 3 and 4 each have a slot: his controls, his controller, and state.player2 / player3 / player4. Player 1 is state.player.
+const newMateInput = () => ({
   left: false, right: false, up: false, down: false, aimUp: false, lockAim: false, shoot: false,
   mouseLeft: false, mouseRight: false, dashHeld: false,
   gpLeft: false, gpRight: false, gpUp: false, gpDown: false, gpLockAim: false,
   gpAimActive: false, gpAimX: 0, gpAimY: 0, gpShoot: false, gpJumpHeld: false, gpDashHeld: false,
   touchLeft: false, touchRight: false, touchUp: false, touchDown: false, touchAimUp: false,
   touchJumpHeld: false, touchShoot: false, touchDashHeld: false, touchStickX: 0, touchStickY: 0
-};
+});
 
-const p2Gamepad = {
+const newMatePad = () => ({
   connected: false,
   index: -1,
   isPlayStation: false,
   name: "",
   prevA: false, prevB: false, prevX: false, prevY: false, prevSwap: false,
   prevLT: false, prevShoot: false, prevStart: false
-};
+});
+const MATES = [2, 3, 4].map((n) => ({ n, tag: `P${n}`, key: `player${n}`, seat: `p${n}`, hero: `p${n}Hero`, color: TAG_COLORS[n - 1], input: newMateInput(), pad: newMatePad(), sup: false }));
+const party = () => [state.player, state.player2, state.player3, state.player4].filter(Boolean);
+const heroTaken = (id, but) => party().some((h) => h !== but && h.characterId === id);
+function clearMates() { for (const m of MATES) { state[m.key] = null; m.pad.connected = false; m.pad.index = -1; } }
 
-function pickDistinctP2Hero(p1Hero = state.selectedHero) {
-  const order = ["petra", "socrates", "betto", "cockatoo"];
-  return order.find((h) => h !== p1Hero) || "petra";
+function freeHero(m) { // the hero he picked, or the first one nobody is playing
+  const ok = (h) => h && h !== state.selectedHero && !heroTaken(h, state[m.key]); if (ok(state[m.hero])) return state[m.hero];
+  return ["petra", "socrates", "betto", "cockatoo"].find(ok) || "petra";
 }
 
 function syncCoopToggleUI() {
   if (!ui.btnCoopToggle) return;
   ui.btnCoopToggle.classList.toggle("active", Boolean(state.coopEnabled));
-  ui.btnCoopToggle.textContent = state.coopEnabled ? "👥 2P CO-OP: ON" : "👥 2P CO-OP: OFF";
+  ui.btnCoopToggle.textContent = state.coopEnabled ? `👥 ${SEATS.filter((q) => seats[q]).length || 2} PLAYERS` : "👥 CO-OP: OFF";
 }
 
+// The little health cards of players 2, 3 and 4. The cards for 3 and 4 are copies of the one in index.html.
+function mateHud(m) {
+  if (m.ui) return m.ui; if (!ui.p2Hud) return null; let box = ui.p2Hud;
+  if (m.n > 2) { box = ui.p2Hud.cloneNode(true); box.id = `p${m.n}-hud`; box.querySelectorAll("[id]").forEach((q) => { q.dataset.part = q.id.replace("p2-", ""); q.removeAttribute("id"); }); box.querySelector(".life").replaceChildren(); ui.p2Hud.parentElement.appendChild(box); }
+  const part = (q) => box.querySelector(m.n > 2 ? `[data-part="${q}"]` : `#p2-${q}`); box.classList.add(`mate-${m.n}`); box.querySelector(".p2-tag").textContent = m.tag;
+  return (m.ui = { box, name: part("callsign"), pad: part("pad-tag"), life: part("hp-pips"), sup: part("super-fill") });
+}
 function syncP2Hud() {
-  if (!ui.p2Hud) return;
-  const showP2 = Boolean(state.player2 && !(state.flight && state.flight.mech) && (state.mode === "playing" || state.mode === "paused" || state.mode === "interior"));
-  ui.p2Hud.classList.toggle("hidden", !showP2);
-  if (!showP2) return;
-  const p2 = state.player2;
-  const prof = p2.profile;
-  if (ui.p2Callsign) ui.p2Callsign.textContent = prof.callsign;
-  if (ui.p2PadTag) {
-    ui.p2PadTag.textContent = p2Gamepad.connected
-      ? (p2Gamepad.isPlayStation ? "PS PAD" : "XBOX PAD")
-      : "CONNECT A PAD";
-  }
-  drawLife(ui.p2HpPips, p2);
-  if (ui.p2SuperFill) {
-    const pct = Math.max(0, Math.min(100, (p2.superCharge / (p2.maxSuper || 100)) * 100));
-    ui.p2SuperFill.style.width = `${pct}%`;
+  for (const m of MATES) {
+    const p2 = state[m.key], q = p2 || m.ui ? mateHud(m) : null; if (!q) continue;
+    const show = Boolean(p2 && !(state.flight && state.flight.mech) && (state.mode === "playing" || state.mode === "paused" || state.mode === "interior"));
+    q.box.classList.toggle("hidden", !show); if (!show) continue;
+    q.box.classList.toggle("tight", party().length > 2); q.box.classList.toggle("lost", !m.pad.connected);
+    q.name.textContent = p2.profile.callsign; q.pad.textContent = m.pad.connected ? (m.pad.isPlayStation ? "PS PAD" : "XBOX PAD") : "CONNECT A PAD";
+    drawLife(q.life, p2); q.sup.style.width = `${Math.max(0, Math.min(100, (p2.superCharge / (p2.maxSuper || 100)) * 100))}%`;
   }
 }
 
 const standing = (h) => Boolean(h && h.hp > 0 && !(h.coopReviveTimer > 0));
 // Who a boss goes after: the closest hero still on his feet.
 function bossTarget(big) {
-  const a = state.player, b = state.player2;
-  if (!standing(b)) return a;
-  if (!standing(a)) return b;
-  if (big.isInIntro) return a;
-  const da = Math.abs(a.footX - big.cx), db = Math.abs(b.footX - big.cx);
-  if (!big.coopTarget || !standing(big.coopTarget) || (big.coopTarget !== a && big.coopTarget !== b)) big.coopTarget = da <= db ? a : b;
-  const other = big.coopTarget === a ? b : a, dNow = big.coopTarget === a ? da : db, dOther = big.coopTarget === a ? db : da;
-  if (dOther < dNow - 90) big.coopTarget = other; // a little stubborn, so he doesn't flip back and forth between two heroes side by side
+  const up = party().filter(standing), a = state.player; if (!up.length) return a; if (up.length === 1) return up[0]; if (big.isInIntro) return up[0];
+  const d = (h) => Math.abs(h.footX - big.cx), near = up.reduce((q, h) => (d(h) < d(q) ? h : q)); if (!up.includes(big.coopTarget)) big.coopTarget = near;
+  if (d(near) < d(big.coopTarget) - 90) big.coopTarget = near; // a little stubborn, so he doesn't flip back and forth between two heroes side by side
   return big.coopTarget;
 }
 // Explosions reach Player 2 as well.
 function blastPlayer2(hits, x) {
-  const b = state.player2;
-  if (standing(b) && hits(b)) b.takeDamage(1, b.footX < x ? -1 : 1, fx);
+  for (const m of MATES) { const b = state[m.key]; if (standing(b) && hits(b)) b.takeDamage(1, b.footX < x ? -1 : 1, fx); }
 }
 // Going up the stairs or in and out of a building: Player 2 comes along.
 function bringPlayer2Along() {
-  const a = state.player, b = state.player2;
-  if (!b) return;
-  b.x = a.x - (a.facing || 1) * 56; b.y = a.y; b.vx = b.vy = 0; b.onLadder = false; b.activeLadder = null; b.crouching = false; b.invulnTimer = Math.max(b.invulnTimer, 0.8);
+  const a = state.player; for (const m of MATES) { const b = state[m.key]; if (!b) continue;
+  b.x = a.x - (a.facing || 1) * 56 * (m.n - 1); b.y = a.y; b.vx = b.vy = 0; b.onLadder = false; b.activeLadder = null; b.crouching = false; b.invulnTimer = Math.max(b.invulnTimer, 0.8); }
 }
 
-function spawnPlayer2(announce = true) {
+// Everybody who has a seat gets a hero. Player 2 always does once co-op is on.
+function spawnMates(announce = true) { for (const m of MATES) if (m.n === 2 || seats[m.seat]) spawnMate(m, announce); else state[m.key] = null; syncP2Hud(); }
+function spawnMate(m, announce = true) {
   if (!state.player) return;
   state.coopEnabled = true;
   syncCoopToggleUI();
-  const heroId = state.p2Hero && state.p2Hero !== state.selectedHero ? state.p2Hero : pickDistinctP2Hero(state.selectedHero);
-  state.p2Hero = heroId;
-  const spawnX = Math.max(40, state.player.x - 48);
-  state.player2 = new Player(spawnX, state.player.footY || GROUND_Y, heroId);
-  state.player2.coopReviveTimer = 0;
-  state.player2.bonusDamage = state.player.bonusDamage || 0;
-  state.player2.bonusMaxHp = state.player.bonusMaxHp || 0;
-  state.player2.maxHp = (state.player2.profile.maxHp || 4) + state.player2.bonusMaxHp;
-  state.player2.hp = state.player2.maxHp;
-  state.player2.invulnTimer = 1.6;
+  state[m.key] = null; const heroId = state[m.hero] = freeHero(m);
+  const p2 = state[m.key] = new Player(Math.max(40, state.player.x - 48 * (m.n - 1)), state.player.footY || GROUND_Y, heroId);
+  p2.coopReviveTimer = 0;
+  p2.bonusDamage = state.player.bonusDamage || 0;
+  p2.bonusMaxHp = state.player.bonusMaxHp || 0;
+  p2.maxHp = (p2.profile.maxHp || 4) + p2.bonusMaxHp;
+  p2.hp = p2.maxHp;
+  p2.invulnTimer = 1.6;
   syncP2Hud();
   if (announce) {
     sound.playPowerup();
-    fx.addShockwave(state.player2.footX, state.player2.y + 52, 115, "#ffd166");
-    fx.burstFeathers(state.player2.footX, state.player2.y + 46, 18, state.player2.profile.featherPalette);
-    showBanner("👥 PLAYER 2 JOINED THE FIGHT!", `${state.player2.profile.callsign} DROPPED IN! (LB/L1 = SWAP HERO)`, 2.8);
+    fx.addShockwave(p2.footX, p2.y + 52, 115, m.color);
+    fx.burstFeathers(p2.footX, p2.y + 46, 18, p2.profile.featherPalette);
+    showBanner(`👥 PLAYER ${m.n} JOINED THE FIGHT!`, `${p2.profile.callsign} DROPPED IN!${m.n < 4 ? " (LB/L1 = SWAP HERO)" : ""}`, 2.8);
     voices.sayCombatQuip(heroId, "powerup");
   }
 }
 
-function cycleP2Hero() {
-  if (!state.player2 || state.player2.coopReviveTimer > 0) return;
-  const order = ["cockatoo", "petra", "socrates", "betto"];
-  const curIdx = order.indexOf(state.player2.characterId);
-  for (let step = 1; step <= order.length; step++) {
-    const nextId = order[(curIdx + step) % order.length];
-    if (nextId !== state.selectedHero || order.length === 1) {
-      if (state.player2.tagSwapTo(nextId, fx)) {
-        state.p2Hero = nextId;
-        syncP2Hud();
-      }
-      break;
-    }
+function cycleMateHero(m) {
+  const p2 = state[m.key]; if (!p2 || p2.coopReviveTimer > 0) return;
+  const order = ["cockatoo", "petra", "socrates", "betto"], cur = order.indexOf(p2.characterId);
+  for (let step = 1; step < order.length; step++) {
+    const id = order[(cur + step) % order.length]; if (id === state.selectedHero || heroTaken(id, p2)) continue;
+    if (p2.tagSwapTo(id, fx)) { state[m.hero] = id; syncP2Hud(); } break;
   }
 }
 
-function triggerP2SuperMove() {
-  if (state.sky) { state.skySuper2 = true; return; }
-  const p2 = state.player2;
+function triggerMateSuper(m) {
+  if (state.sky) { m.sup = true; return; }
+  const p2 = state[m.key];
   if (!p2 || p2.coopReviveTimer > 0 || p2.superCharge < p2.maxSuper) return;
   p2.superCharge = 0;
   p2.invulnTimer = Math.max(p2.invulnTimer, 1.8);
   sound.playExplosion(true);
   fx.shake(18, 0.35);
-  fx.addShockwave(p2.footX, p2.y + 52, 240, "#ffd166");
+  fx.addShockwave(p2.footX, p2.y + 52, 240, m.color);
   const dir = p2.facing || 1;
-  for (let k = -2; k <= 2; k++) {
-    state.projectiles.push({
-      x: p2.cx + dir * 24,
-      y: p2.cy + k * 14,
-      vx: dir * 740,
-      vy: k * 65,
-      r: 14,
-      damage: 4,
-      friendly: true,
-      piercing: true,
-      hitIds: new Set(),
-      life: 1.4,
-      color: p2.profile.bulletColor || "#ffd166"
-    });
-  }
-  fx.addPopup(p2.footX, p2.y - 36, `⚡ P2 SUPER: ${p2.profile.name.toUpperCase()}!`, "#ffd166", 18);
+  for (let k = -2; k <= 2; k++) state.projectiles.push({ x: p2.cx + dir * 24, y: p2.cy + k * 14, vx: dir * 740, vy: k * 65, r: 14, damage: 4, friendly: true, piercing: true, hitIds: new Set(), life: 1.4, color: p2.profile.bulletColor || m.color });
+  fx.addPopup(p2.footX, p2.y - 36, `⚡ ${m.tag} SUPER: ${p2.profile.name.toUpperCase()}!`, m.color, 18);
   syncP2Hud();
 }
 
-function pollPlayer2Gamepad(dt = 1 / 60, forcedPad = null) {
+const eager = (list) => list.find((p) => p.buttons.some((b) => b && b.pressed)) || list[0] || null; // whoever is pressing something goes first
+// forcedPad: Player 1 is on the keyboard, so this controller belongs to Player 2
+function pollMates(dt, forcedPad = null) { for (const m of MATES) pollMate(m, dt, m.n === 2 ? forcedPad : null); }
+function pollMate(m, dt = 1 / 60, forcedPad = null) {
+  const p2Input = m.input, p2Gamepad = m.pad;
   const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(isRealGameController) : [];
-  // Pick forced solo pad (1-KB + 1-Pad Co-Op) OR any 2nd controller (Xbox + PlayStation simultaneous Co-Op!)
-  const mine = state.coopEnabled && seated() ? padOf(seats.p2, isRealGameController) : null;
-  const gp2 = forcedPad || (state.coopEnabled && seated() ? (mine && mine.index !== gamepadState.activeIndex ? mine : null) : pads.find((p) => p.index !== gamepadState.activeIndex)) || null;
+  // His own seat's controller. Without a seat: the next controller nobody is using, once everybody before him is in.
+  const set = state.coopEnabled && seated(), mine = set && seats[m.seat] ? padOf(seats[m.seat], isRealGameController) : null;
+  const used = new Set([gamepadState.activeIndex, ...MATES.filter((o) => o !== m && (o.n < m.n || state[o.key])).map((o) => o.pad.index)]), next = m.n === 2 || Boolean(state[`player${m.n - 1}`]);
+  const free = next && !state[m.key] && !seats[m.seat] ? eager(pads.filter((p) => !used.has(p.index))) : null;
+  const gp2 = forcedPad || (mine ? (mine.index !== gamepadState.activeIndex ? mine : null) : set && m.n === 2 ? null : set || m.n > 2 ? free : state[m.key] ? pads.find((p) => p.index !== gamepadState.activeIndex) : eager(pads.filter((p) => p.index !== gamepadState.activeIndex))) || null;
   if (!gp2) {
     const gone = p2Gamepad.connected;
     p2Gamepad.connected = false;
     p2Gamepad.index = -1;
-    if (gone && state.player2) syncP2Hud(); // shows CONNECT A PAD
+    if (gone && state[m.key]) syncP2Hud(); // shows CONNECT A PAD
     p2Input.gpLeft = false; p2Input.gpRight = false; p2Input.gpUp = false; p2Input.gpDown = false;
-    p2Input.gpAimActive = false; p2Input.gpShoot = false; p2Input.gpJumpHeld = false; p2Input.gpDashHeld = false;
+    p2Input.gpAimActive = false; p2Input.gpShoot = false; p2Input.gpJumpHeld = false; p2Input.gpDashHeld = false; for (const k of ["prevA", "prevStart", "prevShoot"]) p2Gamepad[k] = false;
     return;
   }
 
   p2Gamepad.connected = true;
   p2Gamepad.index = gp2.index;
-  p2Gamepad.name = gp2.id || "Controller 2";
+  p2Gamepad.name = gp2.id || `Controller ${m.n}`;
   p2Gamepad.isPlayStation = detectPlayStationController(gp2.id);
 
   const isNonStdSony = gp2.mapping !== "standard" && p2Gamepad.isPlayStation;
@@ -1645,20 +1627,24 @@ function pollPlayer2Gamepad(dt = 1 / 60, forcedPad = null) {
   const cA = b(0), cB = b(1), cX = b(2), cY = b(3), cSwap = b(4), cRB = b(5), cStart = b(9);
   const cShoot = rt || cRB;
 
-  if (!state.player2 && state.mode === "playing" && state.runTime > 3.2 && state.runTime < 60 && state.p2HintRun !== state.runId) {
-    state.p2HintRun = state.runId; // told once per run
-    showBanner("SECOND CONTROLLER READY", `PLAYER 2: PRESS ${p2Gamepad.isPlayStation ? "✕" : "A"} TO JOIN`, 2.6);
+  if (!state[m.key] && state.mode === "playing" && state.runTime > 3.2 && state.runTime < 60 && m.hintRun !== state.runId) {
+    m.hintRun = state.runId; // told once per run
+    showBanner(`${["SECOND", "THIRD", "FOURTH"][m.n - 2]} CONTROLLER READY`, `PLAYER ${m.n}: PRESS ${p2Gamepad.isPlayStation ? "✕" : "A"} TO JOIN`, 2.6);
   }
   // Seamless Drop-In Co-Op: Press A/✕, Start, or Shoot on Controller 2 anytime during gameplay or title!
-  if (!state.player2 && (state.mode === "playing" || state.mode === "title")) {
+  const twin = m.n > 2 && pads.some((p) => used.has(p.index) && [0, 7, 9].some((i) => p.buttons[i] && p.buttons[i].pressed && gp2.buttons[i] && gp2.buttons[i].pressed)); // some computers list one controller twice: the same button at the same instant is one person
+  if (!state.player2 && m.n === 2 && (state.mode === "playing" || state.mode === "title") || m.n > 2 && !state[m.key] && !twin && state.mode === "playing") {
     if ((cA && !p2Gamepad.prevA) || (cStart && !p2Gamepad.prevStart) || (cShoot && !p2Gamepad.prevShoot)) {
       if (state.mode === "title") {
         openJoin();
       } else {
+        if (m.n > 2) seats[m.seat] = { kind: "pad", index: gp2.index, id: gp2.id };
+        else {
         const on = pads.find((p) => p.index === gamepadState.activeIndex); // he pressed A in the middle of a game: he keeps this controller, and Player 1 keeps what he has
         seats.p1 = lastDevice === "pad" && on ? { kind: "pad", index: on.index, id: on.id } : { kind: "keys" };
-        seats.p2 = { kind: "pad", index: gp2.index, id: gp2.id };
-        spawnPlayer2(true);
+        seats.p2 = { kind: "pad", index: gp2.index, id: gp2.id }; seats.p3 = seats.p4 = null;
+        }
+        spawnMate(m, true);
         p2Gamepad.joinedAt = performance.now();
       }
     }
@@ -1678,21 +1664,21 @@ function pollPlayer2Gamepad(dt = 1 / 60, forcedPad = null) {
   p2Input.gpJumpHeld = cA;
   p2Input.gpDashHeld = cB;
 
-  if (state.player2 && !forcedPad && cStart && !p2Gamepad.prevStart && !(p2Gamepad.joinedAt > performance.now() - 400)) {
+  if (state[m.key] && !forcedPad && cStart && !p2Gamepad.prevStart && !(p2Gamepad.joinedAt > performance.now() - 400)) {
     if (state.mode === "playing") { pauseReturnMode = "playing"; setMode("paused"); }
     else if (state.mode === "paused") setMode(pauseReturnMode || "playing");
   }
   if (onTop()) {
     if (cA && !p2Gamepad.prevA) onTop().press();
-  } else if (state.mode === "playing" && state.player2 && state.player2.coopReviveTimer <= 0) {
-    const p2 = state.player2;
+  } else if (state.mode === "playing" && state[m.key] && state[m.key].coopReviveTimer <= 0) {
+    const p2 = state[m.key];
     if (cA && !p2Gamepad.prevA) { sound.unlock(); p2.queueJump(); }
     if (!cA && p2Gamepad.prevA) p2.releaseJump();
     if (cX && !p2Gamepad.prevX) { sound.unlock(); p2.tryPunch(fx, state.projectiles); }
     if (cB && !p2Gamepad.prevB) { sound.unlock(); p2.tryDash(fx); }
-    if (cY && !p2Gamepad.prevY) { sound.unlock(); triggerP2SuperMove(); }
-    if (cSwap && !p2Gamepad.prevSwap) { sound.unlock(); cycleP2Hero(); }
-    if (lt && !p2Gamepad.prevLT && state.sky) { sound.unlock(); if (state.sky.dropBomb) state.sky.dropBomb(state.sky.riders[1]); }
+    if (cY && !p2Gamepad.prevY) { sound.unlock(); triggerMateSuper(m); }
+    if (cSwap && !p2Gamepad.prevSwap) { sound.unlock(); cycleMateHero(m); }
+    if (lt && !p2Gamepad.prevLT && state.sky) { sound.unlock(); if (state.sky.dropBomb) state.sky.dropBomb(state.sky.riders[m.n - 1]); }
     else if (lt && !p2Gamepad.prevLT) {
       sound.unlock();
       // P2 throws a shared tactical bomb from P2's position!
@@ -1762,9 +1748,9 @@ const state = {
 
   level: null,
   coopEnabled: false,
-  p2Hero: "petra",
+  p2Hero: "petra", p3Hero: "socrates", p4Hero: "betto",
   player: new Player(120, GROUND_Y),
-  player2: null,
+  player2: null, player3: null, player4: null,
   enemies: [],
   miniBoss: null,
   boss: null,
@@ -1880,7 +1866,8 @@ function stepLevelPick(dir) {
 function cycleTagTeamHero() {
   if (state.sky && state.sky.boss2) return; // in the giant robot this button is the shield
   if (state.mode !== "playing" || state.player.coopReviveTimer > 0) return;
-  const order = ["cockatoo", "petra", "socrates", "betto"].filter((id) => !state.player2 || id !== state.player2.characterId); // never the same hero as Player 2
+  const order = ["cockatoo", "petra", "socrates", "betto"].filter((id) => !heroTaken(id, state.player)); // never the same hero as another player
+  if (order.length < 2) return;
   const nextHero = order[(order.indexOf(state.selectedHero) + 1) % order.length];
   if (state.player.tagSwapTo(nextHero, fx)) {
     state.selectedHero = nextHero;
@@ -2016,7 +2003,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=572`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=573`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2252,7 +2239,7 @@ const ratiniTalk = { said: new Set(), wait: 1.2 };
 function ratiniTalks(dt, health) {
   ratiniTalk.wait -= dt;
   if (ratiniTalk.wait > 0 || voices.speakingSpeaker) return; // never talks over anybody
-  const fits = (l) => !ratiniTalk.said.has(l.id) && (!l.first || state.miniBoss) && (!l.at || health <= l.at) && (!l.hero || state.selectedHero === l.hero || state.p2Hero === l.hero);
+  const fits = (l) => !ratiniTalk.said.has(l.id) && (!l.first || state.miniBoss) && (!l.at || health <= l.at) && (!l.hero || state.selectedHero === l.hero || heroTaken(l.hero));
   if (RATINI_LINES.every((l) => ratiniTalk.said.has(l.id) || l.hero)) ratiniTalk.said.clear(); // he has used them all: start over
   const line = RATINI_LINES.find((l) => l.at && fits(l)) || RATINI_LINES.find(fits);
   ratiniTalk.wait = 4.5 + Math.random() * 2.5;
@@ -2325,7 +2312,7 @@ function prepareRide() {
   p.setCharacter(state.selectedHero);
   p.onLadder = p.crouching = false; p.coopReviveTimer = 0;
   p.maxHp = (p.profile.maxHp || 4) + (p.bonusMaxHp || 0); p.hp = p.maxHp; p.invulnTimer = 1.6;
-  if (state.coopEnabled) spawnPlayer2(false); else state.player2 = null;
+  if (state.coopEnabled) spawnMates(false); else clearMates();
 }
 
 // The Climb (js/climb.js): the vertical level between Level 4 and the flight to the Sky-Fortress. floor = where to start after a knockout.
@@ -2386,7 +2373,7 @@ const towerHooks = {
   climbed: () => leaveTower(),
   back: () => { // walked away from the building at the bottom: on down the street, no cut
     const st = state, ox = TOWERS[st.levelIndex].x - 640; st.flight = null; st.sky = null; if (towerRun) towerRun.street = null; st.cameraX = Math.max(0, ox); fx.move(ox, GROUND_Y);
-    for (const p of [st.player, st.player2]) if (p) { p.x += ox; p.y = GROUND_Y - p.h; p.vy = 0; p.onLadder = false; p.activeLadder = null; }
+    for (const p of [st.player, st.player2, st.player3, st.player4]) if (p) { p.x += ox; p.y = GROUND_Y - p.h; p.vy = 0; p.onLadder = false; p.activeLadder = null; }
     const z = (st.level.zones || []).filter((q) => q.startX <= st.player.footX).pop(); if (z && ui.zoneName) ui.zoneName.textContent = z.name; syncMusicState();
   },
   trade: () => openPipboy(true, "THE SKY MARKET", "trade", { id: "skypip", name: "PIP" })
@@ -2404,22 +2391,22 @@ function startTower(floor = 0, again = false, walkIn = false) {
   const st = state, idx = st.levelIndex, x = TOWERS[idx].x; st.flight = { num: idx + 1, dist: floor, tower: true };
   st.checkpointX = Math.max(st.checkpointX || 0, x - 430); st.checkpointY = GROUND_Y; if (!floor && !again) triggerCampaignAutoSave("CHECKPOINT");
   st.projectiles = []; st.shockwaves = []; st.bombs = []; st.firePools = []; st.hitstop = 0;
-  if (!st.player2 && st.coopEnabled) spawnPlayer2(false);
-  for (const p of [st.player, st.player2]) if (p) { p.onLadder = false; p.activeLadder = null; p.crouching = false; p.coopReviveTimer = 0; if (again || p.hp <= 0) p.hp = p.maxHp; p.invulnTimer = 1.6; }
+  if (!st.player2 && st.coopEnabled) spawnMates(false);
+  for (const p of [st.player, st.player2, st.player3, st.player4]) if (p) { p.onLadder = false; p.activeLadder = null; p.crouching = false; p.coopReviveTimer = 0; if (again || p.hp <= 0) p.hp = p.maxHp; p.invulnTimer = 1.6; }
   if (!towerRun) towerRun = new Highrise({ input: () => getActiveInputProfile(), state, fx, assets, hooks: towerHooks, drawPlayer, street: streetPicture,
     front: (c, time, down, ox) => { // what hangs in front of the camera on the street slides out of the picture; a storm goes on
       if (storm.on) { drawStormSky(c, 0, 1280, time); drawStormRain(c, 0, 1280, time, down < -40); }
       if (down > -1100) { c.save(); c.translate(0, -down); drawForegroundPass(c, TOWERS[state.levelIndex].x - 640 + ox, time, 1280, 720, false); c.restore(); }
     }, onFloor: (i) => { state.flight.dist = i; if (state.econ) state.econ.tower = `${state.levelIndex}:${i}`; triggerCampaignAutoSave("CHECKPOINT"); } });
   if (!floor) { floor = towerStop(idx); st.flight.dist = floor; } // you had already climbed this far
-  const cam = st.cameraX, home = x - 640, zoom = getActiveCameraZoom(), zt = computeCameraZoomTransform(zoom, st.player.footX - cam, 1280, 720, st.player.footY - 96), at = [st.player, st.player2].filter(Boolean).map((p) => [p.footX - home, p.footY - GROUND_Y]);
+  const cam = st.cameraX, home = x - 640, zoom = getActiveCameraZoom(), zt = computeCameraZoomTransform(zoom, st.player.footX - cam, 1280, 720, st.player.footY - 96), at = [st.player, st.player2, st.player3, st.player4].filter(Boolean).map((p) => [p.footX - home, p.footY - GROUND_Y]);
   if (!again) towerRun.street = null; towerRun.reset(floor, idx); if (walkIn && !floor) { towerRun.street = streetPicture(); towerRun.enter({ ox: cam - home, ...zt }, at); } st.sky = towerRun; leavePictures(); sound.setBossMode(false); sound.setInteriorMode(false); syncHpHud(); syncP2Hud(); syncPowerupHud();
   setMode("playing"); showBanner(floor ? "BACK ON THE WALL" : "THE ROAD IS GONE", floor ? towerRun.floorName(floor) : "CLIMB! WATCH THE SKY!", 2.8);
 }
 let pushT = 0;
 function checkRoad(dt) { // walk into the wreck across the road and up you go
   if (!state.level || !state.level.deadEnd || state.mode !== "playing" || state.sky || state.hallTransition) return;
-  const live = [state.player, state.player2].filter((p) => p && p.hp > 0 && !(p.coopReviveTimer > 0)); const p = state.player, reach = Math.abs(p.footX - state.level.deadEnd.x + 234) < 34 && p.footY > GROUND_Y - 6 && (input.up || input.gpUp || input.touchUp); // or take the ladder
+  const live = [state.player, state.player2, state.player3, state.player4].filter((p) => p && p.hp > 0 && !(p.coopReviveTimer > 0)); const p = state.player, reach = Math.abs(p.footX - state.level.deadEnd.x + 234) < 34 && p.footY > GROUND_Y - 6 && (input.up || input.gpUp || input.touchUp); // or take the ladder
   pushT = holdRoad(state.level, live, state.enemies) || reach ? pushT + dt : 0;
   if (pushT > 0.12 && !state.miniBossLocked && !state.arenaLocked) { pushT = 0; 
     if (towerStop(state.levelIndex)) { sound.playDoorEnter(); startHallFadeTransition(() => startTower(0)); return; }
@@ -2428,7 +2415,7 @@ function checkRoad(dt) { // walk into the wreck across the road and up you go
 function leaveTower() {
   if (state.econ) state.econ.tower = "";
   if (towerRun) towerRun.street = null; const st = state, p = st.player, x = TOWERS[st.levelIndex].x + 300; st.flight = null; st.sky = null; st.hallTransition = { phase: "in", t: 0, dur: 0.35 }; st.hallFade = 1;
-  p.onLadder = false; p.activeLadder = null; p.crouching = false; p.facing = 1; p.vx = p.vy = 0; p.x = x - p.w / 2; p.y = GROUND_Y - p.h; p.invulnTimer = 1.6; bringPlayer2Along(); if (st.player2) st.player2.x = p.x + 60;
+  p.onLadder = false; p.activeLadder = null; p.crouching = false; p.facing = 1; p.vx = p.vy = 0; p.x = x - p.w / 2; p.y = GROUND_Y - p.h; p.invulnTimer = 1.6; bringPlayer2Along(); for (const m of MATES) if (st[m.key]) st[m.key].x = p.x + 60 * (m.n - 1);
   st.checkpointX = Math.max(st.checkpointX || 0, x); st.checkpointY = GROUND_Y; st.cameraX = Math.max(0, x - 420); if (ui.zoneName) { const z = (st.level.zones || []).filter((q) => q.startX <= x).pop(); if (z) ui.zoneName.textContent = z.name; }
   syncMusicState(); showBanner("OVER THE TOP!", "BACK ON THE STREET", 2.4); triggerCampaignAutoSave("CHECKPOINT");
 }
@@ -2445,7 +2432,7 @@ const homeHooks = {
   },
   leave: () => {
     const b = homeBack, st = state; st.sky = null; st.flight = null; homeBack = null; sound.setInteriorMode(false);
-    [st.player, st.player2].forEach((p, i) => { if (!p || !b) return; p.x = b.x - i * 56; p.y = b.y; p.vx = p.vy = 0; p.onLadder = false; p.activeLadder = null; p.zoff = 0; p.deep = null; p.invulnTimer = 2; });
+    [st.player, st.player2, st.player3, st.player4].forEach((p, i) => { if (!p || !b) return; p.x = b.x - i * 56; p.y = b.y; p.vx = p.vy = 0; p.onLadder = false; p.activeLadder = null; p.zoff = 0; p.deep = null; p.invulnTimer = 2; });
     if (b) { st.cameraX = b.cam; if (ui.zoneName) ui.zoneName.textContent = b.zone; if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = b.badge; if (ui.progressFill) ui.progressFill.style.width = b.fill; }
     st.hallFade = 1; st.hallTransition = { phase: "in", t: 0, dur: 0.35 }; setMode("playing"); syncMusicState(); showBanner("BACK TO WORK", "THE CITY NEEDS YOU", 2);
   }
@@ -2453,7 +2440,7 @@ const homeHooks = {
 function goHome() {
   const st = state, p = st.player; closeDialogue(); setMode("playing"); homeBack = { x: p.x, y: p.y, cam: st.cameraX, zone: ui.zoneName ? ui.zoneName.textContent : "", badge: ui.hudLevelBadge ? ui.hudLevelBadge.textContent : "", fill: ui.progressFill ? ui.progressFill.style.width : "" };
   if (!homeRun) homeRun = new Sylvan({ state, fx, assets, hooks: homeHooks, drawPlayer, make: (id) => new Player(0, GROUND_Y, id), playing: () => Boolean(jukebox.playing) });
-  st.projectiles = []; st.bombs = []; st.firePools = []; st.shockwaves = []; st.hitstop = 0; stopStorm(); for (const q of [p, st.player2]) if (q) { q.hp = q.maxHp; q.coopReviveTimer = 0; }
+  st.projectiles = []; st.bombs = []; st.firePools = []; st.shockwaves = []; st.hitstop = 0; stopStorm(); for (const q of [p, st.player2, st.player3, st.player4]) if (q) { q.hp = q.maxHp; q.coopReviveTimer = 0; }
   st.flight = { num: 0, dist: 0, sylvan: true }; homeRun.reset(); st.sky = homeRun; leavePictures(); ui.controlsStrip.classList.add("hidden"); sound.setBossMode(false); sound.setInteriorMode(true); syncHpHud(); syncP2Hud(); if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = "HOME"; if (ui.progressFill) ui.progressFill.style.width = "0%";
   sound.playPowerup(); showBanner("SHADOWED SYLVAN", "HOME OF THE FEATHERED FREEDOM FIGHTERS", 3.4);
 }
@@ -2491,8 +2478,8 @@ const mechHooks = {
   won: () => { state.flight = null; state.sky = null; sound.setBossMode(false); mechWon(); }
 };
 function extraPads() { // controllers 3 and 4: whatever is plugged in and not already Player 1 or 2
-  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(isRealGameController) : [], used = new Set([gamepadState.activeIndex, p2Gamepad.index, seats && seats.p1 && seats.p1.pad, seats && seats.p2 && seats.p2.pad].filter((v) => Number.isInteger(v)));
-  return pads.filter((g) => !used.has(g.index)).slice(state.player2 ? 0 : 1).slice(0, 2).map((g) => { const b = (i) => Boolean(g.buttons[i] && g.buttons[i].pressed), ax = g.axes[0] || 0, ay = g.axes[1] || 0, rx = g.axes[2] || 0, ry = g.axes[3] || 0; return { left: ax < -0.4 || b(14), right: ax > 0.4 || b(15), up: ay < -0.4 || b(12), down: ay > 0.4 || b(13), climb: b(0), dive: b(1), punch: b(2), shoot: b(7) || b(5), lt: b(6), rt: b(7), rb: b(5), stick: Math.hypot(rx, ry) > 0.4 ? { x: rx, y: ry } : null, any: g.buttons.some((q) => q.pressed) }; });
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(isRealGameController) : [], used = new Set([gamepadState.activeIndex, ...MATES.filter((m) => state[m.key]).map((m) => m.pad.index)]);
+  return pads.filter((g) => !used.has(g.index)).slice(state.player2 ? 0 : 1).slice(0, 4 - Math.max(2, party().length)).map((g) => { const b = (i) => Boolean(g.buttons[i] && g.buttons[i].pressed), ax = g.axes[0] || 0, ay = g.axes[1] || 0, rx = g.axes[2] || 0, ry = g.axes[3] || 0; return { left: ax < -0.4 || b(14), right: ax > 0.4 || b(15), up: ay < -0.4 || b(12), down: ay > 0.4 || b(13), climb: b(0), dive: b(1), punch: b(2), shoot: b(7) || b(5), lt: b(6), rt: b(7), rb: b(5), stick: Math.hypot(rx, ry) > 0.4 ? { x: rx, y: ry } : null, any: g.buttons.some((q) => q.pressed) }; });
 }
 function startShowdown(snap = null) {
   state.pickRide = ""; state.levelIndex = CAMPAIGN_LEVELS.length - 1; const kept = [state.score, state.kills]; state.flight = { num: 9, dist: 0, mech: true, snap }; prepareRide(); [state.score, state.kills] = kept; state.player.setCharacter("cockatoo"); // the Captain is in the head, whoever you are
@@ -2501,7 +2488,7 @@ function startShowdown(snap = null) {
   if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 12 / ${LEVELS_SHOWN}`; setMode("playing");
 }
 function mechWon() { openBriefing("end", () => credits.open(() => setMode("victory"))); }
-function groundedCard() { state.levelIndex = 6; setMode("levelcard"); cuts.card({ num: state.selectedHero === "betto" || (state.coopEnabled && state.p2Hero === "betto") ? "grounded_b" : "grounded", shown: 9, title: "GROUNDED", onDone: () => startFlight(7) }); }
+function groundedCard() { state.levelIndex = 6; setMode("levelcard"); cuts.card({ num: state.selectedHero === "betto" || heroTaken("betto") ? "grounded_b" : "grounded", shown: 9, title: "GROUNDED", onDone: () => startFlight(7) }); }
 
 // Ratini's Ring (js/ringbout.js, ring.html): he grabs the Power Tube at the end of Level 8 and you have to box him for it. round = 0 to 2.
 const bout = new RingBout();
@@ -2571,12 +2558,11 @@ function updateSky(dt) {
     aim: !isControllerAttached() && input.mouseAimActive && (input.mouseShoot || input.shoot) ? { x: input.mouseWorldX - (state.cameraX || 0), y: input.mouseWorldY } : null,
     stick: solo && Math.hypot(input.gpAimX || 0, input.gpAimY || 0) > 0.4 ? { x: input.gpAimX, y: input.gpAimY } : null
   };
-  const p2 = {
-    left: p2Input.gpLeft, right: p2Input.gpRight, up: p2Input.gpUp, down: p2Input.gpDown,
-    climb: p2Input.gpJumpHeld, dive: p2Input.gpDashHeld, stickAlt: dead(p2Input.gpAimY), shoot: p2Input.gpShoot, super: state.skySuper2, lt: p2Input.gpLT, rt: p2Input.gpRT, rb: p2Input.gpRB, stick: Math.hypot(p2Input.gpAimX || 0, p2Input.gpAimY || 0) > 0.4 ? { x: p2Input.gpAimX, y: p2Input.gpAimY } : null
-  };
-  state.skySuper1 = state.skySuper2 = false;
-  if (state.flight && state.flight.tower) updateStorm(dt, "city", true, true); state.sky.update(dt, [p1, p2]); if (!state.sky) return;
+  const others = MATES.map((m) => { const q = m.input, sup = m.sup; m.sup = false; return {
+    left: q.gpLeft, right: q.gpRight, up: q.gpUp, down: q.gpDown, climb: q.gpJumpHeld, dive: q.gpDashHeld, stickAlt: dead(q.gpAimY), shoot: q.gpShoot, super: sup, lt: q.gpLT, rt: q.gpRT, rb: q.gpRB,
+    stick: Math.hypot(q.gpAimX || 0, q.gpAimY || 0) > 0.4 ? { x: q.gpAimX, y: q.gpAimY } : null }; });
+  state.skySuper1 = false;
+  if (state.flight && state.flight.tower) updateStorm(dt, "city", true, true); state.sky.update(dt, [p1, ...others]); if (!state.sky) return;
   const p = state.player;
   if (ui.superFill) {
     const pct = Math.max(0, Math.min(100, (p.superCharge / p.maxSuper) * 100));
@@ -2590,7 +2576,7 @@ function updateSky(dt) {
 }
 
 // Whoever is still walking around inside a painting comes back to the street. Every new level, climb or ride starts with this.
-function leavePictures() { for (const p of [state.player, state.player2]) if (p) { p.deep = null; p.zoff = 0; } }
+function leavePictures() { for (const p of [state.player, state.player2, state.player3, state.player4]) if (p) { p.deep = null; p.zoff = 0; } }
 function buildFreshRun(fromCheckpoint = false, opts = {}) {
   leavePictures(); if (state.player) state.player.hurtBy = "";
   if (!fromCheckpoint && state.econ) state.econ.tower = "";
@@ -2802,9 +2788,9 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   state.player.coopReviveTimer = 0;
   // Player 2 is in once co-op is on (a second controller turns it on by pressing A, RT or Start).
   if (state.coopEnabled) {
-    spawnPlayer2(false);
+    spawnMates(false);
   } else {
-    state.player2 = null;
+    clearMates();
     syncP2Hud();
   }
   state.cameraX = Math.max(0, prevCheckpointX - 300);
@@ -2941,8 +2927,8 @@ function drawWard() {
 function syncHpHud() { drawLife(ui.hpPips, state.player); drawWard(); }
 let lifeSeen = ""; // every frame: did anybody's health or shield change? Then the bars can never lag behind.
 function watchLife() {
-  const key = [state.player, state.player2].map((p) => (p ? `${p.hp}/${p.maxHp}/${p.shieldCharges || 0}/${p.wornArmor ? p.wornArmor.durability : 0}` : "-")).join();
-  if (key === lifeSeen) return; lifeSeen = key; syncHpHud(); drawLife(ui.p2HpPips, state.player2);
+  const key = [state.player, state.player2, state.player3, state.player4].map((p) => (p ? `${p.hp}/${p.maxHp}/${p.shieldCharges || 0}/${p.wornArmor ? p.wornArmor.durability : 0}` : "-")).join();
+  if (key === lifeSeen) return; lifeSeen = key; syncHpHud(); syncP2Hud();
 }
 
 function syncScoreHud() {
@@ -3316,7 +3302,7 @@ function gunReveal(kind, bought = false) {
   if (seen[kind] && !bought) return;
   seen[kind] = true;
   resetTouchInputs(); input.shoot = input.mouseShoot = input.touchShoot = false;
-  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=572`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
+  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=573`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
 }
 if (document.fonts && document.fonts.load) document.fonts.load("400 40px CutHeadline").catch(() => {});
 
@@ -3359,7 +3345,7 @@ function devSkipAhead() {
   if (b.triggerX < 900000) stops.push(b.triggerX - 180);
   const next = stops.filter((x) => x > p.x + 40).sort((x, y) => x - y)[0];
   const x = Math.min(p.x + 2200, next === undefined ? p.x + 400 : next);
-  for (const body of [p, state.player2]) {
+  for (const body of [p, state.player2, state.player3, state.player4]) {
     if (!body) continue;
     body.x = x - (body === p ? 0 : 60); body.y = 300; body.vx = 0; body.vy = 0; body.onLadder = false; body.invulnTimer = Math.max(body.invulnTimer, 1.5);
   }
@@ -3526,7 +3512,7 @@ function helpingHand() {
   state.sameSpot = state.lastSpot === spot ? (state.sameSpot || 1) + 1 : 1;
   state.lastSpot = spot;
   if (state.sameSpot < 2) return;
-  for (const b of [state.player, state.player2]) if (b) { b.shieldCharges = Math.max(b.shieldCharges || 0, Math.min(3, state.sameSpot)); b.superCharge = b.maxSuper; }
+  for (const b of [state.player, state.player2, state.player3, state.player4]) if (b) { b.shieldCharges = Math.max(b.shieldCharges || 0, Math.min(3, state.sameSpot)); b.superCharge = b.maxSuper; }
   syncPowerupHud();
 }
 
@@ -4769,7 +4755,7 @@ function loadHallwayFloor(hallDoor, floorNum, spawnSide = "left") {
 const HUT_THUGS = [["riot", "catTrooper"], ["mole", "riot"], ["catTrooper", "mongrel"], ["greaseRat", "riot"], ["riotLynx", "ferret"], ["cricket", "toad"], ["catTrooper", "chainWolf"]];
 // === ROOM RAIDS (js/raid.js): the plan first, then in through the door, the back wall or the roof ===
 const raidApi = {
-  state, fx, heroes: () => [state.player, state.player2].filter((h) => h && h.hp > 0 && !(h.coopReviveTimer > 0)),
+  state, fx, heroes: () => [state.player, state.player2, state.player3, state.player4].filter((h) => h && h.hp > 0 && !(h.coopReviveTimer > 0)),
   spawn: (s) => new Enemy(s), banner: (a, b, s) => showBanner(a, b, s), score: (n, x, y, t) => addScore(n, x, y, t),
   stars: (n, R) => {
     const water = [0, 15, 30, 50][n]; state.econ.vials += water; syncCapsHud(); state.player.hp = Math.min(state.player.maxHp, state.player.hp + 1); syncHpHud(); addScore(1000 * n, state.player.footX, state.player.y - 40, "BUILDING CLEAR!");
@@ -6118,12 +6104,12 @@ if (ui.btnCoopToggle) {
   ui.btnCoopToggle.addEventListener("click", () => {
     sound.unlock();
     sound.playUiSelect();
-    if (state.coopEnabled) { state.coopEnabled = false; seats.p1 = seats.p2 = null; syncCoopToggleUI(); return; }
+    if (state.coopEnabled) { state.coopEnabled = false; for (const q of SEATS) seats[q] = null; clearMates(); syncCoopToggleUI(); return; }
     openJoin((ok) => { if (ok) { gamepadState.titleRow = 2; gamepadState.titleBtnIdx = 0; syncTitleGamepadFocus(); } });
   });
 }
 if (ui.btnPlayersPause) ui.btnPlayersPause.addEventListener("click", () => openJoin((ok) => {
-  if (!ok) { state.player2 = null; p2Gamepad.connected = false; } else if (!state.player2 && state.player) spawnPlayer2(false);
+  if (!ok) clearMates(); else if (state.player) for (const m of MATES) if (seats[m.seat] && !state[m.key]) spawnMate(m, false);
   syncP2Hud(); setMode(pauseReturnMode || "playing");
 }));
 if (ui.btnHighscores) ui.btnHighscores.addEventListener("click", () => setMode("scores"));
@@ -6575,7 +6561,7 @@ const depthApi = {
 // The creatures (js/beasts.js): what they may know about the game, and what they knock over on the way through.
 const beastApi = {
   state,
-  live: () => [state.player, state.player2].filter((h) => h && h.hp > 0 && !(h.coopReviveTimer > 0) && !h.deep),
+  live: () => [state.player, state.player2, state.player3, state.player4].filter((h) => h && h.hp > 0 && !(h.coopReviveTimer > 0) && !h.deep),
   locked: () => Boolean(state.miniBossLocked || state.arenaLocked || state.hallTransition || state.interior || state.doorWalk),
   reveal: (b) => { state.slowmo = 0.42; state.hitstop = 0.07; sound.playExplosion(true); sound.playCreature(b.pitch(), 1.2); rumbleGamepad(1, 1, 420); showBanner("WHOA! WHAT IS THAT?!", b.beast.name, 1.9); },
   trampled: (en) => { fx.addPopup(en.cx, en.y - 12, "TRAMPLED!", "#ffb84d", 15); spawnEnemyLootDrop(en); },
@@ -6585,7 +6571,7 @@ const beastApi = {
   }
 };
 function stompGiants(dt) {
-  for (const p of [state.player, state.player2]) {
+  for (const p of [state.player, state.player2, state.player3, state.player4]) {
     if (!p || p.hp <= 0 || p.deep || p.onLadder || p.coopReviveTimer > 0) continue;
     for (const en of state.enemies) {
       if (!en.giant || en.dead || en.flankWaiting || p.vy <= 30 || p.onGround) continue;
@@ -6636,7 +6622,7 @@ function updatePlaying(dt) {
   const p = state.player;
   if (state.combo >= 2) ui.comboTime.style.transform = `scaleX(${Math.max(0, Math.min(1, state.comboTimer / TUNE.comboTime))})`;
   const mods = (state.econ && state.econ.mods) || [];
-  for (const hero of [p, state.player2]) if (hero) { hero.pierce = mods.includes("pierce"); hero.twinDash = mods.includes("dash"); hero.blastCore = mods.includes("blast"); }
+  for (const hero of [p, state.player2, state.player3, state.player4]) if (hero) { hero.pierce = mods.includes("pierce"); hero.twinDash = mods.includes("dash"); hero.blastCore = mods.includes("blast"); }
   const boomSize = p.blastCore ? TUNE.blastCore : 1;
   { // villains only attack when you can see them
     const zoom = getActiveCameraZoom(), zt = computeCameraZoomTransform(zoom, p.footX - state.cameraX, 1280, 720, p.footY - 96);
@@ -6788,9 +6774,9 @@ function updatePlaying(dt) {
       p.invulnTimer = 1.4;
       fx.shake(10, 0.25);
       showBanner("CHASM RECOVERY", "RESPAWNED AT LAST BEACON", 1.8);
-    } else if (standing(state.player2)) { // out of hearts, but Player 2 can still get him up
-      p.hp = 0; syncHpHud();
-      p.x = state.player2.x; p.y = state.player2.y; p.vx = p.vy = 0;
+    } else if (party().slice(1).some(standing)) { // out of hearts, but a partner can still get him up
+      const by = party().slice(1).find(standing); p.hp = 0; syncHpHud();
+      p.x = by.x; p.y = by.y; p.vx = p.vy = 0;
     } else {
       p.hp = 0;
       syncHpHud();
@@ -7136,7 +7122,7 @@ function updatePlaying(dt) {
     state.projectiles = state.projectiles.filter((pr) => pr.friendly);
     state.shockwaves = [];
     state.levelCleared = true; // from here on: no wandering into a building, no saving over the next level
-    for (const b of [state.player, state.player2]) if (b) b.invulnTimer = Math.max(b.invulnTimer, 5.5);
+    for (const b of [state.player, state.player2, state.player3, state.player4]) if (b) b.invulnTimer = Math.max(b.invulnTimer, 5.5);
     sound.setBossMode(false);
     syncMusicState();
     ui.bossHud.classList.add("hidden");
@@ -7172,7 +7158,7 @@ function updatePlaying(dt) {
       const arena = foe === state.miniBoss ? state.level.miniBossArena : state.level.bossArena;
       partItem = { x: Math.max(arena.left + 160, Math.min(arena.right - 160, foe.cx || p.footX + 200)), y: GROUND_Y, kind: "part", part, fall: 0.9 };
       state.level.pickups.push(partItem);
-      for (const hero of [p, state.player2]) if (hero) hero.invulnTimer = Math.max(hero.invulnTimer, 60);
+      for (const hero of [p, state.player2, state.player3, state.player4]) if (hero) hero.invulnTimer = Math.max(hero.invulnTimer, 60);
     }
     const dropped = state.time;
     const endedLevel = state.level;
@@ -7826,7 +7812,7 @@ function updatePlaying(dt) {
   if (lvl.raid) updateRaid(dt, lvl, raidApi);
   // Update Enemies, Enemy Punches & Contact Damage
   // Who is first in line on each side of the hero he is after?
-  for (const h of [p, state.player2]) {
+  for (const h of [p, state.player2, state.player3, state.player4]) {
     if (!h) continue; const near = { [-1]: [], 1: [] };
     for (const en of state.enemies) if (!en.dead && !en.isBug && en.onGround !== undefined && !en.dive && en.after === h.characterId && Math.abs(en.cx - h.footX) < 620 && Math.abs(en.y + en.h - h.footY) < 230) near[en.cx < h.footX ? -1 : 1].push(en);
     for (const side of [-1, 1]) near[side].sort((a, b) => Math.abs(a.cx - h.footX) - Math.abs(b.cx - h.footX)).forEach((en, i) => { en.queue = i; });
@@ -7835,10 +7821,7 @@ function updatePlaying(dt) {
     if (en.dead) continue;
     if (!en.flankWaiting && !en.hordeMember && Math.abs(en.x - p.x) > 1350) continue;
     // Go after whichever hero is closest and still standing.
-    const mate = state.player2;
-    const mateUp = mate && mate.hp > 0 && !(mate.coopReviveTimer > 0);
-    const p1Up = p.hp > 0 && !(p.coopReviveTimer > 0);
-    const hero = mateUp && (!p1Up || Math.abs(mate.footX - en.cx) < Math.abs(p.footX - en.cx)) ? mate : p, target = closerBeast(en, hero);
+    const up = party().filter(standing), hero = up.length ? up.reduce((q, h) => (Math.abs(h.footX - en.cx) < Math.abs(q.footX - en.cx) ? h : q)) : p, target = closerBeast(en, hero);
     en.after = target.characterId;
     if (target.deep) { en.flash = 0; continue; } // he slipped away into the picture: they lost him
     const enX = en.x;
@@ -8763,14 +8746,14 @@ function updatePlaying(dt) {
             if (en.blockedShot) { hit = true; break; }
             if (killed) {
               state.kills++;
-              if (!pr.piercing) (pr.fromP2 && state.player2 ? state.player2 : p).addSuper(14);
+              if (!pr.piercing) (pr.owner || p).addSuper(14);
               bumpCombo();
               addScore(en.scoreValue, en.cx, en.y - 12);
               spawnEnemyLootDrop(en);
               voices.sayCombatQuip(state.selectedHero, state.combo >= 3 ? "combo" : "kill");
               rumbleGamepad(0.45, 0.35, 110);
             } else {
-              if (!pr.piercing) (pr.fromP2 && state.player2 ? state.player2 : p).addSuper(6);
+              if (!pr.piercing) (pr.owner || p).addSuper(6);
               fx.addPopup(en.cx, en.y - 12, "HIT!", "#7df9ff", 14);
             }
             if (pr.pierceLeft > 0) { pr.pierceLeft--; continue; }
@@ -8788,7 +8771,7 @@ function updatePlaying(dt) {
         } else {
           if (pr.hitIds) pr.hitIds.add(state.miniBoss.id);
           const killed = state.miniBoss.damage(dmg, fx);
-          if (!pr.piercing) (pr.fromP2 && state.player2 ? state.player2 : p).addSuper(6);
+          if (!pr.piercing) (pr.owner || p).addSuper(6);
           bumpCombo();
           addScore(killed ? 1500 : 85, state.miniBoss.cx, state.miniBoss.y - 14, killed ? "SCRAPPED!" : "HIT!");
           if (killed) handleMiniBossDefeated();
@@ -8802,7 +8785,7 @@ function updatePlaying(dt) {
         } else {
           if (pr.hitIds) pr.hitIds.add(state.boss.id);
           const killed = state.boss.damage(dmg, fx);
-          if (!pr.piercing) (pr.fromP2 && state.player2 ? state.player2 : p).addSuper(6);
+          if (!pr.piercing) (pr.owner || p).addSuper(6);
           bumpCombo();
           addScore(
             killed ? 2500 : pr.isBullet ? 90 : 250,
@@ -8819,11 +8802,11 @@ function updatePlaying(dt) {
   }
 
   // === 2-PLAYER LOCAL CO-OP UPDATE (P2 Movement, Combat, Pickups, Interactive Revive Circle & Shared Loot!) ===
-  const p2 = state.player2;
-  if (p2) {
+  for (const m of MATES) {
+    const p2 = state[m.key], p2Input = m.input; if (!p2) continue;
     if (p2.coopReviveTimer > 0) {
       // Interactive Co-Op Revive Circle: P1 standing within 98px fast-revives P2 in 1.8s for 80% HP + +250 Team Bonus!
-      const p1Near = p.hp > 0 && !(p.coopReviveTimer > 0) && Math.hypot(p.footX - p2.footX, p.footY - p2.footY) <= 98;
+      const p1Near = party().some((h) => h !== p2 && standing(h) && Math.hypot(h.footX - p2.footX, h.footY - p2.footY) <= 98);
       if (p1Near) {
         p2.coopReviveProgress = Math.min(1, (p2.coopReviveProgress || 0) + dt / 1.8);
       } else {
@@ -8841,7 +8824,7 @@ function updatePlaying(dt) {
         if (fastRevived) {
           addScore(250, p2.footX, p2.y - 32, "✚ TEAM REVIVE! +250");
         } else {
-          fx.addPopup(p2.footX, p2.y - 28, "P2 REVIVED!", "#ffd166", 16);
+          fx.addPopup(p2.footX, p2.y - 28, `${m.tag} REVIVED!`, m.color, 16);
         }
       }
     } else {
@@ -8867,11 +8850,11 @@ function updatePlaying(dt) {
       if (lvl.grids && !p2In) heroMeetsBlocks(lvl, p2, p2x, p2y, fx, burst);
       const shotsBefore = state.projectiles.length;
       p2.realGun = Boolean(lvl.isHallway && !lvl.isRaid); if (p2Input.gpShoot && !p2In) p2.tryShoot(state.projectiles, fx);
-      for (let si = shotsBefore; si < state.projectiles.length; si++) { state.projectiles[si].fromP2 = true; if (p2.zoff) state.projectiles[si].zo = p2.zoff; }
+      for (let si = shotsBefore; si < state.projectiles.length; si++) { state.projectiles[si].owner = p2; if (p2.zoff) state.projectiles[si].zo = p2.zoff; }
 
       // Gentle camera rubber-band: if P2 falls behind the camera edge, feather-warp right beside P1!
       if (p2.x < state.cameraX - 72 || p2.x > state.cameraX + 1340) {
-        p2.x = Math.max(p2ArenaBounds.left + 20, Math.min(p2ArenaBounds.right - p2.w - 20, p.x - p.facing * 64));
+        p2.x = Math.max(p2ArenaBounds.left + 20, Math.min(p2ArenaBounds.right - p2.w - 20, p.x - p.facing * 64 * (m.n - 1)));
         p2.y = p.y - 16;
         p2.vx = 0; p2.vy = 0;
         fx.burstFeathers(p2.footX, p2.y + 44, 10, p2.profile.featherPalette);
@@ -8891,20 +8874,20 @@ function updatePlaying(dt) {
           } else if (pk.kind === "medkit") {
             p2.hp = Math.min(p2.maxHp, p2.hp + 2);
             if (p.hp > 0 && p.hp < p.maxHp) { p.hp = Math.min(p.maxHp, p.hp + 1); syncHpHud(); }
-            fx.addPopup(p2.footX, p2.y - 24, "P2 +2 HP (TEAM +1)", "#53eb8e", 14);
+            fx.addPopup(p2.footX, p2.y - 24, `${m.tag} +2 HP (TEAM +1)`, "#53eb8e", 14);
           } else if (pk.kind === "shield") {
             p2.shieldCharges = Math.min(3, (p2.shieldCharges || 0) + 2);
-            fx.addPopup(p2.footX, p2.y - 24, "P2 SHIELD!", "#5ceeff", 14);
+            fx.addPopup(p2.footX, p2.y - 24, `${m.tag} SHIELD!`, "#5ceeff", 14);
           } else if (pk.kind === "rapid") {
             p2.rapidTimer = 12;
-            fx.addPopup(p2.footX, p2.y - 24, "P2 TRIPLE BLASTER!", "#ffd166", 14);
+            fx.addPopup(p2.footX, p2.y - 24, `${m.tag} TRIPLE BLASTER!`, "#ffd166", 14);
           } else if (pk.kind === "mega") {
             p2.megaTimer = 12;
-            fx.addPopup(p2.footX, p2.y - 24, "P2 2× POWER!", "#ff6b57", 14);
+            fx.addPopup(p2.footX, p2.y - 24, `${m.tag} 2× POWER!`, "#ff6b57", 14);
           } else if (pk.kind === "badge") {
             state.badges = Math.min(5, state.badges + 1);
             if (ui.badgeValue) ui.badgeValue.textContent = `${state.badges}/5`;
-            addScore(500, pk.x, pk.y - 20, "P2 BADGE! +500");
+            addScore(500, pk.x, pk.y - 20, `${m.tag} BADGE! +500`);
             syncScoreHud();
           } else if (pk.kind === "loot" && pk.itemDef) {
             if (!state.econ) state.econ = createEconomyState();
@@ -8912,20 +8895,20 @@ function updatePlaying(dt) {
             celebrateCd(pk.itemDef);
             if (pk.bonusVials) state.econ.vials += pk.bonusVials;
             syncCapsHud();
-            fx.addPopup(p2.footX, p2.y - 24, `P2 LOOT: ${pk.itemDef.name}`, "#5ceeff", 13);
+            fx.addPopup(p2.footX, p2.y - 24, `${m.tag} LOOT: ${pk.itemDef.name}`, "#5ceeff", 13);
           } else if (pk.kind === "bomb" && pk.bombType) {
             if (!state.econ) state.econ = createEconomyState();
             state.econ.bombs[pk.bombType] = (state.econ.bombs[pk.bombType] || 0) + (pk.qty || 2);
             syncCapsHud();
-            fx.addPopup(p2.footX, p2.y - 24, `P2 +${pk.qty || 2} BOMBS!`, "#ffae36", 13);
+            fx.addPopup(p2.footX, p2.y - 24, `${m.tag} +${pk.qty || 2} BOMBS!`, "#ffae36", 13);
           } else if (pk.kind === "bazooka") {
             p2.bazookaAmmo = (p2.bazookaAmmo || 0) + 10;
-            fx.addPopup(p2.footX, p2.y - 24, "P2 BAZOOKA (×10)!", "#ffd166", 15);
+            fx.addPopup(p2.footX, p2.y - 24, `${m.tag} BAZOOKA (×10)!`, "#ffd166", 15);
           } else if (isGun(pk.kind)) {
-            takeGun(p2, pk.kind); fx.addPopup(p2.footX, p2.y - 24, `P2 ${GUNS[pk.kind].name}!`, "#ffd166", 15);
+            takeGun(p2, pk.kind); fx.addPopup(p2.footX, p2.y - 24, `${m.tag} ${GUNS[pk.kind].name}!`, "#ffd166", 15);
           } else if (pk.kind === "flamethrower") {
             p2.flamethrowerTimer = Math.max(p2.flamethrowerTimer || 0, 14);
-            fx.addPopup(p2.footX, p2.y - 24, "P2 MIST BLASTER!", "#9fe8ff", 15);
+            fx.addPopup(p2.footX, p2.y - 24, `${m.tag} MIST BLASTER!`, "#9fe8ff", 15);
           } else if (pk.kind === "repulsor") {
             p.repulsorCharges = (p.repulsorCharges || 0) + 3; // the blast belongs to Player 1, so it goes to the team
             p.repulsorCooldown = 0;
@@ -8934,7 +8917,7 @@ function updatePlaying(dt) {
             const gain = state.econ && state.econ.hasPurifier ? 5 : 3;
             if (state.econ) { state.econ.vials += gain; syncCapsHud(); }
             p2.addSuper(12);
-            addScore(100, pk.x, pk.y - 16, `P2 +${gain} 💧`);
+            addScore(100, pk.x, pk.y - 16, `${m.tag} +${gain} 💧`);
           }
         }
       }
@@ -8951,7 +8934,7 @@ function updatePlaying(dt) {
             sound.playCrateBreak();
             fx.burstDebris(cr.x + cr.w * 0.5, cr.y + cr.h * 0.5, 16, ["#8c6239", "#d4a373", "#ffd166"]);
             spawnCrateDrops(cr, lvl.pickups);
-            addScore(100, cr.x + cr.w * 0.5, cr.y - 10, "P2 SMASH!");
+            addScore(100, cr.x + cr.w * 0.5, cr.y - 10, `${m.tag} SMASH!`);
           }
         }
         for (const eb of lvl.explosiveBarrels || []) {
@@ -8967,7 +8950,7 @@ function updatePlaying(dt) {
             if (killed) {
               state.kills++;
               bumpCombo();
-              addScore(en.scoreValue, en.cx, en.y - 12, "P2 KO!");
+              addScore(en.scoreValue, en.cx, en.y - 12, `${m.tag} KO!`);
               spawnEnemyLootDrop(en);
             }
           }
@@ -8977,7 +8960,7 @@ function updatePlaying(dt) {
           const killed = state.miniBoss.damage(p2Dmg, fx);
           p2.addSuper(10);
           bumpCombo();
-          addScore(killed ? 1500 : 100, state.miniBoss.cx, state.miniBoss.y - 14, killed ? "P2 SCRAPPED!" : "P2 HIT!");
+          addScore(killed ? 1500 : 100, state.miniBoss.cx, state.miniBoss.y - 14, killed ? `${m.tag} SCRAPPED!` : `${m.tag} HIT!`);
           if (killed) handleMiniBossDefeated();
         }
         if (state.boss && state.boss.active && !state.boss.dead && !p2.punchHitIds.has(state.boss.id) && aabbOverlap(p2Punch, state.boss)) {
@@ -8985,7 +8968,7 @@ function updatePlaying(dt) {
           const killed = state.boss.damage(p2Dmg, fx);
           p2.addSuper(10);
           bumpCombo();
-          addScore(killed ? 2500 : 120, state.boss.cx, state.boss.y - 14, killed ? "P2 VICTORY!" : "P2 HIT!");
+          addScore(killed ? 2500 : 120, state.boss.cx, state.boss.y - 14, killed ? `${m.tag} VICTORY!` : `${m.tag} HIT!`);
           if (killed) handleBossDefeated();
         }
       }
@@ -9038,7 +9021,7 @@ function updatePlaying(dt) {
         p2.coopReviveTimer = 9.0;
         p2.coopReviveProgress = 0;
         sound.playExplosion(false);
-        fx.addPopup(p2.footX, p2.y - 26, "P2 DOWN! STAND NEAR TO REVIVE!", "#ff6b6b", 15);
+        fx.addPopup(p2.footX, p2.y - 26, `${m.tag} DOWN! STAND NEAR TO REVIVE!`, "#ff6b6b", 15);
       }
     }
     syncP2Hud();
@@ -9046,7 +9029,7 @@ function updatePlaying(dt) {
 
   // Check player defeat (in 2P Co-Op, P2 can stand in P1's Revive Circle for 1.8s to revive P1!)
   if (p.coopReviveTimer > 0) {
-    const p2Near = p2 && p2.hp > 0 && !(p2.coopReviveTimer > 0) && Math.hypot(p2.footX - p.footX, p2.footY - p.footY) <= 98;
+    const p2Near = party().some((h) => h !== p && standing(h) && Math.hypot(h.footX - p.footX, h.footY - p.footY) <= 98);
     if (p2Near) {
       p.coopReviveProgress = Math.min(1, (p.coopReviveProgress || 0) + dt / 1.8);
     } else {
@@ -9062,7 +9045,7 @@ function updatePlaying(dt) {
       sound.playPowerup();
       fx.addShockwave(p.footX, p.y + 52, 115, fastRevived ? "#53eb8e" : "#5ceeff");
       if (fastRevived) {
-        addScore(250, p.footX, p.y - 32, "✚ P2 REVIVED P1! +250");
+        addScore(250, p.footX, p.y - 32, "✚ P1 IS BACK! +250");
       } else {
         fx.addPopup(p.footX, p.y - 28, "P1 REVIVED!", "#5ceeff", 16);
       }
@@ -9080,13 +9063,13 @@ function updatePlaying(dt) {
       showBanner("🔥 PHOENIX CORE ACTIVATED!", "EMERGENCY AUTO-REVIVE AT 70% HP + 360° REPULSOR BLAST!", 3.2);
       syncHpHud();
       syncPowerupHud();
-    } else if (p2 && p2.coopReviveTimer <= 0 && p2.hp > 0) {
+    } else if (party().slice(1).some(standing)) {
       p.hp = 0;
       p.vx = 0; p.vy = 0;
       p.coopReviveTimer = 9.0;
       p.coopReviveProgress = 0;
       sound.playExplosion(false);
-      fx.addPopup(p.footX, p.y - 26, "P1 DOWN! P2 STAND NEAR TO REVIVE!", "#ff6b6b", 15);
+      fx.addPopup(p.footX, p.y - 26, "P1 DOWN! STAND NEAR TO REVIVE!", "#ff6b6b", 15);
       syncHpHud();
     } else {
       sound.playExplosion(false);
@@ -9094,7 +9077,7 @@ function updatePlaying(dt) {
       return;
     }
   }
-  if (p2 && p.coopReviveTimer > 0 && p2.coopReviveTimer > 0) {
+  if (party().length > 1 && party().every((h) => h.coopReviveTimer > 0)) {
     sound.playExplosion(false);
     sayWhatGotYou(); setMode("gameover");
     return;
@@ -9108,8 +9091,8 @@ function updatePlaying(dt) {
     targetCamX = mbArena.left;
   } else if (state.horde && state.horde.active && hArena) {
     targetCamX = hArena.left;
-  } else if (p2 && p2.coopReviveTimer <= 0 && p.coopReviveTimer <= 0) {
-    targetCamX = ((p.x + p2.x) * 0.5) - 480 + p.facing * 60;
+  } else if (p.coopReviveTimer <= 0 && party().slice(1).some((h) => h.coopReviveTimer <= 0)) { // the middle of the group
+    const xs = party().filter((h) => h.coopReviveTimer <= 0).map((h) => h.x); targetCamX = (Math.min(...xs) + Math.max(...xs)) * 0.5 - 480 + p.facing * 60;
   } else {
     targetCamX = p.x - 420 + p.facing * 95;
   }
@@ -9288,7 +9271,7 @@ function frameLoop(ts) {
         time: state.time,
         level: state.level,
         player: state.player,
-        player2: state.player2,
+        player2: state.player2, player3: state.player3, player4: state.player4,
         enemies: state.enemies,
         miniBoss: state.miniBoss,
         boss: state.boss,

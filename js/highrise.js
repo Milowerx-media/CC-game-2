@@ -3,8 +3,8 @@
 //
 // TOWERS says which streets have one, where, how tall (rows, a multiple of 3) and how busy. Every third row is a checkpoint.
 // BIG things cost a heart and knock you down to the floor below. SMALL things only make you wobble. PRIZES (gold ring) are for catching.
-import { sound } from "./audio.js?v=572";
-import { A, Climb, FOES, ladder, ok, tube } from "./climb.js?v=572";
+import { sound } from "./audio.js?v=573";
+import { A, Climb, FOES, ladder, ok, tube } from "./climb.js?v=573";
 
 const W = 1280, H = 720, ROW = 196, X0 = 90, X1 = 1190; // the building goes from X0 to X1
 let EASE = 0.8; // how hard Caliban's crew tries in this tower: 1 = the first version. Set per tower by `ease` in TOWERS, lower is easier.
@@ -31,7 +31,7 @@ FOES.hrg = { sheet: "henchFerret", hp: 3, score: 300, gun: 2.7 }; FOES.hrf = { s
 const FOOT = 406; // the ladder on the street
 const SPLIT = [500, 780]; // the hole down the middle of a split stretch
 
-export function loadTowerArt() { if (A.hr_wreck) return; for (const n of ["wall1", "wall2", "couch", "tv", "tire", "chandelier", "chair", "toaster", "bike", "trike", "pad", "bottle", "plates", "book", "mags", "balcony", "wreck"]) { const i = (A[`hr_${n}`] = new Image()); i.src = `assets/tower/${n}.webp?v=572`; } }
+export function loadTowerArt() { if (A.hr_wreck) return; for (const n of ["wall1", "wall2", "couch", "tv", "tire", "chandelier", "chair", "toaster", "bike", "trike", "pad", "bottle", "plates", "book", "mags", "balcony", "wreck"]) { const i = (A[`hr_${n}`] = new Image()); i.src = `assets/tower/${n}.webp?v=573`; } }
 
 const GY = 636, FAR = 300; // where the street's ground is on the screen; how far the first picture above the street fades into the sky
 export class Highrise extends Climb {
@@ -110,10 +110,10 @@ export class Highrise extends Climb {
     const lead = this.riders[0]; if (!this.floor && lead && lead.down <= 0 && lead.p.onGround && lead.p.footY > -4 && lead.p.footX < 124 && (inputs[0] || {}).left && this.env.hooks.back) { this.env.hooks.back(); return; } // changed your mind? walk back down the street
     const aim = this.aimCam(); this.cam += (aim - this.cam) * Math.min(1, dt * (Math.abs(aim - this.cam) > 330 ? 9 : 4.6)); this.dust(dt);
     for (const r of this.up()) for (let i = this.floor + 1; i <= this.floors; i++) if (r.p.onGround && r.p.footY <= -i * 3 * ROW + 2) this.reach(i);
-    if (this.riders.length > 1) { const [a, b] = this.riders; if (a.down <= 0 && b.down <= 0) for (const [lo, hi] of [[a, b], [b, a]]) if (lo.p.footY - hi.p.footY > 560 && hi.p.onGround) { this.setFeet(lo, hi.p.footX, hi.p.footY - 60); lo.p.vx = lo.p.vy = 0; lo.lad = null; lo.p.onLadder = false; lo.p.invulnTimer = 1.5; fx.addPopup(hi.p.footX, hi.p.footY - 150, "CATCH UP!", "#7eefff", 16); } }
+    if (this.riders.length > 1) { const up = this.up(), hi = up.filter((r) => r.p.onGround).sort((a, b) => a.p.footY - b.p.footY)[0]; if (hi) for (const lo of up) if (lo.p.footY - hi.p.footY > 560) { this.setFeet(lo, hi.p.footX, hi.p.footY - 60); lo.p.vx = lo.p.vy = 0; lo.lad = null; lo.p.onLadder = false; lo.p.invulnTimer = 1.5; fx.addPopup(hi.p.footX, hi.p.footY - 150, "CATCH UP!", "#7eefff", 16); } }
     this.riders.forEach((r) => {
       if (r.down > 0) { r.down -= dt; const o = this.up()[0]; if (r.down <= 0 && o) { r.down = 0; r.p.hp = Math.max(2, Math.ceil(r.p.maxHp / 2)); r.p.invulnTimer = 2.5; r.lad = null; this.setFeet(r, o.p.footX, o.p.footY - 60); hooks.hp(); } }
-      else if (r.p.hp <= 0) { sound.playExplosion(true); fx.addShockwave(r.p.footX, r.p.footY - 50, 130, "#ff6b57"); r.down = 8; r.lad = null; r.p.onLadder = false; if (this.riders.length > 1) fx.addPopup(r.p.footX, r.p.footY - 90, "DOWN! BACK IN 8s IF YOUR PARTNER HOLDS ON", "#ff6b6b", 15); }
+      else if (r.p.hp <= 0) { sound.playExplosion(true); fx.addShockwave(r.p.footX, r.p.footY - 50, 130, "#ff6b57"); r.down = 8; r.lad = null; r.p.onLadder = false; if (this.riders.length > 1) fx.addPopup(r.p.footX, r.p.footY - 90, "DOWN! BACK IN 8s IF SOMEBODY HOLDS ON", "#ff6b6b", 15); }
     });
     if (this.riders.length && this.riders.every((r) => r.down > 0)) { hooks.gameOver(); return; }
     if (this.floor === this.floors && !this.roofOpen && !this.foes.some((e) => e.top)) { this.roofOpen = true; sound.playVictory(); hooks.banner("ROOF CLEAR!", "GRAB THE ZIP LINE!", 2.6); }
@@ -289,7 +289,7 @@ export class Highrise extends Climb {
   render(ctx, time, drawFX) {
     const cs = ctx.canvas.width / W, { fx, assets } = this.env, t = this.t; ctx.setTransform(cs, 0, 0, cs, 0, 0); ctx.save();
     if (fx.shakeTime > 0) { const m = fx.shakeIntensity * (fx.shakeTime / 0.3); ctx.translate((Math.random() - 0.5) * m * 2, (Math.random() - 0.5) * m * 2); }
-    if (!A.hr_tank) { A.hr_tank = new Image(); A.hr_tank.onload = () => { this.tiles = {}; }; A.hr_tank.src = "assets/sky/watertank.webp?v=572"; }
+    if (!A.hr_tank) { A.hr_tank = new Image(); A.hr_tank.onload = () => { this.tiles = {}; }; A.hr_tank.src = "assets/sky/watertank.webp?v=573"; }
     const z = this.z, VH = H / z, vy = Math.round(this.cam * cs * z) / (cs * z), vis = (a, b) => b > vy - 60 && a < vy + VH + 60, p = (f) => (vy + 1200) * f; ctx.fillStyle = "#6b3a34"; ctx.fillRect(-20, -20, W + 40, H + 40);
     if (ok(A.sky)) ctx.drawImage(A.sky, 0, 0, 1024, 576, -20, -60, W + 40, 900); if (ok(A.far)) ctx.drawImage(A.far, 300, 0, 1024, 576, -20, 30 - p(0.06), W + 40, 720); if (ok(A.mid)) ctx.drawImage(A.mid, 300, 0, 1024, 576, -20, 130 - p(0.13), W + 40, 760); if (ok(A.roofs)) ctx.drawImage(A.roofs, 100, 0, 1024, 576, -20, 330 - p(0.3), W + 40, 760);
     this.clouds(ctx, vy, t, false);
@@ -320,12 +320,12 @@ export class Highrise extends Climb {
   // Clouds sliding past: behind the building, and a few thin ones in front. Only once you are up high.
   clouds(c, vy, t, front) {
     const up = clamp((-vy - (front ? 1900 : 1250)) / 900, 0, 1); if (up <= 0) return; const names = ["cloud_warm", "cloud_wisp", "cloud_lavender"], mod = (v, m) => ((v % m) + m) % m;
-    for (const n of names) if (!A[n]) { A[n] = new Image(); A[n].src = `assets/sky/${n}.webp?v=572`; }
+    for (const n of names) if (!A[n]) { A[n] = new Image(); A[n].src = `assets/sky/${n}.webp?v=573`; }
     c.save(); for (let i = 0; i < (front ? 3 : 8); i++) { const im = A[names[i % 3]]; if (!ok(im)) continue; const w = front ? 760 : 380 + (i % 4) * 110, h = w * 0.36, x = mod(i * 463 + t * (front ? 34 : 9 + (i % 3) * 5), W + w * 2) - w * 1.5, y = mod(i * (front ? 733 : 271) - vy * (front ? 1.25 : 0.42), front ? 2200 : 1300) - 300; c.globalAlpha = up * (front ? 0.2 : 0.6); c.drawImage(im, x, y, w, h); } c.restore();
   }
   drawHooks(c, vis) { for (const h of this.hooks) { const me = this.up().find((r) => Math.abs(r.p.footY - (h.y + h.L + 100)) < 260); this.riders[0].p; if (!vis(h.y, h.y + h.L + 60)) continue; rope(c, h.x, h.y, h.tx, h.ty - 20); const mine = this.held(h), live = me && !mine && this.coming(h, me); if (live || mine) { const g = c.createRadialGradient(h.tx, h.ty, 4, h.tx, h.ty, 62); g.addColorStop(0, "rgba(255,225,90,.75)"); g.addColorStop(1, "rgba(255,200,40,0)"); c.fillStyle = g; c.fillRect(h.tx - 62, h.ty - 62, 124, 124); } c.save(); c.translate(h.tx, h.ty); c.rotate(-h.a); c.fillStyle = "#6b4526"; c.fillRect(-26, -6, 52, 12); c.fillStyle = live || mine ? "#ffd166" : "#a9753f"; c.fillRect(-26, -6, 52, 5); c.strokeStyle = "#c9a56a"; c.lineWidth = 5; c.beginPath(); c.moveTo(-20, -4); c.lineTo(0, -26); c.lineTo(20, -4); c.stroke(); c.restore(); } }
   drawKeeper(c, t) {
-    const [x, y] = this.market; if (!A.hr_keeper) { A.hr_keeper = new Image(); A.hr_keeper.src = "assets/npc_mouse.png?v=572"; } const im = A.hr_keeper; if (ok(im)) { const h = 92, w = h * im.naturalWidth / im.naturalHeight; c.drawImage(im, x - w / 2, y - 60 - h + 34 + Math.sin(t * 2) * 2, w, h); } counter(c, x, y);
+    const [x, y] = this.market; if (!A.hr_keeper) { A.hr_keeper = new Image(); A.hr_keeper.src = "assets/npc_mouse.png?v=573"; } const im = A.hr_keeper; if (ok(im)) { const h = 92, w = h * im.naturalWidth / im.naturalHeight; c.drawImage(im, x - w / 2, y - 60 - h + 34 + Math.sin(t * 2) * 2, w, h); } counter(c, x, y);
     const r = this.up()[0]; if (this.prompt && r) { const b = Math.sin(t * 5) * 4; plate(c, x, y - 190 + b, "E / Y: TRADE WITH PIP"); }
   }
   drawWindow(c, e, assets) {

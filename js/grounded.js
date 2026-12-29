@@ -4,12 +4,12 @@
 // Coordinates: x is along the valley, z is depth (0 = nearest the camera, 1 = far side), h is height above the valley floor.
 // On screen: across = x, down = GY - z * DEPTH - h. Nothing shrinks sideways with distance, so the ground can be painted once in tiles and slid along.
 // The layout is all in the lists below: HILLS, CRACKS, RAMPS, STUFF (wrecks and traps), CREW, SIGNS, LOOT, STOPS.
-import { sound } from "./audio.js?v=572";
-import { hiPic } from "./hires.js?v=572";
-import { KINDS, drawBurst, drawMagic } from "./magic.js?v=572";
-import { ART, BIKE, clamp, drawFire, lerp, ok, rideMagic } from "./skyrun.js?v=572";
-import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=572";
-import { flapRider, talkOpen } from "./beaks.js?v=572";
+import { sound } from "./audio.js?v=573";
+import { hiPic } from "./hires.js?v=573";
+import { KINDS, drawBurst, drawMagic } from "./magic.js?v=573";
+import { ART, BIKE, clamp, drawFire, lerp, ok, rideMagic } from "./skyrun.js?v=573";
+import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=573";
+import { flapRider, talkOpen } from "./beaks.js?v=573";
 
 const W = 1280, H = 720, GY = 628, DEPTH = 206, TAU = Math.PI * 2;
 const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
@@ -66,9 +66,9 @@ const A = {};
 const PICS = ["sky", "mid", "dirt", "car", "tires", "slab", "boulder", "bus", "tree", "sign", "barrels", "tower", "cage", "cage_front", "tent", "barrier", "mine", "rocks", "tread", "buggy", "bomber"];
 export function loadGroundArt() {
   if (A.sky) return;
-  for (const n of PICS) A[n] = hiPic(`assets/ground/${n}.webp?v=572`);
-  for (const n of ["bikes", "fire", "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto"]) if (!ART[n]) ART[n] = hiPic(`assets/sky/${n}.webp?v=572`);
-  for (const k in POSES) for (const i of [0, 1]) { const m = new Image(); m.src = `assets/poses/${k}/${POSES[k][i]}.webp?v=572`; A[`pose_${k}_${i}`] = m; }
+  for (const n of PICS) A[n] = hiPic(`assets/ground/${n}.webp?v=573`);
+  for (const n of ["bikes", "fire", "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto"]) if (!ART[n]) ART[n] = hiPic(`assets/sky/${n}.webp?v=573`);
+  for (const k in POSES) for (const i of [0, 1]) { const m = new Image(); m.src = `assets/poses/${k}/${POSES[k][i]}.webp?v=573`; A[`pose_${k}_${i}`] = m; }
 }
 
 // ---------------------------------------------------------------- the shape of the ground
@@ -185,7 +185,7 @@ export class Grounded {
     this.riders = []; this.syncRiders();
     const mine = this.riders.map((r) => r.p.characterId); this.captive = CATCH.find((n) => !mine.includes(n)) || "betto";
     this.fade = 0; this.crash = this.stop === 0 ? 2.6 : 0; this.hintT = this.stop === 0 ? 11 : 0;
-    this.riders.forEach((r, i) => { this.place(r, x0 - i * 130, i ? 0.22 : 0.55); if (this.crash) { r.h += 760 + i * 200; r.vx = 190; r.vh = -160; r.air = true; r.fold = 0; r.crash = true; } });
+    this.riders.forEach((r, i) => { this.place(r, x0 - i * 130, [0.55, 0.22, 0.8, 0.4][i]); if (this.crash) { r.h += 760 + i * 200; r.vx = 190; r.vh = -160; r.air = true; r.fold = 0; r.crash = true; } });
     if (this.free) this.pal = { x: x0 - 260, z: 0.5, h: 0, ang: 0, fold: 1, vx: 0 };
     this.camH = road(x0 + 150); this.cam = x0 - 420; this.prep(true);
     this.env.hooks.zone(name); this.env.hooks.progress(this.stop / STOPS.length);
@@ -196,10 +196,10 @@ export class Grounded {
 
   syncRiders() {
     const { state } = this.env;
-    [state.player, state.player2].forEach((p, i) => {
+    [state.player, state.player2, state.player3, state.player4].forEach((p, i) => {
       if (!p) { this.riders.length = Math.min(this.riders.length, i); return; }
       let r = this.riders[i];
-      if (!r) { const o = this.riders[0]; r = this.riders[i] = { p, x: 0, z: 0.5, h: 0, vx: 0, vz: 0, vh: 0, ang: 0, face: 1, down: 0, cd: 0, wob: 0, tumble: 0, fold: 1, flash: 0, muzzle: 0, roll: 0, safe: [260, 0.5], safeT: 0, drop: 0 }; if (o) this.place(r, o.x - 120, clamp(o.z + 0.2, 0.1, 0.9)); }
+      if (!r) { const o = this.riders[0]; r = this.riders[i] = { p, x: 0, z: 0.5, h: 0, vx: 0, vz: 0, vh: 0, ang: 0, face: 1, down: 0, cd: 0, wob: 0, tumble: 0, fold: 1, flash: 0, muzzle: 0, roll: 0, safe: [260, 0.5], safeT: 0, drop: 0 }; if (o) this.place(r, o.x - 120, clamp(o.z + [0, 0.2, -0.2, 0.35][i], 0.1, 0.9)); }
       r.p = p;
     });
   }
@@ -252,7 +252,7 @@ export class Grounded {
     const u = this.up(); if (u.length > 1) for (const r of u) if (lead && lead.x - r.x > 1050 && !lead.air) { this.place(r, lead.x - 130, lead.z); r.p.invulnTimer = 1.6; fx.addPopup(r.x, this.sy(r.z, r.h) - 170, "CATCH UP!", "#7eefff", 16); }
     this.riders.forEach((r) => {
       if (r.down > 0) { r.down -= dt; const o = this.up()[0]; if (r.down <= 0 && o) { r.down = 0; r.p.hp = Math.max(2, Math.ceil(r.p.maxHp / 2)); r.p.invulnTimer = 2.5; this.place(r, o.safe[0], o.safe[1]); hooks.hp(); } else if (r.down <= 0) r.down = 0.1; }
-      else if (r.p.hp <= 0) { sound.playExplosion(true); fx.addShockwave(r.x, this.sy(r.z, r.h) - 50, 150, "#ff6b57"); r.down = 8; if (this.riders.length > 1) fx.addPopup(r.x, this.sy(r.z, r.h) - 110, "DOWN! BACK IN 8s IF YOUR PARTNER HOLDS ON", "#ff6b6b", 15); }
+      else if (r.p.hp <= 0) { sound.playExplosion(true); fx.addShockwave(r.x, this.sy(r.z, r.h) - 50, 150, "#ff6b57"); r.down = 8; if (this.riders.length > 1) fx.addPopup(r.x, this.sy(r.z, r.h) - 110, "DOWN! BACK IN 8s IF SOMEBODY HOLDS ON", "#ff6b6b", 15); }
     });
     if (this.riders.length && this.riders.every((r) => r.down > 0)) hooks.gameOver();
   }
@@ -603,7 +603,7 @@ export class Grounded {
     const it = this.env.assets.items || {}, img = g.kind === "cd" ? it.cd_the_distance || this.cdPic() : it[{ vial: "water_vial", medkit: "medkit_pack", rapid: "battery_pack", shield: "shield_cell" }[g.kind]], s = g.kind === "vial" ? 34 : 54, gy = this.sy(g.z, groundH(g.x, g.z)), y = gy - 44 + Math.sin(t * 3 + g.x) * 5;
     ctx.fillStyle = "rgba(50,20,10,.3)"; ctx.beginPath(); ctx.ellipse(g.x, gy, s * 0.4, 6, 0, 0, 7); ctx.fill(); ctx.strokeStyle = g.kind === "vial" ? "rgba(92,238,255,.6)" : "#ffd166"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(g.x, y, s * 0.62, 0, 7); ctx.stroke(); if (ok(img)) ctx.drawImage(img, g.x - s / 2, y - s / 2, s, s);
   }
-  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=572"; } return A.cd; }
+  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=573"; } return A.cd; }
   drawFoe(ctx, e) {
     const { assets } = this.env, s = 1.06 - 0.2 * e.z, y = this.sy(e.z, e.h); ctx.save(); ctx.translate(e.x, y); ctx.scale(s, s);
     if (!e.on) { ctx.fillStyle = "rgba(50,20,10,.35)"; ctx.beginPath(); ctx.ellipse(0, 0, e.kind === "buggy" ? 130 : 34, e.kind === "buggy" ? 15 : 8, 0, 0, 7); ctx.fill(); }
@@ -623,7 +623,7 @@ export class Grounded {
       ctx.save(); ctx.beginPath(); ctx.rect(r.x - 400, -9999, 800, 9999 + lip); ctx.clip(); clip = true; ctx.globalAlpha *= clamp(1.25 - r.falling, 0, 1);
     }
     this.drawBike(ctx, r, p.characterId, time, i); if (clip) ctx.restore(); ctx.globalAlpha = 1;
-    if (this.riders.length > 1) { const y = this.sy(r.z, r.h) - 176; ctx.fillStyle = "rgba(8,12,18,0.85)"; ctx.fillRect(r.x - 15, y, 30, 17); ctx.fillStyle = i ? "#ffd166" : "#5ceeff"; ctx.font = "900 11px monospace"; ctx.textAlign = "center"; ctx.fillText(i ? "P2" : "P1", r.x, y + 13); }
+    if (this.riders.length > 1) { const y = this.sy(r.z, r.h) - 176; ctx.fillStyle = "rgba(8,12,18,0.85)"; ctx.fillRect(r.x - 15, y, 30, 17); ctx.fillStyle = ["#5ceeff", "#ffd166", "#7df09a", "#ff9bdc"][i]; ctx.font = "900 11px monospace"; ctx.textAlign = "center"; ctx.fillText(`P${i + 1}`, r.x, y + 13); }
   }
   // The hover bike, with the tread swung down behind it. fold 0 = tucked away, 1 = on the ground.
   drawBike(ctx, r, who, time, i) {
