@@ -1,10 +1,10 @@
-import { fireGun } from "./arsenal.js?v=559";
-import { RUN_CYCLE } from "./sprites.js?v=559";
-import { devCheatDeath } from "./devmode.js?v=559";
-import { sound } from "./audio.js?v=559";
-import { magicOf, KINDS } from "./magic.js?v=559";
-import { wakeUp } from "./redeyes.js?v=559";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=559";
+import { fireGun } from "./arsenal.js?v=560";
+import { RUN_CYCLE } from "./sprites.js?v=560";
+import { devCheatDeath } from "./devmode.js?v=560";
+import { sound } from "./audio.js?v=560";
+import { magicOf, KINDS } from "./magic.js?v=560";
+import { wakeUp } from "./redeyes.js?v=560";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=560";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -12,7 +12,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=559";
+} from "./level.js?v=560";
 
 const GRAVITY = 2150;
 

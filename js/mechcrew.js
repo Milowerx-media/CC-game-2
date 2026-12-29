@@ -1,10 +1,10 @@
 // The crew of the Feathernator (js/mech.js): the opening, who shoots what, ammunition, Betto and his flying bathtub, Blackpaw's beacon, arms that fly off, and what everybody shouts.
 // These are methods of the Showdown, kept in their own file. this.K holds the painted pieces and numbers of mech.js.
-import { sound } from "./audio.js?v=559";
-import { ok } from "./skyrun.js?v=559";
-import { HUE, LINES } from "./mechlines.js?v=559";
-import { drawClose, drawFace, loadClose } from "./poses.js?v=559";
-import { talkOpen } from "./beaks.js?v=559";
+import { sound } from "./audio.js?v=560";
+import { ok } from "./skyrun.js?v=560";
+import { HUE, LINES } from "./mechlines.js?v=560";
+import { drawClose, drawFace, loadClose } from "./poses.js?v=560";
+import { talkOpen } from "./beaks.js?v=560";
 
 const W = 1280, H = 720, RAD = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (t) => (t = clamp(t, 0, 1), t * t * (3 - 2 * t)), rnd = (a, b) => a + Math.random() * (b - a);
@@ -51,7 +51,7 @@ export const crew = {
     const T = this.cine.t, h = this.hero, b = this.boss2; if (T < INTRO.out) { const k = ease(T / INTRO.out); return [lerp(h.x + 250, h.x + 40, k), lerp(-760, -640, k), lerp(2, 0.5, k), 99]; } if (T < INTRO.fly) return [h.x + 40, -640, 0.5, 3]; if (!this.cine.down) { const k = ease((T - INTRO.fly) / 1.6); return [lerp(h.x, 420, k), lerp(-640, b.held ? -1640 : -1300, k), lerp(0.5, 0.2, k), 3]; } return [120, -640, 0.4, 3];
   },
   drawCine(ctx) { // Petra's gun room shrinks into the cannon arm
-    const c = this.cine; if (!c || c.t > 1.1) return; if (!this.room) { this.room = new Image(); this.room.src = "assets/story/mech_gunroom.webp?v=559"; } if (!ok(this.room)) return; const k = ease(c.t / 1.1), p = this.toScreen(...this.hero.at(this.hero.J.arms ? this.hero.J.arms.near.E : [0, -700])), w = lerp(1500, 120, k), h = w * 9 / 16; ctx.save(); ctx.globalAlpha = 1 - ease((k - 0.45) / 0.55); ctx.drawImage(this.room, lerp(W / 2, p[0], k) - w / 2, lerp(H / 2, p[1], k) - h / 2, w, h); ctx.restore();
+    const c = this.cine; if (!c || c.t > 1.1) return; if (!this.room) { this.room = new Image(); this.room.src = "assets/story/mech_gunroom.webp?v=560"; } if (!ok(this.room)) return; const k = ease(c.t / 1.1), p = this.toScreen(...this.hero.at(this.hero.J.arms ? this.hero.J.arms.near.E : [0, -700])), w = lerp(1500, 120, k), h = w * 9 / 16; ctx.save(); ctx.globalAlpha = 1 - ease((k - 0.45) / 0.55); ctx.drawImage(this.room, lerp(W / 2, p[0], k) - w / 2, lerp(H / 2, p[1], k) - h / 2, w, h); ctx.restore();
   },
   drawHeli(c, x, y, a, dir, time, k = 0.72, flash = 0) {
     const { P, pic } = this.K, im = pic("heli"), p = P.heli; if (!im) return; c.save(); c.translate(x, y); c.scale(dir * k, k); c.rotate(a); c.translate(-p.a[0], -p.a[1]); if (flash > 0) c.globalAlpha = 0.5; c.drawImage(im, 0, 0, p.w, p.h);
@@ -200,7 +200,7 @@ export const crew = {
   drawPilot(c, n, time) {
     const W3 = { h_head: ["cockatoo", "20", 128, 180, 47, 1], h_gun: ["petra", "18", 112, 64, 47, 1], h_fist: ["socrates", "10", 104, 76, 47, 1], v_head: ["caliban", "01", 204, 106, 42, -1] }[n]; if (!W3) return; const [who, pose, x, y, r, f] = W3, talk = this.talk && this.talk.who === who ? talkOpen(time) : 0, col = who === "caliban" ? "255,80,40" : "110,235,255";
     c.save(); c.translate(x, y); c.fillStyle = "#17110f"; c.beginPath(); c.arc(0, 0, r + 9, 0, 7); c.fill(); c.strokeStyle = who === "caliban" ? "#b0402a" : "#c9973f"; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, r + 5, 0, 7); c.stroke(); c.save(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.clip(); const g = c.createLinearGradient(0, -r, 0, r); g.addColorStop(0, `rgba(${col},.55)`); g.addColorStop(1, "#1c2a33"); c.fillStyle = "#22303a"; c.fillRect(-r, -r, r * 2, r * 2); c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2);
-    if (who === "caliban") { if (!this.catPic) { this.catPic = new Image(); this.catPic.src = "assets/story/close_caliban_01.webp?v=559"; } const i = this.catPic; if (ok(i)) { const w = i.naturalWidth, s = w * 0.56; c.save(); c.scale(-1, 1); c.drawImage(i, w * 0.6 - s / 2, i.naturalHeight * 0.5 - s / 2, s, s, -r, -r, r * 2, r * 2); c.restore(); } } else drawFace(c, who, pose, 0, 4, r * 2.15, f, talk);
+    if (who === "caliban") { if (!this.catPic) { this.catPic = new Image(); this.catPic.src = "assets/story/close_caliban_01.webp?v=560"; } const i = this.catPic; if (ok(i)) { const w = i.naturalWidth, s = w * 0.56; c.save(); c.scale(-1, 1); c.drawImage(i, w * 0.6 - s / 2, i.naturalHeight * 0.5 - s / 2, s, s, -r, -r, r * 2, r * 2); c.restore(); } } else drawFace(c, who, pose, 0, 4, r * 2.15, f, talk);
     c.fillStyle = "rgba(255,255,255,.2)"; c.beginPath(); c.ellipse(-r * 0.35, -r * 0.5, r * 0.5, r * 0.2, -0.6, 0, 7); c.fill(); c.restore(); c.restore();
   },
 

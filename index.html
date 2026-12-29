@@ -22,10 +22,10 @@
   <meta name="twitter:image" content="https://milowerx-media.github.io/CC-game-2/assets/og_team_share.jpg?v=81" />
   <link rel="icon" type="image/png" href="assets/app_icon.png?v=81" />
   <link rel="apple-touch-icon" href="assets/app_icon.png?v=81" />
-  <link rel="manifest" href="manifest.json?v=559" />
+  <link rel="manifest" href="manifest.json?v=560" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="style.css?v=559" />
+  <link rel="stylesheet" href="style.css?v=560" />
 </head>
 <body>
   <div id="game-shell">
@@ -41,8 +41,12 @@
         </div>
         <div class="vitals">
           <div class="hp-row">
-            <span class="hud-label">ARMOR</span>
-            <div id="hp-pips" class="hp-pips"></div>
+            <span class="hud-label life-label">HEALTH</span>
+            <div id="hp-pips" class="life"></div>
+          </div>
+          <div id="ward-row" class="ward-row hidden">
+            <span class="hud-label">SHIELD</span>
+            <div id="ward-pips" class="ward-pips"></div>
           </div>
           <div class="dash-row">
             <span class="hud-label">BOOST</span>
@@ -63,7 +67,7 @@
           <span id="p2-callsign" class="p2-callsign">PETRA</span>
           <span id="p2-pad-tag" class="p2-pad-tag">CO-OP</span>
         </div>
-        <div id="p2-hp-pips" class="hp-pips p2-pips"></div>
+        <div id="p2-hp-pips" class="life p2-life"></div>
         <div class="bar-track p2-super-track"><div id="p2-super-fill" class="bar-fill super-fill"></div></div>
       </div>
 
@@ -144,7 +148,7 @@
       <div class="overlay-card title-card">
         <div class="title-top-row">
           <div class="eyebrow">THE RADIO TOWER</div>
-          <span id="title-version" class="version-pill">v3.0.47</span>
+          <span id="title-version" class="version-pill">v3.0.48</span>
         </div>
         <h1 class="game-title">CAPTAIN COCKATOO<span class="game-subtitle">AND THE FEATHERED FREEDOM FIGHTERS</span></h1>
 
@@ -355,7 +359,7 @@
     <!-- Game Over Overlay -->
     <div id="gameover-overlay" class="overlay hidden">
       <div class="overlay-card danger-card">
-        <div class="eyebrow">ARMOR BREACHED</div>
+        <div class="eyebrow">OUT OF HEALTH</div>
         <h2 class="overlay-heading">DOWN IN THE RUBBLE</h2>
         <div class="stats-row">
           <div><span class="stat-label">SCORE</span><strong id="go-score">0</strong></div>
@@ -575,7 +579,7 @@
           <!-- Bottom Hardware Telemetry Strip -->
           <div class="phone-footer">
             <span id="phone-foot-left">⚖ WT 0.0 / 220 LB • 💧 45 WATER VIALS</span>
-            <span id="pip-hero-stats">ARMOR: 8/8 • BONUS DMG: +0 • SHIELDS: 0</span>
+            <span id="pip-hero-stats">HEALTH: 8/8 • BONUS DMG: +0 • SHIELDS: 0</span>
             <span class="phone-foot-hint">L-STICK: SCROLL / CENTER BUTTONS • LT/RT: CATEGORY • A: BUY/SELL • Y: USE/EQUIP • X: SELL ALL • LB/RB: TABS • B: EXIT</span>
           </div>
         </div>
@@ -683,9 +687,9 @@
       <span><b>I / M</b> Phone &amp; Map</span>
     </div>
     <!-- Subtle Persistent Build Version Watermark -->
-    <div id="version-badge" class="version-badge">CC-GAME • v3.0.47</div>
+    <div id="version-badge" class="version-badge">CC-GAME • v3.0.48</div>
   </div>
 
-  <script type="module" src="js/game.js?v=559"></script>
+  <script type="module" src="js/game.js?v=560"></script>
 </body>
 </html>

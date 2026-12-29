@@ -1,37 +1,37 @@
-import { drawRadio } from "./radio.js?v=559";
-import { KO, SHEETS } from "./bosssheets.js?v=559";
-import { KO_TIME, koPose } from "./bossanim.js?v=559";
-import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=559";
-import { loadBossAnim } from "./bossanim.js?v=559";
-import { Climb } from "./climb.js?v=559";
-import { Grounded } from "./grounded.js?v=559";
-import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=559";
-import { walkDepth } from "./depth.js?v=559";
-import { Sylvan } from "./sylvan.js?v=559";
-import { Showdown } from "./mech.js?v=559";
-import { closerBeast, updateBeasts } from "./beasts.js?v=559";
-import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=559";
-import { SquadRun } from "./squadrun.js?v=559";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=559";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=559";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=559";
-import { FREED, updateFreed } from "./redeyes.js?v=559";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=559";
-import { AssetStore } from "./sprites.js?v=559";
-import { sound } from "./audio.js?v=559";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=559";
-import { RECORDED_CLIPS, voices } from "./voices.js?v=559";
-import { Reveal } from "./reveal.js?v=559";
-import { Credits } from "./credits.js?v=559";
-import { BARRELS } from "./barrels.js?v=559";
-import { LockpickMinigame } from "./lockpick.js?v=559";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=559";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=559";
-import { BoatRun } from "./boatrun.js?v=559";
-import { RingBout } from "./ringbout.js?v=559";
-import { HarborRide, preloadHarbor } from "./harborride.js?v=559";
-import { LevelCuts } from "./levelcuts.js?v=559";
-import { DEV, DevTools } from "./devmode.js?v=559";
+import { drawRadio } from "./radio.js?v=560";
+import { KO, SHEETS } from "./bosssheets.js?v=560";
+import { KO_TIME, koPose } from "./bossanim.js?v=560";
+import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=560";
+import { loadBossAnim } from "./bossanim.js?v=560";
+import { Climb } from "./climb.js?v=560";
+import { Grounded } from "./grounded.js?v=560";
+import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=560";
+import { walkDepth } from "./depth.js?v=560";
+import { Sylvan } from "./sylvan.js?v=560";
+import { Showdown } from "./mech.js?v=560";
+import { closerBeast, updateBeasts } from "./beasts.js?v=560";
+import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=560";
+import { SquadRun } from "./squadrun.js?v=560";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=560";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=560";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=560";
+import { FREED, updateFreed } from "./redeyes.js?v=560";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=560";
+import { AssetStore } from "./sprites.js?v=560";
+import { sound } from "./audio.js?v=560";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=560";
+import { RECORDED_CLIPS, voices } from "./voices.js?v=560";
+import { Reveal } from "./reveal.js?v=560";
+import { Credits } from "./credits.js?v=560";
+import { BARRELS } from "./barrels.js?v=560";
+import { LockpickMinigame } from "./lockpick.js?v=560";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=560";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=560";
+import { BoatRun } from "./boatrun.js?v=560";
+import { RingBout } from "./ringbout.js?v=560";
+import { HarborRide, preloadHarbor } from "./harborride.js?v=560";
+import { LevelCuts } from "./levelcuts.js?v=560";
+import { DEV, DevTools } from "./devmode.js?v=560";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -46,7 +46,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=559";
+} from "./level.js?v=560";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -64,14 +64,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=559";
-import { talkOpen } from "./beaks.js?v=559";
-import { KINDS, steerMagic } from "./magic.js?v=559";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=559";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=559";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=559";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=559";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=559";
+} from "./entities.js?v=560";
+import { talkOpen } from "./beaks.js?v=560";
+import { KINDS, steerMagic } from "./magic.js?v=560";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=560";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=560";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=560";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=560";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=560";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -99,11 +99,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=559";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=559";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=559";
+} from "./economy.js?v=560";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=560";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=560";
 
-export const GAME_VERSION = "v3.0.47";
+export const GAME_VERSION = "v3.0.48";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -116,6 +116,8 @@ const ui = {
   portraitRing: document.getElementById("portrait-ring"),
   hudCallsign: document.getElementById("hud-callsign"),
   hpPips: document.getElementById("hp-pips"),
+  wardRow: document.getElementById("ward-row"),
+  wardPips: document.getElementById("ward-pips"),
   dashFill: document.getElementById("dash-fill"),
   superRow: document.getElementById("super-row"),
   superFill: document.getElementById("super-fill"),
@@ -1468,13 +1470,7 @@ function syncP2Hud() {
       ? (p2Gamepad.isPlayStation ? "PS PAD" : "XBOX PAD")
       : "CONNECT A PAD";
   }
-  if (ui.p2HpPips) {
-    let html = "";
-    for (let i = 0; i < p2.maxHp; i++) {
-      html += `<div class="hp-pip${i < p2.hp ? " filled" : ""}"></div>`;
-    }
-    ui.p2HpPips.innerHTML = html;
-  }
+  drawLife(ui.p2HpPips, p2);
   if (ui.p2SuperFill) {
     const pct = Math.max(0, Math.min(100, (p2.superCharge / (p2.maxSuper || 100)) * 100));
     ui.p2SuperFill.style.width = `${pct}%`;
@@ -1989,7 +1985,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=559`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=560`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2891,16 +2887,29 @@ function bumpCombo() {
   syncScoreHud();
 }
 
-function syncHpHud() {
-  ui.hpPips.innerHTML = "";
-  for (let i = 0; i < state.player.maxHp; i++) {
-    const pip = document.createElement("div");
-    pip.className = "hp-pip";
-    if (i < state.player.hp) {
-      pip.classList.add(state.player.hp <= 1 ? "low" : "filled");
-    }
-    ui.hpPips.appendChild(pip);
-  }
+// The health bar: full and green, then yellow, orange, red. One notch is one hit. The white bit shows what you just lost.
+function drawLife(el, p) {
+  if (!el || !p) return;
+  if (!el.firstChild) el.innerHTML = "<i></i><b></b><em></em>";
+  const k = Math.max(0, Math.min(1, p.hp / Math.max(1, p.maxHp))), [lost, bar, ticks] = el.children;
+  lost.style.width = bar.style.width = `${k * 100}%`;
+  el.style.setProperty("--hue", Math.round(Math.max(0, Math.min(1, (k - 0.25) / 0.75)) * 115));
+  ticks.style.backgroundSize = `${100 / Math.max(1, p.maxHp)}% 100%`;
+  el.classList.toggle("danger", p.hp > 0 && k <= 0.34);
+  el.title = `HEALTH ${Math.ceil(p.hp)} / ${p.maxHp}`;
+}
+// Shields and worn armor are extra: they take the hit first, and the row is only there while you have some.
+function drawWard() {
+  const p = state.player; if (!ui.wardRow || !p) return;
+  const cells = Math.max(0, p.shieldCharges || 0), worn = p.wornArmor ? Math.max(0, p.wornArmor.durability) : 0;
+  ui.wardRow.classList.toggle("hidden", !(cells + worn));
+  ui.wardPips.innerHTML = "<i></i>".repeat(Math.min(12, cells)) + '<i class="worn"></i>'.repeat(Math.min(12, worn));
+}
+function syncHpHud() { drawLife(ui.hpPips, state.player); drawWard(); }
+let lifeSeen = ""; // every frame: did anybody's health or shield change? Then the bars can never lag behind.
+function watchLife() {
+  const key = [state.player, state.player2].map((p) => (p ? `${p.hp}/${p.maxHp}/${p.shieldCharges || 0}/${p.wornArmor ? p.wornArmor.durability : 0}` : "-")).join();
+  if (key === lifeSeen) return; lifeSeen = key; syncHpHud(); drawLife(ui.p2HpPips, state.player2);
 }
 
 function syncScoreHud() {
@@ -2921,14 +2930,10 @@ function syncScoreHud() {
 }
 
 function syncPowerupHud() {
+  drawWard();
   if (!ui.powerupHud) return;
   const p = state.player;
   const chips = [];
-  if (p.shieldCharges > 0) {
-    chips.push(
-      `<div class="pu-chip pu-shield">🛡️ SHIELD ×${p.shieldCharges}</div>`
-    );
-  }
   if (p.wornArmor && p.wornArmor.durability > 0) {
     const pct = Math.round((p.wornArmor.durability / Math.max(1, p.wornArmor.maxDurability)) * 100);
     const lowStyle = p.wornArmor.durability <= 2 ? ' style="border-color:#ff5c4d;color:#ffb4a8"' : "";
@@ -3276,7 +3281,7 @@ function gunReveal(kind, bought = false) {
   if (seen[kind] && !bought) return;
   seen[kind] = true;
   resetTouchInputs(); input.shoot = input.mouseShoot = input.touchShoot = false;
-  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=559`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
+  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=560`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
 }
 if (document.fonts && document.fonts.load) document.fonts.load("400 40px CutHeadline").catch(() => {});
 
@@ -4417,7 +4422,7 @@ function renderPipboy() {
     const wornTxt = econ.equippedArmor && econ.equippedArmor.durability > 0
       ? ` • 🦺 ${econ.equippedArmor.shortName} (${econ.equippedArmor.durability}/${econ.equippedArmor.maxDurability})`
       : "";
-    ui.pipHeroStats.textContent = `HP: ${p.hp}/${p.maxHp}${wornTxt} • DMG: +${(econ.bonusDamage || 0) + (econ.goldenCannonUnlocked ? 2 : 0)} • SHIELDS: ${p.shieldCharges}`;
+    ui.pipHeroStats.textContent = `HEALTH: ${p.hp}/${p.maxHp}${wornTxt} • DMG: +${(econ.bonusDamage || 0) + (econ.goldenCannonUnlocked ? 2 : 0)} • SHIELDS: ${p.shieldCharges}`;
   }
   if (ui.phoneRadsGauge) drawPhoneRadsGauge(ui.phoneRadsGauge, state.time, econ.vials);
 
@@ -9132,7 +9137,7 @@ function frameLoop(ts) {
     lastTs = ts;
     state.time += dt;
 
-    devTools.sync(state.mode);
+    devTools.sync(state.mode); watchLife();
     try {
       if (state.mode !== "devnote") pollGamepad(dt);
     } catch (gpErr) {

@@ -5,13 +5,13 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { drawRatini, loadRatini } from "./ratini.js?v=559";
-import { sound } from "./audio.js?v=559";
-import { hiPic, hiCell } from "./hires.js?v=559";
-import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=559";
-import { cheer, countFreed, drawChute } from "./redeyes.js?v=559";
-import { HERO_SIZE } from "./entities.js?v=559";
-import { flapRider, talkOpen } from "./beaks.js?v=559";
+import { drawRatini, loadRatini } from "./ratini.js?v=560";
+import { sound } from "./audio.js?v=560";
+import { hiPic, hiCell } from "./hires.js?v=560";
+import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=560";
+import { cheer, countFreed, drawChute } from "./redeyes.js?v=560";
+import { HERO_SIZE } from "./entities.js?v=560";
+import { flapRider, talkOpen } from "./beaks.js?v=560";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -51,9 +51,9 @@ function loadArt() {
     "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto", "turn_cockatoo", "turn_petra", "turn_socrates", "turn_betto",
     "v_ratini", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "p_hobart", "p_pinfeather", "p_caliban"];
   for (const n of names) {
-    ART[n] = hiPic(`assets/sky/${n}.webp?v=559`);
+    ART[n] = hiPic(`assets/sky/${n}.webp?v=560`);
   }
-  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=559";
+  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=560";
 }
 export const ok = (img) => img && img.complete && img.naturalWidth > 0;
 

@@ -1,7 +1,7 @@
 // DR. PINFEATHER in The Climb. He pops in with his teleport backpack, says his piece, tosses a bomb and pops out again.
 // Used by js/climb.js: new Pin(climb), then update() and draw() every frame. The lines and voices are in js/game.js (climbHooks.pin).
-import { sound } from "./audio.js?v=559";
-import { talkOpen } from "./beaks.js?v=559";
+import { sound } from "./audio.js?v=560";
+import { talkOpen } from "./beaks.js?v=560";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
 const IN = 0.5, TOSS = 0.55, OUT = 0.45;            // seconds: popping in, throwing, popping out
@@ -13,7 +13,7 @@ const TALK = ["07", "05", "12", "03", "09"];                      // the drawing
 const PICS = { "03": ["belly_laugh_wide", 175, 42, 70, 107], "05": ["wild_idea_point_up", 122, 38, 97, 121], "07": ["wave_arms_frantic", 170, 32, 97, 122], "09": ["jump_cheer_fists", 131, 38, 73, 101], "12": ["tap_temple_madly", 162, 36, 104, 128], "16": ["double_point_snarl"] };
 const KNOT = { "03": [186, 124], "05": [118, 143], "07": [158, 137], "09": [132, 121], "12": [152, 143], "16": [131, 141] }; // his scarf knot: the backpack straps hang from there
 const pics = {}, mouths = {};
-const load = () => { for (const n in PICS) if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/poses/pinfeather/${n}_${PICS[n][0]}.webp?v=559`; } };
+const load = () => { for (const n in PICS) if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/poses/pinfeather/${n}_${PICS[n][0]}.webp?v=560`; } };
 function picture(n, open) { // open: 1 = as drawn, 0 = shut
   const img = pics[n]; if (!img || !img.complete || !img.naturalWidth) return null;
   const [, mx, half, y0, y1] = PICS[n], step = Math.round(clamp(1 - open, 0, 1) * 4); if (!mx || !step) return img;

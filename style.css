@@ -4737,3 +4737,35 @@ body:has(#pipboy-overlay:not(.hidden)) .save-toast { display: none; } /* it cove
   .cut-party .cut-stat strong { font-size: 3cqh; }
   .cut-party .cut-line { font-size: max(12px, 1.9cqh); }
 }
+
+/* v3.0.48: a real health bar, first and biggest. The shield is a thin blue row under it. */
+.life { --hue: 115; position: relative; width: 250px; height: 20px; border-radius: 6px; overflow: hidden; background: #1a0d0d; border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
+.life i, .life b, .life em { position: absolute; left: 0; top: 0; bottom: 0; }
+.life i { background: #fff; transition: width 0.5s ease-in 0.35s; }
+.life b { background: linear-gradient(180deg, hsl(var(--hue), 90%, 64%) 0%, hsl(var(--hue), 82%, 44%) 55%, hsl(var(--hue), 85%, 34%) 100%); transition: width 0.12s ease-out, background 0.2s; }
+.life em { right: 0; background: linear-gradient(90deg, transparent calc(100% - 2px), rgba(0, 0, 0, 0.55) 0); }
+.life.danger { border-color: #ff5c4d; animation: lifeDanger 0.7s ease-in-out infinite alternate; }
+@keyframes lifeDanger { to { box-shadow: 0 0 18px 4px rgba(255, 60, 40, 0.95); } }
+.life-label { color: #fff; font-size: 11px; }
+.ward-row { display: flex; align-items: center; gap: 8px; }
+.ward-row.hidden { display: none; }
+.ward-pips { display: flex; gap: 3px; }
+.ward-pips i { width: 14px; height: 7px; border-radius: 2px; background: linear-gradient(180deg, #9fe8ff, #2b8dd8); border: 1px solid #c9f3ff; }
+.ward-pips i.worn { background: linear-gradient(180deg, #dfe6ec, #7d8b98); border-color: #fff; }
+.hp-row .hud-label, .ward-row .hud-label, .dash-row .hud-label, .super-row .hud-label { min-width: 52px; }
+.p2-life { width: 132px; height: 13px; border-width: 1.5px; }
+@media (max-width: 1500px) { .life { width: 200px; } }
+@media (max-width: 1000px), (max-height: 480px) {
+  .life { width: 170px; height: 15px; }
+  .p2-life { width: 100px; height: 11px; }
+  .ward-pips i { width: 10px; height: 6px; }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .life { width: 96px; height: 13px; border-width: 1.5px; }
+  .ward-pips { gap: 1.5px; max-width: 96px; overflow: hidden; } .ward-pips i { width: 6px; height: 5px; }
+  #powerup-hud .pu-shield { display: none; } /* it is in the row under your health */
+}
+@media (max-width: 385px) and (orientation: portrait) { .life { width: 76px; } }
+.vitals:has(#ward-row:not(.hidden)) { gap: 5px; }
+#hud:has(#ward-row:not(.hidden)) .p2-hud { margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .life.danger { animation: none; box-shadow: 0 0 14px 3px rgba(255, 60, 40, 0.8); } }

@@ -1,7 +1,12 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.47, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.48, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.48: a real health bar
+- The green pieces that said ARMOR were always health. Now it is one big HEALTH bar at the top (`drawLife` in js/game.js, `.life` in style.css): green, yellow, orange, red; a notch per hit; white shows what you just lost; it pulses on the last hit. Player 2 has the same.
+- SHIELD is its own thin row under it (`drawWard`): blue = shields, grey = worn armor. Only there while you have some. Those take hits before health does.
+- `watchLife()` checks every frame, so nobody has to remember to redraw it.
 
 ## v3.0.47: the skyscraper climbs are about 20% easier
 - One number in `js/highrise.js`: `EASE = 0.8` (1 = the first version, lower = easier). It covers all four towers: thrown furniture, falling furniture, guards' shots, the foreman's attacks and health, and the short safe time after a hit. Test bots took 15% fewer hits per minute and 30% fewer per climb.
