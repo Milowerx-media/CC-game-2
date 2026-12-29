@@ -1,7 +1,10 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.46, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.47, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.47: the skyscraper climbs are about 20% easier
+- One number in `js/highrise.js`: `EASE = 0.8` (1 = the first version, lower = easier). It covers all four towers: thrown furniture, falling furniture, guards' shots, the foreman's attacks and health, and the short safe time after a hit. Test bots took 15% fewer hits per minute and 30% fewer per climb.
 
 ## v3.0.46: playtest fixes
 - Paintings (`js/depth.js`): `leavePictures()` in js/game.js clears `p.deep` and `p.zoff` for both players. It runs in `buildFreshRun` and at the start of every climb and ride. Before this, a hero still inside a painting carried that spot into the next level and could not fight or be seen. A new ride must call it too.

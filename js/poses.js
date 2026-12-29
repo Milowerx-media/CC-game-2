@@ -3,10 +3,10 @@
 // A pose that TALKS needs its mouth measured, in pixels of that picture: line = along the closed mouth from corner to corner, chin = the bottom
 // of the lower beak. Poses without a line still work, the mouth just stays the way it was drawn.
 // face = which way the character looks in the drawing: 1 right, -1 left. drawPose() flips him if you ask for the other way.
-import { PLANTED } from "./planted.js?v=558";
-import { withFace, hasFace, mouthOf, blinking } from "./faces.js?v=558";
-import { SHIFT } from "./facedata.js?v=558";
-import { hiPic } from "./hires.js?v=558";
+import { PLANTED } from "./planted.js?v=559";
+import { withFace, hasFace, mouthOf, blinking } from "./faces.js?v=559";
+import { SHIFT } from "./facedata.js?v=559";
+import { hiPic } from "./hires.js?v=559";
 const POSE = {
   blackpaw: { // redrawn December 2026 to match the war room: 640 tall, so about half the scale of the others
     "01": { f: "hands_behind_back", face: 1, line: [[106, 105.8], [116.5, 113.4], [132.3, 114.8], [149.2, 113.4], [159.5, 105.2]], chin: [132, 125.8] },
@@ -52,7 +52,7 @@ function faced(id, who, n, img, w, h, open, k, at) {
 export function loadPose(who, n) {
   const key = who + n, p = POSE[who] && POSE[who][n];
   if (!p) return null;
-  if (!pics.has(key)) { const i = hiPic(`assets/poses/${who}/${n}_${p.f}.webp?v=558`); pics.set(key, i); }
+  if (!pics.has(key)) { const i = hiPic(`assets/poses/${who}/${n}_${p.f}.webp?v=559`); pics.set(key, i); }
   const i = pics.get(key);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -61,7 +61,7 @@ export function loadPose(who, n) {
 // Falls back to the ordinary drawing for the poses that don't have one (jumping, startled).
 export function loadPlanted(who, n) {
   if (!PLANTED[who] || !PLANTED[who][n]) return loadPose(who, n);
-  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = hiPic(`assets/poses/planted/${who}_${n}.webp?v=558`); pics.set(key, i); }
+  const key = `planted ${who}${n}`; if (!pics.has(key)) { const i = hiPic(`assets/poses/planted/${who}_${n}.webp?v=559`); pics.set(key, i); }
   const i = pics.get(key); return i.complete && i.naturalWidth ? i : null;
 }
 // The Captain blinks: x, y, half width, half height of both eyes in each drawing.
@@ -120,7 +120,7 @@ const CLOSE_UP = {"socrates_10": [257, 190], "socrates_06": [253, 190], "socrate
 const TALK = {"socrates_06": [86.65, 0, 128.56, 128.56, 3], "socrates_10": [88.1, 0, 136.95, 136.95, 3], "socrates_14": [62.4, 5.74, 111.78, 111.78, 3], "socrates_18": [44.07, 0, 129.66, 129.66, 3], "betto_09": [31.61, 4.6, 122.7, 122.7, 3], "betto_15": [82.02, 12.64, 118.02, 118.02, 2], "betto_20": [46.18, 13.81, 118.6, 118.6, 3], "betto_11": [50.13, 16.84, 128.16, 128.16, 2], "petra_01": [38.96, 48.74, 122.12, 122.12, 3], "petra_06": [38.26, 46.02, 120.56, 120.56, 3], "petra_18": [27.43, 49.09, 119.78, 119.78, 3], "petra_12": [77.95, 55.51, 118.42, 118.42, 3], "cockatoo_02": [98.4, 65.07, 83.47, 83.47, 2], "cockatoo_03": [52.64, 55.2, 93.13, 93.13, 3], "cockatoo_11": [62.01, 44.26, 110.01, 110.01, 2], "cockatoo_15": [99.61, 47.75, 98.82, 98.82, 2], "cockatoo_16": [96.46, 59.81, 92.03, 92.03, 2], "cockatoo_20": [46.18, 53.67, 95.09, 95.09, 2], "blackpaw_01": [69.4, 39.79, 125.05, 125.05, 3], "blackpaw_02": [51.56, 21.74, 140.89, 140.89, 3]}, FACE = 640;
 export function loadClose(who, n) {
   const id = `${who}_${n}`; if (!CLOSE_UP[id]) return null;
-  const key = `close ${id}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/story/close_${id}.webp?v=558`; pics.set(key, i); if (TALK[id]) { const t = new Image(); t.src = `assets/story/talk_${id}.webp?v=558`; pics.set(`talk ${id}`, t); } }
+  const key = `close ${id}`; if (!pics.has(key)) { const i = new Image(); i.src = `assets/story/close_${id}.webp?v=559`; pics.set(key, i); if (TALK[id]) { const t = new Image(); t.src = `assets/story/talk_${id}.webp?v=559`; pics.set(`talk ${id}`, t); } }
   const i = pics.get(key); return i.complete && i.naturalWidth ? i : null;
 }
 export const hasClose = (who, n) => Boolean(CLOSE_UP[`${who}_${n}`]);

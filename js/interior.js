@@ -1,11 +1,11 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { drawDust } from "./depth.js?v=558";
-import { hiCell } from "./hires.js?v=558";
-import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=558";
-import { HERO_SIZE } from "./entities.js?v=558";
-import { sound } from "./audio.js?v=558";
-import { talkingPicture, paintedFace } from "./mouths.js?v=558";
+import { drawDust } from "./depth.js?v=559";
+import { hiCell } from "./hires.js?v=559";
+import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=559";
+import { HERO_SIZE } from "./entities.js?v=559";
+import { sound } from "./audio.js?v=559";
+import { talkingPicture, paintedFace } from "./mouths.js?v=559";
 
 // Whose voice is playing? game.js tells us, and that shopkeeper's mouth moves.
 let npcTalks = () => false;
