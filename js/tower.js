@@ -2,9 +2,9 @@
 // Caliban broke the transmitter at Radio Free Wasteland into seven parts and gave one to each boss. Every part you win back clears up a voice in the static.
 // This file holds the parts, what the voice says, and the painted scenes: the tower at night, the falling Sky-Fortress, the big paintings and the closing card.
 // The dialogue is in js/briefing.js with everything else the squad says.
-import { drawRadio, loadRadio } from "./radio.js?v=553";
-import { sound } from "./audio.js?v=553";
-import { drawPlanted, drawPose, loadPlanted, loadPose, loadClose, hasClose, drawClose, drawTalker } from "./poses.js?v=553";
+import { drawRadio, loadRadio } from "./radio.js?v=554";
+import { sound } from "./audio.js?v=554";
+import { drawPlanted, drawPose, loadPlanted, loadPose, loadClose, hasClose, drawClose, drawTalker } from "./poses.js?v=554";
 
 // Level 1 to 7. art = a picture in assets/items for now. When the owner paints the real parts, change the art here and nothing else.
 export const PARTS = [
@@ -28,7 +28,7 @@ export const CHOPPER = { side: "assets/story/chopper_side.webp", rotor: "assets/
 
 const pics = new Map();
 export function art(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=553`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=554`; pics.set(src, i); }
   const i = pics.get(src); return i.complete && i.naturalWidth ? i : null;
 }
 const itemPic = (n) => art(`assets/items/${n}.png`);

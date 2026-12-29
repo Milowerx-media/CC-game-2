@@ -4693,3 +4693,8 @@ kbd {
 /* the opening of the giant robot fight is a movie: no gauges */
 #hud { transition: opacity .3s; }
 body.mech-cine #hud { opacity: 0; }
+
+/* Pause screen: the level's name and where you are in it */
+.pause-title { font-weight: 900; font-size: 20px; letter-spacing: 0.06em; color: #ffd166; margin: -6px 0 4px; text-transform: uppercase; }
+.pause-where { font-size: 13px; letter-spacing: 0.08em; color: #b9c6d2; margin-bottom: 16px; text-transform: uppercase; }
+.pause-title:empty, .pause-where:empty { display: none; }

@@ -1,29 +1,29 @@
-import { GUNS, drawArcs, drawBubbled, drawGunShot, gunPic, isGun } from "./arsenal.js?v=553";
-import { hiCell } from "./hires.js?v=553";
-import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=553";
-import { drawBarrel, barrelOf } from "./barrels.js?v=553";
-import { drawTomcat } from "./tomcat.js?v=553";
-import { drawStormSky, drawStormRain } from "./storm.js?v=553";
-import { drawKo } from "./bossanim.js?v=553";
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=553";
-import { bossAnim } from "./bossanim.js?v=553";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=553";
-import { drawFreed } from "./redeyes.js?v=553";
-import { ART_SCALE, gunTip, heroPose } from "./heroart.js?v=553";
-import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=553";
-import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=553";
-import { drawBeast, drawBeastDowns } from "./beasts.js?v=553";
-import { drawDust, drawInside, placed } from "./depth.js?v=553";
-import { drawDeadEnd } from "./highrise.js?v=553";
-import { talkOpen } from "./beaks.js?v=553";
-import { HERO_SIZE, thugScale } from "./entities.js?v=553";
+import { GUNS, drawArcs, drawBubbled, drawGunShot, gunPic, isGun } from "./arsenal.js?v=554";
+import { hiCell } from "./hires.js?v=554";
+import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=554";
+import { drawBarrel, barrelOf } from "./barrels.js?v=554";
+import { drawTomcat } from "./tomcat.js?v=554";
+import { drawStormSky, drawStormRain } from "./storm.js?v=554";
+import { drawKo } from "./bossanim.js?v=554";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=554";
+import { bossAnim } from "./bossanim.js?v=554";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=554";
+import { drawFreed } from "./redeyes.js?v=554";
+import { ART_SCALE, gunTip, heroPose } from "./heroart.js?v=554";
+import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=554";
+import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=554";
+import { drawBeast, drawBeastDowns } from "./beasts.js?v=554";
+import { drawDust, drawInside, placed } from "./depth.js?v=554";
+import { drawDeadEnd, drawTowerFoot } from "./highrise.js?v=554";
+import { talkOpen } from "./beaks.js?v=554";
+import { HERO_SIZE, thugScale } from "./entities.js?v=554";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=553";
+} from "./level.js?v=554";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -61,6 +61,8 @@ export class FXManager {
   addPopup(x, y, text, color = "#ffd166", size = 18) {
     this.popups.push({ x, y, text, color, size, vy: -58, life: 0.85, maxLife: 0.85 });
   }
+
+  move(dx, dy) { for (const list of [this.particles, this.rings, this.slashes, this.magic, this.flashes, this.popups]) for (const q of list) { q.x += dx; q.y += dy; } } // the street and the skyscraper count from different corners
 
   addShockwave(x, y, maxR, color = "#ffb74d") {
     this.rings.push({ x, y, r: 8, maxR, color, life: 0.28, maxLife: 0.28 });
@@ -651,7 +653,7 @@ export function renderGame(ctx, state) {
 
       ctx.strokeStyle = "rgba(185, 225, 255, 0.34)";
       ctx.lineWidth = 1.4;
-      for (let r = 0; r < 68; r++) {
+      for (let r = 0; r < (state.bare ? 0 : 68); r++) {
         const rx = cameraX + (((r * 89 - time * 290) % W + W) % W);
         const ry = ((r * 53 + time * 680) % 720 + 720) % 720;
         ctx.beginPath();
@@ -729,7 +731,9 @@ export function renderGame(ctx, state) {
     drawThemedWorldMidground(ctx, theme, cameraX, time, W, assets);
   }
 
-  if (!isHallway) drawStormSky(ctx, cameraX, W, time);
+  const bare = Boolean(state.bare); // a picture of the empty street, for the skyscraper climb to look down on
+  if (!isHallway && level.deadEnd && Math.abs(level.deadEnd.x - cameraX - W / 2) < W + 400) drawTowerFoot(ctx, level, GROUND_Y, cs);
+  if (!isHallway && !bare) drawStormSky(ctx, cameraX, W, time);
 
   // 3. Enterable Full-Height Street-Front Buildings (skip inside hallway dungeons — drawn by drawHallwayInterior!)
   if (!isHallway && level.doors) {
@@ -777,7 +781,7 @@ export function renderGame(ctx, state) {
   }
 
   if (level.grids) { if (!level.isRaid) for (const g of level.grids) g.drawBack(ctx, cameraX, W); reView(); }
-  if (hasThemePano) { drawInside(ctx, level, [player, player2], themePanos, cameraX, W, time, (h) => drawPlayer(ctx, assets, h, time), assets.items || {}); reView(); }
+  if (hasThemePano) { drawInside(ctx, level, bare ? [] : [player, player2], themePanos, cameraX, W, time, (h) => drawPlayer(ctx, assets, h, time), assets.items || {}); reView(); }
   if (level.deadEnd && Math.abs(level.deadEnd.x - cameraX - W / 2) < W + 400) drawDeadEnd(ctx, level, GROUND_Y, time);
   // 7. Destructible Crates & Explosive Fuel Barrels!
   for (const c of level.crates) {
@@ -816,6 +820,7 @@ export function renderGame(ctx, state) {
     reView();
   }
 
+  if (bare) { ctx.restore(); return; }
   // 8b. Friendly Outdoor Incidental Townsfolk strolling along safe building sidewalks!
   if (level.townsfolk && level.townsfolk.length > 0) {
     for (const folk of level.townsfolk) {
@@ -2057,7 +2062,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=553`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=554`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2323,7 +2328,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
 // Pictures only this file needs. null until they have loaded.
 const extraArt = new Map();
 function extra(src) {
-  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=553`; extraArt.set(src, im); }
+  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=554`; extraArt.set(src, im); }
   const im = extraArt.get(src); return im.complete && im.naturalWidth ? im : null;
 }
 if (typeof Image !== "undefined") { extra("assets/crates.webp"); extra("assets/hydrant_water.webp"); }
@@ -8624,7 +8629,7 @@ function drawStreetCrossingBridge(ctx, br, time, isNear, isOppositeSide, bridgeW
   ctx.restore();
 }
 
-function drawForegroundPass(ctx, cameraX, time, W, H, hideHeavyForeground = false) {
+export function drawForegroundPass(ctx, cameraX, time, W, H, hideHeavyForeground = false) {
   ctx.save();
 
   // 1. UPPER FOREGROUND PARALLAX (1.26x): Silhouetted overhanging utility poles & sagging power cables!

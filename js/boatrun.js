@@ -3,12 +3,12 @@
 // You steer left and right, JUMP over what floats, DASH to ram, and the bow gun aims itself at whoever is ahead.
 // Heights: SEA is the waterline. swell() is the shape of the water, so boats ride the same waves you see.
 
-import { sound } from "./audio.js?v=553";
-import { hiPic } from "./hires.js?v=553";
-import { KINDS, drawBurst } from "./magic.js?v=553";
-import { rideMagic, SkyRun, FLIGHTS, FOES, FOE_SCALE, ART, BIKE, BODY, PLANE, project, courseKit, drawFire, clamp, lerp, ok } from "./skyrun.js?v=553";
-import { flapRider, talkOpen } from "./beaks.js?v=553";
-import { drawCheer, drawConfetti } from "./redeyes.js?v=553";
+import { sound } from "./audio.js?v=554";
+import { hiPic } from "./hires.js?v=554";
+import { KINDS, drawBurst } from "./magic.js?v=554";
+import { rideMagic, SkyRun, FLIGHTS, FOES, FOE_SCALE, ART, BIKE, BODY, PLANE, project, courseKit, drawFire, clamp, lerp, ok } from "./skyrun.js?v=554";
+import { flapRider, talkOpen } from "./beaks.js?v=554";
+import { drawCheer, drawConfetti } from "./redeyes.js?v=554";
 
 const W = 1280, H = 720, SEA = 30, TILE = 1280, BS = 0.55; // BS = how big the boats are (1 = the old ones)
 const GRAVITY = 1750, HOP = 690, HOLD = 560; // HOLD = lighter gravity while you keep jump held on the way up
@@ -36,7 +36,7 @@ Object.assign(FOES, {
 });
 
 const PICS = ["boat_hero", "boat_enemy", "harbor", "shipwreck", "sea_mine", "sea_planks", "sea_crate", "sea_barrel", "ring_tube", "ring_life", "ring_duck", "boat_jet", "ramp_wood", "ramp_steel", "swim"];
-function loadPics() { for (const n of PICS) if (!ART[n]) { ART[n] = hiPic(`assets/story/${n}.webp?v=553`); } }
+function loadPics() { for (const n of PICS) if (!ART[n]) { ART[n] = hiPic(`assets/story/${n}.webp?v=554`); } }
 
 // The shape of the water. u = distance along the harbor. It repeats every TILE so the waves can be painted once and slid along.
 const TAU = Math.PI * 2;

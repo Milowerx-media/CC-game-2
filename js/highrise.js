@@ -3,8 +3,8 @@
 //
 // TOWERS says which streets have one, where, how tall (rows, a multiple of 3) and how busy. Every third row is a checkpoint.
 // BIG things cost a heart and knock you down to the floor below. SMALL things only make you wobble. PRIZES (gold ring) are for catching.
-import { sound } from "./audio.js?v=553";
-import { A, Climb, FOES, ladder, ok, tube } from "./climb.js?v=553";
+import { sound } from "./audio.js?v=554";
+import { A, Climb, FOES, ladder, ok, tube } from "./climb.js?v=554";
 
 const W = 1280, H = 720, ROW = 196, X0 = 90, X1 = 1190; // the building goes from X0 to X1
 const PACE = 1.22; // the whole climb runs this much faster than the street
@@ -27,12 +27,14 @@ const SIZE = { ...BIG, ...SMALL, ...PRIZES, tire: [76, 94] };
 const SHOUTS = ["HEADS UP!", "TRASH DAY!", "CATCH!", "MOVING OUT!", "SPRING CLEANING!", "GOING DOWN?", "OOPS!", "FREE COUCH!"];
 FOES.hr0 = { sheet: "henchGrease", hp: 2, score: 250 }; FOES.hr1 = { sheet: "henchFerret", hp: 2, score: 250 };
 FOES.hrg = { sheet: "henchFerret", hp: 3, score: 300, gun: 2.1 }; FOES.hrf = { sheet: "henchPigeon", hp: 2, score: 300, gun: 2.6, fly: true }; FOES.boss = { sheet: "henchBrute", hp: 46, score: 4000 };
+const FOOT = 406; // the ladder on the street
 const SPLIT = [500, 780]; // the hole down the middle of a split stretch
 
-export function loadTowerArt() { if (A.hr_wreck) return; for (const n of ["wall1", "wall2", "couch", "tv", "tire", "chandelier", "chair", "toaster", "bike", "trike", "pad", "bottle", "plates", "book", "mags", "balcony", "wreck"]) { const i = (A[`hr_${n}`] = new Image()); i.src = `assets/tower/${n}.webp?v=553`; } }
+export function loadTowerArt() { if (A.hr_wreck) return; for (const n of ["wall1", "wall2", "couch", "tv", "tire", "chandelier", "chair", "toaster", "bike", "trike", "pad", "bottle", "plates", "book", "mags", "balcony", "wreck"]) { const i = (A[`hr_${n}`] = new Image()); i.src = `assets/tower/${n}.webp?v=554`; } }
 
+const GY = 636, FAR = 300; // where the street's ground is on the screen; how far the first picture above the street fades into the sky
 export class Highrise extends Climb {
-  constructor(env) { super(env); loadTowerArt(); this.calm = true; this.airJump = true; this.ladderSpeed = 390; this.x0 = 118; this.x1 = 1162; }
+  constructor(env) { super(env); loadTowerArt(); this.z = 1; this.intro = 0; this.view = null; this.street = null; this.calm = true; this.airJump = true; this.ladderSpeed = 390; this.x0 = 118; this.x1 = 1162; }
 
   // idx = the street (0 to 7), floor = which floor to start from
   reset(floor = 0, idx = this.idx || 0) {
@@ -45,7 +47,7 @@ export class Highrise extends Climb {
     const ry = this.roof; for (const [k, x, a, b, job] of [["hr0", 900, 760, 1060, "barrels"], ["hrg", 620, 480, 760], ["hr0", 420, 300, 560], ["hrg", 1000, 860, 1120]].slice(0, T.busy > 1.1 ? 4 : 3)) { const e = this.foe(k, x, ry, a, b, job); e.hp = 3; e.top = true; this.foes.push(e); }
     if (T.plan.length > 4) { const e = this.foe("boss", 760, ry, 240, 1040, "boss"); e.top = true; e.big = 1.05; e.hp = T.plan.length > 9 ? 60 : 30; e.max = e.hp; this.foes.push(e); } // the foreman runs the roof
     this.loot = this.lootList.filter((l) => l[2] <= y0).map(([kind, x, y]) => ({ kind, x, y }));
-    this.riders = []; this.syncRiders(true); this.cam = this.aimCam();
+    this.riders = []; this.syncRiders(true); this.intro = 0; this.view = null; this.z = this.wide(); this.cam = this.aimCam();
     this.env.hooks.zone(this.floorName(this.floor)); this.env.hooks.progress(this.floor / this.floors);
   }
   floorName(i) { return i <= 0 ? this.T.name : i >= this.floors ? "THE ROOF" : (this.T.plan[i] === "M" ? "THE SKY MARKET, " : "") + `FLOOR ${Math.max(2, Math.round(i / this.floors * this.T.stories))}`; }
@@ -66,7 +68,7 @@ export class Highrise extends Climb {
           plats.push([x, end, y, floor ? "slab" : "deck"]);
         }
       }
-      lads.push([exit, y, y - ROW]); // always a ladder
+      lads.push(r ? [exit, y, y - ROW] : [FOOT, 0, -2 * ROW]); // always a ladder. The first one stands on the street, against the wreck
       if (kind !== "B" && kind !== "M" && kind !== "S" && r % 3 === 1) { const bx = right ? 300 : 980; steps.push([bx, y - 98]); plats.push([bx - 84, bx + 84, y - 98, "deck"]); loot.push(["vial", bx - 26, y - 98], ["vial", bx + 26, y - 98]); } // and a balcony for good jumpers
       if (kind === "M") { if (floor) this.market = [660, y]; if (r % 3 === 1) loot.push(["medkit", 200, y], ["rapid", 1080, y]); continue; }
       const winRow = r + 1 > n - 1 ? r : r + 1, nextSplit = T.plan[Math.floor(winRow / 3)] === "B" || T.plan[Math.floor(winRow / 3)] === "S";
@@ -87,16 +89,23 @@ export class Highrise extends Climb {
     if (this.nearAt !== this.t) { this.nearAt = this.t; const u = this.up(), y = u.length ? u[0].p.footY : 0; this.nearAll = this.all.filter((f) => Math.abs(f[2] - y) < 1300); }
     const out = this.nearAll.slice(); for (const k of this.planks) if (k.fall <= 0) out.push([k.x, k.x + 44, k.y, "plank", k]); return out;
   }
-  spawn(r, i = 0) { this.setFeet(r, (this.floor % 2 ? 1060 : 190) + i * 50, -this.floor * 3 * ROW); r.p.vx = r.p.vy = 0; r.p.facing = this.floor % 2 ? -1 : 1; r.lad = r.hook = r.grap = null; r.lines = r.lines ?? 2; r.wob = r.tum = 0; r.p.onLadder = r.p.crouching = false; }
-  aimCam() { const u = this.up(); if (!u.length) return this.cam || 0; const y = Math.min(...u.map((r) => r.p.footY)) * 0.65 + Math.max(...u.map((r) => r.p.footY)) * 0.35; return clamp(y - 470, this.roof - 500, 90 - H); }
+  spawn(r, i = 0) { this.setFeet(r, (this.floor % 2 ? 1060 : this.floor ? 190 : 330) + i * (this.floor ? 50 : -50), -this.floor * 3 * ROW); r.p.vx = r.p.vy = 0; r.p.facing = this.floor % 2 ? -1 : 1; r.lad = r.hook = r.grap = null; r.lines = r.lines ?? 2; r.wob = r.tum = 0; r.p.onLadder = r.p.crouching = false; }
+  // The camera. It pulls back as you climb, so you see the city drop away on both sides (z = zoom).
+  eye() { const u = this.up(); if (!u.length) return null; return Math.min(...u.map((r) => r.p.footY)) * 0.65 + Math.max(...u.map((r) => r.p.footY)) * 0.35; }
+  wide() { const y = this.eye(); if (y === null) return this.z; const k = clamp((-y - 150) / 1100, 0, 1), touch = this.env.input && this.env.input() === "touch"; return 1 - (touch ? 0.08 : 0.2) * k * k * (3 - 2 * k); }
+  aimCam() { const y = this.eye(); if (y === null) return this.cam || 0; return clamp(y - (470 / H) * (H / this.z), this.roof - 500, H - GY - H / this.z); }
+  // Straight off the street, without a cut: same spot, same picture. view = how the street camera was standing.
+  enter(view, feet) { this.view = view; this.intro = 1; this.riders.forEach((r, i) => { const f = feet[i]; if (f) { this.setFeet(r, clamp(f[0], 130, 1150), Math.min(0, f[1])); r.p.facing = 1; r.gate = true; } }); this.z = 1; this.cam = H - GY - H; }
 
   // ---------------------------------------------------------------- one frame
   update(dt, inputs) {
     const { state, fx, hooks } = this.env; this.t += dt; this.syncRiders(); fx.update(dt);
     if (state.hitstop > 0) { state.hitstop -= dt; return; }
     if (this.done) { this.fly(dt); return; }
-    dt *= PACE; for (const r of this.up()) this.plunge(r);
+    dt *= PACE; for (const r of this.up()) { this.plunge(r); if (r.gate) { if (r.p.footY < -190) r.gate = false; else if (r.p.footX > FOOT + 6) { this.setFeet(r, FOOT + 6, r.p.footY); r.p.vx = Math.min(0, r.p.vx); } } } // the wreck stops you on the street side
     for (let left = dt; left > 0; left -= 1 / 120) this.step(Math.min(left, 1 / 120), inputs, left === dt);
+    this.intro = Math.max(0, this.intro - dt / 0.9); this.z += (this.wide() - this.z) * Math.min(1, dt * 3.2);
+    const lead = this.riders[0]; if (!this.floor && lead && lead.down <= 0 && lead.p.onGround && lead.p.footY > -4 && lead.p.footX < 124 && (inputs[0] || {}).left && this.env.hooks.back) { this.env.hooks.back(); return; } // changed your mind? walk back down the street
     const aim = this.aimCam(); this.cam += (aim - this.cam) * Math.min(1, dt * (Math.abs(aim - this.cam) > 330 ? 9 : 4.6)); this.dust(dt);
     for (const r of this.up()) for (let i = this.floor + 1; i <= this.floors; i++) if (r.p.onGround && r.p.footY <= -i * 3 * ROW + 2) this.reach(i);
     if (this.riders.length > 1) { const [a, b] = this.riders; if (a.down <= 0 && b.down <= 0) for (const [lo, hi] of [[a, b], [b, a]]) if (lo.p.footY - hi.p.footY > 560 && hi.p.onGround) { this.setFeet(lo, hi.p.footX, hi.p.footY - 60); lo.p.vx = lo.p.vy = 0; lo.lad = null; lo.p.onLadder = false; lo.p.invulnTimer = 1.5; fx.addPopup(hi.p.footX, hi.p.footY - 150, "CATCH UP!", "#7eefff", 16); } }
@@ -111,7 +120,7 @@ export class Highrise extends Climb {
   step(dt, inputs, first) {
     this.moveHooks(dt); for (const h of this.hooks) for (const r of this.up()) this.watch(h, r, dt); this.movePlanks(dt);
     this.riders.forEach((r, i) => {
-      let inp = inputs[i] || {}; r.wob = Math.max(0, (r.wob || 0) - dt); r.tum = Math.max(0, (r.tum || 0) - dt);
+      let inp = inputs[i] || {}; if (inp.aim) inp = { ...inp, aim: { x: W / 2 + (inp.aim.x - W / 2) / this.z, y: inp.aim.y / this.z } }; r.wob = Math.max(0, (r.wob || 0) - dt); r.tum = Math.max(0, (r.tum || 0) - dt);
       if (r.wob > 0 || r.tum > 0) inp = {};
       const pull = Boolean(inp.dive) && !r.pulled; r.pulled = Boolean(inp.dive); if (pull && !r.grap) this.grapple(r); if (r.grap) { this.reel(r, dt); this.gun(r, inp); return; }
       this.move(r, first || !inp.super ? inp : { ...inp, super: false }, dt);
@@ -263,7 +272,7 @@ export class Highrise extends Climb {
         if (kind === "M") { const g = c.createLinearGradient(0, y - ROW, 0, y); g.addColorStop(0, "rgba(255,170,70,.05)"); g.addColorStop(1, "rgba(255,170,70,.32)"); c.fillStyle = g; c.fillRect(X0, y - ROW * 1.6, X1 - X0, ROW * 1.6); } }
     });
     for (const [x, s] of [[X0, 1], [X1, -1]]) if (vis(this.roof, 0)) { const g = c.createLinearGradient(x, 0, x + s * 46, 0); g.addColorStop(0, "rgba(10,8,14,.62)"); g.addColorStop(1, "rgba(10,8,14,0)"); c.fillStyle = g; c.fillRect(Math.min(x, x + s * 46), this.roof, 46, -this.roof); }
-    if (vis(-40, 90)) { c.fillStyle = "#4a4038"; c.fillRect(0, 0, W, 100); const g = c.createLinearGradient(0, 0, 0, 90); g.addColorStop(0, "#8d7d6c"); g.addColorStop(0.12, "#5c5047"); g.addColorStop(1, "#2a2420"); c.fillStyle = g; c.fillRect(0, 0, W, 100); c.drawImage(A.hr_wreck, 1010, -400, 330, 410); c.save(); c.scale(-1, 1); c.drawImage(A.hr_wreck, -110, -170, 190, 180); c.restore(); }
+    if (vis(-160, 0)) { const g = c.createLinearGradient(0, -150, 0, 0); g.addColorStop(0, "rgba(12,9,10,0)"); g.addColorStop(1, "rgba(12,9,10,.62)"); c.fillStyle = g; c.fillRect(X0, -150, X1 - X0, 150); c.fillStyle = "rgba(10,8,10,.4)"; c.beginPath(); c.ellipse(W / 2, 3, 590, 12, 0, 0, 7); c.fill(); }
     for (const [a, b, y, k] of this.plats) if (vis(y - 20, y + 60) && y !== this.roof && !this.stepList.some((s) => s[1] === y)) ledge(c, a, b, y, k === "slab", warm);
     for (const [x, y, plain] of this.stepList) if (plain) { if (vis(y - 10, y + 40)) { ledge(c, x - 70, x + 70, y, false, true); tube(c, x - 60, y + 14, x - 60, y + 98, 7, 1); tube(c, x + 60, y + 14, x + 60, y + 98, 7, 1); } } else if (vis(y - 70, y + 70)) c.drawImage(A.hr_balcony, x - 92, y - 62, 184, 128);
     for (const [x, a, b] of this.ladders) if (vis(b - 50, a)) { c.fillStyle = "rgba(8,5,4,.5)"; c.fillRect(x - 32, b - 44, 64, a - b + 44); ladder(c, x, a, b); c.strokeStyle = "rgba(255,208,110,.85)"; c.lineWidth = 2.5; for (const q of [x - 21, x + 21]) { c.beginPath(); c.moveTo(q, a); c.lineTo(q, b - 45); c.stroke(); } }
@@ -271,16 +280,19 @@ export class Highrise extends Climb {
     this.T.plan.split("").forEach((kind, i) => { if (kind !== "B") return; const y = -(i * 3 + 2) * ROW; if (vis(y - 80, y + 60)) for (const s of [0, 1]) { c.strokeStyle = "#a9875a"; c.lineWidth = 5; const a = s ? SPLIT[1] : SPLIT[0], b = s ? 690 : 590; c.beginPath(); c.moveTo(a, y - 52); c.quadraticCurveTo((a + b) / 2, y - 30, b, y - 34); c.moveTo(a, y + 12); c.quadraticCurveTo((a + b) / 2, y + 22, b, y + 12); c.stroke(); c.lineWidth = 2.5; for (let q = 0; q < 4; q++) { const x = lerp(a, b, q / 4); c.beginPath(); c.moveTo(x, y - 48 + q * 4); c.lineTo(x, y + 14); c.stroke(); } c.beginPath(); c.moveTo(b, y + 12); c.quadraticCurveTo(b + (s ? -8 : 8), y + 50, b + (s ? 4 : -4), y + 78); c.stroke(); } });
     if (this.market && vis(this.market[1] - 200, this.market[1])) stall(c, ...this.market);
     for (let i = 1; i < this.floors; i++) { const y = -i * 3 * ROW; if (vis(y, y + 60)) plate(c, i % 2 ? 1100 : 180, y + 17, this.floorName(i)); }
-    if (vis(this.roof - 330, this.roof + 70)) { const y = this.roof; if (ok(A.hr_tank)) c.drawImage(A.hr_tank, 150, y - 300, 250, 302); ledge(c, X0 - 14, X1 + 14, y, true, warm); tube(c, 1086, y + 4, 1086, y - 190, 12); tube(c, 1050, y, 1086, y - 150, 7, 1); for (let x = X0; x < 1040; x += 74) { tube(c, x, y, x, y - 40, 5, 1); if (rnd(x) > 0.25) tube(c, x, y - 38, x + 74, y - 38 + (rnd(x) - 0.5) * 12, 5, 1); } }
+    if (vis(this.roof - 360, this.roof + 70)) { const y = this.roof; if (ok(A.hr_tank)) { const g = c.createLinearGradient(180, 0, 384, 0); g.addColorStop(0, "#6f6257"); g.addColorStop(0.4, "#a89888"); g.addColorStop(1, "#4c423b"); c.fillStyle = g; c.strokeStyle = "#2c2420"; c.lineWidth = 2; c.beginPath(); c.moveTo(180, y - 296); c.lineTo(274, y - 350); c.lineTo(290, y - 350); c.lineTo(384, y - 296); c.closePath(); c.fill(); c.stroke(); c.drawImage(A.hr_tank, 150, y - 300, 250, 302); } ledge(c, X0 - 14, X1 + 14, y, true, warm); tube(c, 1086, y + 4, 1086, y - 190, 12); tube(c, 1050, y, 1086, y - 150, 7, 1); for (let x = X0; x < 1040; x += 74) { tube(c, x, y, x, y - 40, 5, 1); if (rnd(x) > 0.25) tube(c, x, y - 38, x + 74, y - 38 + (rnd(x) - 0.5) * 12, 5, 1); } }
   }
   render(ctx, time, drawFX) {
     const cs = ctx.canvas.width / W, { fx, assets } = this.env, t = this.t; ctx.setTransform(cs, 0, 0, cs, 0, 0); ctx.save();
     if (fx.shakeTime > 0) { const m = fx.shakeIntensity * (fx.shakeTime / 0.3); ctx.translate((Math.random() - 0.5) * m * 2, (Math.random() - 0.5) * m * 2); }
-    if (!A.hr_tank) { A.hr_tank = new Image(); A.hr_tank.onload = () => { this.tiles = {}; }; A.hr_tank.src = "assets/sky/watertank.webp?v=553"; }
-    const vy = Math.round(this.cam * cs) / cs, vis = (a, b) => b > vy - 60 && a < vy + H + 60, p = (f) => (vy + 1200) * f; ctx.fillStyle = "#6b3a34"; ctx.fillRect(-20, -20, W + 40, H + 40);
+    if (!A.hr_tank) { A.hr_tank = new Image(); A.hr_tank.onload = () => { this.tiles = {}; }; A.hr_tank.src = "assets/sky/watertank.webp?v=554"; }
+    const z = this.z, VH = H / z, vy = Math.round(this.cam * cs * z) / (cs * z), vis = (a, b) => b > vy - 60 && a < vy + VH + 60, p = (f) => (vy + 1200) * f; ctx.fillStyle = "#6b3a34"; ctx.fillRect(-20, -20, W + 40, H + 40);
     if (ok(A.sky)) ctx.drawImage(A.sky, 0, 0, 1024, 576, -20, -60, W + 40, 900); if (ok(A.far)) ctx.drawImage(A.far, 300, 0, 1024, 576, -20, 30 - p(0.06), W + 40, 720); if (ok(A.mid)) ctx.drawImage(A.mid, 300, 0, 1024, 576, -20, 130 - p(0.13), W + 40, 760); if (ok(A.roofs)) ctx.drawImage(A.roofs, 100, 0, 1024, 576, -20, 330 - p(0.3), W + 40, 760);
-    ctx.translate(0, -vy);
-    const rows = Math.ceil((-this.roof + 700) / 720) + 1; for (let i = 0; i < rows; i++) { const y0 = 90 - (i + 1) * 720; if (y0 + 720 > vy - 20 && y0 < vy + H + 20) { const c = this.tile(i, cs > 1.2 ? 1.5 : 1); if (c) ctx.drawImage(c, 0, y0, W, 720.5); } }
+    this.clouds(ctx, vy, t, false);
+    const e = this.intro * this.intro * (3 - 2 * this.intro), V = this.view; if (e > 0 && V) { ctx.translate(V.tx * e, V.ty * e); const q = lerp(1, V.zoom, e); ctx.scale(q, q); ctx.translate(-V.ox * e, 0); }
+    ctx.translate((W / 2) * (1 - z), 0); ctx.scale(z, z); ctx.translate(0, -vy);
+    if (vy + VH > -GY - FAR) { if (!this.street) this.street = this.env.street(); const s = this.street; if (s) { ctx.drawImage(s.top, -W, -GY - FAR, W * 3, FAR + 1); ctx.drawImage(s.pic, -W, -GY, W * 3, H); } }
+    const rows = Math.ceil((-this.roof + 700) / 720) + 1; for (let i = 1; i < rows; i++) { const y0 = 90 - (i + 1) * 720; if (y0 + 720 > vy - 20 && y0 < vy + VH + 20) { const c = this.tile(i, cs > 1.2 ? 1.5 : 1); if (c) ctx.drawImage(c, 0, y0, W, 720.5); } }
     if (vis(this.roof - 200, this.roof + 700)) { const [ax, ay] = [1086, this.roof - 186], [bx, by] = this.zip(1); ctx.strokeStyle = "#241d1a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.strokeStyle = "#a99b8c"; ctx.lineWidth = 1.6; ctx.stroke(); if (this.roofOpen && !this.done) { const b = Math.sin(t * 6) * 8; ctx.fillStyle = "#ffd166"; ctx.strokeStyle = "#241d1a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(1130, this.roof - 100 + b); ctx.lineTo(1100, this.roof - 140 + b); ctx.lineTo(1160, this.roof - 140 + b); ctx.closePath(); ctx.stroke(); ctx.fill(); } }
     for (const k of this.planks) { const q = k.fall, y = k.y + (q > 0 ? q * q * 900 : 0), sh = k.hit > 0 ? Math.sin(t * 60) * 2.5 : 0; if (q > 1.2 || !vis(y, y)) continue; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k.back * 2); ctx.translate(k.x + 22 + sh, y); ctx.rotate(q * 2 * (k.x % 4 ? 1 : -1)); ctx.fillStyle = "#6f4a28"; ctx.fillRect(-22, 0, 44, 14); ctx.fillStyle = "#c99a62"; ctx.fillRect(-22, 0, 44, 5); ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 1.5; ctx.strokeRect(-22, 0, 44, 14); ctx.restore(); }
     this.drawHooks(ctx, vis);
@@ -298,12 +310,18 @@ export class Highrise extends Climb {
       if (this.done) { const [zx, zy] = this.zip(Math.max(0, this.outro - 0.25 - this.riders.indexOf(r) * 0.28) ** 2 * 0.2); ctx.strokeStyle = "#e2a52a"; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(zx, zy - 14); ctx.lineTo(zx, zy + 22); ctx.moveTo(zx - 20, zy + 22); ctx.lineTo(zx + 20, zy + 22); ctx.stroke(); }
     });
     this.drawLines(ctx); for (const q of this.items) this.drawItem(ctx, q, t);
-    this.drawShots(ctx); drawFX(ctx, fx); ctx.restore();
+    this.drawShots(ctx); drawFX(ctx, fx); ctx.restore(); this.clouds(ctx, vy, t, true); if (this.env.front) this.env.front(ctx, time, (vy + GY) * 1.35, V ? V.ox * e : 0);
     if (this.done) { const k = clamp((this.outro - 1.7) / 0.45, 0, 1); if (k > 0) { ctx.fillStyle = `rgba(0,0,0,${k})`; ctx.fillRect(0, 0, W, H); } }
+  }
+  // Clouds sliding past: behind the building, and a few thin ones in front. Only once you are up high.
+  clouds(c, vy, t, front) {
+    const up = clamp((-vy - (front ? 1900 : 1250)) / 900, 0, 1); if (up <= 0) return; const names = ["cloud_warm", "cloud_wisp", "cloud_lavender"], mod = (v, m) => ((v % m) + m) % m;
+    for (const n of names) if (!A[n]) { A[n] = new Image(); A[n].src = `assets/sky/${n}.webp?v=554`; }
+    c.save(); for (let i = 0; i < (front ? 3 : 8); i++) { const im = A[names[i % 3]]; if (!ok(im)) continue; const w = front ? 760 : 380 + (i % 4) * 110, h = w * 0.36, x = mod(i * 463 + t * (front ? 34 : 9 + (i % 3) * 5), W + w * 2) - w * 1.5, y = mod(i * (front ? 733 : 271) - vy * (front ? 1.25 : 0.42), front ? 2200 : 1300) - 300; c.globalAlpha = up * (front ? 0.2 : 0.6); c.drawImage(im, x, y, w, h); } c.restore();
   }
   drawHooks(c, vis) { for (const h of this.hooks) { const me = this.up().find((r) => Math.abs(r.p.footY - (h.y + h.L + 100)) < 260); this.riders[0].p; if (!vis(h.y, h.y + h.L + 60)) continue; rope(c, h.x, h.y, h.tx, h.ty - 20); const mine = this.held(h), live = me && !mine && this.coming(h, me); if (live || mine) { const g = c.createRadialGradient(h.tx, h.ty, 4, h.tx, h.ty, 62); g.addColorStop(0, "rgba(255,225,90,.75)"); g.addColorStop(1, "rgba(255,200,40,0)"); c.fillStyle = g; c.fillRect(h.tx - 62, h.ty - 62, 124, 124); } c.save(); c.translate(h.tx, h.ty); c.rotate(-h.a); c.fillStyle = "#6b4526"; c.fillRect(-26, -6, 52, 12); c.fillStyle = live || mine ? "#ffd166" : "#a9753f"; c.fillRect(-26, -6, 52, 5); c.strokeStyle = "#c9a56a"; c.lineWidth = 5; c.beginPath(); c.moveTo(-20, -4); c.lineTo(0, -26); c.lineTo(20, -4); c.stroke(); c.restore(); } }
   drawKeeper(c, t) {
-    const [x, y] = this.market; if (!A.hr_keeper) { A.hr_keeper = new Image(); A.hr_keeper.src = "assets/npc_mouse.png?v=553"; } const im = A.hr_keeper; if (ok(im)) { const h = 92, w = h * im.naturalWidth / im.naturalHeight; c.drawImage(im, x - w / 2, y - 60 - h + 34 + Math.sin(t * 2) * 2, w, h); } counter(c, x, y);
+    const [x, y] = this.market; if (!A.hr_keeper) { A.hr_keeper = new Image(); A.hr_keeper.src = "assets/npc_mouse.png?v=554"; } const im = A.hr_keeper; if (ok(im)) { const h = 92, w = h * im.naturalWidth / im.naturalHeight; c.drawImage(im, x - w / 2, y - 60 - h + 34 + Math.sin(t * 2) * 2, w, h); } counter(c, x, y);
     const r = this.up()[0]; if (this.prompt && r) { const b = Math.sin(t * 5) * 4; plate(c, x, y - 190 + b, "E / Y: TRADE WITH PIP"); }
   }
   drawWindow(c, e, assets) {
@@ -341,7 +359,7 @@ const HALF = 230; // how far from the middle of the wreck you are stopped
 export function clearRoad(level, idx) { // called once when a street is built
   const T = TOWERS[idx]; if (!T || level.isSky) return; loadTowerArt(); level.deadEnd = { x: T.x, idx }; const near = (o, m) => Math.abs((o.x || 0) + (o.w || 0) / 2 - T.x) < m;
   for (const k of ["crates", "explosiveBarrels", "destructibles", "safes", "hazards", "pickups", "ramps"]) if (level[k]) level[k] = level[k].filter((o) => !near(o, HALF + 130));
-  if (level.enemySpawns) level.enemySpawns = level.enemySpawns.filter((o) => !near(o, 520)); if (level.platforms) level.platforms = level.platforms.filter((o, i) => i === 0 || o.type === "street" || o.w > 3000 || !(o.x + o.w > T.x - HALF - 60 && o.x < T.x + HALF + 60));
+  if (level.enemySpawns) level.enemySpawns = level.enemySpawns.filter((o) => !near(o, 520)); if (level.platforms) level.platforms = level.platforms.filter((o, i) => i === 0 || o.type === "street" || o.w > 3000 || !(o.x + o.w > T.x - 560 && o.x < T.x + 560));
 }
 // Nobody gets through. Returns true when a hero walks into it from the left.
 export function holdRoad(level, heroes, foes) {
@@ -351,8 +369,15 @@ export function holdRoad(level, heroes, foes) {
   for (const e of foes) { const cx = e.x + (e.w || 0) / 2; if (Math.abs(cx - d.x) < HALF - 20) { const s = cx < d.x ? -1 : 1; e.x = d.x + s * (HALF - 20) - (e.w || 0) / 2; if (e.vx * s < 0) e.vx *= -1; } }
   return hit;
 }
+// The skyscraper itself stands across the road, so you can see where you are going. It is the very same picture the climb uses.
+const feet = {};
+export function drawTowerFoot(c, level, ground, scale = 1) {
+  const d = level.deadEnd; if (!d) return; let q = feet[d.idx];
+  if (!q) { q = feet[d.idx] = Object.create(Highrise.prototype); q.tiles = {}; q.T = TOWERS[d.idx]; q.floors = q.T.rows / 3; q.roof = -q.T.rows * ROW; q.win = WIN[q.T.wall]; q.lay(d.idx); }
+  for (const i of [1, 0]) { const pic = q.tile(i, scale > 1.2 ? 1.5 : 1); if (pic) c.drawImage(pic, d.x - W / 2, ground + 90 - (i + 1) * 720, W, 720.5); }
+}
 export function drawDeadEnd(c, level, ground, time) {
   const d = level.deadEnd; if (!d || !ok(A.hr_wreck)) return; const im = A.hr_wreck, put = (x, w, h, f) => { c.save(); c.translate(x, ground + 14); c.scale(f, 1); c.drawImage(im, -w / 2, -h, w, h); c.restore(); };
-  put(d.x + 120, 430, 520, -1); put(d.x - 60, 400, 440, 1); put(d.x + 30, 560, 690, 1); put(d.x - 135, 230, 190, -1); put(d.x + 200, 250, 210, 1);
-  const x = d.x - HALF - 4; ladder(c, x, ground, ground - 760); const y = ground - 250 + Math.sin(time * 4) * 5; c.save(); c.translate(x - 96, y); plate(c, 0, 0, "ROAD CLOSED: GO UP"); c.fillStyle = "#ffd166"; c.strokeStyle = "#241d1a"; c.lineWidth = 4; c.beginPath(); c.moveTo(0, -62); c.lineTo(26, -30); c.lineTo(10, -30); c.lineTo(10, -18); c.lineTo(-10, -18); c.lineTo(-10, -30); c.lineTo(-26, -30); c.closePath(); c.stroke(); c.fill(); c.restore();
+  put(d.x + 60, 250, 205, -1); put(d.x - 70, 230, 190, 1); put(d.x + 175, 210, 170, 1); put(d.x - 150, 170, 118, -1); put(d.x + 5, 170, 120, 1); put(d.x + 245, 130, 92, -1);
+  const x = d.x - HALF - 4; ladder(c, x, ground, ground - 2 * ROW); const y = ground - 262 + Math.sin(time * 4) * 5; c.save(); c.translate(x + 128, y); plate(c, 0, 0, "ROAD CLOSED: GO UP"); c.fillStyle = "#ffd166"; c.strokeStyle = "#241d1a"; c.lineWidth = 4; c.beginPath(); c.moveTo(0, -62); c.lineTo(26, -30); c.lineTo(10, -30); c.lineTo(10, -18); c.lineTo(-10, -18); c.lineTo(-10, -30); c.lineTo(-26, -30); c.closePath(); c.stroke(); c.fill(); c.restore();
 }

@@ -1,8 +1,8 @@
 // v3.0.20: toxic storms. Every few minutes a green storm rolls over the street: neon green rain, lightning and thunder.
 // It builds up for a few seconds, lasts about a minute and fades away. It is weather only: it doesn't hurt anybody.
 // Lightning lights up the clouds around the bolt, never the whole screen (full-screen flashes hurt the eyes).
-import { sound } from "./audio.js?v=553";
-import { GROUND_Y } from "./level.js?v=553";
+import { sound } from "./audio.js?v=554";
+import { GROUND_Y } from "./level.js?v=554";
 
 export const STORM = { first: [70, 120], gap: [170, 280], length: 60, fadeIn: 6, fadeOut: 9 };
 const DRY = new Set(["subway"]); // underground
@@ -65,12 +65,12 @@ export function drawStormSky(ctx, cameraX, W, time) {
 }
 
 // In front of the characters: the rain, its splashes and the glowing puddles.
-export function drawStormRain(ctx, cameraX, W, time) {
+export function drawStormRain(ctx, cameraX, W, time, high = false) { // high = up on a building: no puddles
   const p = storm.power; if (!storm.on || storm.quiet || p <= 0.01) return;
   ctx.save();
-  const wet = ctx.createLinearGradient(0, GROUND_Y - 14, 0, 720);
+  if (!high) { const wet = ctx.createLinearGradient(0, GROUND_Y - 14, 0, 720);
   wet.addColorStop(0, "rgba(70,255,60,0)"); wet.addColorStop(0.5, `rgba(70,255,60,${0.13 * p})`); wet.addColorStop(1, `rgba(40,190,50,${0.2 * p})`);
-  ctx.fillStyle = wet; ctx.fillRect(cameraX - 40, GROUND_Y - 14, W + 80, 100);
+  ctx.fillStyle = wet; ctx.fillRect(cameraX - 40, GROUND_Y - 14, W + 80, 100); }
   ctx.lineCap = "round";
   const mod = (v, m) => ((v % m) + m) % m, span = W + 120;
   for (const [n, len, speed, w, a, par] of [[80, 17, 760, 1, 0.34, 0.5], [62, 27, 980, 1.7, 0.55, 1], [24, 44, 1300, 2.6, 0.62, 1.35]]) {
@@ -82,6 +82,7 @@ export function drawStormRain(ctx, cameraX, W, time) {
     }
     ctx.stroke();
   }
+  if (high) { ctx.restore(); return; }
   ctx.strokeStyle = `rgba(170,255,120,${0.6 * p})`; ctx.lineWidth = 1.3; ctx.beginPath();
   for (let i = 0; i < 26; i++) {
     const c = time * 2.6 + i * 0.37, k = c % 1, x = cameraX - 60 + mod(i * 97.1 + Math.floor(c) * 163.7 - cameraX, span), y = GROUND_Y + 4 + (i * 29) % 66, r = 2 + k * 9;

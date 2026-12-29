@@ -1,6 +1,6 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.41, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.42, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
 ## Ratini's Ring v1.9: test level, NOT in the game yet (ring.html, js/ring.js, assets/ring/)
@@ -16,6 +16,12 @@
 - `RAT` = where his fists and eyes are in each drawing of `ratini_foot.webp`. The gloves are drawn by code. `bent()` bends a picture while the feet stay put. Fighters are drawn as if the Captain is on the left and mirrored when he isn't (`dir`).
 - STILL NEEDED: 3/4 views (front and back) of both for the turns, Ratini gloating and running in gloves, recordings of the new lines (captions show until then).
 - Not tested on a real phone or a real controller by Claude.
+
+## v3.0.42: you climb the skyscraper from the street, no cut; pause shows the level
+- The tower stands on the street now (`drawTowerFoot` in js/highrise.js, the same picture the climb uses). Touch the wreck, or press up at the ladder, and `checkRoad` swaps to the climb without a fade: same spot, same picture, then the camera goes up with you. `streetPicture()` in js/game.js photographs the empty street (`bare` in renderGame), so you look down on the real one. It is thrown away afterwards (memory).
+- `enter()` starts from the street camera (phone zoom too). `wide()` pulls the camera back as you climb (`this.z`, 1 to 0.8, less on phones) so the city shows on both sides. `clouds()` = clouds above row 6. `FOOT` = the first ladder, two rows long.
+- Walk left at the bottom and you are back on the street (`towerHooks.back`). If you had already climbed part of it, it still fades straight to that floor.
+- Pause screen: level number, name and place (`syncPauseCard` in js/game.js).
 
 ## v3.0.41: no more glow in the storms
 - Mike's call: characters keep their normal colors in a toxic storm. The green tint and halo (`beginGlow`, `endGlow` in js/storm.js) are gone for good. Don't bring them back. Sky, rain, puddles, lightning and thunder are the same.
