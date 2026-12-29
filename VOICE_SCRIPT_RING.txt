@@ -1,6 +1,6 @@
 RATINI'S RING (LEVEL 8 1/2): LINES TO RECORD
 
-DONE since this list was made: all 21 Ratini lines (ring_rat_01 to ring_rat_21). Still to do: the Captain and the two coaches.
+DONE since this list was made: all 21 Ratini lines and all 19 Captain lines (10 from this list, 9 that Mike added). Still to do: the two coaches.
 
 Easiest way: one character at a time as one long recording, in this order, with about two seconds of quiet between lines. Say the number if you skip one. The file can then be cut into the separate lines.
 
@@ -80,6 +80,27 @@ CAPTAIN COCKATOO: TEN NEW QUIPS
 10. Snap out of it, Ratini! Fight HIM, not me!
    ring_cap_10   (Ratini has red eyes)
 
+
+CAPTAIN COCKATOO: NINE MORE, ADDED BY MIKE
+
+11. Ratini, you give rats an even worse name.
+   ring_cap_11
+12. Hey, what's with the red eyes? You got pink eye?
+   ring_cap_12   (Ratini has red eyes)
+13. Hey, what's with the red eyes, dude? Does that, like, hurt?
+   ring_cap_13   (Ratini has red eyes)
+14. Whoa, that one moved my guts around a bit.
+   ring_cap_14   (just got hit)
+15. I gotta say, you hit like a ferret.
+   ring_cap_15
+16. Please, that felt like a hug. Hit harder, rat boy.
+   ring_cap_16   (after a light punch)
+17. Meet Hay and Maker. They wanna have a little chat with you.
+   ring_cap_17
+18. Oh, was that supposed to be a punch? For a minute I thought I was getting a massage.
+   ring_cap_18   (after a light punch)
+19. Ratini, you smell like a microwave sock filled with Blackpaw's poo.
+   ring_cap_19
 
 THE COACHES (2)
 
