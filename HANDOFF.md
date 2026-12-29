@@ -3,8 +3,9 @@
 > **This is the current game: v3.0.02, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
-## Ratini's Ring v1.8: test level, NOT in the game yet (ring.html, js/ring.js, assets/ring/)
+## Ratini's Ring v1.9: test level, NOT in the game yet (ring.html, js/ring.js, assets/ring/)
 - A boxing match, Captain against Ratini, for a radio part. Open `ring.html` on its own; nothing in the game links to it or loads it. It has its own version number (`VERSION` in js/ring.js; also raise `?v=` in ring.html).
+- v1.9: corner close-ups painted by Gemini: `corner_captain`, `corner_petra`, `ratini_corner` (two pictures side by side: smug, furious; the horseshoe drops into the cuff at 253, 305). `drawCorner` = one shot on a wide screen, two comic panels on an upright phone. The Captain has a knockout pose. These came from screenshots at about half of Gemini's full size: swap in the originals for the shop version.
 - v1.7: walking without walk drawings. `pose()` cuts the legs off the standing poses (`LEGS_RAT`, `LEGS_CAP` = hip height and where left and right leg split) and steps them. `steps()` measures how far each fighter really moved, so the feet don't skate. `STRIDE` = step length.
 - v1.6: speed. The fight always runs at real speed (small steps, `steps` in ring.html); slow machines draw less sharp instead (`crisp`). Hall and mat are painted once (`bake`), pictures are unpacked once (`pic`). Punches, dodge and walking are about a quarter to a third faster. Ratini circles by himself (`circ`). Front and back views show from `TURN` = 0.42, with a quick turn (`spin`).
 - v1.5: the Captain's side poses (`capside` in cut.py, all in `captain_views.webp`; `captain_box.webp` is gone). Corner scenes are close-ups of just the fighter and his coach (`zoom`, `near`, `tall` in `drawCorner`). `ratini_corner.webp` is two old small drawings enlarged: replace it with one big new painting.
@@ -13,7 +14,7 @@
 - v1.2: body blow and uppercut (`PUNCH`), named combos (`COMBOS`), corner scenes between rounds (`CORNER`, `drawCorner`): he hides a horseshoe, then a brick, in his glove (`load`). Finishing a combo knocks it out.
 - Tune: `HERO`, `PUNCH`, `COMBOS`, `ROUNDS`, `MOVES`. The same punch over and over makes him swing back and nothing stops that swing (`mad`, `armor`).
 - `RAT` = where his fists and eyes are in each drawing of `ratini_foot.webp`. The gloves are drawn by code. `bent()` bends a picture while the feet stay put. Fighters are drawn as if the Captain is on the left and mirrored when he isn't (`dir`).
-- STILL NEEDED: 3/4 views (front and back) of both for the turns, the Captain knocked out, a big painting of Ratini holding his glove open for the corner, Ratini gloating and running in gloves, recordings of the new lines (captions show until then).
+- STILL NEEDED: 3/4 views (front and back) of both for the turns, Ratini gloating and running in gloves, recordings of the new lines (captions show until then).
 - Not tested on a real phone or a real controller by Claude.
 
 ## v3.0.40: The Showdown, shields that hug the robots

@@ -1,7 +1,7 @@
 // RATINI'S RING: a boxing match. Test level, opened by ring.html. Nothing in the main game uses this file yet.
 // Tune the fight in ROUNDS, HERO, PUNCH, COMBOS and MOVES. Everything is measured in game units: the ring is 1280 wide, feet stand at FLOOR.
-import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.8";
-export const VERSION = "1.8";
+import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.9";
+export const VERSION = "1.9";
 export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 115;
 // Depth: z = -DEEP at the back ropes, +DEEP at the front. DZ = how much closer together things are front to back than side to side.
 const TURN = 0.42; // how far round they have to be before you see fronts and backs
@@ -53,7 +53,7 @@ function pic(n) { // every picture is unpacked once into a canvas, so nothing ha
   const c = document.createElement("canvas"); c.width = c.naturalWidth = i.naturalWidth; c.height = c.naturalHeight = i.naturalHeight; c.getContext("2d").drawImage(i, 0, 0); return done[n] = c;
 }
 const layer = (w, h, f) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; f(x); return c; };
-const BACK = "hall_roxy_theater.webp", VIEWS = "ring/captain_views.webp", RATS = "ring/ratini_box.webp", RATC = "ring/ratini_corner.webp", PET = "hi/poses/petra/18_beckon_daring_smirk.webp", SOC = "hi/poses/socrates/06_eyebrow_raise_skeptic.webp", SIT = "hi/poses/cockatoo/03_arms_crossed_smirk.webp", YAY = "poses/cockatoo/05_fist_raised_cheer.webp", REF = "npc_turtle.png";
+const BACK = "hall_roxy_theater.webp", VIEWS = "ring/captain_views.webp", RATS = "ring/ratini_box.webp", RATC = "ring/ratini_corner.webp", PET = "ring/corner_petra.webp", SOC = "hi/poses/socrates/06_eyebrow_raise_skeptic.webp", SIT = "ring/corner_captain.webp", YAY = "poses/cockatoo/05_fist_raised_cheer.webp", REF = "npc_turtle.png";
 const CROWD = ["npc_bull", "npc_fox", "npc_dog", "npc_tiger", "npc_flamingo", "npc_raccoon", "npc_cow", "npc_badger", "npc_lion", "npc_sheep", "npc_crow", "npc_robot"].map((n) => n + ".png");
 export const loadAll = () => { const l = [BACK, VIEWS, RATS, RATC, YAY, REF, PET, SOC, SIT, "ratini_foot.webp", "ring/thug.webp", ...CROWD]; return l.filter(pic).length / l.length; };
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = (l) => l[Math.random() * l.length | 0];
@@ -91,19 +91,6 @@ export function prop(ctx, kind, s) {
   }
   ctx.restore();
 }
-// A big glove standing on its knuckles with the cuff open at the top. front = only the half that covers what is inside.
-function openGlove(ctx, r, front, bulge) {
-  ctx.save(); ctx.lineWidth = r * 0.06; ctx.strokeStyle = "#3b0508";
-  if (!front) { ctx.fillStyle = "#2a0709"; ctx.beginPath(); ctx.ellipse(0, -r * 1.42, r * 0.56, r * 0.15, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); return; }
-  const g = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r * 1.3); g.addColorStop(0, "#ff8a74"); g.addColorStop(0.35, "#d3202a"); g.addColorStop(1, "#6d0a12"); ctx.fillStyle = g;
-  ctx.beginPath(); ctx.moveTo(-r * 0.5, -r * 0.85); ctx.bezierCurveTo(-r * 0.7, -r * 0.5, -r * 1.35, -r * 0.3, -r * 1.22, r * 0.45); ctx.bezierCurveTo(-r * 1.1, r * 1.15, r * 0.95, r * 1.2, r * 1.02, r * 0.4); ctx.bezierCurveTo(r * 1.08, -r * 0.25, r * 0.7, -r * 0.5, r * 0.5, -r * 0.85); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(-r * 0.75, r * 0.72); ctx.quadraticCurveTo(0, r * 0.98, r * 0.72, r * 0.68); ctx.stroke(); // the seam over the knuckles
-  ctx.beginPath(); ctx.moveTo(r * 0.38, -r * 0.7); ctx.bezierCurveTo(r * 1.0, -r * 0.62, r * 1.12, r * 0.1, r * 0.8, r * 0.36); ctx.bezierCurveTo(r * 0.5, r * 0.5, r * 0.42, r * 0.1, r * 0.36, -r * 0.2); ctx.stroke(); ctx.fill(); // thumb
-  if (bulge) { ctx.globalAlpha = 0.45; ctx.save(); ctx.translate(-r * 0.32, r * 0.2); ctx.globalCompositeOperation = "soft-light"; prop(ctx, bulge, r * 0.5); ctx.restore(); ctx.globalAlpha = 1; }
-  ctx.fillStyle = "#e9dcc2"; ctx.beginPath(); ctx.moveTo(-r * 0.56, -r * 1.42); ctx.quadraticCurveTo(0, -r * 1.16, r * 0.56, -r * 1.42); ctx.lineTo(r * 0.52, -r * 0.78); ctx.quadraticCurveTo(0, -r * 0.54, -r * 0.52, -r * 0.78); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = r * 0.05; ctx.beginPath(); for (let i = 0; i < 3; i++) { const y = -r * (1.16 - i * 0.17); ctx.moveTo(-r * 0.15, y); ctx.lineTo(r * 0.15, y + r * 0.13); ctx.moveTo(r * 0.15, y); ctx.lineTo(-r * 0.15, y + r * 0.13); } ctx.stroke(); ctx.restore();
-}
-
 // Where the legs come off the body, in game units: [hip height, where to split left leg from right leg]. Only poses that stand on both feet.
 const LEGS_RAT = { guard: [-92, 8], block: [-92, 8], jab: [-92, 0], wind: [-92, 0], Fguard: [-88, 2], Fblock: [-88, 0], Fpunch: [-88, 0], Bguard: [-88, -9], Bblock: [-84, -14], Bpunch: [-88, 4] };
 const LEGS_CAP = { guard: [-132, 0], block: [-132, 2], jab: [-132, 0], Fguard: [-136, 0], Fblock: [-136, 0], Fpunch: [-136, 2], Bguard: [-132, 8], Bblock: [-128, 0], Bpunch: [-128, 28] };
@@ -141,7 +128,7 @@ export class Ring {
   nextShot() { this.h.say(null); this.shot = this.shots.shift(); if (!this.shot) { this.bell(); return; } this.st = 0; this.said = -1; this.clank = false; this.h.sfx("tick"); }
   cornerRun(dt, inp) {
     const S = this.shot, was = this.st; this.st += dt; const n = S.say.filter((l) => (l[2] || 0) <= this.st).length - 1; if (n > this.said) { this.said = n; this.h.say(S.say[n][0], S.say[n][1], null, true); }
-    if (S.prop && !this.clank && this.st >= 2.7) { this.clank = true; this.h.sfx("clank"); this.shake = 9; }
+    if (S.prop && !this.clank && this.st >= 2.55) { this.clank = true; this.h.sfx("clank"); this.shake = 9; }
     if (S.prop === "brick" && was < 5.2 && this.st >= 5.2) { this.h.sfx("warn"); this.shake = 14; }
     if ((this.st > 0.35 && (inp.jab || inp.hook || inp.dodge)) || this.st > S.t) this.nextShot();
   }
@@ -345,33 +332,39 @@ export class Ring {
     for (const w of this.words) { const k = w.k * (w.t < 0.1 ? 0.5 + w.t * 6 : 1.1); ctx.save(); ctx.translate(clamp(w.x, cam - half + 130, cam + half - 130), w.y - w.t * 40); ctx.scale(k, k); ctx.rotate(-0.06); ctx.globalAlpha = clamp((0.9 - w.t) * 4, 0, 1); ctx.font = "46px Anton, Impact, sans-serif"; ctx.lineWidth = 10; ctx.strokeStyle = "#1a0d0a"; ctx.strokeText(w.s, 0, 0); ctx.fillStyle = w.c; ctx.fillText(w.s, 0, 0); ctx.restore(); }
     ctx.restore();
   }
+  // Close-ups between the rounds. Wide screen: both in one shot. Upright phone: two comic panels, one above the other.
   drawCorner(ctx, vw, vh) {
-    const S = this.shot, t = this.st, T = this.time, k = clamp(Math.min(vw / 1000, vh / 720), 0.6, 1.3), mine = S.who === "cap", mad = S.prop === "brick" && t > 5.2, b = pic(BACK), cx = vw / 2;
+    const S = this.shot, t = this.st, T = this.time, mine = S.who === "cap", mad = S.prop === "brick" && t > 5.2, tall = vh > vw, creep = 1 + 0.06 * clamp(t / S.t, 0, 1);
     ctx.save(); if (this.shake) ctx.translate(rnd(-1, 1) * this.shake * 0.5, rnd(-1, 1) * this.shake * 0.4); ctx.imageSmoothingQuality = "medium"; ctx.fillStyle = "#120c0a"; ctx.fillRect(-40, -40, vw + 80, vh + 80);
-    // the camera is right in there with them: heads to belts, creeping closer
-    const tall = vh > vw, near = tall ? 0.8 : 1, fy = tall ? vh * 0.72 : vh - 96, zoom = Math.min(vw / ((mine ? 520 * near : tall ? 500 : 610) * k), vh / (405 * k)) * (1 + 0.07 * clamp(t / S.t, 0, 1)), mx = cx + (mine ? 30 * near : tall ? 30 : 62) * k, my = fy - (tall ? 235 : mine ? 285 : 305) * k;
-    ctx.translate(vw / 2, vh * (tall ? 0.45 : 0.5)); ctx.scale(zoom, zoom); ctx.translate(-mx, -my);
-    if (b) { const w = Math.max(vw, vh * 1.78) * 1.7, h = w * 9 / 16; ctx.drawImage(b, mine ? -w * 0.05 : vw - w * 0.95, vh * 0.75 - h * 0.8, w, h); }
-    ctx.fillStyle = mine ? "rgba(8,26,16,.5)" : mad ? "rgba(90,4,2,.66)" : "rgba(34,8,6,.62)"; ctx.fillRect(-40, -40, vw + 80, vh + 80);
-    const px = mine ? cx - 330 * k : cx + 350 * k; // the corner post and its ropes
-    ["#c9352c", "#e9dcc2", "#2f5e8f"].forEach((c, i) => { const y = fy - (170 + i * 120) * k; for (const [lw, q] of [[24, "#1c0f0c"], [16, c]]) { ctx.strokeStyle = q; ctx.lineWidth = lw * k; ctx.beginPath(); ctx.moveTo(-60, y + (mine ? 60 : 0) * k); ctx.lineTo(px, y); ctx.lineTo(vw + 60, y + (mine ? 0 : 60) * k); ctx.stroke(); } });
-    ctx.fillStyle = "#4b4541"; ctx.fillRect(px - 24 * k, fy - 520 * k, 48 * k, 560 * k); ctx.fillStyle = mine ? "#2f7a46" : "#a3232a"; ctx.strokeStyle = "#1c0f0c"; ctx.lineWidth = 6 * k; ctx.beginPath(); ctx.roundRect(px - 48 * k, fy - 480 * k, 96 * k, 370 * k, 18 * k); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = mad ? "#a8604f" : "#cfc3a4"; ctx.fillRect(-40, fy - 8, vw + 80, vh); ctx.fillStyle = "rgba(60,25,15,.25)"; ctx.fillRect(-40, fy - 8, vw + 80, 10);
-    const man = (img, x, h, flip, bend = 0) => { if (!img) return; const w = h * img.naturalWidth / img.naturalHeight; this.shadow(ctx, x, fy + 34 * k, w * 0.42); ctx.save(); ctx.translate(x, fy + 36 * k); ctx.scale(flip, 1); bent(ctx, img, 0, 0, img.naturalWidth, img.naturalHeight, w, h, bend, 0); ctx.restore(); };
-    if (mine) { const soc = S.say[0][0] === "SOCRATES"; man(pic(SIT), cx - 130 * near * k, 500 * k, 1, Math.sin(T * 5) * 9); man(pic(soc ? SOC : PET), cx + 190 * near * k, (soc ? 430 : 480) * k, soc ? -1 : 1, Math.sin(T * 3.4) * 12); }
-    else {
-      const thug = pic("ring/thug.webp"), rat = pic(RATC), give = ease((t - 0.9) / 0.7), fall = clamp((t - 1.9) / 0.8, 0, 1), inn = fall >= 1;
-      man(thug, cx + (tall ? 170 : 225) * k, 470 * k, -1, -14 * give * (inn ? 0.3 : 1));
-      const sneaky = t > 3.4 && !mad, p = mad || (t < 0.9) ? 6 : 7, A = RAT[p], z = 1.42 * k, look = p === 7 ? (sneaky && Math.sin(t * 3.2) > 0 ? -1 : 1) : -1, flip = A.d === look ? 1 : -1, rx = cx - 90 * k, ry = fy + 34 * k, bend = mad ? Math.sin(T * 38) * 7 : Math.sin(T * 4) * 7;
-      if (rat) { this.shadow(ctx, rx, ry, 150 * k); ctx.save(); ctx.translate(rx, ry); ctx.scale(flip, 1); bent(ctx, rat, p === 6 ? 900 : 0, 0, 900, 940, 360 * z, 376 * z, bend * flip, 0); ctx.restore();
-        if (mad) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (const e of A.e) { const x = rx + (e[0] - 180) * z * flip + bend * 0.5, y = ry - (376 - e[1]) * z, r = 30 * k * Math.min(1, (t - 5.2) * 2) + 0.1, g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(255,130,90,1)"); g.addColorStop(0.35, "rgba(255,20,10,.9)"); g.addColorStop(1, "rgba(255,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); } ctx.restore(); } }
-      const hit = clamp(1 - (t - 2.7) * 3, 0, 1), gx = rx + 40 * k, gy = ry - 216 * k + (inn ? 16 + Math.sin((t - 2.7) * 16) * 26 * hit : 0) * k, gr = 84 * k; // the glove, held open, and what goes in it
-      const from = [cx + (330 - 185 * give) * k, fy - (190 + 130 * give) * k], to = [gx, gy - gr * (fall > 0.75 ? 0.4 : 1.3)], arc = Math.sin(fall * Math.PI) * 50 * k, qx = from[0] + (to[0] - from[0]) * fall, qy = from[1] + (to[1] - from[1]) * fall - arc;
-      ctx.save(); ctx.translate(gx, gy); openGlove(ctx, gr, false); ctx.restore();
-      if (!inn && give > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, give * 2); ctx.translate(qx, qy); ctx.rotate(fall * 6.3); if (give > 0.6) { ctx.shadowColor = "#ffe9a0"; ctx.shadowBlur = 26; } prop(ctx, S.prop, 54 * k); ctx.restore(); }
-      ctx.save(); ctx.translate(gx, gy); if (inn && S.prop === "brick") ctx.scale(1.12, 1); openGlove(ctx, gr, true, inn ? S.prop : null); ctx.restore();
-      if (inn && t < 3.6) { ctx.save(); ctx.translate(gx + 95 * k, gy - 225 * k); ctx.rotate(-0.1); ctx.globalAlpha = clamp((3.6 - t) * 3, 0, 1); ctx.font = `${58 * k}px Anton, Impact, sans-serif`; ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 14 * k; ctx.strokeStyle = "#1a0d0a"; ctx.strokeText(S.prop === "shoe" ? "CLINK!" : "CLUNK!", 0, 0); ctx.fillStyle = "#ffd34d"; ctx.fillText(S.prop === "shoe" ? "CLINK!" : "CLUNK!", 0, 0); ctx.restore(); }
+    const ph = tall ? vh / 2 : vh, k = Math.min(ph / 400, vw / (tall ? 350 : 640)), cx = vw / 2;
+    const panel = (y, side, draw) => { // side: where the corner post stands. In here 0,0 is the middle of the panel's bottom edge, measured in units of k
+      ctx.save(); ctx.beginPath(); ctx.rect(-40, y - (y ? 0 : 40), vw + 80, ph + (y ? 40 : tall ? 0 : 80)); ctx.clip(); ctx.translate(cx, y + ph); ctx.scale(k * creep, k * creep); const w = vw / k / 2 + 30, b = pic(BACK);
+      if (b) { const bw = Math.max(w * 2, 720) * 1.75, bh = bw * 9 / 16; ctx.drawImage(b, mine ? -bw * 0.33 : -bw * 0.66, -bh * 0.72, bw, bh); }
+      ctx.fillStyle = mine ? "rgba(8,26,16,.5)" : mad ? "rgba(96,4,2,.66)" : "rgba(34,8,6,.6)"; ctx.fillRect(-w, -460, w * 2, 520);
+      const px = side * (w - 62); ["#c9352c", "#e9dcc2", "#2f5e8f"].forEach((c, i) => { const ry = -70 - i * 112; for (const [lw, q] of [[22, "#1c0f0c"], [15, c]]) { ctx.strokeStyle = q; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(-w, ry + (side < 0 ? 40 : 0)); ctx.lineTo(px, ry); ctx.lineTo(w, ry + (side > 0 ? 40 : 0)); ctx.stroke(); } });
+      ctx.fillStyle = mine ? "#2f7a46" : "#a3232a"; ctx.strokeStyle = "#1c0f0c"; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(px - 42, -378, 84, 420, 16); ctx.fill(); ctx.stroke(); draw(); ctx.restore();
+    };
+    // someone from the belt up: h = how tall the whole picture is, drop = how much of it is below the edge
+    const bust = (img, x, h, drop, flip, bend, sx = 0, sw = 0) => { if (!img) return; const iw = sw || img.naturalWidth, w = h * iw / img.naturalHeight; ctx.save(); ctx.translate(x, drop); ctx.scale(flip, 1); bent(ctx, img, sx, 0, iw, img.naturalHeight, w, h, bend, 0); ctx.restore(); };
+    if (mine) {
+      const soc = S.say[0][0] === "SOCRATES", nod = Math.sin(t * 5) > 0.75 ? 3 : 0;
+      const cap = () => bust(pic(SIT), tall ? -20 : -150, 392, 14 + nod, 1, Math.sin(T * 4.4) * 7), coach = () => soc ? bust(pic(SOC), tall ? 10 : 165, 620, 262, -1, Math.sin(T * 3.4) * 12) : bust(pic(PET), tall ? 20 : 152, 388, 16, 1, Math.sin(T * 6.5) * 9);
+      if (tall) { panel(0, -1, cap); panel(ph, 1, coach); } else panel(0, -1, () => { cap(); coach(); });
+    } else {
+      const rat = pic(RATC), give = ease((t - 0.9) / 0.6), fall = clamp((t - 1.8) / 0.75, 0, 1), inn = fall >= 1, hit = clamp(1 - (t - 2.55) * 3, 0, 1);
+      const H = 384, q = H / 552, rx = tall ? 0 : -120, sag = inn ? Math.sin((t - 2.55) * 17) * 7 * hit + 5 : 0, sway = mad ? Math.sin(T * 38) * 5 : Math.sin(T * 3) * 4, cuff = [rx + (253 - 192) * q, 12 + sag - (552 - 305) * q]; // the open end of the glove in his hands
+      const thug = () => bust(pic("ring/thug.webp"), tall ? 20 : 185, 585, 215, -1, -14 * give * (inn ? 0.2 : 1));
+      const item = (x, y, s, a) => { ctx.save(); ctx.globalAlpha = Math.min(1, give * 2); ctx.translate(x, y); ctx.rotate(a); ctx.shadowColor = "#ffe9a0"; ctx.shadowBlur = 22; prop(ctx, S.prop, s); ctx.restore(); };
+      const man = () => {
+        bust(rat, rx, H, 12 + sag, 1, sway, mad ? 384 : 0, 384);
+        if (!inn && fall > 0) { const f = tall ? clamp(fall * 2 - 1, 0, 1) : fall, from = tall ? [cuff[0], -430] : [100, -250], y = from[1] + (cuff[1] + 16 - from[1]) * f * f - (tall ? 0 : Math.sin(f * Math.PI) * 60); if (!tall || f > 0) { ctx.save(); if (f > 0.7) { ctx.beginPath(); ctx.rect(-600, -600, 1200, 600 + cuff[1]); ctx.ellipse(cuff[0], cuff[1], 23, 10, 0.17, 0, Math.PI); ctx.clip(); } item(from[0] + (cuff[0] - from[0]) * f, y, 40 - 21 * f, (tall ? 0 : f * 6.28)); ctx.restore(); } } // goes in behind the front of the cuff
+        if (mad) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (const e of [[154, 99], [229, 98]]) { const x = rx + (e[0] - 192) * q + sway * 0.6, y = 12 + sag - (552 - e[1]) * q, R = 25 * Math.min(1, (t - 5.2) * 2) + 0.1, g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, "rgba(255,130,90,1)"); g.addColorStop(0.35, "rgba(255,20,10,.85)"); g.addColorStop(1, "rgba(255,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2); } ctx.restore(); }
+        if (inn && t < 3.5) { const s = S.prop === "shoe" ? "CLINK!" : "CLUNK!"; ctx.save(); ctx.translate(cuff[0] + (tall ? 40 : 78), cuff[1] - 36); ctx.rotate(-0.1); ctx.globalAlpha = clamp((3.5 - t) * 3, 0, 1); ctx.font = "54px Anton, Impact, sans-serif"; ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "#1a0d0a"; ctx.strokeText(s, 0, 0); ctx.fillStyle = "#ffd34d"; ctx.fillText(s, 0, 0); ctx.restore(); }
+      };
+      const hand = () => { if (give > 0 && (fall === 0 || (tall && fall < 0.5))) item(tall ? -70 : 100, (tall ? -190 : -190 - 60 * give) + (tall ? fall * 2 * 260 : 0), 40, 0); };
+      if (tall) { panel(0, 1, () => { thug(); hand(); }); panel(ph, 1, man); } else panel(0, 1, () => { thug(); man(); hand(); });
     }
+    if (tall) { ctx.fillStyle = "#120c0a"; ctx.fillRect(-40, ph - 7, vw + 80, 14); ctx.fillStyle = "#e0b04a"; ctx.fillRect(-40, ph - 2, vw + 80, 4); }
     const wipe = 1 - ease(t / 0.35); if (wipe > 0) { ctx.fillStyle = "#120c0a"; ctx.fillRect(mine ? vw * (1 - wipe) : 0, -40, vw * wipe, vh + 80); } ctx.restore();
   }
   // The hall, the mat and the lights never change, so they are painted once per screen size and then only copied.
@@ -428,18 +421,18 @@ export class Ring {
     else if (s === "dodge") { const k = Math.sin(clamp(t / 0.38, 0, 1) * Math.PI); n = t < 0.03 || t > 0.35 ? "guard" : "duck"; bend = -95 * k; sq = 1 - 0.26 * k; }
     else if (s === "block") { n = "block"; bend = -8; }
     else if (s === "hurt") { const k = 1 - clamp(t / 0.24, 0, 1); n = "hit"; bend = (H.big ? -52 : -24) * k; dx = -20 * k; }
-    else if (s === "down") { n = "hit"; bend = 0; rot = -ease(t / 0.4) * 1.45; dy = -Math.sin(clamp(t / 0.4, 0, 1) * Math.PI) * 60; if (t > 0.5) dy = Math.sin(this.mash * 2) * -5; }
+    else if (s === "down") { bend = 0; const lie = t > 0.38; n = lie ? "ko" : "hit"; rot = lie ? 0 : -ease(t / 0.4) * 1.45; dy = -Math.sin(clamp(t / 0.4, 0, 1) * Math.PI) * 60; if (t > 0.5) dy = Math.sin(this.mash * 2) * -5; }
     else if (win) { dy = -Math.abs(Math.sin(t * 5)) * 24; bend = 0; }
     // seen from the front or from behind when they are not side on
     const uz = this.depth(), vp = this.mode === "fight" && this.view && s !== "down" && s !== "win" ? a : null, hit = PUNCH[s] && f === 1; let pz = 0;
     if (vp) { if (PUNCH[s]) { dx = 0; pz = hit ? uz * 26 : -uz * 8; } }
-    this.shadow(ctx, H.x + dx * 0.5 - (rot ? 110 : 0), FLOOR + 2, rot ? 170 : 92);
+    this.shadow(ctx, H.x + dx * 0.5 - (rot ? 110 : 0), FLOOR + (n === "ko" ? -4 : 2), rot || n === "ko" ? 200 : 92);
     ctx.save(); ctx.translate(H.x + dx, FLOOR + dy);
     if (win) { const h = 345, w = h * yay.naturalWidth / yay.naturalHeight; ctx.scale(-1, 1); bent(ctx, yay, 0, 0, yay.naturalWidth, yay.naturalHeight, w, h, 0, 0); }
     else if (vp) { const vn = (uz > 0 ? "F" : "B") + (hit ? "punch" : s === "block" ? "block" : s === "hurt" ? "hit" : "guard"), v = CAPVIEW[vn]; ctx.translate(0, pz); ctx.rotate(s === "upper" ? 0 : tilt); if (uz > 0) ctx.scale(-1, 1); pose(ctx, vp, v, bend * 0.4 * (uz > 0 ? -1 : 1), sq, H.flash * 0.6, s === "idle" || s === "block" ? this.walk(H, LEGS_CAP, vn, this.dir * (uz > 0 ? -1 : 1)) : null); } // turned so the punching arm goes toward Ratini
     else { if (rot) { ctx.translate(-10, -72 * Math.min(1, -rot)); ctx.rotate(rot); } else ctx.rotate(tilt); pose(ctx, a, CAPVIEW[n], bend, sq, H.flash * 0.6, s === "idle" || s === "block" ? this.walk(H, LEGS_CAP, n, this.dir) : null); }
     ctx.restore();
-    if (s === "down" && t > 0.5) this.stars(ctx, H.x - 270, FLOOR - 95);
+    if (s === "down" && t > 0.5) this.stars(ctx, H.x - 150, FLOOR - 118);
   }
   stars(ctx, x, y) { ctx.save(); ctx.fillStyle = "#ffd34d"; ctx.strokeStyle = "#5a3a08"; ctx.lineWidth = 2; for (let i = 0; i < 4; i++) { const a = this.time * 4 + i * 1.57, px = x + Math.cos(a) * 58, py = y + Math.sin(a) * 15; ctx.beginPath(); for (let j = 0; j < 10; j++) { const r = j % 2 ? 5 : 12, b = j * 0.628 - 1.57; ctx.lineTo(px + Math.cos(b) * r, py + Math.sin(b) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }
   drawRat(ctx) {
