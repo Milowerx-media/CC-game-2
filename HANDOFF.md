@@ -1,7 +1,11 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.45, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.46, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.46: playtest fixes
+- Paintings (`js/depth.js`): `leavePictures()` in js/game.js clears `p.deep` and `p.zoff` for both players. It runs in `buildFreshRun` and at the start of every climb and ride. Before this, a hero still inside a painting carried that spot into the next level and could not fight or be seen. A new ride must call it too.
+- Layout fixes are together at the end of style.css ("v3.0.46"): title screen fits 1280x720, pause buttons wrap, upright phone LEVEL COMPLETE, one PAUSE button on touch, level name banner, pack tabs and item names, no save message over the open pack.
 
 ## v3.0.45: Dr. Pinfeather teleports around The Climb
 - `js/climbpin.js` (`Pin`, owned by `Climb` as `this.pin`): he pops in with a teleport backpack, says a line, tosses a bomb (two from floor 7 up) and pops out. About 2 seconds after you reach a floor, then every 6 to 10 seconds. Timing in the constants at the top. Not while the squad is landing; at the end he watches the tower fall and says the "Ka-boom" line.

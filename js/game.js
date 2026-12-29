@@ -1,37 +1,37 @@
-import { drawRadio } from "./radio.js?v=557";
-import { KO, SHEETS } from "./bosssheets.js?v=557";
-import { KO_TIME, koPose } from "./bossanim.js?v=557";
-import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=557";
-import { loadBossAnim } from "./bossanim.js?v=557";
-import { Climb } from "./climb.js?v=557";
-import { Grounded } from "./grounded.js?v=557";
-import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=557";
-import { walkDepth } from "./depth.js?v=557";
-import { Sylvan } from "./sylvan.js?v=557";
-import { Showdown } from "./mech.js?v=557";
-import { closerBeast, updateBeasts } from "./beasts.js?v=557";
-import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=557";
-import { SquadRun } from "./squadrun.js?v=557";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=557";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=557";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=557";
-import { FREED, updateFreed } from "./redeyes.js?v=557";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=557";
-import { AssetStore } from "./sprites.js?v=557";
-import { sound } from "./audio.js?v=557";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=557";
-import { RECORDED_CLIPS, voices } from "./voices.js?v=557";
-import { Reveal } from "./reveal.js?v=557";
-import { Credits } from "./credits.js?v=557";
-import { BARRELS } from "./barrels.js?v=557";
-import { LockpickMinigame } from "./lockpick.js?v=557";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=557";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=557";
-import { BoatRun } from "./boatrun.js?v=557";
-import { RingBout } from "./ringbout.js?v=557";
-import { HarborRide, preloadHarbor } from "./harborride.js?v=557";
-import { LevelCuts } from "./levelcuts.js?v=557";
-import { DEV, DevTools } from "./devmode.js?v=557";
+import { drawRadio } from "./radio.js?v=558";
+import { KO, SHEETS } from "./bosssheets.js?v=558";
+import { KO_TIME, koPose } from "./bossanim.js?v=558";
+import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=558";
+import { loadBossAnim } from "./bossanim.js?v=558";
+import { Climb } from "./climb.js?v=558";
+import { Grounded } from "./grounded.js?v=558";
+import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=558";
+import { walkDepth } from "./depth.js?v=558";
+import { Sylvan } from "./sylvan.js?v=558";
+import { Showdown } from "./mech.js?v=558";
+import { closerBeast, updateBeasts } from "./beasts.js?v=558";
+import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=558";
+import { SquadRun } from "./squadrun.js?v=558";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=558";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=558";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=558";
+import { FREED, updateFreed } from "./redeyes.js?v=558";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=558";
+import { AssetStore } from "./sprites.js?v=558";
+import { sound } from "./audio.js?v=558";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=558";
+import { RECORDED_CLIPS, voices } from "./voices.js?v=558";
+import { Reveal } from "./reveal.js?v=558";
+import { Credits } from "./credits.js?v=558";
+import { BARRELS } from "./barrels.js?v=558";
+import { LockpickMinigame } from "./lockpick.js?v=558";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=558";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=558";
+import { BoatRun } from "./boatrun.js?v=558";
+import { RingBout } from "./ringbout.js?v=558";
+import { HarborRide, preloadHarbor } from "./harborride.js?v=558";
+import { LevelCuts } from "./levelcuts.js?v=558";
+import { DEV, DevTools } from "./devmode.js?v=558";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -46,7 +46,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=557";
+} from "./level.js?v=558";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -64,14 +64,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=557";
-import { talkOpen } from "./beaks.js?v=557";
-import { KINDS, steerMagic } from "./magic.js?v=557";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=557";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=557";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=557";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=557";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=557";
+} from "./entities.js?v=558";
+import { talkOpen } from "./beaks.js?v=558";
+import { KINDS, steerMagic } from "./magic.js?v=558";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=558";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=558";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=558";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=558";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=558";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -99,11 +99,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=557";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=557";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=557";
+} from "./economy.js?v=558";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=558";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=558";
 
-export const GAME_VERSION = "v3.0.45";
+export const GAME_VERSION = "v3.0.46";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -1989,7 +1989,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=557`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=558`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2341,7 +2341,7 @@ function startClimb(floor = 0) {
   prepareRide();
   if (!climbRun) climbRun = new Climb({ state, fx, assets, hooks: climbHooks, drawPlayer, onFloor: (i) => { state.flight.dist = i; if (i) triggerCampaignAutoSave("CHECKPOINT"); } });
   climbRun.reset(floor);
-  state.sky = climbRun;
+  state.sky = climbRun; leavePictures();
   sound.setBossMode(false); sound.setInteriorMode(false);
   ui.bossHud.classList.add("hidden");
   syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
@@ -2386,7 +2386,7 @@ function startTower(floor = 0, again = false, walkIn = false) {
     }, onFloor: (i) => { state.flight.dist = i; if (state.econ) state.econ.tower = `${state.levelIndex}:${i}`; triggerCampaignAutoSave("CHECKPOINT"); } });
   if (!floor) { floor = towerStop(idx); st.flight.dist = floor; } // you had already climbed this far
   const cam = st.cameraX, home = x - 640, zoom = getActiveCameraZoom(), zt = computeCameraZoomTransform(zoom, st.player.footX - cam, 1280, 720, st.player.footY - 96), at = [st.player, st.player2].filter(Boolean).map((p) => [p.footX - home, p.footY - GROUND_Y]);
-  if (!again) towerRun.street = null; towerRun.reset(floor, idx); if (walkIn && !floor) { towerRun.street = streetPicture(); towerRun.enter({ ox: cam - home, ...zt }, at); } st.sky = towerRun; sound.setBossMode(false); sound.setInteriorMode(false); syncHpHud(); syncP2Hud(); syncPowerupHud();
+  if (!again) towerRun.street = null; towerRun.reset(floor, idx); if (walkIn && !floor) { towerRun.street = streetPicture(); towerRun.enter({ ox: cam - home, ...zt }, at); } st.sky = towerRun; leavePictures(); sound.setBossMode(false); sound.setInteriorMode(false); syncHpHud(); syncP2Hud(); syncPowerupHud();
   setMode("playing"); showBanner(floor ? "BACK ON THE WALL" : "THE ROAD IS GONE", floor ? towerRun.floorName(floor) : "CLIMB! WATCH THE SKY!", 2.8);
 }
 let pushT = 0;
@@ -2427,7 +2427,7 @@ function goHome() {
   const st = state, p = st.player; closeDialogue(); setMode("playing"); homeBack = { x: p.x, y: p.y, cam: st.cameraX, zone: ui.zoneName ? ui.zoneName.textContent : "", badge: ui.hudLevelBadge ? ui.hudLevelBadge.textContent : "", fill: ui.progressFill ? ui.progressFill.style.width : "" };
   if (!homeRun) homeRun = new Sylvan({ state, fx, assets, hooks: homeHooks, drawPlayer, make: (id) => new Player(0, GROUND_Y, id), playing: () => Boolean(jukebox.playing) });
   st.projectiles = []; st.bombs = []; st.firePools = []; st.shockwaves = []; st.hitstop = 0; stopStorm(); for (const q of [p, st.player2]) if (q) { q.hp = q.maxHp; q.coopReviveTimer = 0; }
-  st.flight = { num: 0, dist: 0, sylvan: true }; homeRun.reset(); st.sky = homeRun; ui.controlsStrip.classList.add("hidden"); sound.setBossMode(false); sound.setInteriorMode(true); syncHpHud(); syncP2Hud(); if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = "HOME"; if (ui.progressFill) ui.progressFill.style.width = "0%";
+  st.flight = { num: 0, dist: 0, sylvan: true }; homeRun.reset(); st.sky = homeRun; leavePictures(); ui.controlsStrip.classList.add("hidden"); sound.setBossMode(false); sound.setInteriorMode(true); syncHpHud(); syncP2Hud(); if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = "HOME"; if (ui.progressFill) ui.progressFill.style.width = "0%";
   sound.playPowerup(); showBanner("SHADOWED SYLVAN", "HOME OF THE FEATHERED FREEDOM FIGHTERS", 3.4);
 }
 
@@ -2447,7 +2447,7 @@ function startGrounded(stop = 0, falling = false) {
   [state.score, state.kills] = kept;
   if (!groundRun) groundRun = new Grounded({ state, fx, assets, hooks: groundHooks, talking: (id) => voices.isSpeakerTalking(id), onStop: (i) => { state.flight.dist = i; triggerCampaignAutoSave("CHECKPOINT"); } });
   groundRun.reset(stop, falling);
-  state.sky = groundRun;
+  state.sky = groundRun; leavePictures();
   sound.setBossMode(false); sound.setInteriorMode(false);
   ui.bossHud.classList.add("hidden");
   syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
@@ -2470,7 +2470,7 @@ function extraPads() { // controllers 3 and 4: whatever is plugged in and not al
 function startShowdown(snap = null) {
   state.pickRide = ""; state.levelIndex = CAMPAIGN_LEVELS.length - 1; const kept = [state.score, state.kills]; state.flight = { num: 9, dist: 0, mech: true, snap }; prepareRide(); [state.score, state.kills] = kept; state.player.setCharacter("cockatoo"); // the Captain is in the head, whoever you are
   if (!mechRun) mechRun = new Showdown({ state, fx, assets, hooks: mechHooks, extraPads, input: () => getActiveInputProfile(), onStop: (q) => { state.flight.snap = q; state.flight.dist = Object.keys(q.lost).length; triggerCampaignAutoSave("CHECKPOINT"); } });
-  mechRun.reset(snap); state.sky = mechRun; sound.setInteriorMode(false); ui.bossHud.classList.add("hidden"); syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
+  mechRun.reset(snap); state.sky = mechRun; leavePictures(); sound.setInteriorMode(false); ui.bossHud.classList.add("hidden"); syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
   if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 12 / ${LEVELS_SHOWN}`; setMode("playing");
 }
 function mechWon() { openBriefing("end", () => credits.open(() => setMode("victory"))); }
@@ -2515,7 +2515,7 @@ function startFlight(num, dist = 0) {
   if (!byBoat && !squad && !skyRun) skyRun = new SkyRun(env);
   const ride = byBoat ? boatRun : squad ? squadRun : skyRun;
   ride.reset(dist, num);
-  state.sky = ride;
+  state.sky = ride; leavePictures();
   sound.setBossMode(false); sound.setInteriorMode(false);
   ui.bossHud.classList.add("hidden");
   syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
@@ -2562,7 +2562,10 @@ function updateSky(dt) {
   voices.update(dt);
 }
 
+// Whoever is still walking around inside a painting comes back to the street. Every new level, climb or ride starts with this.
+function leavePictures() { for (const p of [state.player, state.player2]) if (p) { p.deep = null; p.zoff = 0; } }
 function buildFreshRun(fromCheckpoint = false, opts = {}) {
+  leavePictures();
   if (!fromCheckpoint && state.econ) state.econ.tower = "";
   const preserveRunStats = Boolean(opts && opts.preserveRunStats);
   const prevCheckpointX = fromCheckpoint ? state.checkpointX : 120;
@@ -2794,7 +2797,7 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
     state.cameraX = 0;
     if (!skyRun) skyRun = new SkyRun({ state, fx, assets, hooks: skyHooks, talking: (id) => voices.isSpeakerTalking(id), captions: () => gameSettings.speechBubbles || voices.muted || !voices.ttsEnabled });
     skyRun.reset(fromCheckpoint ? prevCheckpointX : 0);
-    state.sky = skyRun;
+    state.sky = skyRun; leavePictures();
   }
 }
 
@@ -3273,7 +3276,7 @@ function gunReveal(kind, bought = false) {
   if (seen[kind] && !bought) return;
   seen[kind] = true;
   resetTouchInputs(); input.shoot = input.mouseShoot = input.touchShoot = false;
-  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=557`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
+  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=558`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
 }
 if (document.fonts && document.fonts.load) document.fonts.load("400 40px CutHeadline").catch(() => {});
 

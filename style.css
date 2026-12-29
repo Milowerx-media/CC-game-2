@@ -4698,3 +4698,42 @@ body.mech-cine #hud { opacity: 0; }
 .pause-title { font-weight: 900; font-size: 20px; letter-spacing: 0.06em; color: #ffd166; margin: -6px 0 4px; text-transform: uppercase; }
 .pause-where { font-size: 13px; letter-spacing: 0.08em; color: #b9c6d2; margin-bottom: 16px; text-transform: uppercase; }
 .pause-title:empty, .pause-where:empty { display: none; }
+
+/* v3.0.46: playtest fixes for screens that ran out of room */
+.banner { width: max-content; max-width: min(92%, 1000px); }
+@media (min-width: 1000px) and (max-height: 880px) { /* laptops: the whole title screen fits without scrolling */
+  #title-overlay { overflow-y: auto; }
+  .title-card { max-width: 1160px; margin: auto; padding: 12px 24px; }
+  .title-card .game-title { font-size: 32px; margin-bottom: 8px; }
+  .title-card .controls-triple { margin-top: 8px; margin-bottom: 8px; }
+  .title-card .ctrl { padding-top: 2px; padding-bottom: 2px; margin-bottom: 3px; }
+  .title-card .primary-btn, .title-card .secondary-btn { padding-top: 10px; padding-bottom: 10px; }
+}
+#pause-overlay .btn-row { flex-wrap: wrap; }
+body:has(#touch-controls:not(.hidden)) #btn-pause { display: none; } /* phones have their own big PAUSE */
+body:has(#pipboy-overlay:not(.hidden)) .save-toast { display: none; } /* it covered your health and damage numbers */
+@media (max-height: 480px) and (orientation: landscape) { .touch-side-stack { top: calc(env(safe-area-inset-top, 0px) + 58px); } .banner { max-width: 74%; padding: 8px 20px; } .banner .banner-main { font-size: 17px !important; } }
+@media (max-width: 640px) and (orientation: portrait) {
+  .mobile-rotate-tip { top: 64% !important; left: 50%; transform: translateX(-50%); }
+  .banner { padding: 8px 14px; }
+  .banner .banner-main { font-size: 17px; line-height: 1.2; letter-spacing: 0.06em; }
+  .banner .banner-sub { font-size: 9px; letter-spacing: 0.14em; }
+  .phone-cat-tabs { flex-wrap: wrap; overflow: visible; }
+  .phone-cat-tabs .pip-tab { flex: 0 0 auto; }
+  .pip-inv-name { white-space: normal; overflow: visible; text-overflow: clip; font-size: 10px; line-height: 1.1; }
+}
+@media (max-height: 740px) and (max-width: 640px) and (orientation: portrait) { /* short phones: only the button, top left */
+  .mobile-rotate-tip { top: 76px !important; left: 8px; transform: none; }
+  .mobile-rotate-tip span { display: none; }
+}
+@container (max-aspect-ratio: 1/1) { /* LEVEL COMPLETE on an upright phone */
+  .cut-party .cut-sub { font-size: min(2.6cqh, 4.6cqw); letter-spacing: 0.14em; }
+  .cut-part { top: 23cqh; }
+  .cut-party .cut-gap { min-height: 24cqh; }
+  .cut-party .cut-rank.cut-medal { top: 21cqh; width: 20cqh; height: 19cqh; }
+  .cut-party .cut-stats { gap: 1.6cqw; }
+  .cut-party .cut-stat { min-width: 28cqw; }
+  .cut-party .cut-stat span { font-size: 9px; letter-spacing: 0.04em; }
+  .cut-party .cut-stat strong { font-size: 3cqh; }
+  .cut-party .cut-line { font-size: max(12px, 1.9cqh); }
+}
