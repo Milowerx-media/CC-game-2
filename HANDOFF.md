@@ -1,7 +1,10 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.48, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.49, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.49: punches land harder
+- Longer freeze, a small shake and sparks at the fist on every punch (js/game.js, "Punch enemies"). A longer freeze for bosses.
 
 ## Next up (Mike, after Wednesday Dec 30)
 - Smooth hero walks from Gemini video: start pictures, prompt and steps are in `art-source/walks/README.md`. Captain first.

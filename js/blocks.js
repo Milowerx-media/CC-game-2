@@ -1,7 +1,7 @@
 // Walls, floors and huts you can blow apart. A grid of 40 px blocks standing on the street (or a whole building, see raid.js). v3.0.24
 // Heroes and villains walk on it and bump into it, shots chip it, blasts open it, and anything left hanging in the air comes down.
-import { GROUND_Y } from "./level.js?v=560";
-import { sound } from "./audio.js?v=560";
+import { GROUND_Y } from "./level.js?v=561";
+import { sound } from "./audio.js?v=561";
 
 export const T = 40;
 // hp: how much it takes. tex: which picture in assets/raid_blocks.webp (320 px each, 4 x 4 blocks).
@@ -16,7 +16,7 @@ const KIND = {
   "C": { hp: 2, tex: 7, bits: ["#8a5a34", "#5f3b20", "#b98352"] }  // crate boards
 };
 let art = null;
-if (typeof Image !== "undefined") { art = new Image(); art.src = "assets/raid_blocks.webp?v=560"; }
+if (typeof Image !== "undefined") { art = new Image(); art.src = "assets/raid_blocks.webp?v=561"; }
 let lastCrack = 0;
 const crackSound = (big) => { const n = performance.now(); if (n - lastCrack < 70) return; lastCrack = n; if (big) sound.playExplosion(false); else sound.playCrateBreak(); };
 
