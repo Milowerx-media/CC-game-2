@@ -3,7 +3,7 @@
 import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.9";
 import { REFS, REFRES } from "./ringref.js?v=1.19";
 import { MOUTHS } from "./ringmouths.js?v=1.17";
-export const VERSION = "1.21";
+export const VERSION = "1.22";
 export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 115;
 // Depth: z = -DEEP at the back ropes, +DEEP at the front. DZ = how much closer together things are front to back than side to side.
 const TURN = 0.42; // how far round they have to be before you see fronts and backs
@@ -188,7 +188,7 @@ export class Ring {
   busy() { return Boolean((this.pet && this.pet.line) || (this.h.talking && this.h.talking())); } // somebody is in the middle of a line (the last third of a second doesn't count, so the next one may come in right on top of it)
   // Everybody waits for his turn. A line that had to wait too long is dropped, never cut
   speak(who, text, id, at = 0, hold = 8) {
-    if (this.busy() || this.time < at || this.queue.length) { if (this.queue.length < 3) this.queue.push({ who, text, id, at, until: Math.max(this.time, at) + hold }); return; }
+    if (this.busy() || (this.h.counting && this.h.counting()) || this.time < at || this.queue.length) { if (this.queue.length < 3) this.queue.push({ who, text, id, at, until: Math.max(this.time, at) + hold }); return; }
     this.sayNow(who, text, id);
   }
   sayNow(who, text, id) {
@@ -196,7 +196,7 @@ export class Ring {
     if (who === "PETRA") { const q = this.pet; this.pet = { x: q ? q.x : this.edge() - 120, way: q ? q.way : 0, id, at: this.time, line: [who, text, id] }; return; } // she says it when she gets to the ropes
     this.h.say(who, text, id);
   }
-  turns() { this.queue = this.queue.filter((q) => this.time < q.until); const q = this.queue[0]; if (q && this.time >= q.at && !this.busy()) { this.queue.shift(); this.sayNow(q.who, q.text, q.id); } }
+  turns() { this.queue = this.queue.filter((q) => this.time < q.until); const q = this.queue[0]; if (q && this.time >= q.at && !this.busy() && !(this.h.counting && this.h.counting())) { this.queue.shift(); this.sayNow(q.who, q.text, q.id); } }
   nextShot() { this.h.say(null); this.shot = this.shots.shift(); if (!this.shot) { this.bell(); return; } this.st = 0; this.said = -1; this.clank = false; this.h.sfx("tick"); }
   cornerRun(dt, inp) {
     const S = this.shot, was = this.st; this.st += dt; const n = S.say.filter((l) => (l[2] || 0) <= this.st).length - 1; if (n > this.said) { this.said = n; this.h.say(S.say[n][0], S.say[n][1], S.say[n][3], true); }
