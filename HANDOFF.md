@@ -1,7 +1,11 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.53, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.54, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.54: more bite
+- Two numbers at the top of `TUNE` in js/feel.js: `fury: 1.35` (villains swing and shoot more often, warnings keep their length) and `tougher: 1` (villains with 3 health or more get 1 extra from Level 2 on; Level 1 stays friendly).
+- Mike: it has to stay challenging, but only real attacks may hurt. Bots can't judge difficulty (they shoot too fast and results jump around): ask Mike.
 
 ## v3.0.53: only real attacks hurt
 - Touching a villain or boss pushes you back (`bumpHero`), it no longer costs health. `ramming()` in js/game.js decides what still counts: charging beasts, biting swarms, the fast charge or dive of `RAMMERS`, and bosses that run you over. Both players.

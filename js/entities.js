@@ -1,10 +1,10 @@
-import { fireGun } from "./arsenal.js?v=565";
-import { RUN_CYCLE } from "./sprites.js?v=565";
-import { devCheatDeath } from "./devmode.js?v=565";
-import { sound } from "./audio.js?v=565";
-import { magicOf, KINDS } from "./magic.js?v=565";
-import { wakeUp } from "./redeyes.js?v=565";
-import { TUNE, HITS, askFreeze } from "./feel.js?v=565";
+import { fireGun } from "./arsenal.js?v=566";
+import { RUN_CYCLE } from "./sprites.js?v=566";
+import { devCheatDeath } from "./devmode.js?v=566";
+import { sound } from "./audio.js?v=566";
+import { magicOf, KINDS } from "./magic.js?v=566";
+import { wakeUp } from "./redeyes.js?v=566";
+import { TUNE, HITS, askFreeze } from "./feel.js?v=566";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -12,7 +12,7 @@ import {
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT,
   WORLD_WIDTH
-} from "./level.js?v=565";
+} from "./level.js?v=566";
 
 const GRAVITY = 2150;
 
@@ -1610,6 +1610,7 @@ export class Enemy {
       this.y = footY - this.h;
     }
     this.isTinySwarm = Boolean(spawn.isTinySwarm);
+    if (Enemy.tougher && !this.isTinySwarm && this.maxHp >= 3) { this.maxHp += Enemy.tougher; this.hp = this.maxHp; } // from Level 2 on (TUNE.tougher)
     this.contactDamage = this.isTinySwarm ? 0.20 : (this.bugScale < 0.65 ? 0.5 : 1);
     if (isIndoorBug && Math.abs(this.bugScale - 1.0) > 0.03) {
       this.w = Math.max(16, Math.round(this.w * this.bugScale));
@@ -1905,6 +1906,9 @@ export class Enemy {
     const before = this.fireTimer, resting = !(this.punchTimer > 0);
     this.think(dt, player, projectiles, fx);
     if (this.dead) { this.warnLeft = 0; return; }
+    const extra = dt * (TUNE.fury - 1); // more attacks, but never a shorter warning
+    if (this.fireTimer < before && this.fireTimer > warn) this.fireTimer = Math.max(warn, this.fireTimer - extra);
+    if (this.punchCooldown > 0) this.punchCooldown = Math.max(0, this.punchCooldown - extra);
 
     const counting = this.fireTimer < before, fired = this.fireTimer > before;
     if ((!counting && this.fireTimer < warn) || this.fireTimer <= 0) this.fireTimer = warn; // always a full warning

@@ -1,7 +1,7 @@
 // What comes out of the guns. Nobody gets shot in this game: every gun throws a bit of magic that breaks Caliban's spell.
 // Pictures painted with Gemini: shots 340x240 (4 x 2), bursts 320x320 (4 x 2), mist 280x280 (4 x 2). v3.0.20
 const pics = {};
-const art = (n) => { if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/fx_${n}.webp?v=565`; } const i = pics[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
+const art = (n) => { if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/fx_${n}.webp?v=566`; } const i = pics[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
 export const warmMagic = () => { art("shots"); art("bursts"); art("mist"); art("vortex"); };
 
 // cell = which picture. nose = where the head of it sits across the cell. len = how long it is on screen. speed is times the hero's own.

@@ -1,9 +1,13 @@
 // How the game FEELS. Every number worth tweaking is in TUNE. Times are in seconds.
 // Used by js/entities.js (villains), js/game.js (combo, loot, bosses, score) and js/renderer.js (warnings).
 
-import { sound } from "./audio.js?v=565";
+import { sound } from "./audio.js?v=566";
 
 export const TUNE = {
+  // HOW HARD IT IS: how often villains swing and shoot. 1 = as before v3.0.54. The warnings always stay the same length.
+  fury: 1.35,
+  tougher: 1,             // extra health for the sturdier villains, from Level 2 on
+
   // Warnings before an attack
   henchWarn: 0.25,        // villains flash this long before they shoot or swing
   bossWarn: 0.5,          // bosses hold the pose this long before a move
