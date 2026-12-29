@@ -1,10 +1,11 @@
 // RATINI'S RING: a boxing match. Test level, opened by ring.html. Nothing in the main game uses this file yet.
 // Tune the fight in ROUNDS, HERO, PUNCH, COMBOS and MOVES. Everything is measured in game units: the ring is 1280 wide, feet stand at FLOOR.
-export const VERSION = "1.3";
-export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 105;
+import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.4";
+export const VERSION = "1.4";
+export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 115;
 // Depth: z = -DEEP at the back ropes, +DEEP at the front. DZ = how much closer together things are front to back than side to side.
-const DZ = 200 / 88, floorY = (z) => FLOOR - 4 + z * 0.42, sizeAt = (z) => 1 + z * 0.0012;
-export const HERO = { hp: 100, rest: 27, reach: 266, walk: 270, side: 205 };
+const GAPZ = 118, DZ = 200 / GAPZ, floorY = (z) => FLOOR + 2 + z * 0.74, sizeAt = (z) => 1 + z * 0.0012;
+export const HERO = { hp: 100, rest: 27, reach: 266, walk: 270, side: 240 };
 // k = its letter in COMBOS, wind = energy it costs, hit = when it lands, stun = how long he reels, back = ground taken, guard = how good his guard is against it (0 = goes right under)
 export const PUNCH = {
   jab: { k: "J", name: "JAB", dmg: 5, wind: 9, hit: 0.08, end: 0.24, stun: 0.22, back: 20, guard: 1 },
@@ -46,9 +47,9 @@ const RAT = {
   6: { d: -1, f: [82, 145], b: [312, 242], e: [[160, 110], [187, 108]], n: [195, 205] }, 7: { d: 1, f: [246, 186], b: [178, 190], e: [[190, 75], [225, 67]], n: [212, 245] }
 };
 const pics = {}, pic = (n) => { if (!pics[n]) { pics[n] = new Image(); pics[n].src = "assets/" + n; } const i = pics[n]; return i.complete && i.naturalWidth ? i : null; };
-const BACK = "hall_roxy_theater.webp", CAP = "ring/captain_box.webp", FRONT = "hi/hero_front_sheet.webp", QUART = "hi/hero_3q_sheet.webp", REAR = "hi/hero_back_sheet.webp", OW = "hi/poses/cockatoo/11_startled_jump_back.webp", PET = "hi/poses/petra/18_beckon_daring_smirk.webp", SOC = "hi/poses/socrates/06_eyebrow_raise_skeptic.webp", SIT = "hi/poses/cockatoo/17_rub_fists_ready.webp", YAY = "poses/cockatoo/05_fist_raised_cheer.webp", REF = "npc_turtle.png";
+const BACK = "hall_roxy_theater.webp", CAP = "ring/captain_box.webp", VIEWS = "ring/captain_views.webp", RATS = "ring/ratini_box.webp", OW = "hi/poses/cockatoo/11_startled_jump_back.webp", PET = "hi/poses/petra/18_beckon_daring_smirk.webp", SOC = "hi/poses/socrates/06_eyebrow_raise_skeptic.webp", SIT = "hi/poses/cockatoo/17_rub_fists_ready.webp", YAY = "poses/cockatoo/05_fist_raised_cheer.webp", REF = "npc_turtle.png";
 const CROWD = ["npc_bull", "npc_fox", "npc_dog", "npc_tiger", "npc_flamingo", "npc_raccoon", "npc_cow", "npc_badger", "npc_lion", "npc_sheep", "npc_crow", "npc_robot"].map((n) => n + ".png");
-export const loadAll = () => { const l = [BACK, CAP, FRONT, QUART, REAR, OW, YAY, REF, PET, SOC, SIT, "ratini_foot.webp", "ring/thug.webp", ...CROWD]; return l.filter(pic).length / l.length; };
+export const loadAll = () => { const l = [BACK, CAP, VIEWS, RATS, OW, YAY, REF, PET, SOC, SIT, "ratini_foot.webp", "ring/thug.webp", ...CROWD]; return l.filter(pic).length / l.length; };
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = (l) => l[Math.random() * l.length | 0];
 const ease = (t) => 1 - (1 - clamp(t, 0, 1)) ** 3;
 
@@ -97,11 +98,18 @@ function openGlove(ctx, r, front, bulge) {
   ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = r * 0.05; ctx.beginPath(); for (let i = 0; i < 3; i++) { const y = -r * (1.16 - i * 0.17); ctx.moveTo(-r * 0.15, y); ctx.lineTo(r * 0.15, y + r * 0.13); ctx.moveTo(r * 0.15, y); ctx.lineTo(-r * 0.15, y + r * 0.13); } ctx.stroke(); ctx.restore();
 }
 
+// Draws a packed pose with the spot between the feet at 0,0. sq squashes it, bend leans it.
+function pose(ctx, img, m, bend, sq, glow) {
+  const w = m.w / RES, h = m.h / RES * sq, top = m.oy * sq, H = -m.oy, n = Math.abs(bend) < 1 ? 1 : 40;
+  const go = () => { for (let i = 0; i < n; i++) { const y = top + h * i / n, up = clamp(-y / (H * sq), 0, 1.1); ctx.drawImage(img, m.x, m.y + m.h * i / n, m.w, m.h / n, m.ox + bend * up * up, y, w, h / n + (n > 1 ? 0.7 : 0)); } };
+  go(); if (glow > 0) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha *= glow; go(); ctx.restore(); }
+}
+
 export class Ring {
   constructor(hooks) { this.h = hooks; this.round = 0; this.time = 0; this.bits = []; this.words = []; this.shake = 0; this.stop = 0; this.cam = 640; this.reset(); this.mode = "title"; }
   reset() {
     const r = this.rule = ROUNDS[this.round];
-    this.dir = 1; this.hero = { x: 450, z: 0, mx: 0, mz: 0, step: 0, hp: HERO.hp, wind: 100, st: "idle", t: 0, downs: 0, flash: 0, bend: 0, combo: 0, chain: "", chainT: 0 };
+    this.dir = 1; this.sideV = 1; this.slide = 0; this.hero = { x: 450, z: 0, mx: 0, mz: 0, step: 0, hp: HERO.hp, wind: 100, st: "idle", t: 0, downs: 0, flash: 0, bend: 0, combo: 0, chain: "", chainT: 0 };
     this.rat = { x: 830, z: 0, hp: r.hp, max: r.hp, st: "idle", t: 0, wait: 1.6, downs: 0, flash: 0, bend: 0, side: 0, left: 0, step: 0, load: r.load || null };
     this.count = 0; this.countT = 0; this.mash = 0; this.held = { jab: 0, hook: 0, body: 0, upper: 0, dodge: 0 };
   }
@@ -135,8 +143,10 @@ export class Ring {
     else if (this.mode === "heroDown") this.heroDown(dt, inp);
     else if (this.mode === "ratDown") { this.heroMove(dt, { left: inp.left, right: inp.right, up: inp.up, down: inp.down }); H.x = this.dir > 0 ? Math.min(H.x, R.x - 240) : Math.max(H.x, R.x + 240); H.x = clamp(H.x, LEFT, RIGHT); H.z = clamp(H.z, -DEEP, DEEP); this.ratDown(dt); }
     else if (this.mode === "flee") { R.x += 430 * dt * this.dir; R.step += dt * 11; if (R.t > 2.6) { this.mode = "won"; this.h.won(); } }
+    this.sideV += (this.dir - this.sideV) * Math.min(1, dt * 11);
     const mid = (H.x + (this.mode === "flee" || this.mode === "won" ? H.x + 200 * this.dir : R.x)) / 2; this.cam += (mid - this.cam) * Math.min(1, dt * 4);
   }
+  depth() { const H = this.hero, R = this.rat; return (R.z - H.z) * DZ / Math.max(1, this.gap()); } // +1 = Ratini is between the Captain and us, -1 = the Captain is, 0 = side on
   orbit(a) { // they turn around the spot between them; when he is busy swinging only the Captain moves
     const H = this.hero, R = this.rat, w = R.st === "idle" || R.st === "hurt" ? 0.5 : 0, c = Math.cos(a), q = Math.sin(a), dx = H.x - R.x, dz = (H.z - R.z) * DZ, cx = R.x + dx * w, cz = R.z + (H.z - R.z) * w, nx = dx * c - dz * q, nz = (dx * q + dz * c) / DZ;
     H.x = cx + nx * (1 - w); H.z = cz + nz * (1 - w); R.x = cx - nx * w; R.z = cz - nz * w;
@@ -145,14 +155,14 @@ export class Ring {
   apart(dt) {
     const H = this.hero, R = this.rat, inside = (o) => { o.x = clamp(o.x, LEFT, RIGHT); o.z = clamp(o.z, -DEEP, DEEP); };
     // Side on is where punches look best: they turn that way by themselves, fast when somebody swings, not at all while you are circling
-    const busy = PUNCH[H.st] || R.st === "strike", flat = Math.abs(R.x - H.x);
-    if ((busy || !H.mz) && R.st !== "tell" && (Math.abs(R.z - H.z) > 4 || flat < 190)) {
-      const q = Math.min(1, dt * (busy ? 11 : 1.8)), mid = (H.z + R.z) / 2, cx = (H.x + R.x) / 2; H.z += (mid - H.z) * q; R.z += (mid - R.z) * q;
+    const deep = Math.abs(this.depth()) > 0.62, busy = !deep && (PUNCH[H.st] || R.st === "strike"), flat = Math.abs(R.x - H.x);
+    if ((busy || !(H.mz || H.orb)) && R.st !== "tell" && (Math.abs(R.z - H.z) > 4 || flat < 190)) {
+      const q = Math.min(1, dt * (busy ? 11 : deep ? 0.35 : 1.8)), mid = (H.z + R.z) / 2, cx = (H.x + R.x) / 2; H.z += (mid - H.z) * q; R.z += (mid - R.z) * q;
       if (flat < 200) { const n = flat + (204 - flat) * q; H.x = cx - this.dir * n / 2; R.x = cx + this.dir * n / 2; }
     }
     inside(H); inside(R); let g = this.gap();
     if (g < 200) { // walking into Ratini shoves him, whichever side you come from. He can only move the Captain by landing a punch
-      const dx = g < 1 ? this.dir : (R.x - H.x) / g, dz = g < 1 ? 0 : (R.z - H.z) / g; R.x = H.x + dx * 200; R.z = H.z + dz * 88; inside(R); g = this.gap(); if (g < 199) { H.x = R.x - dx * 200; H.z = R.z - dz * 88; inside(H); }
+      const dx = g < 1 ? this.dir : (R.x - H.x) / g, dz = g < 1 ? 0 : (R.z - H.z) / g; R.x = H.x + dx * 200; R.z = H.z + dz * GAPZ; inside(R); g = this.gap(); if (g < 199) { H.x = R.x - dx * 200; H.z = R.z - dz * GAPZ; inside(H); }
     }
     if (Math.abs(R.x - H.x) > 24) this.dir = R.x > H.x ? 1 : -1;
   }
@@ -168,10 +178,11 @@ export class Ring {
       else if (this.held.hook > 0 && this.mode === "fight") this.swing(down ? "upper" : "hook"); else if (this.held.jab > 0 && this.mode === "fight") this.swing(down ? "body" : "jab");
       else {
         const mx = (inp.right ? 1 : 0) - (inp.left ? 1 : 0), mz = (inp.down ? 1 : 0) - (inp.up ? 1 : 0), v = (inp.block ? 0.6 : 1) * (mx && mz ? 0.8 : 1);
-        if (!mz || mx || H.mz !== mz) H.orb = -mz * this.dir; // hold up or down and he keeps circling the same way, all the way around
-        H.st = inp.block ? "block" : "idle"; H.mx = mx; H.mz = mz; H.pushing = mx * this.dir > 0; if (mz && !mx && this.mode === "fight" && this.gap() < 400) this.orbit(H.orb * 2 * v * dt); else { H.x += mx * HERO.walk * v * dt; H.z += mz * HERO.side * v * dt; } if (mx || mz) H.step += dt * 9;
+        const was = `${H.mx},${H.mz}`, u0 = this.depth(); // toward or away from Ratini = walk. Across = circle him, and he keeps circling the same way for as long as you hold it
+        if (was !== `${mx},${mz}`) H.orb = Math.abs(u0) > 0.62 ? (mx && !mz ? mx * Math.sign(u0) : 0) : mz && !mx ? -mz * this.dir : 0;
+        H.st = inp.block ? "block" : "idle"; H.mx = mx; H.mz = mz; { const u = this.depth(); H.pushing = Math.abs(u) > 0.62 ? mz * u > 0 : mx * this.dir > 0; } if (H.orb && this.mode === "fight" && this.gap() < 400) this.orbit(H.orb * 2 * v * dt); else { H.x += mx * HERO.walk * v * dt; H.z += mz * HERO.side * v * dt; } if (mx || mz) H.step += dt * 9;
       }
-    } else if (PUNCH[H.st]) { H.mz = H.mx = 0;
+    } else if (PUNCH[H.st]) { H.mz = H.mx = H.orb = 0;
       const hit = PUNCH[H.st].hit, end = PUNCH[H.st].end * (H.tired ? 1.5 : 1);
       if (!H.landed && H.t >= hit) { H.landed = true; this.heroHits(H.st); }
       if (H.t > end) { H.st = "idle"; H.t = 0; }
@@ -193,7 +204,7 @@ export class Ring {
     // combos: does this punch carry on the one you started?
     const seq = H.chain + U.k, go = COMBOS.some(([c]) => c.startsWith(seq)); H.chain = go ? seq : U.k; H.chainT = 0.85; const done = COMBOS.find(([c]) => c === H.chain);
     const d = U.dmg * (H.tired ? 0.45 : 1) * (open ? 1.5 : warn ? 1.35 : 1) * (done ? BONUS : 1); R.hp -= d;
-    const back = done ? 92 : U.back; R.x += back * D; H.x += back * 0.8 * D; // every punch that lands takes ground
+    const back = done ? 92 : U.back; this.along(R, back); this.along(H, back * 0.8); // every punch that lands takes ground
     const rope = D > 0 ? RIGHT - R.x : R.x - LEFT; if (rope < 30 && !R.roped) { R.roped = true; if (!done) this.word("ON THE ROPES!", R.x - 60, 150, "#ffd34d"); this.shake = 10; } if (rope > 120) R.roped = false;
     R.flash = 1; R.how = kind; R.bend = kind === "body" ? -46 : kind === "jab" ? 26 : 62; H.combo++; this.stop = done ? 0.17 : big ? 0.08 : 0.035; this.shake = done ? 22 : big ? 12 : 5;
     this.h.sfx(big || done ? "hook" : "jab"); this.burst(R.x - 70 * D, y, done ? 30 : big ? 14 : 6, open || done ? "#ffd34d" : "#fff");
@@ -209,18 +220,19 @@ export class Ring {
     if (R.hp <= 0) return this.floorRat();
     if (R.hp < R.max * 0.7 && !P.red && Math.random() < 0.25) this.bark(OUCH);
   }
-  hurtRat(t) { const R = this.rat; R.st = "hurt"; R.t = 0; R.stun = t; R.x += 16 * this.dir; }
+  along(o, d) { const H = this.hero, R = this.rat, g = Math.max(1, this.gap()); o.x += d * (R.x - H.x) / g; o.z += d * (R.z - H.z) * DZ / g / DZ; }
+  hurtRat(t) { const R = this.rat; R.st = "hurt"; R.t = 0; R.stun = t; this.along(R, 16); }
 
   ratMove(dt) {
     const R = this.rat, H = this.hero, P = this.rule, gap = this.gap(), D = this.dir; R.bend *= Math.exp(-dt * 9); R.guardT = (R.guardT || 0) - dt; R.shook = (R.shook || 0) - dt;
     const M = MOVES[R.move]; if (R.st === "idle" || R.st === "hurt") R.wait -= dt;
     if (R.st === "idle") {
-      const want = 238 + Math.sin(this.time * 1.3) * 34; if (!H.mz) R.z += clamp(H.z + Math.sin(this.time * 0.8) * 26 - R.z, -1, 1) * (P.red ? 120 : 80) * dt; if (!H.pushing || gap > want) R.x += D * clamp(want - gap, -1, 1) * Math.min(1, Math.abs(want - gap) / 30) * (P.red ? 250 : 175) * dt;
+      const want = 238 + Math.sin(this.time * 1.3) * 34; if (!H.mz && !H.orb && Math.abs(this.depth()) < 0.62) R.z += clamp(H.z + Math.sin(this.time * 0.8) * 26 - R.z, -1, 1) * (P.red ? 120 : 80) * dt; if (!H.pushing || gap > want) this.along(R, clamp(want - gap, -1, 1) * Math.min(1, Math.abs(want - gap) / 30) * (P.red ? 250 : 175) * dt);
       if (R.wait <= 0 && gap < 420) this.begin(R.left > 0 ? "jab" : pick(P.moves));
     } else if (R.st === "hurt") { if (R.t > R.stun) { R.st = "idle"; R.t = 0; R.left = 0; if (R.mad >= 3) { R.mad = 0; R.armor = true; this.begin(pick(P.moves)); } } }
     else if (R.st === "tell") {
-      if (R.move !== "spring" && R.move !== "trip" && gap > 250) R.x -= 160 * dt * D;
-      if (R.t < M.tell * P.tell * 0.6) { R.aim = H.z; if (R.move !== "trip" && !H.mz) R.z += clamp(H.z - R.z, -1, 1) * 120 * dt; } // after this he can't change his mind: step around it
+      if (R.move !== "spring" && R.move !== "trip" && gap > 250) this.along(R, -160 * dt);
+      if (R.t < M.tell * P.tell * 0.6) { R.aim = H.z; R.aimX = H.x; if (R.move !== "trip" && !H.mz && Math.abs(this.depth()) < 0.62) R.z += clamp(H.z - R.z, -1, 1) * 120 * dt; } // after this he can't change his mind: step around it
       if (R.t > M.tell * P.tell * (R.left > 0 && !R.first ? 0.55 : 1)) { R.st = "strike"; R.t = 0; R.landed = false; this.h.sfx(R.move === "spring" ? "boing" : "whoosh"); }
     } else if (R.st === "strike") {
       if (!R.landed && R.t >= M.hit) { R.landed = true; this.ratHits(M); if (this.mode !== "fight") return; }
@@ -238,14 +250,14 @@ export class Ring {
     this.h.sfx(M_RED(m) ? "warn" : "tick");
   }
   ratHits(M) {
-    const H = this.hero, R = this.rat, gap = this.gap(), trip = R.move === "trip", D = this.dir, step = trip ? Math.abs(H.x - this.trap) > 95 || Math.abs(H.z - this.trapZ) > 60 : Math.abs(H.z - R.aim) > 58;
+    const H = this.hero, R = this.rat, gap = this.gap(), trip = R.move === "trip", D = this.dir, step = trip ? Math.abs(H.x - this.trap) > 95 || Math.abs(H.z - this.trapZ) > 66 : Math.hypot(H.x - R.aimX, (H.z - R.aim) * DZ) > 98;
     const heavy = R.load && R.move !== "trip" && R.move !== "spring", slip = H.st === "dodge" && H.t < 0.4;
     if (slip || gap > M.far || step) { R.missed = true; this.word(slip ? "DODGED!" : step ? "SIDESTEP!" : "MISS!", H.x, 200, "#8df0c0"); H.wind = Math.min(100, H.wind + 18); if (slip || step) { H.chain = "D"; H.chainT = 1.5; } return; }
     if (H.st === "block" && !trip) {
       const d = M.dmg * (M.dodge ? 0.6 : heavy ? 0.28 : 0.12); H.hp -= d; H.wind = Math.max(0, H.wind - 10); H.x -= D * (M.dodge ? 45 : 0); if (!M.dodge && H.pushing) R.x += 40 * D; this.h.sfx("block"); this.burst(H.x + 90 * D, FLOOR - 230, 6, "#cfe6ff");
       if (M.dodge) { this.word("GUARD BROKEN!", H.x, 200, "#ff8a6a", 0.8); H.st = "hurt"; H.t = 0; this.shake = 10; } else { this.word("BLOCK", H.x, 210, "#9fd0ff", 0.8); R.missed = true; }
     } else {
-      H.hp -= M.dmg * (heavy ? 1.25 : 1); H.chain = ""; if (heavy) { this.h.sfx("clank"); this.word("CLANG!", H.x + 40, 170, "#dfe6ec", 1.1); } H.st = "hurt"; H.t = 0; H.big = M.dmg > 14; H.flash = 1; H.combo = 0; H.x -= D * (M.dmg > 14 ? 60 : 22); this.stop = M.dmg > 14 ? 0.1 : 0.05; this.shake = M.dmg > 14 ? 18 : 8;
+      H.hp -= M.dmg * (heavy ? 1.25 : 1); H.chain = ""; if (heavy) { this.h.sfx("clank"); this.word("CLANG!", H.x + 40, 170, "#dfe6ec", 1.1); } H.st = "hurt"; H.t = 0; H.big = M.dmg > 14; H.flash = 1; H.combo = 0; this.along(H, M.dmg > 14 ? -60 : -22); this.stop = M.dmg > 14 ? 0.1 : 0.05; this.shake = M.dmg > 14 ? 18 : 8;
       this.h.sfx(M.dmg > 14 ? "hook" : "jab"); this.burst(H.x + 60 * D, FLOOR - 240, 12, "#fff"); if (Math.random() < 0.3) this.bark(HURT);
     }
     if (H.hp <= 0) { H.hp = 0; H.downs++; H.st = "down"; H.t = 0; this.mode = "heroDown"; this.count = 0; this.countT = 0; this.mash = 0; R.st = "taunt"; R.t = 0; this.h.sfx("thud"); this.h.cheer(1); this.h.getUp(true); }
@@ -282,7 +294,9 @@ export class Ring {
     ctx.save(); ctx.translate(half - cam + sx, top + sy); ctx.imageSmoothingQuality = "high";
     this.hall(ctx, cam, vw, vh, top); this.ropes(ctx, true);
     this.drawRef(ctx); const H = this.hero, front = Boolean(PUNCH[H.st]);
-    const at = (o, f) => { const k = sizeAt(o.z); ctx.save(); ctx.translate(o.x, floorY(o.z)); ctx.scale(k * this.dir, k); ctx.translate(-o.x, -FLOOR); f.call(this, ctx); ctx.restore(); }; // both are drawn as if the Captain stands on the left, then turned around if he doesn't
+    // One in front of the other: slide them apart on the screen, like looking over a shoulder, so nobody hides anybody
+    const flat = this.rat.x - H.x, apart = ["fight", "ratDown", "heroDown"].includes(this.mode) ? (this.sideV * Math.max(0, 176 - Math.abs(flat)) * clamp(Math.abs(this.depth()) * 2 - 0.3, 0, 1)) / 2 : 0; this.slide = apart;
+    const at = (o, f) => { const k = sizeAt(o.z); ctx.save(); ctx.translate(o.x + (o === H ? -apart : apart), floorY(o.z)); ctx.scale(k * this.dir, k); ctx.translate(-o.x, -FLOOR); f.call(this, ctx); ctx.restore(); }; // both are drawn as if the Captain stands on the left, then turned around if he doesn't
     if (Math.abs(H.z - this.rat.z) > 14 ? H.z > this.rat.z : front) { at(this.rat, this.drawRat); at(H, this.drawHero); } else { at(H, this.drawHero); at(this.rat, this.drawRat); }
     this.warning(ctx); this.ropes(ctx, false); this.thug(ctx);
     if (this.drop) { const d = this.drop; ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.a); prop(ctx, d.kind, 34); ctx.restore(); }
@@ -330,13 +344,13 @@ export class Ring {
     }
     let g = ctx.createLinearGradient(0, 260, 0, 520); g.addColorStop(0, "rgba(20,9,8,.35)"); g.addColorStop(1, "rgba(20,9,8,.82)"); ctx.fillStyle = g; ctx.fillRect(-900, 260, 3100, 260);
     // the mat
-    ctx.beginPath(); ctx.moveTo(110, 478); ctx.lineTo(1170, 478); ctx.lineTo(1330, 640); ctx.lineTo(-50, 640); ctx.closePath();
-    g = ctx.createLinearGradient(0, 478, 0, 640); g.addColorStop(0, this.rule.red ? "#7f5b50" : "#8d8570"); g.addColorStop(1, this.rule.red ? "#c08a76" : "#d8ccae"); ctx.fillStyle = g; ctx.fill();
-    ctx.save(); ctx.clip(); ctx.strokeStyle = "rgba(90,30,20,.28)"; ctx.lineWidth = 12; ctx.beginPath(); ctx.ellipse(640, 560, 250, 50, 0, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(110, 478); ctx.lineTo(1170, 478); ctx.lineTo(1360, 676); ctx.lineTo(-80, 676); ctx.closePath();
+    g = ctx.createLinearGradient(0, 478, 0, 676); g.addColorStop(0, this.rule.red ? "#7f5b50" : "#8d8570"); g.addColorStop(1, this.rule.red ? "#c08a76" : "#d8ccae"); ctx.fillStyle = g; ctx.fill();
+    ctx.save(); ctx.clip(); ctx.strokeStyle = "rgba(90,30,20,.28)"; ctx.lineWidth = 12; ctx.beginPath(); ctx.ellipse(640, 575, 270, 66, 0, 0, 7); ctx.stroke();
     ctx.fillStyle = "rgba(80,50,30,.16)"; for (let i = 0; i < 16; i++) { ctx.beginPath(); ctx.ellipse((i * 397) % 1280, 492 + (i * 53) % 140, 26 + i % 5 * 16, 5 + i % 3 * 3, 0, 0, 7); ctx.fill(); }
     ctx.restore();
     // light from above
-    g = ctx.createRadialGradient(640, 560, 40, 640, 560, 720); g.addColorStop(0, this.rule.red ? "rgba(255,90,60,.26)" : "rgba(255,236,190,.30)"); g.addColorStop(1, "rgba(255,220,160,0)"); ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.fillRect(-900, -300, 3100, 940);
+    g = ctx.createRadialGradient(640, 560, 40, 640, 560, 720); g.addColorStop(0, this.rule.red ? "rgba(255,90,60,.26)" : "rgba(255,236,190,.30)"); g.addColorStop(1, "rgba(255,220,160,0)"); ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.fillRect(-900, -300, 3100, 974);
     for (const x of [330, 950]) { g = ctx.createLinearGradient(0, -200, 0, 560); g.addColorStop(0, this.rule.red ? "rgba(255,70,50,.20)" : "rgba(255,240,200,.20)"); g.addColorStop(1, "rgba(255,240,200,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 30, -400); ctx.lineTo(x + 30, -400); ctx.lineTo(x + 330, 600); ctx.lineTo(x - 330, 600); ctx.fill(); } ctx.restore();
   }
   ropes(ctx, back) {
@@ -344,13 +358,13 @@ export class Ring {
     if (back) { for (let i = 0; i < 3; i++) { const y = y0 - 48 - i * 52, w = Math.sin(this.time * 9 + i) * Math.min(6, this.shake); for (const [lw, c] of [[11, "#1c0f0c"], [7, col[i]]]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(xa, y); ctx.quadraticCurveTo(640, y + 14 + w, xb, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xa - 330, y + 190 - i * 12); ctx.moveTo(xb, y); ctx.lineTo(xb + 330, y + 190 - i * 12); ctx.stroke(); } }
       for (const x of [xa, xb]) { const g = ctx.createLinearGradient(x - 14, 0, x + 14, 0); g.addColorStop(0, "#3a3532"); g.addColorStop(0.4, "#b0a89c"); g.addColorStop(1, "#2a2624"); ctx.fillStyle = g; ctx.fillRect(x - 12, y0 - tall - 12, 24, tall + 14); ctx.fillStyle = x < 640 ? "#2f7a46" : "#a3232a"; ctx.beginPath(); ctx.roundRect(x - 20, y0 - tall - 6, 40, 150, 8); ctx.fill(); ctx.strokeStyle = "#1c0f0c"; ctx.lineWidth = 3; ctx.stroke(); } return; }
     // the apron in front
-    const g = ctx.createLinearGradient(0, 640, 0, 730); g.addColorStop(0, "#5c1c1a"); g.addColorStop(1, "#210a0a"); ctx.fillStyle = g; ctx.fillRect(-900, 640, 3100, 120); ctx.fillStyle = "#e0b04a"; ctx.fillRect(-900, 636, 3100, 7);
-    ctx.save(); ctx.fillStyle = "rgba(240,205,130,.85)"; ctx.font = "40px Anton, Impact, sans-serif"; ctx.textAlign = "center"; ctx.fillText("RATINI'S RING", 640, 697); ctx.restore();
+    const g = ctx.createLinearGradient(0, 676, 0, 740); g.addColorStop(0, "#5c1c1a"); g.addColorStop(1, "#210a0a"); ctx.fillStyle = g; ctx.fillRect(-900, 676, 3100, 90); ctx.fillStyle = "#e0b04a"; ctx.fillRect(-900, 672, 3100, 7);
+    ctx.save(); ctx.fillStyle = "rgba(240,205,130,.85)"; ctx.font = "28px Anton, Impact, sans-serif"; ctx.textAlign = "center"; ctx.fillText("RATINI'S RING", 640, 710); ctx.restore();
   }
   drawRef(ctx) {
     const p = pic(REF); if (!p || !["ratDown", "heroDown"].includes(this.mode)) { this.refIn = 0; return; }
     this.refIn = Math.min(1, (this.refIn || 0) + 0.03); const o = this.mode === "ratDown" ? this.rat : this.hero, h = 255, w = h * p.naturalWidth / p.naturalHeight, x = o.x + (this.mode === "ratDown" ? -150 : 210) * this.dir, dip = Math.max(0, 1 - this.countT * 5) * 16 * (this.count ? 1 : 0);
-    ctx.save(); ctx.globalAlpha = this.refIn; this.shadow(ctx, x, 505, 60); ctx.drawImage(p, x - w / 2, 505 - h + dip, w, h - dip); ctx.restore();
+    ctx.save(); ctx.globalAlpha = this.refIn; this.shadow(ctx, x, 500, 60); ctx.drawImage(p, x - w / 2, 500 - h + dip, w, h - dip); ctx.restore();
   }
   shadow(ctx, x, y, r) { ctx.save(); ctx.fillStyle = "rgba(20,8,5,.38)"; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.17, 0, 0, 7); ctx.fill(); ctx.restore(); }
   drawHero(ctx) {
@@ -365,20 +379,46 @@ export class Ring {
     else if (s === "hurt") { const k = 1 - clamp(t / 0.34, 0, 1); if (H.big && ow) big = ow; bend = -70 * k; dx = -20 * k; }
     else if (s === "down") { big = ow; rot = -ease(t / 0.4) * 1.45; dy = -Math.sin(clamp(t / 0.4, 0, 1) * Math.PI) * 60; if (t > 0.5) dy = Math.sin(this.mash * 2) * -5; }
     else if (s === "win") { big = yay; dy = -Math.abs(Math.sin(t * 5)) * 24; bend = 0; }
-    const g = Math.max(1, this.gap()), uz = (this.rat.z - H.z) * DZ / g; // uz: +1 = Ratini is between him and us, -1 = Ratini is behind him
-    let view = null; if (s === "idle" && this.mode === "fight") { if (uz < -0.62) view = REAR; else if (uz > 0.8) view = FRONT; else if ((H.mx || H.mz) && uz > 0.3) view = QUART; } const vp = view && pic(view);
+    // seen from the front or from behind when they are not side on
+    const uz = this.depth(), vp = this.mode === "fight" && Math.abs(uz) > 0.62 && s !== "down" && s !== "win" ? pic(VIEWS) : null, hit = PUNCH[s] && f === 1; let pz = 0;
+    if (vp) { if (PUNCH[s]) { dx = 0; pz = hit ? uz * 26 : -uz * 8; } if (s === "idle" && (H.mx || H.mz)) dy -= Math.abs(Math.sin(H.step)) * 9; }
     this.shadow(ctx, H.x + dx * 0.5 - (rot ? 110 : 0), FLOOR + 2, rot ? 170 : 92);
     ctx.save(); ctx.translate(H.x + dx, FLOOR + dy);
     if (big) { const h = 345, w = h * big.naturalWidth / big.naturalHeight; if (rot) { ctx.translate(-10, -72 * Math.min(1, -rot)); ctx.rotate(rot); } if (big === yay) ctx.scale(-1, 1); bent(ctx, big, 0, 0, big.naturalWidth, big.naturalHeight, w, h, rot ? 0 : bend, H.flash * 0.6); }
-    else if (vp) { const n = H.mx || H.mz ? Math.floor(H.step) % 6 : 6, h = 366; bent(ctx, vp, n * 480, 0, 480, 680, h * 480 / 680, h, bend * 0.5, H.flash * 0.6); }
+    else if (vp) { const v = CAPVIEW[(uz > 0 ? "F" : "B") + (hit ? "punch" : s === "block" ? "block" : s === "hurt" ? "hit" : "guard")]; ctx.translate(0, pz); ctx.rotate(s === "upper" ? 0 : tilt); if (uz > 0) ctx.scale(-1, 1); pose(ctx, vp, v, bend * 0.4 * (uz > 0 ? -1 : 1), sq, H.flash * 0.6); } // turned so the punching arm goes toward Ratini
     else { const h = 350 * sq, w = 350 * 600 / 760 / Math.sqrt(sq); ctx.rotate(tilt); ctx.translate(34, 0); bent(ctx, a, f * 600, 0, 600, 760, w, h, bend, H.flash * 0.6); }
-    if (s === "block") { ctx.strokeStyle = "rgba(190,230,255,.85)"; ctx.lineWidth = 5; ctx.shadowColor = "#8fd0ff"; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(-10, -215, 118, -0.75, 0.65); ctx.stroke(); }
+    if (s === "block" && !vp) { ctx.strokeStyle = "rgba(190,230,255,.85)"; ctx.lineWidth = 5; ctx.shadowColor = "#8fd0ff"; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(-10, -215, 118, -0.75, 0.65); ctx.stroke(); }
     ctx.restore();
     if (s === "down" && t > 0.5) this.stars(ctx, H.x - 270, FLOOR - 95);
-    if ((s === "jab" || s === "hook") && t > 0.06 && t < (s === "jab" ? 0.15 : 0.32) && f) { ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 4; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(H.x + dx + 20, FLOOR - 262 + i * 16); ctx.lineTo(H.x + dx + 118, FLOOR - 262 + i * 16); ctx.stroke(); } ctx.restore(); }
+    if ((s === "jab" || s === "hook") && t > 0.06 && t < (s === "jab" ? 0.15 : 0.32) && f && !vp) { ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 4; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(H.x + dx + 20, FLOOR - 262 + i * 16); ctx.lineTo(H.x + dx + 118, FLOOR - 262 + i * 16); ctx.stroke(); } ctx.restore(); }
   }
   stars(ctx, x, y) { ctx.save(); ctx.fillStyle = "#ffd34d"; ctx.strokeStyle = "#5a3a08"; ctx.lineWidth = 2; for (let i = 0; i < 4; i++) { const a = this.time * 4 + i * 1.57, px = x + Math.cos(a) * 58, py = y + Math.sin(a) * 15; ctx.beginPath(); for (let j = 0; j < 10; j++) { const r = j % 2 ? 5 : 12, b = j * 0.628 - 1.57; ctx.lineTo(px + Math.cos(b) * r, py + Math.sin(b) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }
   drawRat(ctx) {
+    const R = this.rat, box = pic(RATS), s = R.st, t = R.t, T = this.time, M = MOVES[R.move], P = this.rule; if (this.mode === "won") return; if (s === "taunt" || s === "flee" || !box || ((s === "tell" || s === "strike") && R.move === "trip")) { this.drawRatOld(ctx); return; }
+    const uz = this.depth(), deep = this.mode === "fight" && Math.abs(uz) > 0.62, far = Math.abs(R.x - this.hero.x), V = deep ? (uz > 0 ? "B" : "F") : "";
+    let n = "guard", dx = 0, dy = -Math.abs(Math.sin(T * (P.red ? 7 : 5))) * 7, bend = Math.sin(T * 3.7) * 6, sq = 1, rot = 0, hot = 0, spring = 0, pz = 0;
+    if (s === "idle" && R.guardT > 0) { n = "block"; dy = 0; bend = 10; }
+    else if (s === "tell") { const k = ease(t / (M.tell * P.tell)); dy = 0; if (R.move === "jab") { bend = 22 * k; hot = 0.2 * k; } else if (R.move === "hay") { n = "wind"; bend = 34 * k + Math.sin(T * 40) * 3 * k; sq = 1 - 0.06 * k; hot = 0.35 + 0.3 * Math.sin(T * 20); } else bend = Math.sin(T * 26) * 6; pz = uz * 10 * k; }
+    else if (s === "strike") { const k = t < M.hit ? ease(t / M.hit) : 1 - ease((t - M.hit) / (M.end - M.hit)) * 0.6; dy = 0; n = R.move === "hay" ? "swing" : "jab"; bend = -10 * k; pz = -uz * 30 * k; if (R.move === "spring") spring = k; else dx = -clamp(far - (R.move === "hay" ? 232 : 224), -10, M.lunge + 30) * k; }
+    else if (s === "hurt") { n = R.how === "body" ? "gut" : "hit"; dy = 0; bend = R.bend * 0.5; if (R.how === "upper") { const k = Math.sin(clamp(t / R.stun, 0, 1) * Math.PI); dy = -95 * k; rot = 0.3 * k; } }
+    else if (s === "dizzy") { n = R.shook > 0 ? "hit" : "dizzy"; bend = Math.sin(T * 6) * 24; dy = 0; }
+    else if (s === "down") { bend = 0; const k = clamp(t / 0.45, 0, 1); if (R.downs === 1 && this.count >= 6) { n = "gut"; dy = 0; } else if (k < 1) { n = "hit"; rot = ease(k) * 1.25; dy = -Math.sin(k * Math.PI) * 110 - 60 * k; } else { n = R.downs === 1 ? "ko2" : "ko"; dy = 0; } }
+    if (deep) n = V + ({ wind: "guard", swing: "punch", jab: "punch", gut: "hit", dizzy: "hit" }[n] || n);
+    const m = RATBOX[n], flat = n === "ko" || n === "ko2", mir = deep ? (uz > 0 ? -1 : 1) : flat ? -1 : 1, B = (q) => bend * (q[1] / -330) ** 2; // lying down he falls away from the Captain, head first
+    if (deep && s === "tell" && R.move === "hay") { sq *= 0.9; bend = Math.sin(T * 34) * 9; }
+    this.shadow(ctx, R.x + dx + (flat ? 40 : 0), FLOOR + 2 + (flat ? -8 : 0), flat ? 215 : 95);
+    ctx.save(); ctx.translate(R.x + dx + (flat ? 60 : 0), FLOOR + dy + (deep ? pz : 0)); ctx.rotate(rot); ctx.scale(mir, 1); if (deep && uz > 0) bend *= -1;
+    pose(ctx, box, m, bend, sq, R.flash * 0.55);
+    const gx = m.g ? m.g[0] + B(m.g) : 0, gy = m.g ? m.g[1] * sq : 0;
+    if (P.red && !flat) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (const e of m.e) { const x = e[0] + B(e), y = e[1] * sq, q = 16 + Math.sin(T * 9) * 3, g = ctx.createRadialGradient(x, y, 1, x, y, q); g.addColorStop(0, "rgba(255,120,90,1)"); g.addColorStop(0.3, "rgba(255,20,10,.85)"); g.addColorStop(1, "rgba(255,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(x - q, y - q, q * 2, q * 2); } ctx.restore(); }
+    if (m.n) { ctx.save(); ctx.translate(m.n[0] + B(m.n), m.n[1] * sq); radioPart(ctx, 0.62, T); ctx.restore(); } // pinned to his tie
+    if (R.load && m.g && !spring) { ctx.save(); ctx.globalAlpha *= 0.8; ctx.translate(gx, gy); prop(ctx, R.load, 14); ctx.restore(); }
+    if (hot > 0 && m.g) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = hot; const q = R.move === "hay" ? 58 : 36, g = ctx.createRadialGradient(gx, gy, 4, gx, gy, q); g.addColorStop(0, "#ff8a4a"); g.addColorStop(1, "rgba(255,60,20,0)"); ctx.fillStyle = g; ctx.fillRect(gx - q, gy - q, q * 2, q * 2); ctx.restore(); }
+    if (spring) { const len = deep ? 0 : Math.max(0, far + gx - 20) * spring, q = 16; if (deep) glove(ctx, gx, gy, 34 + 30 * spring, 1, -1.57); else { for (const [lw, c] of [[11, "#26262b"], [6, "#bfc6cf"]]) { ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(gx, gy); for (let i = 1; i < q; i++) ctx.lineTo(gx - len * i / q, gy + (i % 2 ? -16 : 16)); ctx.lineTo(gx - len, gy); ctx.stroke(); } glove(ctx, gx - len, gy, 46, -1); } }
+    ctx.restore();
+    if (s === "dizzy" && R.move === "hay") this.stars(ctx, R.x + bend * 0.6, FLOOR - 335); else if (flat) this.stars(ctx, R.x + 235, FLOOR - (n === "ko" ? 150 : 125));
+  }
+  drawRatOld(ctx) { // the older drawings, still used when he gloats and when he runs away
     const R = this.rat, a = pic("ratini_foot.webp"); if (!a || this.mode === "won") return; const s = R.st, t = R.t, T = this.time, M = MOVES[R.move], P = this.rule;
     let p = 6, dx = 0, dy = -Math.abs(Math.sin(T * (P.red ? 7 : 5))) * 7, bend = Math.sin(T * 3.7) * 6 + R.bend, sq = 1, rot = 0, look = -1, r1 = 34, r2 = 32, hot = 0, fo = [0, 0], spring = 0;
     if (s === "idle" && R.guardT > 0) { bend = 16; fo = [6, 20]; }
@@ -407,7 +447,7 @@ export class Ring {
     if ((s === "dizzy" && R.move === "hay") ) this.stars(ctx, R.x + bend * 0.8, FLOOR - 345); else if (s === "down" && t > 0.6 && rot) this.stars(ctx, R.x + 270, FLOOR - 100);
   }
   warning(ctx) {
-    const R = this.rat; if (R.st !== "tell") return; const M = MOVES[R.move], red = M_RED(R.move), k = clamp(R.t / (M.tell * this.rule.tell), 0, 1), x = R.move === "trip" ? this.trap : R.x, y = R.move === "trip" ? 180 : 150;
+    const R = this.rat; if (R.st !== "tell") return; const M = MOVES[R.move], red = M_RED(R.move), k = clamp(R.t / (M.tell * this.rule.tell), 0, 1), x = R.move === "trip" ? this.trap : R.x + (this.slide || 0), y = R.move === "trip" ? 180 : 150;
     ctx.save(); ctx.translate(x, y); ctx.scale(1 + Math.sin(this.time * 18) * 0.05, 1 + Math.sin(this.time * 18) * 0.05); ctx.font = "34px Anton, Impact, sans-serif"; ctx.textAlign = "center"; const s = R.move === "trip" ? "FEET! DODGE!" : red ? "DODGE!" : "BLOCK!", w = ctx.measureText(s).width + 44;
     ctx.fillStyle = red ? "#d3202a" : "#2467a8"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(-w / 2, -32, w, 50, red ? 6 : 25); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.fillText(s, 0, 6); ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(-w / 2 + 12, 26, (w - 24) * (1 - k), 6); ctx.restore();
   }
