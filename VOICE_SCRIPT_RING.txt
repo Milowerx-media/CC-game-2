@@ -1,6 +1,6 @@
 RATINI'S RING (LEVEL 8 1/2): LINES TO RECORD
 
-DONE since this list was made: all 21 Ratini lines and all 19 Captain lines (10 from this list, 9 that Mike added), and Petra (12). Still to do: Socrates (ring_soc_01), the referee, and Ratini's 8 old lines in his new voice.
+DONE since this list was made: all 21 Ratini lines and all 19 Captain lines (10 from this list, 9 that Mike added), and Petra (12). Still to do: the referee, and Ratini's 8 old lines in his new voice.
 
 Easiest way: one character at a time as one long recording, in this order, with about two seconds of quiet between lines. Say the number if you skip one. The file can then be cut into the separate lines.
 
@@ -102,9 +102,8 @@ CAPTAIN COCKATOO: NINE MORE, ADDED BY MIKE
 19. Ratini, you smell like a microwave sock filled with Blackpaw's poo.
    ring_cap_19
 
-THE COACHES (Petra is done)
+PETRA (done)
 
-PETRA
    Listen, you need to focus, he's got you on the ropes. Mix it up! Jab, jab, HOOK.   (ring_petra_01, corner)
    And when he guards his face, go for the BODY. Keep circling him, or you're gonna circle the drain!   (ring_petra_02, corner)
    Ooh, that hurt. I'd say Ratini hits like a girl, but I AM a girl, and I'll break your skull.   (ring_petra_03, after a big punch)
@@ -117,8 +116,6 @@ PETRA
    Ew! That rearranged his guts a bit!   (ring_petra_10, after a body combo)
    Ow! I can't watch!   (ring_petra_11, the Captain is knocked down)
    Captain, hurry up! I'm getting hungry!   (ring_petra_12, a round over a minute long)
-SOCRATES: Body, body, UPPERCUT! Step around the big swings. A good combo might even shake loose whatever he's hiding in there.
-   ring_soc_01
 
 
 THE REFEREE (a slow, sleepy turtle, and Ratini has paid him)

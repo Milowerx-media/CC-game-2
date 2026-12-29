@@ -50,8 +50,8 @@ body:has(#panel:not([hidden])) #pausebtn{display:none}
 <div id="ver"></div><button id="pausebtn" type="button" aria-label="Pause" hidden>II</button><div id="pause" hidden><h2>Paused</h2><button id="resume" type="button">Resume</button><button id="quit" type="button">Quit to title</button></div><div id="panel"></div></div>
 <div id="pad"><div id="stick"><i></i></div><div class="g"><button data-k="jab">Jab</button><button data-k="hook">Hook</button><button class="d" data-k="dodge">Dodge</button><button data-k="body">Body</button><button data-k="upper">Upper</button><button class="b" data-k="block">Block</button></div></div>
 <script type="module">
-import { LIPS } from "./js/ringlips.js?v=1.16";
-import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.16";
+import { LIPS } from "./js/ringlips.js?v=1.17";
+import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.17";
 const $ = (i) => document.getElementById(i), cv = $("c"), ctx = cv.getContext("2d");
 // ---------- sound ----------
 let ac, noise, crowd; const buf = {}, music = new Audio("assets/music/theme_boss.mp3"); music.loop = true; music.volume = 0.2; let voice = null;
@@ -72,7 +72,7 @@ const SFX = { jab: () => play("punch_1", 1.15, 0.7), hook: () => play("punch_2",
 // ---------- what the fight asks the page to do ----------
 let cardT = 0, sayT = 0, talker = null, drawn = -2;
 const NAMES = { REF: "REFEREE" }, TINT = { CAPTAIN: "#8fe08a", RATINI: "#ff8a7a", PETRA: "#ffa6d6", SOCRATES: "#ffb35c", REF: "#c6e36a" }, ROW = { CAPTAIN: 0, PETRA: 1, SOCRATES: 2, RATINI: 3, REF: 4 };
-const faces = new Image(); faces.src = "assets/ring/talkers.webp?v=1.16";
+const faces = new Image(); faces.src = "assets/ring/talkers.webp?v=1.17";
 function lipsNow() { // the recording says how wide; a line without a recording just chatters for as long as it takes to read
   const k = talker; if (!k) return 0; if (k.a) return k.a.paused || k.a.ended ? 0 : +(k.lips[Math.floor((k.a.currentTime + 0.03) * 20)] || 0);
   const t = performance.now() / 1000 - k.t; return paused || t > k.len ? 0 : [1, 2, 1, 0, 2, 1, 0][Math.floor(t * 9) % 7];
@@ -88,6 +88,7 @@ const hooks = {
     show("say", true); const len = Math.max(2.4, text.length / 15), rec = LIPS[id]; sayT = wait ? 1e9 : Math.max(3.2, len + 0.6); talker = { who, t: performance.now() / 1000, len, lips: V.voice > 0 && rec, a: null }; drawn = -2; face(0);
     if (talker.lips) { const a = voice = talker.a = new Audio(`assets/voices/${id}.mp3`); a.volume = 0.95 * V.voice; a.onplaying = () => { music.volume = 0.09 * V.music; if (!wait && Number.isFinite(a.duration)) sayT = Math.max(sayT, a.duration + 0.4); }; a.onended = a.onpause = () => { if (voice === a) music.volume = 0.2 * V.music; }; a.play().catch(() => {}); }
   },
+  hush: (who) => { if (talker && talker.who === who && sayT < 1e8) { if (voice) voice.pause(); show("say", false); talker = null; } }, // a punch in the beak ends the sentence
   mouth: (who) => talker && talker.who === who && !$("say").hidden ? lipsNow() : -1,
   card: (a, b, t) => { $("card").innerHTML = `${a}<span>${b}</span>`; show("card", true); cardT = t; $("rd").textContent = a; },
   count: (n, s) => {

@@ -1,8 +1,8 @@
 // RATINI'S RING: a boxing match. Test level, opened by ring.html. Nothing in the main game uses this file yet.
 // Tune the fight in ROUNDS, HERO, PUNCH, COMBOS and MOVES. Everything is measured in game units: the ring is 1280 wide, feet stand at FLOOR.
 import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.9";
-import { MOUTHS } from "./ringmouths.js?v=1.16";
-export const VERSION = "1.16";
+import { MOUTHS } from "./ringmouths.js?v=1.17";
+export const VERSION = "1.17";
 export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 115;
 // Depth: z = -DEEP at the back ropes, +DEEP at the front. DZ = how much closer together things are front to back than side to side.
 const TURN = 0.42; // how far round they have to be before you see fronts and backs
@@ -36,8 +36,8 @@ const SAY = {
 // Between the rounds: first the Captain's corner, then Ratini's.
 const MAD = 8.5; // seconds into the last corner scene when his eyes turn red (on "my head")
 const CORNER = {
-  1: [{ who: "cap", t: 14.7, say: [["PETRA", "Listen, you need to focus, he's got you on the ropes. Mix it up! Jab, jab, HOOK.", 0, "ring_petra_01"], ["PETRA", "And when he guards his face, go for the BODY. Keep circling him, or you're gonna circle the drain!", 7.6, "ring_petra_02"]] }, { who: "rat", prop: "shoe", t: 7.5, say: [["RATINI", "Psst! Gimme the lucky charm.", 0, "ring_rat_03"], ["RATINI", "What? It's for LUCK! You didn't see nothin'!", 3.6, "ring_rat_04"]] }],
-  2: [{ who: "cap", t: 6, say: [["SOCRATES", "Body, body, UPPERCUT! Step around the big swings. A good combo might even shake loose whatever he's hiding in there.", 0, "ring_soc_01"]] }, { who: "rat", prop: "brick", t: 12.6, say: [["RATINI", "The horseshoe's for amateurs. Hand me the BRICK.", 0, "ring_rat_05"], ["RATINI", "Ooh, that's the stuff. That's... wait. My head...", 3.6, "ring_rat_06"], ["RATINI", "CALIBAN SAYS... BREAK THE BIRD.", 9.2, "ring_rat_07"]] }]
+  1: [{ who: "cap", t: 7.7, say: [["PETRA", "Listen, you need to focus, he's got you on the ropes. Mix it up! Jab, jab, HOOK.", 0, "ring_petra_01"]] }, { who: "rat", prop: "shoe", t: 7.5, say: [["RATINI", "Psst! Gimme the lucky charm.", 0, "ring_rat_03"], ["RATINI", "What? It's for LUCK! You didn't see nothin'!", 3.6, "ring_rat_04"]] }],
+  2: [{ who: "cap", t: 7.1, say: [["PETRA", "And when he guards his face, go for the BODY. Keep circling him, or you're gonna circle the drain!", 0, "ring_petra_02"]] }, { who: "rat", prop: "brick", t: 12.6, say: [["RATINI", "The horseshoe's for amateurs. Hand me the BRICK.", 0, "ring_rat_05"], ["RATINI", "Ooh, that's the stuff. That's... wait. My head...", 3.6, "ring_rat_06"], ["RATINI", "CALIBAN SAYS... BREAK THE BIRD.", 9.2, "ring_rat_07"]] }]
 };
 // Every line has a file name: assets/voices/<name>.mp3. No file yet = just the caption. Drop the file in and it talks. The full list to record is VOICE_SCRIPT_RING.txt
 const BARKS = [["ring_ratini_2", "Hold still! I'm trying to be magnificent here!"], ["ring_ratini_4", "I've scraped tougher birds than you off my shoes!"], ["ring_ratini_3", "Hey, they're gonna name a sewer after me. A BIG one!"], ["ring_ratini_10", "When I'm done, they'll be stuffing pillows with you, ya dang Cockatoo!"],
@@ -77,9 +77,16 @@ function pic(n) { // every picture is unpacked once into a canvas, so nothing ha
   const c = document.createElement("canvas"); c.width = c.naturalWidth = i.naturalWidth; c.height = c.naturalHeight = i.naturalHeight; c.getContext("2d").drawImage(i, 0, 0); return done[n] = c;
 }
 const layer = (w, h, f) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; f(x); return c; };
-const BACK = "hall_roxy_theater.webp", VIEWS = "ring/captain_views.webp", RATS = "ring/ratini_box.webp", RATC = "ring/ratini_corner.webp", THUG = "ring/corner_thug.webp", PET = "ring/corner_petra.webp", SOC = "hi/poses/socrates/06_eyebrow_raise_skeptic.webp", SIT = "ring/corner_captain.webp", YAY = "poses/cockatoo/05_fist_raised_cheer.webp", REF = "hi/npc_turtle.webp", LIPS = "ring/mouths.webp";
+const BACK = "hall_roxy_theater.webp", VIEWS = "ring/captain_views.webp", RATS = "ring/ratini_box.webp", RATC = "ring/ratini_corner.webp", THUG = "ring/corner_thug.webp", PET = "ring/corner_petra.webp", SIT = "ring/corner_captain.webp", YAY = "poses/cockatoo/05_fist_raised_cheer.webp", REF = "hi/npc_turtle.webp", LIPS = "ring/mouths.webp?v=1.17";
 const CROWD = ["npc_bull", "npc_fox", "npc_dog", "npc_tiger", "npc_flamingo", "npc_raccoon", "npc_cow", "npc_badger", "npc_lion", "npc_sheep", "npc_crow", "npc_robot"].map((n) => n + ".png");
-export const loadAll = () => { const l = [BACK, VIEWS, RATS, RATC, THUG, YAY, REF, LIPS, PET, SOC, SIT, "ratini_foot.webp", "ring/thug.webp", ...CROWD]; return l.filter(pic).length / l.length; };
+// Petra's poses with a painted talking mouth. ACTS = which one she uses when, in seconds into each line. "corner" = the painting with the towel, close-ups only
+const PETS = { "01": "hi/poses/petra/01_hands_on_hips_smirk.webp", "03": "poses/petra/03_decisive_point_call.webp", "06": "hi/poses/petra/06_tap_temple_clever.webp", "09": "poses/petra/09_unimpressed_eye_roll.webp", 12: "hi/poses/petra/12_surprised_gasp_back.webp", 18: "hi/poses/petra/18_beckon_daring_smirk.webp" };
+const ACTS = {
+  ring_petra_01: [[0, "corner"], [3.9, "18"], [5.5, "corner"]], ring_petra_02: [[0, "06"], [2.1, "18"], [3.6, "01"]], ring_petra_03: [[0, "12"], [2, "09"], [4.4, "01"], [6.2, "03"]], ring_petra_04: [[0, "18"]], ring_petra_05: [[0, "03"]], ring_petra_06: [[0, "03"], [1, "06"]],
+  ring_petra_07: [[0, "03"], [1.6, "06"], [3, "01"]], ring_petra_08: [[0, "18"], [2.4, "03"]], ring_petra_09: [[0, "09"], [3, "06"], [4.6, "03"]], ring_petra_10: [[0, "12"]], ring_petra_11: [[0, "12"]], ring_petra_12: [[0, "09"]]
+};
+const actOf = (id, t) => { const A = ACTS[id] || [[0, "01"]]; let a = A[0]; for (const q of A) if (t >= q[0]) a = q; return a; };
+export const loadAll = () => { const l = [BACK, VIEWS, RATS, RATC, THUG, YAY, REF, LIPS, PET, ...Object.values(PETS), SIT, "ratini_foot.webp", "ring/thug.webp", ...CROWD]; return l.filter(pic).length / l.length; };
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = (l) => l[Math.random() * l.length | 0];
 const ease = (t) => 1 - (1 - clamp(t, 0, 1)) ** 3;
 
@@ -163,7 +170,7 @@ function pose(ctx, img, m, bend, sq, glow, walk) {
 export class Ring {
   constructor(hooks) { this.h = hooks; this.round = 0; this.time = 0; this.bits = []; this.words = []; this.shake = 0; this.stop = 0; this.cam = 640; this.reset(); this.mode = "title"; }
   lips(who) { return this.h.mouth ? this.h.mouth(who) : 0; } // -1 somebody else is talking, 0 shut, 1 half open, 2 open
-  reset() { this.later = null; this.shouted = new Set();
+  reset() { this.later = null; this.after = null; this.pet = null; this.shouted = new Set();
     const r = this.rule = ROUNDS[this.round];
     this.dir = 1; this.key = null; this.sideV = 1; this.slide = 0; this.hero = { x: 450, z: 0, mx: 0, mz: 0, step: 0, hp: HERO.hp, wind: 100, st: "idle", t: 0, downs: 0, flash: 0, bend: 0, combo: 0, chain: "", chainT: 0 };
     this.rat = { x: 830, z: 0, hp: r.hp * (this.ease ?? 1), max: r.hp * (this.ease ?? 1), st: "idle", t: 0, wait: 1.6, downs: 0, flash: 0, bend: 0, side: 0, left: 0, step: 0, load: r.load || null };
@@ -183,9 +190,18 @@ export class Ring {
   next() { const l = this.lines.shift(); if (!l) { this.h.say(null); const f = this.then; this.then = null; f && f(); return; } this.line = l[0]; this.h.say(l[0], l[1], l[2], true); }
   word(s, x, y, c = "#fff", k = 1) { this.words.push({ s, x, y, c, k, t: 0 }); }
   burst(x, y, n, c) { for (let i = 0; i < n; i++) this.bits.push({ x, y, vx: rnd(-420, 420), vy: rnd(-520, 80), t: 0, life: rnd(0.3, 0.7), c, r: rnd(3, 8) }); }
+  // Somebody takes a punch: a big one or two in a row and he stops talking. What he has to say about it comes afterwards
+  struck(o, who, big, list) {
+    const again = this.time - (o.hitAt ?? -9) < 1.2; o.hitAt = this.time; if ((big || again) && this.h.hush) this.h.hush(who); if (list) this.after = { o, list, until: this.time + 7 };
+  }
+  afterwards() {
+    const a = this.after; if (!a) return; if (this.time > a.until) { this.after = null; return; }
+    if (this.time - a.o.hitAt < 1.1 || a.o.st === "hurt" || a.o.st === "down" || this.time < (this.quiet || 0) - 3 || (this.h.talking && this.h.talking())) return; this.after = null; this.quiet = 0; this.bark(a.list);
+  }
   bark(list) { // one line at a time, never the same one twice before the others had their turn
     if (this.time < (this.quiet || 0) || (list !== FLOORED && this.h.talking && this.h.talking())) return; this.quiet = this.time + 7; // only a knockdown may cut somebody off
     this.used = this.used || new Set(); let left = list.filter((l) => !this.used.has(l[1])); if (!left.length) { for (const l of list) this.used.delete(l[1]); left = list; }
+    const o = HIS.has(list) ? this.hero : this.rat; if (this.mode === "fight" && (this.time - (o.hitAt ?? -9) < 1.1 || o.st === "hurt")) { this.quiet = 0; return; } // not while he is being punched
     const l = pick(left); this.used.add(l[1]); this.h.say(HIS.has(list) ? "CAPTAIN" : "RATINI", l[1], l[0]);
   }
   ref(what, chance = 1, now = false) {
@@ -198,7 +214,7 @@ export class Ring {
   petra(what, chance = 1, now = false) { // now = she may cut in on somebody
     if (Math.random() > chance || this.time < (this.petraT || 0) || (!now && (this.time < (this.quiet || 0) - 4 || (this.h.talking && this.h.talking())))) return false;
     const l = PETRA[what].find((q) => !this.shouted.has(q[0])); if (!l) return false;
-    this.shouted.add(l[0]); this.petraT = this.time + 16; this.quiet = this.time + 7; this.h.say("PETRA", l[1], l[0]);
+    this.shouted.add(l[0]); this.petraT = this.time + 16; this.quiet = this.time + 7; this.pet = { k: this.pet ? this.pet.k : 0, side: -1, /* always on the left */ id: l[0], at: this.time }; this.h.say("PETRA", l[1], l[0]);
     const a = REFEREE[l[0] === "ring_petra_05" ? "cheat" : l[0] === "ring_petra_07" ? "foul" : what === "nap" ? "nap" : ""]; if (a) this.later = { at: this.time + 2.5, until: this.time + 10, say: ["REF", a[1], a[0]] }; return true;
   }
   chatter() { // a bit of trash talk whenever it has been quiet
@@ -213,7 +229,8 @@ export class Ring {
     for (const w of this.words) w.t += dt; this.words = this.words.filter((w) => w.t < 0.9);
     if (this.drop) { const d = this.drop; d.vy += 1500 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.a += dt * 9; if (d.y > 900) this.drop = null; }
     if (this.stop > 0) { this.stop -= dt; return; }
-    if (this.mode === "fight" || this.mode === "ratDown") this.answer();
+    if (this.mode === "fight" || this.mode === "ratDown") { this.answer(); this.afterwards(); }
+    this.petraWalks(dt);
     const H = this.hero, R = this.rat;
     for (const o of [H, R]) { o.flash = Math.max(0, o.flash - dt * 5); o.t += dt; }
     if (this.mode === "talk") { if (inp.jab || inp.hook || inp.dodge || inp.body || inp.upper) this.next(); }
@@ -313,7 +330,7 @@ export class Ring {
     else if (R.st === "idle" || R.st === "hurt") this.hurtRat(U.stun + (go ? 0.14 : 0));
     else if (R.st === "dizzy") { R.shook = 0.18; this.word(big ? "POW!" : "BAP!", R.x - 40 + rnd(-40, 40), y - 90, "#ffd34d", big ? 1.2 : 0.8); }
     if (R.hp <= 0) return this.floorRat();
-    if (R.hp < R.max * 0.7 && !P.red && Math.random() < 0.25) this.bark(OUCH);
+    this.struck(R, "RATINI", big || done, R.hp < R.max * 0.75 && !P.red && Math.random() < 0.3 ? OUCH : null);
   }
   along(o, d) { const H = this.hero, R = this.rat, g = Math.max(1, this.gap()); o.x += d * (R.x - H.x) / g; o.z += d * (R.z - H.z) * DZ / g / DZ; }
   hurtRat(t) { const R = this.rat; R.st = "hurt"; R.t = 0; R.stun = t; this.along(R, 16); }
@@ -355,7 +372,7 @@ export class Ring {
       if (M.dodge) { this.word("GUARD BROKEN!", H.x, 200, "#ff8a6a", 0.8); H.st = "hurt"; H.t = 0; this.shake = 10; } else { this.word("BLOCK", H.x, 210, "#9fd0ff", 0.8); R.missed = true; }
     } else {
       H.hp -= M.dmg * (heavy ? 1.25 : 1) * (this.ease ?? 1); H.chain = ""; if (heavy) { this.h.sfx("clank"); this.word("CLANG!", H.x + 40, 170, "#dfe6ec", 1.1); } H.st = "hurt"; H.t = 0; H.big = M.dmg > 14; H.flash = 1; H.combo = 0; this.along(H, M.dmg > 14 ? -60 : -22); this.stop = M.dmg > 14 ? 0.06 : 0.03; this.shake = M.dmg > 14 ? 18 : 8;
-      this.h.sfx(M.dmg > 14 ? "hook" : "jab"); this.burst(H.x + 60 * D, FLOOR - 240, 12, "#fff"); if (trip ? this.petra("foul", 0.9) : heavy || R.move === "spring" ? (this.petra("cheat", 0.5) || (heavy && this.ref("clang", 0.4))) : H.hp > 0 && H.hp < HERO.hp * 0.35 ? this.petra("low", 0.5) : M.dmg > 14 && this.petra("hurt", 0.5)) { /* she said it */ } else if (Math.random() < 0.3) this.bark(M.dmg > 14 || H.hp < HERO.hp * 0.35 || Math.random() < 0.4 ? HURT : SHRUG);
+      this.h.sfx(M.dmg > 14 ? "hook" : "jab"); this.burst(H.x + 60 * D, FLOOR - 240, 12, "#fff"); let say = null; if (trip ? this.petra("foul", 0.9) : heavy || R.move === "spring" ? (this.petra("cheat", 0.5) || (heavy && this.ref("clang", 0.4))) : H.hp > 0 && H.hp < HERO.hp * 0.35 ? this.petra("low", 0.5) : M.dmg > 14 && this.petra("hurt", 0.5)) { /* she said it */ } else if (Math.random() < 0.4) say = M.dmg > 14 || H.hp < HERO.hp * 0.35 || Math.random() < 0.4 ? HURT : SHRUG; this.struck(H, "CAPTAIN", M.dmg > 14, say);
     }
     if (H.hp <= 0) { H.hp = 0; H.downs++; H.st = "down"; H.t = 0; this.mode = "heroDown"; this.count = 0; this.countT = 0; this.mash = 0; R.st = "taunt"; R.t = 0; this.h.sfx("thud"); this.h.cheer(1); this.h.getUp(true); if (H.downs < 3 && !this.petra("down", 0.55, true)) this.ref("down", 1, true); }
   }
@@ -417,8 +434,11 @@ export class Ring {
     // someone from the belt up: h = how tall the whole picture is, drop = how much of it is below the edge
     const bust = (img, x, h, drop, flip, bend, sx = 0, sw = 0) => { if (!img) return; const iw = sw || img.naturalWidth, w = h * iw / img.naturalHeight; ctx.save(); ctx.translate(x, drop); ctx.scale(flip, 1); bent(ctx, img, sx, 0, iw, img.naturalHeight, w, h, bend, 0); ctx.restore(); };
     if (mine) {
-      const soc = S.say[0][0] === "SOCRATES", nod = Math.sin(t * 5) > 0.75 ? 3 : 0;
-      const cap = () => bust(pic(SIT), tall ? -20 : -150, 392, 14 + nod, 1, Math.sin(T * 4.4) * 7), coach = () => soc ? bust(talkPic(pic(SOC), null, "socrates", this.lips("SOCRATES"))[0], tall ? 10 : 165, 620, 262, -1, Math.sin(T * 3.4) * 12) : bust(talkPic(pic(PET), null, "petra", [1, 2, 0][Math.max(0, this.lips("PETRA"))])[0], tall ? 20 : 152, 388, 16, 1, Math.sin(T * 6.5) * 9);
+      const nod = Math.sin(t * 5) > 0.75 ? 3 : 0;
+      const cap = () => bust(pic(SIT), tall ? -20 : -150, 392, 14 + nod, 1, Math.sin(T * 4.4) * 7), coach = () => {
+        const L = S.say[Math.max(0, this.said)], lt = t - (L[2] || 0), [from, n] = actOf(L[3], lt), lv = Math.max(0, this.lips("PETRA")), hop = Math.sin(clamp((lt - from) / 0.22, 0, 1) * Math.PI) * -9, sway = Math.sin(T * 6.5) * 9, x = tall ? 20 : 152;
+        if (n === "corner") bust(talkPic(pic(PET), null, "petra", [1, 2, 0][lv])[0], x, 388, 16 + hop, 1, sway); else bust(talkPic(pic(PETS[n]), null, "petra" + n, lv)[0], x, 520, 148 + hop, 1, sway);
+      };
       if (tall) { panel(0, -1, cap); panel(ph, 1, coach); } else panel(0, -1, () => { cap(); coach(); });
     } else {
       const rat = talkPic(pic(RATC), null, mad ? "mad" : "smug", this.lips("RATINI"))[0], give = ease((t - 0.35) / 0.8), fall = clamp((t - 1.8) / 0.75, 0, 1), inn = fall >= 1, hit = clamp(1 - (t - 2.55) * 3, 0, 1);
@@ -454,7 +474,7 @@ export class Ring {
       const p = this.fans[(i * 5 + row * 7) % CROWD.length]; if (!p) continue; const ph = 235 + row * 45, pw = ph * p.width / p.height, s = i * 2.3 + row, x = -160 + i * 112 + row * 52 - pw / 2 + (640 - cam) * (0.2 - row * 0.1); if (x > cam + vw / 2 || x + pw < cam - vw / 2) continue;
       const hop = Math.abs(Math.sin(this.time * (3.4 + (i % 4) * 0.5) + s)) * 26 * hype; ctx.drawImage(p, 0, 0, p.width, p.height * 0.72, x, 318 + row * 52 - hop, pw, ph * 0.72);
     }
-    ctx.drawImage(this.mat, -310, -270, 1900, 1000);
+    ctx.drawImage(this.mat, -310, -270, 1900, 1000); if (this.pet) { this.drawPetra(ctx, cam, vw); this.ropes(ctx, true); }
   }
   paintMat(ctx) {
     let g = ctx.createLinearGradient(0, 260, 0, 520); g.addColorStop(0, "rgba(20,9,8,.15)"); g.addColorStop(1, "rgba(20,9,8,.6)"); ctx.fillStyle = g; ctx.fillRect(-900, 260, 3100, 260);
@@ -476,9 +496,20 @@ export class Ring {
     const g = ctx.createLinearGradient(0, 676, 0, 740); g.addColorStop(0, "#5c1c1a"); g.addColorStop(1, "#210a0a"); ctx.fillStyle = g; ctx.fillRect(-900, 676, 3100, 90); ctx.fillStyle = "#e0b04a"; ctx.fillRect(-900, 672, 3100, 7);
     ctx.save(); ctx.fillStyle = "rgba(240,205,130,.85)"; ctx.font = "28px Anton, Impact, sans-serif"; ctx.textAlign = "center"; ctx.fillText("RATINI'S RING", 640, 710); ctx.restore();
   }
+  // Petra walks up to the ropes behind the ring when she has something to say, and leaves again. The mat and the ropes hide her legs
+  drawPetra(ctx, cam, vw) {
+    const p = this.pet; if (!p || p.k <= 0) return; const [from, n] = actOf(p.id, this.time - p.at), a = pic(PETS[n] || PETS["01"]); if (!a) return;
+    const lv = this.lips("PETRA"), here = ease(p.k), walk = p.k < 1 ? 1 : 0, reach = Math.min(vw / 2 - 85, 345), x = cam + p.side * (reach + (1 - here) * 330), h = 345, w = h * a.naturalWidth / a.naturalHeight, hop = Math.sin(clamp((this.time - p.at - from) / 0.22, 0, 1) * Math.PI) * 8;
+    const y = 548 - Math.abs(Math.sin(p.k * 9)) * 12 * walk - (walk ? 0 : hop), into = p.out ? -1 : 1; // she looks where she is going, then at the ring
+    ctx.save(); ctx.beginPath(); ctx.rect(cam - vw, -400, vw * 2, 878); ctx.clip(); ctx.translate(x, y); ctx.scale(p.side * into, 1); bent(ctx, talkPic(a, null, "petra" + n, lv)[0], 0, 0, a.naturalWidth, a.naturalHeight, w, h, Math.sin(this.time * 5) * 7, 0); ctx.restore();
+  }
+  petraWalks(dt) {
+    const p = this.pet; if (!p) return; const talk = this.lips("PETRA") >= 0; if (talk) p.last = this.time; p.out = !talk && this.time - (p.last ?? p.at) > 0.5;
+    p.k = clamp(p.k + dt * (p.out ? -1.5 : 2.4), 0, 1); if (p.out && p.k <= 0) this.pet = null;
+  }
   drawRef(ctx) {
     const p = pic(REF); const lv = this.lips("REF"), counts = ["ratDown", "heroDown"].includes(this.mode), on = p && (counts || (lv >= 0 && this.mode !== "corner")); if (!on) { this.refIn = Math.max(0, (this.refIn || 0) - 0.04); if (!p || !this.refIn || this.mode === "corner") { this.refAt = null; return; } }
-    else this.refIn = Math.min(1, (this.refIn || 0) + 0.04); if (counts) this.refAt = null; const o = this.mode === "ratDown" ? this.rat : this.hero, h = 255, w = h * p.naturalWidth / p.naturalHeight, x = counts ? o.x + (this.mode === "ratDown" ? -150 : 210) * this.dir : (this.refAt ??= clamp(this.cam + (this.cam > 640 ? -330 : 330), 230, 1050)), dip = Math.max(0, 1 - this.countT * 5) * 16 * (this.count ? 1 : 0);
+    else this.refIn = Math.min(1, (this.refIn || 0) + 0.04); if (counts) this.refAt = null; const o = this.mode === "ratDown" ? this.rat : this.hero, h = 255, w = h * p.naturalWidth / p.naturalHeight, x = counts ? o.x + (this.mode === "ratDown" ? -150 : 210) * this.dir : (this.refAt ??= clamp(this.cam + 330, 230, 1050)), dip = Math.max(0, 1 - this.countT * 5) * 16 * (this.count ? 1 : 0);
     ctx.save(); ctx.globalAlpha = this.refIn; this.shadow(ctx, x, 500, 60); ctx.drawImage(talkPic(p, null, "ref", lv)[0], x - w / 2, 500 - h + dip, w, h - dip); ctx.restore();
   }
   shadow(ctx, x, y, r) { ctx.save(); ctx.fillStyle = "rgba(20,8,5,.38)"; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.17, 0, 0, 7); ctx.fill(); ctx.restore(); }

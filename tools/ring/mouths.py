@@ -1,6 +1,7 @@
 # Bakes the talking mouths for Ratini's Ring: small patches laid over the art in assets/ring (half open, open). Run from the repo root.
 # Out: assets/ring/mouths.webp, assets/ring/talkers.webp (faces for the caption box: shut, half, open) and js/ringmouths.js. If ringart changes, run it again.
 import json,re,sys,numpy as np
+from scipy import ndimage
 from PIL import Image,ImageDraw,ImageFilter
 src=open('js/ringart.js').read()
 T={n:json.loads(re.search(r'export const '+n+r' = (\{.*?\n?\});',src,re.S).group(1)) for n in ('RATBOX','CAPVIEW')}
@@ -95,15 +96,23 @@ for q in (.42,.72):
         sy=np.where(Y<nb-lipw,t+(Y-t)*(b-lipw-t)/max(nb-lipw-t,.5),np.where(Y<nb,b-(nb-Y),b+(Y-nb)*(end-b)/(end-nb))); i=np.clip(np.floor(sy).astype(int),0,a.shape[0]-2); f=(sy-i)[:,None]; o[Y,x]=a[i,x]*(1-f)+a[i+1,x]*f; k=(Y>=nb); sk=a[Y[k],174:181].mean(1)*[*([1-.10*(172-x)/44]*3),1]; w=np.clip((b+7-Y[k])/6,0,1)[:,None]; w=w*(a[Y[k],x,3:]>250); o[Y[k],x]=a[Y[k],x]*(1-w)+sk*w; o[Y[k],x,3]=a[Y[k],x,3]
     f=Image.fromarray(o.clip(0,255).astype('uint8'),'RGBA'); f.paste(f.filter(ImageFilter.GaussianBlur(1)),(0,0),poly(pt.size,[(134,236),(170,238),(172,246),(160,266),(136,266)],1.5)); f.putalpha(pt.getchannel('A')); fr.append(f)
 diff('petra',pt,fr)
-so=Image.open('assets/hi/poses/socrates/06_eyebrow_raise_skeptic.webp').convert('RGBA'); st=Image.open('assets/story/talk_socrates_06.webp').convert('RGBA'); K=so.width/253; x,y,w,h=[86.65*K,0,128.56*K,128.56*K]; fr=[]
-for n in (0,1):
-    c=st.crop((n*640,0,n*640+640,640)).resize((round(w),round(h)),3); f=so.copy(); m=poly(so.size,[(x+w*.2,h*.3),(x+w*.75,h*.3),(x+w*.75,h*.72),(x+w*.2,h*.72)],6); o=Image.new('RGBA',so.size); o.paste(c,(round(x),0)); f=Image.composite(o,f,m); fr.append(f)
-diff('socrates',so,fr)
 
 tu=Image.open('assets/hi/npc_turtle.webp').convert('RGBA'); sp=Image.open('assets/faces/folkturtle.webp').convert('RGBA'); K=tu.width/106; RF=[]
 for n in (1,2,3):
     c=np.asarray(sp.crop((n*212,0,n*212+212,124)).resize((round(46.49*K),round(27.19*K)),3)).astype(float); f=np.asarray(tu).astype(float); X,Y=round(18.03*K),round(62.69*K); h,w=c.shape[:2]; al=c[...,3:]/255; f[Y:Y+h,X:X+w]=c*al+f[Y:Y+h,X:X+w]*(1-al); f[...,3]=np.asarray(tu)[...,3]; RF.append(Image.fromarray(f.clip(0,255).astype('uint8'),'RGBA'))
 diff('ref',tu,RF[1:])
+
+# Petra at ringside and in the corner: her painted mouths (assets/faces/petra*.webp), only the beak itself
+import json as _j
+FD=_j.loads('{'+','.join(l.strip().rstrip(',') for l in open('js/facedata.js') if l.strip().startswith('"petra'))+'}')
+PETS={'01':'hi/poses/petra/01_hands_on_hips_smirk','06':'hi/poses/petra/06_tap_temple_clever','12':'hi/poses/petra/12_surprised_gasp_back','18':'hi/poses/petra/18_beckon_daring_smirk','03':'poses/petra/03_decisive_point_call','09':'poses/petra/09_unimpressed_eye_roll'}; PB={}
+for n,f in PETS.items():
+    b=Image.open(f'assets/{f}.webp').convert('RGBA'); PB['petra'+n]=b; st=Image.open(f'assets/faces/petra{n}.webp').convert('RGBA'); F=FD['petra'+n]; k=3 if f.startswith('hi') else 1; mw,mh=F['mp']; x,y,w,h=[v*k for v in F['m']]; fr=[]
+    c=[np.asarray(st.crop((i*mw,0,i*mw+mw,mh)).resize((round(w),round(h)),3)).astype(float) for i in (1,2,3)]
+    for i in (1,2):
+        d=np.abs(c[i][...,:3]-c[0][...,:3]).sum(2)*(np.minimum(c[i][...,3],c[0][...,3])>200); m=ndimage.binary_opening(d>45,iterations=k); lab,q=ndimage.label(ndimage.binary_dilation(m,iterations=2*k)); sz=ndimage.sum(m,lab,range(1,q+1)); m=ndimage.binary_fill_holes(lab==1+int(np.argmax(sz))); m=ndimage.gaussian_filter(ndimage.binary_dilation(m,iterations=k).astype(float),.7*k)[...,None]
+        a=np.asarray(b).astype(float); X,Y=round(x),round(y); t=a[Y:Y+c[i].shape[0],X:X+c[i].shape[1]]; o=c[i][:t.shape[0],:t.shape[1]]; m=m[:t.shape[0],:t.shape[1]]*(o[...,3:]/255); t[...,:3]=t[...,:3]*(1-m)+o[...,:3]*m; fr.append(Image.fromarray(a.clip(0,255).astype('uint8'),'RGBA'))
+    diff('petra'+n,b,fr)
 
 # --- write the sheet
 W=1200; x=y=row=0; pos={}; sheet=Image.new('RGBA',(W,3000))
@@ -130,9 +139,9 @@ for i,f in enumerate(RF): tk.paste(f.crop((-4,0,212,216)).resize((C,C),3),(i*C,4
 tk.save('assets/ring/talkers.webp',quality=90,method=6)
 open('js/ringmouths.js','w').write('// Made by tools/ring/mouths.py. at = the patch inside its picture, p = where the half open and the open mouth are in assets/ring/mouths.webp\nexport const MOUTHS = '+json.dumps(pos)+';\n')
 if len(sys.argv)>1: # contact sheet to look at
-    o=Image.new('RGB',(2000,1800),(90,110,140)); x=y=0
+    o=Image.new('RGB',(2000,2300),(90,110,140)); x=y=0
     for n,(box,fs) in OUT.items():
-        base=cut(*n.split()) if ' ' in n else {'smug':rc,'mad':rc,'petra':pt,'socrates':so,'ref':tu}[n]; cx,cy=(box[0]+box[2])//2,(box[1]+box[3])//2; R=max(75,(box[2]-box[0])*.75)
+        base=cut(*n.split()) if ' ' in n else {'smug':rc,'mad':rc,'petra':pt,'ref':tu,**PB}[n]; cx,cy=(box[0]+box[2])//2,(box[1]+box[3])//2; R=max(75,(box[2]-box[0])*.75)
         for i in (-1,0,1):
             f=base.copy(); 
             if i>=0: f.paste(fs[i],box[:2])
