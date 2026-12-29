@@ -1,5 +1,7 @@
 RATINI'S RING (LEVEL 8 1/2): LINES TO RECORD
 
+DONE since this list was made: all 21 Ratini lines (ring_rat_01 to ring_rat_21). Still to do: the Captain and the two coaches.
+
 Easiest way: one character at a time as one long recording, in this order, with about two seconds of quiet between lines. Say the number if you skip one. The file can then be cut into the separate lines.
 
 Or save each line by itself with the small name under it, like ring_rat_01.mp3, and put it in assets/voices.

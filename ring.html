@@ -49,7 +49,7 @@ body:has(#panel:not([hidden])) #pausebtn{display:none}
 <div id="ver"></div><button id="pausebtn" type="button" aria-label="Pause" hidden>II</button><div id="pause" hidden><h2>Paused</h2><button id="resume" type="button">Resume</button><button id="quit" type="button">Quit to title</button></div><div id="panel"></div></div>
 <div id="pad"><div id="stick"><i></i></div><div class="g"><button data-k="jab">Jab</button><button data-k="hook">Hook</button><button class="d" data-k="dodge">Dodge</button><button data-k="body">Body</button><button data-k="upper">Upper</button><button class="b" data-k="block">Block</button></div></div>
 <script type="module">
-import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.12";
+import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.13";
 const $ = (i) => document.getElementById(i), cv = $("c"), ctx = cv.getContext("2d");
 // ---------- sound ----------
 let ac, noise, crowd; const buf = {}, music = new Audio("assets/music/theme_boss.mp3"); music.loop = true; music.volume = 0.2; let voice = null;
@@ -77,6 +77,7 @@ const hooks = {
   card: (a, b, t) => { $("card").innerHTML = `${a}<span>${b}</span>`; show("card", true); cardT = t; $("rd").textContent = a; },
   count: (n, s) => { show("count", n > 0); $("count").textContent = s || n; $("count").className = s ? "s" : ""; if (n > 0 && ac) SFX.tick(); },
   getUp: (on) => show("up", on), mash: (k) => { $("mb").style.transform = `scaleX(${Math.min(1, k)})`; },
+  talking: () => !!voice && !voice.paused && !voice.ended && voice.currentTime > 0, // a corner scene waits until the line is finished
   lost: () => { if (voice) voice.pause(); if (V.voice > 0 && !noFile.has("ring_rat_21")) { voice = new Audio("assets/voices/ring_rat_21.mp3"); voice.volume = 0.95 * V.voice; voice.onerror = () => noFile.add("ring_rat_21"); voice.play().catch(() => {}); } panel("<h2>Ratini wins this one</h2><p>\"Told ya you can't beat me! Come back when you grow some feathers!\"</p>", "Rematch"); },
   round: (n) => tell("round", { round: n }),
   won: () => GAME ? panel("<h1>The Power Tube is ours!</h1><p>Six parts! One more, and whoever's out there finally gets an answer.</p>", "Take it home", null, () => tell("won")) : panel("<h1>You got the part!</h1><p>The radio tube is yours. One step closer to Caliban's private frequency.</p>", "Fight again", 0)

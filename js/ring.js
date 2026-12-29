@@ -1,7 +1,7 @@
 // RATINI'S RING: a boxing match. Test level, opened by ring.html. Nothing in the main game uses this file yet.
 // Tune the fight in ROUNDS, HERO, PUNCH, COMBOS and MOVES. Everything is measured in game units: the ring is 1280 wide, feet stand at FLOOR.
 import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.9";
-export const VERSION = "1.12";
+export const VERSION = "1.13";
 export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 115;
 // Depth: z = -DEEP at the back ropes, +DEEP at the front. DZ = how much closer together things are front to back than side to side.
 const TURN = 0.42; // how far round they have to be before you see fronts and backs
@@ -33,9 +33,10 @@ const SAY = {
   win: [["RATINI", "I let you win! Everybody saw it! I let him win!", "ring_rat_02"]]
 };
 // Between the rounds: first the Captain's corner, then Ratini's.
+const MAD = 8.5; // seconds into the last corner scene when his eyes turn red (on "my head")
 const CORNER = {
   1: [{ who: "cap", t: 6, say: [["PETRA", "Mix it up! Jab, jab, HOOK. And when he guards his face, go to the BODY. Keep circling him!", 0, "ring_petra_01"]] }, { who: "rat", prop: "shoe", t: 7.5, say: [["RATINI", "Psst! Gimme the lucky charm.", 0, "ring_rat_03"], ["RATINI", "What? It's for LUCK! You didn't see nothin'!", 3.6, "ring_rat_04"]] }],
-  2: [{ who: "cap", t: 6, say: [["SOCRATES", "Body, body, UPPERCUT! Step around the big swings. A good combo might even shake loose whatever he's hiding in there.", 0, "ring_soc_01"]] }, { who: "rat", prop: "brick", t: 9, say: [["RATINI", "The horseshoe's for amateurs. Hand me the BRICK.", 0, "ring_rat_05"], ["RATINI", "Ooh, that's the stuff. That's... wait. My head...", 3.6, "ring_rat_06"], ["RATINI", "CALIBAN SAYS... BREAK THE BIRD.", 6, "ring_rat_07"]] }]
+  2: [{ who: "cap", t: 6, say: [["SOCRATES", "Body, body, UPPERCUT! Step around the big swings. A good combo might even shake loose whatever he's hiding in there.", 0, "ring_soc_01"]] }, { who: "rat", prop: "brick", t: 12.6, say: [["RATINI", "The horseshoe's for amateurs. Hand me the BRICK.", 0, "ring_rat_05"], ["RATINI", "Ooh, that's the stuff. That's... wait. My head...", 3.6, "ring_rat_06"], ["RATINI", "CALIBAN SAYS... BREAK THE BIRD.", 9.2, "ring_rat_07"]] }]
 };
 // Every line has a file name: assets/voices/<name>.mp3. No file yet = just the caption. Drop the file in and it talks. The full list to record is VOICE_SCRIPT_RING.txt
 const BARKS = [["ratini_2", "Hold still! I'm trying to be magnificent here!"], ["ratini_4", "I've scraped tougher birds than you off my shoes!"], ["ratini_3", "Hey, they're gonna name a sewer after me. A BIG one!"], ["ratini_10", "When I'm done, they'll be stuffing pillows with you, ya dang Cockatoo!"],
@@ -139,8 +140,8 @@ export class Ring {
   cornerRun(dt, inp) {
     const S = this.shot, was = this.st; this.st += dt; const n = S.say.filter((l) => (l[2] || 0) <= this.st).length - 1; if (n > this.said) { this.said = n; this.h.say(S.say[n][0], S.say[n][1], S.say[n][3], true); }
     if (S.prop && !this.clank && this.st >= 2.55) { this.clank = true; this.h.sfx("clank"); this.shake = 9; }
-    if (S.prop === "brick" && was < 5.2 && this.st >= 5.2) { this.h.sfx("warn"); this.shake = 14; }
-    if ((this.st > 0.35 && (inp.jab || inp.hook || inp.dodge)) || this.st > S.t) this.nextShot();
+    if (S.prop === "brick" && was < MAD && this.st >= MAD) { this.h.sfx("warn"); this.shake = 14; }
+    if ((this.st > 0.35 && (inp.jab || inp.hook || inp.dodge)) || (this.st > S.t && !(this.h.talking && this.h.talking() && this.st < S.t + 8))) this.nextShot();
   }
   bell() { this.mode = "fight"; this.h.card(this.rule.name, this.rule.sub, 1.5); this.h.sfx("bell"); }
   talk(lines, then) { this.mode = "talk"; this.lines = lines.slice(); this.then = then; this.next(); }
@@ -351,7 +352,7 @@ export class Ring {
   }
   // Close-ups between the rounds. Wide screen: both in one shot. Upright phone: two comic panels, one above the other.
   drawCorner(ctx, vw, vh) {
-    const S = this.shot, t = this.st, T = this.time, mine = S.who === "cap", mad = S.prop === "brick" && t > 5.2, tall = vh > vw, creep = 1 + 0.06 * clamp(t / S.t, 0, 1);
+    const S = this.shot, t = this.st, T = this.time, mine = S.who === "cap", mad = S.prop === "brick" && t > MAD, tall = vh > vw, creep = 1 + 0.06 * clamp(t / S.t, 0, 1);
     ctx.save(); if (this.shake) ctx.translate(rnd(-1, 1) * this.shake * 0.5, rnd(-1, 1) * this.shake * 0.4); ctx.imageSmoothingQuality = "medium"; ctx.fillStyle = "#120c0a"; ctx.fillRect(-40, -40, vw + 80, vh + 80);
     const ph = tall ? vh / 2 : vh, k = Math.min(ph / 400, vw / (tall ? 350 : 640)), cx = vw / 2;
     const panel = (y, side, draw) => { // side: where the corner post stands. In here 0,0 is the middle of the panel's bottom edge, measured in units of k
@@ -377,7 +378,7 @@ export class Ring {
       const man = () => {
         if (rat) bust(rat, rx, H, 12 + sag, 1, sway, mad ? rat.width / 2 : 0, rat.width / 2); if (!tall) { thug(); hand(); }
         if (!inn && fall > 0) { const f = tall ? clamp(fall * 2 - 1, 0, 1) : fall, from = tall ? [cuff[0], -430] : [palm[0], palm[1] - 30], y = from[1] + (cuff[1] + 16 - from[1]) * f * f - (tall ? 0 : Math.sin(f * Math.PI) * 95); if (!tall || f > 0) { ctx.save(); if (f > 0.7) { ctx.beginPath(); ctx.rect(-600, -600, 1200, 600 + cuff[1]); ctx.ellipse(cuff[0], cuff[1], 23, 10, 0.17, 0, Math.PI); ctx.clip(); } item(from[0] + (cuff[0] - from[0]) * f, y, 40 - 21 * f, (tall ? 0 : f * 6.28)); ctx.restore(); } } // goes in behind the front of the cuff
-        if (mad) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (const e of [[154, 99], [229, 98]]) { const x = rx + (e[0] - 192) * q + sway * 0.6, y = 12 + sag - (552 - e[1]) * q, R = 25 * Math.min(1, (t - 5.2) * 2) + 0.1, g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, "rgba(255,130,90,1)"); g.addColorStop(0.35, "rgba(255,20,10,.85)"); g.addColorStop(1, "rgba(255,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2); } ctx.restore(); }
+        if (mad) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (const e of [[154, 99], [229, 98]]) { const x = rx + (e[0] - 192) * q + sway * 0.6, y = 12 + sag - (552 - e[1]) * q, R = 25 * Math.min(1, (t - MAD) * 2) + 0.1, g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, "rgba(255,130,90,1)"); g.addColorStop(0.35, "rgba(255,20,10,.85)"); g.addColorStop(1, "rgba(255,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2); } ctx.restore(); }
         if (inn && t < 3.5) { const s = S.prop === "shoe" ? "CLINK!" : "CLUNK!"; ctx.save(); ctx.translate(cuff[0] + (tall ? 40 : 78), cuff[1] - 36); ctx.rotate(-0.1); ctx.globalAlpha = clamp((3.5 - t) * 3, 0, 1); ctx.font = "54px Anton, Impact, sans-serif"; ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "#1a0d0a"; ctx.strokeText(s, 0, 0); ctx.fillStyle = "#ffd34d"; ctx.fillText(s, 0, 0); ctx.restore(); }
       };
       if (tall) { panel(0, 1, () => { thug(); hand(); }); panel(ph, 1, man); } else panel(0, 1, man);
