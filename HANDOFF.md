@@ -1,7 +1,11 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.56, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.57, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.57: full screen really is full screen
+- The browser's own full screen (green button on a Mac, F11) can keep its toolbar. The first click in the game now switches to the page's full screen, which hides it (`browserFillsScreen`, `toggleFullscreenMode` in js/game.js). Phones ask for the navigation bar to hide too.
+- In Chrome and Edge, Esc pauses without leaving full screen; hold Esc to leave. Once a player leaves, the game doesn't force it back until they ask or reload.
 
 ## v3.0.56: gentler climb
 - Mike: steps of 5% per street instead of 10% (`furyBy` 1 to 1.35), one extra health from Level 4 on, never two.
