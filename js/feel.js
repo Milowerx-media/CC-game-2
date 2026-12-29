@@ -1,13 +1,13 @@
 // How the game FEELS. Every number worth tweaking is in TUNE. Times are in seconds.
 // Used by js/entities.js (villains), js/game.js (combo, loot, bosses, score) and js/renderer.js (warnings).
 
-import { sound } from "./audio.js?v=567";
+import { sound } from "./audio.js?v=568";
 
 export const TUNE = {
   // HOW HARD IT IS, street by street: Levels 1, 2, 4, 5, 7, 8, 10, 11. The warnings always stay the same length, so it gets harder but stays fair.
-  furyBy: [1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8], // how often villains swing and shoot (1 = lazy)
-  tougherBy: [0, 1, 1, 1, 2, 2, 2, 2],              // extra health for the sturdier villains
-  fury: 1.1, tougher: 0,                            // the ones in use right now, set by setHeat()
+  furyBy: [1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35], // how often villains swing and shoot (1 = lazy)
+  tougherBy: [0, 0, 1, 1, 1, 1, 1, 1],              // extra health for the sturdier villains
+  fury: 1, tougher: 0,                              // the ones in use right now, set by setHeat()
 
   // Warnings before an attack
   henchWarn: 0.25,        // villains flash this long before they shoot or swing

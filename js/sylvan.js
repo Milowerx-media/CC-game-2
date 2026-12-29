@@ -3,8 +3,8 @@
 // It plugs into the game like the other rides (state.sky), and the street you left stays loaded underneath.
 //
 // PLACES = where you can be. THINGS = what you can build and what it costs. LINES = what the team says. Built things and junk are kept for good (KEY).
-import { sound } from "./audio.js?v=567";
-import { drawDust } from "./depth.js?v=567";
+import { sound } from "./audio.js?v=568";
+import { drawDust } from "./depth.js?v=568";
 
 const W = 1280, H = 720, GROUND = 636, KEY = "cc_sylvan_v1", TEAM = ["cockatoo", "petra", "socrates", "betto"];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, pick = (a) => a[Math.floor(Math.random() * a.length)], ok = (i) => i && i.complete && i.naturalWidth > 0;
@@ -44,7 +44,7 @@ const LINES = {
 };
 const KNOCK = { cockatoo: "Come in, come in! The door is always open.", petra: "Ever heard of knocking?", socrates: "Mind the soldering iron. And the other soldering iron.", betto: "You're in the dojo! Shoes off! Do you wear shoes?" };
 const A = {};
-export function loadSylvanArt() { if (A.hall) return; for (const n of ["waste1", "waste2", "tree", "hall", "den", ...TEAM.map((t) => `room_${t}`)]) { A[n] = new Image(); A[n].src = `assets/sylvan/${n}.webp?v=567`; } for (const n of [...Object.keys(JUNK), "heap", ...THINGS.map((t) => t.id)]) { if (n === "juke") continue; A[n] = new Image(); A[n].src = `assets/sylvan/${n}.webp?v=567`; } A.juke = new Image(); A.juke.src = "assets/jukebox/hideout.webp?v=567"; }
+export function loadSylvanArt() { if (A.hall) return; for (const n of ["waste1", "waste2", "tree", "hall", "den", ...TEAM.map((t) => `room_${t}`)]) { A[n] = new Image(); A[n].src = `assets/sylvan/${n}.webp?v=568`; } for (const n of [...Object.keys(JUNK), "heap", ...THINGS.map((t) => t.id)]) { if (n === "juke") continue; A[n] = new Image(); A[n].src = `assets/sylvan/${n}.webp?v=568`; } A.juke = new Image(); A.juke.src = "assets/jukebox/hideout.webp?v=568"; }
 
 function load() { let d = {}; try { d = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { /* a private window */ } return { m: { wood: 0, metal: 0, wire: 0, cloth: 0, ...(d.m || {}) }, b: d.b || {}, wins: d.wins || 0, trips: d.trips || 0, lampOff: d.lampOff || {} }; }
 

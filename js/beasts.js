@@ -4,9 +4,9 @@
 // Then it goes like a bull, runs down heroes and Syndicate alike, skids round and comes back. After a few charges it leaves,
 // unless somebody knocks it out. You can jump over them, and land on their backs.
 // Art: assets/beasts/<kind>.webp, six drawings 3 x 2, facing right, feet on the bottom line: run, run, run / attack, hurt, knocked out.
-import { Enemy } from "./entities.js?v=567";
-import { GROUND_Y } from "./level.js?v=567";
-import { sound } from "./audio.js?v=567";
+import { Enemy } from "./entities.js?v=568";
+import { GROUND_Y } from "./level.js?v=568";
+import { sound } from "./audio.js?v=568";
 
 const D = 1.7; // the art is drawn this much bigger than the game shows it
 //             name, cell w, cell h, height, length, speed, toughness
@@ -41,7 +41,7 @@ const LEVELS = [ // which street has which
   ["rhino", "dayfronger", "wartdeer", "pitlizard"], ["skilotten", "glizzen", "bedrosian", "androxa"], ["forwarder", "deathflower", "hutasius", "desorcius"], ["grognid", "axflax", "vendlesneeve", "beuborn"],
   ["batonian", "goat", "petulian", "sneed"], ["kliniac", "alagalasaur", "fozklep", "wartdeer"], ["xathrax", "rhino", "grognid", "bedrosian"], []
 ];
-const pics = {}; const pic = (k) => { if (!pics[k]) { pics[k] = new Image(); pics[k].src = `assets/beasts/${k}.webp?v=567`; } const i = pics[k]; return i.complete && i.naturalWidth ? i : null; };
+const pics = {}; const pic = (k) => { if (!pics[k]) { pics[k] = new Image(); pics[k].src = `assets/beasts/${k}.webp?v=568`; } const i = pics[k]; return i.complete && i.naturalWidth ? i : null; };
 const rnd = (a, b) => a + Math.random() * (b - a), hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 export const WILD = { downs: [], level: null, spots: [], soon: null, seen: [] };
