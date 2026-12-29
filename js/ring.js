@@ -2,7 +2,7 @@
 // Tune the fight in ROUNDS, HERO, PUNCH, COMBOS and MOVES. Everything is measured in game units: the ring is 1280 wide, feet stand at FLOOR.
 import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.9";
 import { MOUTHS } from "./ringmouths.js?v=1.17";
-export const VERSION = "1.17";
+export const VERSION = "1.18";
 export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 115;
 // Depth: z = -DEEP at the back ropes, +DEEP at the front. DZ = how much closer together things are front to back than side to side.
 const TURN = 0.42; // how far round they have to be before you see fronts and backs
@@ -59,9 +59,9 @@ const PETRA = {
 };
 // The referee. Slow, sleepy and paid by Ratini. He answers Petra and announces the rounds. ring_ref_n1 to n10 and s2, s3, s5, s8 are his counting (ring.html)
 const REFEREE = {
-  bell: [["ring_ref_01", "Okay, uh, round one! Keep it clean. Or, like, don't. I already got paid."], ["ring_ref_02", "Round two! I'd hurry up, but... turtle."], ["ring_ref_03", "Round three! Winner gets the tube. Loser gets the mop."]],
+  bell: [["ring_ref_01", "Okay, uh, round one! Keep it clean. Or, like, don't. I already got paid."], ["ring_ref_02", "Round two! I'd hurry up, but... hello? Yeah, I'm a turtle."], ["ring_ref_03", "Round three! Winner gets the tube. Loser gets the mop."]],
   cheat: ["ring_ref_04", "What cheating? I didn't see any cheating. I was blinking. Slowly."], foul: ["ring_ref_05", "Foul? Nah. That's just, like, aggressive hugging."], nap: ["ring_ref_06", "Lady, it's really nice in there. I've got a little couch."],
-  down: ["ring_ref_07", "He's down! Stay down, dude, I've got lunch in five."], up: ["ring_ref_08", "He's up? Aw, man. I already put the numbers away."], clang: ["ring_ref_09", "Did that glove just go CLANG? Nope. Totally normal glove sound."], idle: ["ring_ref_10", "Somebody hit somebody! I'm falling asleep over here. More than usual."]
+  down: ["ring_ref_07", "He's down! Stay down, dude, I've got lunch in five."], up: ["ring_ref_08", "He's up? Aw, man. I already put the numbers away."], clang: ["ring_ref_09", "Did that glove just go CLANG? Nope. Totally normal glove sound."], idle: ["ring_ref_10", "Somebody hit somebody! I'm falling asleep over here. More than usual."], hello: ["ring_ref_12", "Hello?"]
 };
 const HIS = new Set([HURT, SHRUG, CAPTAIN, LOADED, SLIPPED, FLOORED, NAPPING, SNAPOUT]);
 // Ratini's art (assets/ratini_foot.webp): which way each drawing looks, where his fists and eyes are inside the 360 x 380 cell. Front fist first.
@@ -170,7 +170,7 @@ function pose(ctx, img, m, bend, sq, glow, walk) {
 export class Ring {
   constructor(hooks) { this.h = hooks; this.round = 0; this.time = 0; this.bits = []; this.words = []; this.shake = 0; this.stop = 0; this.cam = 640; this.reset(); this.mode = "title"; }
   lips(who) { return this.h.mouth ? this.h.mouth(who) : 0; } // -1 somebody else is talking, 0 shut, 1 half open, 2 open
-  reset() { this.later = null; this.after = null; this.pet = null; this.shouted = new Set();
+  reset() { this.later = null; this.napDue = false; this.after = null; this.pet = null; this.shouted = new Set();
     const r = this.rule = ROUNDS[this.round];
     this.dir = 1; this.key = null; this.sideV = 1; this.slide = 0; this.hero = { x: 450, z: 0, mx: 0, mz: 0, step: 0, hp: HERO.hp, wind: 100, st: "idle", t: 0, downs: 0, flash: 0, bend: 0, combo: 0, chain: "", chainT: 0 };
     this.rat = { x: 830, z: 0, hp: r.hp * (this.ease ?? 1), max: r.hp * (this.ease ?? 1), st: "idle", t: 0, wait: 1.6, downs: 0, flash: 0, bend: 0, side: 0, left: 0, step: 0, load: r.load || null };
@@ -218,7 +218,7 @@ export class Ring {
     const a = REFEREE[l[0] === "ring_petra_05" ? "cheat" : l[0] === "ring_petra_07" ? "foul" : what === "nap" ? "nap" : ""]; if (a) this.later = { at: this.time + 2.5, until: this.time + 10, say: ["REF", a[1], a[0]] }; return true;
   }
   chatter() { // a bit of trash talk whenever it has been quiet
-    if (this.time - this.swungAt > 7 && (this.petra("idle") || (this.time - this.swungAt > 16 && this.ref("idle")))) return; if (this.time - this.bellAt > 60 && this.petra("slow")) return;
+    if (this.time - this.swungAt > 7 && (this.petra("idle") || (this.time - this.swungAt > 16 && (this.ref("idle") || this.ref("hello"))))) return; if (this.time - this.bellAt > 60 && this.petra("slow")) return;
     if (this.time < (this.quiet || 0) + 2.5) return; if (this.rule.red && this.petra("stare", 0.35)) return; this.turnTo = !this.turnTo;
     this.bark(this.turnTo ? (this.rule.red ? REDEYE : BARKS) : this.rule.red && Math.random() < 0.6 ? SNAPOUT : this.rat.load && Math.random() < 0.4 ? LOADED : CAPTAIN);
   }
@@ -382,17 +382,19 @@ export class Ring {
     if (inp.jab || inp.hook || inp.dodge || inp.body || inp.upper) this.mash++; else if (inp.hold) this.mash += dt * 3; // holding works too, for anyone who can't tap fast
     this.h.mash(this.mash / P.mash);
     if (H.t > 0.9 && (this.countT += dt) > P.heroCount) { this.countT = 0; this.count++; this.h.count(this.count); }
-    if (this.mash >= P.mash && H.t > 1) { this.h.getUp(false); this.h.count(0); H.st = "idle"; H.t = 0; H.hp = H.downs === 1 ? 60 : 45; H.wind = 100; this.mode = "fight"; this.rest(1); this.h.cheer(1); this.ref("up", 0.5); }
+    if (this.mash >= P.mash && H.t > 1) { this.h.getUp(false); this.h.count(0); H.st = "idle"; H.t = 0; H.hp = H.downs === 1 ? 60 : 45; H.wind = 100; this.mode = "fight"; this.swungAt = this.time; this.rest(1); this.h.cheer(1); this.ref("up", 0.5); }
     else if (this.count >= 10) this.lose();
   }
   lose() { this.ease = Math.max(0.6, (this.ease ?? 1) - 0.12); this.h.getUp(false); this.h.count(0); this.mode = "lost"; this.h.sfx("bell"); this.h.lost(); }
   floorRat() {
-    const R = this.rat; R.hp = 0; R.st = "down"; R.t = 0; R.downs++; this.mode = "ratDown"; this.show = 0; this.count = 0; this.countT = 0; this.stop = 0.22; this.shake = 24; this.h.sfx("thud"); this.h.cheer(1.5); this.word("DOWN!", R.x, 190, "#ffd34d", 1.6); if (this.round !== 1) { this.quiet = 0; this.bark(FLOORED); } // round 2 is for the joke about the slow count
+    const R = this.rat; R.hp = 0; R.st = "down"; R.t = 0; R.downs++; this.mode = "ratDown"; this.show = 0; this.count = 0; this.countT = 0; this.stop = 0.22; this.shake = 24; this.h.sfx("thud"); this.h.cheer(1.5); this.word("DOWN!", R.x, 190, "#ffd34d", 1.6); if (this.round !== 1 || R.downs > 1) { this.quiet = 0; this.bark(FLOORED); } // round 2 is for the joke about the slow count
   }
   ratDown(dt) {
     const R = this.rat, P = this.rule, up = R.downs === 1; if (R.t < 0.6) R.x += ((this.dir > 0 ? Math.min(R.x + 60, 900) : Math.max(R.x - 60, 380)) - R.x) * Math.min(1, dt * 7); // he always lands where you can see him
-    if (R.t > 1 && (this.countT += dt) > P.count) { this.countT = 0; this.count++; if (this.round === 1 && this.count === 5) { this.quiet = 0; if (!this.petra("nap", 0.5)) this.bark(NAPPING); } this.h.count(this.count, this.round === 1 ? ["", "ONE", "ONE AND A HALF", "ONE AND THREE QUARTERS", "TWO", "...WHERE WAS I?", "TWO", "THREE", "OKAY, FINE", "NINE", "TEN"][this.count] : ""); }
-    if (up && this.count >= 7) { this.h.count(0); R.hp = R.max * 0.45; this.mode = "fight"; this.rest(1.1); if (this.round === 1) { this.quiet = this.time + 7; this.later = { at: this.time + 0.3, until: this.time + 8, say: ["RATINI", "Best money I ever spent on a referee!", "ring_rat_09"] }; } }
+    const crooked = this.round === 1 && up, busy = crooked && ((this.h.counting && this.h.counting()) || (this.h.talking && this.h.talking())); // Ratini paid for this count: it waits until everybody has finished talking
+    if (this.napDue && !busy) { this.napDue = false; this.quiet = 0; if (!this.petra("nap", 0.5)) this.bark(NAPPING); return; }
+    if (R.t > 1 && (this.countT += dt) > (crooked ? P.count : 0.8) && !busy) { this.countT = 0; this.count++; this.napDue = crooked && this.count === 5; this.h.count(this.count, crooked ? ["", "ONE", "ONE AND A HALF", "ONE AND THREE QUARTERS", "TWO", "...WHERE WAS I?", "TWO", "THREE", "OKAY, FINE", "NINE", "TEN"][this.count] : ""); }
+    if (up && this.count >= 7) { this.h.count(0); R.hp = R.max * 0.45; this.mode = "fight"; this.swungAt = this.time; this.rest(1.1); if (this.round === 1) { this.quiet = this.time + 7; this.later = { at: this.time + 0.3, until: this.time + 8, say: ["RATINI", "Best money I ever spent on a referee!", "ring_rat_09"] }; } }
     else if (this.count >= 10) {
       this.h.count(0); this.h.sfx("bell"); this.h.cheer(2);
       if (this.round < 2) { this.round++; this.corner(); }

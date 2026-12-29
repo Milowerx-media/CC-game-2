@@ -1,6 +1,6 @@
 RATINI'S RING (LEVEL 8 1/2): LINES TO RECORD
 
-DONE since this list was made: all 21 Ratini lines and all 19 Captain lines (10 from this list, 9 that Mike added), and Petra (12). Still to do: the referee, and Ratini's 8 old lines in his new voice.
+DONE since this list was made: all 21 Ratini lines and all 19 Captain lines (10 from this list, 9 that Mike added), Petra (12) and the referee (26). Still to do: Ratini's 8 old lines in his new voice.
 
 Easiest way: one character at a time as one long recording, in this order, with about two seconds of quiet between lines. Say the number if you skip one. The file can then be cut into the separate lines.
 
@@ -122,7 +122,7 @@ THE REFEREE (a slow, sleepy turtle, and Ratini has paid him)
 
 1. Okay, uh, round one! Keep it clean. Or, like, don't. I already got paid.
    ring_ref_01   (round 1 starts)
-2. Round two! I'd hurry up, but... turtle.
+2. Round two! I'd hurry up, but... hello? Yeah, I'm a turtle.
    ring_ref_02   (round 2 starts)
 3. Round three! Winner gets the tube. Loser gets the mop.
    ring_ref_03   (round 3 starts)
@@ -152,6 +152,7 @@ THE REFEREE (a slow, sleepy turtle, and Ratini has paid him)
 19. Eight!   ring_ref_n8
 20. Nine!   ring_ref_n9
 21. Ten!   ring_ref_n10
+Extra: Hello?   ring_ref_12   (nobody is fighting, still)
 22. One and a half...   ring_ref_s2   (the crooked count, very slow)
 23. One and three quarters...   ring_ref_s3
 24. Where was I?   ring_ref_s5

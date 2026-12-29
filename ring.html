@@ -50,8 +50,8 @@ body:has(#panel:not([hidden])) #pausebtn{display:none}
 <div id="ver"></div><button id="pausebtn" type="button" aria-label="Pause" hidden>II</button><div id="pause" hidden><h2>Paused</h2><button id="resume" type="button">Resume</button><button id="quit" type="button">Quit to title</button></div><div id="panel"></div></div>
 <div id="pad"><div id="stick"><i></i></div><div class="g"><button data-k="jab">Jab</button><button data-k="hook">Hook</button><button class="d" data-k="dodge">Dodge</button><button data-k="body">Body</button><button data-k="upper">Upper</button><button class="b" data-k="block">Block</button></div></div>
 <script type="module">
-import { LIPS } from "./js/ringlips.js?v=1.17";
-import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.17";
+import { LIPS } from "./js/ringlips.js?v=1.18";
+import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.18";
 const $ = (i) => document.getElementById(i), cv = $("c"), ctx = cv.getContext("2d");
 // ---------- sound ----------
 let ac, noise, crowd; const buf = {}, music = new Audio("assets/music/theme_boss.mp3"); music.loop = true; music.volume = 0.2; let voice = null;
@@ -70,7 +70,7 @@ const puff = (freq, len, vol) => { const s = ac.createBufferSource(), f = ac.cre
 const play = (n, r, v) => { if (!buf[n]) return puff(300, 0.12, 0.5); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.playbackRate.value = r * (0.94 + Math.random() * 0.12); g.gain.value = v; s.connect(g).connect(out); s.start(); };
 const SFX = { jab: () => play("punch_1", 1.15, 0.7), hook: () => play("punch_2", 0.9, 1), block: () => puff(900, 0.09, 0.45), whoosh: () => puff(1600, 0.14, 0.13), thud: () => { play("punch_2", 0.6, 1); tone(110, 38, 0.4, "sine", 0.7); }, tick: () => tone(700, 500, 0.07, "square", 0.05), warn: () => { tone(520, 500, 0.12, "square", 0.08); tone(780, 760, 0.16, "square", 0.08, 0.13); }, clank: () => { for (const f of [2093, 3140, 4710]) tone(f, f * 0.98, 0.45, "triangle", 0.13); puff(3200, 0.05, 0.4); }, boing: () => { tone(160, 620, 0.16, "triangle", 0.4); tone(620, 200, 0.3, "triangle", 0.25, 0.16); }, bell: () => { for (const a of [0, 0.32, 0.64]) for (const f of [880, 1320, 2217]) tone(f, f * 0.995, 1.1, "sine", 0.16, a); } };
 // ---------- what the fight asks the page to do ----------
-let cardT = 0, sayT = 0, talker = null, drawn = -2;
+let cardT = 0, sayT = 0, talker = null, drawn = -2, counter = null;
 const NAMES = { REF: "REFEREE" }, TINT = { CAPTAIN: "#8fe08a", RATINI: "#ff8a7a", PETRA: "#ffa6d6", SOCRATES: "#ffb35c", REF: "#c6e36a" }, ROW = { CAPTAIN: 0, PETRA: 1, SOCRATES: 2, RATINI: 3, REF: 4 };
 const faces = new Image(); faces.src = "assets/ring/talkers.webp?v=1.17";
 function lipsNow() { // the recording says how wide; a line without a recording just chatters for as long as it takes to read
@@ -88,13 +88,14 @@ const hooks = {
     show("say", true); const len = Math.max(2.4, text.length / 15), rec = LIPS[id]; sayT = wait ? 1e9 : Math.max(3.2, len + 0.6); talker = { who, t: performance.now() / 1000, len, lips: V.voice > 0 && rec, a: null }; drawn = -2; face(0);
     if (talker.lips) { const a = voice = talker.a = new Audio(`assets/voices/${id}.mp3`); a.volume = 0.95 * V.voice; a.onplaying = () => { music.volume = 0.09 * V.music; if (!wait && Number.isFinite(a.duration)) sayT = Math.max(sayT, a.duration + 0.4); }; a.onended = a.onpause = () => { if (voice === a) music.volume = 0.2 * V.music; }; a.play().catch(() => {}); }
   },
+  counting: () => !!counter && !counter.a.paused && !counter.a.ended,
   hush: (who) => { if (talker && talker.who === who && sayT < 1e8) { if (voice) voice.pause(); show("say", false); talker = null; } }, // a punch in the beak ends the sentence
-  mouth: (who) => talker && talker.who === who && !$("say").hidden ? lipsNow() : -1,
+  mouth: (who) => who === "REF" && counter && !counter.a.paused && !counter.a.ended ? +(counter.lips[Math.floor(counter.a.currentTime * 20)] || 0) : talker && talker.who === who && !$("say").hidden ? lipsNow() : -1,
   card: (a, b, t) => { $("card").innerHTML = `${a}<span>${b}</span>`; show("card", true); cardT = t; $("rd").textContent = a; },
   count: (n, s) => {
     show("count", n > 0); $("count").textContent = s || n; $("count").className = s ? "s" : ""; if (!(n > 0)) return; if (ac) SFX.tick();
     const id = s ? ["", "ring_ref_n1", "ring_ref_s2", "ring_ref_s3", "ring_ref_n2", "ring_ref_s5", "ring_ref_n2", "ring_ref_n3", "ring_ref_s8", "ring_ref_n9", "ring_ref_n10"][n] : "ring_ref_n" + n;
-    if (LIPS[id] && V.voice > 0) { const a = new Audio(`assets/voices/${id}.mp3`); a.volume = (hooks.talking() ? 0.5 : 0.95) * V.voice; a.play().catch(() => {}); }
+    if (LIPS[id] && V.voice > 0) { const a = new Audio(`assets/voices/${id}.mp3`); counter = { a, lips: LIPS[id] }; a.volume = (hooks.talking() ? 0.5 : 0.95) * V.voice; a.play().catch(() => {}); }
   },
   getUp: (on) => show("up", on), mash: (k) => { $("mb").style.transform = `scaleX(${Math.min(1, k)})`; },
   talking: () => !!voice && !voice.paused && !voice.ended && voice.currentTime > 0, // a corner scene waits until the line is finished
