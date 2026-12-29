@@ -1,7 +1,7 @@
 // RATINI'S RING: a boxing match. Test level, opened by ring.html. Nothing in the main game uses this file yet.
 // Tune the fight in ROUNDS, HERO, PUNCH, COMBOS and MOVES. Everything is measured in game units: the ring is 1280 wide, feet stand at FLOOR.
 import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.9";
-export const VERSION = "1.9";
+export const VERSION = "1.10";
 export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 115;
 // Depth: z = -DEEP at the back ropes, +DEEP at the front. DZ = how much closer together things are front to back than side to side.
 const TURN = 0.42; // how far round they have to be before you see fronts and backs
@@ -356,7 +356,7 @@ export class Ring {
       const thug = () => bust(pic("ring/thug.webp"), tall ? 20 : 185, 585, 215, -1, -14 * give * (inn ? 0.2 : 1));
       const item = (x, y, s, a) => { ctx.save(); ctx.globalAlpha = Math.min(1, give * 2); ctx.translate(x, y); ctx.rotate(a); ctx.shadowColor = "#ffe9a0"; ctx.shadowBlur = 22; prop(ctx, S.prop, s); ctx.restore(); };
       const man = () => {
-        bust(rat, rx, H, 12 + sag, 1, sway, mad ? 384 : 0, 384);
+        if (rat) bust(rat, rx, H, 12 + sag, 1, sway, mad ? rat.width / 2 : 0, rat.width / 2);
         if (!inn && fall > 0) { const f = tall ? clamp(fall * 2 - 1, 0, 1) : fall, from = tall ? [cuff[0], -430] : [100, -250], y = from[1] + (cuff[1] + 16 - from[1]) * f * f - (tall ? 0 : Math.sin(f * Math.PI) * 60); if (!tall || f > 0) { ctx.save(); if (f > 0.7) { ctx.beginPath(); ctx.rect(-600, -600, 1200, 600 + cuff[1]); ctx.ellipse(cuff[0], cuff[1], 23, 10, 0.17, 0, Math.PI); ctx.clip(); } item(from[0] + (cuff[0] - from[0]) * f, y, 40 - 21 * f, (tall ? 0 : f * 6.28)); ctx.restore(); } } // goes in behind the front of the cuff
         if (mad) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (const e of [[154, 99], [229, 98]]) { const x = rx + (e[0] - 192) * q + sway * 0.6, y = 12 + sag - (552 - e[1]) * q, R = 25 * Math.min(1, (t - 5.2) * 2) + 0.1, g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, "rgba(255,130,90,1)"); g.addColorStop(0.35, "rgba(255,20,10,.85)"); g.addColorStop(1, "rgba(255,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2); } ctx.restore(); }
         if (inn && t < 3.5) { const s = S.prop === "shoe" ? "CLINK!" : "CLUNK!"; ctx.save(); ctx.translate(cuff[0] + (tall ? 40 : 78), cuff[1] - 36); ctx.rotate(-0.1); ctx.globalAlpha = clamp((3.5 - t) * 3, 0, 1); ctx.font = "54px Anton, Impact, sans-serif"; ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "#1a0d0a"; ctx.strokeText(s, 0, 0); ctx.fillStyle = "#ffd34d"; ctx.fillText(s, 0, 0); ctx.restore(); }
