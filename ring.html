@@ -53,7 +53,7 @@ body:has(#panel:not([hidden])) #pausebtn{display:none}
 <div id="pad"><div id="stick"><i></i></div><div class="g"><button data-k="jab">Jab</button><button data-k="hook">Hook</button><button class="d" data-k="dodge">Dodge</button><button data-k="body">Body</button><button data-k="upper">Upper</button><button class="b" data-k="block">Block</button></div></div>
 <script type="module">
 import { LIPS } from "./js/ringlips.js?v=1.21";
-import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.22";
+import { Ring, VERSION, loadAll } from "./js/ring.js?v=1.23";
 const $ = (i) => document.getElementById(i), cv = $("c"), ctx = cv.getContext("2d");
 // ---------- sound ----------
 let ac, noise, crowd; const buf = {}, music = new Audio("assets/music/theme_boss.mp3"); music.loop = true; music.volume = 0.2; let voice = null;
@@ -91,7 +91,7 @@ const hooks = {
     if (rec) { const a = k.a = new Audio(`assets/voices/${id}.mp3`); live.add(a); a.volume = 0.95 * V.voice; a.onplaying = () => { music.volume = 0.09 * V.music; }; a.onended = () => { live.delete(a); if (!live.size) music.volume = 0.2 * V.music; }; a.onerror = () => { live.delete(a); k.a = null; k.t = performance.now() / 1000; write(); }; a.play().catch((e) => { if (e.name === "NotAllowedError") a.onerror(); }); show("say", false); } else write();
   },
   skip: () => { for (const a of live) a.pause(); live.clear(); music.volume = 0.2 * V.music; talker = null; show("say", false); }, // the player pressed a button
-  counting: () => !!counter && !counter.a.paused && !counter.a.ended && counter.a.duration - counter.a.currentTime > 0.12,
+  counting: () => !!counter && !counter.a.paused && !counter.a.ended && !(counter.a.duration - counter.a.currentTime <= 0.12), // (no length yet = it is about to start)
   finished: () => !talker || (talker.a ? talker.a.ended : performance.now() / 1000 - talker.t > talker.len + 0.4),
   talking: () => { const k = talker; if (!k) return false; if (!k.a) return performance.now() / 1000 - k.t < k.len; return !k.a.ended && (paused || !k.a.paused) && !(k.a.duration - k.a.currentTime < 0.3); }, // the last bit doesn't count: the next one may start right on top of it
   mouth: (who, only) => !only && who === "REF" && counter && !counter.a.paused && !counter.a.ended ? +(counter.lips[Math.floor(counter.a.currentTime * 20)] || 0) : talker && talker.who === who && !hooks.finished() ? lipsNow() : -1, // -1 = somebody else, 0 shut, 1 half open, 2 open

@@ -3,7 +3,7 @@
 import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.9";
 import { REFS, REFRES } from "./ringref.js?v=1.19";
 import { MOUTHS } from "./ringmouths.js?v=1.17";
-export const VERSION = "1.22";
+export const VERSION = "1.23";
 export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 115;
 // Depth: z = -DEEP at the back ropes, +DEEP at the front. DZ = how much closer together things are front to back than side to side.
 const TURN = 0.42; // how far round they have to be before you see fronts and backs
