@@ -19,7 +19,7 @@ P = {
           ("block",357,1398,[(238,917),(305,915)],(195,985),(318,1130)),("hit",960,1398,[],(755,1045),(930,1085)),("gut",1615,1394,[],(1545,1160),None),("dizzy",2220,1398,[(2052,890),(2115,883)],(2075,1235),(2165,1110))],
  "front": [("Fguard",369,1200,[(290,466),(402,464)],(228,640),(342,815)),("Fpunch",987,1200,[(1005,465),(1107,478)],(815,580),(1048,830)),("Fblock",1582,1190,[(1536,517),(1632,515)],(1500,610),(1583,850)),("Fhit",2225,1200,[],(1920,880),(2222,770))],
  "back": [("Bguard",371,1192,[],(570,610),None),("Bpunch",995,1192,[],(1280,570),None),("Bblock",1589,1188,[],(1780,610),None),("Bhit",2223,1190,[],(2455,640),None)],
- "ko": [("ko",1300,1230,[],None,None)], "ko2": [("ko2",1200,1130,[],None,None)],
+ "ko2": [("ko2",1200,1130,[],None,None)],
  "capfront": [("Fguard",361,1280,[],None,None),("Fpunch",976,1280,[],None,None),("Fblock",1560,1280,[],None,None),("Fhit",2152,1280,[],None,None)],
  "capside": [("guard",330,697,[],None,None),("jab",906,695,[],None,None),("hook",1567,692,[],None,None),("body",2188,692,[],None,None),("upper",333,1404,[],None,None),("duck",950,1403,[],None,None),("block",1598,1404,[],None,None),("hit",2240,1404,[],None,None)],
  "capback": [("Bguard",372,1282,[],None,None),("Bpunch",968,1282,[],None,None),("Bblock",1546,1282,[],None,None),("Bhit",2158,1278,[],None,None)] }
@@ -44,5 +44,5 @@ def pack(sheets, out):
     at = Image.new("RGBA", (W, y + rowh))
     for im, x, y in place: at.paste(im, (x, y))
     at.save(out, quality=90, method=6); print(out, at.size); return meta
-r = pack(["side", "front", "back", "ko", "ko2"], "assets/ring/ratini_box.webp"); c = pack(["capside", "capfront", "capback"], "assets/ring/captain_views.webp")
+r = pack(["side", "front", "back", "ko2"], "assets/ring/ratini_box.webp"); c = pack(["capside", "capfront", "capback"], "assets/ring/captain_views.webp")
 open("js/ringart.js", "w").write("// Made by tools/ring/cut.py. Where each pose sits in its sheet; ox, oy, e (eyes), g (glove), n (radio part) are game units from the spot between his feet.\nexport const RES = %s;\nexport const RATBOX = %s;\nexport const CAPVIEW = %s;\n" % (RES, json.dumps(r).replace("}, ", "},\n  "), json.dumps(c).replace("}, ", "},\n  ")))

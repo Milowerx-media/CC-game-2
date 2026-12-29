@@ -1,7 +1,7 @@
 // RATINI'S RING: a boxing match. Test level, opened by ring.html. Nothing in the main game uses this file yet.
 // Tune the fight in ROUNDS, HERO, PUNCH, COMBOS and MOVES. Everything is measured in game units: the ring is 1280 wide, feet stand at FLOOR.
-import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.5";
-export const VERSION = "1.7";
+import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.8";
+export const VERSION = "1.8";
 export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 115;
 // Depth: z = -DEEP at the back ropes, +DEEP at the front. DZ = how much closer together things are front to back than side to side.
 const TURN = 0.42; // how far round they have to be before you see fronts and backs
@@ -451,9 +451,9 @@ export class Ring {
     else if (s === "strike") { const k = t < M.hit ? ease(t / M.hit) : 1 - ease((t - M.hit) / (M.end - M.hit)) * 0.6; dy = 0; n = R.move === "hay" ? "swing" : "jab"; bend = -10 * k; pz = -uz * 30 * k; if (R.move === "spring") spring = k; else dx = -clamp(far - (R.move === "hay" ? 232 : 224), -10, M.lunge + 30) * k; }
     else if (s === "hurt") { n = R.how === "body" ? "gut" : "hit"; dy = 0; bend = R.bend * 0.5; if (R.how === "upper") { const k = Math.sin(clamp(t / R.stun, 0, 1) * Math.PI); dy = -95 * k; rot = 0.3 * k; } }
     else if (s === "dizzy") { n = R.shook > 0 ? "hit" : "dizzy"; bend = Math.sin(T * 6) * 24; dy = 0; }
-    else if (s === "down") { bend = 0; const k = clamp(t / 0.45, 0, 1); if (R.downs === 1 && this.count >= 6) { n = "gut"; dy = 0; } else if (k < 1) { n = "hit"; rot = ease(k) * 1.25; dy = -Math.sin(k * Math.PI) * 110 - 60 * k; } else { n = R.downs === 1 ? "ko2" : "ko"; dy = 0; } }
+    else if (s === "down") { bend = 0; const k = clamp(t / 0.45, 0, 1); if (R.downs === 1 && this.count >= 6) { n = "gut"; dy = 0; } else if (k < 1) { n = "hit"; rot = ease(k) * 1.25; dy = -Math.sin(k * Math.PI) * 110 - 60 * k; } else { n = "ko2"; dy = 0; } }
     if (deep) n = V + ({ wind: "guard", swing: "punch", jab: "punch", gut: "hit", dizzy: "hit" }[n] || n);
-    const m = RATBOX[n], flat = n === "ko" || n === "ko2", mir = deep ? (uz > 0 ? -1 : 1) : flat ? -1 : 1, B = (q) => bend * (q[1] / -330) ** 2; // lying down he falls away from the Captain, head first
+    const m = RATBOX[n], flat = n === "ko2", mir = deep ? (uz > 0 ? -1 : 1) : flat ? -1 : 1, B = (q) => bend * (q[1] / -330) ** 2; // lying down he falls away from the Captain, head first
     if (deep && s === "tell" && R.move === "hay") { sq *= 0.9; bend = Math.sin(T * 34) * 9; }
     this.shadow(ctx, R.x + dx + (flat ? 40 : 0), FLOOR + 2 + (flat ? -8 : 0), flat ? 215 : 95);
     ctx.save(); ctx.translate(R.x + dx + (flat ? 60 : 0), FLOOR + dy + (deep ? pz : 0)); ctx.rotate(rot); ctx.scale(mir, 1); if (deep && uz > 0) bend *= -1;
@@ -465,7 +465,7 @@ export class Ring {
     if (hot > 0 && m.g) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = hot; const q = R.move === "hay" ? 58 : 36, g = ctx.createRadialGradient(gx, gy, 4, gx, gy, q); g.addColorStop(0, "#ff8a4a"); g.addColorStop(1, "rgba(255,60,20,0)"); ctx.fillStyle = g; ctx.fillRect(gx - q, gy - q, q * 2, q * 2); ctx.restore(); }
     if (spring) { const len = deep ? 0 : Math.max(0, far + gx - 20) * spring, q = 16; if (deep) glove(ctx, gx, gy, 34 + 30 * spring, 1, -1.57); else { for (const [lw, c] of [[11, "#26262b"], [6, "#bfc6cf"]]) { ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(gx, gy); for (let i = 1; i < q; i++) ctx.lineTo(gx - len * i / q, gy + (i % 2 ? -16 : 16)); ctx.lineTo(gx - len, gy); ctx.stroke(); } glove(ctx, gx - len, gy, 46, -1); } }
     ctx.restore();
-    if (s === "dizzy" && R.move === "hay") this.stars(ctx, R.x + bend * 0.6, FLOOR - 335); else if (flat) this.stars(ctx, R.x + 235, FLOOR - (n === "ko" ? 150 : 125));
+    if (s === "dizzy" && R.move === "hay") this.stars(ctx, R.x + bend * 0.6, FLOOR - 335); else if (flat) this.stars(ctx, R.x + 235, FLOOR - 125);
   }
   drawRatOld(ctx) { // the older drawings, still used when he gloats and when he runs away
     const R = this.rat, a = pic("ratini_foot.webp"); if (!a || this.mode === "won") return; const s = R.st, t = R.t, T = this.time, M = MOVES[R.move], P = this.rule;
