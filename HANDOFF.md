@@ -1,7 +1,12 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.49, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.50, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.50: teaches one thing at a time
+- `js/teach.js`: in the first run of Level 1 a small card shows one lesson (walk, jump, punch, shoot, dash, bomb, switch hero), waits until you do it or 14 seconds, then a quiet stretch. Remembered in localStorage `cc_taught`. The button strip at the bottom is hidden meanwhile.
+- The controls left the title screen: CONTROLS button there and in the pause menu, with "TEACH ME AGAIN".
+- The unfinished smoother walk (body glides between drawings) is not in the game.
 
 ## v3.0.49: punches land harder
 - Longer freeze, a small shake and sparks at the fist on every punch (js/game.js, "Punch enemies"). A longer freeze for bosses.

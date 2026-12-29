@@ -1,7 +1,7 @@
 // Buildings that break brick by brick, for the giant robot fight (js/mech.js).
 // Every building is a painting cut into small squares. Knock a square off and it flies away as a real little block, with a front, a side and a top, and you see the rooms behind it.
 // Hit the same spot harder and the rooms go too. When too little is left to hold up a floor, everything above it tips over, falls, and breaks apart on whoever is underneath.
-import { sound } from "./audio.js?v=561";
+import { sound } from "./audio.js?v=562";
 
 const CELL = 20, SIZE = 1.5, G = 4300, MAX = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? 170 : 430; // CELL = pixels of painting per brick, SIZE = how big the paintings stand in the street
 const PHONE = MAX < 200; // fewer slices and rows on a phone

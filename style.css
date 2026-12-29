@@ -4769,3 +4769,16 @@ body:has(#pipboy-overlay:not(.hidden)) .save-toast { display: none; } /* it cove
 .vitals:has(#ward-row:not(.hidden)) { gap: 5px; }
 #hud:has(#ward-row:not(.hidden)) .p2-hud { margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .life.danger { animation: none; box-shadow: 0 0 14px 3px rgba(255, 60, 40, 0.8); } }
+
+/* v3.0.50: one lesson at a time (js/teach.js), and the controls have their own screen */
+.teach { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); z-index: 16; display: flex; align-items: center; gap: 14px; padding: 10px 22px 10px 12px; border-radius: 12px; background: rgba(12, 17, 25, 0.92); border: 2px solid #ffd166; pointer-events: none; white-space: nowrap; }
+.teach.hidden { display: none; }
+.teach b { min-width: 40px; padding: 6px 12px; text-align: center; border-radius: 8px; background: #fff; color: #10161f; font: 900 20px Inter, system-ui, sans-serif; white-space: pre; box-shadow: 0 3px 0 #9aa6b2; }
+.teach span { font: 900 24px Inter, system-ui, sans-serif; letter-spacing: 0.08em; color: #fff; }
+.teach.good { border-color: #67e878; } .teach.good b { background: #67e878; }
+body.teaching #controls-strip { display: none; }
+#controls-overlay { z-index: 40; overflow-y: auto; }
+body:has(#touch-controls:not(.hidden)) .no-touch { display: none; }
+@media (max-width: 1000px), (max-height: 480px) { .teach b { font-size: 14px; padding: 4px 9px; } .teach span { font-size: 16px; } .teach { padding: 6px 14px 6px 8px; } }
+@media (max-width: 640px) and (orientation: portrait) { .teach { bottom: auto; top: 142px; } }
+@media (pointer: coarse) and (max-width: 1000px) { .no-touch { display: none; } }

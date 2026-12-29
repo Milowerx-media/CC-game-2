@@ -1,37 +1,38 @@
-import { drawRadio } from "./radio.js?v=561";
-import { KO, SHEETS } from "./bosssheets.js?v=561";
-import { KO_TIME, koPose } from "./bossanim.js?v=561";
-import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=561";
-import { loadBossAnim } from "./bossanim.js?v=561";
-import { Climb } from "./climb.js?v=561";
-import { Grounded } from "./grounded.js?v=561";
-import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=561";
-import { walkDepth } from "./depth.js?v=561";
-import { Sylvan } from "./sylvan.js?v=561";
-import { Showdown } from "./mech.js?v=561";
-import { closerBeast, updateBeasts } from "./beasts.js?v=561";
-import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=561";
-import { SquadRun } from "./squadrun.js?v=561";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=561";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=561";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=561";
-import { FREED, updateFreed } from "./redeyes.js?v=561";
-import { JoinScreen, seats, seated, padOf } from "./join.js?v=561";
-import { AssetStore } from "./sprites.js?v=561";
-import { sound } from "./audio.js?v=561";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=561";
-import { RECORDED_CLIPS, voices } from "./voices.js?v=561";
-import { Reveal } from "./reveal.js?v=561";
-import { Credits } from "./credits.js?v=561";
-import { BARRELS } from "./barrels.js?v=561";
-import { LockpickMinigame } from "./lockpick.js?v=561";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=561";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=561";
-import { BoatRun } from "./boatrun.js?v=561";
-import { RingBout } from "./ringbout.js?v=561";
-import { HarborRide, preloadHarbor } from "./harborride.js?v=561";
-import { LevelCuts } from "./levelcuts.js?v=561";
-import { DEV, DevTools } from "./devmode.js?v=561";
+import { startTeaching, teach, teachAgain, teaching } from "./teach.js?v=562";
+import { drawRadio } from "./radio.js?v=562";
+import { KO, SHEETS } from "./bosssheets.js?v=562";
+import { KO_TIME, koPose } from "./bossanim.js?v=562";
+import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=562";
+import { loadBossAnim } from "./bossanim.js?v=562";
+import { Climb } from "./climb.js?v=562";
+import { Grounded } from "./grounded.js?v=562";
+import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=562";
+import { walkDepth } from "./depth.js?v=562";
+import { Sylvan } from "./sylvan.js?v=562";
+import { Showdown } from "./mech.js?v=562";
+import { closerBeast, updateBeasts } from "./beasts.js?v=562";
+import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=562";
+import { SquadRun } from "./squadrun.js?v=562";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=562";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=562";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=562";
+import { FREED, updateFreed } from "./redeyes.js?v=562";
+import { JoinScreen, seats, seated, padOf } from "./join.js?v=562";
+import { AssetStore } from "./sprites.js?v=562";
+import { sound } from "./audio.js?v=562";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, takeFreeze } from "./feel.js?v=562";
+import { RECORDED_CLIPS, voices } from "./voices.js?v=562";
+import { Reveal } from "./reveal.js?v=562";
+import { Credits } from "./credits.js?v=562";
+import { BARRELS } from "./barrels.js?v=562";
+import { LockpickMinigame } from "./lockpick.js?v=562";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=562";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=562";
+import { BoatRun } from "./boatrun.js?v=562";
+import { RingBout } from "./ringbout.js?v=562";
+import { HarborRide, preloadHarbor } from "./harborride.js?v=562";
+import { LevelCuts } from "./levelcuts.js?v=562";
+import { DEV, DevTools } from "./devmode.js?v=562";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -46,7 +47,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=561";
+} from "./level.js?v=562";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -64,14 +65,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=561";
-import { talkOpen } from "./beaks.js?v=561";
-import { KINDS, steerMagic } from "./magic.js?v=561";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=561";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=561";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=561";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=561";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=561";
+} from "./entities.js?v=562";
+import { talkOpen } from "./beaks.js?v=562";
+import { KINDS, steerMagic } from "./magic.js?v=562";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=562";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=562";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=562";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=562";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=562";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -99,11 +100,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=561";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=561";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=561";
+} from "./economy.js?v=562";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=562";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=562";
 
-export const GAME_VERSION = "v3.0.49";
+export const GAME_VERSION = "v3.0.50";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -1985,7 +1986,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=561`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=562`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -3281,7 +3282,7 @@ function gunReveal(kind, bought = false) {
   if (seen[kind] && !bought) return;
   seen[kind] = true;
   resetTouchInputs(); input.shoot = input.mouseShoot = input.touchShoot = false;
-  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=561`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
+  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=562`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
 }
 if (document.fonts && document.fonts.load) document.fonts.load("400 40px CutHeadline").catch(() => {});
 
@@ -3527,7 +3528,7 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
   if (!fromCheckpoint && state.flight && state.flight.climb && (state.mode === "paused" || state.mode === "gameover")) { startClimb(0); return; } // RESTART RUN inside the climb
   if (!fromCheckpoint && state.flight && (state.flight.num === 3 || (state.flight.num === 7 && !state.flight.grounded)) && (state.mode === "paused" || state.mode === "gameover")) { startFlight(state.flight.num); return; }
   if (!fromCheckpoint && state.flight && state.flight.grounded && (state.mode === "paused" || state.mode === "gameover")) { startFlight(7); return; }
-  buildFreshRun(fromCheckpoint);
+  buildFreshRun(fromCheckpoint); if (!fromCheckpoint) startTeaching(state.levelIndex === 0 && !state.flight);
   if (fromCheckpoint) helpingHand();
   if (!fromCheckpoint && !skipBriefing && RIDES[state.pickRide]) { beginRide[state.pickRide](); return; }
   const meta = CAMPAIGN_LEVELS[state.levelIndex] || CAMPAIGN_LEVELS[0];
@@ -3537,7 +3538,7 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
     setMode("playing");
     showBanner(
       `LEVEL ${meta.shown} OF ${LEVELS_SHOWN} // ${meta.title}`,
-      fromCheckpoint ? "REDEPLOYED AT BEACON" : `${meta.subtitle} — ${{ touch: "TAP HERO", keyboard: "PRESS TAB", xbox: "PRESS LB", playstation: "PRESS L1" }[getActiveInputProfile()]} TO SWAP!`,
+      fromCheckpoint ? "REDEPLOYED AT BEACON" : meta.subtitle,
       2.8
     );
     if (!fromCheckpoint) {
@@ -6241,6 +6242,9 @@ if (ui.selectBetto) ui.selectBetto.addEventListener("click", () => selectHero("b
 ui.btnResume.addEventListener("click", () => setMode(pauseReturnMode || "playing"));
 if (ui.btnSwitchPause) ui.btnSwitchPause.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
 ui.btnRestartPause.addEventListener("click", () => startGame(false));
+{ const box = document.getElementById("controls-overlay"), on = (id, f) => document.getElementById(id).addEventListener("click", f), show = () => { box.classList.remove("hidden"); document.getElementById("btn-controls-back").focus(); };
+  addEventListener("keydown", (e) => { if (box.classList.contains("hidden")) return; e.stopImmediatePropagation(); if (["Escape", "Enter", " "].includes(e.key) && document.activeElement.id !== "btn-teach-again") { e.preventDefault(); box.classList.add("hidden"); } }, true);
+  on("btn-controls-title", show); on("btn-controls-pause", show); on("btn-controls-back", () => box.classList.add("hidden")); on("btn-teach-again", (e) => { teachAgain(); e.currentTarget.textContent = "OK! START LEVEL 1"; }); }
 if (ui.btnTitlePause) ui.btnTitlePause.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
 ui.btnCheckpoint.addEventListener("click", () => startGame(true));
 if (ui.btnSwitchGo) ui.btnSwitchGo.addEventListener("click", () => { buildFreshRun(false); setMode("title"); });
@@ -9138,7 +9142,7 @@ function frameLoop(ts) {
     lastTs = ts;
     state.time += dt;
 
-    devTools.sync(state.mode); watchLife();
+    devTools.sync(state.mode); watchLife(); teach(state, input, getActiveInputProfile(), dt); document.body.classList.toggle("teaching", teaching()); if (state.mode !== "title" && state.mode !== "paused") document.getElementById("controls-overlay").classList.add("hidden");
     try {
       if (state.mode !== "devnote") pollGamepad(dt);
     } catch (gpErr) {
