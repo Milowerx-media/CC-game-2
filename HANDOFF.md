@@ -1,7 +1,11 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.51, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.52, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.52: fair deaths
+- The knocked-out screen says what got you and what to do about it (`GOT_BY`, `sayWhatGotYou` in js/game.js; every hit on player 1 sets `p.hurtBy`). Rides other than the towers keep the old text.
+- A villain's shot fired off screen can't hurt player 1 until it has been visible for a third of a second (`pr.unseen`).
 
 ## v3.0.51: Ratini's first visit
 - `js/rival.js` (`level.rival`, Level 1 only): between x 1450 and 3300, once no enemy is near (from 2000 on in any case), he drops in, his landing stuns his own men, insults you, calls his boys, nobody comes, he runs off. Hit him any time: he yelps, drops 10 vials and runs. All his lines were already recorded. It sets up the mech fight and the ring.

@@ -4,12 +4,12 @@
 // Coordinates: x is along the valley, z is depth (0 = nearest the camera, 1 = far side), h is height above the valley floor.
 // On screen: across = x, down = GY - z * DEPTH - h. Nothing shrinks sideways with distance, so the ground can be painted once in tiles and slid along.
 // The layout is all in the lists below: HILLS, CRACKS, RAMPS, STUFF (wrecks and traps), CREW, SIGNS, LOOT, STOPS.
-import { sound } from "./audio.js?v=563";
-import { hiPic } from "./hires.js?v=563";
-import { KINDS, drawBurst, drawMagic } from "./magic.js?v=563";
-import { ART, BIKE, clamp, drawFire, lerp, ok, rideMagic } from "./skyrun.js?v=563";
-import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=563";
-import { flapRider, talkOpen } from "./beaks.js?v=563";
+import { sound } from "./audio.js?v=564";
+import { hiPic } from "./hires.js?v=564";
+import { KINDS, drawBurst, drawMagic } from "./magic.js?v=564";
+import { ART, BIKE, clamp, drawFire, lerp, ok, rideMagic } from "./skyrun.js?v=564";
+import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=564";
+import { flapRider, talkOpen } from "./beaks.js?v=564";
 
 const W = 1280, H = 720, GY = 628, DEPTH = 206, TAU = Math.PI * 2;
 const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
@@ -66,9 +66,9 @@ const A = {};
 const PICS = ["sky", "mid", "dirt", "car", "tires", "slab", "boulder", "bus", "tree", "sign", "barrels", "tower", "cage", "cage_front", "tent", "barrier", "mine", "rocks", "tread", "buggy", "bomber"];
 export function loadGroundArt() {
   if (A.sky) return;
-  for (const n of PICS) A[n] = hiPic(`assets/ground/${n}.webp?v=563`);
-  for (const n of ["bikes", "fire", "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto"]) if (!ART[n]) ART[n] = hiPic(`assets/sky/${n}.webp?v=563`);
-  for (const k in POSES) for (const i of [0, 1]) { const m = new Image(); m.src = `assets/poses/${k}/${POSES[k][i]}.webp?v=563`; A[`pose_${k}_${i}`] = m; }
+  for (const n of PICS) A[n] = hiPic(`assets/ground/${n}.webp?v=564`);
+  for (const n of ["bikes", "fire", "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto"]) if (!ART[n]) ART[n] = hiPic(`assets/sky/${n}.webp?v=564`);
+  for (const k in POSES) for (const i of [0, 1]) { const m = new Image(); m.src = `assets/poses/${k}/${POSES[k][i]}.webp?v=564`; A[`pose_${k}_${i}`] = m; }
 }
 
 // ---------------------------------------------------------------- the shape of the ground
@@ -603,7 +603,7 @@ export class Grounded {
     const it = this.env.assets.items || {}, img = g.kind === "cd" ? it.cd_the_distance || this.cdPic() : it[{ vial: "water_vial", medkit: "medkit_pack", rapid: "battery_pack", shield: "shield_cell" }[g.kind]], s = g.kind === "vial" ? 34 : 54, gy = this.sy(g.z, groundH(g.x, g.z)), y = gy - 44 + Math.sin(t * 3 + g.x) * 5;
     ctx.fillStyle = "rgba(50,20,10,.3)"; ctx.beginPath(); ctx.ellipse(g.x, gy, s * 0.4, 6, 0, 0, 7); ctx.fill(); ctx.strokeStyle = g.kind === "vial" ? "rgba(92,238,255,.6)" : "#ffd166"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(g.x, y, s * 0.62, 0, 7); ctx.stroke(); if (ok(img)) ctx.drawImage(img, g.x - s / 2, y - s / 2, s, s);
   }
-  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=563"; } return A.cd; }
+  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=564"; } return A.cd; }
   drawFoe(ctx, e) {
     const { assets } = this.env, s = 1.06 - 0.2 * e.z, y = this.sy(e.z, e.h); ctx.save(); ctx.translate(e.x, y); ctx.scale(s, s);
     if (!e.on) { ctx.fillStyle = "rgba(50,20,10,.35)"; ctx.beginPath(); ctx.ellipse(0, 0, e.kind === "buggy" ? 130 : 34, e.kind === "buggy" ? 15 : 8, 0, 0, 7); ctx.fill(); }

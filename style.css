@@ -4782,3 +4782,6 @@ body:has(#touch-controls:not(.hidden)) .no-touch { display: none; }
 @media (max-width: 1000px), (max-height: 480px) { .teach b { font-size: 14px; padding: 4px 9px; } .teach span { font-size: 16px; } .teach { padding: 6px 14px 6px 8px; } }
 @media (max-width: 640px) and (orientation: portrait) { .teach { bottom: auto; top: 142px; } }
 @media (pointer: coarse) and (max-width: 1000px) { .no-touch { display: none; } }
+
+/* v3.0.52: what got you, and what to do about it */
+.go-tip { font: 700 17px/1.35 Inter, system-ui, sans-serif; color: #ffe2a8; margin: -4px 0 14px; } .go-tip:empty { display: none; }
