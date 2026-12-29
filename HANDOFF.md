@@ -3,6 +3,10 @@
 > **This is the current game: v3.0.48, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 
+## Next up (Mike, after Wednesday Dec 30)
+- Smooth hero walks from Gemini video: start pictures, prompt and steps are in `art-source/walks/README.md`. Captain first.
+- More paintings to walk into, like the tents (`js/depth.js`). He loved it.
+
 ## v3.0.48: a real health bar
 - The green pieces that said ARMOR were always health. Now it is one big HEALTH bar at the top (`drawLife` in js/game.js, `.life` in style.css): green, yellow, orange, red; a notch per hit; white shows what you just lost; it pulses on the last hit. Player 2 has the same.
 - SHIELD is its own thin row under it (`drawWard`): blue = shields, grey = worn armor. Only there while you have some. Those take hits before health does.
