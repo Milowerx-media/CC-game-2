@@ -1,7 +1,11 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.58, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.59, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.59: go home from inside a building
+- Shadowed Sylvan on the map no longer says "step outside first". From a shop or a hallway building `teleportToDistrict` puts you back on the street first (`exitBuilding`, `putBackOnStreet`), then takes you home, and you come back to that street door. Still not during a ride or a locked fight.
+- The map page's bottom line says what the buttons do there (A: go there).
 
 ## v3.0.58: Dr. Pinfeather's real backpack, and Back opens the map
 - The owner's drawings of him with the teleport pack are in (`assets/climb/pinfeather/pack_*.webp`): front when he pops in, point and wave while he talks, back when he leaves. The lightning and flames were taken out of the drawings and are drawn live in `js/climbpin.js` (`bolt`, `jets`). `PICS` holds the measurements.
