@@ -6,12 +6,12 @@
 // Everything about floors is worked out from SLABS: the last one is the roof. To add a floor, add to the lists.
 //
 // THE HOOK RULE (from the owner): you can only grab a hook while it is swinging TOWARD you. See canGrab().
-import { wear } from "./feel.js?v=579";
-import { sound } from "./audio.js?v=579";
-import { Pin } from "./climbpin.js?v=579";
-import { KINDS, drawMagic } from "./magic.js?v=579";
-import { rideMagic } from "./skyrun.js?v=579";
-import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=579";
+import { wear } from "./feel.js?v=580";
+import { sound } from "./audio.js?v=580";
+import { Pin } from "./climbpin.js?v=580";
+import { KINDS, drawMagic } from "./magic.js?v=580";
+import { rideMagic } from "./skyrun.js?v=580";
+import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=580";
 
 const W = 1280, H = 720, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -54,8 +54,8 @@ export const A = {}; const ART = { r0: "hall_industrial.jpg", r1: "hall_floor2.j
   ride_cockatoo: "sky/ride_cockatoo.webp", ride_petra: "sky/ride_petra.webp", ride_socrates: "sky/ride_socrates.webp", ride_betto: "sky/ride_betto.webp", ride_empty: "sky/ride_empty.webp" };
 export function loadClimbArt() {
   if (A.r0) return;
-  for (const k in ART) { A[k] = new Image(); A[k].src = `assets/${ART[k]}?v=579`; }
-  for (const k in HANG) { A["hang_" + k] = new Image(); A["hang_" + k].src = `assets/poses/${HANG[k].f}.webp?v=579`; }
+  for (const k in ART) { A[k] = new Image(); A[k].src = `assets/${ART[k]}?v=580`; }
+  for (const k in HANG) { A["hang_" + k] = new Image(); A["hang_" + k].src = `assets/poses/${HANG[k].f}.webp?v=580`; }
 }
 export const ok = (i) => i && i.complete && i.naturalWidth > 0;
 
@@ -533,7 +533,7 @@ if (ok(A.cloud)) { ctx.globalAlpha = 0.7 * clamp((-vy - 3000) / 900, 0, 1); for 
     c.strokeStyle = "#d99b22"; c.lineWidth = 9; c.beginPath(); c.moveTo(-20, cy); c.lineTo(W + 20, cy); c.moveTo(-20, cy + 56); c.lineTo(W + 20, cy + 56); c.stroke(); c.lineWidth = 5; c.beginPath(); for (let i = -20; i < W; i += 56) { c.moveTo(i, cy + 56); c.lineTo(i + 28, cy); c.lineTo(i + 56, cy + 56); } c.stroke();
   }
   drawLoot(c, g, t) { const { assets } = this.env, it = assets.items || {}, img = g.kind === "cd" ? it.cd_the_distance || this.cdPic() : it[{ vial: "water_vial", medkit: "medkit_pack", rapid: "battery_pack" }[g.kind]], s = g.kind === "cd" ? 58 : g.kind === "vial" ? 32 : 42, y = g.y - 34 + Math.sin(t * 3 + g.x) * 4; c.strokeStyle = g.kind === "vial" ? "rgba(92,238,255,.6)" : "#ffd166"; c.lineWidth = g.kind === "vial" ? 1.8 : 3; c.beginPath(); c.arc(g.x, y, s * 0.68, 0, 7); c.stroke(); if (ok(img)) c.drawImage(img, g.x - s / 2, y - s / 2, s, s); }
-  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=579"; } return A.cd; }
+  cdPic() { if (!A.cd) { A.cd = new Image(); A.cd.src = "assets/items/cd_the_distance.png?v=580"; } return A.cd; }
   drawBikes(c, t) {
     const q = this.roof.pick, mine = this.riders.map((r) => r.p.characterId), o = this.done ? this.outro : 0, k = Math.max(0, o - 0.8), go = k * k * 620, lift = clamp(o / 0.9, 0, 1), ease = (v) => 1 - (1 - v) ** 3;
     const put = (n, x, y, i, burn, tilt) => { const img = A["ride_" + n]; if (!ok(img)) return; const fr = n === "empty" ? 0 : Math.floor(t * 11 + i) % 6; c.save(); c.translate(x, y); c.rotate(tilt);

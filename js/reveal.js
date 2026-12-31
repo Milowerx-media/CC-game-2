@@ -1,12 +1,12 @@
 // "Look what you got!" The game holds still, and every prize gets its own moment: rays, a big picture, a name and a fanfare.
 // Used when a safe opens and when you find or buy a gun. Any button moves on. v3.0.20
-import { hiPic, hiCell } from "./hires.js?v=579";
-import { sound } from "./audio.js?v=579";
-import { barrelArt, BARRELS } from "./barrels.js?v=579";
+import { hiPic, hiCell } from "./hires.js?v=580";
+import { sound } from "./audio.js?v=580";
+import { barrelArt, BARRELS } from "./barrels.js?v=580";
 
 const W = 1280, H = 720, HOLD = 2.7;
 const pics = {};
-const pic = (src) => { if (!pics[src]) { pics[src] = hiPic(`${src}?v=579`); } const i = pics[src]; return i.complete && i.naturalWidth > 0 ? i : null; };
+const pic = (src) => { if (!pics[src]) { pics[src] = hiPic(`${src}?v=580`); } const i = pics[src]; return i.complete && i.naturalWidth > 0 ? i : null; };
 const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const back = (t) => { t = Math.min(1, Math.max(0, t)) - 1; return 1 + 2.7 * t * t * t + 1.7 * t * t; };
 

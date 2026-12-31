@@ -1,29 +1,29 @@
-import { GUNS, drawArcs, drawBubbled, drawGunShot, gunPic, isGun } from "./arsenal.js?v=579";
-import { hiPic, hiCell } from "./hires.js?v=579";
-import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=579";
-import { drawBarrel, barrelOf } from "./barrels.js?v=579";
-import { drawTomcat } from "./tomcat.js?v=579";
-import { drawStormSky, drawStormRain } from "./storm.js?v=579";
-import { drawKo } from "./bossanim.js?v=579";
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=579";
-import { bossAnim } from "./bossanim.js?v=579";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=579";
-import { drawFreed } from "./redeyes.js?v=579";
-import { ART_SCALE, gunTip, heroPose } from "./heroart.js?v=579";
-import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=579";
-import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=579";
-import { drawBeast, drawBeastDowns } from "./beasts.js?v=579";
-import { drawDust, drawInside, placed } from "./depth.js?v=579";
-import { drawDeadEnd, drawTowerFoot } from "./highrise.js?v=579";
-import { talkOpen } from "./beaks.js?v=579";
-import { HERO_SIZE, thugScale } from "./entities.js?v=579";
+import { GUNS, drawArcs, drawBubbled, drawGunShot, gunPic, isGun } from "./arsenal.js?v=580";
+import { hiPic, hiCell } from "./hires.js?v=580";
+import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=580";
+import { drawBarrel, barrelOf } from "./barrels.js?v=580";
+import { drawTomcat } from "./tomcat.js?v=580";
+import { drawStormSky, drawStormRain } from "./storm.js?v=580";
+import { drawKo } from "./bossanim.js?v=580";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=580";
+import { bossAnim } from "./bossanim.js?v=580";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=580";
+import { drawFreed } from "./redeyes.js?v=580";
+import { ART_SCALE, gunTip, heroPose } from "./heroart.js?v=580";
+import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=580";
+import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=580";
+import { drawBeast, drawBeastDowns } from "./beasts.js?v=580";
+import { drawDust, drawInside, placed } from "./depth.js?v=580";
+import { drawDeadEnd, drawTowerFoot } from "./highrise.js?v=580";
+import { talkOpen } from "./beaks.js?v=580";
+import { HERO_SIZE, thugScale } from "./entities.js?v=580";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=579";
+} from "./level.js?v=580";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -2064,7 +2064,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=579`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=580`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2330,7 +2330,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
 // Pictures only this file needs. null until they have loaded.
 const extraArt = new Map();
 function extra(src) {
-  if (!extraArt.has(src)) { const im = hiPic(`${src}?v=579`); extraArt.set(src, im); }
+  if (!extraArt.has(src)) { const im = hiPic(`${src}?v=580`); extraArt.set(src, im); }
   const im = extraArt.get(src); return im.complete && im.naturalWidth ? im : null;
 }
 if (typeof Image !== "undefined") { extra("assets/crates.webp"); extra("assets/hydrant_water.webp"); }

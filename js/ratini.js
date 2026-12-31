@@ -1,12 +1,12 @@
 // Ratini and his robot (v3.0.20, painted with Gemini). He is a little guy in a giant machine. There is exactly ONE saw blade: this one, and it really spins.
 // Drawn facing RIGHT. 0-3 walk, 4 ready, 5 winds up, 6 thrusts, 7 knocked back. The sheet is twice the size of the numbers here.
-import { hiPic, hiCell } from "./hires.js?v=579";
+import { hiPic, hiCell } from "./hires.js?v=580";
 const W = 400, H = 390, AX = 200, AY = 378, TALL = 350;
 const HUB = [[124, -141], [103, -123], [131, -143], [101, -123], [121, -138], [110, -133], [165, -223], [148, -203]];
 const EMPTY = { ax: 300, k: 0.49 }; // the robot once he has jumped out: no pilot, no blade
 const FW = 360, FH = 380; // him on foot, facing right: 0-3 run, 4 leap, 5 lands, 6 shakes his fist, 7 smug
 const art = {};
-const pic = (n) => { if (!art[n]) { art[n] = hiPic(`assets/${n}.webp?v=579`); } const i = art[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
+const pic = (n) => { if (!art[n]) { art[n] = hiPic(`assets/${n}.webp?v=580`); } const i = art[n]; return i.complete && i.naturalWidth > 0 ? i : null; };
 export const loadRatini = () => ["ratini_poses", "ratini_blade", "ratini_empty", "ratini_foot"].map(pic);
 export const RATINI_TALL = TALL;
 

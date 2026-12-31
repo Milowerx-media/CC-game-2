@@ -6,13 +6,13 @@
 // AIR (from the owner): the tank runs down all the time and only bubbles fill it. Empty = one heart every few seconds, so there is always time to reach a vent.
 // Only attacks hurt. Bumping into a creature never does.
 // The backgrounds are made from paintings the game already has, tinted blue, until the real undersea paintings come.
-import { wear, TUNE } from "./feel.js?v=579";
-import { sound } from "./audio.js?v=579";
-import { KINDS, drawMagic } from "./magic.js?v=579";
-import { rideMagic } from "./skyrun.js?v=579";
-import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=579";
-import { loadClose, drawFace } from "./poses.js?v=579";
-import { SEA_ART } from "./seaart.js?v=579";
+import { wear, TUNE } from "./feel.js?v=580";
+import { sound } from "./audio.js?v=580";
+import { KINDS, drawMagic } from "./magic.js?v=580";
+import { rideMagic } from "./skyrun.js?v=580";
+import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=580";
+import { loadClose, drawFace } from "./poses.js?v=580";
+import { SEA_ART } from "./seaart.js?v=580";
 
 const W = 1280, H = 720, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (r, dt) => 1 - Math.exp(-r * dt);
@@ -96,10 +96,11 @@ export const RADIO = {
 const AT_STOP = ["sea_1", "sea_2", "sea_3", "sea_4", "sea_5", "sea_6", "sea_7"];
 
 // ------------------------------------------------------------------ pictures
-const A = {}, FILES = { captain: "undersea/captain", petra: "undersea/petra", orca: "undersea/orca", fish: "undersea/fish", bed: "undersea/infirmary",
+const A = {}, FILES = { captain: "undersea/captain", petra: "undersea/petra", orca: "undersea/orca", fish: "undersea/fish", bed: "undersea/infirmary", cliff: "undersea/cliff",
   boat: "story/boat_hero", wreck: "story/shipwreck", harbor: "story/harbor", mid: "sky/bg_mid", far: "sky/bg_far", tower1: "sky/tower1", tower2: "sky/tower2", tower3: "sky/tower3",
   bank: "sky/bank", cinema: "sky/cinema", library: "sky/library", school: "sky/school", hospital: "sky/hospital", police: "sky/police", rub1: "seam_base1", rub2: "seam_base2", rock: "seam_rock" };
-export function loadSea() { if (A.captain) return; for (const k in FILES) { A[k] = new Image(); A[k].src = `assets/${FILES[k]}.webp?v=579`; } A.hold = new Image(); A.hold.src = "assets/hall_industrial.jpg?v=579"; }
+const phone = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 700;
+export function loadSea() { if (A.captain) return; for (const k in FILES) { A[k] = new Image(); A[k].src = `assets/${FILES[k]}.webp?v=580`; } A.hold = new Image(); A.hold.src = "assets/hall_industrial.jpg?v=580"; A.open = new Image(); A.open.src = `assets/undersea/open_water${phone ? "_small" : ""}.webp?v=580`; }
 // A painting as it looks through water: k = how far away it is (0 near, 1 gone)
 const wet = new Map();
 function blue(key, k, tint = [18, 74, 104]) {
@@ -410,7 +411,9 @@ export class Undersea {
   scene(c, vx, vy, vis, t) {
     const lay = (im, f, y, w, h, step, off = 0) => { if (!im) return; const s = vx * (1 - f), a = Math.floor((vx - s - w - off) / step) * step + off; for (let x = a + s; x < vx + W + 40; x += step) if (x + w > vx - 40) c.drawImage(im, x, y, w, h); };
     const inShip = vx + W > 5150 && vx < 10150;
-    if (vx < 5300) { lay(blue("rub1", 0.72), 0.35, 960 + vy * 0.1, 640, 370, 1130, 200); lay(blue("rock", 0.6), 0.5, 640 + vy * 0.06, 260, 700, 1730, 900); const w = blue("wreck", 0.5); if (w && vis(3300, 5600)) c.drawImage(w, 3320 + (vx - 3900) * 0.12, 560, 2300, 2300 * w.height / w.width); }
+    // Mike's painting, 1090 high. It moves slower than you do, so it never has to repeat between the start and the battleship.
+    if (vx < 5300 && ok(A.open)) { const w = 1090 * A.open.naturalWidth / A.open.naturalHeight, x = vx * (1 - 0.555), y = Math.max(0, vy) * (1 - 0.64); c.drawImage(A.open, x, y, w, 1090); }
+    else if (vx < 5300) { lay(blue("rub1", 0.72), 0.35, 960 + vy * 0.1, 640, 370, 1130, 200); lay(blue("rock", 0.6), 0.5, 640 + vy * 0.06, 260, 700, 1730, 900); const w = blue("wreck", 0.5); if (w && vis(3300, 5600)) c.drawImage(w, 3320 + (vx - 3900) * 0.12, 560, 2300, 2300 * w.height / w.width); }
     if (vx + W > 9900) { lay(blue("far", 0.62), 0.12, 430 + vy * 0.45, 2048, 1152, 2048); lay(blue("mid", 0.55), 0.3, 200 + vy * 0.24, 2300, 1290, 2300);
       [["bank", 10320, 520], ["cinema", 11330, 480], ["library", 12000, 640], ["hospital", 12760, 640], ["police", 13060, 560], ["school", 13840, 680], ["bank", 14560, 520], ["library", 15080, 640]].forEach(([k, x, w]) => { const im = blue(k, 0.34); if (im && vis(x, x + w)) { const h = w * im.height / im.width; c.drawImage(im, x, bed(x + w / 2) + 26 - h, w, h); } }); }
     if (inShip) this.ship(c, vx, vis, t);
@@ -419,7 +422,7 @@ export class Undersea {
     for (const w of this.solids()) if (vis(w[0], w[0] + w[2])) this.wall(c, w);
     for (const v of this.valves) if (vis(v.x, v.x)) this.valve(c, v, t); if (this.trap) for (const x of [this.trap.box[0] - 44, this.trap.box[1] + 44]) if (vis(x, x)) this.curtain(c, x, t);
     // the sea bed
-    if (!(vx > 5250 && vx + W < 10050)) { c.save(); c.beginPath(); c.moveTo(vx - 40, BED + 400); for (let x = vx - 40; x <= vx + W + 60; x += 20) c.lineTo(x, bed(x)); c.lineTo(vx + W + 60, BED + 400); c.closePath(); const g = c.createLinearGradient(0, BED - 40, 0, BED + 110); g.addColorStop(0, "#5f8d86"); g.addColorStop(0.12, "#3d6a6c"); g.addColorStop(1, "#122c3a"); c.fillStyle = g; c.fill(); c.clip(); for (let i = Math.floor(vx / 46) - 1; i < (vx + W) / 46 + 1; i++) { const q = rnd(i), x = i * 46 + q * 30; c.fillStyle = q > 0.5 ? "rgba(190,225,210,.16)" : "rgba(8,30,40,.3)"; c.beginPath(); c.ellipse(x, bed(x) + 14 + rnd(i * 3) * 70, 6 + q * 16, 3 + q * 5, 0, 0, 7); c.fill(); } c.restore(); }
+    if (!(vx > 5250 && vx + W < 10050)) { c.save(); c.beginPath(); c.moveTo(vx - 40, BED + 400); for (let x = vx - 40; x <= vx + W + 60; x += 20) c.lineTo(x, bed(x)); c.lineTo(vx + W + 60, BED + 400); c.closePath(); const g = c.createLinearGradient(0, BED - 40, 0, BED + 110); g.addColorStop(0, "#a5a38c"); g.addColorStop(0.3, "#7f8172"); g.addColorStop(1, "#33444a"); c.fillStyle = g; c.fill(); c.strokeStyle = "rgba(18,28,34,.75)"; c.lineWidth = 3; c.stroke(); c.clip(); for (let i = Math.floor(vx / 46) - 1; i < (vx + W) / 46 + 1; i++) { const q = rnd(i), x = i * 46 + q * 30; c.fillStyle = q > 0.5 ? "rgba(214,208,178,.22)" : "rgba(52,62,62,.32)"; c.beginPath(); c.ellipse(x, bed(x) + 14 + rnd(i * 3) * 70, 6 + q * 16, 3 + q * 5, 0, 0, 7); c.fill(); } c.restore(); }
     for (const [x, h, k] of WEED) if (vis(x, x)) this.weed(c, x, bed(x) + 8, h, k, t);
     if (this.intro < 6.4) this.boat(c, t);
   }
@@ -431,15 +434,27 @@ export class Undersea {
     for (const [y, h, up] of [[120, 214, 1], [984, 400, 0]]) { const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(up ? 1 : 0, "#5b7278"); g.addColorStop(up ? 0.9 : 0.06, "#38525b"); g.addColorStop(up ? 0 : 1, "#10252f"); c.fillStyle = g; c.fillRect(5200, y, 4896, h); for (let x = 5200; x < 10090; x += 170) if (vis(x, x + 170)) { c.strokeStyle = "rgba(8,24,32,.7)"; c.lineWidth = 3; c.strokeRect(x, y, 170, h); c.fillStyle = "rgba(168,92,48,.28)"; const q = rnd(x + y); c.fillRect(x + q * 110, up ? y + h - 70 : y, 12 + q * 34, 70); c.fillStyle = "rgba(180,205,205,.4)"; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(x + 14 + i * 28, up ? y + h - 12 : y + 12, 3.2, 0, 7); c.fill(); } } }
   }
   wall(c, [x, y, w, h, k]) {
-    if (k === "edge") { this.rocks(c, x - 200, y - (1 - this.fall ** 2) * 1300, w + 200, h); return; } // rocks come down behind you if (k === "rock") { this.rocks(c, x, y, w, h); return; }
+    if (k === "edge") { this.rocks(c, x - 200, y - (1 - this.fall ** 2) * 1300, w + 200, h); return; } // rocks come down behind you
+    if (k === "rock") { this.rocks(c, x, y, w, h); return; }
     if (k.startsWith("tower")) { const im = blue(k, 0.1), W2 = w + 24; if (im) { const hh = W2 * im.height / im.width; c.save(); c.beginPath(); c.rect(x - 20, y - 60, W2 + 10, BED + 60 - y); c.clip(); for (let q = y - 26; q < BED; q += hh - 40) c.drawImage(im, x - 12, q, W2, hh); c.restore(); } return; }
     if (k === "hang") { const im = blue("tower2", 0.1), W2 = w + 24; if (im) { const hh = W2 * im.height / im.width; c.save(); c.beginPath(); c.rect(x - 20, y - 400, W2 + 10, h + 440); c.clip(); c.translate(0, y + h + 26); c.scale(1, -1); for (let q = 0; q < h + 460; q += hh - 40) c.drawImage(im, x - 12, q, W2, hh); c.restore(); } return; }
     const g = c.createLinearGradient(x, 0, x + w, 0); if (k === "deck") { const v = c.createLinearGradient(0, y, 0, y + h); v.addColorStop(0, "#8aa0a0"); v.addColorStop(0.25, "#4e666c"); v.addColorStop(1, "#1a323c"); c.fillStyle = v; } else { g.addColorStop(0, "#7d9496"); g.addColorStop(0.3, "#4a636a"); g.addColorStop(1, "#18303a"); c.fillStyle = g; } c.fillRect(x, y, w, h); c.strokeStyle = "#0a1c25"; c.lineWidth = 3; c.strokeRect(x, y, w, h);
     c.fillStyle = "rgba(186,210,206,.55)"; if (w > h) for (let i = x + 14; i < x + w; i += 34) { c.beginPath(); c.arc(i, y + h / 2, 3, 0, 7); c.fill(); } else for (let i = y + 14; i < y + h; i += 34) { c.beginPath(); c.arc(x + w / 2, i, 3, 0, 7); c.fill(); }
     if (k === "hatch") { c.save(); c.beginPath(); c.rect(x, Math.max(330, y), w, h); c.clip(); for (let i = y; i < y + h; i += 60) { c.fillStyle = "#e2a52a"; c.beginPath(); c.moveTo(x, i); c.lineTo(x + w, i - 26); c.lineTo(x + w, i + 4); c.lineTo(x, i + 30); c.fill(); } c.restore(); }
   }
+  // Solid rock: a jagged block cut from the cliff in Mike's painting, with an ink line around it and pale sand on top
   rocks(c, x, y, w, h) {
-    const im = blue("rock", 0.12); c.save(); c.beginPath(); const n = Math.max(3, Math.round(h / 70)); c.moveTo(x + 14, y - 8); for (let i = 0; i <= n; i++) c.lineTo(x + w - 6 + rnd(i + x) * 18, y + h * i / n); for (let i = n; i >= 0; i--) c.lineTo(x + 6 - rnd(i * 3 + x) * 18, y + h * i / n); c.closePath(); c.fillStyle = "#1c3c47"; c.fill(); c.clip(); if (im) for (let q = y - 40; q < y + h; q += 560) for (let k = x - 60; k < x + w; k += 170) c.drawImage(im, k + rnd(q + k) * 30, q - rnd(k) * 60, 230, 620); const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, "rgba(160,220,220,.18)"); g.addColorStop(0.35, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(4,18,28,.62)"); c.fillStyle = g; c.fillRect(x - 20, y - 20, w + 40, h + 40); c.restore();
+    const n = Math.max(3, Math.round(h / 62)), hang = y < 200 && h < 900, pts = [], m = Math.max(4, Math.round(w / 55)), up = [];
+    for (let i = 0; i <= m; i++) up.push([x + 4 + (w - 8) * i / m, y - 6 + (rnd(i * 5 + x) - 0.3) * 16 + (i === 0 || i === m ? 20 : 0)]);
+    pts.push(...up); for (let i = 1; i < n; i++) pts.push([x + w - 4 + (rnd(i + x) - 0.4) * 26, y + h * i / n]);
+    if (hang) for (let i = 0; i <= m; i++) pts.push([x + w - 14 - (w - 28) * i / m, y + h - 6 + (rnd(i * 3 + x) - 0.7) * 34 * (i % m ? 1.5 : -0.6)]); else pts.push([x + w + 12, y + h], [x - 12, y + h]);
+    for (let i = n - 1; i > 0; i--) pts.push([x + 4 - (rnd(i * 3 + x) - 0.4) * 26, y + h * i / n]);
+    const shape = () => { c.beginPath(); pts.forEach((p, i) => c[i ? "lineTo" : "moveTo"](...p)); c.closePath(); };
+    c.save(); c.lineJoin = "round"; shape(); c.fillStyle = "#4b5e66"; c.fill(); c.save(); c.clip();
+    if (ok(A.cliff)) { const tw = 760, th = tw * A.cliff.naturalHeight / A.cliff.naturalWidth; for (let q = y - 60 - rnd(x) * 120; q < y + h; q += th) for (let k = x - 80 - rnd(x + 9) * 200; k < x + w + 20; k += tw) c.drawImage(A.cliff, k, q, tw + 1, th + 1); }
+    const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, "rgba(170,225,220,.16)"); g.addColorStop(0.4, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(6,20,30,.5)"); c.fillStyle = g; c.fillRect(x - 40, y - 40, w + 80, h + 80);
+    if (y > 200) { c.fillStyle = "#86a096"; c.beginPath(); up.forEach((p, i) => c[i ? "lineTo" : "moveTo"](p[0], p[1] - 6)); for (let i = m; i >= 0; i--) c.lineTo(up[i][0], up[i][1] + 14 + rnd(i * 7 + x) * 22); c.closePath(); c.fill(); c.strokeStyle = "rgba(16,26,32,.6)"; c.lineWidth = 2; c.stroke(); }
+    c.restore(); shape(); c.strokeStyle = "#121c22"; c.lineWidth = 4; c.stroke(); c.restore();
   }
   vent(c, v, t) {
     const lo = lowOf(v), top = this.ventTop(v), g = c.createLinearGradient(0, top, 0, lo); g.addColorStop(0, "rgba(190,245,255,0)"); g.addColorStop(0.35, "rgba(190,245,255,.07)"); g.addColorStop(1, "rgba(200,250,255,.26)"); c.fillStyle = g; c.beginPath(); c.moveTo(v - 30, lo); for (let y = lo; y > top; y -= 40) c.lineTo(v - 48 - Math.sin(y / 60 + t * 3) * 7, y); for (let y = top; y < lo; y += 40) c.lineTo(v + 48 + Math.sin(y / 53 + t * 2.7) * 7, y); c.lineTo(v + 30, lo); c.fill();
@@ -450,7 +465,16 @@ export class Undersea {
   valve(c, v, t) {
     c.save(); c.translate(v.x, v.y); c.fillStyle = "#3a4e55"; c.fillRect(-12, -70, 24, 140); if (!v.on) { const g = c.createRadialGradient(0, 0, 8, 0, 0, 86); g.addColorStop(0, "rgba(255,120,80,.5)"); g.addColorStop(1, "rgba(255,120,80,0)"); c.globalAlpha = 0.6 + 0.4 * Math.sin(t * 5); c.fillStyle = g; c.fillRect(-86, -86, 172, 172); c.globalAlpha = 1; } c.rotate(v.a); c.strokeStyle = "#2a120c"; c.lineWidth = 17; c.beginPath(); c.arc(0, 0, 36, 0, 7); c.stroke(); c.strokeStyle = v.on ? "#58c878" : "#d8452c"; c.lineWidth = 11; c.stroke(); for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(Math.cos(i * 1.047) * 34, Math.sin(i * 1.047) * 34); c.lineTo(-Math.cos(i * 1.047) * 34, -Math.sin(i * 1.047) * 34); c.lineWidth = 7; c.stroke(); } c.fillStyle = "#e6d9b0"; c.beginPath(); c.arc(0, 0, 8, 0, 7); c.fill(); c.restore();
   }
-  weed(c, x, y, h, k, t) { c.save(); c.lineCap = "round"; const col = [["#2f7a4c", "#5fb06a"], ["#6b7f2c", "#a9b84e"], ["#2c6d74", "#59a8a4"]][k]; for (let b = 0; b < 4; b++) { const q = h * (0.6 + rnd(x + b) * 0.5), ox = (b - 1.5) * 15; for (const [w, cl] of [[11, col[0]], [4, col[1]]]) { c.strokeStyle = cl; c.lineWidth = w; c.beginPath(); c.moveTo(x + ox, y); for (let i = 1; i <= 7; i++) { const u = i / 7; c.lineTo(x + ox + Math.sin(t * 1.3 + u * 3 + b + x) * 20 * u, y - q * u); } c.stroke(); } } c.restore(); }
+  // Kelp in the style of the painting: tapered blades that sway, with an ink line and a pale vein
+  weed(c, x, y, h, k, t) {
+    const [dark, lite, vein] = [["#3f5f3e", "#6d8a4c", "#93a865"], ["#58622f", "#8b9446", "#b3b76c"], ["#2f5a5c", "#4f8480", "#7fb0a6"], ["#082430", "#0b303d", "#0b303d"]][k]; c.save(); c.lineJoin = "round";
+    for (let b = 0; b < 4; b++) {
+      const q = h * (0.62 + rnd(x + b) * 0.55), ox = (b - 1.5) * 17, wide = 9 + rnd(b * 3 + x) * 7, L = [], R = [], M = [], n = 12;
+      for (let i = 0; i <= n; i++) { const u = i / n, cx = x + ox * (1 + u * 0.7) + Math.sin(t * 1.3 + u * 3.4 + b * 1.3 + x) * 22 * u + Math.sin(u * 7 + b * 2) * 7 * u, cy = y - q * u, e = wide * Math.min(1, 0.45 + u * 2.4) * (1 - u ** 2.2) + 0.6; L.push([cx - e, cy]); R.push([cx + e, cy]); M.push([cx, cy]); }
+      const g = c.createLinearGradient(x, y, x, y - q); g.addColorStop(0, dark); g.addColorStop(1, lite); c.beginPath(); [...L, ...R.reverse()].forEach((p, i) => c[i ? "lineTo" : "moveTo"](...p)); c.closePath(); c.fillStyle = g; c.fill(); c.strokeStyle = "#141f20"; c.lineWidth = 2.4; c.stroke();
+      c.strokeStyle = vein; const al = c.globalAlpha; c.globalAlpha = al * 0.55; c.lineWidth = 1.6; c.beginPath(); M.slice(1, 10).forEach((p, i) => c[i ? "lineTo" : "moveTo"](...p)); c.stroke(); c.globalAlpha = al;
+    } c.restore();
+  }
   boat(c, t) {
     const q = this.intro, im = A.boat; if (!ok(im)) return; const hit = Math.max(0, q - 2.3), sink = Math.max(0, q - 2.7), y = Math.sin(t * 2) * 5 + sink * sink * 62 - (hit > 0 && hit < 0.5 ? Math.sin(hit * 6.2) * 50 : 0), a = Math.sin(t * 1.6) * 0.03 - Math.min(0.75, hit * 0.42), w = 420, h = w * im.naturalHeight / im.naturalWidth;
     c.save(); c.translate(430, y - 30); c.rotate(a); if (q < 3.1) { this.riders.forEach((r, i) => { const who = r.p.characterId, pic = this.env.ride(who); if (ok(pic)) { const z = pic.q || 1; c.drawImage(pic, 0, 0, 412 * z, 200 * z, -60 - i * 62, -168, 226, 110); } }); } c.drawImage(im, -w / 2, -h * 0.62, w, h); c.restore();
@@ -499,7 +523,7 @@ export class Undersea {
   }
   drawShots(c, t) { for (const s of this.shots) { if (s.magic && drawMagic(c, s.magic, s.x, s.y, Math.atan2(s.vy, s.vx), { age: 1 - s.life, time: t, seed: s.seed })) continue; c.save(); c.translate(s.x, s.y); c.rotate(Math.atan2(s.vy, s.vx)); if (s.spine) { c.fillStyle = "#2c1d12"; c.beginPath(); c.moveTo(20, 0); c.lineTo(-16, -6); c.lineTo(-16, 6); c.fill(); c.fillStyle = s.color; c.beginPath(); c.moveTo(16, 0); c.lineTo(-13, -3.5); c.lineTo(-13, 3.5); c.fill(); } else { this.glow(c, 0, 0, 30, "255,190,110", 0.5); c.fillStyle = "#3a2a18"; c.beginPath(); c.arc(0, 0, (s.size || 9) + 2, 0, 7); c.fill(); c.fillStyle = s.color; c.beginPath(); c.arc(0, 0, s.size || 9, 0, 7); c.fill(); c.fillStyle = "rgba(255,255,255,.8)"; c.beginPath(); c.arc(-3, -3, 2.6, 0, 7); c.fill(); } c.restore(); } }
   front(c, vx, vy, t) { // blurry weeds close to the camera
-    if (vx > 5250 && vx + W < 10050) return; const s = vx * -0.35; c.save(); c.globalAlpha = 0.5; for (let i = Math.floor((vx - s - 200) / 520); i < (vx - s + W + 200) / 520; i++) { const x = i * 520 + s + rnd(i) * 200; if ((x > 5000 && x < 10200) || rnd(i * 7) < 0.35) continue; c.strokeStyle = "#062231"; c.lineCap = "round"; for (let b = 0; b < 3; b++) { c.lineWidth = 26 - b * 5; c.beginPath(); c.moveTo(x + b * 34, BED + 90); for (let k = 1; k < 7; k++) c.lineTo(x + b * 34 + Math.sin(t * 0.9 + k * 0.6 + i + b) * 9 * k, BED + 90 - k * (34 + rnd(i + b) * 22)); c.stroke(); } } c.restore();
+    if (vx > 5250 && vx + W < 10050) return; const s = vx * -0.35; c.save(); c.globalAlpha = 0.5; for (let i = Math.floor((vx - s - 200) / 520); i < (vx - s + W + 200) / 520; i++) { const x = i * 520 + s + rnd(i) * 200; if ((x > 5000 && x < 10200) || rnd(i * 7) < 0.35) continue; c.save(); c.translate(x, BED + 110); c.scale(1.9, 1.5); this.weed(c, 0, 0, 170 + rnd(i) * 60, 3, t * 0.7 + i); c.restore(); } c.restore();
   }
   light(c, vx, vy, t) {
     const dark = this.gloom(vx + 640), k = clamp(1 - vy / 760, 0, 1) * (1 - dark); if (k > 0.03) { c.save(); c.globalCompositeOperation = "lighter"; for (let i = 0; i < 6; i++) { const x = ((i * 283 - vx * 0.25) % 1700 + 1700) % 1700 - 200, w = 60 + rnd(i) * 90, g = c.createLinearGradient(0, Math.max(-vy, -20), 0, 640); const a = (0.1 + 0.05 * Math.sin(t * 0.8 + i * 2)) * k; g.addColorStop(0, `rgba(170,240,255,${a})`); g.addColorStop(1, "rgba(170,240,255,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(x, Math.max(-20, -vy)); c.lineTo(x + w, Math.max(-20, -vy)); c.lineTo(x + w - 190, 660); c.lineTo(x - 330, 660); c.fill(); } c.restore(); }

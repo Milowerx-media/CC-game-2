@@ -1,6 +1,6 @@
 // RATINI'S RING: a boxing match. Test level, opened by ring.html. Nothing in the main game uses this file yet.
 // Tune the fight in ROUNDS, HERO, PUNCH, COMBOS and MOVES. Everything is measured in game units: the ring is 1280 wide, feet stand at FLOOR.
-import { hiPic } from "./hires.js?v=579";
+import { hiPic } from "./hires.js?v=580";
 import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.9";
 import { REFS, REFRES } from "./ringref.js?v=1.19";
 import { MOUTHS } from "./ringmouths.js?v=1.17";

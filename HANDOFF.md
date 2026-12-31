@@ -1,7 +1,13 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.67, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.68, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.68: The Deep gets its first real painting (open water, by Mike)
+- `assets/undersea/open_water.webp` (phones: `_small`) is the middle part of his 8 to 1 painting, `art-source/undersea/backgrounds/open_water.jpg`. It arrived 322 pixels tall and was enlarged 4 times with `tools/upscale/esrgan_cpu.py` (Real-ESRGAN models, `pip install ncnn`, no graphics card needed, 3 minutes). A bigger original from him would still be better.
+- It scrolls at 0.555 sideways and 0.64 up and down, so it never repeats before the battleship. Rocks are cut from its cliff (`cliff.webp`), kelp and sand are drawn to match. The rocks used to come out as steel boxes: that line of code was behind a comment.
+- MIKE'S TRICK for wide paintings: tell Gemini that one 16 by 9 picture is "one field", then ask for a picture six fields wide. Ask for backgrounds that way.
+- Still stand-ins: inside the battleship, the drowned city (and the orca's bay).
 
 ## v3.0.67: sharper characters. The "Sharpen art" job is finished
 - In (assets/hi, computers only): boss portraits for the briefings, 10 boss knockouts, Ratini on foot, 13 townspeople and 5 acting sheets, Chip, Roxie, Doc Featherstone and Madam Plume's poses, the mice (front, side, three-quarter), hostages, crates, gun barrels, the explosive barrel, the safe, Socrates walking left (goggle and cape put back, last cell is the old drawing because the new one lost his boot).

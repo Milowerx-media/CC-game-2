@@ -5,14 +5,14 @@
 // (The owner took out the old in-and-out depth on purpose. Don't bring it back.)
 // project() still takes a z, but only the scenery uses it, to sit further away and look smaller.
 
-import { TUNE, wear } from "./feel.js?v=579";
-import { drawRatini, loadRatini } from "./ratini.js?v=579";
-import { sound } from "./audio.js?v=579";
-import { hiPic, hiCell } from "./hires.js?v=579";
-import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=579";
-import { cheer, countFreed, drawChute } from "./redeyes.js?v=579";
-import { HERO_SIZE } from "./entities.js?v=579";
-import { flapRider, talkOpen } from "./beaks.js?v=579";
+import { TUNE, wear } from "./feel.js?v=580";
+import { drawRatini, loadRatini } from "./ratini.js?v=580";
+import { sound } from "./audio.js?v=580";
+import { hiPic, hiCell } from "./hires.js?v=580";
+import { KINDS, drawBurst, drawMagic, magicOf } from "./magic.js?v=580";
+import { cheer, countFreed, drawChute } from "./redeyes.js?v=580";
+import { HERO_SIZE } from "./entities.js?v=580";
+import { flapRider, talkOpen } from "./beaks.js?v=580";
 
 const W = 1280, H = 720;
 const ALT_MIN = 26, ALT_MAX = 400;
@@ -52,9 +52,9 @@ function loadArt() {
     "ride_cockatoo", "ride_petra", "ride_socrates", "ride_betto", "turn_cockatoo", "turn_petra", "turn_socrates", "turn_betto",
     "v_ratini", "v_gator", "v_fang", "v_ratchet", "v_grizz", "v_tortoise", "v_lynx", "p_hobart", "p_pinfeather", "p_caliban"];
   for (const n of names) {
-    ART[n] = hiPic(`assets/sky/${n}.webp?v=579`);
+    ART[n] = hiPic(`assets/sky/${n}.webp?v=580`);
   }
-  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=579";
+  ART.bomb = new Image(); ART.bomb.src = "assets/items/bomb_frag.png?v=580";
 }
 export const ok = (img) => img && img.complete && img.naturalWidth > 0;
 
