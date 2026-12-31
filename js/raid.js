@@ -1,12 +1,13 @@
 // Room raids: look at the plan of a hideout, pick your way in, burst through the door, free the prisoners. v3.0.24
 // The building is one big grid from blocks.js, so every wall and floor in it can go.
-import { GROUND_Y } from "./level.js?v=578";
-import { sound } from "./audio.js?v=578";
-import { Grid, T, blastGrids } from "./blocks.js?v=578";
-import { FREED } from "./redeyes.js?v=578";
+import { hiPic, hiCell } from "./hires.js?v=579";
+import { GROUND_Y } from "./level.js?v=579";
+import { sound } from "./audio.js?v=579";
+import { Grid, T, blastGrids } from "./blocks.js?v=579";
+import { FREED } from "./redeyes.js?v=579";
 
-const pics = {}, V = "?v=578";
-const pic = (n) => { if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/${n}.webp${V}`; } const i = pics[n]; return i.complete && i.naturalWidth ? i : null; };
+const pics = {}, V = "?v=579";
+const pic = (n) => { if (!pics[n]) { pics[n] = hiPic(`assets/${n}.webp${V}`); } const i = pics[n]; return i.complete && i.naturalWidth ? i : null; };
 const TOP = GROUND_Y - 11 * T, MID = GROUND_Y - 6 * T; // roof and upstairs floor
 const X0 = 480;
 
@@ -196,7 +197,7 @@ export function drawRaidPeople(ctx, lvl, time) { // under the villains: prisoner
   for (const h of R.hostages) {
     if (h.gone || !art) continue; const k = 0.27, up = h.free ? Math.abs(Math.sin(h.t * 7)) * 22 : 0; ctx.save(); ctx.globalAlpha = h.free ? Math.min(1, (2.4 - h.t) / 0.4) : 1;
     ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(h.x, h.y + 1, 26, 4, 0, 0, 7); ctx.fill();
-    ctx.drawImage(art, (h.who + (h.free ? 4 : 0)) * 250, 0, 250, 370, h.x - 125 * k, h.y - 370 * k - up + 1, 250 * k, 370 * k); ctx.restore();
+    ctx.drawImage(art, ...hiCell(art, (h.who + (h.free ? 4 : 0)) * 250, 0, 250, 370), h.x - 125 * k, h.y - 370 * k - up + 1, 250 * k, 370 * k); ctx.restore();
   }
   for (const en of R.foes || []) {
     if (en.dead || en.raidMode === undefined || en.raidMode === 2 || en.stunTimer > 0 || !R.grid.near(en.cx)) continue;
@@ -249,7 +250,7 @@ export class RaidPlan {
     for (let r = 0; r < g.nr; r++) for (let c = 0; c < g.nc; c++) { const q = g.cells[r][c]; if (!q) continue; ctx.fillStyle = q.k === "D" ? "#ffcf66" : q.k === "G" ? "#8ff0ff" : "#dcecff"; const n = q.k === "D" ? 7 : 0; ctx.fillRect(ox + c * T * s + n, oy + r * T * s, T * s - n * 2 + 0.6, T * s + 0.6); }
     ctx.strokeStyle = "#ffcf66"; ctx.lineWidth = 2; for (const l of lvl.ladders) for (let y = l.topY; y < l.bottomY; y += 18) { ctx.beginPath(); ctx.moveTo(X(l.x + 6), Y(y)); ctx.lineTo(X(l.x + l.w - 6), Y(y)); ctx.stroke(); }
     for (const b of lvl.explosiveBarrels) if (!b.exploded) { ctx.fillStyle = "#ff8a3d"; ctx.fillRect(X(b.x), Y(b.y), b.w * s, b.h * s); }
-    const hs = pic("raid_hostages"); for (const h of R.hostages) if (!h.free) { ctx.fillStyle = `rgba(120,240,150,${0.3 + Math.sin(t * 4) * 0.12})`; ctx.beginPath(); ctx.arc(X(h.x), Y(h.y - 40), 30, 0, 7); ctx.fill(); if (hs) ctx.drawImage(hs, h.who * 250, 0, 250, 370, X(h.x) - 24, Y(h.y) - 70, 47, 70); }
+    const hs = pic("raid_hostages"); for (const h of R.hostages) if (!h.free) { ctx.fillStyle = `rgba(120,240,150,${0.3 + Math.sin(t * 4) * 0.12})`; ctx.beginPath(); ctx.arc(X(h.x), Y(h.y - 40), 30, 0, 7); ctx.fill(); if (hs) ctx.drawImage(hs, ...hiCell(hs, h.who * 250, 0, 250, 370), X(h.x) - 24, Y(h.y) - 70, 47, 70); }
     lvl.enemySpawns.forEach((e, i) => { const foe = R.foes ? R.foes[i] : null; if (foe && foe.dead) return; const a = e.patrolMin + 30, b = e.patrolMax - 30, ph = t * 0.5 + i, x = X((a + b) / 2 + Math.sin(ph) * (b - a) / 2), y = Y(e.y - 46), d = Math.cos(ph) > 0 ? 1 : -1; ctx.fillStyle = "rgba(255,90,70,0.28)"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + d * 74, y - 17); ctx.lineTo(x + d * 74, y + 17); ctx.fill(); ctx.fillStyle = "#ff4a3a"; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); });
     // where you come in
     const spot = [[X(g.x0) - 12, Y(GROUND_Y - 80), 1, 0], [X(R.x1) + 12, Y(GROUND_Y - 80), -1, 0], [X(R.sky), Y(TOP) - 6, 0, 1]][this.pick], pu = 8 + Math.sin(t * 7) * 7; ctx.save(); ctx.translate(spot[0] - spot[2] * pu, spot[1] - spot[3] * pu); ctx.rotate(Math.atan2(spot[3], spot[2])); ctx.fillStyle = "#7fff9a"; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-24, -20); ctx.lineTo(-24, -8); ctx.lineTo(-50, -8); ctx.lineTo(-50, 8); ctx.lineTo(-24, 8); ctx.lineTo(-24, 20); ctx.fill(); ctx.restore();

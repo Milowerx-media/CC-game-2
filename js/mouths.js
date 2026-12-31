@@ -1,8 +1,8 @@
 // Shopkeepers' mouths. While somebody is talking, his jaw drops with the words: the picture below the lip line slides down and the inside of the mouth shows.
 // lip = the line between the lips, chin = bottom of the jaw, base = where the picture stops stretching, d = widest drop. All in pixels of assets/npc_<name>.png.
 // If a picture is replaced, measure its mouth again.
-import { talkOpen } from "./beaks.js?v=578";
-import { withFace, hasFace, mouthOf } from "./faces.js?v=578";
+import { talkOpen } from "./beaks.js?v=579";
+import { withFace, hasFace, mouthOf } from "./faces.js?v=579";
 
 const M = {
   armadillo: { lip: [[92, 147], [104, 151], [115, 146], [126, 136], [137, 121]], chin: 160, base: 174, d: 8 },
@@ -30,7 +30,7 @@ export const addMouth = (key, m) => { M[key] = m; };
 const LEVELS = 6, cache = new Map(), K = 2;
 
 function build(img, m, open) {
-  const c = document.createElement("canvas"), w = img.naturalWidth || img.width, h = img.naturalHeight || img.height; c.width = w * K; c.height = h * K;
+  const c = document.createElement("canvas"), q = img.q || 1, w = (img.naturalWidth || img.width) / q, h = (img.naturalHeight || img.height) / q; c.width = w * K; c.height = h * K;
   const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.scale(K, K); g.drawImage(img, 0, 0, w, h);
   const path = (pts) => { g.beginPath(); pts.forEach((p, i) => g[i ? "lineTo" : "moveTo"](...p)); };
   if (m.swing) {
@@ -48,8 +48,8 @@ function build(img, m, open) {
     const y = lipY(x), d = drop(x), chin = Math.max(m.chin, y + 2); low.push([x, y + d]);
     if (d < 0.15) continue;
     g.clearRect(x, y, 0.5, m.base - y);
-    g.drawImage(img, x, y, 0.5, chin - y, x, y + d, 0.5, chin - y + 0.3);
-    g.drawImage(img, x, chin, 0.5, m.base - chin, x, chin + d, 0.5, m.base - chin - d);
+    g.drawImage(img, x * q, y * q, 0.5 * q, (chin - y) * q, x, y + d, 0.5, chin - y + 0.3);
+    g.drawImage(img, x * q, chin * q, 0.5 * q, (m.base - chin) * q, x, chin + d, 0.5, m.base - chin - d);
   }
   const top = []; for (let x = x0; x <= x1; x += 0.5) top.push([x, lipY(x) - 0.3]);
   path([...top, ...low.reverse()]); g.closePath(); g.fillStyle = m.metal ? "#15120c" : "#3d0d12"; g.fill();

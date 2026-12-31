@@ -1,14 +1,15 @@
 // Two bosses drawn by the owner: DR. PINFEATHER (Level 5) and HOBART (Level 7). Behaviour and drawing are both in this file.
 // Every attack gives a warning first, and every fight has an opening: Pinfeather gets winded, Hobart gets dazed when he hits a wall.
-import { TUNE } from "./feel.js?v=578";
-import { sound } from "./audio.js?v=578";
-import { bossAnim, loadBossAnim } from "./bossanim.js?v=578";
-import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=578";
+import { hiPic } from "./hires.js?v=579";
+import { TUNE } from "./feel.js?v=579";
+import { sound } from "./audio.js?v=579";
+import { bossAnim, loadBossAnim } from "./bossanim.js?v=579";
+import { ARENA_LEFT, ARENA_RIGHT, GROUND_Y } from "./level.js?v=579";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pics = {};
 export function bossPic(name) {
-  if (!pics[name]) { pics[name] = new Image(); pics[name].src = `assets/${name}.webp?v=578`; }
+  if (!pics[name]) { pics[name] = hiPic(`assets/${name}.webp?v=579`); }
   return pics[name].complete && pics[name].naturalWidth ? pics[name] : null;
 }
 
@@ -211,7 +212,7 @@ export function drawSyndicateBoss(ctx, b, time) {
   // Acting poses from the owner's cutscene set, for the moments that need a bit more acting. They fall back to the plain picture while loading.
   const pose = POSES[`${b.bossKind}_${st}`], act = pose && bossPic(pose), img = act || bossPic(name);
   if (img) {
-    const h = act ? act.naturalHeight * (hob ? 0.78 : 0.245) : hob ? 282 : name === "boss_pinfeather_attack" ? 83 : 80, w = h * img.naturalWidth / img.naturalHeight, step = side ? time * (st === "charge" || st === "scurry" ? 17 : 9) : 0;
+    const h = act ? act.naturalHeight / (act.q || 1) * (hob ? 0.78 : 0.245) : hob ? 282 : name === "boss_pinfeather_attack" ? 83 : 80, w = h * img.naturalWidth / img.naturalHeight, step = side ? time * (st === "charge" || st === "scurry" ? 17 : 9) : 0;
     const face = Math.sign(b.vx) && side && st === "idle" ? Math.sign(b.vx) : b.facing;
     ctx.save();
     ctx.translate(footX + (st === "windup" || (st === "detonate" && !hob) ? Math.sin(time * 60) * 3 : 0), footY + 6 - Math.abs(Math.sin(step)) * (side ? 12 : 0));

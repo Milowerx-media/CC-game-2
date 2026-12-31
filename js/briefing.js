@@ -5,13 +5,13 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { hiPic } from "./hires.js?v=578";
-import { faceOver } from "./faces.js?v=578";
-import { sound } from "./audio.js?v=578";
-import { talkOpen } from "./beaks.js?v=578";
-import { drawPlanted, loadPlanted, loadClose, hasClose, drawTalker } from "./poses.js?v=578";
-import { StoryScene } from "./tower.js?v=578";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=578";
+import { hiPic } from "./hires.js?v=579";
+import { faceOver } from "./faces.js?v=579";
+import { sound } from "./audio.js?v=579";
+import { talkOpen } from "./beaks.js?v=579";
+import { drawPlanted, loadPlanted, loadClose, hasClose, drawTalker } from "./poses.js?v=579";
+import { StoryScene } from "./tower.js?v=579";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=579";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -219,7 +219,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=578`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = hiPic(`${src}?v=579`); pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -235,7 +235,7 @@ const DOG = {
   explain: { lip: [[638.3, 209.3], [646.5, 218.3], [657.4, 221.6], [672.5, 216.6], [687.6, 220.2], [699.9, 216.6], [710.8, 205.1]], chin: [[704.5, 224.3], [690.3, 235.3], [673.9, 238.6], [657.4, 234.7], [643.2, 223.2]], eyes: [[645.9, 164.9], [696.6, 164.1]], hinge: 0 },
   table: { lip: [[682.5, 187.3], [686.1, 196.9], [695.7, 206.5], [709.4, 212.8], [727.2, 215.6], [736.8, 217.5], [741.7, 218.3]], chin: [[740.9, 224.3], [731.3, 231.2], [717.6, 232.5], [703.9, 227.1], [692.9, 216.1], [684.2, 198.3]], eyes: [[700.6, 156.4], [745.8, 161.9]], hinge: 0.7 },
 };
-const rooms = {}, sharp = (n) => { const i = rooms[n] || (rooms[n] = hiPic(`assets/briefing/${n}.webp?v=578`)); return i.complete && i.naturalWidth ? i : null; };
+const rooms = {}, sharp = (n) => { const i = rooms[n] || (rooms[n] = hiPic(`assets/briefing/${n}.webp?v=579`)); return i.complete && i.naturalWidth ? i : null; };
 const roomOf = (p) => sharp(`room_${p}`);
 // Which pose goes with which line. A line that isn't here keeps the pose he is in.
 const ACT = {

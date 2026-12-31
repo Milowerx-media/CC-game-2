@@ -1,9 +1,9 @@
 // LEVEL 3, HARBOR FIGHT: the front door. The 3D part (js/harbor/) is only downloaded when somebody is about to play it.
 // If a computer or phone can't do 3D, the old side view Boat Chase (js/boatrun.js) steps in, so nobody gets stuck.
-import { ART, FLIGHTS, ok } from "./skyrun.js?v=578";
-import { hiPic } from "./hires.js?v=578";
+import { ART, FLIGHTS, ok } from "./skyrun.js?v=579";
+import { hiPic } from "./hires.js?v=579";
 let mod = null;
-export function preloadHarbor() { if (!ART.harbor) ART.harbor = hiPic("assets/story/harbor.webp?v=578"); return mod || (mod = import("./harbor/harborrun.js?v=578").catch((e) => { mod = null; throw e; })); }
+export function preloadHarbor() { if (!ART.harbor) ART.harbor = hiPic("assets/story/harbor.webp?v=579"); return mod || (mod = import("./harbor/harborrun.js?v=579").catch((e) => { mod = null; throw e; })); }
 
 export class HarborRide {
   constructor(env, makeOld) { this.env = env; this.makeOld = makeOld; this.run = null; this.id = 0; }

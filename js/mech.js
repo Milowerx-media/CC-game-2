@@ -6,12 +6,12 @@
 // Buildings (js/bricks.js) break brick by brick and can be knocked over onto somebody.
 //
 // Everything is measured in pixels of the paintings: the street is y = 0, up is negative, a robot is about 1200 tall. The camera zooms out to fit both.
-import { HUE } from "./mechlines.js?v=578";
-import { sound } from "./audio.js?v=578";
-import { Bricks, City } from "./bricks.js?v=578";
-import { ART, BIKE, ok } from "./skyrun.js?v=578";
-import { hiPic } from "./hires.js?v=578";
-import { crew } from "./mechcrew.js?v=578";
+import { HUE } from "./mechlines.js?v=579";
+import { sound } from "./audio.js?v=579";
+import { Bricks, City } from "./bricks.js?v=579";
+import { ART, BIKE, ok } from "./skyrun.js?v=579";
+import { hiPic } from "./hires.js?v=579";
+import { crew } from "./mechcrew.js?v=579";
 
 const W = 1280, H = 720, G = 3000, RAD = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (t) => (t = clamp(t, 0, 1), t * t * (3 - 2 * t)), rnd = (a, b) => a + Math.random() * (b - a);
@@ -52,7 +52,7 @@ const P = {
   b_brick: {w: 447, h: 731},
   b_bank: {w: 440, h: 706}
 };
-const pics = {}; const pic = (n) => { if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/mech/${n}.webp?v=578`; } return ok(pics[n]) ? pics[n] : null; };
+const pics = {}; const pic = (n) => { if (!pics[n]) { pics[n] = new Image(); pics[n].src = `assets/mech/${n}.webp?v=579`; } return ok(pics[n]) ? pics[n] : null; };
 
 // The same picture after a beating: 1 dented, 2 cracked, 3 about to fall apart. Painted once and kept
 const worn = {}; const wornPic = (n, k) => {
@@ -157,7 +157,7 @@ class Mech {
 const SRC = { shell: "gun", rocket: "fist", feather: "storm" };
 
 export class Showdown {
-  constructor(env) { this.env = env; this.K = { P, pic, JOINTS, CORE }; this.held = {}; this.hooksOn(); for (const n in P) pic(n); pic("city"); pic("inside"); if (!ART.ride_betto) ART.ride_betto = hiPic("assets/sky/ride_betto.webp?v=578"); this.riders = []; }
+  constructor(env) { this.env = env; this.K = { P, pic, JOINTS, CORE }; this.held = {}; this.hooksOn(); for (const n in P) pic(n); pic("city"); pic("inside"); if (!ART.ride_betto) ART.ride_betto = hiPic("assets/sky/ride_betto.webp?v=579"); this.riders = []; }
 
   // snap = what was already broken off when the last try ended
   reset(snap = null) {
@@ -407,7 +407,7 @@ export class Showdown {
     else if (s.kind === "feather") { c.fillStyle = "#f6f3e6"; c.beginPath(); c.ellipse(0, 0, 80, 15, 0, 0, 7); c.fill(); c.strokeStyle = "#ffcf5a"; c.lineWidth = 5; c.beginPath(); c.moveTo(-90, 0); c.lineTo(76, 0); c.stroke(); }
     else { const [col, len, w] = { shell: ["255,85,180", 150, 21], tracer: ["255,255,255", 60, 6], laser: ["255,80,50", 130, 15] }[s.kind]; c.globalCompositeOperation = "lighter"; c.lineCap = "round"; for (const [k, al] of [[2.4, 0.35], [1, 0.95]]) { c.strokeStyle = `rgba(${col},${al})`; c.lineWidth = w * k; c.beginPath(); c.moveTo(-len, 0); c.lineTo(0, 0); c.stroke(); } } c.restore();
   }
-  drawBoom(c, w) { if (!pics.boomA) { pics.boomA = new Image(); pics.boomA.src = "assets/sky/boom.webp?v=578"; } const k = w.t / 0.7, r = 190 * w.s * (0.5 + ease(k) * 0.8); c.save(); c.translate(w.x, w.y); c.rotate(w.a); c.globalAlpha = 1 - k; c.globalCompositeOperation = "lighter"; const g = c.createRadialGradient(0, 0, 4, 0, 0, r); g.addColorStop(0, "rgba(255,250,220,1)"); g.addColorStop(0.35, w.hue ? w.hue + "e6" : "rgba(255,170,60,.9)"); g.addColorStop(1, w.hue ? w.hue + "00" : "rgba(255,60,20,0)"); c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2); c.restore(); }
+  drawBoom(c, w) { if (!pics.boomA) { pics.boomA = new Image(); pics.boomA.src = "assets/sky/boom.webp?v=579"; } const k = w.t / 0.7, r = 190 * w.s * (0.5 + ease(k) * 0.8); c.save(); c.translate(w.x, w.y); c.rotate(w.a); c.globalAlpha = 1 - k; c.globalCompositeOperation = "lighter"; const g = c.createRadialGradient(0, 0, 4, 0, 0, r); g.addColorStop(0, "rgba(255,250,220,1)"); g.addColorStop(0.35, w.hue ? w.hue + "e6" : "rgba(255,170,60,.9)"); g.addColorStop(1, w.hue ? w.hue + "00" : "rgba(255,60,20,0)"); c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2); c.restore(); }
 
   hud(c, time) {
     const h = this.hero, b = this.boss2, bar = (x, w, k, col, right) => { c.fillStyle = "rgba(10,8,12,.82)"; c.beginPath(); c.roundRect(x - 5, 87, w + 10, 30, 6); c.fill(); c.strokeStyle = "#ffd166"; c.lineWidth = 2.5; c.stroke(); const g = c.createLinearGradient(0, 92, 0, 112); g.addColorStop(0, col[0]); g.addColorStop(1, col[1]); c.fillStyle = g; const q = w * clamp(k, 0, 1); c.fillRect(right ? x + w - q : x, 92, q, 20); };

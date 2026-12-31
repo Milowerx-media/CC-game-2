@@ -1,7 +1,13 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.66, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.67, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.67: sharper characters. The "Sharpen art" job is finished
+- In (assets/hi, computers only): boss portraits for the briefings, 10 boss knockouts, Ratini on foot, 13 townspeople and 5 acting sheets, Chip, Roxie, Doc Featherstone and Madam Plume's poses, the mice (front, side, three-quarter), hostages, crates, gun barrels, the explosive barrel, the safe, Socrates walking left (goggle and cape put back, last cell is the old drawing because the new one lost his boot).
+- `tools/sharpen/unstain.py`: run after putback.py on characters. Takes the colour back from our original wherever the sharpener stained something.
+- LEFT OUT after looking: everything already in assets/hi (gang, hero and boss walk sheets: no sharper, and Caliban's face changed between steps). Milo, Dr. Hoot (both), Harry (both), Hobart's knockout, Socrates' stance and stop, mouse from behind: the character changed. Flying Wasp (face changes between drawings), gas pump, hydrant (stains), dynamite (lost its spark). freed_cheer, ratini_poses, Andy's poses: too much memory for what you see. Items and small guns: tiny on screen, not fetched. Crouch, punch and boss attack pictures: the game doesn't draw them any more.
+- js/mouths.js now measures by `img.q`, so talking mouths work on double size pictures. Any new loader: use `hiPic` and `hiCell`.
 
 ## v3.0.66: playtest fixes (Gemini's list) and sharper rooms
 - Gemini tested v3.0.62 and made its own zip. DO NOT merge that zip: it is older than the goggle, The Deep and levels 1 to 14. The list was checked against this version instead.
@@ -9,7 +15,7 @@
 - Not changed: captions still start OFF (Mike's rule), they come on by themselves when the game is muted. The walk "ghosting" isn't there: `drawSpriteFrameBlended` draws one solid drawing. Choppy walks need more drawings.
 - Sharper art in: 15 hallways, the 6 war room paintings and Blackpaw's two arm pieces, the factory front (assets/hi, computers only). `tools/sharpen/truecolor.py` = run after putback.py on BACKGROUNDS: detail from the new picture, colour from ours, back to ours where something was invented.
 - Left alone after looking at full size: the streets and level panoramas (m_) and shop interiors. Ours were already that size and the new ones are no sharper, some softer. The other ext_ buildings aren't drawn anywhere in the game. `m_pano_3_03` never finished and isn't needed.
-- STILL TO DO from Mike's finished "Sharpen art/out": f_ (bosses on foot), g_ (gang, beasts, freed), h_ (townspeople, shopkeepers), i_ (playable heroes), j_ (props). Socrates' new pictures were made from the OLD art: redo the lens and the cape button (tools/socrates).
+- The characters followed in v3.0.67.
 
 ## v3.0.65: LEVELS 1 TO 14, no halves (Mike's rule: always whole numbers in order)
 - 1 Sector 07, 2 Flooded Subways, 3 Harbor Fight, 4 The Deep, 5 Shadow-Cat Docks, 6 Clockwork Foundry, 7 The Climb, 8 Sky-Fortress, 9 Time-Warp Park, 10 Ratini's Ring, 11 Grounded, 12 City Hall Citadel, 13 Skyline Chase, 14 The Showdown.

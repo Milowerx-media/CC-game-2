@@ -1,6 +1,6 @@
 // Ratini's first visit (Level 1): he drops in front of you, insults you, calls his boys, nobody comes, he runs. Shooting him makes him flinch and complain; it takes TOUGH points to chase him off early, and then he drops money.
 // Uses his own drawings (js/ratini.js) and lines that are already recorded (ratini_4, 5, 6, 7).
-import { drawRatiniFoot } from "./ratini.js?v=578";
+import { drawRatiniFoot } from "./ratini.js?v=579";
 const GY = 636, FROM = 1450, MUST = 2000, UNTIL = 3300; // from FROM on he comes when it is quiet around you, from MUST on he comes anyway
 const TOUGH = 10, SHOT = 1, PUNCH = 2; // a shot now and then does not scare him
 const SAY = {

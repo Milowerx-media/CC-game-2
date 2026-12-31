@@ -1,9 +1,10 @@
 // RATINI'S RING: a boxing match. Test level, opened by ring.html. Nothing in the main game uses this file yet.
 // Tune the fight in ROUNDS, HERO, PUNCH, COMBOS and MOVES. Everything is measured in game units: the ring is 1280 wide, feet stand at FLOOR.
+import { hiPic } from "./hires.js?v=579";
 import { RES, RATBOX, CAPVIEW } from "./ringart.js?v=1.9";
 import { REFS, REFRES } from "./ringref.js?v=1.19";
 import { MOUTHS } from "./ringmouths.js?v=1.17";
-export const VERSION = "1.23";
+export const VERSION = "1.24";
 export const FLOOR = 575, LEFT = 170, RIGHT = 1110, DEEP = 115;
 // Depth: z = -DEEP at the back ropes, +DEEP at the front. DZ = how much closer together things are front to back than side to side.
 const TURN = 0.42; // how far round they have to be before you see fronts and backs
@@ -74,8 +75,8 @@ const RAT = {
 };
 const pics = {}, done = {};
 function pic(n) { // every picture is unpacked once into a canvas, so nothing has to be unpacked again in the middle of a fight
-  if (done[n]) return done[n]; if (!pics[n]) { pics[n] = new Image(); pics[n].src = "assets/" + n; } const i = pics[n]; if (!i.complete || !i.naturalWidth) return null;
-  const c = document.createElement("canvas"); c.width = c.naturalWidth = i.naturalWidth; c.height = c.naturalHeight = i.naturalHeight; c.getContext("2d").drawImage(i, 0, 0); return done[n] = c;
+  if (done[n]) return done[n]; if (!pics[n]) { if (n === "ratini_foot.webp") pics[n] = hiPic("assets/" + n); else { pics[n] = new Image(); pics[n].src = "assets/" + n; } } const i = pics[n]; if (!i.complete || !i.naturalWidth) return null;
+  const c = document.createElement("canvas"); c.width = c.naturalWidth = i.naturalWidth; c.height = c.naturalHeight = i.naturalHeight; c.q = i.q || 1; c.getContext("2d").drawImage(i, 0, 0); return done[n] = c;
 }
 const layer = (w, h, f) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; f(x); return c; };
 const BACK = "hall_roxy_theater.webp", VIEWS = "ring/captain_views.webp", RATS = "ring/ratini_box.webp", RATC = "ring/ratini_corner.webp", THUG = "ring/corner_thug.webp", PET = "ring/corner_petra.webp", STROLL = "ring/petra_walk.webp", SIT = "ring/corner_captain.webp", YAY = "poses/cockatoo/05_fist_raised_cheer.webp", REF = "ring/referee.webp", LIPS = "ring/mouths.webp?v=1.17";
@@ -622,7 +623,7 @@ export class Ring {
     const A = RAT[p], flip = A.d === look ? 1 : -1, k = 1.02, X = (q) => (q[0] - 180) * k * flip, Y = (q) => -(376 - q[1]) * k * sq, B = (q) => bend * ((376 - q[1]) / 380) ** 2;
     this.shadow(ctx, R.x + dx + (rot ? 90 : 0), FLOOR + 2, rot ? 160 : 95);
     ctx.save(); ctx.translate(R.x + dx, FLOOR + dy); if (rot) { if (s === "down") ctx.translate(10, -84 * Math.min(1, rot)); ctx.rotate(rot); }
-    ctx.save(); ctx.scale(flip, 1); bent(ctx, a, p % 4 * 360, (p >> 2) * 380, 360, 376, 360 * k, 376 * k * sq, bend * flip, R.flash * 0.7); ctx.restore();
+    ctx.save(); ctx.scale(flip, 1); bent(ctx, a, p % 4 * 360 * a.q, (p >> 2) * 380 * a.q, 360 * a.q, 376 * a.q, 360 * k, 376 * k * sq, bend * flip, R.flash * 0.7); ctx.restore();
     glove(ctx, X(A.b) + B(A.b), Y(A.b), r2 * (p === 7 ? 0.8 : 1), A.d === look || p === 6 ? -look : look, 0.2);
     if (P.red && s !== "flee") { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (const e of A.e) { const x = X(e) + B(e), y = Y(e), r = 17 + Math.sin(T * 9) * 3, g = ctx.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, "rgba(255,120,90,1)"); g.addColorStop(0.3, "rgba(255,20,10,.85)"); g.addColorStop(1, "rgba(255,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); } ctx.restore(); }
     if (A.n && s !== "flee") { const x = X(A.n) + B(A.n), y = Y(A.n); ctx.save(); ctx.translate(x, y); ctx.strokeStyle = "#c79a3a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-30, -62); ctx.quadraticCurveTo(0, 6, 30, -62); ctx.stroke(); radioPart(ctx, 0.8, T); ctx.restore(); }

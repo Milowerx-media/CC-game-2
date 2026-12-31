@@ -1,20 +1,20 @@
 // Real walking, shooting and stomping drawings for the bosses, instead of one picture rocking back and forth.
 // Every sheet is 4 across, 4 down: two rows of walking, one row of shooting (brace, raise, fire, lower), one row of stomping (crouch, rear up, slam, recover).
 // All drawings face right and stand on the same ground line. Until a sheet has loaded, or if one is missing, the old picture is used.
-import { hiPic } from "./hires.js?v=578";
-import { SHEETS, KO } from "./bosssheets.js?v=578";
+import { hiPic } from "./hires.js?v=579";
+import { SHEETS, KO } from "./bosssheets.js?v=579";
 
 const pics = {};
 function sheet(kind) {
   if (!SHEETS[kind]) return null;
-  if (!pics[kind]) { pics[kind] = hiPic(`assets/boss_${kind}_anim.webp?v=578`); }
+  if (!pics[kind]) { pics[kind] = hiPic(`assets/boss_${kind}_anim.webp?v=579`); }
   return pics[kind].complete && pics[kind].naturalWidth ? pics[kind] : null;
 }
 export const loadBossAnim = (kind) => { if (kind) { sheet(kind); koSheet(kind); } };
 const koPics = {};
 function koSheet(kind) {
   if (!KO[kind]) return null;
-  if (!koPics[kind]) { koPics[kind] = new Image(); koPics[kind].src = `assets/boss_${kind}_ko.webp?v=578`; }
+  if (!koPics[kind]) { koPics[kind] = hiPic(`assets/boss_${kind}_ko.webp?v=579`); }
   return koPics[kind].complete && koPics[kind].naturalWidth ? koPics[kind] : null;
 }
 // The knockout, step by step: hit, stagger back, thrown off his feet, lands, bounces, stays down.
@@ -31,7 +31,7 @@ export function drawKo(ctx, kind, t, x, groundY, facing) {
   const S = KO[kind], k = SHEETS[kind].scale, p = koPose(t);
   ctx.save(); ctx.fillStyle = `rgba(0,0,0,${0.42 - p.up * 0.003})`; ctx.beginPath(); ctx.ellipse(x - facing * p.back, groundY + 5, (p.frame === 3 ? 170 : 100) * k, 13 * k + 2, 0, 0, 7); ctx.fill();
   ctx.translate(x - facing * p.back, groundY + 6 - p.up * Math.min(1, k * 1.2)); ctx.scale(facing, 1); ctx.rotate(p.tilt);
-  const put = () => ctx.drawImage(img, p.frame * S.w, 0, S.w, S.h, -S.ax * k, -S.foot * k, S.w * k, S.h * k);
+  const put = () => ctx.drawImage(img, p.frame * S.w * (img.q || 1), 0, S.w * (img.q || 1), S.h * (img.q || 1), -S.ax * k, -S.foot * k, S.w * k, S.h * k);
   put();
   if (t < 0.36 && Math.floor(t * 22) % 2 === 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha *= 0.55; put(); }
   ctx.restore();

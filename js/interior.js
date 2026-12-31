@@ -1,11 +1,11 @@
 // Full-Screen 3/4 Perspective Explorable Building Interiors & Interactive NPC Dialogue
 // Renders directly over the rich photographic Trader Outpost & Brick Hideout art with true perspective depth!
-import { drawDust } from "./depth.js?v=578";
-import { hiCell } from "./hires.js?v=578";
-import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=578";
-import { HERO_SIZE } from "./entities.js?v=578";
-import { sound } from "./audio.js?v=578";
-import { talkingPicture, paintedFace } from "./mouths.js?v=578";
+import { drawDust } from "./depth.js?v=579";
+import { hiCell } from "./hires.js?v=579";
+import { hasPoses, drawPosed, loadPoses } from "./folkposes.js?v=579";
+import { HERO_SIZE } from "./entities.js?v=579";
+import { sound } from "./audio.js?v=579";
+import { talkingPicture, paintedFace } from "./mouths.js?v=579";
 
 // Whose voice is playing? game.js tells us, and that shopkeeper's mouth moves.
 let npcTalks = () => false;
@@ -1778,7 +1778,7 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
       ctx.clip();
       ctx.drawImage(
         actSheet,
-        col * 256, row * 256, 256, 256,
+        ...hiCell(actSheet, col * 256, row * 256, 256, 256),
         -cellDraw * 0.5, -cellDraw * showFrac, cellDraw, cellDraw
       );
       // Soft contact shadow along the wooden desk top edge so he blends naturally behind the counter!
@@ -1793,13 +1793,13 @@ function drawNPC(ctx, assets, npc, isNear, isSpeaking, time, inputProfile = "key
       ctx.clip();
       ctx.drawImage(
         actSheet,
-        col * 256, row * 256, 256, 256,
+        ...hiCell(actSheet, col * 256, row * 256, 256, 256),
         -cellDraw * 0.5, -renderH + renderH * 0.36 - (cellDraw - renderH) * 0.5, cellDraw, cellDraw
       );
     } else {
       ctx.drawImage(
         actSheet,
-        col * 256, row * 256, 256, 256,
+        ...hiCell(actSheet, col * 256, row * 256, 256, 256),
         -cellDraw * 0.5, -cellDraw * (244 / 256) + 4, cellDraw, cellDraw
       );
     }
