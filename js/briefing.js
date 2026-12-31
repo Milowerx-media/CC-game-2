@@ -5,12 +5,12 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { faceOver } from "./faces.js?v=576";
-import { sound } from "./audio.js?v=576";
-import { talkOpen } from "./beaks.js?v=576";
-import { drawPlanted, loadPlanted, loadClose, hasClose, drawTalker } from "./poses.js?v=576";
-import { StoryScene } from "./tower.js?v=576";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=576";
+import { faceOver } from "./faces.js?v=577";
+import { sound } from "./audio.js?v=577";
+import { talkOpen } from "./beaks.js?v=577";
+import { drawPlanted, loadPlanted, loadClose, hasClose, drawTalker } from "./poses.js?v=577";
+import { StoryScene } from "./tower.js?v=577";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=577";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -218,7 +218,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=576`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=577`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -356,7 +356,7 @@ export class Briefing {
     if (cheer) this.shout(ctx, b.text); else if (this.words !== false) this.caption(ctx, b);
     if (b.role) this.nameCard(ctx, b);
     ctx.textAlign = "left"; ctx.font = "900 15px Inter, sans-serif"; ctx.fillStyle = "#ffc845";
-    ctx.fillText(this.num === "end" ? "WAR ROOM // MISSION COMPLETE" : `WAR ROOM // ${{ climb: "LEVEL 6 BRIEFING", showdown: "LEVEL 12 BRIEFING", 3: "HARBOR BRIEFING", 7: "CITY HALL BRIEFING" }[this.num] || `LEVEL ${{ 4: 5, 5: 7, 6: 8, 8: 11 }[this.num] || this.num} BRIEFING`}`, 34, 38);
+    ctx.fillText(this.num === "end" ? "WAR ROOM // MISSION COMPLETE" : `WAR ROOM // ${{ climb: "LEVEL 7 BRIEFING", showdown: "LEVEL 14 BRIEFING", 3: "HARBOR BRIEFING", 7: "CITY HALL BRIEFING" }[this.num] || `LEVEL ${{ 4: 6, 5: 8, 6: 9, 8: 13 }[this.num] || this.num} BRIEFING`}`, 34, 38);
     const f = Math.max(0, 1 - this.t / 0.45); if (f > 0) { ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
   }
 

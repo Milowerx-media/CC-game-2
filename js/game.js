@@ -1,41 +1,41 @@
-import { Rival } from "./rival.js?v=576";
-import { startTeaching, teach, teachAgain, teaching } from "./teach.js?v=576";
-import { drawRadio } from "./radio.js?v=576";
-import { KO, SHEETS } from "./bosssheets.js?v=576";
-import { KO_TIME, koPose } from "./bossanim.js?v=576";
-import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=576";
-import { loadBossAnim } from "./bossanim.js?v=576";
-import { Climb } from "./climb.js?v=576";
-import { Grounded } from "./grounded.js?v=576";
-import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=576";
-import { walkDepth } from "./depth.js?v=576";
-import { Sylvan } from "./sylvan.js?v=576";
-import { Showdown } from "./mech.js?v=576";
-import { closerBeast, updateBeasts } from "./beasts.js?v=576";
-import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=576";
-import { SquadRun } from "./squadrun.js?v=576";
-import { Briefing, BRIEFINGS } from "./briefing.js?v=576";
-import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=576";
-import { PARTS, WHISPERS, partOf } from "./tower.js?v=576";
-import { FREED, updateFreed } from "./redeyes.js?v=576";
-import { JoinScreen, seats, seated, padOf, SEATS, TAG_COLORS } from "./join.js?v=576";
-import { AssetStore } from "./sprites.js?v=576";
-import { sound } from "./audio.js?v=576";
-import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, setCrew, setHeat, takeFreeze } from "./feel.js?v=576";
-import { RECORDED_CLIPS, voices } from "./voices.js?v=576";
-import { Reveal } from "./reveal.js?v=576";
-import { Credits } from "./credits.js?v=576";
-import { BARRELS } from "./barrels.js?v=576";
-import { LockpickMinigame } from "./lockpick.js?v=576";
-import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=576";
-import { SkyRun, FLIGHTS } from "./skyrun.js?v=576";
-import { BoatRun } from "./boatrun.js?v=576";
-import { RingBout } from "./ringbout.js?v=576";
-import { hiPic } from "./hires.js?v=576";
-import { Undersea, loadSea } from "./undersea.js?v=576";
-import { HarborRide, preloadHarbor } from "./harborride.js?v=576";
-import { LevelCuts } from "./levelcuts.js?v=576";
-import { DEV, DevTools } from "./devmode.js?v=576";
+import { Rival } from "./rival.js?v=577";
+import { startTeaching, teach, teachAgain, teaching } from "./teach.js?v=577";
+import { drawRadio } from "./radio.js?v=577";
+import { KO, SHEETS } from "./bosssheets.js?v=577";
+import { KO_TIME, koPose } from "./bossanim.js?v=577";
+import { drawStormRain, drawStormSky, storm, startStorm, stopStorm, updateStorm } from "./storm.js?v=577";
+import { loadBossAnim } from "./bossanim.js?v=577";
+import { Climb } from "./climb.js?v=577";
+import { Grounded } from "./grounded.js?v=577";
+import { Highrise, TOWERS, clearRoad, holdRoad } from "./highrise.js?v=577";
+import { walkDepth } from "./depth.js?v=577";
+import { Sylvan } from "./sylvan.js?v=577";
+import { Showdown } from "./mech.js?v=577";
+import { closerBeast, updateBeasts } from "./beasts.js?v=577";
+import { GUNS, WHERE, gunHit, isGun, moveGun, takeGun } from "./arsenal.js?v=577";
+import { SquadRun } from "./squadrun.js?v=577";
+import { Briefing, BRIEFINGS } from "./briefing.js?v=577";
+import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=577";
+import { PARTS, WHISPERS, partOf } from "./tower.js?v=577";
+import { FREED, updateFreed } from "./redeyes.js?v=577";
+import { JoinScreen, seats, seated, padOf, SEATS, TAG_COLORS } from "./join.js?v=577";
+import { AssetStore } from "./sprites.js?v=577";
+import { sound } from "./audio.js?v=577";
+import { HITS, TUNE, armBoss, askFreeze, heatOf, recordBest, runBoss, setCrew, setHeat, takeFreeze } from "./feel.js?v=577";
+import { RECORDED_CLIPS, voices } from "./voices.js?v=577";
+import { Reveal } from "./reveal.js?v=577";
+import { Credits } from "./credits.js?v=577";
+import { BARRELS } from "./barrels.js?v=577";
+import { LockpickMinigame } from "./lockpick.js?v=577";
+import { CodePuzzle, FusePuzzle } from "./puzzles.js?v=577";
+import { SkyRun, FLIGHTS } from "./skyrun.js?v=577";
+import { BoatRun } from "./boatrun.js?v=577";
+import { RingBout } from "./ringbout.js?v=577";
+import { hiPic } from "./hires.js?v=577";
+import { Undersea, loadSea } from "./undersea.js?v=577";
+import { HarborRide, preloadHarbor } from "./harborride.js?v=577";
+import { LevelCuts } from "./levelcuts.js?v=577";
+import { DEV, DevTools } from "./devmode.js?v=577";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
@@ -50,7 +50,7 @@ import {
   ZONES,
   createHallwayFloorData,
   createLevelData
-} from "./level.js?v=576";
+} from "./level.js?v=577";
 import {
   BarrelToadMiniBoss,
   CableTarantulaMiniBoss,
@@ -68,14 +68,14 @@ import {
   SparksWaspMiniBoss,
   TireBruiserMiniBoss,
   aabbOverlap
-} from "./entities.js?v=576";
-import { talkOpen } from "./beaks.js?v=576";
-import { KINDS, steerMagic } from "./magic.js?v=576";
-import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=576";
-import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=576";
-import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=576";
-import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=576";
-import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=576";
+} from "./entities.js?v=577";
+import { talkOpen } from "./beaks.js?v=577";
+import { KINDS, steerMagic } from "./magic.js?v=577";
+import { addHuts, blastGrids, heroMeetsBlocks, ledges, punchGrids, shotMeets, solidAt, villainMeetsBlocks } from "./blocks.js?v=577";
+import { RaidPlan, buildRaid, burstDoor, hears, isCalm, raidThink, startAt, stunNear, updateRaid } from "./raid.js?v=577";
+import { drawPlayer, FXManager, computeCameraZoomTransform, drawForegroundPass, drawWorldFX, isHazardActive, renderGame, setTalkCheck } from "./renderer.js?v=577";
+import { ALBUMS, Jukebox, hasFoundCd, markCdFound } from "./jukebox.js?v=577";
+import { createInteriorSession, renderDialoguePortrait, renderInterior, resetInteriorGifts, setNpcTalkCheck, interiorJump, updateInterior } from "./interior.js?v=577";
 import {
   BOMB_CATALOG,
   BOMB_ORDER,
@@ -103,11 +103,11 @@ import {
   rollRandomScavengeItem,
   saveWarpProgress,
   sellAllJunk
-} from "./economy.js?v=576";
-import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=576";
-import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=576";
+} from "./economy.js?v=577";
+import { drawColorItemArt, drawEllayCityMap, drawPhoneRadsGauge, drawStatHeroPortrait, hitTestEllayMap } from "./phone_ui.js?v=577";
+import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, saveCampaignProgress } from "./save.js?v=577";
 
-export const GAME_VERSION = "v3.0.64";
+export const GAME_VERSION = "v3.0.65";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
 
@@ -1838,7 +1838,7 @@ function selectLevel(idx, autoHero = true, ride = "") {
   state.pickRide = ride; // "boat", "climb" or "grounded": the rides that are levels of their own
   state.levelIndex = Math.max(0, Math.min(CAMPAIGN_LEVELS.length - 1, idx));
   if (autoHero && LEVEL_AUTO_HERO[state.levelIndex]) {
-    state.selectedHero = LEVEL_AUTO_HERO[state.levelIndex];
+    state.selectedHero = ride === "sea" ? "cockatoo" : LEVEL_AUTO_HERO[state.levelIndex]; // the Captain has all his swimming drawings
     if (ui.selectCockatoo) ui.selectCockatoo.classList.toggle("selected", state.selectedHero === "cockatoo");
     if (ui.selectPetra) ui.selectPetra.classList.toggle("selected", state.selectedHero === "petra");
     if (ui.selectSocrates) ui.selectSocrates.classList.toggle("selected", state.selectedHero === "socrates");
@@ -2005,7 +2005,7 @@ function renderStoryBeat() {
   briefingScene.words = gameSettings.captions || !voices.recorded(beat.id) || voices.muted || voices.voiceVol <= 0.001 || voices.masterVol <= 0.001;
   briefingScene.beat(beat);
   if (/_start_\d/.test(beat.id || "")) { (voices.said || (voices.said = [])).push(beat.id); if (voices.said.length > 5) voices.said.shift(); } // borrowed from the street: nobody says it again a minute later
-  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=576`, onEnd: () => sound.jukeStop() });
+  if (beat.music) sound.jukePlay({ key: `mz_${beat.music}`, url: `assets/music/mile_zero/${beat.music}?v=577`, onEnd: () => sound.jukeStop() });
   if (beat.quiet) sound.jukeStop(); // the song drops out so you can hear the static
   if (beat.text) voices.speakLine(beat.id, beat.text, beat.who); else voices.stopSpeech();
 }
@@ -2250,10 +2250,10 @@ function ratiniTalks(dt, health) {
   voices.speakLine(line.id, line.text, "ratini");
 }
 
-// === LEVEL 8: HOVER BIKES (the level itself lives in skyrun.js) ===
+// === LEVEL 9: HOVER BIKES (the level itself lives in skyrun.js) ===
 let skyRun = null, boatRun = null, squadRun = null;
 const skyHooks = {
-  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 11 // ${name}`; },
+  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 13 // ${name}`; },
   hp: () => { syncHpHud(); syncP2Hud(); syncPowerupHud(); },
   rumble: (a, b, ms) => rumbleGamepad(a, b, ms),
   quip: (kind) => voices.sayCombatQuip(state.selectedHero, kind, kind === "victory"),
@@ -2273,7 +2273,7 @@ const skyHooks = {
     if (ui.bossTitle) ui.bossTitle.textContent = title;
     if (ui.bossBarFill) ui.bossBarFill.style.width = "100%";
     ui.bossHud.classList.remove("hidden");
-    showBanner("LEVEL 11 FINAL BOSS", "EMPEROR CALIBAN: CLIMB OR DIVE PAST HIS FLAMES!", 3);
+    showBanner("LEVEL 13 FINAL BOSS", "EMPEROR CALIBAN: CLIMB OR DIVE PAST HIS FLAMES!", 3);
     voices.bossKind = state.sky ? "caliban" : state.boss.bossKind || "caliban";
     voices.sayCombatQuip(state.selectedHero, "boss", true);
   },
@@ -2363,7 +2363,7 @@ function startClimb(floor = 0) {
   sound.setBossMode(false); sound.setInteriorMode(false);
   ui.bossHud.classList.add("hidden");
   syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
-  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 6 / ${LEVELS_SHOWN}`;
+  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 7 / ${LEVELS_SHOWN}`;
   setMode("playing");
   showBanner("THE CLIMB", "GET TO THE ROOF!", 2.6);
 }
@@ -2457,7 +2457,7 @@ function goHome() {
 let groundRun = null;
 const groundHooks = {
   ...climbHooks,
-  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 9 // ${name}`; },
+  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 11 // ${name}`; },
   escaped: () => { state.flight = null; state.sky = null; startGame(false, true); saveCampaignProgress(state); }
 };
 function startGrounded(stop = 0, falling = false) {
@@ -2473,15 +2473,15 @@ function startGrounded(stop = 0, falling = false) {
   sound.setBossMode(false); sound.setInteriorMode(false);
   ui.bossHud.classList.add("hidden");
   syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
-  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 9 / ${LEVELS_SHOWN}`;
+  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 11 / ${LEVELS_SHOWN}`;
   setMode("playing");
-  if (!falling) showBanner("LEVEL 9 // GROUNDED", stop ? "BACK ON THE BIKE!" : "HANG ON!", 2.4);
+  if (!falling) showBanner("LEVEL 11 // GROUNDED", stop ? "BACK ON THE BIKE!" : "HANG ON!", 2.4);
 }
 // The Showdown (js/mech.js): two giant robots. snap = which of Caliban's arms and legs were already gone when you were beaten.
 let mechRun = null;
 const mechHooks = {
   ...climbHooks,
-  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 12 // ${name}`; },
+  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 14 // ${name}`; },
   line: (id, text, who) => { if (RECORDED_CLIPS.has(id)) voices.speakLine(id, text, who); },
   won: () => { state.flight = null; state.sky = null; sound.setBossMode(false); mechWon(); }
 };
@@ -2493,10 +2493,10 @@ function startShowdown(snap = null) {
   state.pickRide = ""; state.levelIndex = CAMPAIGN_LEVELS.length - 1; const kept = [state.score, state.kills]; state.flight = { num: 9, dist: 0, mech: true, snap }; prepareRide(); [state.score, state.kills] = kept; state.player.setCharacter("cockatoo"); // the Captain is in the head, whoever you are
   if (!mechRun) mechRun = new Showdown({ state, fx, assets, hooks: mechHooks, extraPads, input: () => getActiveInputProfile(), onStop: (q) => { state.flight.snap = q; state.flight.dist = Object.keys(q.lost).length; triggerCampaignAutoSave("CHECKPOINT"); } });
   mechRun.reset(snap); state.sky = mechRun; leavePictures(); sound.setInteriorMode(false); ui.bossHud.classList.add("hidden"); syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
-  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 12 / ${LEVELS_SHOWN}`; setMode("playing");
+  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 14 / ${LEVELS_SHOWN}`; setMode("playing");
 }
 function mechWon() { openBriefing("end", () => credits.open(() => setMode("victory"))); }
-function groundedCard() { state.levelIndex = 6; setMode("levelcard"); cuts.card({ num: state.selectedHero === "betto" || heroTaken("betto") ? "grounded_b" : "grounded", shown: 9, title: "GROUNDED", onDone: () => startFlight(7) }); }
+function groundedCard() { state.levelIndex = 6; setMode("levelcard"); cuts.card({ num: state.selectedHero === "betto" || heroTaken("betto") ? "grounded_b" : "grounded", shown: 11, title: "GROUNDED", onDone: () => startFlight(7) }); }
 
 // Ratini's Ring (js/ringbout.js, ring.html): he grabs the Power Tube at the end of Level 8 and you have to box him for it. round = 0 to 2.
 const bout = new RingBout();
@@ -2515,7 +2515,7 @@ function startRing(round = 0) {
 let seaRun = null; const seaRides = {};
 const seaHooks = {
   ...climbHooks, quip: skyHooks.quip,
-  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 3\u00bd // ${name}`; },
+  zone: (name) => { if (ui.zoneName) ui.zoneName.textContent = `LEVEL 4 // ${name}`; },
   orca: () => { sound.setBossMode(true); sound.playBossRoar(); if (ui.bossTitle) ui.bossTitle.textContent = "THE MUTANT ORCA"; if (ui.bossBarFill) ui.bossBarFill.style.width = "100%"; ui.bossHud.classList.remove("hidden"); showBanner("SOMETHING BIG IS COMING", "THE MUTANT ORCA!", 2.6); },
   surfacing: () => { sound.playVictory(); showBanner("THERE'S THE LADDER!", "UP TO THE DOCKS!", 2.4); },
   docked: () => { state.flight = null; state.sky = null; sound.setBossMode(false); ui.bossHud.classList.add("hidden"); startGame(false, true); saveCampaignProgress(state); }
@@ -2526,26 +2526,26 @@ function startSea(stop = 0) {
   prepareRide();
   if (!seaRun) seaRun = new Undersea({ state, fx, assets, hooks: seaHooks, onStop: (i) => { state.flight.dist = i; triggerCampaignAutoSave("CHECKPOINT"); },
     say: (id, text) => { if (!voices.recorded(id)) return false; voices.speakLine(id, text, "socrates"); return true; }, talking: () => voices.isSpeakerTalking("socrates"), captions: () => gameSettings.speechBubbles || voices.muted || !voices.ttsEnabled,
-    ride: (who) => seaRides[who] || (seaRides[who] = hiPic(`assets/sky/ride_${who}.webp?v=576`)), tips: () => SEA_TIPS[touchUiEnabled && !gamepadState.connected ? "touch" : gamepadState.connected && lastDevice === "pad" ? "pad" : "keyboard"] });
+    ride: (who) => seaRides[who] || (seaRides[who] = hiPic(`assets/sky/ride_${who}.webp?v=577`)), tips: () => SEA_TIPS[touchUiEnabled && !gamepadState.connected ? "touch" : gamepadState.connected && lastDevice === "pad" ? "pad" : "keyboard"] });
   seaRun.reset(stop); state.sky = seaRun; leavePictures(); sound.setBossMode(false); sound.setInteriorMode(false); ui.bossHud.classList.add("hidden");
-  syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud(); if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 3\u00bd / ${LEVELS_SHOWN}`; setMode("playing");
+  syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud(); if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = `LEVEL 4 / ${LEVELS_SHOWN}`; setMode("playing");
   const who = state.player.characterId; if (who !== state.selectedHero) { if (ui.hudCallsign) ui.hudCallsign.textContent = HERO_ROSTER[who].callsign; if (ui.portraitRing) for (const n of ["petra", "socrates", "betto"]) ui.portraitRing.classList.toggle(n, n === who); } // Socrates is in the infirmary: somebody else swims
-  if (stop) showBanner("LEVEL 3\u00bd // THE DEEP", "BACK IN THE WATER!", 2.2);
+  if (stop) showBanner("LEVEL 4 // THE DEEP", "BACK IN THE WATER!", 2.2);
 }
 
 // Rides that count as levels. key = data-ride on the title screen and "stage" in a save. idx = the level each one leads to.
 const RIDES = {
   boat: { shown: 3, title: "HARBOR FIGHT", problem: "There's a storm over the harbor and the only way to the docks is by water. General Fang's speedboats know you're coming!" },
-  sea: { shown: "3\u00bd", title: "THE DEEP", problem: "Something rammed the boat and it is going down! Swim for the docks, and stay close to the bubbles." },
-  climb: { shown: 6, title: "THE CLIMB", problem: "The way up to the Sky-Fortress is in pieces. The squad can only land on the roof of a bombed-out tower, and somebody took out the stairs!" },
-  ring: { shown: "8\u00bd", title: "RATINI'S RING", problem: "Ratini grabbed the Power Tube and hung it around his neck. He says you can't beat him for it. Not in HIS ring!" },
-  grounded: { shown: 9, title: "GROUNDED", problem: "Shot down over the badlands! No helium, one of the team is captured, and the only way out is across the valley floor." },
-  mech: { shown: 12, title: "THE SHOWDOWN", problem: "Caliban is walking on the city in a robot forty stories tall. Good thing Socrates never throws anything away!" }
+  sea: { shown: 4, title: "THE DEEP", problem: "Something rammed the boat and it is going down! Swim for the docks, and stay close to the bubbles." },
+  climb: { shown: 7, title: "THE CLIMB", problem: "The way up to the Sky-Fortress is in pieces. The squad can only land on the roof of a bombed-out tower, and somebody took out the stairs!" },
+  ring: { shown: 10, title: "RATINI'S RING", problem: "Ratini grabbed the Power Tube and hung it around his neck. He says you can't beat him for it. Not in HIS ring!" },
+  grounded: { shown: 11, title: "GROUNDED", problem: "Shot down over the badlands! No helium, one of the team is captured, and the only way out is across the valley floor." },
+  mech: { shown: 14, title: "THE SHOWDOWN", problem: "Caliban is walking on the city in a robot forty stories tall. Good thing Socrates never throws anything away!" }
 };
 const NEXT_RIDE = { 2: "boat", 4: "climb", 6: "ring" };
 const shownNum = (meta) => (RIDES[state.pickRide] || meta).shown;
 const beginRide = { boat: () => openBriefing(3, () => startFlight(3)), sea: () => startSea(), climb: () => openBriefing("climb", () => startClimb()), ring: () => startRing(), grounded: () => groundedCard(), mech: () => showdownStory() };
-function showdownStory() { state.levelIndex = 7; openBriefing("showdown", () => { setMode("levelcard"); cuts.card({ num: "showdown", shown: 12, title: "THE SHOWDOWN", onDone: () => openBriefing("cockpit", () => startShowdown()) }); }); }
+function showdownStory() { state.levelIndex = 7; openBriefing("showdown", () => { setMode("levelcard"); cuts.card({ num: "showdown", shown: 14, title: "THE SHOWDOWN", onDone: () => openBriefing("cockpit", () => startShowdown()) }); }); }
 
 // The ride to the next level. The old level stays loaded behind it; the new one is built on arrival.
 function startFlight(num, dist = 0) {
@@ -2564,10 +2564,10 @@ function startFlight(num, dist = 0) {
   sound.setBossMode(false); sound.setInteriorMode(false);
   ui.bossHud.classList.add("hidden");
   syncHeroIdentity(); syncHpHud(); syncP2Hud(); syncScoreHud(); syncCapsHud(); syncPowerupHud();
-  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = byBoat ? `LEVEL 3 / ${LEVELS_SHOWN}` : squad ? `LEVEL 9 / ${LEVELS_SHOWN}` : "IN FLIGHT";
+  if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = byBoat ? `LEVEL 3 / ${LEVELS_SHOWN}` : squad ? `LEVEL 11 / ${LEVELS_SHOWN}` : "IN FLIGHT";
   if (ui.zoneName) ui.zoneName.textContent = `NEXT STOP // ${CAMPAIGN_LEVELS[num - 1].title}`;
   setMode("playing");
-  if (squad) { if (ui.zoneName) ui.zoneName.textContent = "LEVEL 9 // OVER THE CITY"; if (dist) showBanner("LEVEL 9 // GROUNDED", "BACK IN THE AIR!", 2); }
+  if (squad) { if (ui.zoneName) ui.zoneName.textContent = "LEVEL 11 // OVER THE CITY"; if (dist) showBanner("LEVEL 11 // GROUNDED", "BACK IN THE AIR!", 2); }
   else showBanner(byBoat ? "LEVEL 3 // HARBOR FIGHT" : "NEXT STOP", CAMPAIGN_LEVELS[num - 1].title, 2.6);
   if (!dist && !squad) voices.speakLine(`${byBoat ? "boat" : "flight"}_${num}`, FLIGHTS[num].line, FLIGHTS[num].who);
 }
@@ -3334,7 +3334,7 @@ function gunReveal(kind, bought = false) {
   if (seen[kind] && !bought) return;
   seen[kind] = true;
   resetTouchInputs(); input.shoot = input.mouseShoot = input.touchShoot = false;
-  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=576`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
+  reveal.open({ title: "NEW GUN!", prizes: [isGun(kind) ? { art: `assets/guns/${kind}.webp?v=577`, big: true, name: GUNS[kind].name, desc: GUNS[kind].desc, color: GUNS[kind].color } : kind === "bazooka" ? { art: "assets/items/bazooka.png", big: true, name: "BAZOOKA", desc: "Ten rockets. Aim for the big ones.", color: "#ff7a4d" } : { barrel: kind, name: B.name, desc: B.desc, color: `rgb(${B.glow})` }] });
 }
 if (document.fonts && document.fonts.load) document.fonts.load("400 40px CutHeadline").catch(() => {});
 
@@ -3413,7 +3413,7 @@ function showLevelComplete(note = "") {
   cuts.complete({
     part: partOf(state.levelIndex), num: meta.shown, title: meta.title, rank, note: [`RANK ${rank}: +${prize} 💧`, bestLine, note].filter(Boolean).join("  •  "),
     line: next && next.num === 7 ? { name: "RATINI", text: "Yoink! Ooh, nice tube! You want it back, birdbrain? Come to MY ring and get it!" } : beat ? { name: beat.speakerName, text: beat.text } : null,
-    nextLabel: next ? `${{ 3: "LEVEL 3: HARBOR FIGHT", 5: "LEVEL 6: THE CLIMB", 7: "LEVEL 8\u00bd: RATINI'S RING" }[next.num] || `${FLIGHTS[next.num] ? "FLY TO LEVEL" : "LEVEL"} ${next.shown}`} →  (A)` : "LEVEL 12: THE SHOWDOWN →  (A)",
+    nextLabel: next ? `${{ 3: "LEVEL 3: HARBOR FIGHT", 5: "LEVEL 7: THE CLIMB", 7: "LEVEL 10: RATINI'S RING" }[next.num] || `${FLIGHTS[next.num] ? "FLY TO LEVEL" : "LEVEL"} ${next.shown}`} →  (A)` : "LEVEL 14: THE SHOWDOWN →  (A)",
     stats: [
       ["SCORE", state.score],
       ["SET FREE", FREED.run],
@@ -4009,7 +4009,7 @@ function teleportToDistrict(targetLevelIdx) {
   setMode("playing");
   fx.addShockwave(state.player.cx, state.player.cy, 160, "#38e8ff");
   fx.burstSparks(state.player.cx, state.player.cy, 28, "#7eefff");
-  showBanner("⚡ SOCRATES'S WARP-BEACON", `TELEPORTED TO ${dist.name} (LEVEL ${clamped + 1})!`, 2.6);
+  showBanner("⚡ SOCRATES'S WARP-BEACON", `TELEPORTED TO ${dist.name} (LEVEL ${CAMPAIGN_LEVELS[clamped].shown})!`, 2.6);
   voices.sayCombatQuip(state.selectedHero, "powerup");
 }
 
@@ -4184,7 +4184,7 @@ function renderEllayMapPanel() {
   const canWarpHere = econ.teleporterUnlocked && (isCleared || dist.levelIndex <= highestUnlocked);
 
   if (ui.mapDistName) ui.mapDistName.textContent = dist.name;
-  if (ui.mapDistSub) ui.mapDistSub.textContent = `LEVEL ${dist.levelIndex + 1} // ${dist.subtitle.toUpperCase()}`;
+  if (ui.mapDistSub) ui.mapDistSub.textContent = `LEVEL ${(CAMPAIGN_LEVELS[dist.levelIndex] || { shown: dist.levelIndex + 1 }).shown} // ${dist.subtitle.toUpperCase()}`;
   if (ui.mapDistStatus) {
     if (isCurrent) {
       ui.mapDistStatus.textContent = "● CURRENT LOCATION";
@@ -4354,7 +4354,7 @@ function renderPhoneStatsTab() {
         <canvas id="stat-hero-portrait" width="256" height="208"></canvas>
       </div>
       <div class="stat-lvl-bar">
-        <span>LEVEL ${state.levelIndex + 1}</span>
+        <span>LEVEL ${CAMPAIGN_LEVELS[state.levelIndex].shown}</span>
         <span>${curDist.subtitle.toUpperCase()}</span>
       </div>
       <div class="stat-hp-seg-row">
@@ -4427,7 +4427,7 @@ function renderPhoneStatsTab() {
         <div class="stat-campaign-row">
           <div>
             <div class="stat-card-big" style="color:#d580ff;font-size:18px">${clearedCount} / ${CAMPAIGN_LEVELS.length} DISTRICTS COMPLETED</div>
-            <div class="stat-card-note">Current Zone: <b style="color:#ffffff">LEVEL ${state.levelIndex + 1} (${curDist.name})</b></div>
+            <div class="stat-card-note">Current Zone: <b style="color:#ffffff">LEVEL ${CAMPAIGN_LEVELS[state.levelIndex].shown} (${curDist.name})</b></div>
           </div>
           <div class="stat-timeline">${timelineHtml}</div>
         </div>

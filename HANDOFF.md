@@ -1,7 +1,11 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.64, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.65, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.65: LEVELS 1 TO 14, no halves (Mike's rule: always whole numbers in order)
+- 1 Sector 07, 2 Flooded Subways, 3 Harbor Fight, 4 The Deep, 5 Shadow-Cat Docks, 6 Clockwork Foundry, 7 The Climb, 8 Sky-Fortress, 9 Time-Warp Park, 10 Ratini's Ring, 11 Grounded, 12 City Hall Citadel, 13 Skyline Chase, 14 The Showdown.
+- EVERY LEVEL NUMBER WRITTEN BELOW THIS ENTRY IS AN OLD ONE. The inside numbers (levelIndex, flight numbers, `level_3.webp`) never move, so old saves work. The number players see is `shown` in js/level.js and `RIDES` in js/game.js, plus the title pills, the zone names and the painted cards (`tools/cards14.py` repaints those).
 
 ## v3.0.64: THE DEEP, the undersea level, first version (js/undersea.js, js/seaart.js, assets/undersea/)
 - LEVEL 3 and a half. Harbor Fight ends, the orca rams the boat, it sinks, everybody swims: open water, a sunken battleship (two valves open the hatch), a drowned city, the mutant orca, up to the Docks. `boatHooks.arrived` in game.js starts it, `seaHooks.docked` goes on to Level 4. `flight.sea`, save stage `"sea"` (checkpoint in `climbFloor`), title pill `data-ride="sea"`. The other level numbers did not move: the "3½" can become a real 4 once the art is finished (the painted cards have numbers on them, `tools/cards11.py`).

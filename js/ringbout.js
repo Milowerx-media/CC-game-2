@@ -1,4 +1,4 @@
-// LEVEL 8 1/2: RATINI'S RING. The boxing match (ring.html, js/ring.js) runs in its own frame on top of the game while the game itself waits.
+// LEVEL 10: RATINI'S RING. The boxing match (ring.html, js/ring.js) runs in its own frame on top of the game while the game itself waits.
 // It gets the volume sliders, and sends back { ring: "round" | "won" | "quit" }.
 export class RingBout {
   constructor() { this.frame = null; addEventListener("message", (e) => { if (!this.frame || e.source !== this.frame.contentWindow || !e.data || !e.data.ring) return; const h = this.hooks, d = e.data; if (d.ring === "round") h.round(Number(d.round) || 0); else if (d.ring === "won") { this.close(); h.won(); } else if (d.ring === "quit") { this.close(); h.quit(); } }); }

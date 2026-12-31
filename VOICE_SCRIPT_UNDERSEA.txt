@@ -1,4 +1,4 @@
-THE DEEP (Level 3 and a half): Socrates talks from his hospital bed.
+THE DEEP (Level 4): Socrates talks from his hospital bed.
 Dry, tired, never yelling. He chuckles at his own dad jokes. Until these are recorded the words show on the screen.
 Save each one as assets/voices/<name>.mp3 and add the name to RECORDED_CLIPS in js/voices.js.
 
