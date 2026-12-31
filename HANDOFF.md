@@ -1,7 +1,13 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.62, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.63, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.63: the clockwork goggle, everywhere
+- Behind Socrates' glass is now the gear and dial from Mike's reference picture in EVERY drawing: walks, actions, crouch, punch, rocket, poses, close-ups, talking heads, painted mouths, bikes, cheer, portraits, 9 level cards. Never an eye there, never a lid over it: only his other eye blinks. The knocked-out drawing had no goggle at all and has one now.
+- The button on his cape is gone from the game drawings (still on `socrates_crouch_left`, where it is green, and on the painted Level 1 card).
+- How: `tools/socrates/` (`apply.py <out folder>/` writes everything; `fit.json` = the glass in each drawing). NEW Socrates art: add it in `loc.py` and `init.py`, run `fit.py`, look at the previews, then `apply.py`. Work from the art before this version (git) so the buttons aren't done twice.
+- `og_team_share.jpg` and `app_icon.png` still show the old character designs (green owl). Mike has to repaint those.
 
 ## v3.0.62: more players, tougher villains; a way out of the rooms at home
 - js/feel.js: `hardBy` (villains: 1, 1.25, 1.6, 2 times the hits), `hardBossBy` (bosses: 1, 1.4, 1.9, 2.4), `crewFuryBy` (attack a little more often on the street) for 1 to 4 players. `setCrew()` runs every frame, so it follows people joining and leaving. Damage is divided, health is not changed. Street, skyscrapers, Climb, rides, harbor, Grounded. Not in the giant robot fight.
@@ -114,7 +120,7 @@
 
 ## Waiting for Wednesday, Dec 30, 2026 (art is saved in `art-source/`, the game does not load it)
 
-**1. Clockwork goggle on Socrates, through the WHOLE game (Mike said yes, Dec 28).** This replaces the older "same eye behind the goggle, no circuits" rule. Behind the glass is a brass gear and dial, exactly as in `art-source/undersea/socrates_infirmary/REFERENCE_mikes_socrates.webp`. Never an eye there, and the same lens in every picture. No cape button. `tools/undersea/lens.py` shows how it was done for the infirmary: his lens is cut from the reference and laid in the goggle at the same spot. Do the same for `close_socrates_*`, `talk_socrates_*`, `assets/faces/socrates*`, the poses, act sheet, walk sheets, bikes, portraits, credits, victory and cheer. Only his other eye blinks. Goggle positions in the close-ups are in `tools/sharpen/onehead.py`.
+**1. Clockwork goggle: DONE in v3.0.63.**
 
 **2. The undersea level** (plan under "Planned next"). Art so far, all on a plain background that still has to be cut out:
 - `orca/`: complete. Use ONE head for the four swim drawings (the teeth differ a little). Bubbles come out of the blowhole.
@@ -141,7 +147,7 @@
 
 **Faces (js/poses.js).** Owner's rule: the eyes must stay registered. Mouth and blink pictures used to be whole repainted heads, so eyes, goggle and brows changed with every mouth. Now `assets/story/talk_*.webp` is always the close-up itself with ONLY the beak (or eyelids) swapped, made by `tools/sharpen/onehead.py`. Never use a whole generated head for a mouth.
 - `drawTalker()` keeps the eyes on the same spot of the screen when a pose changes (`EYES`). Measure a new close-up and add it there.
-- Socrates: every drawing has the same goggle with the same eye behind it (from pose 06). No circuits, no strap between the eyes, no cape button.
+- Socrates (REPLACED in v3.0.63, he has the clockwork now): every drawing had the same goggle with the same eye behind it. No circuits, no strap between the eyes, no cape button.
 - The full figures (`assets/hi/poses`, 3 times the size, listed in `HI_3`) carry the close-up's head, and `assets/faces/<hero><n>.webp` the same mouths.
 
 **Sharpened art.** `tools/sharpen/putback.py` (line up, match colours, cut out) then `apply.py`. In so far: hero poses, the Captain's four close-up paintings, credits, victory, cheers, helicopter, two flyers.

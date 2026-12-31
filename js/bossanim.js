@@ -1,20 +1,20 @@
 // Real walking, shooting and stomping drawings for the bosses, instead of one picture rocking back and forth.
 // Every sheet is 4 across, 4 down: two rows of walking, one row of shooting (brace, raise, fire, lower), one row of stomping (crouch, rear up, slam, recover).
 // All drawings face right and stand on the same ground line. Until a sheet has loaded, or if one is missing, the old picture is used.
-import { hiPic } from "./hires.js?v=574";
-import { SHEETS, KO } from "./bosssheets.js?v=574";
+import { hiPic } from "./hires.js?v=575";
+import { SHEETS, KO } from "./bosssheets.js?v=575";
 
 const pics = {};
 function sheet(kind) {
   if (!SHEETS[kind]) return null;
-  if (!pics[kind]) { pics[kind] = hiPic(`assets/boss_${kind}_anim.webp?v=574`); }
+  if (!pics[kind]) { pics[kind] = hiPic(`assets/boss_${kind}_anim.webp?v=575`); }
   return pics[kind].complete && pics[kind].naturalWidth ? pics[kind] : null;
 }
 export const loadBossAnim = (kind) => { if (kind) { sheet(kind); koSheet(kind); } };
 const koPics = {};
 function koSheet(kind) {
   if (!KO[kind]) return null;
-  if (!koPics[kind]) { koPics[kind] = new Image(); koPics[kind].src = `assets/boss_${kind}_ko.webp?v=574`; }
+  if (!koPics[kind]) { koPics[kind] = new Image(); koPics[kind].src = `assets/boss_${kind}_ko.webp?v=575`; }
   return koPics[kind].complete && koPics[kind].naturalWidth ? koPics[kind] : null;
 }
 // The knockout, step by step: hit, stagger back, thrown off his feet, lands, bounces, stays down.

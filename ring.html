@@ -74,7 +74,7 @@ const SFX = { jab: () => play("punch_1", 1.15, 0.7), hook: () => play("punch_2",
 // ---------- what the fight asks the page to do ----------
 let cardT = 0, talker = null, drawn = -2, counter = null; const live = new Set();
 const NAMES = { REF: "REFEREE" }, TINT = { CAPTAIN: "#8fe08a", RATINI: "#ff8a7a", PETRA: "#ffa6d6", SOCRATES: "#ffb35c", REF: "#c6e36a" }, ROW = { CAPTAIN: 0, PETRA: 1, SOCRATES: 2, RATINI: 3, REF: 4 };
-const faces = new Image(); faces.src = "assets/ring/talkers.webp?v=1.19";
+const faces = new Image(); faces.src = "assets/ring/talkers.webp?v=1.24";
 function lipsNow() { // the recording says how wide; a line without a recording just chatters for as long as it takes to read
   const k = talker; if (!k) return 0; if (k.a) return k.a.paused || k.a.ended ? 0 : +(k.lips[Math.floor((k.a.currentTime + 0.03) * 20)] || 0);
   const t = performance.now() / 1000 - k.t; return paused || t > k.len ? 0 : [1, 2, 1, 0, 2, 1, 0][Math.floor(t * 9) % 7];
