@@ -6,13 +6,13 @@
 // AIR (from the owner): the tank runs down all the time and only bubbles fill it. Empty = one heart every few seconds, so there is always time to reach a vent.
 // Only attacks hurt. Bumping into a creature never does.
 // The backgrounds are made from paintings the game already has, tinted blue, until the real undersea paintings come.
-import { wear, TUNE } from "./feel.js?v=577";
-import { sound } from "./audio.js?v=577";
-import { KINDS, drawMagic } from "./magic.js?v=577";
-import { rideMagic } from "./skyrun.js?v=577";
-import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=577";
-import { loadClose, drawFace } from "./poses.js?v=577";
-import { SEA_ART } from "./seaart.js?v=577";
+import { wear, TUNE } from "./feel.js?v=578";
+import { sound } from "./audio.js?v=578";
+import { KINDS, drawMagic } from "./magic.js?v=578";
+import { rideMagic } from "./skyrun.js?v=578";
+import { cheer, countFreed, drawConfetti } from "./redeyes.js?v=578";
+import { loadClose, drawFace } from "./poses.js?v=578";
+import { SEA_ART } from "./seaart.js?v=578";
 
 const W = 1280, H = 720, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (r, dt) => 1 - Math.exp(-r * dt);
@@ -99,7 +99,7 @@ const AT_STOP = ["sea_1", "sea_2", "sea_3", "sea_4", "sea_5", "sea_6", "sea_7"];
 const A = {}, FILES = { captain: "undersea/captain", petra: "undersea/petra", orca: "undersea/orca", fish: "undersea/fish", bed: "undersea/infirmary",
   boat: "story/boat_hero", wreck: "story/shipwreck", harbor: "story/harbor", mid: "sky/bg_mid", far: "sky/bg_far", tower1: "sky/tower1", tower2: "sky/tower2", tower3: "sky/tower3",
   bank: "sky/bank", cinema: "sky/cinema", library: "sky/library", school: "sky/school", hospital: "sky/hospital", police: "sky/police", rub1: "seam_base1", rub2: "seam_base2", rock: "seam_rock" };
-export function loadSea() { if (A.captain) return; for (const k in FILES) { A[k] = new Image(); A[k].src = `assets/${FILES[k]}.webp?v=577`; } A.hold = new Image(); A.hold.src = "assets/hall_industrial.jpg?v=577"; }
+export function loadSea() { if (A.captain) return; for (const k in FILES) { A[k] = new Image(); A[k].src = `assets/${FILES[k]}.webp?v=578`; } A.hold = new Image(); A.hold.src = "assets/hall_industrial.jpg?v=578"; }
 // A painting as it looks through water: k = how far away it is (0 near, 1 gone)
 const wet = new Map();
 function blue(key, k, tint = [18, 74, 104]) {

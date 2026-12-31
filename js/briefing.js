@@ -5,12 +5,13 @@
 // show = which villain goes up on the right-hand screen while the line plays (see TARGETS).
 // Recorded voices: every line has an id, like brief_1_1 or tower_2_1. Put the mp3 in assets/voices and add the id to
 // RECORDED_CLIPS in js/voices.js. Until then the browser's computer voice reads it. js/briefing.js is also the script for recording.
-import { faceOver } from "./faces.js?v=577";
-import { sound } from "./audio.js?v=577";
-import { talkOpen } from "./beaks.js?v=577";
-import { drawPlanted, loadPlanted, loadClose, hasClose, drawTalker } from "./poses.js?v=577";
-import { StoryScene } from "./tower.js?v=577";
-import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=577";
+import { hiPic } from "./hires.js?v=578";
+import { faceOver } from "./faces.js?v=578";
+import { sound } from "./audio.js?v=578";
+import { talkOpen } from "./beaks.js?v=578";
+import { drawPlanted, loadPlanted, loadClose, hasClose, drawTalker } from "./poses.js?v=578";
+import { StoryScene } from "./tower.js?v=578";
+import { drawCheer, drawConfetti, drawEyes } from "./redeyes.js?v=578";
 
 const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) => ({ who: "cockatoo", text, pose }), P = (text, pose) => ({ who: "petra", text, pose }),
   S = (text, pose) => ({ who: "socrates", text, pose }), T = (text, pose) => ({ who: "betto", text, pose }), ALL = (text) => ({ who: "all", text });
@@ -218,7 +219,7 @@ const SQUAD = [
 ];
 const pics = new Map();
 function pic(src) {
-  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=577`; pics.set(src, i); }
+  if (!pics.has(src)) { const i = new Image(); i.src = `${src}?v=578`; pics.set(src, i); }
   const i = pics.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
@@ -234,7 +235,8 @@ const DOG = {
   explain: { lip: [[638.3, 209.3], [646.5, 218.3], [657.4, 221.6], [672.5, 216.6], [687.6, 220.2], [699.9, 216.6], [710.8, 205.1]], chin: [[704.5, 224.3], [690.3, 235.3], [673.9, 238.6], [657.4, 234.7], [643.2, 223.2]], eyes: [[645.9, 164.9], [696.6, 164.1]], hinge: 0 },
   table: { lip: [[682.5, 187.3], [686.1, 196.9], [695.7, 206.5], [709.4, 212.8], [727.2, 215.6], [736.8, 217.5], [741.7, 218.3]], chin: [[740.9, 224.3], [731.3, 231.2], [717.6, 232.5], [703.9, 227.1], [692.9, 216.1], [684.2, 198.3]], eyes: [[700.6, 156.4], [745.8, 161.9]], hinge: 0.7 },
 };
-const roomOf = (p) => pic(`assets/briefing/room_${p}.webp`);
+const rooms = {}, sharp = (n) => { const i = rooms[n] || (rooms[n] = hiPic(`assets/briefing/${n}.webp?v=578`)); return i.complete && i.naturalWidth ? i : null; };
+const roomOf = (p) => sharp(`room_${p}`);
 // Which pose goes with which line. A line that isn't here keeps the pose he is in.
 const ACT = {
   brief_1_1: "table", brief_1_2: "screen", tower_1_4: "explain", brief_1_3: "heart", brief_2_1: "screen", brief_2_2: "lean", tower_2_5: "table", brief_2_3: "cross",
@@ -252,7 +254,7 @@ export class Briefing {
     this.num = num; this.t = 0; this.show = null; this.showT = 0; this.key = num;
     this.dog = this.dogWas = (BRIEFINGS[num] || []).map((b) => ACT[b.id]).find(Boolean) || "table"; this.dogT = 9;
     for (const b of BRIEFINGS[num] || []) if (ACT[b.id]) roomOf(ACT[b.id]);
-    pic("assets/briefing/room_screen_arm.webp"); pic("assets/briefing/room_explain_arm.webp");
+    sharp("room_screen_arm"); sharp("room_explain_arm");
     if ((BRIEFINGS[num] || []).some((b) => b.thugs)) ["thugs_big", "thugs_free_big"].forEach((n) => pic(`assets/story/${n}.webp`));
     for (const b of BRIEFINGS[num] || []) if (b.show) pic(TARGETS[b.show][1]);
     for (const h of SQUAD) for (const n of [...h.idle, h.cheer]) loadPlanted(h.id, n);
@@ -328,7 +330,7 @@ export class Briefing {
     this.screen(ctx, 84, 128, 372, 240, time, "left");
     this.screen(ctx, 850, 150, 350, 262, time, "right");
     // his arm goes in front of the screens: [picture, x, y, width, height] in the painting
-    const reach = mix >= 1 && { screen: ["room_screen_arm", 790, 120, 200, 220], explain: ["room_explain_arm", 410, 310, 120, 130] }[this.dog], arm = reach && pic(`assets/briefing/${reach[0]}.webp`);
+    const reach = mix >= 1 && { screen: ["room_screen_arm", 790, 120, 200, 220], explain: ["room_explain_arm", 410, 310, 120, 130] }[this.dog], arm = reach && sharp(reach[0]);
     if (arm) ctx.drawImage(arm, reach[1] * K, reach[2] * K, reach[3] * K, reach[4] * K);
     SQUAD.forEach((h, i) => this.hero(ctx, assets, h, i, time, cheer, cheer || b.who === h.id ? open : 0));
     ctx.restore();
@@ -342,7 +344,7 @@ export class Briefing {
     if (!loadClose(h.id, b.pose)) return false;
     const room = roomOf(this.dog), c = this.soft || (this.soft = document.createElement("canvas")), left = h.f > 0;
     if (room) {
-      c.width = 128; c.height = 72; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(room, left ? 0 : 560, 60, 784, 441, 0, 0, 128, 72);
+      c.width = 128; c.height = 72; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; const q = room.naturalWidth / 1344; g.drawImage(room, (left ? 0 : 560) * q, 60 * q, 784 * q, 441 * q, 0, 0, 128, 72);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; for (let i = 0; i < 4; i++) { ctx.globalAlpha = 1 / (i + 1); ctx.drawImage(c, (i % 2) * 14 - 24, (i >> 1) * 14 - 24, W + 48, H + 48); } ctx.globalAlpha = 1;
     }
     const g = ctx.createRadialGradient(left ? 520 : 760, 280, 60, left ? 520 : 760, 320, 820); g.addColorStop(0, "rgba(255,190,110,0.16)"); g.addColorStop(1, "rgba(6,8,14,0.72)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -363,7 +365,7 @@ export class Briefing {
   // Who is this? A name card that slams in on the empty side of the picture.
   nameCard(ctx, b) {
     const [name, color] = NAMES[b.who], h = SQUAD.find((q) => q.id === b.who), right = !h || h.f > 0, k = Math.min(1, Math.max(0, this.beatT - 0.12) / 0.22), e = 1 - (1 - k) ** 3; if (k <= 0) return;
-    ctx.save(); ctx.font = "400 46px CutHeadline, Impact, sans-serif"; const nw = ctx.measureText(name).width; ctx.font = "800 19px Inter, sans-serif"; const w = Math.max(nw, ctx.measureText(b.role).width) + 56, x = !h ? (W - w) / 2 - (1 - e) * 900 : right ? W - w - 44 + (1 - e) * 700 : 44 - (1 - e) * 700, y = h ? 432 : 588;
+    ctx.save(); ctx.font = "400 46px CutHeadline, Impact, sans-serif"; const nw = ctx.measureText(name).width; ctx.font = "800 19px Inter, sans-serif"; const w = Math.max(nw, ctx.measureText(b.role).width) + 56, x = !h ? (this.words !== false ? 44 : (W - w) / 2) - (1 - e) * 900 : right ? W - w - 44 + (1 - e) * 700 : 44 - (1 - e) * 700, y = h || this.words !== false ? 432 : 588; // above the words, when there are words
     ctx.fillStyle = "rgba(8,10,16,0.88)"; ctx.beginPath(); ctx.moveTo(x + 14, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w - 14, y + 108); ctx.lineTo(x, y + 108); ctx.closePath(); ctx.fill(); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x + 14, y); ctx.lineTo(x + 24, y); ctx.lineTo(x + 10, y + 108); ctx.lineTo(x, y + 108); ctx.closePath(); ctx.fill();
     ctx.textAlign = "left"; ctx.font = "400 46px CutHeadline, Impact, sans-serif"; ctx.fillStyle = color; ctx.fillText(name, x + 32, y + 56); ctx.font = "800 19px Inter, sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(b.role, x + 30, y + 88); ctx.restore();
   }

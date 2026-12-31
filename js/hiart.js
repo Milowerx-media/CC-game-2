@@ -185,7 +185,31 @@ export const HI_ART = new Set([
 "assets/story/sea_crate.webp",
 "assets/story/sea_mine.webp",
 "assets/story/sea_planks.webp",
-"assets/turret.webp"
+"assets/turret.webp",
+"assets/hall_bank.jpg",
+"assets/hall_candystore.jpg",
+"assets/hall_commercial.jpg",
+"assets/hall_diner.jpg",
+"assets/hall_floor1.jpg",
+"assets/hall_floor2.jpg",
+"assets/hall_hospital.jpg",
+"assets/hall_industrial.jpg",
+"assets/hall_lobby.jpg",
+"assets/hall_lounge.jpg",
+"assets/hall_penthouse.jpg",
+"assets/hall_roxy_lobby.webp",
+"assets/hall_roxy_theater.webp",
+"assets/hall_tenement.jpg",
+"assets/hall_toystore.jpg",
+"assets/ext_factory.png",
+"assets/briefing/room_cross.webp",
+"assets/briefing/room_explain.webp",
+"assets/briefing/room_heart.webp",
+"assets/briefing/room_lean.webp",
+"assets/briefing/room_screen.webp",
+"assets/briefing/room_table.webp",
+"assets/briefing/room_screen_arm.webp",
+"assets/briefing/room_explain_arm.webp"
 ]);
 // These are three times the size of the original instead of twice
 export const HI_3 = new Set([

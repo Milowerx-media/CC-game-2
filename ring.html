@@ -38,7 +38,7 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
 @media(orientation:landscape){.touch #pad{position:absolute;inset:auto 0 0;background:none;pointer-events:none}.touch #pad button,.touch #stick{pointer-events:auto;opacity:.82}.touch #say #face{width:54px;height:54px}.touch #say{min-height:54px;gap:8px;left:47.5%;width:calc(100% - 484px);min-width:250px;font-size:14px;line-height:1.25;padding:6px 10px}}
 #stage:has(#panel:not([hidden]))+#pad{visibility:hidden}
 #ver{position:absolute;left:0;right:0;text-align:center;pointer-events:none;top:3px;font-size:13px;opacity:.75;z-index:2}
-#hud{padding-top:22px}#ch{font:clamp(14px,1.8vw,19px) Anton,Impact,sans-serif;color:#ffd34d;text-shadow:0 2px 0 #000;height:1.4em;white-space:nowrap}
+#hud{padding-top:22px}#ch{font:clamp(14px,1.8vw,19px) Anton,Impact,sans-serif;color:#ffd34d;text-shadow:0 2px 0 #000;height:1.4em;white-space:nowrap}body:has(#pausebtn:not([hidden])) #ch{padding-left:38px}
 #panel{justify-content:safe center}.how{display:flex;flex-wrap:wrap;gap:12px 44px;justify-content:center}#panel ul.two{grid-template-columns:auto auto;align-content:start}
 @media(max-height:480px){h1{font-size:34px}#panel{gap:6px;padding:8px}#panel ul{font-size:13px;gap:0 12px}#panel p{font-size:13px;max-width:none}#panel button{min-height:44px;font-size:18px}}
 .corner #hud{visibility:hidden}body .corner+#pad{display:none}

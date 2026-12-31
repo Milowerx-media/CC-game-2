@@ -140,13 +140,6 @@ button {
   position: relative;
 }
 
-.portrait-ring::after {
-  content: "";
-  position: absolute;
-  inset: 7px 6px 12px 13px;
-  background: #f3a11a;
-  clip-path: polygon(0 25%, 100% 50%, 15% 100%);
-}
 
 .portrait-ring.petra {
   background: radial-gradient(circle at 35% 28%, #ffe17d 0%, #f59f3d 34%, #e84b7a 70%, #991b2e 100%);
@@ -4797,3 +4790,14 @@ body:has(#touch-controls:not(.hidden)) .no-touch { display: none; }
 .p2-hud .p2-life, .p2-hud .p2-super-track { width: 126px; } .p2-hud.mate-3 { left: 176px; } .p2-hud.mate-4 { left: 336px; }
 .p2-hud.tight { width: 149px; box-sizing: border-box; } .tight .p2-callsign { white-space: nowrap; letter-spacing: 0; } .tight .p2-pad-tag { display: none; } .tight.lost .p2-pad-tag { display: inline; margin: 0; white-space: nowrap; } .tight.lost .p2-callsign { display: none; }
 @media (max-width: 1000px), (max-height: 480px) { .p2-hud .p2-life, .p2-hud .p2-super-track { width: 100px; } .p2-hud.tight { width: 123px; } .p2-hud.mate-3 { left: 146px; } .p2-hud.mate-4 { left: 276px; } .tight .p2-callsign { font-size: 8px; } }
+
+/* v3.0.66: fixes from the playtest list */
+#hud .portrait-ring { background: #1b2430 url("assets/portrait_cockatoo.jpg") 50% 12% / 118% auto no-repeat; }
+#hud .portrait-ring.petra { background-image: url("assets/portrait_petra.jpg"); }
+#hud .portrait-ring.socrates { background-image: url("assets/portrait_socrates.jpg"); }
+#hud .portrait-ring.betto { background-image: url("assets/portrait_betto.jpg"); }
+@media (min-width: 981px) and (min-height: 621px) { #hud .portrait-ring { width: 44px; height: 44px; } }
+.settings-card { max-height: min(92dvh, calc(100% - 20px)); box-sizing: border-box; }
+#title-overlay .btn-row { flex-wrap: wrap; } #title-overlay .btn-row button { white-space: nowrap; }
+.in-mech .hud-left, .in-mech .hud-center, .in-mech .hud-right > :not(.hud-actions), .in-mech #version-badge, .in-mech #powerup-hud { display: none !important; }
+.in-mech #hud { justify-content: flex-end; }

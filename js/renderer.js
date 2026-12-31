@@ -1,29 +1,29 @@
-import { GUNS, drawArcs, drawBubbled, drawGunShot, gunPic, isGun } from "./arsenal.js?v=577";
-import { hiCell } from "./hires.js?v=577";
-import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=577";
-import { drawBarrel, barrelOf } from "./barrels.js?v=577";
-import { drawTomcat } from "./tomcat.js?v=577";
-import { drawStormSky, drawStormRain } from "./storm.js?v=577";
-import { drawKo } from "./bossanim.js?v=577";
-import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=577";
-import { bossAnim } from "./bossanim.js?v=577";
-import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=577";
-import { drawFreed } from "./redeyes.js?v=577";
-import { ART_SCALE, gunTip, heroPose } from "./heroart.js?v=577";
-import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=577";
-import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=577";
-import { drawBeast, drawBeastDowns } from "./beasts.js?v=577";
-import { drawDust, drawInside, placed } from "./depth.js?v=577";
-import { drawDeadEnd, drawTowerFoot } from "./highrise.js?v=577";
-import { talkOpen } from "./beaks.js?v=577";
-import { HERO_SIZE, thugScale } from "./entities.js?v=577";
+import { GUNS, drawArcs, drawBubbled, drawGunShot, gunPic, isGun } from "./arsenal.js?v=578";
+import { hiCell } from "./hires.js?v=578";
+import { drawRatini, loadRatini, drawRatiniFoot, drawLooseBlade } from "./ratini.js?v=578";
+import { drawBarrel, barrelOf } from "./barrels.js?v=578";
+import { drawTomcat } from "./tomcat.js?v=578";
+import { drawStormSky, drawStormRain } from "./storm.js?v=578";
+import { drawKo } from "./bossanim.js?v=578";
+import { drawSyndicateBoss, drawSteelFeather } from "./syndicate.js?v=578";
+import { bossAnim } from "./bossanim.js?v=578";
+import { TUNE, drawBlastHint, drawBossWarnings, drawEnemyWarnings, drawHotLootRing } from "./feel.js?v=578";
+import { drawFreed } from "./redeyes.js?v=578";
+import { ART_SCALE, gunTip, heroPose } from "./heroart.js?v=578";
+import { drawRaidBack, drawRaidDark, drawRaidHud, drawRaidPeople, raidLit } from "./raid.js?v=578";
+import { drawBurst, drawMagic, drawMisted, warmMagic } from "./magic.js?v=578";
+import { drawBeast, drawBeastDowns } from "./beasts.js?v=578";
+import { drawDust, drawInside, placed } from "./depth.js?v=578";
+import { drawDeadEnd, drawTowerFoot } from "./highrise.js?v=578";
+import { talkOpen } from "./beaks.js?v=578";
+import { HERO_SIZE, thugScale } from "./entities.js?v=578";
 import {
   ARENA_LEFT,
   ARENA_RIGHT,
   GROUND_Y,
   MINIBOSS_ARENA_LEFT,
   MINIBOSS_ARENA_RIGHT
-} from "./level.js?v=577";
+} from "./level.js?v=578";
 
 // Shared Mobile Close-Up Camera Zoom transform (tracks hero BOTH horizontally AND vertically so rooftops & ladders never clip!)
 export function computeCameraZoomTransform(zoom = 1, focusScreenX = 640, W = 1280, H = 720, focusScreenY = GROUND_Y - 82) {
@@ -1032,7 +1032,7 @@ export function renderGame(ctx, state) {
   if (showSpeechBubbles && activeQuip && activeQuip.text) {
     // Compute visible top Y in world coordinates so speech bubbles ALWAYS hover above the hero's head even at 1.92x phone zoom!
     const visTopY = activeZoomT.zoom > 1.01 ? (-activeZoomT.ty / activeZoomT.zoom) + 54 : 70;
-    drawHeroSpeechBubble(ctx, player, activeQuip, visTopY);
+    const vl = cameraX - activeZoomT.tx / activeZoomT.zoom; drawHeroSpeechBubble(ctx, player, activeQuip, visTopY, vl, vl + W / activeZoomT.zoom);
   }
 
   reView();
@@ -2064,7 +2064,7 @@ function drawFireHazard(ctx, hz, time) {
 // Where the painting has no doorway, the door is dug into a mound of rubble (see fitDoors in level.js).
 const DOOR_ART = {};
 function doorArt(name) {
-  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=577`; }
+  if (!DOOR_ART[name]) { DOOR_ART[name] = new Image(); DOOR_ART[name].src = `assets/${name}.webp?v=578`; }
   const img = DOOR_ART[name];
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
@@ -2330,7 +2330,7 @@ function drawEnterableBuilding(ctx, assets, d, isNear, time) {
 // Pictures only this file needs. null until they have loaded.
 const extraArt = new Map();
 function extra(src) {
-  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=577`; extraArt.set(src, im); }
+  if (!extraArt.has(src)) { const im = new Image(); im.src = `${src}?v=578`; extraArt.set(src, im); }
   const im = extraArt.get(src); return im.complete && im.naturalWidth ? im : null;
 }
 if (typeof Image !== "undefined") { extra("assets/crates.webp"); extra("assets/hydrant_water.webp"); }
@@ -5656,7 +5656,7 @@ function drawRescueAllyArt(ctx, assets, ally, time) {
   ctx.restore();
 }
 
-function drawHeroSpeechBubble(ctx, player, quip, minVisTopY = 70) {
+function drawHeroSpeechBubble(ctx, player, quip, minVisTopY = 70, viewL = -1e9, viewR = 1e9) {
   const alpha = Math.min(1, quip.timer / 0.35, (quip.maxTimer - quip.timer + 0.08) / 0.16);
   const accent =
     quip.heroId === "petra" ? "#ff6ec7" :
@@ -5713,6 +5713,7 @@ function drawHeroSpeechBubble(ctx, player, quip, minVisTopY = 70) {
     bx = sideDir > 0 ? player.footX + 74 : player.footX - bw - 74;
     shiftedSide = true;
   }
+  bx = Math.max(viewL + 12, Math.min(viewR - bw - 12, bx)); // never off the edge of the screen
 
   // Crisp comic speech callout box with pointer tail
   ctx.fillStyle = "rgba(12, 17, 26, 0.94)";
@@ -7941,9 +7942,11 @@ function getFeatheredHallStrip(img) {
   if (!img || !img.complete || img.naturalWidth === 0) return null;
   if (_featheredHallCache.has(img)) return _featheredHallCache.get(img);
   const c = document.createElement("canvas");
-  c.width = 1280;
-  c.height = 720;
+  const k = Math.max(1, Math.min(2, img.naturalWidth / 1280)); // as sharp as the picture it copies
+  c.width = 1280 * k;
+  c.height = 720 * k;
   const g = c.getContext("2d");
+  g.scale(k, k);
   // Mirror-flip horizontally so stitching right next to the left half creates a seamless continuous 3D corridor!
   g.save();
   g.translate(1280, 0);

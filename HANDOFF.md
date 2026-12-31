@@ -1,7 +1,15 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.65, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.66, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.66: playtest fixes (Gemini's list) and sharper rooms
+- Gemini tested v3.0.62 and made its own zip. DO NOT merge that zip: it is older than the goggle, The Deep and levels 1 to 14. The list was checked against this version instead.
+- Fixed: `fitHud()` shrinks the top panels in narrow windows; in the giant robot fight only settings and pause stay at the top (`.in-mech`); settings card fits the frame; power-up timers sit under the level panel; combo words clear of the pause button in ring.html; title buttons wrap as whole buttons; speech bubbles stay on screen; `quitToTitle()` keeps the ride you were playing picked; a held key or stick no longer moves the choice off RETRY; Blackpaw's name card sits above the words; nobody shoots during the opening banner (2.6 s safe, first shots 1.8 s later); real faces in the HUD.
+- Not changed: captions still start OFF (Mike's rule), they come on by themselves when the game is muted. The walk "ghosting" isn't there: `drawSpriteFrameBlended` draws one solid drawing. Choppy walks need more drawings.
+- Sharper art in: 15 hallways, the 6 war room paintings and Blackpaw's two arm pieces, the factory front (assets/hi, computers only). `tools/sharpen/truecolor.py` = run after putback.py on BACKGROUNDS: detail from the new picture, colour from ours, back to ours where something was invented.
+- Left alone after looking at full size: the streets and level panoramas (m_) and shop interiors. Ours were already that size and the new ones are no sharper, some softer. The other ext_ buildings aren't drawn anywhere in the game. `m_pano_3_03` never finished and isn't needed.
+- STILL TO DO from Mike's finished "Sharpen art/out": f_ (bosses on foot), g_ (gang, beasts, freed), h_ (townspeople, shopkeepers), i_ (playable heroes), j_ (props). Socrates' new pictures were made from the OLD art: redo the lens and the cape button (tools/socrates).
 
 ## v3.0.65: LEVELS 1 TO 14, no halves (Mike's rule: always whole numbers in order)
 - 1 Sector 07, 2 Flooded Subways, 3 Harbor Fight, 4 The Deep, 5 Shadow-Cat Docks, 6 Clockwork Foundry, 7 The Climb, 8 Sky-Fortress, 9 Time-Warp Park, 10 Ratini's Ring, 11 Grounded, 12 City Hall Citadel, 13 Skyline Chase, 14 The Showdown.

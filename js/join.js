@@ -92,7 +92,7 @@ export class JoinScreen {
       this.el.querySelector(`[data-seat=${s}]`).style.display = n < shown ? "" : "none";
       const q = this.el.querySelector(`[data-seat=${s}]`), seat = seats[s], h = HEROES.find((x) => x[0] === this.hero[s]) || HEROES[0], $ = (c) => q.querySelector(c), turn = n === on;
       q.classList.toggle("in", Boolean(seat)); q.classList.toggle("next", Boolean(turn)); q.classList.toggle("ready", Boolean(this.ready[s]));
-      const src = `assets/poses/${h[0]}/${h[2]}.webp?v=577`; if (!$("img").src.endsWith(src)) $("img").src = src;
+      const src = `assets/poses/${h[0]}/${h[2]}.webp?v=578`; if (!$("img").src.endsWith(src)) $("img").src = src;
       $(".join-hero span").textContent = h[1];
       const like = seat && seat.kind === "pad" ? SEATS.filter((q) => seats[q] && seats[q].kind === "pad" && padName(seats[q].id) === padName(seat.id)) : [];
       $(".join-dev").textContent = !seat ? (turn ? "PRESS A OR ✕ TO JOIN" : "WAITING") : seat.kind === "keys" ? "⌨️ KEYBOARD + MOUSE" : `🎮 ${padName(seat.id)}${like.length > 1 ? ` ${["ONE", "TWO", "THREE", "FOUR"][like.indexOf(s)]}` : ""}`;
