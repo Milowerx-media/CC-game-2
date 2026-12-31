@@ -3,6 +3,7 @@
 // This file holds the parts, what the voice says, and the painted scenes: the tower at night, the falling Sky-Fortress, the big paintings and the closing card.
 // The dialogue is in js/briefing.js with everything else the squad says.
 import { drawRadio, loadRadio } from "./radio.js?v=580";
+import { drawHome, drawTruck, preloadStory, startStory } from "./homestory.js?v=580";
 import { sound } from "./audio.js?v=580";
 import { drawPlanted, drawPose, loadPlanted, loadPose, loadClose, hasClose, drawClose, drawTalker } from "./poses.js?v=580";
 
@@ -86,7 +87,7 @@ const ROOMS = [{ src: "assets/story/mech_cockpit.webp", who: "cockatoo", pose: "
 export class StoryScene {
   constructor() { this.cam = null; }
   preload(beats) {
-    loadRadio();
+    loadRadio(); preloadStory(beats);
     for (const b of beats) {
       if (!b.scene) continue;
       if (b.pose) (b.scene === "tower" ? loadPlanted : loadPose)(b.who, b.pose);
@@ -104,6 +105,7 @@ export class StoryScene {
   start(b, first) {
     this.b = b; if (first) this.cam = null;
     if (b.who === "human" || b.radio) sound.playStatic(b.text.length * 0.07 + 0.8, clamp((b.parts || 0) / 7, 0.1, 1));
+    if (b.scene === "home" || b.scene === "truck") startStory(b);
     if (b.sfx === "install") sound.playInstall();
     if (b.sfx === "lights") sound.playPowerUp();
     if (b.sfx === "boom") { sound.playExplosion(true); sound.playStatic(1.6, 0); }
@@ -113,6 +115,8 @@ export class StoryScene {
   draw(ctx, b, t, time, open) {
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
     if (b.scene === "tower") this.tower(ctx, b, t, time, open);
+    else if (b.scene === "home") drawHome(ctx, b, t, time, open);
+    else if (b.scene === "truck") drawTruck(ctx, b, t, time, open);
     else if (b.scene === "rescue") this.rescue(ctx, b, t, time, open);
     else if (b.scene === "seat") this.seat(ctx, b, t, time, open);
     else if (b.scene === "pic") this.painting(ctx, b, t, time, open);

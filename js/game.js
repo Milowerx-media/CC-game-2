@@ -1,3 +1,4 @@
+import { Street1 } from "./street1.js?v=580";
 import { Rival } from "./rival.js?v=580";
 import { startTeaching, teach, teachAgain, teaching } from "./teach.js?v=580";
 import { drawRadio } from "./radio.js?v=580";
@@ -17,7 +18,7 @@ import { SquadRun } from "./squadrun.js?v=580";
 import { Briefing, BRIEFINGS } from "./briefing.js?v=580";
 import { DrPinfeatherBoss, HobartBoss, bossPic } from "./syndicate.js?v=580";
 import { PARTS, WHISPERS, partOf } from "./tower.js?v=580";
-import { FREED, updateFreed } from "./redeyes.js?v=580";
+import { FREED, HIRED, setHired, updateFreed } from "./redeyes.js?v=580";
 import { JoinScreen, seats, seated, padOf, SEATS, TAG_COLORS } from "./join.js?v=580";
 import { AssetStore } from "./sprites.js?v=580";
 import { sound } from "./audio.js?v=580";
@@ -110,6 +111,18 @@ import { clearCampaignSave, isDesktopApp, loadCampaignSave, quitDesktopApp, save
 export const GAME_VERSION = "v3.0.68";
 // Automatic signature Freedom Fighter per campaign chapter (player can still manually choose or LB/Tab tag-swap anytime!)
 const LEVEL_AUTO_HERO = ["cockatoo", "petra", "betto", "socrates", "cockatoo", "petra", "cockatoo"];
+// Who has been saved so far. Playing alone you start with just the Captain: Betto from Level 2, Petra from Level 4, Socrates from Level 7. With friends everybody is there from the start.
+const SAVED_AT = { cockatoo: "", betto: "SAVE HIM IN LEVEL 1", petra: "SAVE HER IN LEVEL 3", socrates: "SAVE HIM IN LEVEL 6" };
+function openHeroes() {
+  if (state.coopEnabled) return ["cockatoo", "petra", "socrates", "betto"];
+  const i = state.levelIndex, f = state.mode === "title" ? null : state.flight, boat = f ? f.num === 3 && !f.sea && !f.tower : i === 2 && state.pickRide === "boat";
+  return ["cockatoo", i > 0 && "betto", (i > 2 || (i === 2 && !boat)) && "petra", i > 3 && "socrates"].filter(Boolean);
+}
+const isOpen = (id) => openHeroes().includes(id);
+const autoHeroFor = (i) => (isOpen(LEVEL_AUTO_HERO[i]) ? LEVEL_AUTO_HERO[i] : i === 1 ? "betto" : i === 3 ? "petra" : "cockatoo");
+function syncLocks() { // the cards on the title screen
+  for (const [id, el] of [["cockatoo", ui.selectCockatoo], ["petra", ui.selectPetra], ["socrates", ui.selectSocrates], ["betto", ui.selectBetto]]) { if (!el) continue; const shut = !isOpen(id), role = el.querySelector(".hero-role"); el.classList.toggle("locked", shut); el.setAttribute("aria-disabled", shut ? "true" : "false"); if (role) { if (!role.dataset.was) role.dataset.was = role.textContent; role.textContent = shut ? `KIDNAPPED! ${SAVED_AT[id]}` : role.dataset.was; } }
+}
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -446,7 +459,7 @@ function openSafeLockpick(sf) {
         const prizes = [
           { art: `assets/items/${rareItem.art}.png`, name: rareItem.name, desc: rareItem.desc, tag: String(rareItem.rarity || "rare").toUpperCase(), color: CATEGORY_COLORS[rareItem.category] || "#ffd166", big: true },
           { art: `assets/items/${bDef.art}.png`, name: `${bDef.name} x2`, desc: bDef.desc, tag: "BOMBS", color: bDef.color },
-          { art: "assets/items/water_vial.png", name: `${vials} WATER VIALS`, desc: "The bomb poisoned every river. Clean water is rarer than gold or diamonds now, so it became money.", tag: "VIALS", color: "#5ceeff" }
+          { art: "assets/items/water_vial.png", name: `${vials} WATER VIALS`, desc: "Caliban poisoned the river, then opened a water stand. Clean water is rarer than gold now, so it became money.", tag: "VIALS", color: "#5ceeff" }
         ];
         if (safeCd) { give.push({ ...cdPickup(at.x, at.y, safeCd) }); prizes.push({ art: `assets/items/${safeCd.art}.png`, name: safeCd.name, desc: safeCd.desc, tag: "LEGENDARY", color: "#ffd166", big: true }); }
         const lvl = state.level;
@@ -1165,7 +1178,7 @@ function pollGamepad(dt = 1 / 60) {
     if (navX !== 0 && navX !== gamepadState.prevNavDir) {
       if (gamepadState.titleRow === 0) {
         const idx = heroOrder.indexOf(state.selectedHero);
-        selectHero(heroOrder[(idx + navX + heroOrder.length) % heroOrder.length]);
+        selectHero(nextOpen(heroOrder, idx, navX));
       } else if (gamepadState.titleRow === 1) {
         stepLevelPick(navX);
       } else if (actBtns.length > 0) {
@@ -1492,7 +1505,7 @@ function freeHero(m) { // the hero he picked, or the first one nobody is playing
 
 function syncCoopToggleUI() {
   if (!ui.btnCoopToggle) return;
-  ui.btnCoopToggle.classList.toggle("active", Boolean(state.coopEnabled));
+  ui.btnCoopToggle.classList.toggle("active", Boolean(state.coopEnabled)); if (state.mode === "title") { if (!isOpen(state.selectedHero)) selectHero("cockatoo"); syncLocks(); }
   ui.btnCoopToggle.textContent = state.coopEnabled ? `👥 ${SEATS.filter((q) => seats[q]).length || 2} PLAYERS` : "👥 CO-OP: OFF";
 }
 
@@ -1838,7 +1851,7 @@ function selectLevel(idx, autoHero = true, ride = "") {
   state.pickRide = ride; // "boat", "climb" or "grounded": the rides that are levels of their own
   state.levelIndex = Math.max(0, Math.min(CAMPAIGN_LEVELS.length - 1, idx));
   if (autoHero && LEVEL_AUTO_HERO[state.levelIndex]) {
-    state.selectedHero = ride === "sea" ? "cockatoo" : LEVEL_AUTO_HERO[state.levelIndex]; // the Captain has all his swimming drawings
+    state.selectedHero = ride === "sea" ? "cockatoo" : autoHeroFor(state.levelIndex); // the Captain has all his swimming drawings
     if (ui.selectCockatoo) ui.selectCockatoo.classList.toggle("selected", state.selectedHero === "cockatoo");
     if (ui.selectPetra) ui.selectPetra.classList.toggle("selected", state.selectedHero === "petra");
     if (ui.selectSocrates) ui.selectSocrates.classList.toggle("selected", state.selectedHero === "socrates");
@@ -1849,6 +1862,7 @@ function selectLevel(idx, autoHero = true, ride = "") {
       el.classList.toggle("selected", Number(el.dataset.level) === state.levelIndex && (el.dataset.ride || "") === (state.pickRide || ""));
     });
   }
+  setHired(state.levelIndex < 2); syncLocks();
   syncLevelPreview();
   syncHeroIdentity();
   syncTitleGamepadFocus();
@@ -1868,7 +1882,7 @@ function stepLevelPick(dir) {
 function cycleTagTeamHero() {
   if (state.sky && state.sky.boss2) return; // in the giant robot this button is the shield
   if (state.mode !== "playing" || state.player.coopReviveTimer > 0) return;
-  const order = ["cockatoo", "petra", "socrates", "betto"].filter((id) => !heroTaken(id, state.player)); // never the same hero as another player
+  const order = ["cockatoo", "petra", "socrates", "betto"].filter((id) => !heroTaken(id, state.player) && isOpen(id)); // never the same hero as another player, and nobody who is still locked up
   if (order.length < 2) return;
   const nextHero = order[(order.indexOf(state.selectedHero) + 1) % order.length];
   if (state.player.tagSwapTo(nextHero, fx)) {
@@ -2239,7 +2253,7 @@ const RATINI_LINES = [
 ];
 const ratiniTalk = { said: new Set(), wait: 1.2 };
 function ratiniTalks(dt, health) {
-  ratiniTalk.wait -= dt;
+  ratiniTalk.wait -= dt; if (state.level.story && state.level.story.talking()) return;
   if (ratiniTalk.wait > 0 || voices.speakingSpeaker) return; // never talks over anybody
   const fits = (l) => !ratiniTalk.said.has(l.id) && (!l.first || state.miniBoss) && (!l.at || health <= l.at) && (!l.hero || state.selectedHero === l.hero || heroTaken(l.hero));
   if (RATINI_LINES.every((l) => ratiniTalk.said.has(l.id) || l.hero)) ratiniTalk.said.clear(); // he has used them all: start over
@@ -2447,7 +2461,7 @@ window.addEventListener("pointerdown", (e) => { // the way-out sign at home can 
 }, true);
 function goHome() {
   const st = state, p = st.player; closeDialogue(); setMode("playing"); homeBack = { x: p.x, y: p.y, cam: st.cameraX, zone: ui.zoneName ? ui.zoneName.textContent : "", badge: ui.hudLevelBadge ? ui.hudLevelBadge.textContent : "", fill: ui.progressFill ? ui.progressFill.style.width : "" };
-  if (!homeRun) homeRun = new Sylvan({ state, fx, assets, hooks: homeHooks, drawPlayer, make: (id) => new Player(0, GROUND_Y, id), playing: () => Boolean(jukebox.playing) });
+  if (!homeRun) homeRun = new Sylvan({ state, fx, assets, hooks: homeHooks, drawPlayer, make: (id) => new Player(0, GROUND_Y, id), home: isOpen, playing: () => Boolean(jukebox.playing) });
   st.projectiles = []; st.bombs = []; st.firePools = []; st.shockwaves = []; st.hitstop = 0; stopStorm(); for (const q of [p, st.player2, st.player3, st.player4]) if (q) { q.hp = q.maxHp; q.coopReviveTimer = 0; }
   st.flight = { num: 0, dist: 0, sylvan: true }; homeRun.reset(); st.sky = homeRun; leavePictures(); ui.controlsStrip.classList.add("hidden"); sound.setBossMode(false); sound.setInteriorMode(true); syncHpHud(); syncP2Hud(); if (ui.hudLevelBadge) ui.hudLevelBadge.textContent = "HOME"; if (ui.progressFill) ui.progressFill.style.width = "0%";
   sound.playPowerup(); showBanner("SHADOWED SYLVAN", "HOME OF THE FEATHERED FREEDOM FIGHTERS", 3.4);
@@ -2633,9 +2647,12 @@ function buildFreshRun(fromCheckpoint = false, opts = {}) {
   const prevCheckpointY = fromCheckpoint ? state.checkpointY : GROUND_Y;
   const prevScore = preserveRunStats ? state.score : fromCheckpoint ? Math.floor(state.score * 0.8) : 0;
 
+  setHired(state.levelIndex < 2); if (!isOpen(state.selectedHero)) { state.selectedHero = autoHeroFor(state.levelIndex); syncHeroIdentity(); }
   setHeat(state.levelIndex); Enemy.tougher = TUNE.tougher; // every street is a bit harder than the one before
   state.level = createLevelData(state.levelIndex);
   state.level.rival = state.levelIndex === 0 ? new Rival({ state, fx, voices, sound, banner: (a, b) => showBanner(a, b, 1.7), reward: (x, y) => { sound.playPickup(true); if (state.econ) state.econ.vials += 10; syncCapsHud(); addScore(500, x, y, "GOT HIM! +10 💧"); } }) : null; // Ratini's first visit
+  state.level.story = state.levelIndex === 0 ? new Street1({ state, voices }, fromCheckpoint) : null;
+  if (state.levelIndex === 0 && !fromCheckpoint) (voices.said || (voices.said = [])).push("cockatoo_start_05"); // "Alright Freedom Fighters": there is nobody with him yet
   clearRoad(state.level, state.levelIndex);
   addHuts(state.level, state.levelIndex, HUT_THUGS[state.levelIndex] || HUT_THUGS[0]);
   const meta = state.level.meta || CAMPAIGN_LEVELS[0];
@@ -2882,8 +2899,15 @@ function syncHeroIdentity() {
   }
 }
 
+const nextOpen = (order, at, dir) => { for (let k = 1; k <= order.length; k++) { const id = order[(at + dir * k + order.length * 4) % order.length]; if (isOpen(id)) return id; } return order[at]; };
+// Nobody on the team is free yet? Then the neighbors throw something down from the windows.
+function neighborsHelp(kinds) {
+  const p = state.player; sound.playPowerup(); showBanner("THE NEIGHBORS ARE WITH YOU!", kinds.includes("bazooka") ? "THEY THREW DOWN A BAZOOKA + BOMBS!" : "THEY THREW DOWN A HEALTH PACK!", 2.8);
+  kinds.forEach((kind, i) => { const x = Math.max(state.cameraX + 80, Math.min(state.cameraX + 1180, p.footX + (i % 2 ? -1 : 1) * (70 + i * 46))); state.level.pickups.push({ x, y: GROUND_Y, kind }); fx.addShockwave(x, GROUND_Y - 22, 80, "#67e878"); fx.burstSparks(x, GROUND_Y - 22, 18, "#ffd166"); });
+}
 function selectHero(heroId) {
   if (!HERO_ROSTER[heroId]) return;
+  if (!isOpen(heroId)) { sound.unlock(); sound.playUiSelect(); return; }
   state.selectedHero = heroId;
   state.player.setCharacter(heroId);
   syncHeroIdentity();
@@ -3428,12 +3452,13 @@ function showLevelComplete(note = "") {
   let yoink = null;
   if (next && next.num === 7 && !sound.muted && !voices.muted) { yoink = new Audio("assets/voices/ring_rat_10.mp3"); yoink.volume = Math.max(0, Math.min(1, 0.95 * (voices.voiceVol ?? 1) * (voices.masterVol ?? 1))); yoink.play().catch(() => {}); } // not recorded yet? Then it is just the caption
   cuts.complete({
+    team: [...new Set([...openHeroes(), state.levelIndex === 0 && "betto", state.levelIndex === 3 && "socrates"].filter(Boolean))],
     part: partOf(state.levelIndex), num: meta.shown, title: meta.title, rank, note: [`RANK ${rank}: +${prize} 💧`, bestLine, note].filter(Boolean).join("  •  "),
     line: next && next.num === 7 ? { name: "RATINI", text: "Yoink! Ooh, nice tube! You want it back, birdbrain? Come to MY ring and get it!" } : beat ? { name: beat.speakerName, text: beat.text } : null,
     nextLabel: next ? `${{ 3: "LEVEL 3: HARBOR FIGHT", 5: "LEVEL 7: THE CLIMB", 7: "LEVEL 10: RATINI'S RING" }[next.num] || `${FLIGHTS[next.num] ? "FLY TO LEVEL" : "LEVEL"} ${next.shown}`} →  (A)` : "LEVEL 14: THE SHOWDOWN →  (A)",
     stats: [
       ["SCORE", state.score],
-      ["SET FREE", FREED.run],
+      [HIRED.on ? "GOONS QUIT" : "SET FREE", FREED.run],
       ["BEST COMBO", state.maxCombo, (v) => `x${Math.round(v)}`],
       ["HITS TAKEN", Math.max(0, HITS.n - (state.hitsAtStart || 0)), (v) => (v < 0.5 ? "NONE!" : `${Math.round(v)}`)],
       ["BADGES", state.badges, (v) => `${Math.round(v)}/5`],
@@ -3478,7 +3503,7 @@ function setMode(newMode) {
   ui.heatGlow.classList.toggle("hidden", newMode !== "playing");
   if (newMode !== "levelcard" && newMode !== "levelcomplete") cuts.hide();
   if (newMode !== "jukebox") jukebox.hide();
-  if (newMode === "title") jukebox.playing = null;
+  if (newMode === "title") { jukebox.playing = null; syncLocks(); }
   ui.titleOverlay.classList.toggle("hidden", newMode !== "title");
   ui.pauseOverlay.classList.toggle("hidden", newMode !== "paused");
   ui.gameoverOverlay.classList.toggle("hidden", newMode !== "gameover");
@@ -3523,7 +3548,7 @@ function setMode(newMode) {
     state.knockouts = (state.knockouts || 0) + 1;
     saveHighScore();
     ui.goScore.textContent = state.score;
-    ui.goKills.textContent = FREED.run;
+    ui.goKills.textContent = FREED.run; { const l = document.getElementById("go-kills-label"); if (l) l.textContent = HIRED.on ? "GOONS WHO QUIT" : "CITIZENS SET FREE"; }
     ui.goCombo.textContent = `x${state.maxCombo}`;
     syncEndOverlayFocus();
   } else if (newMode === "victory") {
@@ -3624,6 +3649,7 @@ function startGame(fromCheckpoint = false, skipBriefing = false) {
   const hasStory = Boolean(BRIEFINGS[meta.num]);
   const briefing = () => openBriefing(meta.num, () => launch());
   if (fromCheckpoint) launch();
+  else if (meta.num === 1 && !skipBriefing) openBriefing(1, () => showLevelCard(() => launch(), briefing)); // the opening comes first, then the title of the level
   else if (hasStory && !skipBriefing) showLevelCard(briefing);
   else showLevelCard(() => launch(), hasStory ? briefing : null);
 }
@@ -5265,7 +5291,7 @@ window.addEventListener("keydown", (e) => {
       const dir = (e.code === "ArrowRight" || e.code === "KeyD") ? 1 : -1;
       if (gamepadState.titleRow === 0) {
         const idx = heroOrder.indexOf(state.selectedHero);
-        selectHero(heroOrder[(idx + dir + heroOrder.length) % heroOrder.length]);
+        selectHero(nextOpen(heroOrder, idx, dir));
       } else if (gamepadState.titleRow === 1) {
         stepLevelPick(dir);
       } else if (actBtns.length > 0) {
@@ -6601,8 +6627,8 @@ function crushedBy(en) { // bricks on the head
 // Why water is money: told once, at the very first vial.
 function waterLore() {
   try { if (localStorage.getItem("cc_water_lore")) return; localStorage.setItem("cc_water_lore", "1"); } catch { if (state.waterTold) return; state.waterTold = true; }
-  showBanner("THE BOMB POISONED EVERY RIVER", "CLEAN WATER IS RARER THAN GOLD. NOW IT'S MONEY.", 5.5);
-  if (RECORDED_CLIPS.has("water_lore")) voices.speakLine("water_lore", "Clean water. The bomb poisoned every river, so that little vial is worth more than gold or diamonds. Out here, it's money.", "blackpaw");
+  if (state.level && state.level.story) { state.level.story.want("vial"); return; }
+  showBanner("CALIBAN POISONED THE RIVER", "CLEAN WATER IS RARER THAN GOLD. NOW IT'S MONEY.", 5.5);
 }
 // Paths inside the paintings (js/depth.js)
 const depthApi = {
@@ -7076,7 +7102,7 @@ function updatePlaying(dt) {
     showBanner(lvlMeta.miniBossBannerSub, lvlMeta.miniBossBannerMain, 2.9);
     voices.ratiniHere = state.miniBoss instanceof RatiniMiniBoss;
     voices.bossKind = (state.miniBoss && state.miniBoss.bossKind) || "";
-    voices.sayCombatQuip(state.selectedHero, "miniboss", true);
+    if (state.level.story) state.level.story.want("mine", true); else voices.sayCombatQuip(state.selectedHero, "miniboss", true);
     rumbleGamepad(0.55, 0.6, 320);
   }
 
@@ -7225,7 +7251,9 @@ function updatePlaying(dt) {
       if (state.mode !== "playing") { window.setTimeout(endLevel, 250); return; }
       if (partItem && !partItem.collected && state.time - dropped > 16) { partItem.collected = true; grabPart(partItem); } // nobody went for it, so it comes along anyway
       if (partItem && (!partItem.collected || state.time - partItem.gotAt < 2.6)) { window.setTimeout(endLevel, 200); return; }
-      showLevelComplete(justUnlockedWarp ? "⚡ NEW: WARP-BEACON! Press M on your phone to teleport around Ellay." : "");
+      const tally = () => showLevelComplete([state.levelIndex === 0 ? "BETTO IS FREE! You can play as him now." : "", warpNote].filter(Boolean).join("  •  "));
+      const warpNote = (justUnlockedWarp ? "⚡ NEW: WARP-BEACON! Press M on your phone to teleport around Ellay." : "");
+      if (state.levelIndex === 0) openBriefing("truck", tally); else tally();
     };
     window.setTimeout(endLevel, foe === state.miniBoss ? 4300 : 2350); // long enough to watch Ratini run for it
   };
@@ -8175,7 +8203,8 @@ function updatePlaying(dt) {
   const inRatiniFight = Boolean(state.miniBossLocked && state.miniBoss && !state.miniBoss.dead && !state.miniBoss.isInIntro);
   if (inRatiniFight && !state.ratiniAssistUsed && !state.rescueAlly && p.hp > 0 && (p.hp <= 2 || state.miniBoss.hp <= state.miniBoss.maxHp * 0.85)) {
     state.ratiniAssistUsed = true;
-    const allyId = state.selectedHero === "socrates" ? "cockatoo" : "socrates";
+    const allyId = isOpen("socrates") && state.selectedHero !== "socrates" ? "socrates" : "cockatoo";
+    if (!isOpen("socrates")) neighborsHelp(["bazooka", "medkit"]); else {
     const allyName = HERO_ROSTER[allyId]?.name?.toUpperCase() || "SERGEANT SOCRATES";
     const mbBossLabel = state.levelIndex === 0 ? "that overgrown rat" : "that Syndicate brute";
     const line = allyId === "socrates"
@@ -8197,13 +8226,15 @@ function updatePlaying(dt) {
     sound.playPowerup();
     showBanner("SOCRATES SUPPLY DROP!", `${allyName} IS BRINGING A BAZOOKA + BOMBS!`, 2.8);
     voices.speakLine(`rescue_bazooka_${allyId}${state.levelIndex ? "_2" : ""}`, line, allyId);
+    }
   }
 
   // === ONCE-PER-RUN FEATHERED FREEDOM FIGHTER RESCUE ASSIST ===
   // When player drops to critical health (<= 2 HP), another playable hero swoops in with a Health Pack!
   if (!state.rescueUsed && !state.rescueAlly && p.hp > 0 && p.hp <= 1) {
     state.rescueUsed = true;
-    const others = ["cockatoo", "petra", "socrates", "betto"].filter((id) => id !== state.selectedHero);
+    const others = openHeroes().filter((id) => id !== state.selectedHero);
+    if (!others.length) neighborsHelp(["medkit"]); else {
     const allyId = others[Math.floor(Math.random() * others.length)];
     const rescueLines = {
       cockatoo: "Need a lift, partner? Catch this Health Pack!",
@@ -8228,6 +8259,7 @@ function updatePlaying(dt) {
     sound.playPowerup();
     showBanner("FREEDOM FIGHTER RESCUE!", `${allyName} IS BRINGING A HEALTH PACK!`, 2.6);
     voices.speakLine(`rescue_${allyId}`, rescueLines[allyId], allyId);
+    }
   }
 
   if (state.rescueAlly) {
@@ -8288,7 +8320,7 @@ function updatePlaying(dt) {
   // All 3 other Freedom Fighters rush in together to drop Medkits, Bazooka+Plasma/Glue Bombs & a Flamethrower, plus fire covering bursts!
   const triggerFullSquadRelief = (waveNum) => {
     state.squadReliefWave = waveNum;
-    const teammates = ["cockatoo", "petra", "socrates", "betto"].filter((id) => id !== state.selectedHero);
+    const teammates = openHeroes().filter((id) => id !== state.selectedHero);
     const reliefDrops = ["medkit", "bazooka", (WHERE[state.levelIndex] || ["flamethrower"])[0]];
     const reliefLines = {
       cockatoo: "Hang tough! Squad relief coming in hot!",
@@ -8322,7 +8354,7 @@ function updatePlaying(dt) {
       });
     });
     sound.playPowerup();
-    showBanner("🦅 FULL SQUAD RELIEF!", "ALL 3 TEAMMATES ARE RUSHING IN WITH MEDKITS, BAZOOKA & A NEW GUN!", 3.2);
+    showBanner("🦅 FULL SQUAD RELIEF!", teammates.length > 2 ? "ALL 3 TEAMMATES ARE RUSHING IN WITH MEDKITS, BAZOOKA & A NEW GUN!" : "YOUR TEAM IS RUSHING IN WITH SUPPLIES!", 3.2);
     voices.speakLine(`squad_relief_${teammates[0] || "socrates"}`, "Freedom Fighters, converge on the boss! Drop supplies and lay down covering fire!", teammates[0] || "socrates");
   };
 
@@ -9263,7 +9295,7 @@ function frameLoop(ts) {
           }
         }
       } else {
-        if (state.sky) updateSky(dt); else { updatePlaying(dt); stompGiants(dt); updateBeasts(dt, fx, beastApi); checkRoad(dt); if (state.mode === "playing" && !state.sky && state.level.rival) state.level.rival.update(dt); }
+        if (state.sky) updateSky(dt); else { updatePlaying(dt); stompGiants(dt); updateBeasts(dt, fx, beastApi); checkRoad(dt); if (state.mode === "playing" && !state.sky && state.level.rival) state.level.rival.update(dt); if (state.mode === "playing" && !state.sky && state.level.story) state.level.story.update(dt); }
       }
     } else if (state.mode === "lockpick") {
       safeGame.update(dt);
@@ -9357,6 +9389,7 @@ function frameLoop(ts) {
         bossDefeats: state.bossDefeats,
         showSpeechBubbles: gameSettings.speechBubbles
       });
+      if (state.level.story && state.mode === "playing") state.level.story.draw(ctx, gameSettings.captions);
       if (state.radioT != null) { // the voice came out of the pocket radio
         state.radioT += state.mode === "playing" ? dt : 0; const left = 3.6 - state.radioT, talk = voices.isSpeakerTalking("caliban");
         if (left <= 0 && !talk) state.radioT = null;
@@ -9418,7 +9451,7 @@ assets
   .then(() => {
     if (ui.btnStart) ui.btnStart.textContent = "DEPLOY INTO RUINS";
     if (location.hash === "#credits") window.addEventListener("pointerdown", () => { if (state.mode === "title" && !onTop()) credits.open(() => { sound.playForMode && sound.playForMode("title"); }); }, { once: true, capture: true });
-    drawHeroThumbnails();
+    drawHeroThumbnails(); syncLocks();
     syncVoiceUI();
     syncMusicUI();
     syncZoomUI();

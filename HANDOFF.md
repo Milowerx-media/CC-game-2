@@ -1,5 +1,12 @@
 # HANDOFF: read this first
 
+## IN PROGRESS, NOT PUBLISHED: the new story (branch `new-story`, local only, Mike said "let's not put it up yet")
+Script: Claude Doc "Captain Cockatoo: the new story script". Built so far: the opening and Level 1. Levels 2 to 14 still tell the OLD story (Blackpaw and all).
+- `js/homestory.js` draws the opening at home and the back of the truck. `js/briefing.js` BRIEFINGS[1] and `truck` have the lines. `js/street1.js` has the billboards, water stand, truck and street lines.
+- Lines called `s5_1_*` are not recorded: words show instead. To record: `assets/voices/<id>.mp3` + RECORDED_CLIPS.
+- `setHired()` in `js/redeyes.js`: Levels 1 and 2 have goons who quit (no red eyes, no party). `openHeroes()` in `js/game.js`: who is unlocked when you play alone (Betto L2, Petra L4, Socrates L7; with friends everybody).
+- Before publishing: bump the `?v=` number and the version everywhere, and give Levels 2+ the new story.
+
 > **This is the current game: v3.0.68, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
 

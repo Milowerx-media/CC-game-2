@@ -32,39 +32,21 @@ export const CAMPAIGN_LEVELS = [
     code: "LEVEL 1",
     title: "ASHES OF SECTOR 07",
     shortTitle: "Sector 07",
-    subtitle: "POST-NUCLEAR DOWNTOWN",
+    subtitle: "FUTURE HOME OF CALIBAN TOWER",
     theme: "city",
     accent: "#ff9f2e",
-    problem: "Caliban's Syndicate detonated a solar-fission bomb in downtown Sector 07 and put Ratini and his giant Scrap-Mech in charge of the boulevard!",
-    objective: "Fight east through the ruins, resupply at The Rusty Tap and Metro Supply, climb the Hollow Tower, and scrap Ratini's Titan Mech at the end of the road!",
+    problem: "Caliban wants to knock down Ellay and build high rises, and he just grabbed the Captain's whole team. The Grand Opening is on Friday!",
+    objective: "Fight east through the ruins, resupply at The Rusty Tap and Metro Supply, climb the Hollow Tower, and find out what Ratini is stealing at the end of the road!",
     threatTag: "THREAT: RATINI'S GIANT SCRAP-MECH",
     miniBossName: "⚠ RATINI: COLOSSAL TITAN SCRAP-MECH",
     miniBossBannerSub: "LEVEL 1 FINAL BOSS",
-    miniBossBannerMain: "COLOSSAL RATINI MECH — FLY OVER WITH SOCRATES'S PEG-JET!",
+    miniBossBannerMain: "COLOSSAL RATINI MECH!",
     miniBossHp: 105,
     bossName: "⚠ RATINI: COLOSSAL TITAN SCRAP-MECH",
     bossBannerSub: "LEVEL 1 FINAL BOSS",
     bossBannerMain: "COLOSSAL RATINI MECH!",
     bossHp: 110,
     outroStory: [
-      {
-        speaker: "petra",
-        speakerName: "AGENT PETRA",
-        eyebrow: "LEVEL 1 COMPLETE",
-        text: "One tower part down, six to go! Ratini ran for the Flooded Subways, and that's where the next one is."
-      },
-      {
-        speaker: "socrates",
-        speakerName: "SERGEANT SOCRATES",
-        eyebrow: "⚡ POCKET WARP-BEACON UNLOCKED",
-        text: "Take my Pocket Warp-Beacon! Open the ELLAY MAP on your phone anytime to teleport back and trade."
-      },
-      {
-        speaker: "cockatoo",
-        speakerName: "CAPTAIN COCKATOO",
-        eyebrow: "NEXT: LEVEL 2 — SUBWAYS",
-        text: "Phone teleportation?! You're the best, Sarge! Let's drop into the Subways!"
-      }
     ]
   },
   {

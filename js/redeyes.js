@@ -33,6 +33,10 @@ const EYES = {
   henchBarkington: [1, [[159,82],[156,83],[155,80],[156,82],[148,82],[156,81]], [[159,82],[156,83],[155,80],[156,82],[148,82],[156,81]], [[153,82],0,0,0,[104,81]], [[156,83],[157,88],[165,101],[153,85]]]
 };
 
+// In the new story everybody in Levels 1 and 2 is a hired goon: no red eyes, no party. He drops everything, quits and runs. (setHired() in js/game.js)
+export const HIRED = { on: false };
+export const setHired = (on) => { HIRED.on = on; };
+
 let spark = null; // one glowing eye, painted once
 function eyeGlow() {
   if (spark) return spark;
@@ -47,6 +51,7 @@ export function redEye(ctx, x, y, size, k = 1) { const w = size * 96 / 22, a = c
 
 // Called by drawSpriteFrame() right after it draws somebody, in the same coordinates as the drawing.
 export function drawEyes(ctx, sheet, f, dx, dy) {
+  if (HIRED.on) return;
   let at = 0, size = 11;
   if (EYES[sheet]) { const e = EYES[sheet]; at = (e[Math.round(f.y / 256) + 1] || [])[Math.round(f.x / 256)]; size *= e[0]; }
   if (at) for (let i = 0; i < at.length; i += 2) redEye(ctx, dx + at[i], dy + at[i + 1], size, 0.88 + Math.random() * 0.12);
@@ -69,10 +74,11 @@ export function wakeUp(en, fx) {
   const sheet = en.skin || SHEET_OF[en.type]; if (!sheet) return false;
   countFreed();
   sound.playWake();
-  if (fx) { fx.burstSparks(en.cx, en.y + 10, 16, "#ff3a22"); fx.addShockwave(en.cx, en.y + 12, 60, "#ff4a34"); fx.shake(6, 0.12); }
+  if (HIRED.on) { if (fx) { fx.burstDebris(en.cx, en.y + 12, 7, ["#8a8f98", "#6b4a2e", "#c9b48a"]); fx.shake(5, 0.1); if (FREED.run % 4 === 1) fx.addPopup(en.cx, en.y - 34, ["I QUIT!", "I'M OUT!", "NOT WORTH IT!", "KEEP THE JOB!"][(FREED.run >> 2) % 4], "#ffd9a0", 19); } }
+  else if (fx) { fx.burstSparks(en.cx, en.y + 10, 16, "#ff3a22"); fx.addShockwave(en.cx, en.y + 12, 60, "#ff4a34"); fx.shake(6, 0.12); }
   const foot = en.y + en.h, flyer = en.type === "tomcat" || en.type === "drillDrone" || en.type === "tinPigeon";
   if (FREED.list.length > 11) FREED.list.shift();
-  FREED.list.push({ sheet, x: en.cx, y: foot, floor: flyer || !en.onGround ? GROUND : foot, vy: 0, t: 0, p: 0, boom: null, seed: Math.random() * 90, pace: 300 + Math.random() * 110, scale: (en.drawScale || 0.65) * (en.sz || 1) });
+  FREED.list.push({ sheet, x: en.cx, y: foot, floor: flyer || !en.onGround ? GROUND : foot, vy: 0, t: 0, p: HIRED.on ? RUN - 0.35 : 0, quit: HIRED.on, boom: null, seed: Math.random() * 90, pace: 300 + Math.random() * 110, scale: (en.drawScale || 0.65) * (en.sz || 1) });
   return true;
 }
 
@@ -105,12 +111,12 @@ export function updateFreed(dt) {
 }
 
 let cheerAt = 0;
-export function cheer() { const now = performance.now(), full = now - cheerAt > 1400; if (full) cheerAt = now; sound.playFreed(full); } // several at once: one fanfare, the others just chime in
+export function cheer() { if (HIRED.on) return; const now = performance.now(), full = now - cheerAt > 1400; if (full) cheerAt = now; sound.playFreed(full); } // several at once: one fanfare, the others just chime in
 
 const PAPER = ["#ff5a7a", "#ffd23f", "#4be08a", "#4cc9ff", "#ffffff", "#c58bff", "#ff9f45"];
 // Confetti shot up from x,y. Nothing to keep track of: t (seconds) says where every piece is.
 export function drawConfetti(ctx, x, y, t, seed = 1, floor = 1e9, n = 26) {
-  if (t < 0 || t > 2.2) return;
+  if (t < 0 || t > 2.2 || HIRED.on) return;
   ctx.save(); const a0 = ctx.globalAlpha;
   for (let i = 0; i < n; i++) {
     const r = (k) => { const v = Math.sin(seed * 12.9 + i * 78.2 + k * 37.7) * 43758.5; return v - Math.floor(v); };
@@ -138,18 +144,19 @@ export function drawFreed(ctx, assets, time) {
     const fade = Math.min(1, (GONE - q.p) / 0.35), y = q.y - up * 46;
     ctx.save(); ctx.globalAlpha = fade;
     ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(q.x, q.floor + 2, 22 - up * 8, 4 - up * 1.5, 0, 0, 7); ctx.fill();
-    if (q.p > SHAKE) { ctx.globalAlpha = fade * (0.8 + Math.sin(time * 8) * 0.12); ctx.drawImage(greenGlow(), q.x - tall * 0.62, y - tall * 1.12, tall * 1.24, tall * 1.3); ctx.globalAlpha = fade; }
+    if (q.p > SHAKE && !q.quit) { ctx.globalAlpha = fade * (0.8 + Math.sin(time * 8) * 0.12); ctx.drawImage(greenGlow(), q.x - tall * 0.62, y - tall * 1.12, tall * 1.24, tall * 1.3); ctx.globalAlpha = fade; }
     const frame = run ? `run${Math.floor(q.t * 14) % 6}` : "turn2";
     const land = h >= 0 && (h < 0.1 || h > 0.92), sx = land ? 1.1 : 1 - up * 0.05, sy = land ? 0.88 : 1 + up * 0.07; // squash, then stretch
     ctx.save(); ctx.translate(q.x, y + 3); ctx.scale(sx, sy);
     const tilt = q.p < SHAKE ? Math.sin(q.p * 34) * 0.09 : h >= 0 ? Math.sin((q.p - SHAKE) / HOP * Math.PI) * 0.1 : 0;
-    const pumping = !run && h < 0 && q.p > SHAKE, beat = pumping ? Math.abs(Math.sin((q.p - SHAKE - HOP * HOPS) * Math.PI / 0.25)) : 0;
+    const pumping = !run && !q.quit && h < 0 && q.p > SHAKE, beat = pumping ? Math.abs(Math.sin((q.p - SHAKE - HOP * HOPS) * Math.PI / 0.25)) : 0;
     const pose = run ? 2 + Math.floor((q.p - RUN) * 10) % 4 : h >= 0.12 && h < 0.9 ? 1 : 0;
     if (pumping) ctx.scale(1 - beat * 0.03, 1 + beat * 0.06); // up on his toes with every pump
     if (run) ctx.translate(0, pose % 2 ? -5 * q.scale : 0);
-    if (q.p < SHAKE || !drawCheer(ctx, q.sheet, pose, q.scale, tilt)) assets.drawSpriteFrame(ctx, q.sheet, frame, 0, 0, { facing: 1, scale: q.scale, rotation: tilt, alpha: fade, bare: true });
+    if (q.quit && !run) assets.drawSpriteFrame(ctx, q.sheet, "turn2", 0, 0, { facing: 1, scale: q.scale, rotation: Math.sin(q.t * 40) * 0.08, alpha: fade, bare: true });
+    else if (q.p < SHAKE || !drawCheer(ctx, q.sheet, pose, q.scale, tilt)) assets.drawSpriteFrame(ctx, q.sheet, frame, 0, 0, { facing: 1, scale: q.scale, rotation: tilt, alpha: fade, bare: true });
     ctx.restore();
-    if (q.t < 0.55) redEye(ctx, q.x, q.y - tall + 14 - q.t * 90, 10, 1 - q.t / 0.55); // the last of the red drifts off
+    if (q.t < 0.55 && !q.quit) redEye(ctx, q.x, q.y - tall + 14 - q.t * 90, 10, 1 - q.t / 0.55); // the last of the red drifts off
     ctx.restore();
     if (q.boom != null) drawConfetti(ctx, q.bx ?? (q.bx = q.x), q.floor - tall * 0.8, q.t - q.boom, q.seed, q.floor);
   }

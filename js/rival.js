@@ -16,7 +16,7 @@ export class Rival {
     if (this.at === "wait") {
       if (p.x > UNTIL) { this.at = "gone"; return; }
       const must = p.x > MUST, quiet = p.x > FROM && (must || p.onGround) && !p.onLadder && !p.deep && !(s.horde && s.horde.active) && (must || !(s.bannerTimer > 0)) && (must || !s.enemies.some((e) => !e.dead && Math.abs(e.x - p.x) < 640));
-      this.hush = quiet ? this.hush + dt : 0; if (this.hush < (must ? 0.05 : 0.35) || (voices.speakingSpeaker && !must)) return;
+      this.hush = quiet ? this.hush + dt : 0; if (this.hush < (must ? 0.05 : 0.35) || (voices.speakingSpeaker && !must) || (s.level.story && s.level.story.now)) return;
       this.tx = p.footX + 300; this.go("drop"); this.api.banner("HE THINKS HE'S FAMOUS", "RATINI!"); return;
     }
     if (this.at === "drop") {

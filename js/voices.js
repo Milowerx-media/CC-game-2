@@ -591,6 +591,7 @@ class VoiceManager {
   }
 
   sayCombatQuip(heroId, eventType, force = false) {
+    if (performance.now() < (this.hush || 0)) return; // somebody has something to say about the story (js/street1.js): the small remarks wait
     const bank = COMBAT_QUIPS[heroId] || COMBAT_QUIPS.cockatoo;
     let all = bank[eventType];
     if (eventType === "boss" || eventType === "miniboss") { const kind = this.bossKind || ""; if (kind !== "caliban") all = (all || []).filter((l) => !ABOUT_CALIBAN.test(l.text)); all = [...(((BOSS_QUIPS[kind] || {})[heroId] || []).filter((l) => RECORDED_CLIPS.has(l.id))), ...(BOSS_QUIPS[kind] && BOSS_QUIPS[kind][heroId] && BOSS_QUIPS[kind][heroId].some((l) => RECORDED_CLIPS.has(l.id)) ? [] : all)]; }
@@ -756,6 +757,7 @@ class VoiceManager {
         return { pitch: 0.2, rate: 0.8, female: false, deep: true }; // a big bulldog: low and slow
       case "vespera":
         return { pitch: 1.35, rate: 0.95, female: true };
+      case "static":
       case "human": // the voice on the radio: tired, warm, a long way off
         return { pitch: 0.95, rate: 0.82, female: true };
       case "ratini":

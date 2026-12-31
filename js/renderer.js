@@ -743,6 +743,7 @@ export function renderGame(ctx, state) {
     }
   }
 
+  if (level.story && !isHallway && !bare) level.story.drawBack(ctx, cameraX, W, time); // billboards, the water stand, the truck
   // 3b. Background Props (fire barrels, signs, tilted lamps)
   for (const prop of level.props) {
     if (prop.x < cameraX - 200 || prop.x > cameraX + W + 200) continue;

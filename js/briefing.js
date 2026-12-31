@@ -24,35 +24,30 @@ const B = (text, show) => ({ who: "blackpaw", text, show }), C = (text, pose) =>
 const HU = (text) => ({ who: "human", text }), V = (text) => ({ who: "villain", text }), VV = (text) => ({ who: "vespera", text, show: "vespera" }), ID = (b, id) => ({ ...b, id });
 const CAL = (text) => ({ who: "villain", text, radio: true }); // Caliban on his private channel: he has no idea they are listening
 const PX = (art, b, more = {}) => ({ ...b, scene: "pic", art, ...more }); // a painting from assets/story, with a slow move across it
+const LOUD = (text) => ({ who: "villain", text, name: "CALIBAN, ON THE LOUDSPEAKER" }), HM = (b, more = {}) => ({ ...b, scene: "home", ...more }), TK = (b, more = {}) => ({ ...b, scene: "truck", ...more });
 const WHO = (b, role) => ({ ...b, role }); // the name card the first time somebody opens his mouth
 const SEAT = (room, b) => ({ ...b, scene: "seat", room }); // 0 the head, 1 the left arm, 2 the right arm. js/tower.js moves the camera from one to the next
 const TW = (parts, b, more = {}) => ({ ...b, scene: "tower", parts, ...more }), RS = (step, b, more = {}) => ({ ...b, scene: "rescue", step, ...more });
 
 export const BRIEFINGS = {
+  // The new story (December 2026): the team is home, Caliban takes everybody but the Captain. Pictures: js/homestory.js. s5_ = not recorded yet, so the words show.
   1: [
-    ID(WHO(B("Squad, eyes on me. General Blackpaw here. Caliban's Syndicate just bombed downtown Ellay to rubble, and they think nobody's coming to stop them.", "caliban"), "THE BOSS. RUNS ON HONOR."), "brief_1_1"),
-    // Roll call: everybody checks in, in their own words, with a name card. These are lines they already recorded for the start of a level.
-    ID(WHO(C("Cockatoo is in the building! Everybody look busy!", "03"), "LEADS THE TEAM. JUMPS FIRST."), "cockatoo_start_07"),
-    ID(WHO(S("Sergeant Socrates, reporting for demolition duty!", "10"), "BUILDS IT. FIXES IT. BLOWS IT UP."), "socrates_start_07"),
-    ID(WHO(P("Agent Petra on the clock. Syndicate's worst nightmare!", "18"), "SPY. KNOWS EVERYTHING FIRST."), "petra_start_07"),
-    ID(WHO(T("Today's forecast: 100% chance of me looking awesome and kinda confused!", "20"), "FASTEST BIRD ALIVE. HAS QUESTIONS."), "betto_start_05"),
-    // Betto asks what everybody at home wants to know, and the squad answers.
-    ID(TW(0, T("I have a question! Who's Caliban, and why is he so mad at buildings?", "15"), { cam: [150, 0, 1150] }), "s3_1_1"),
-    ID(TW(0, P("He's a cat with an army and the only radio station in town. It used to be this one. Radio Free Wasteland. Everybody in Ellay could hear it.", "06"), { cam: [0, 60, 1450] }), "s3_1_2"),
-    ID(TW(0, S("Then he broke my transmitter into seven parts and gave one to each of his bosses. If nobody can talk, nobody can team up.", "06"), { cam: [0, 105, 1400] }), "s3_1_3"),
-    ID(TW(0, T("Why do his guys all have red eyes? Are they tired?", "11")), "s3_1_4"),
-    ID(TW(0, P("That's Caliban's voice in their heads, Betto. He talks, and they obey."), { thugs: "red", hold: 7 }), "s3_1_5"),
-    ID(TW(0, B("They're not bad. They're our neighbors. Bring them down, and they snap out of it."), { thugs: "free", hold: 5.8 }), "tower_mind_3"),
-    ID(TW(0, S("I set everybody's weapons to stun. Nobody gets hurt. It just knocks Caliban out of their heads.", "10"), { cam: [0, 105, 1400] }), "tower_mind_4"),
-    ID(TW(0, P("He's got a second channel, too. A private one. That's where the real orders go out.", "01"), { cam: [150, 0, 1150] }), "s3_1_6"),
-    ID(TW(0, S("Get me those seven parts and we'll hear every word he says.", "10")), "s3_1_7"),
-    ID(TW(0, C("Then we go get them back. All seven.", "02")), "tower_1_3"),
-    ID(B("RATINI is running the boulevard for him from inside a giant scrap mech. Push east, take back the street, and turn that mech into a parking problem.", "ratini"), "brief_1_2"),
-    ID(S("And he's got my RECEIVER in there. Bring it home in one piece. ONE. I'll be counting.", "06"), "s3_1_8"),
-    ID(B("Shops are open, and any Syndicate safe you crack is yours. But remember who we are. We fight with honor, and nobody gets left behind."), "brief_1_3"),
-    ID(C("They say giants built this city. Nobody's ever seen one. But somebody has to have built all this stuff!", "15"), "brief_1_4"),
-    ID(T("Remember, team: if you stand behind a wall, the bad guys can't see you. And neither can you!", "09"), "brief_1_5"),
-    ID(ALL("LET'S GO KICK SOME ASS!"), "brief_1_6")
+    ID(HM(T("Today's forecast: 100% chance of me looking awesome and kinda confused!", "20"), { shot: "mirror", music: "dream_12_alive.mp3" }), "betto_start_05"),
+    ID(HM(P("Betto, that's a mirror.", "06")), "s5_1_1"),
+    ID(HM(S("Turn that music up! It covers the sound of my knees.", "10")), "s5_1_2"),
+    ID(HM(C("Cockatoo is in the building! Everybody look busy!", "03"), { shot: "wide" }), "cockatoo_start_07"),
+    ID(HM(LOUD("Good evening, residents! Your neighborhood has been selected for improvement."), { shot: "window", quiet: true }), "s5_1_3"),
+    ID(HM(LOUD(""), { shot: "boom", hold: 3.3 }), "s5_1_boom"),
+    ID(HM(LOUD("Relax. Your friends are my guests until the Grand Opening on Friday. Do enjoy the rubble."), { shot: "alone" }), "s5_1_4"),
+    ID(HM(C("Friday. Then I'd better hurry.", "02"), { out: true }), "s5_1_5")
+  ],
+  // After Ratini: what was in the truck.
+  truck: [
+    ID(TK(T("Hi, Captain! I ate the packing peanuts.", "15"), { shot: "crate" }), "s5_1_6"),
+    ID(TK(C("Betto! Where are the others?", "15")), "s5_1_7"),
+    ID(TK(T("They put us all in different trucks. Mine had air holes!", "20")), "s5_1_8"),
+    ID(TK({ who: "static", text: "...knock knock..." }, { shot: "radio", hold: 3 }), "s5_1_9"),
+    ID(TK(T("Who's there?", "09")), "s5_1_10")
   ],
   2: [
     ID(TW(1, S("Receiver's in. Don't get excited. All you'll ever hear on this thing is static.", "06"), { sfx: "install" }), "tower_2_1"),
@@ -209,7 +204,7 @@ const TARGETS = {
   toad: ["BARREL-CHUCKER TOAD", "assets/boss_toad_idle.png"], tortoise: ["MORTAR-BACK TORTOISE", "assets/boss_tortoise_idle.png"], lynx: ["RIOT-SHIELD LYNX", "assets/boss_lynx_idle.png"],
   vespera: ["CALIBAN FM", "assets/story/vespera.webp", "live"], hobart: ["HOBART", "assets/boss_hobart_idle.webp"], caliban: ["EMPEROR CALIBAN", "assets/caliban_hover_chair.png"]
 };
-const NAMES = { blackpaw: ["GENERAL BLACKPAW", "#ffc845"], cockatoo: ["CAPTAIN COCKATOO", "#8ff0a4"], petra: ["AGENT PETRA", "#ff8fc8"], socrates: ["SERGEANT SOCRATES", "#ff8a5c"], betto: ["BETTO", "#7cc8ff"], all: ["THE FREEDOM FIGHTERS", "#fff"], human: ["VOICE ON THE RADIO", "#7eefff"], villain: ["EMPEROR CALIBAN", "#ff6a4a"], vespera: ["VESPERA VERMIN, CALIBAN FM", "#b98cff"] };
+const NAMES = { blackpaw: ["GENERAL BLACKPAW", "#ffc845"], cockatoo: ["CAPTAIN COCKATOO", "#8ff0a4"], petra: ["AGENT PETRA", "#ff8fc8"], socrates: ["SERGEANT SOCRATES", "#ff8a5c"], betto: ["BETTO", "#7cc8ff"], all: ["THE FREEDOM FIGHTERS", "#fff"], human: ["VOICE ON THE RADIO", "#7eefff"], static: ["VOICE IN THE STATIC", "#7eefff"], villain: ["EMPEROR CALIBAN", "#ff6a4a"], vespera: ["VESPERA VERMIN, CALIBAN FM", "#b98cff"] };
 // Where the squad stands: x, feet y, size, which way they face, the poses they listen in (it changes from line to line), and the cheer.
 const SQUAD = [
   { id: "socrates", x: 122, y: 636, s: 0.9, f: 1, idle: ["01", "10", "03"], cheer: "11" },
@@ -260,7 +255,7 @@ export class Briefing {
     for (const h of SQUAD) for (const n of [...h.idle, h.cheer]) loadPlanted(h.id, n);
     for (const b of BRIEFINGS[num] || []) if (b.pose) { loadPlanted(b.who, b.pose); loadClose(b.who, b.pose); }
     this.scene.preload(BRIEFINGS[num] || []); this.fresh = true;
-    if (num !== "end" && num !== "rescue" && num !== "cockpit") pic(num === "climb" ? CLIMB_PIC : `assets/cards/level_${num}.webp`);
+    if (num !== "end" && num !== "rescue" && num !== "cockpit" && num !== "truck") pic(num === "climb" ? CLIMB_PIC : `assets/cards/level_${num}.webp`);
   }
 
   beat(b) {
@@ -466,7 +461,7 @@ export class Briefing {
   }
 
   caption(ctx, b) {
-    const [who, color] = NAMES[b.who], name = b.radio ? `${who}, PRIVATE CHANNEL` : who;
+    if (!b.text) return; const [who, color] = NAMES[b.who], name = b.name ? b.name : b.radio ? `${who}, PRIVATE CHANNEL` : who;
     ctx.textAlign = "left"; ctx.font = "900 19px Inter, sans-serif"; ctx.fillStyle = color; const low = b.scene ? 34 : 0; ctx.fillText(name, 180, 592 + low);
     ctx.font = "600 25px Inter, sans-serif"; ctx.fillStyle = "#fff";
     let row = "", y = 626 + low;

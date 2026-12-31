@@ -57,8 +57,8 @@ export class Sylvan {
     this.junk = []; for (let i = 0; i < 26; i++) this.junk.push({ k: Object.keys(JUNK)[(i * 7 + Math.floor(Math.random() * 4)) % 4], x: 250 + i * 88 + Math.random() * 50, y: 612 + Math.random() * 74, t: Math.random() * 6 });
     this.heaps = [610, 1290, 1830, 2290].map((x, i) => ({ x, y: 614, i, left: 1 }));
     const mine = this.riders.map((r) => r.p.characterId); // who is around today? The others come and go.
-    this.crew = TEAM.filter((t) => !mine.includes(t)).map((id, i) => { const p = this.env.make(id), at = pick(["hall", "hall", id, id, "den", "waste", "away"]); return { id, p, at, x: at === "waste" ? 900 + Math.random() * 1200 : 300 + i * 260 + Math.random() * 120, y: 640, tx: null, wait: 2 + Math.random() * 4, stay: 14 + Math.random() * 22, h: 0, face: 1, said: Math.floor(Math.random() * 5) }; });
-    if (this.crew.every((c) => c.at === "away" || c.at === "waste")) this.crew[0].at = "hall";
+    this.crew = TEAM.filter((t) => !mine.includes(t) && (!this.env.home || this.env.home(t))).map((id, i) => { const p = this.env.make(id), at = pick(["hall", "hall", id, id, "den", "waste", "away"]); return { id, p, at, x: at === "waste" ? 900 + Math.random() * 1200 : 300 + i * 260 + Math.random() * 120, y: 640, tx: null, wait: 2 + Math.random() * 4, stay: 14 + Math.random() * 22, h: 0, face: 1, said: Math.floor(Math.random() * 5) }; });
+    if (this.crew.length && this.crew.every((c) => c.at === "away" || c.at === "waste")) this.crew[0].at = "hall";
     this.cam = 0; this.env.hooks.zone(PLACES.waste.name);
   }
   syncRiders() {

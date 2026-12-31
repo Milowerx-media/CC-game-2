@@ -34,7 +34,7 @@ export class LevelCuts {
   once(key, at, fn) { if (this.t >= at && !this.fired.has(key)) { this.fired.add(key); fn(); } }
 
   // info: { num, title, stats: [[label, value, format]], rank, note, line: {name, text}, nextLabel }
-  complete(info, act) {
+  complete(info, act) { this.team = info.team || null;
     this.begin("complete");
     this.info = info; this.act = act;
     const r = this.root;
@@ -75,7 +75,7 @@ export class LevelCuts {
     img.onerror = () => { img.remove(); const b = el("div", "cut-center", r); el("div", "cut-slam cut-slam-1 on", b, `LEVEL ${opts.shown || opts.num}`); el("div", "cut-sub", b, opts.title); };
     const bar = el("div", "cut-card-bar", r);
     const go = el("button", "", bar, "GO!  (A / SPACE)"); go.type = "button"; go.addEventListener("click", () => this.press("go", true));
-    if (opts.onBriefing) { const b = el("button", "quiet", bar, "HEAR THE BRIEFING  (Y)"); b.type = "button"; b.addEventListener("click", () => this.press("briefing", true)); }
+    if (opts.onBriefing) { const b = el("button", "quiet", bar, `${opts.num === 1 ? "SEE THE STORY" : "HEAR THE BRIEFING"}  (Y)`); b.type = "button"; b.addEventListener("click", () => this.press("briefing", true)); }
     el("div", "cut-flash", r);
     sound.playCutSlam(true);
   }
@@ -129,6 +129,7 @@ export class LevelCuts {
     this.fireworks(g, dt, t);
     // The team drops onto the podium one by one and cannot stop jumping
     TEAM.forEach(([who, x, y, h, flip, at], i) => {
+      if (this.team && !this.team.includes(who)) return; // still locked up somewhere
       const img = pic(`cheer_${who}`), q = (t - at) / 0.28; if (!img || q < 0) return;
       const drop = q < 1 ? (1 - q * q) * 420 : 0, p = t - at - 0.28, hop = p > 0.35 ? Math.abs(Math.sin(p * (5 + i * 0.35) + i)) : 0, sq = q >= 1 && p < 0.16 ? 0.84 + p : 1 - Math.max(0, 0.12 - hop) * 0.6, w = h * img.naturalWidth / img.naturalHeight;
       g.fillStyle = `rgba(20,8,4,${0.4 * (1 - hop * 0.5)})`; g.beginPath(); g.ellipse(x, y, w * 0.34 * (1 - hop * 0.25), 7, 0, 0, 7); g.fill();
