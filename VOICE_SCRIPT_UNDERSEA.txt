@@ -1,0 +1,12 @@
+THE DEEP (Level 3 and a half): Socrates talks from his hospital bed.
+Dry, tired, never yelling. He chuckles at his own dad jokes. Until these are recorded the words show on the screen.
+Save each one as assets/voices/<name>.mp3 and add the name to RECORDED_CLIPS in js/voices.js.
+
+sea_1  The doc says I'm grounded, so you swim and I'll talk. When your air runs low, get in the bubbles.
+sea_2  Why don't fish play basketball? They're afraid of the net. Heh heh. Watch your left.
+sea_3  That's a human battleship. Two valves open the big hatch. Give each one a good smack.
+sea_4  I'd come down there myself, but the nurse hid my pants.
+sea_5  A whole human city, underwater. And I bet you still can't find parking.
+sea_6  Something big just swam past you. And I don't mean big-boned.
+sea_7  That's an orca. When he charges, get out of the way and let him hit the rocks!
+sea_8  You did it on porpoise! Heh heh. Get it? Ow. My ribs.

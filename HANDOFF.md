@@ -1,7 +1,18 @@
 # HANDOFF: read this first
 
-> **This is the current game: v3.0.63, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
+> **This is the current game: v3.0.64, "The Radio Tower".** It is what is on GitHub and on the live site. The version before it v2.3.00, is commit `7972df9`. The helmet backstory version was dropped.
 
+
+## v3.0.64: THE DEEP, the undersea level, first version (js/undersea.js, js/seaart.js, assets/undersea/)
+- LEVEL 3 and a half. Harbor Fight ends, the orca rams the boat, it sinks, everybody swims: open water, a sunken battleship (two valves open the hatch), a drowned city, the mutant orca, up to the Docks. `boatHooks.arrived` in game.js starts it, `seaHooks.docked` goes on to Level 4. `flight.sea`, save stage `"sea"` (checkpoint in `climbFloor`), title pill `data-ride="sea"`. The other level numbers did not move: the "3½" can become a real 4 once the art is finished (the painted cards have numbers on them, `tools/cards11.py`).
+- Tune at the top of js/undersea.js: `RULES` (tank, swim speed, orca hits), `FISH`, `TRAPS` (ambushes), `VENTS` (air), `CREW`, `LOOT`, `WALLS`, `STOPS` (checkpoints).
+- Air: 24 seconds in a tank, streams of bubbles fill it, empty costs one heart every 2.8 seconds. The orca's blowhole gives air too. Only attacks hurt.
+- Orca (`orca()`): charge (the line turns solid red = he won't change his mind; make him hit the rocks and he is dizzy, double damage), tail waves with one gap, dive and come up under you, calls guppies below half. He swims by bending ONE drawing (`put(..., { wave })`), so his head never changes. Creatures the same.
+- Heroes: Captain finished. Petra has two swim drawings; her out-of-air and passed-out pictures are the ones Mike wants redone, and punch and hit are faked with the swim drawing. Betto has no drawings yet: he steers a brass diving pod (`pod()`). Socrates can't be picked (you get somebody else); as a fourth player he steers a pod by remote control. When new art comes: put it in `art-source/undersea/`, run `tools/undersea/cut.py`, then `pack.py`, and add the sheet name in `drawHero`.
+- STAND-INS: the backgrounds are the game's own paintings tinted blue (`blue()`). Still to come from Mike: open water, inside the battleship, drowned city. No title card yet.
+- Socrates' 8 lines are not recorded (`VOICE_SCRIPT_UNDERSEA.txt`): words on the screen until then.
+- The Aerial Wire is NOT in the wreck: the briefing for Level 4 says Fang has it on his flagpole. There is a Mile Zero CD in the wreck instead. Ask Mike before moving the Wire.
+- Tested with a bot (every hero finishes it), not on a real phone or controller.
 
 ## v3.0.63: the clockwork goggle, everywhere
 - Behind Socrates' glass is now the gear and dial from Mike's reference picture in EVERY drawing: walks, actions, crouch, punch, rocket, poses, close-ups, talking heads, painted mouths, bikes, cheer, portraits, 9 level cards. Never an eye there, never a lid over it: only his other eye blinks. The knocked-out drawing had no goggle at all and has one now.
@@ -122,7 +133,7 @@
 
 **1. Clockwork goggle: DONE in v3.0.63.**
 
-**2. The undersea level** (plan under "Planned next"). Art so far, all on a plain background that still has to be cut out:
+**2. The undersea level: first version is in since v3.0.64.** What is still missing:
 - `orca/`: complete. Use ONE head for the four swim drawings (the teeth differ a little). Bubbles come out of the blowhole.
 - `creatures/`: 12, one drawing each. Bend the body and tail in code to make them swim. Remove the names under them and the painted glow on the two with a lamp. Manta: wings up, mid, level, down. Reef Gulper and Angler Brute also have a closed mouth, for a chomp.
 - `captain/`: complete. Punch comes straight out of the swim drawing (near hand keeps the gun). Take the tank and body for the punch from `swim_3`, its own are speckled.
